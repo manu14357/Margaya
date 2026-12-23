@@ -89,7 +89,7 @@
 			"title": "Algo ha ido mal",
 			"messages": {
 				"auth": "Error de autenticación. Vuelve a iniciar sesión.",
-				"cors": "No se ha podido conectar con el servidor. Puede deberse a un problema de configuración de CORS.",
+				"cors": "No se puede acceder al servidor. Comprueba tu conexión e inténtalo de nuevo en un momento.",
 				"network": "Error de red. Comprueba tu conexión a internet e inténtalo de nuevo.",
 				"server": "Error del servidor. Inténtalo de nuevo más tarde.",
 				"unknown": "Se ha producido un error inesperado."
@@ -372,7 +372,7 @@
 			"askAdmin": "Pide a alguien que gestione este proyecto que lo active.",
 			"description": "Actívalo en los ajustes del proyecto para usarlo aquí.",
 			"manage": "Gestionar funciones",
-			"title": "{{feature}} está desactivado en este proyecto"
+			"title": "La función {{feature}} está desactivada en este proyecto"
 		},
 		"projectArchived": {
 			"message": "Este proyecto está archivado.",
@@ -594,7 +594,7 @@
 			},
 			"maintenance_order": {
 				"title": "Avisar a grupos de las nuevas órdenes de mantenimiento",
-				"hint": "Todos los miembros de estos grupos que pueden ver mantenimiento reciben un aviso de cada orden nueva, salvo quien la creó."
+				"hint": "Todos los miembros de estos grupos que pueden ver mantenimiento reciben un aviso de cada orden nueva, salvo quien la creó. Si no hay ningún grupo, quienes gestionan el mantenimiento reciben los avisos de los problemas notificados desde la planta."
 			},
 			"work_order_completed": {
 				"title": "Avisar a grupos cuando termine una orden de trabajo",
@@ -732,7 +732,8 @@
 			"forgotPassword": "¿Has olvidado tu contraseña?",
 			"locked_one": "Demasiados intentos fallidos. Inténtalo de nuevo en {{count}} minuto.",
 			"locked_many": "Demasiados intentos fallidos. Inténtalo de nuevo en {{count}} minutos.",
-			"locked_other": "Demasiados intentos fallidos. Inténtalo de nuevo en {{count}} minutos."
+			"locked_other": "Demasiados intentos fallidos. Inténtalo de nuevo en {{count}} minutos.",
+			"passwordRequired": "Introduce tu contraseña"
 		},
 		"signUpForm": {
 			"fullName": "Nombre completo",
@@ -767,7 +768,9 @@
 			"toast": {
 				"acceptFailed": "Error al aceptar la invitación",
 				"acceptSuccess": "¡Invitación aceptada! Bienvenido al equipo."
-			}
+			},
+			"wrongAccount": "Esta invitación es para <invited>{{invitedEmail}}</invited>, pero has iniciado sesión como <email>{{email}}</email>.",
+			"useOtherAccount": "Cerrar sesión y usar otra cuenta"
 		},
 		"onboarding": {
 			"pageTitle": "Bienvenido a Margaya",
@@ -917,7 +920,7 @@
 		},
 		"layout": {
 			"headline": "Ve todo el proyecto. Empieza la siguiente tarea.",
-			"lede": "Gestión de proyectos autoalojada para equipos que prefieren herramientas rápidas y discretas."
+			"lede": "Gestión de proyectos y fabricación en un solo lugar, rápido y autoalojado."
 		},
 		"device": {
 			"approve": "Aprobar",
@@ -1531,7 +1534,7 @@
 			"projectNameHint": "El nombre de tu proyecto",
 			"projectNamePlaceholder": "Introduce el nombre del proyecto",
 			"keyLabel": "Identificador",
-			"keyHint": "Utilizado en los IDs de los tickets (e.g., {{slug}}-123)",
+			"keyHint": "Se usa en los ID de las tareas, por ejemplo {{slug}}-123",
 			"keyPlaceholder": "PRO",
 			"descriptionLabel": "Descripción",
 			"descriptionHint": "Una breve descripción de tu proyecto",
@@ -2456,7 +2459,7 @@
 			"webhookSecretHintOptional": "Opcional. Margaya firma el cuerpo de la petición cuando hay un secreto configurado.",
 			"connectWebhook": "Conectar webhook",
 			"workspaceRulesTitle": "Reglas de entrega por espacio de trabajo",
-			"workspaceRulesDescription": "Reutiliza tus canales globales y decide qué espacios de trabajo y proyectos pueden enviar notificaciones a tu cuenta.",
+			"workspaceRulesDescription": "Los mensajes por correo, ntfy, Gotify y webhook solo se envían para los espacios de trabajo que actives aquí.",
 			"workspaceCardHint": "Elige qué canales puede usar este espacio de trabajo para las notificaciones de tu cuenta.",
 			"workspaceEnabledLabel": "Activar notificaciones para {{workspaceName}}",
 			"eventPreferencesTitle": "Notificarme sobre",
@@ -2603,7 +2606,9 @@
 			"pushLoadFailed": "No se pudieron cargar tus ajustes de notificaciones push. Vuelve a cargar esta página para intentarlo de nuevo.",
 			"emailSendsTo": "Se envían a {{email}}.",
 			"pushDesktopTitle": "Notificaciones de escritorio",
-			"pushDesktopDescription": "Margaya Desktop muestra notificaciones en este ordenador, incluso con su ventana cerrada. Para desactivarlas o cambiar su aspecto, usa los ajustes de notificaciones de tu sistema."
+			"pushDesktopDescription": "Margaya Desktop muestra notificaciones en este ordenador, incluso con su ventana cerrada. Para desactivarlas o cambiar su aspecto, usa los ajustes de notificaciones de tu sistema.",
+			"noWorkspaceSends": "Tus canales están activados, pero ningún espacio de trabajo puede enviar por ellos todavía, así que no llegará nada.",
+			"allowWorkspaces": "Permitir mis espacios de trabajo"
 		},
 		"workspaceRoles": {
 			"pageTitle": "Roles",
@@ -6045,7 +6050,8 @@
 				"getStarted": "empezar configurar lista de comprobación puesta en marcha implantación arranque progreso",
 				"extensions": "extensiones aplicaciones incrustar marco iframe pestaña botón integración token",
 				"planning": "mrp necesidades de materiales reponer reaprovisionamiento plazo de entrega previsión demanda prevista lista de trabajo"
-			}
+			},
+			"billingOff": "Este servidor no tiene facturación. Margaya autoalojado incluye gratis todas las funciones."
 		},
 		"groups": {
 			"title": "Grupos",
@@ -6511,7 +6517,9 @@
 			"scope": "En",
 			"newBlankProject": "Nuevo proyecto en blanco",
 			"newProjectFromTemplate": "Nuevo proyecto desde plantilla…",
-			"goToModule": "Ir a {{name}}"
+			"goToModule": "Ir a {{name}}",
+			"emptyInProject": "No se ha encontrado nada en {{project}}.",
+			"searchWorkspace": "Buscar en todo el espacio de trabajo"
 		},
 		"notifications": "Notificaciones",
 		"sidebar": {
@@ -6551,7 +6559,8 @@
 				"fallback": "Resultados",
 				"page": "Páginas",
 				"whiteboard": "Pizarras"
-			}
+			},
+			"allTasks": "Abrir en la búsqueda de tareas"
 		},
 		"userMenu": {
 			"signedOutSuccess": "Sesión cerrada correctamente",
@@ -6604,7 +6613,7 @@
 				"openCommandPalette": "Abrir paleta de comandos",
 				"globalSearch": "Búsqueda global",
 				"showShortcuts": "Mostrar atajos de teclado",
-				"closeModal": "Cerrar modal/ventana emergente",
+				"closeModal": "Cerrar una ventana o un menú",
 				"createTask": "Crear tarea",
 				"createProject": "Crear proyecto",
 				"createWorkspace": "Crear espacio de trabajo",
@@ -6642,7 +6651,8 @@
 				"taskCopyLink": "Copiar el enlace de la tarea",
 				"taskCopyBranch": "Copiar el nombre de la rama de la tarea",
 				"taskDelete": "Eliminar la tarea",
-				"moveBetweenCards": "Moverse entre tarjetas del tablero"
+				"moveBetweenCards": "Moverse entre tarjetas del tablero",
+				"toggleHints": "Mostrar u ocultar los consejos de esta pantalla"
 			}
 		},
 		"favorites": {
@@ -7138,7 +7148,11 @@
 			"openGauge": "Abrir el instrumento",
 			"openDocument": "Abrir el documento",
 			"openRisk": "Abrir el riesgo",
-			"openRequest": "Abrir la solicitud"
+			"openRequest": "Abrir la solicitud",
+			"openRecord": "Abrir el registro",
+			"openCycle": "Abrir el ciclo",
+			"openAutomation": "Abrir los ajustes de automatización",
+			"openAiSettings": "Abrir los ajustes de IA"
 		}
 	},
 	"activity": {
@@ -7864,15 +7878,15 @@
 			"title": "Sub-tareas",
 			"inputPlaceholder": "Título de la subtarea...",
 			"addAction": "Añadir",
-			"empty": "No hay subtareas aún",
-			"createError": "Error al crear subtarea",
+			"empty": "Aún no hay subtareas",
+			"createError": "No se pudo crear la subtarea",
 			"deleteSuccess": "Tarea eliminada correctamente",
 			"deleteError": "Error al eliminar tarea",
 			"deleteDialogTitle": "¿Eliminar la tarea?",
 			"deleteDialogDescription": "La tarea y sus subtareas se moverán a la papelera del proyecto. Puedes restaurarlas desde Eliminados recientemente en los ajustes del proyecto.",
 			"deleteAction": "Eliminar tarea",
-			"completeAria": "Marcar subtarea como completada",
-			"noCompletedColumn": "Añade una columna Completado en los ajustes del flujo de trabajo para marcar subtareas como hechas",
+			"completeAria": "Marcar la subtarea como completada",
+			"noCompletedColumn": "Añade una columna Completado en los ajustes del flujo de trabajo para marcar las subtareas como hechas",
 			"addedExisting": "{{key}} añadida como subtarea",
 			"addExisting": "Añadir existente",
 			"addExistingTitle": "Añadir una tarea existente como subtarea",
@@ -8953,7 +8967,8 @@
 			},
 			"noDueDate": "Sin fecha de vencimiento",
 			"reorderError": "No se pudieron reordenar los proyectos",
-			"emptyDescriptionGuest": "Aún no te han añadido a ningún proyecto. Pide a la persona que te invitó que te añada."
+			"emptyDescriptionGuest": "Aún no te han añadido a ningún proyecto. Pide a la persona que te invitó que te añada.",
+			"nextDueDate": "Próxima tarea que vence"
 		},
 		"search": {
 			"pageTitle": "Buscar",
@@ -8973,12 +8988,13 @@
 			"suggestionFeature": "Features",
 			"suggestionInProgress": "En progreso",
 			"suggestionCompleted": "Completadas",
-			"resultsFound_many": "{{count}} resultados"
+			"resultsFound_many": "{{count}} resultados",
+			"browseAll": "Ver todas las tareas"
 		},
 		"create": {
 			"pageTitle": "Crear espacio de trabajo",
 			"heading": "Crear un nuevo espacio de trabajo",
-			"subtitle": "Los espacios de trabajo son entornos compartidos donde los equipos pueden trabajar en proyectos, ciclos e issues.",
+			"subtitle": "Un espacio de trabajo reúne a tu equipo, sus proyectos y su planta en un mismo lugar compartido.",
 			"nameLabel": "Nombre del espacio de trabajo",
 			"namePlaceholder": "Introduce un nombre para el espacio de trabajo",
 			"descriptionLabel": "Descripción (opcional)",
@@ -9344,7 +9360,7 @@
 		"scenes": {
 			"hero": {
 				"caption": "Escribe una tarea con @persona, !prioridad y #etiqueta, y Margaya los convierte en propiedades.",
-				"description": "Demo: un cursor escribe «Corregir la redirección del login @adam !high #bug» en la barra de captura de Por hacer. Aparecen chips para Adam Reyes, prioridad Alta y la etiqueta bug. Intro añade la tarea a Por hacer. La tarea se arrastra a En curso y un clic abre su ficha con estado, prioridad, asignado y etiqueta."
+				"description": "Demo: un cursor escribe «Corregir la redirección del login @adam !high #bug» en la barra de captura de Por hacer. Aparecen chips para Adam Reyes, prioridad Alta y la etiqueta bug. Intro añade la tarea a Por hacer. La tarea se arrastra a En curso y un clic abre su ficha con estado, prioridad, asignado y etiqueta. Una orden de trabajo de soportes de acero, WO-00042, es una tarjeta del mismo tablero."
 			},
 			"viewBoard": {
 				"caption": "Arrastra una tarjeta a otra columna y su estado cambia con ella.",
@@ -9457,6 +9473,18 @@
 			"plant": {
 				"caption": "La planta en vivo: registra piezas y ya están en stock. Una máquina se para y se abre una orden de mantenimiento.",
 				"description": "Una pantalla de planta para la fábrica 1. Un operario registra 10 piezas buenas en la orden de trabajo WO-00042, que pasa a mostrar 42 de 50 buenas, y el stock sube de 120 a 130. Después la máquina CNC 2 se para sola, su estado cambia a Parada y aparece la orden de mantenimiento MO-00017."
+			},
+			"viewSchedule": {
+				"caption": "Una máquina se para, y el siguiente plan mueve sus trabajos a cuando vuelve a funcionar.",
+				"description": "Demo: el cronograma de Programación muestra las órdenes de trabajo como barras, una fila por centro de trabajo, del miércoles al martes siguiente. La máquina CNC 2 queda parada hasta el jueves por la tarde. El cursor pulsa Replanificar, y los trabajos de la CNC 2 pasan a más tarde, junto con el trabajo de pintura que los espera."
+			},
+			"worklist": {
+				"caption": "La planificación dice qué falta y por qué. Tú decides qué se convierte en una orden.",
+				"description": "Demo: la lista de trabajo de la planificación muestra qué comprar, fabricar, adelantar o aplazar, siempre con su motivo. El cursor pulsa Crear orden junto a 40 soportes de acero. La línea sale de la lista y un mensaje indica que se ha creado el borrador de la orden de trabajo WO-00052."
+			},
+			"trace": {
+				"caption": "Sigue un lote hacia atrás hasta la entrega y hacia delante hasta los clientes.",
+				"description": "Demo: la página del lote L-2412-07, soportes de acero. El cursor abre la pestaña Trazabilidad. Un gráfico se dibuja de principio a fin: las recepciones RC-00018 y RC-00021, los lotes de chapa de acero y de pintura que trajeron, la orden de trabajo WO-00042 que los usó, el lote de soportes y los dos envíos que lo llevaron a los clientes."
 			}
 		},
 		"demo": {
@@ -9475,7 +9503,10 @@
 					"projects": "Proyectos",
 					"pages": "Páginas",
 					"analytics": "Analytics",
-					"settings": "Ajustes"
+					"settings": "Ajustes",
+					"production": "Producción",
+					"scheduling": "Programación",
+					"inventory": "Inventario"
 				},
 				"panel": {
 					"projects": "Proyectos",
@@ -9500,7 +9531,8 @@
 				"website": "Sitio web",
 				"mobile": "App móvil",
 				"platform": "API de la plataforma",
-				"handbook": "Manual del equipo"
+				"handbook": "Manual del equipo",
+				"launch": "Lanzamiento de producto"
 			},
 			"people": {
 				"adam": {
@@ -9577,8 +9609,11 @@
 					"contrast": "Revisar el contraste de color en ajustes",
 					"export": "Añadir exportación CSV a los informes",
 					"cache": "Cachear las listas de proyectos en el servidor",
-					"darkMode": "Lanzar el modo oscuro de la documentación"
-				}
+					"darkMode": "Lanzar el modo oscuro de la documentación",
+					"workOrder": "WO-00042 Soporte, acero",
+					"packaging": "Aprobar el nuevo embalaje"
+				},
+				"launchKey": "LP"
 			},
 			"views": {
 				"projectKey": "WEB",
@@ -10502,13 +10537,147 @@
 						}
 					}
 				}
+			},
+			"schedule": {
+				"place": "Programación",
+				"tabs": {
+					"timeline": "Cronograma",
+					"board": "Tablero",
+					"staffing": "Personal",
+					"capacity": "Capacidad"
+				},
+				"planAgain": "Replanificar",
+				"planned": "Planificado ahora mismo",
+				"changed": "CNC 2 está parada desde el último plan",
+				"centers": "Centros de trabajo",
+				"names": {
+					"drill": "Taladro de columna",
+					"pack": "Embalaje"
+				},
+				"down": "Parada · MO-00017",
+				"jobs": {
+					"cut": "Corte",
+					"weld": "Soldadura",
+					"mill": "Fresado",
+					"drill": "Taladrado",
+					"paint": "Pintura",
+					"pack": "Embalaje"
+				},
+				"legend": {
+					"ready": "Lista",
+					"progress": "En curso",
+					"waiting": "En espera",
+					"closed": "Cerrado"
+				}
+			},
+			"worklist": {
+				"place": "Planificación",
+				"tabs": {
+					"worklist": "Lista de trabajo",
+					"planned": "Órdenes planificadas",
+					"demand": "Demanda prevista"
+				},
+				"run": "Ejecutar planificación",
+				"open": "Abiertas ({{count}})",
+				"lastRun": "Última ejecución hoy, 06:00",
+				"create": "Crear orden",
+				"apply": "Aplicar",
+				"dismiss": "Descartar",
+				"kinds": {
+					"order": "Pedir",
+					"make": "Fabricar",
+					"expedite": "Adelantar",
+					"defer": "Aplazar"
+				},
+				"pieces": "{{count}} uds.",
+				"items": {
+					"bracket": {
+						"name": "Soporte, acero",
+						"why": "Faltan 40 en la semana 44: pedido SO-00012",
+						"due": "Vence el 26 oct"
+					},
+					"sheet": {
+						"name": "Chapa de acero, 3 mm",
+						"why": "Faltan 120 en la semana 43: componentes para WO-00045",
+						"due": "Vence el 19 oct"
+					},
+					"frame": {
+						"name": "Bastidor, trasero",
+						"why": "Se necesita en la semana 43. Adelantar: WO-00045",
+						"due": "28 oct → 21 oct"
+					},
+					"paint": {
+						"name": "Pintura, verde",
+						"why": "Por debajo de su stock de seguridad desde la semana 45",
+						"due": "Vence el 2 nov"
+					},
+					"hinge": {
+						"name": "Placa de bisagra",
+						"why": "No se necesita antes de la semana 46. Aplazar: WO-00051",
+						"due": "30 oct → 9 nov"
+					},
+					"bolts": {
+						"name": "Tornillo, M8",
+						"why": "Faltan 400 en la semana 46: componentes para WO-00051",
+						"due": "Vence el 9 nov"
+					}
+				},
+				"toast": "Borrador de la orden de trabajo WO-00052 creado"
+			},
+			"trace": {
+				"place": "Lotes",
+				"lot": "L-2412-07",
+				"item": "Soporte, acero",
+				"status": "En stock",
+				"tabs": {
+					"lot": "Lote",
+					"trace": "Trazabilidad",
+					"movements": "Movimientos",
+					"history": "Historial"
+				},
+				"madeFrom": "Fabricado con",
+				"sentOut": "Envíos",
+				"where": "Dónde está",
+				"rack": "Estantería B-03",
+				"made": "Fabricado por",
+				"order": "Orden de trabajo WO-00042",
+				"good": "Válido hasta",
+				"noExpiry": "Sin fecha de caducidad",
+				"receiptA": {
+					"title": "RC-00018",
+					"detail": "Harbour Metals"
+				},
+				"receiptB": {
+					"title": "RC-00021",
+					"detail": "Quillon Paints"
+				},
+				"materialA": {
+					"title": "S-8841",
+					"detail": "Chapa de acero"
+				},
+				"materialB": {
+					"title": "P-0412",
+					"detail": "Pintura, verde"
+				},
+				"job": {
+					"title": "WO-00042",
+					"detail": "Corte, soldadura, pintura"
+				},
+				"shipmentA": {
+					"title": "SH-00031",
+					"detail": "Kestrel Marine"
+				},
+				"shipmentB": {
+					"title": "SH-00034",
+					"detail": "Harrow Valley"
+				}
 			}
 		},
 		"home": {
 			"hero": {
 				"title": "Planifica el trabajo.",
 				"titleAccent": "Olvídate del papeleo.",
-				"description": "Margaya reúne tareas, ciclos, documentos y triaje en un espacio de trabajo rápido, con un asistente de IA que puedes activar para responder preguntas y hacer cambios. Escribe una tarea, hazla avanzar y vuelve a lo que de verdad importa.",
+				"description": "Margaya es un solo lugar para equipos y fábricas. Planifica proyectos, escribe los documentos, dirige la planta y controla el stock, todo en tu propio servidor. Activa solo las partes que uses.",
 				"primaryCta": "Empezar",
 				"secondaryCta": "Alójalo tú mismo"
 			},
@@ -10532,27 +10701,28 @@
 				}
 			},
 			"views": {
-				"eyebrow": "Vistas",
-				"title": "Un proyecto, cinco formas de verlo.",
-				"description": "Tablero, lista, hoja de cálculo, calendario y Gantt comparten las mismas tareas, así que cambiar de vista nunca significa copiar trabajo.",
+				"eyebrow": "Ve el trabajo",
+				"title": "Un solo lugar, todas las formas de ver el trabajo.",
+				"description": "El tablero, el calendario y el Gantt muestran las mismas tareas. Una orden de trabajo también es una tarjeta del tablero, y el plan de máquinas muestra cuándo se hace cada trabajo.",
 				"tabsLabel": "Vistas del proyecto",
 				"tabs": {
 					"board": "Tablero",
 					"list": "Lista",
 					"spreadsheet": "Hoja de cálculo",
 					"calendar": "Calendario",
-					"gantt": "Gantt"
+					"gantt": "Gantt",
+					"schedule": "Plan de máquinas"
 				}
 			},
 			"plan": {
 				"eyebrow": "Planifica",
-				"title": "Ciclos, módulos y estimaciones cuando los necesites.",
-				"description": "Agrupa el trabajo en periodos y temas, y sigue el progreso en tiempo real. Las tareas del día a día siguen siendo igual de ligeras."
+				"title": "Planifica el proyecto. Planifica la fábrica.",
+				"description": "Escribe el plan en una página junto a las tareas, reparte el trabajo en ciclos y mira cómo baja lo que queda. Para la fábrica, Margaya compara los pedidos con el stock y te dice qué fabricar, qué comprar y por qué."
 			},
 			"ai": {
 				"eyebrow": "IA",
 				"title": "Pregúntale. Deja que lo haga. Tú confirmas.",
-				"description": "Preguntar a la IA responde a partir de tus tareas en vivo, con gráficos y las tareas que ha usado. El modo Crear convierte una petición en cambios que revisas y confirmas, y los agentes se encargan de tareas como un compañero más."
+				"description": "Pregunta por tareas, pedidos y stock y recibe una respuesta con sus fuentes. El modo Crear convierte una petición en cambios, y tú los confirmas antes de que se guarde nada. La IA está desactivada hasta que la actives y funciona con el modelo que elijas."
 			},
 			"ownIt": {
 				"eyebrow": "Hazlo tuyo",
@@ -10598,7 +10768,7 @@
 				"items": {
 					"selfHost": {
 						"question": "¿Puedo alojar Margaya yo mismo?",
-						"answer": "Sí. Ejecútalo con Docker Compose en un solo servidor o en Kubernetes con el chart oficial de Helm. Necesitas un contenedor de aplicación y una base de datos PostgreSQL. La guía de instalación cubre las variables de entorno, el almacenamiento y los proxies inversos."
+						"answer": "Sí. Ejecútalo con Docker Compose en un solo servidor o en Kubernetes con el chart oficial de Helm. Necesitas un contenedor de aplicación y una base de datos PostgreSQL. Redis es opcional. La guía de instalación cubre las variables de entorno, el almacenamiento y los proxies inversos."
 					},
 					"data": {
 						"question": "¿De quién son mis datos?",
@@ -10614,7 +10784,7 @@
 					},
 					"ai": {
 						"question": "¿Margaya tiene IA? ¿Está activada por defecto?",
-						"answer": "Sí, y no. Preguntar a la IA, el modo Crear, la ayuda de redacción, las sugerencias de triaje y los agentes de IA vienen integrados, pero siguen desactivados hasta que un administrador de la instancia conecta un modelo y un espacio de trabajo activa la IA. Cada cambio que propone la IA se te muestra primero y se puede deshacer."
+						"answer": "Sí, y está desactivada por defecto. Primero un administrador conecta un modelo: Claude, o uno que ejecutes tú mismo con Ollama o vLLM. La IA solo lee lo que la persona que pregunta ya puede ver. En el modo Crear confirmas cada cambio antes de que se guarde, y puedes deshacerlo durante una hora."
 					},
 					"manufacturing": {
 						"question": "¿Puedo gestionar una fábrica con Margaya?",
@@ -10714,6 +10884,25 @@
 				},
 				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Hecho para alojarlo tú mismo"
+			},
+			"run": {
+				"eyebrow": "El día a día",
+				"title": "Todos saben qué viene después.",
+				"description": "La bandeja de entrada te trae lo que necesita respuesta. En la planta, la gente inicia un trabajo y registra las piezas buenas en un móvil, una tableta o una pantalla compartida, y todos ven al instante que una máquina se ha parado."
+			},
+			"know": {
+				"eyebrow": "Saber qué ha pasado",
+				"title": "Crea el gráfico. Rastrea el lote.",
+				"description": "Convierte tus tareas en gráficos y mira en el registro de auditoría quién cambió qué. En la fábrica, sigue cualquier lote hacia atrás hasta la entrega de la que salió y hacia delante hasta los clientes que lo recibieron."
+			},
+			"tours": {
+				"views": "Más sobre las vistas",
+				"plan": "Más sobre la planificación",
+				"docs": "Más sobre los documentos",
+				"automate": "Más sobre las integraciones",
+				"ai": "Más sobre la IA",
+				"manufacturing": "Más sobre la fabricación",
+				"selfHost": "Más sobre el autoalojamiento"
 			}
 		},
 		"pages": {
@@ -10801,6 +10990,10 @@
 					"keyboard": {
 						"title": "Todo a un atajo de distancia.",
 						"body": "Pulsa Ctrl K para buscar, saltar y ejecutar comandos. Para lo demás, basta con una tecla."
+					},
+					"yourWork": {
+						"title": "Tu trabajo, en todos los proyectos",
+						"body": "Una lista para cada pregunta: lo que tienes asignado, lo que has creado y lo que sigues, con estado, prioridad y fechas de vencimiento."
 					}
 				},
 				"cta": {
@@ -10940,7 +11133,7 @@
 					},
 					"agents": {
 						"title": "Agentes de IA",
-						"body": "Los agentes son miembros a los que puedes asignar tareas. Preguntan a una persona cuando se atascan, esperan aprobación antes de escribir, se ejecutan según un calendario y pueden usar herramientas de otros servidores MCP que conectes."
+						"body": "Los agentes son miembros a los que puedes asignar tareas. Preguntan a una persona cuando se atascan, esperan aprobación antes de los cambios arriesgados, se ejecutan según un calendario y pueden usar herramientas de otros servidores MCP que conectes. También puedes hacer que todos los cambios esperen aprobación."
 					},
 					"privacy": {
 						"title": "Tu modelo, tus reglas",
@@ -10990,7 +11183,7 @@
 				"sections": {
 					"floor": {
 						"title": "Una planta que informa por sí sola",
-						"body": "Los operarios inician un trabajo, siguen sus pasos y registran las piezas buenas y desechadas en un móvil, una tableta o una pantalla compartida. El stock, la programación y cada pantalla abierta se actualizan al instante."
+						"body": "Los operarios inician un trabajo, siguen sus pasos y registran las piezas buenas y desechadas en un móvil, una tableta o una pantalla compartida. El stock, la programación y cada pantalla abierta, incluidas las de pared, se actualizan al instante."
 					},
 					"plan": {
 						"title": "Planifica con cifras reales",
@@ -11606,7 +11799,10 @@
 			"fenced": "Dentro del periodo congelado (semana {{week}}): conviértela en una orden",
 			"more_one": "y {{count}} más",
 			"more_many": "y {{count}} más",
-			"more_other": "y {{count}} más"
+			"more_other": "y {{count}} más",
+			"lateStart_one": "(debería haberse empezado hace {{count}} día)",
+			"lateStart_many": "(debería haberse empezado hace {{count}} días)",
+			"lateStart_other": "(debería haberse empezado hace {{count}} días)"
 		},
 		"runs": {
 			"run": "Ejecutar planificación",
@@ -14370,7 +14566,7 @@
 				"confirmPassword": "Confirma tu contraseña",
 				"continue": "Continuar",
 				"setupTitle": "Añade Margaya a tu aplicación de autenticación",
-				"setupHint": "Introduce esta clave de configuración en tu aplicación y luego el código de 6 dígitos que muestra.",
+				"setupHint": "Escanea este código con tu aplicación de autenticación o introduce la clave de configuración a mano. Después escribe el código de 6 dígitos que muestra.",
 				"setupKey": "Clave de configuración",
 				"openApp": "Abrir en una aplicación de autenticación de este dispositivo",
 				"code": "Código de autenticación",
@@ -14387,7 +14583,8 @@
 				"requiredHint": "Este servidor exige la autenticación en dos pasos, por lo que no se puede desactivar. Si pierdes tu dispositivo y tus códigos de recuperación, un administrador de la instancia puede restablecerla.",
 				"setupRequiredTitle": "Configura la autenticación en dos pasos para continuar",
 				"setupRequiredHint": "Este servidor exige la autenticación en dos pasos para toda cuenta con contraseña. Necesitarás una aplicación de autenticación.",
-				"signOutInstead": "O cerrar sesión"
+				"signOutInstead": "O cerrar sesión",
+				"qrLabel": "Código para escanear con tu aplicación de autenticación"
 			},
 			"challenge": {
 				"title": "Autenticación en dos pasos",
@@ -15057,11 +15254,11 @@
 			"description": "Descripciones listas para usar. Recórtalas si lo necesitas, pero mantén los datos tal como están.",
 			"long": {
 				"label": "Unas 150 palabras",
-				"text": "Margaya es una plataforma de gestión de proyectos de código abierto pensada para equipos que quieren planificar y entregar trabajo sin que la herramienta se convierta en un trabajo más. Las tareas avanzan por vistas de tablero, lista, hoja de cálculo, calendario y Gantt de los mismos datos. Los ciclos, los módulos, las estimaciones y una bandeja de recepción están ahí cuando un equipo necesita planificar, y no estorban cuando no hace falta. Los equipos escriben documentos juntos al lado de sus tareas, recogen solicitudes en tableros públicos y siguen el progreso con analíticas y un registro de auditoría. Una API REST con descripción OpenAPI, webhooks, un servidor MCP e integraciones con GitHub, Gitea, Slack, Discord y otros servicios conectan Margaya con el resto de herramientas del equipo. La interfaz está disponible en 20 idiomas. Margaya se publica bajo la GNU AGPL-3.0, con una licencia comercial para usarlo sin sus condiciones, y funciona en un único servidor con Docker, o en Kubernetes con Helm."
+				"text": "Margaya es una plataforma de código abierto para gestión de proyectos y fabricación, pensada para equipos que quieren planificar y entregar trabajo sin que la herramienta se convierta en un trabajo más. Las tareas avanzan por vistas de tablero, lista, hoja de cálculo, calendario y Gantt de los mismos datos. Los ciclos, los módulos, las estimaciones y una bandeja de recepción están ahí cuando un equipo necesita planificar, y no estorban cuando no hace falta. Los equipos escriben documentos juntos al lado de sus tareas, recogen solicitudes en tableros públicos y siguen el progreso con analíticas y un registro de auditoría. Una fábrica puede activar uno a uno los módulos de artículos, stock, compras, producción, programación, calidad, mantenimiento, ventas y servicio técnico, sobre las mismas tareas, páginas y permisos. Una API REST con descripción OpenAPI, webhooks, un servidor MCP e integraciones con GitHub, Gitea, Slack, Discord y otros servicios conectan Margaya con el resto de herramientas del equipo. La interfaz está disponible en 20 idiomas. Margaya se publica bajo la GNU AGPL-3.0, con una licencia comercial para usarlo sin sus condiciones, y funciona en un único servidor con Docker, o en Kubernetes con Helm."
 			},
 			"short": {
 				"label": "Unas 50 palabras",
-				"text": "Margaya es una plataforma de gestión de proyectos de código abierto para equipos que quieren responsabilidades claras sin procesos pesados. Los equipos planifican el trabajo en tableros, listas, hojas de cálculo, calendarios y diagramas de Gantt, escriben documentos junto a las tareas y conectan sus herramientas mediante una API REST y MCP. Margaya se ejecuta en un servidor propio, gratis y de código abierto bajo la GNU AGPL-3.0."
+				"text": "Margaya es un espacio de trabajo de código abierto para equipos y fábricas que quieren responsabilidades claras sin procesos pesados. Planifica el trabajo en tableros, listas, hojas de cálculo, calendarios y diagramas de Gantt, escribe documentos junto a las tareas, dirige la fábrica con órdenes de trabajo, stock y una página de planta, y conecta tus herramientas mediante una API REST y MCP. Ejecútalo en tu propio servidor, gratis y de código abierto bajo la GNU AGPL-3.0."
 			},
 			"title": "Textos de presentación"
 		},
@@ -15167,7 +15364,7 @@
 			"doTitle": "Sí, por favor",
 			"title": "Uso de la marca"
 		},
-		"headline": "Margaya es una herramienta de gestión de proyectos de código abierto que puedes ejecutar en tu propio servidor.",
+		"headline": "Margaya es un software de código abierto para gestión de proyectos y fabricación que puedes ejecutar en tu propio servidor.",
 		"intro": "Descripciones cortas y largas, logotipos, capturas de pantalla, colores y tipografía, listos para artículos, vídeos y charlas. Todo lo que aparece en esta página puede usarse para la cobertura editorial de Margaya.",
 		"logos": {
 			"description": "Usa el logotipo completo siempre que haya espacio y el icono cuando el espacio sea reducido. Cada archivo tiene una dirección permanente a la que puedes enlazar.",
@@ -17714,6 +17911,12 @@
 				"discount_percent": "% de descuento",
 				"lot_number": "Número de lote"
 			}
+		},
+		"off": {
+			"noAccess": "Necesitas permiso para usar la IA en este espacio de trabajo.",
+			"manager": "La IA está desactivada en este espacio de trabajo.",
+			"openSettings": "Abrir los ajustes de IA",
+			"member": "La IA está desactivada en este espacio de trabajo. Un administrador puede activarla."
 		}
 	},
 	"inspections": {
@@ -29039,7 +29242,7 @@
 		"title": "Costes",
 		"exchange": {
 			"title": "Tipos de cambio",
-			"hint": "Lo que vale una unidad de una moneda en {{company}}, la moneda de la empresa. Las órdenes de trabajo los usan cuando las tarifas de arriba están en otra moneda. Cada coste conserva el tipo que usó.",
+			"hint": "Lo que vale una unidad de una moneda en {{company}}, la moneda de la empresa. Las compras, los documentos de venta y las órdenes de trabajo en otra moneda usan estos tipos, según el de su día. Cada uno conserva el tipo que usó.",
 			"empty": "Todavía no hay tipos de cambio.",
 			"row": "1 {{currency}} = {{rate}} {{company}}",
 			"currency": "Moneda",
@@ -29420,7 +29623,10 @@
 			"noMtbf": "No hay fallos con tiempo de funcionamiento en este periodo.",
 			"periodTooLong": "El periodo puede durar como máximo 2 años.",
 			"periodYear": "Elige fechas entre 2000 y 2100.",
-			"footnoteHeard": "El tiempo de parada cuenta el tiempo que una orden marcada como Parado mantuvo detenido un centro de trabajo; las órdenes que se solapan cuentan una vez. El tiempo de reparación va desde que empezó el trabajo (o se creó la orden) hasta que se completó. El tiempo entre fallos es el tiempo de funcionamiento dividido entre las órdenes de reparación creadas: el tiempo de funcionamiento sale de las señales de máquina del centro de trabajo mientras se recibían y, para el resto, de su horario laboral menos el tiempo de parada."
+			"footnoteHeard": "El tiempo de parada cuenta el tiempo que una orden marcada como Parado mantuvo detenido un centro de trabajo; las órdenes que se solapan cuentan una vez. El tiempo de reparación va desde que empezó el trabajo (o se creó la orden) hasta que se completó. El tiempo entre fallos es el tiempo de funcionamiento dividido entre las órdenes de reparación creadas: el tiempo de funcionamiento sale de las señales de máquina del centro de trabajo mientras se recibían y, para el resto, de su horario laboral menos el tiempo de parada.",
+			"preventiveOverdue": "Preventivas, vencidas",
+			"preventiveDueToday": "Preventivas, vencen hoy",
+			"preventiveDueSoon": "Preventivas, vencen esta semana"
 		},
 		"orderForm": {
 			"asset": "Activo",
@@ -29608,7 +29814,8 @@
 			"what": "¿Qué ocurre?",
 			"where": "¿Dónde?",
 			"intro": "Cuéntale a mantenimiento qué pasa. Lo verán de inmediato.",
-			"optional": "Detalles opcionales"
+			"optional": "Detalles opcionales",
+			"offAction": "Abrir ajustes"
 		},
 		"scoreboard": {
 			"alert": "Requiere atención",
@@ -31024,8 +31231,8 @@
 				"all": "Todos",
 				"allSources": "Todos los orígenes"
 			},
-			"emptyTitle": "Todavía no hay lotes de inspección",
-			"emptyDescription": "Los lotes se abren desde las recepciones, operaciones y órdenes terminadas que tienen un plan activo, o a mano.",
+			"emptyTitle": "No hay lotes de inspección abiertos",
+			"emptyDescription": "Los lotes se abren desde las recepciones, operaciones y órdenes terminadas que tienen un plan activo, o a mano. Los lotes ya decididos están en Estado.",
 			"emptyFilteredTitle": "Ningún lote coincide",
 			"emptyFilteredDescription": "Prueba con otra búsqueda u otro filtro.",
 			"notFoundTitle": "Lote no encontrado",
@@ -32018,7 +32225,8 @@
 			"supplier_return": "Devolución a proveedor",
 			"service_return": "Devolución de cliente",
 			"item": "Artículo",
-			"inventory_lot": "Lote o número de serie"
+			"inventory_lot": "Lote o número de serie",
+			"inspection_lot": "Lote de inspección"
 		},
 		"recordNcrs": {
 			"title": "No conformidades",
@@ -34210,8 +34418,8 @@
 	"moduleIntro": {
 		"allDone": "Configuración terminada. Oculta esta presentación cuando quieras.",
 		"checklist": "Lista de configuración",
-		"dismiss": "Ocultar esta presentación",
-		"dismissed": "Presentación oculta. Vuelve a mostrarla desde Ayuda.",
+		"dismiss": "Ocultar esta línea",
+		"dismissed": "Oculta. La bombilla de la barra superior sigue mostrando los primeros pasos.",
 		"glossary": "Glosario",
 		"modules": {
 			"costing": {
@@ -34275,7 +34483,11 @@
 				"title": "Te damos la bienvenida a Servicio técnico"
 			}
 		},
-		"progress": "{{done}} de {{total}} completados"
+		"progress": "{{done}} de {{total}} completados",
+		"start": {
+			"text": "Aquí todavía no hay nada configurado.",
+			"steps": "Ver los primeros pasos"
+		}
 	},
 	"pdf": {
 		"bom": {
@@ -35501,7 +35713,7 @@
 				"viewFound": "Encontradas",
 				"viewUncounted": "Sin contar"
 			},
-			"missingDescription": "Puede que se haya eliminado o que el enlace sea incorrecto.",
+			"missingDescription": "Se eliminó o no puedes abrirlo.",
 			"missingTitle": "Recuento no encontrado",
 			"more": "Mostrar más",
 			"new": "Nuevo recuento",
@@ -35806,7 +36018,7 @@
 			"noMatchDescription": "Prueba con otra búsqueda o borra los filtros.",
 			"noMatchTitle": "Ningún documento coincide",
 			"noStockPosted": "Solo cantidades; el stock no ha cambiado",
-			"notFoundDescription": "Puede que se haya eliminado o que el enlace sea incorrecto.",
+			"notFoundDescription": "Se eliminó o no puedes abrirlo.",
 			"notFoundTitle": "Documento no encontrado",
 			"number": "Número",
 			"numbering": {
@@ -36177,7 +36389,7 @@
 			"itemCount_one": "{{count}} artículo",
 			"itemCount_other": "{{count}} artículos",
 			"lastCounted": "Último recuento",
-			"missingDescription": "Puede que se haya eliminado o que pertenezca a otro espacio de trabajo.",
+			"missingDescription": "Se eliminó o no puedes abrirla.",
 			"missingTitle": "Ubicación no encontrada",
 			"movementsEmpty": "No ha entrado ni salido nada de esta ubicación.",
 			"neverCounted": "Nunca",
@@ -36642,7 +36854,8 @@
 				"average": "Media",
 				"incoming": "Entrando por pedidos de compra",
 				"late": "Con retraso, vencía el {{date}}",
-				"due": "Vence el {{date}}"
+				"due": "Vence el {{date}}",
+				"coverYear": "Más de un año de cobertura"
 			}
 		},
 		"tabs": {
@@ -36675,7 +36888,7 @@
 			"emptyDescription": "Embala el stock en cajas y palés que se mueven y se envían como uno solo, cada uno con su propia etiqueta.",
 			"back": "Unidades de manipulación",
 			"missingTitle": "Unidad de manipulación no encontrada",
-			"missingDescription": "Puede que se haya eliminado o que el enlace sea incorrecto.",
+			"missingDescription": "Se eliminó o no puedes abrirla.",
 			"failed": "No se pudo cambiar la unidad",
 			"kinds": {
 				"box": "Caja",
@@ -38315,7 +38528,7 @@
 				"files": "Archivos",
 				"history": "Historial",
 				"items": "Artículos y precios",
-				"missingDescription": "Se eliminó o el enlace es incorrecto.",
+				"missingDescription": "Se eliminó o no puedes abrirlo.",
 				"missingTitle": "Proveedor no encontrado",
 				"none": "Ninguno",
 				"orders_many": "{{count}} pedidos",
@@ -38592,7 +38805,7 @@
 			},
 			"create": {
 				"title": "Nueva factura",
-				"description": "Elige el proveedor y los pedidos a los que corresponde la factura. Las líneas se rellenan con lo que ha llegado y aún no se ha facturado.",
+				"description": "Elige el proveedor y los pedidos a los que corresponde la factura. Las líneas se rellenan con lo que ha llegado y aún no se ha facturado. La primera factura de un pedido incluye también sus costes de preparación y de envío.",
 				"submit": "Crear factura",
 				"dateHint": "Si se deja vacío, hoy.",
 				"orders": "Pedidos",
@@ -38637,7 +38850,9 @@
 				"fromOrdersTitle": "Añadir desde pedidos",
 				"fromOrdersHint": "Añade lo que se ha recibido de los pedidos elegidos y aún no cuenta ninguna factura, una línea por cada línea de pedido.",
 				"fromOrdersSubmit": "Añadir líneas",
-				"nothingToAdd": "No hay nada recibido y sin facturar en los pedidos de este proveedor en esta moneda."
+				"nothingToAdd": "No hay nada recibido y sin facturar en los pedidos de este proveedor en esta moneda.",
+				"setupCharge": "Preparación: {{line}}",
+				"shippingCharge": "Gastos de envío, {{order}}"
 			},
 			"totals": {
 				"subtotal": "Subtotal",
@@ -39577,7 +39792,8 @@
 				"reportRest": "Notificar {{quantity}} como bueno y terminar",
 				"short": "Terminar con menos piezas",
 				"shortReason": "¿Por qué se termina con menos piezas?",
-				"title": "Terminar"
+				"title": "Terminar",
+				"openNext": "Abrir {{name}}"
 			},
 			"gone": {
 				"description": "Se quitó o no puedes ver su orden.",
@@ -39687,7 +39903,9 @@
 				"ended_many": "Turno terminado. Se detuvieron {{count}} temporizadores.",
 				"ended_one": "Turno terminado. Se detuvo {{count}} temporizador.",
 				"ended_other": "Turno terminado. Se detuvieron {{count}} temporizadores.",
-				"today": "Hoy: {{time}}"
+				"today": "Hoy: {{time}}",
+				"endAndClockOut": "Terminar el turno y fichar la salida",
+				"endOnly": "Solo parar mi trabajo"
 			},
 			"someone": "Alguien",
 			"start": {
@@ -40655,7 +40873,10 @@
 				"recordMissing": "El registro de producción todavía no está preparado.",
 				"recordNotConfirmed": "El registro de producción todavía no está confirmado.",
 				"recordOutOfDate": "El registro de producción cambió después de confirmarse.",
-				"workCenterInactive": "El centro de trabajo {{workCenter}}, donde se hace {{operation}}, está desactivado."
+				"workCenterInactive": "El centro de trabajo {{workCenter}}, donde se hace {{operation}}, está desactivado.",
+				"materialNotIssued_one": "De un material ha salido menos de lo que usaron las piezas terminadas. Una vez cerrada la orden, ya no se le podrá dar salida.",
+				"materialNotIssued_many": "De {{count}} materiales ha salido menos de lo que usaron las piezas terminadas. Una vez cerrada la orden, ya no se les podrá dar salida.",
+				"materialNotIssued_other": "De {{count}} materiales ha salido menos de lo que usaron las piezas terminadas. Una vez cerrada la orden, ya no se les podrá dar salida."
 			},
 			"rules": {
 				"cancelled": "se cancela una orden de trabajo",
@@ -41145,7 +41366,7 @@
 				"chooseSupplier": "Elegir un proveedor",
 				"supplierOption": "{{name}} ({{days}} días)",
 				"noSuppliers": "Ningún proveedor hace este proceso todavía. Abre un proveedor y añádelo en Procesos externos.",
-				"quantityHint": "Si se deja vacío: {{quantity}}",
+				"quantityHint": "Déjalo vacío para enviar todo: {{quantity}}.",
 				"done": "Pedido de compra {{number}} creado",
 				"status": {
 					"ordered": "Fuera",
@@ -41233,7 +41454,7 @@
 			"delivered": "Entregada con {{number}}",
 			"from": "Sacar de",
 			"toLabel": "Llevar a",
-			"quantityHint": "Si se deja vacío: {{quantity}}",
+			"quantityHint": "Cantidad solicitada: {{quantity}}",
 			"cancelTitle": "¿Cancelar la solicitud {{number}}?",
 			"cancelDescription": "Sale de la cola del almacén y no se lleva nada.",
 			"cancelAction": "Cancelar solicitud"
@@ -41762,7 +41983,8 @@
 			"notIn": "No has fichado la entrada",
 			"off": {
 				"description": "Un admin puede activarlo en Personas, en Ajustes.",
-				"title": "El fichaje está desactivado"
+				"title": "El fichaje está desactivado",
+				"action": "Abrir ajustes"
 			},
 			"out": "Salida fichada",
 			"shift": "{{name}}, de {{from}} a {{to}}",
@@ -41771,7 +41993,14 @@
 			"today": "Hoy",
 			"todayPlanned": "Planificado hoy",
 			"todayTitle": "Horas de hoy",
-			"week": "Esta semana"
+			"week": "Esta semana",
+			"timers": {
+				"title_one": "Un temporizador de trabajo sigue en marcha",
+				"title_many": "{{count}} temporizadores de trabajo siguen en marcha",
+				"title_other": "{{count}} temporizadores de trabajo siguen en marcha",
+				"description": "Has fichado la salida, pero el tiempo de tu trabajo sigue contando.",
+				"stop": "Detener mis temporizadores"
+			}
 		},
 		"hours": {
 			"allDepartments": "Todos los departamentos",
@@ -42075,7 +42304,7 @@
 				"removePass": "Retirar la autorización puntual de {{name}}",
 				"title": "Competencias para esta operación",
 				"youMay": "Puedes hacerlo",
-				"youMayNot": "No tienes esta competencia"
+				"youMayNot": "Aún no cumples este requisito"
 			},
 			"forGood": "No caduca nunca",
 			"give": {
@@ -42489,7 +42718,8 @@
 				"updated": "Ha cambiado un contratista",
 				"deleted": "Ha eliminado un contratista",
 				"skillChanged": "Ha cambiado la competencia de un contratista"
-			}
+			},
+			"accessEnded": "Acceso finalizado"
 		},
 		"suggestions": {
 			"new": "Nueva idea",
@@ -42846,7 +43076,9 @@
 				"footer": "Enviado por {{company}}",
 				"greeting": "Hola, {{name}}:",
 				"greetingNoName": "Hola:",
-				"subject": "Factura {{number}} de {{company}}"
+				"subject": "Factura {{number}} de {{company}}",
+				"creditSubject": "Factura de abono {{number}} de {{company}}",
+				"creditBody": "Le adjuntamos la factura de abono {{number}}."
 			},
 			"fields": {
 				"billTo": "Dirección de facturación",
@@ -42864,7 +43096,8 @@
 				"sent": "Enviada",
 				"status": "Estado",
 				"taxPercent": "Impuestos",
-				"terms": "Condiciones"
+				"terms": "Condiciones",
+				"creditReference": "Referencia"
 			},
 			"history": {
 				"changed": "Cambiada",
@@ -42953,7 +43186,8 @@
 				"description": "Úsalo cuando haya llegado todo el dinero.",
 				"note": "Nota",
 				"noteHint": "Por ejemplo, la referencia del banco. Solo la ve tu equipo.",
-				"title": "Marcar la factura {{number}} como pagada"
+				"title": "Marcar la factura {{number}} como pagada",
+				"creditDescription": "Úsalo cuando el dinero se haya devuelto al cliente o descontado de otra factura."
 			},
 			"pdf": {
 				"billTo": "Facturar a",
@@ -43302,7 +43536,8 @@
 				"sortNumber": "Número de pedido",
 				"sortOrderDate": "Fecha de pedido más reciente",
 				"to": "Pedido hasta",
-				"toShip": "Por enviar"
+				"toShip": "Por enviar",
+				"toInvoice": "Por facturar"
 			},
 			"make": {
 				"action": "Fabricar o comprar",
@@ -45247,7 +45482,8 @@
 				"labourLine": "Mano de obra de la intervención {{number}}",
 				"submit": "Crear borrador de factura",
 				"timeDescription": "Un borrador de factura con las horas y las piezas usadas. Puedes revisarlo antes de enviarlo.",
-				"title": "Facturar {{number}}"
+				"title": "Facturar {{number}}",
+				"hoursHintPart": "Hay {{total}} h registradas en la intervención, de las que {{hours}} h son facturables."
 			},
 			"late": "Con retraso desde el {{date}}",
 			"lines": {
@@ -46183,7 +46419,8 @@
 				"namePlaceholder": "Revisión anual",
 				"needUnit": "Elige un equipo.",
 				"needInterval": "Define los meses, las horas de funcionamiento o ambos.",
-				"hint": "Si defines ambos, cuenta lo que ocurra antes. Las horas de funcionamiento se cuentan a partir de las lecturas del equipo."
+				"hint": "Si defines ambos, cuenta lo que ocurra antes. Las horas de funcionamiento se cuentan a partir de las lecturas del equipo.",
+				"create": "Crear plan"
 			},
 			"every": {
 				"months_one": "Cada mes",
@@ -46401,13 +46638,15 @@
 	"tips": {
 		"none": "Todavía no hay consejos para esta página.",
 		"card": {
-			"counter": "Consejo {{current}} de {{total}}",
+			"counter": "{{current}} de {{total}}",
 			"next": "Siguiente",
 			"back": "Atrás",
 			"done": "Hecho",
 			"skip": "Omitir",
 			"never": "No volver a mostrar",
-			"offToast": "Los consejos de página están desactivados. Vuelve a activarlos desde Ayuda."
+			"offToast": "Los consejos de página están desactivados. Vuelve a activarlos desde Ayuda.",
+			"marker": "Consejo {{number}}: {{title}}",
+			"close": "Cerrar este consejo"
 		},
 		"help": {
 			"show": "Mostrar consejos para esta página",
@@ -46424,10 +46663,12 @@
 				"tabs": "Todo lo que tienes asignado, agrupado por fecha de vencimiento. Cambia la vista aquí."
 			},
 			"inbox": {
-				"tabs": "Aquí llegan las menciones, las asignaciones y las novedades. Abre una para ir a ella."
+				"tabs": "Aquí llegan las menciones, las asignaciones y las novedades. Abre una para ir a ella.",
+				"toolbar": "Elige <b>Todas</b> o <b>Menciones</b>. Los botones marcan todo como leído, filtran la lista y muestran lo que has pospuesto o archivado."
 			},
 			"projects": {
-				"new": "Haz clic en <b>Crear proyecto</b> para empezar uno desde una plantilla o desde cero."
+				"new": "Haz clic en <b>Crear proyecto</b> para empezar uno desde una plantilla o desde cero.",
+				"screen": "Aquí están todos los proyectos que puedes abrir. Haz clic en la estrella de un proyecto para tenerlo en tus favoritos."
 			},
 			"board": {
 				"views": "Cambia entre <b>Tablero</b>, <b>Lista</b>, <b>Calendario</b> y las demás vistas de este proyecto.",
@@ -46441,44 +46682,54 @@
 			"task": {
 				"title": "Haz clic en el título o en la descripción para editarlos. Los cambios se guardan solos.",
 				"properties": "Define aquí el estado, las personas, las fechas y las etiquetas.",
-				"activity": "Comenta aquí. Escribe <b>@</b> para mencionar a alguien."
+				"activity": "Comenta aquí. Escribe <b>@</b> para mencionar a alguien.",
+				"screen": "Una tarea: de qué trata, quién la hace y para cuándo, y todo lo que ha pasado con ella."
 			},
 			"pages": {
-				"new": "Haz clic en <b>Nueva página</b> para escribir notas, especificaciones o guías junto al trabajo."
+				"new": "Haz clic en <b>Nueva página</b> para escribir notas, especificaciones o guías junto al trabajo.",
+				"screen": "Las páginas contienen las notas, especificaciones y guías de este proyecto. Una página puede tener sus propias páginas."
 			},
 			"page": {
-				"editor": "Escribe <b>/</b> para títulos, listas, tablas, imágenes y más."
+				"editor": "Escribe <b>/</b> para títulos, listas, tablas, imágenes y más.",
+				"screen": "Tus cambios se guardan mientras escribes, y quienes están aquí al mismo tiempo los ven al instante."
 			},
 			"whiteboards": {
-				"new": "Haz clic en <b>Nueva pizarra</b> para dibujar, planificar o dirigir un taller en equipo."
+				"new": "Haz clic en <b>Nueva pizarra</b> para dibujar, planificar o dirigir un taller en equipo.",
+				"screen": "Las pizarras son dibujos compartidos. Varias personas pueden dibujar en la misma a la vez."
 			},
 			"whiteboard": {
-				"toolbar": "Elige aquí una herramienta: lápiz, formas, notas adhesivas, texto y marcos."
+				"toolbar": "Elige aquí una herramienta: lápiz, formas, notas adhesivas, texto y marcos.",
+				"screen": "Los cambios se guardan solos, y ves dibujar a los demás en directo."
 			},
 			"settings": {
 				"search": "Busca cualquier ajuste por su nombre.",
-				"nav": "Los ajustes están agrupados: espacio de trabajo, trabajo, fabricación, seguridad, integraciones y tu cuenta."
+				"nav": "Los ajustes están agrupados: espacio de trabajo, trabajo, fabricación, seguridad, integraciones y tu cuenta.",
+				"screen": "Todos los ajustes del espacio de trabajo, sus módulos y tu cuenta, por grupos."
 			},
 			"inspections": {
-				"new": "Haz clic en <b>Empezar inspección</b> para rellenar una lista de comprobación."
+				"new": "Escribe las listas de comprobaciones en <b>Listas de comprobación</b>. Después, una inspección se empieza desde una tarea con <b>Añadir una inspección</b>.",
+				"screen": "Una inspección es una lista de comprobación que alguien rellena: cada punto se supera, falla o recoge una lectura."
 			},
 			"inspection": {
 				"page": "Responde a cada comprobación. Una comprobación fallida puede abrir una no conformidad."
 			},
 			"assets": {
 				"new": "Haz clic en <b>Añadir</b> para registrar una herramienta, una máquina o una ubicación.",
-				"search": "Busca por código o nombre, o escanea una etiqueta."
+				"search": "Busca por código o nombre, o escanea una etiqueta.",
+				"screen": "Herramientas, máquinas y lugares, cada uno con su código, su etiqueta y su historial."
 			},
 			"assetsAsset": {
-				"sections": "Los datos, el historial y los archivos del activo están en estas secciones."
+				"sections": "Una herramienta, una máquina o un lugar, con sus tareas e inspecciones. Imprime su etiqueta para que se pueda escanear."
 			},
 			"itemsItems": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos o carga datos de ejemplo para echar un vistazo.",
 				"new": "Haz clic en <b>Nuevo artículo</b> para añadir una pieza, un material o un producto.",
-				"search": "Busca por número o nombre. Los filtros acotan por tipo y categoría."
+				"search": "Busca por número o nombre. Los filtros acotan por tipo y categoría.",
+				"tab": "Cada pieza, material y producto que fabricas, compras o vendes. Abre uno para ver su método, su stock y sus archivos."
 			},
 			"itemsCategories": {
-				"new": "Haz clic en <b>Nueva categoría</b> para agrupar artículos, por ejemplo materia prima o producto terminado."
+				"new": "Haz clic en <b>Nueva categoría</b> para agrupar artículos, por ejemplo materia prima o producto terminado.",
+				"tab": "Las categorías agrupan tus artículos. Un artículo nuevo empieza con el tipo, la unidad y la trazabilidad de su categoría."
 			},
 			"itemsChanges": {
 				"tab": "Las solicitudes de cambio reúnen un cambio de diseño, su revisión y su liberación."
@@ -46497,22 +46748,27 @@
 			"inventoryStock": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos o carga datos de ejemplo para echar un vistazo.",
 				"receive": "Haz clic en <b>Recibir stock</b> para dar entrada a mercancía.",
-				"search": "Busca un artículo para ver cuánto hay, dónde y en qué lote."
+				"search": "Busca un artículo para ver cuánto hay, dónde y en qué lote.",
+				"tab": "Lo que hay disponible ahora, por artículo, ubicación y lote. Abre una fila para ver sus movimientos."
 			},
 			"inventoryDocuments": {
-				"new": "Haz clic en <b>Nuevo documento</b> para recibir, mover, dar salida o ajustar stock."
+				"new": "Haz clic en <b>Nuevo documento</b> para recibir, mover, dar salida o ajustar stock.",
+				"tab": "Un documento mueve stock: una recepción, un traslado, una salida o un ajuste. Nada cambia hasta que se contabiliza."
 			},
 			"inventoryMovements": {
 				"tab": "Cada cambio de stock, del más reciente al más antiguo. Nunca se sobrescribe nada."
 			},
 			"inventoryCounts": {
-				"new": "Haz clic en <b>Nuevo recuento</b> para contar un estante o todo el almacén."
+				"new": "Haz clic en <b>Nuevo recuento</b> para contar un estante o todo el almacén.",
+				"tab": "Cuenta lo que hay de verdad en la estantería. Las diferencias se corrigen al terminar el recuento."
 			},
 			"inventoryLocations": {
-				"new": "Haz clic en <b>Nueva ubicación</b> para añadir un almacén, un pasillo o un hueco de estantería."
+				"new": "Haz clic en <b>Nueva ubicación</b> para añadir un almacén, un pasillo o un hueco de estantería.",
+				"tab": "Los lugares donde se guarda el stock. Imprime una etiqueta para cada uno, para poder escanearlo."
 			},
 			"inventoryKanban": {
-				"new": "Haz clic en <b>Nueva tarjeta</b> para reponer un artículo cuando su ubicación se esté quedando vacía."
+				"new": "Haz clic en <b>Nueva tarjeta</b> para reponer un artículo cuando su ubicación se esté quedando vacía.",
+				"tab": "Cada tarjeta pide una reposición. Cuélgala donde se usa la mercancía y escanéala cuando el contenedor esté casi vacío."
 			},
 			"inventorySettings": {
 				"tab": "Aquí están los motivos, las reglas de almacenamiento y la aprobación de los cambios de stock."
@@ -46521,7 +46777,8 @@
 				"page": "Introduce lo que has contado. Las diferencias se contabilizan al terminar el recuento."
 			},
 			"inventoryDocument": {
-				"post": "Revisa las líneas y contabiliza el documento para mover el stock."
+				"post": "Revisa las líneas y contabiliza el documento para mover el stock.",
+				"screen": "Un documento de stock. Como borrador no cambia nada; una vez contabilizado, solo se puede anular."
 			},
 			"inventoryBin": {
 				"page": "Todo lo almacenado en esta ubicación, con lotes y cantidades."
@@ -46532,10 +46789,12 @@
 			"lotsLots": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos para empezar.",
 				"search": "Busca un lote o un número de serie para ver de dónde vino y adónde fue.",
-				"recall": "Haz clic en <b>Abrir una retirada</b> para rastrear un lote defectuoso hasta cada cliente."
+				"recall": "Haz clic en <b>Abrir una retirada</b> para rastrear un lote defectuoso hasta cada cliente.",
+				"tab": "Cada lote y cada número de serie, con su estado y dónde está ahora."
 			},
 			"lotsRecalls": {
-				"recall": "Haz clic en <b>Abrir una retirada</b> para encontrar cada lugar al que fue un lote."
+				"recall": "Haz clic en <b>Abrir una retirada</b> para encontrar cada lugar al que fue un lote.",
+				"tab": "Una retirada muestra cada lugar al que fue un lote, para no olvidar a nadie."
 			},
 			"lotsSettings": {
 				"tab": "Aquí están la numeración de lotes y las reglas de caducidad."
@@ -46549,19 +46808,24 @@
 			"maintenanceOrders": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos o carga datos de ejemplo para echar un vistazo.",
 				"new": "Haz clic en <b>Crear orden</b> cuando una máquina necesite una reparación.",
-				"search": "Busca órdenes. Los filtros muestran las abiertas, las atrasadas o las tuyas."
+				"search": "Busca órdenes. Los filtros muestran las abiertas, las atrasadas o las tuyas.",
+				"tab": "Reparaciones y mantenimiento planificado, lo más urgente primero. Abre una orden para registrar trabajo, piezas y tiempo de parada."
 			},
 			"maintenancePlans": {
-				"new": "Haz clic en <b>Añadir plan</b> para un servicio que se repite, por fecha o por horas de funcionamiento."
+				"new": "Haz clic en <b>Añadir plan</b> para un servicio que se repite, por fecha o por horas de funcionamiento.",
+				"tab": "Un plan crea por sí solo su siguiente orden cuando llega la fecha o se alcanzan las horas de funcionamiento."
 			},
 			"maintenanceWorkCenters": {
-				"new": "Haz clic en <b>Añadir centro de trabajo</b> por cada máquina o puesto donde se trabaja."
+				"new": "Haz clic en <b>Añadir centro de trabajo</b> por cada máquina o puesto donde se trabaja.",
+				"tab": "Las máquinas y estaciones de tu planta, con su estado y sus órdenes abiertas."
 			},
 			"maintenanceMachines": {
-				"new": "Haz clic en <b>Añadir máquina</b> para que una máquina informe por sí sola de si está en marcha o parada."
+				"new": "Haz clic en <b>Añadir máquina</b> para que una máquina informe por sí sola de si está en marcha o parada.",
+				"tab": "Máquinas que informan por sí solas. Margaya convierte sus señales en tiempo de marcha y paradas."
 			},
 			"maintenanceProcesses": {
-				"new": "Haz clic en <b>Añadir proceso</b> para tipos de trabajo, como soldadura o pintura."
+				"new": "Haz clic en <b>Añadir proceso</b> para tipos de trabajo, como soldadura o pintura.",
+				"tab": "Un proceso es un tipo de trabajo. Los centros de trabajo indican cuáles saben hacer, y las rutas de fabricación los piden."
 			},
 			"maintenanceFailureModes": {
 				"tab": "Pon nombre a las formas en que fallan las máquinas, para poder contar las reparaciones por causa."
@@ -46577,7 +46841,8 @@
 				"sections": "El trabajo, las piezas, el tiempo y el historial de esta orden."
 			},
 			"maintenancePlan": {
-				"edit": "Haz clic en <b>Editar</b> para cambiar cada cuánto se repite el trabajo."
+				"edit": "Haz clic en <b>Editar</b> para cambiar cada cuánto se repite el trabajo.",
+				"screen": "Qué hace este plan, cuándo vuelve a tocar y las órdenes que ha creado."
 			},
 			"maintenanceRequest": {
 				"form": "Indica qué máquina y qué falla. El equipo lo recibe al instante."
@@ -46592,14 +46857,16 @@
 			"productionOrders": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos o carga datos de ejemplo para echar un vistazo.",
 				"new": "Haz clic en <b>Nueva orden de trabajo</b> para planificar un trabajo.",
-				"more": "En <b>Más</b> puedes liberar varias órdenes a la vez."
+				"more": "En <b>Más</b> puedes liberar varias órdenes a la vez.",
+				"tab": "Las órdenes de trabajo, desde el borrador hasta el final. Abre una para ver sus operaciones, materiales y coste."
 			},
 			"productionQueue": {
 				"tab": "Lo que hará después cada centro de trabajo. Arrastra una tarjeta para cambiar el orden.",
 				"floor": "Haz clic en <b>Planta</b> para abrir la pantalla de botones grandes que usan los operarios."
 			},
 			"productionInstructions": {
-				"new": "Haz clic en <b>Nueva instrucción</b> para escribir un trabajo paso a paso con fotos y comprobaciones."
+				"new": "Haz clic en <b>Nueva instrucción</b> para escribir un trabajo paso a paso con fotos y comprobaciones.",
+				"tab": "El trabajo paso a paso que los operarios ven en la máquina, con versiones, para que todos sigan la misma."
 			},
 			"productionDashboard": {
 				"tab": "Producción, órdenes atrasadas y paradas por motivo, en directo."
@@ -46630,16 +46897,20 @@
 			"purchasingOrders": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos para empezar.",
 				"new": "Haz clic en <b>Nuevo pedido</b> para comprar a un proveedor.",
-				"search": "Busca pedidos por número, proveedor o artículo."
+				"search": "Busca pedidos por número, proveedor o artículo.",
+				"tab": "Lo que has comprado y lo que falta por llegar. Las líneas con retraso aparecen marcadas."
 			},
 			"purchasingRequests": {
-				"new": "Haz clic en <b>Nueva solicitud</b> para pedir que se compre algo."
+				"new": "Haz clic en <b>Nueva solicitud</b> para pedir que se compre algo.",
+				"tab": "Lo que se ha pedido comprar. Cuando se aprueba una solicitud, crea desde aquí el pedido de compra."
 			},
 			"purchasingSuppliers": {
-				"new": "Haz clic en <b>Nuevo proveedor</b> para añadir a quién compras."
+				"new": "Haz clic en <b>Nuevo proveedor</b> para añadir a quién compras.",
+				"tab": "A quién compras, con sus artículos, precios e historial de entregas."
 			},
 			"purchasingQuotes": {
-				"new": "Pide precios a los proveedores aquí y compara sus respuestas una al lado de otra."
+				"new": "Pide precios a los proveedores aquí y compara sus respuestas una al lado de otra.",
+				"tab": "Solicitudes de precios y sus respuestas. Elige la mejor y conviértela en un pedido."
 			},
 			"purchasingDashboard": {
 				"tab": "Pedidos abiertos, entregas atrasadas y gasto de un vistazo."
@@ -46648,7 +46919,8 @@
 				"tab": "Aquí están la numeración, la aprobación y los enlaces de proveedores."
 			},
 			"purchasingOrder": {
-				"send": "Envía el pedido al proveedor y recibe la mercancía cuando llegue."
+				"send": "Envía el pedido al proveedor y recibe la mercancía cuando llegue.",
+				"screen": "Un pedido de compra: sus líneas, lo que ha llegado hasta ahora y lo que sigue abierto."
 			},
 			"purchasingQuote": {
 				"page": "Introduce los precios del proveedor o deja que responda mediante un enlace."
@@ -46662,13 +46934,15 @@
 			},
 			"qualityIssues": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos o carga datos de ejemplo para echar un vistazo.",
-				"new": "Haz clic en <b>Nueva no conformidad</b> para registrar un defecto o una reclamación."
+				"new": "Haz clic en <b>Nueva no conformidad</b> para registrar un defecto o una reclamación.",
+				"tab": "Informes de no conformidad: qué salió mal, en qué pieza y qué se decidió."
 			},
 			"qualityActions": {
 				"tab": "Acciones correctivas de cada no conformidad, con responsables y fechas de vencimiento."
 			},
 			"qualityGauges": {
-				"new": "Haz clic en <b>Añadir instrumento</b> para controlar un instrumento de medida y su calibración."
+				"new": "Haz clic en <b>Añadir instrumento</b> para controlar un instrumento de medida y su calibración.",
+				"tab": "Los instrumentos de medida y cuándo toca calibrar cada uno."
 			},
 			"qualityDashboard": {
 				"tab": "No conformidades abiertas, causas y acciones atrasadas, en directo."
@@ -46687,10 +46961,12 @@
 				"tab": "El presupuesto de cada proyecto frente a lo que han costado hasta ahora el tiempo y los gastos."
 			},
 			"costingExpenses": {
-				"new": "Haz clic en <b>Añadir gasto</b> para registrar un coste que no sea tiempo."
+				"new": "Haz clic en <b>Añadir gasto</b> para registrar un coste que no sea tiempo.",
+				"tab": "Costes que no son tiempo: material, viajes, servicios. Solo cuentan los aprobados."
 			},
 			"costingRates": {
-				"new": "Define cuánto cuesta una hora, por persona o por rol."
+				"new": "Define cuánto cuesta una hora, por persona o por rol.",
+				"tab": "Lo que cuesta una hora y lo que cobras por ella. Una tarifa nueva empieza en su propia fecha y no cambia las horas anteriores."
 			},
 			"costingExports": {
 				"tab": "Descarga los costes en un archivo para tu contabilidad."
@@ -46704,23 +46980,29 @@
 			"salesOrders": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos para empezar.",
 				"new": "Haz clic en <b>Nuevo pedido</b> para registrar lo que ha comprado un cliente.",
-				"search": "Busca pedidos por número, cliente o artículo."
+				"search": "Busca pedidos por número, cliente o artículo.",
+				"tab": "Lo que han pedido los clientes, lo que se ha enviado y lo que va con retraso."
 			},
 			"salesQuotes": {
-				"new": "Haz clic en <b>Nuevo presupuesto</b> para enviar tus precios a un cliente."
+				"new": "Haz clic en <b>Nuevo presupuesto</b> para enviar tus precios a un cliente.",
+				"tab": "Los presupuestos que has hecho. Uno aceptado se convierte en pedido con un clic."
 			},
 			"salesInvoices": {
-				"new": "Haz clic en <b>Nueva factura</b> para facturar a un cliente."
+				"new": "Haz clic en <b>Nueva factura</b> para facturar a un cliente.",
+				"tab": "Las facturas que has enviado y lo que falta por cobrar."
 			},
 			"salesCustomers": {
-				"new": "Haz clic en <b>Nuevo cliente</b> para añadir a quién vendes."
+				"new": "Haz clic en <b>Nuevo cliente</b> para añadir a quién vendes.",
+				"tab": "A quién vendes, con sus contactos, direcciones y precios."
 			},
 			"salesPipeline": {
-				"new": "Haz clic en <b>Nueva oportunidad</b> para seguir una venta antes de que sea un pedido."
+				"new": "Haz clic en <b>Nueva oportunidad</b> para seguir una venta antes de que sea un pedido.",
+				"tab": "Posibles ventas por etapa. Arrastra una oportunidad a la columna siguiente cuando avance."
 			},
 			"salesPrices": {
 				"new": "Haz clic en <b>Nueva lista de precios</b> para tener precios por cliente o por moneda.",
-				"rules": "Añade una <b>regla de precios</b> para un descuento o un precio fijo por cliente, artículo o cantidad. Se aplica a las líneas nuevas de presupuestos y pedidos."
+				"rules": "Añade una <b>regla de precios</b> para un descuento o un precio fijo por cliente, artículo o cantidad. Se aplica a las líneas nuevas de presupuestos y pedidos.",
+				"tab": "Listas de precios y reglas. Un presupuesto o un pedido toma solo el precio correcto."
 			},
 			"salesDashboard": {
 				"tab": "Pedidos abiertos, líneas atrasadas y lo enviado este mes."
@@ -46732,13 +47014,16 @@
 				"sections": "Los contactos, direcciones, documentos y archivos del cliente."
 			},
 			"salesOrder": {
-				"confirm": "Confirma el pedido cuando esté correcto y envíalo de una vez o por partes."
+				"confirm": "Confirma el pedido cuando esté correcto y envíalo de una vez o por partes.",
+				"screen": "Un pedido de venta: sus líneas, envíos y facturas."
 			},
 			"salesQuote": {
-				"send": "Envía el presupuesto. El cliente puede aceptarlo mediante un enlace."
+				"send": "Envía el presupuesto. El cliente puede aceptarlo mediante un enlace.",
+				"screen": "Un presupuesto: sus líneas, precios y versiones, y lo que respondió el cliente."
 			},
 			"salesInvoice": {
-				"send": "Envía la factura y márcala como pagada cuando llegue el dinero."
+				"send": "Envía la factura y márcala como pagada cuando llegue el dinero.",
+				"screen": "Una factura: qué cobra, cuándo vence y qué se ha pagado."
 			},
 			"salesPriceList": {
 				"page": "Añade artículos y tramos por cantidad a esta lista."
@@ -46746,22 +47031,28 @@
 			"serviceJobs": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos para empezar.",
 				"new": "Haz clic en <b>Nueva intervención</b> para una reparación o una visita.",
-				"search": "Busca intervenciones por número, cliente o equipo."
+				"search": "Busca intervenciones por número, cliente o equipo.",
+				"tab": "Reparaciones y visitas, con el cliente, el equipo y quién va."
 			},
 			"serviceDispatch": {
-				"new": "Haz clic en <b>Planificar visita</b> o arrastra una intervención a una persona y un día."
+				"new": "Haz clic en <b>Planificar visita</b> o arrastra una intervención a una persona y un día.",
+				"tab": "Quién va adónde y cuándo. Las intervenciones sin visita esperan en el lateral."
 			},
 			"serviceUnits": {
-				"new": "Haz clic en <b>Nuevo equipo</b> para registrar un producto de un cliente, con su garantía."
+				"new": "Haz clic en <b>Nuevo equipo</b> para registrar un producto de un cliente, con su garantía.",
+				"tab": "Los productos que tienen tus clientes, con número de serie, garantía e historial."
 			},
 			"serviceReturns": {
-				"new": "Haz clic en <b>Nueva devolución</b> cuando un cliente devuelva algo."
+				"new": "Haz clic en <b>Nueva devolución</b> cuando un cliente devuelva algo.",
+				"tab": "Mercancía que devuelven los clientes, desde la solicitud y la recepción hasta la decisión."
 			},
 			"serviceCustomers": {
-				"new": "Haz clic en <b>Nuevo cliente</b> para añadir a quién das servicio."
+				"new": "Haz clic en <b>Nuevo cliente</b> para añadir a quién das servicio.",
+				"tab": "Los clientes a los que atiendes. Ventas usa la misma lista."
 			},
 			"serviceInvoices": {
-				"new": "Haz clic en <b>Nueva factura</b> para facturar una intervención terminada."
+				"new": "Haz clic en <b>Nueva factura</b> para facturar una intervención terminada.",
+				"tab": "Facturas de intervenciones terminadas y lo que falta por cobrar."
 			},
 			"serviceSettings": {
 				"tab": "Aquí están el proyecto de intervenciones, los estados y los correos a clientes."
@@ -46784,16 +47075,20 @@
 			"peoplePeople": {
 				"intro": "Tus primeros pasos con esta aplicación. Márcalos para empezar.",
 				"profile": "Haz clic en <b>Mi perfil</b> para rellenar tus propios datos.",
-				"search": "Busca personas por nombre, departamento o competencia."
+				"search": "Busca personas por nombre, departamento o competencia.",
+				"tab": "Todas las personas que trabajan aquí, con su departamento, turno y competencias."
 			},
 			"peopleSkills": {
-				"new": "Haz clic en <b>Nueva competencia</b> e indica quién la tiene y hasta cuándo."
+				"new": "Haz clic en <b>Nueva competencia</b> e indica quién la tiene y hasta cuándo.",
+				"tab": "Quién sabe hacer qué, a qué nivel, y cuándo caduca un certificado."
 			},
 			"peopleAbsences": {
-				"new": "Haz clic en <b>Añadir ausencia</b> para vacaciones o bajas por enfermedad. Los motivos son privados."
+				"new": "Haz clic en <b>Añadir ausencia</b> para vacaciones o bajas por enfermedad. Los motivos son privados.",
+				"tab": "Quién está ausente y cuándo. Los demás solo ven que una persona no está, nunca por qué."
 			},
 			"peopleAttendance": {
-				"clock": "Haz clic en <b>Fichar entrada y salida</b> para empezar o terminar tu jornada."
+				"clock": "Haz clic en <b>Fichar entrada y salida</b> para empezar o terminar tu jornada.",
+				"tab": "Quién está trabajando ahora y las horas del día."
 			},
 			"peopleWeeks": {
 				"tab": "Entrega tu semana aquí. Los responsables la aprueban."
@@ -46819,7 +47114,8 @@
 				"tab": "El plan en columnas por día, con una tarjeta por operación."
 			},
 			"schedulingStaffing": {
-				"copy": "Haz clic en <b>Copiar la semana pasada</b> y arrastra personas a los centros de trabajo."
+				"copy": "Haz clic en <b>Copiar la semana pasada</b> y arrastra personas a los centros de trabajo.",
+				"tab": "Quién trabaja en qué centro de trabajo, día a día."
 			},
 			"schedulingCapacity": {
 				"tab": "Horas disponibles frente a horas reservadas, por centro de trabajo y semana."
@@ -46839,32 +47135,39 @@
 			},
 			"maintenanceTool": {
 				"lend": "<b>Prestar</b> entrega la herramienta a un miembro, un contratista o una orden de trabajo. <b>Registrar devolución</b> la recoge.",
-				"history": "Cada vez que la herramienta salió y volvió, de la más reciente a la más antigua."
+				"history": "Cada vez que la herramienta salió y volvió, de la más reciente a la más antigua.",
+				"screen": "Una herramienta: dónde está ahora, quién la tiene y cuánta vida útil le queda."
 			},
 			"peopleContractors": {
 				"new": "Haz clic en <b>Nuevo contratista</b> para añadir a alguien que trabaja en el centro.",
-				"onSite": "Elige <b>Hoy en el centro</b> para ver quién puede entrar hoy."
+				"onSite": "Elige <b>Hoy en el centro</b> para ver quién puede entrar hoy.",
+				"tab": "Personas de otras empresas que trabajan en tu centro."
 			},
 			"peopleSuggestions": {
 				"new": "Haz clic en <b>Nueva idea</b> para compartir una idea. Puedes mantener el anonimato.",
-				"review": "Cambia a <b>Todas las ideas</b> para responderlas, cerrarlas o convertirlas en tareas."
+				"review": "Cambia a <b>Todas las ideas</b> para responderlas, cerrarlas o convertirlas en tareas.",
+				"tab": "Ideas de la planta. Cualquiera puede añadir una, y todos ven en qué ha quedado."
 			},
 			"peopleContractor": {
 				"page": "Las competencias con su último día, las fechas de acceso y las órdenes e intervenciones."
 			},
 			"projectApps": {
-				"frame": "Las aplicaciones propias de tu espacio de trabajo se abren aquí, con este proyecto como contexto. Un administrador las añade en Ajustes → Extensiones."
+				"frame": "Las aplicaciones propias de tu espacio de trabajo se abren aquí, con este proyecto como contexto. Un administrador las añade en Ajustes → Extensiones.",
+				"screen": "Tus propias aplicaciones pequeñas, abiertas dentro de este proyecto."
 			},
 			"settingsGroups": {
 				"add": "Usa Añadir grupo para dar nombre a un conjunto de personas, como un turno o una cuadrilla.",
-				"assign": "En el selector de responsables de una tarea, los grupos aparecen arriba: un clic añade a todas las personas del grupo que aún no están asignadas."
+				"assign": "En el selector de responsables de una tarea, los grupos aparecen arriba: un clic añade a todas las personas del grupo que aún no están asignadas.",
+				"screen": "Un grupo es un conjunto de personas a las que puedes asignar o avisar de una vez, como un turno."
 			},
 			"settingsGetStarted": {
-				"progress": "La mayoría de los pasos se marcan solos a medida que configuras el espacio de trabajo. Un administrador marca a mano los últimos: roles revisados, personas formadas y puesta en marcha."
+				"progress": "La mayoría de los pasos se marcan solos a medida que configuras el espacio de trabajo. Un administrador marca a mano los últimos: roles revisados, personas formadas y puesta en marcha.",
+				"screen": "Sigue estos pasos en el orden que quieras. Cada uno enlaza con el lugar donde se hace."
 			},
 			"settingsExtensions": {
 				"add": "Usa Añadir extensión para mostrar tu propia página como pestaña de proyecto o botón de tarea.",
-				"token": "Tu página recibe un token firmado mediante un mensaje, no en su dirección. Compruébalo con el secreto que se muestra al añadir la extensión."
+				"token": "Tu página recibe un token firmado mediante un mensaje, no en su dirección. Compruébalo con el secreto que se muestra al añadir la extensión.",
+				"screen": "Las extensiones muestran una pequeña aplicación tuya dentro de Margaya, en un proyecto o en una tarea."
 			},
 			"productionBatches": {
 				"tab": "Ejecuta una operación de varias órdenes a la vez; su tiempo se reparte entre ellas.",
@@ -46878,11 +47181,13 @@
 			},
 			"settingsSignIn": {
 				"idleLock": "Elige cuánto tiempo puede estar una pantalla sin uso antes de que la cubra el <b>Bloqueo por inactividad</b>.",
-				"domains": "Añade el dominio de tu empresa en <b>Dominios de correo</b>, demuéstralo con un registro DNS y activa la unión automática."
+				"domains": "Añade el dominio de tu empresa en <b>Dominios de correo</b>, demuéstralo con un registro DNS y activa la unión automática.",
+				"screen": "Reglas que protegen a todas las personas de este espacio de trabajo."
 			},
 			"settingsOAuthApps": {
 				"register": "<b>Registrar aplicación</b> da a tu herramienta un ID de cliente y un secreto.",
-				"endpoints": "Copia estas direcciones en los ajustes de OAuth de tu aplicación."
+				"endpoints": "Copia estas direcciones en los ajustes de OAuth de tu aplicación.",
+				"screen": "Permite que la gente inicie sesión en tus propias herramientas con su cuenta de Margaya."
 			},
 			"purchasingBills": {
 				"tab": "Aquí están las facturas de proveedor. Cambia a Conciliación para ver qué ha llegado sin facturar y qué se facturó antes de llegar.",
@@ -46920,26 +47225,31 @@
 			},
 			"settingsPrinting": {
 				"tabs": "<b>Diseños de PDF</b>, <b>Etiquetas</b>, <b>Impresoras</b> y <b>Cola de impresión</b> tienen cada uno su pestaña.",
-				"document": "Elige <b>Todos los documentos (predeterminado)</b> para definir el aspecto de todos los PDF, o un documento para cambiar solo ese."
+				"document": "Elige <b>Todos los documentos (predeterminado)</b> para definir el aspecto de todos los PDF, o un documento para cambiar solo ese.",
+				"screen": "El aspecto de tus documentos y etiquetas, y dónde se imprimen."
 			},
 			"labelDesigner": {
 				"toolbar": "Añade <b>Texto</b>, <b>Campo</b>, <b>Código de barras</b>, <b>Código QR</b>, <b>Línea</b> o <b>Recuadro</b> a la etiqueta.",
 				"canvas": "Arrastra los elementos en el lienzo; con <b>Ajustar</b> activado, se alinean con la cuadrícula y entre sí.",
-				"preview": "<b>Vista previa</b> muestra la etiqueta como PDF con valores de ejemplo."
+				"preview": "<b>Vista previa</b> muestra la etiqueta como PDF con valores de ejemplo.",
+				"screen": "Un diseño de etiqueta. Se imprime desde cualquier registro de su tipo, con el tamaño que definas."
 			},
 			"settingsSignatures": {
 				"kinds": "Activa los pasos que necesitan una firma. Cada uno pide la contraseña de la persona.",
-				"image": "<b>Subir</b> una imagen de tu firma permite imprimirla en los PDF que firmes."
+				"image": "<b>Subir</b> una imagen de tu firma permite imprimirla en los PDF que firmes.",
+				"screen": "Una firma demuestra que la persona adecuada dio su conformidad, con su nombre y la hora."
 			},
 			"settingsAutomation": {
 				"new": "Haz clic en <b>Nueva regla</b> para reaccionar a no conformidades, órdenes, intervenciones y más. En una regla, <b>Abrir en el lienzo</b> añade condiciones, ramas y esperas.",
 				"templates": "Elige una automatización predefinida y haz clic en <b>Activar</b>.",
-				"history": "Abre este menú y elige <b>Mostrar el historial de ejecuciones</b> para ver cada paso, reintentar una ejecución fallida o desactivar una regla."
+				"history": "Abre este menú y elige <b>Mostrar el historial de ejecuciones</b> para ver cada paso, reintentar una ejecución fallida o desactivar una regla.",
+				"screen": "Reglas que actúan solas cuando ocurre algo, para todo el espacio de trabajo."
 			},
 			"configurator": {
 				"families": "Los <b>Artículos configurables</b> hacen preguntas al pedirlos. Añade las preguntas y las reglas en la pestaña <b>Configurar</b> de un artículo.",
 				"materials": "En <b>Materiales</b>, añade sustancias, formas, grados, acabados y dimensiones, y haz clic en <b>Nuevo artículo de material</b>.",
-				"reviews": "<b>Revisiones de listas de materiales</b> muestra los artículos cuya lista de materiales de ingeniería cambió después de crear la de fabricación."
+				"reviews": "<b>Revisiones de listas de materiales</b> muestra los artículos cuya lista de materiales de ingeniería cambió después de crear la de fabricación.",
+				"substances": "Sustancias que limitan normas como RoHS o REACH. Los materiales de un artículo indican cuánto contiene de cada una."
 			},
 			"qualityInspections": {
 				"tab": "Los planes de inspección indican qué comprobar; los lotes guardan las lecturas de cada recepción, operación u orden terminada."
@@ -46952,10 +47262,12 @@
 			},
 			"serviceContracts": {
 				"new": "Nuevo contrato: qué cubre el servicio de un cliente, hasta cuándo y con cuántas visitas u horas.",
-				"search": "Busca un contrato por número, nombre o cliente."
+				"search": "Busca un contrato por número, nombre o cliente.",
+				"tab": "El servicio acordado con un cliente: qué cubre, hasta cuándo y cuánto se ha usado."
 			},
 			"servicePlans": {
-				"new": "Nuevo plan: servicio de un equipo cada ciertos meses u horas de funcionamiento. Cuando llega el momento, se crea una intervención."
+				"new": "Nuevo plan: servicio de un equipo cada ciertos meses u horas de funcionamiento. Cuando llega el momento, se crea una intervención.",
+				"tab": "Servicio que se repite. Cuando llega el momento, se crea una intervención."
 			},
 			"serviceContract": {
 				"renew": "Renovar inicia el próximo periodo; las intervenciones de este contrato aparecen abajo.",
@@ -46963,17 +47275,20 @@
 			},
 			"inventoryUnits": {
 				"new": "Haz clic en <b>Nueva unidad</b> para empezar una caja o un palé en una ubicación. Recibe su propio número y etiqueta.",
-				"views": "Cambia entre las unidades en embalaje, cerradas y enviadas."
+				"views": "Cambia entre las unidades en embalaje, cerradas y enviadas.",
+				"tab": "Cajas y palés. Mete stock en uno y después muévelo o envíalo como un todo."
 			},
 			"inventoryUnit": {
 				"pack": "Haz clic en <b>Embalar</b> para meter stock de esta ubicación en la unidad y después en <b>Cerrar unidad</b> para que se pueda enviar.",
-				"more": "Desde aquí puedes mover la unidad, meterla en otra o imprimir su etiqueta."
+				"more": "Desde aquí puedes mover la unidad, meterla en otra o imprimir su etiqueta.",
+				"screen": "Una caja o un palé: qué contiene, dónde está y su historial."
 			},
 			"purchasingReturns": {
 				"tab": "Mercancía devuelta a los proveedores. Inicia una devolución en un pedido de compra con <b>Devolver al proveedor</b>."
 			},
 			"purchasingReturn": {
-				"ship": "Haz clic en <b>Enviar devolución</b> para sacar la mercancía del stock."
+				"ship": "Haz clic en <b>Enviar devolución</b> para sacar la mercancía del stock.",
+				"screen": "Una devolución a un proveedor: qué se devuelve, por qué y si ya ha salido."
 			},
 			"costingValuation": {
 				"tab": "Valor del stock por artículo y centro en cualquier día. Elige una fecha o usa Exportar CSV para tu contabilidad."
@@ -46983,7 +47298,8 @@
 			},
 			"trainingCourses": {
 				"new": "Haz clic en <b>Nuevo curso</b> para crear uno a partir de tus páginas.",
-				"search": "Busca un curso por su nombre."
+				"search": "Busca un curso por su nombre.",
+				"tab": "Todos los cursos, con quién los tiene pendientes. Abre uno para editarlo o asignarlo a personas."
 			},
 			"trainingCourse": {
 				"tabs": "<b>Contenido</b> reúne las páginas y el cuestionario. <b>Asignaciones</b> muestra quién tiene que hacerlo y quién ha terminado."
@@ -46999,16 +47315,19 @@
 				"new": "Haz clic en <b>Nuevo documento</b> para escribir uno o para añadir un archivo o una página que ya tengas."
 			},
 			"qualityDocument": {
-				"revision": "Escribe aquí el borrador y haz clic en <b>Enviar a revisión</b>. Entra en vigor cuando alguien lo aprueba."
+				"revision": "Escribe aquí el borrador y haz clic en <b>Enviar a revisión</b>. Entra en vigor cuando alguien lo aprueba.",
+				"screen": "Un documento controlado: sus versiones, quién lo aprobó y quién lo ha leído."
 			},
 			"qualityRisks": {
 				"tab": "El registro de riesgos. Pon <b>Mostrar</b> en <b>Análisis de fallos (AMFE)</b> para ver de qué formas puede fallar un producto o una operación."
 			},
 			"qualityRisk": {
-				"actions": "Cada acción es una tarea, así que tiene responsable y fecha de vencimiento como cualquier otro trabajo."
+				"actions": "Cada acción es una tarea, así que tiene responsable y fecha de vencimiento como cualquier otro trabajo.",
+				"screen": "Un riesgo: qué probabilidad tiene, qué gravedad tendría y qué haces al respecto."
 			},
 			"qualityFmea": {
-				"rows": "Una fila por cada modo de fallo. La gravedad, la ocurrencia y la detección se multiplican para obtener el <b>NPR</b>; empieza por los más altos."
+				"rows": "Una fila por cada modo de fallo. La gravedad, la ocurrencia y la detección se multiplican para obtener el <b>NPR</b>; empieza por los más altos.",
+				"screen": "Un análisis de fallos: las formas en que puede fallar un producto o una operación, puntuadas línea a línea."
 			},
 			"qualitySuppliers": {
 				"tab": "Solicitudes de acción correctiva a proveedores. Pon <b>Mostrar</b> en <b>Cuadro de evaluación</b> para comparar proveedores."
@@ -47016,14 +47335,234 @@
 			"qualityScar": {
 				"request": "Indica qué ha salido mal y elige los apartados que el proveedor tiene que responder.",
 				"link": "<b>Enviar enlace</b> crea una página donde el proveedor responde sin necesidad de cuenta.",
-				"decide": "Acepta la respuesta o devuélvela con una nota para que respondan de nuevo."
+				"decide": "Acepta la respuesta o devuélvela con una nota para que respondan de nuevo.",
+				"screen": "Una petición a un proveedor para que corrija una causa, con su respuesta y tu decisión."
 			},
 			"qualitySpc": {
 				"tab": "Gráficos de control de todo lo que miden tus planes de inspección. Los puntos que conviene revisar aparecen marcados."
 			},
 			"readDocument": {
 				"page": "Haz clic en un campo para ver dónde se leyó en la página. Corrige lo que esté mal; no se crea nada hasta que crees el borrador."
+			},
+			"qualityPlan": {
+				"screen": "Un plan de inspección: sus comprobaciones, sus límites y cuántas piezas hay que mirar."
+			},
+			"list": {
+				"views": "Cambia entre <b>Lista</b>, <b>Tablero</b>, <b>Calendario</b> y las demás vistas de este proyecto.",
+				"filters": "Usa <b>Filtrar</b> y <b>Mostrar</b> para acotar la lista y elegir sus columnas."
+			},
+			"calendar": {
+				"tab": "Las tareas en el día en que vencen. Arrastra una a otro día para mover sus fechas.",
+				"filters": "Usa <b>Filtrar</b> para mostrar solo algunas tareas, por ejemplo las tuyas."
+			},
+			"gantt": {
+				"tab": "Las tareas como barras, desde el inicio hasta el vencimiento. Arrastra una barra para moverla, o su borde para alargarla.",
+				"filters": "Usa <b>Filtrar</b> para mostrar solo algunas tareas. Las tareas sin fecha no tienen barra."
+			},
+			"spreadsheet": {
+				"tab": "Cada tarea en una fila. Haz clic en una celda para cambiarla ahí mismo.",
+				"filters": "Usa <b>Filtrar</b> y <b>Mostrar</b> para elegir las filas y columnas que necesitas."
+			},
+			"cycles": {
+				"tab": "Un ciclo es un periodo fijo, como un sprint de dos semanas, con las tareas que piensas terminar en él.",
+				"new": "Haz clic en <b>Nuevo ciclo</b>, ponle dos fechas y añade tareas."
+			},
+			"cycle": {
+				"screen": "El tablero de este ciclo. Cambia a otro ciclo aquí.",
+				"filters": "Usa <b>Filtrar</b> para mostrar solo algunas tareas del ciclo, por ejemplo las tuyas."
+			},
+			"modules": {
+				"tab": "Un módulo agrupa las tareas de un trabajo más grande, a lo largo de varios ciclos.",
+				"new": "Haz clic en <b>Nuevo módulo</b> para empezar uno, con un responsable y una fecha objetivo."
+			},
+			"module": {
+				"screen": "Las tareas y el progreso de este módulo. Cambia a otro módulo aquí.",
+				"filters": "Usa <b>Filtrar</b> para mostrar solo algunas tareas del módulo, por ejemplo las tuyas."
+			},
+			"projectViews": {
+				"tab": "Una vista es un conjunto guardado de filtros y un diseño, para ti o para todo el equipo.",
+				"new": "Haz clic en <b>Nueva vista</b> para guardar una que uses a menudo."
+			},
+			"projectView": {
+				"screen": "Una vista guardada de este proyecto. Cambia a otra vista aquí.",
+				"filters": "Cambia los filtros o el diseño y guárdalos en la vista, o guarda una copia."
+			},
+			"intake": {
+				"tab": "Las solicitudes esperan aquí hasta que alguien las acepta o las rechaza. Todavía no están en el tablero.",
+				"new": "Haz clic en <b>Nueva solicitud</b> para añadir una tú mismo. En los ajustes del proyecto también puedes abrir un formulario o una dirección de correo para recibirlas."
+			},
+			"updates": {
+				"tab": "Notas breves sobre cómo va el proyecto, las más recientes primero.",
+				"new": "Haz clic en <b>Nueva actualización</b>, elige <b>En buen camino</b>, <b>En riesgo</b> o <b>Desviado</b> y di por qué."
+			},
+			"projectAnalytics": {
+				"tab": "Gráficos del trabajo de este proyecto. Pasa el puntero por un gráfico para ver sus cifras."
+			},
+			"projectArchives": {
+				"screen": "Tareas, ciclos y módulos archivados de este proyecto. Están ocultos, no eliminados, y puedes restaurarlos."
+			},
+			"analytics": {
+				"screen": "Gráficos del trabajo en los proyectos que puedes abrir.",
+				"tabs": "Cada pestaña mira el trabajo desde otro ángulo, como los ciclos, la entrega o el tiempo."
+			},
+			"agents": {
+				"tab": "Lo que han hecho y están haciendo tus agentes de IA, con cada paso, su coste y sus cambios.",
+				"screen": "Los agentes solo hacen lo que puede hacer la persona que se lo pide. Menciona a uno en un comentario o asígnale una tarea para iniciar una ejecución."
+			},
+			"ask": {
+				"screen": "Pregunta con palabras sencillas por tus tareas y páginas. Las respuestas solo usan lo que puedes abrir y enlazan con el lugar de cada dato."
+			},
+			"archives": {
+				"screen": "Lo archivado no aparece en tableros, listas ni recuentos. Restaura un elemento para devolverlo a donde estaba.",
+				"tabs": "Las tareas, los ciclos, los módulos y los proyectos tienen cada uno su pestaña."
+			},
+			"drafts": {
+				"screen": "Tareas que empezaste pero aún no has añadido. Solo tú las ves.",
+				"new": "Haz clic en <b>Nuevo borrador</b> para anotar una tarea ahora y elegir su proyecto más tarde."
+			},
+			"files": {
+				"screen": "Todos los archivos de tus artículos y otros registros en una sola lista, con un enlace a su registro.",
+				"search": "Busca por nombre de archivo o muestra solo planos, PDF o modelos 3D."
+			},
+			"profile": {
+				"screen": "Un miembro: su rol, su trabajo pendiente y su actividad reciente. Solo ves lo que puedes abrir.",
+				"tabs": "<b>Asignadas</b> muestra sus tareas abiertas."
+			},
+			"search": {
+				"screen": "La búsqueda mira a la vez en tareas, proyectos, páginas y comentarios. Escribe al menos 3 letras."
+			},
+			"stickies": {
+				"screen": "Notas privadas que solo ves tú. También aparecen en tu página de Inicio.",
+				"new": "Haz clic en <b>Añadir nota adhesiva</b> para crear una nota. Escribe <b>/</b> en ella para listas y títulos."
+			},
+			"views": {
+				"screen": "Tareas de todos los proyectos que puedes abrir, en una sola lista.",
+				"tabs": "Empieza con una vista ya preparada o abre una que hayas guardado.",
+				"filters": "Cambia los filtros y guárdalos como una vista propia."
+			},
+			"qualityDrawing": {
+				"screen": "Un plano con un globo numerado en cada cota que hay que comprobar.",
+				"plan": "Cuando los globos estén bien, crea aquí el plan de inspección a partir de ellos."
+			},
+			"qualityStudy": {
+				"screen": "Un estudio R&R muestra qué parte de la dispersión de tus lecturas viene del instrumento y de las personas, y no de las piezas."
+			},
+			"invitations": {
+				"screen": "Espacios de trabajo a los que te han invitado. Acepta una invitación para unirte y cambia de espacio de trabajo arriba a la izquierda."
+			},
+			"inventoryPicking": {
+				"tab": "Una lista de picking reúne en un solo lugar lo que necesita una orden de trabajo o una tarea."
+			},
+			"costingBilling": {
+				"tab": "Convierte el tiempo facturable y los gastos en borradores de factura. Lo que ya está en una factura se omite."
+			},
+			"settingsPages": {
+				"accountInformation": "Tu nombre y tu foto aparecen junto a todo lo que haces. El correo de aquí es el que usas para iniciar sesión.",
+				"accountPreferences": "Estas opciones acompañan a tu cuenta en todos los dispositivos. Prueba primero <b>Tema</b> y <b>Diseño para planta</b>.",
+				"accountNotifications": "Elige qué te llega y dónde. Las horas de silencio retienen los mensajes hasta que empieza tu día.",
+				"accountSecurity": "Añade una clave de acceso o un segundo paso para proteger tu cuenta, y cierra la sesión en los dispositivos que ya no uses.",
+				"accountDeveloper": "Una clave actúa en tu nombre, así que dale solo los permisos que necesita y una fecha de fin.",
+				"accountSlack": "Vincula aquí tu propia cuenta de Slack, para que lo que hagas allí quede registrado a tu nombre.",
+				"general": "El nombre y la imagen que ven todos, los días laborables y la zona horaria. Al final puedes eliminar el espacio de trabajo.",
+				"members": "Invita a personas y da un rol a cada una. El rol decide lo que pueden ver y hacer.",
+				"labels": "Estas etiquetas sirven en todos los proyectos. Los colores ayudan a distinguirlas en un tablero.",
+				"numbering": "Define cómo son los números de tus registros, por ejemplo QI-0042. Un número nunca se usa dos veces.",
+				"roles": "Copia un rol integrado y cámbialo si ninguno encaja. <b>Quién puede hacer qué</b> muestra quién tiene un permiso y a través de qué rol.",
+				"billing": "Tu plan y tus pagos. Un servidor propio no tiene facturación.",
+				"exports": "Elige proyectos y un formato. El archivo se crea en segundo plano y te espera aquí para descargarlo.",
+				"backups": "Guarda todo el espacio de trabajo en un solo archivo. Conserva una copia en un lugar distinto de este servidor.",
+				"trash": "Lo eliminado se queda aquí un tiempo. Restaura un elemento o bórralo para siempre.",
+				"approvals": "Elige qué registros necesitan un visto bueno antes de avanzar y quién lo da.",
+				"ai": "Activa la IA para el espacio de trabajo, elige qué puede usar y fija un límite mensual.",
+				"aiGovernance": "Qué proveedores de IA puede usar este espacio de trabajo, adónde pueden ir sus datos y cuánto tiempo se guardan los datos de IA.",
+				"aiSkills": "Una habilidad es un prompt que usas a menudo. Guárdala una vez y escribe <b>/</b> en el chat de IA para usarla.",
+				"aiMemory": "Datos breves que la IA tiene en cuenta al responder, como tu día de lanzamiento.",
+				"agents": "Un agente es un miembro que trabaja en tareas. Nunca tiene más permisos que la persona que se lo pide.",
+				"auditLog": "Quién cambió qué en los ajustes y cuándo. Filtra por persona o por tipo de cambio.",
+				"webhooks": "Un webhook avisa a tu propio servicio cuando ocurre algo aquí. Abre uno para enviar una prueba y ver su registro.",
+				"webhook": "Haz clic en <b>Enviar prueba</b> para probarlo. Los envíos de abajo muestran la respuesta de tu servicio.",
+				"sharedDevices": "Configura una vez una tableta en una línea o un muelle. Después, cada persona la desbloquea con su propio PIN.",
+				"sites": "Añade cada planta, almacén u oficina. El stock, los centros de trabajo y los turnos pertenecen a un centro.",
+				"units": "Las unidades con las que cuentas, pesas y mides, y cómo se convierte una en otra.",
+				"slack": "Conecta Slack una vez para todos. Después, cada persona vincula su propia cuenta.",
+				"module": "Las reglas de este módulo. Su propia pestaña <b>Ajustes</b> muestra la misma página.",
+				"project": "Elige un proyecto para cambiar sus funciones, su flujo de trabajo y sus personas.",
+				"projectGeneral": "El nombre, la clave y el icono del proyecto, quién lo dirige y a quién van las tareas nuevas.",
+				"projectFeatures": "Activa solo lo que necesita este proyecto. Desactivar una función la oculta y no elimina nada.",
+				"projectWorkflow": "Las columnas del tablero, tus propios campos y las reglas que se ejecutan solas.",
+				"projectEstimates": "Elige cómo estimas las tareas: puntos, tallas u horas. Los ciclos muestran entonces cuánto cabe.",
+				"projectIntake": "Abre un formulario o una dirección de correo para las solicitudes. Esperan en <b>Recepción</b> hasta que alguien las acepta.",
+				"projectIntegrations": "Conecta un repositorio de código o un canal de chat, para que este proyecto y la otra herramienta vayan a la par.",
+				"projectVisibility": "Quién puede abrir este proyecto y si cualquiera que tenga el enlace puede ver su tablero.",
+				"projectInspections": "Crea las listas de comprobación que se rellenan en una tarea. Una comprobación fallida puede abrir por sí sola una tarea de seguimiento.",
+				"projectWallboards": "Una pantalla grande para la pared. Su enlace se abre sin iniciar sesión, así que elige qué muestra.",
+				"projectTrash": "Tareas y páginas eliminadas de este proyecto. Restaura una o bórrala para siempre.",
+				"instanceGeneral": "El nombre de este servidor y lo que puede hacer cualquiera en él.",
+				"instanceHealth": "Lo que funciona y lo que no. Mira aquí primero cuando se paren los correos o los procesos en segundo plano.",
+				"instanceAuthentication": "Quién puede registrarse y con qué: contraseña, código por correo o el inicio de sesión de tu empresa.",
+				"instanceEmail": "Sin correo no se pueden enviar invitaciones ni códigos. Envía una prueba después de cada cambio.",
+				"instanceIntegrations": "Conecta un servicio una vez para todo el servidor. Después, cada proyecto elige lo que usa.",
+				"instanceAi": "Los proveedores y modelos de IA que puede usar este servidor. Cada espacio de trabajo sigue activando la IA por su cuenta.",
+				"instanceWorkspaces": "Todos los espacios de trabajo de este servidor, con su tamaño y su propietario.",
+				"instanceUsers": "Todas las cuentas de este servidor. Bloquea una aquí y no podrá iniciar sesión en ningún sitio.",
+				"instancePublicBoards": "Todos los tableros abiertos a cualquiera que tenga el enlace. Cierra uno aquí si no debería estarlo.",
+				"instanceAdmins": "Un administrador puede cambiar todo en este servidor. Ten al menos dos, para que nadie se quede sin acceso.",
+				"instanceFeedback": "Lo que la gente envió con <b>Enviar opinión</b>, y adónde van los mensajes nuevos."
 			}
+		},
+		"bulb": {
+			"label": "Consejos para esta pantalla",
+			"show": "Mostrar los consejos de esta pantalla",
+			"hide": "Ocultar los consejos"
+		},
+		"names": {
+			"control": "Este control",
+			"rail": "Menú principal",
+			"commandField": "Búsqueda y comandos",
+			"screen": "Sobre esta pantalla",
+			"sections": "Pestañas",
+			"search": "Búsqueda y filtros",
+			"app": "La propia aplicación",
+			"editor": "La página",
+			"widgets": "Tus widgets",
+			"views": "Vistas guardadas",
+			"page": "Sobre esta página",
+			"settingsSearch": "Buscar un ajuste",
+			"settingsNav": "Menú de ajustes",
+			"addTask": "Añadir una tarea",
+			"filters": "Filtrar y mostrar",
+			"taskTitle": "Título y descripción",
+			"taskProperties": "Detalles de la tarea",
+			"comments": "Comentarios e historial",
+			"tools": "Herramientas de dibujo",
+			"progress": "Tu progreso",
+			"groups": "Asignar un grupo",
+			"extensionsHow": "Cómo se comprueba",
+			"templates": "Reglas ya preparadas",
+			"runs": "Ejecuciones anteriores",
+			"idleLock": "Bloqueo por inactividad",
+			"domains": "Dominios de correo",
+			"oauthList": "Tus aplicaciones",
+			"addresses": "Direcciones",
+			"document": "Qué documento",
+			"elements": "Elementos de la etiqueta",
+			"canvas": "La etiqueta",
+			"signedSteps": "Pasos que se firman",
+			"signatureImage": "Tu firma",
+			"mtbf": "Tiempo entre fallos",
+			"period": "Periodo",
+			"results": "Resultados",
+			"toolPlace": "Dónde está una herramienta",
+			"history": "Historial",
+			"pricingRules": "Reglas de precios",
+			"scarRequest": "Lo que pides",
+			"decision": "Tu decisión",
+			"riskActions": "Acciones",
+			"fmeaRows": "Las filas",
+			"revision": "El borrador",
+			"ideas": "Las ideas de quién",
+			"onSite": "Hoy en el centro",
+			"inboxToolbar": "Ordenar tus notificaciones"
 		}
 	},
 	"onboarding": {
@@ -47101,7 +47640,7 @@
 				"item": "Primer artículo: {{name}}",
 				"sample": "Planta de ejemplo cargada",
 				"open": "Abrir el panel de la planta",
-				"hint": "Cada página muestra algunos consejos la primera vez. Ayuda → Mostrar consejos para esta página los vuelve a mostrar."
+				"hint": "¿No sabes para qué sirve algo? Haz clic en la bombilla de la parte superior de cualquier página y te explicará esa página."
 			}
 		}
 	},

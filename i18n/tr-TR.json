@@ -87,7 +87,7 @@
 			"title": "Bir şeyler ters gitti",
 			"messages": {
 				"auth": "Kimlik doğrulama başarısız oldu. Lütfen tekrar giriş yapın.",
-				"cors": "Sunucuya bağlanılamıyor. Bu, CORS yapılandırma sorunlarından kaynaklanıyor olabilir.",
+				"cors": "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip biraz sonra yeniden deneyin.",
 				"network": "Ağ hatası. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.",
 				"server": "Sunucu hatası. Lütfen daha sonra tekrar deneyin.",
 				"unknown": "Beklenmedik bir hata oluştu."
@@ -362,7 +362,7 @@
 			"askAdmin": "Açmak için bu projeyi yönetebilen birinden yardım isteyin.",
 			"description": "Burada kullanmak için proje ayarlarından açın.",
 			"manage": "Özellikleri yönet",
-			"title": "{{feature}} bu proje için kapalı"
+			"title": "{{feature}} özelliği bu proje için kapalı"
 		},
 		"projectArchived": {
 			"message": "Bu proje arşivlendi.",
@@ -581,7 +581,7 @@
 			},
 			"maintenance_order": {
 				"title": "Yeni bakım emirlerini gruplara bildir",
-				"hint": "Bu gruplarda bakımı görebilen herkes her yeni emirden haberdar edilir; emri oluşturan kişi hariç."
+				"hint": "Bu gruplarda bakımı görebilen herkes her yeni emirden haberdar edilir; emri oluşturan kişi hariç. Grup seçilmezse atölyeden bildirilen sorunlardan bakımı yönetenler haberdar edilir."
 			},
 			"work_order_completed": {
 				"title": "Bir üretim emri bittiğinde gruplara bildir",
@@ -718,7 +718,8 @@
 			"signIn": "Giriş yap",
 			"forgotPassword": "Parolanızı mı unuttunuz?",
 			"locked_one": "Çok fazla başarısız deneme yapıldı. {{count}} dakika sonra tekrar deneyin.",
-			"locked_other": "Çok fazla başarısız deneme yapıldı. {{count}} dakika sonra tekrar deneyin."
+			"locked_other": "Çok fazla başarısız deneme yapıldı. {{count}} dakika sonra tekrar deneyin.",
+			"passwordRequired": "Parolanızı girin"
 		},
 		"signUpForm": {
 			"fullName": "Ad soyad",
@@ -753,7 +754,9 @@
 			"toast": {
 				"acceptFailed": "Davet kabul edilemedi",
 				"acceptSuccess": "Davet kabul edildi! Aramıza hoş geldiniz."
-			}
+			},
+			"wrongAccount": "Bu davet <invited>{{invitedEmail}}</invited> için, ancak siz <email>{{email}}</email> olarak giriş yaptınız.",
+			"useOtherAccount": "Çıkış yap ve başka bir hesap kullan"
 		},
 		"onboarding": {
 			"pageTitle": "Margaya'ya Hoş Geldiniz",
@@ -897,7 +900,7 @@
 		},
 		"layout": {
 			"headline": "Projenin tamamını görün. Sıradaki görevi alın.",
-			"lede": "Araçlarının hızlı ve sessiz olmasını isteyen ekipler için kendi sunucunuzda barındırabileceğiniz proje yönetimi."
+			"lede": "Proje yönetimi ve üretim, kendi sunucunuzda tek ve hızlı bir yerde."
 		},
 		"device": {
 			"approve": "Onayla",
@@ -1363,7 +1366,7 @@
 			"webhookSecretHintOptional": "İsteğe bağlı. Bir gizli anahtar ayarlandığında Margaya istek gövdesini imzalar.",
 			"connectWebhook": "Webhook bağla",
 			"workspaceRulesTitle": "Çalışma alanı teslim kuralları",
-			"workspaceRulesDescription": "Genel kanallarınızı yeniden kullanın, ardından hangi çalışma alanlarının ve projelerin hesap bildirimleri göndermesine izin verileceğine karar verin.",
+			"workspaceRulesDescription": "E-posta, ntfy, Gotify ve webhook iletileri yalnızca burada açtığınız çalışma alanları için gönderilir.",
 			"workspaceCardHint": "Bu çalışma alanının hesap bildirimleri için hangi kanalları kullanabileceğini seçin.",
 			"workspaceEnabledLabel": "{{workspaceName}} için bildirimleri etkinleştir",
 			"eventPreferencesTitle": "Bana bildirim gönder",
@@ -1510,7 +1513,9 @@
 			"pushLoadFailed": "Anlık bildirim ayarlarınız yüklenemedi. Tekrar denemek için bu sayfayı yenileyin.",
 			"emailSendsTo": "{{email}} adresine gönderilir.",
 			"pushDesktopTitle": "Masaüstü bildirimleri",
-			"pushDesktopDescription": "Margaya Desktop, penceresi kapalıyken bile bu bilgisayarda bildirim gösterir. Bildirimleri kapatmak veya görünümlerini değiştirmek için sisteminizin bildirim ayarlarını kullanın."
+			"pushDesktopDescription": "Margaya Desktop, penceresi kapalıyken bile bu bilgisayarda bildirim gösterir. Bildirimleri kapatmak veya görünümlerini değiştirmek için sisteminizin bildirim ayarlarını kullanın.",
+			"noWorkspaceSends": "Kanallarınız açık, ancak henüz hiçbir çalışma alanının bunlara gönderme izni yok; bu yüzden hiçbir şey gelmeyecek.",
+			"allowWorkspaces": "Çalışma alanlarıma izin ver"
 		},
 		"preferencesPage": {
 			"title": "Tercihler",
@@ -1695,7 +1700,7 @@
 			"projectNameHint": "Projenizin adı",
 			"projectNamePlaceholder": "Proje adını girin",
 			"keyLabel": "Anahtar",
-			"keyHint": "Talep kimlikleri için kullanılır (örn. {{slug}}-123)",
+			"keyHint": "Görev kimliklerinde kullanılır, örneğin {{slug}}-123",
 			"keyPlaceholder": "PRO",
 			"descriptionLabel": "Açıklama",
 			"descriptionHint": "Projenizin kısa bir açıklaması",
@@ -5934,7 +5939,8 @@
 				"getStarted": "başlarken kurulum kontrol listesi ilk adımlar devreye alma canlıya geçiş ilerleme",
 				"extensions": "uzantılar uygulamalar gömme çerçeve iframe sekme düğme entegrasyon belirteç",
 				"planning": "mrp malzeme ihtiyaç yeniden sipariş tedarik süresi tahmin beklenen talep iş listesi"
-			}
+			},
+			"billingOff": "Bu sunucuda faturalandırma yok. Kendi sunucunuzdaki Margaya her özelliği ücretsiz içerir."
 		},
 		"groups": {
 			"title": "Gruplar",
@@ -6394,7 +6400,9 @@
 			"scope": "Kapsam:",
 			"newBlankProject": "Yeni boş proje",
 			"newProjectFromTemplate": "Şablondan yeni proje…",
-			"goToModule": "Git: {{name}}"
+			"goToModule": "Git: {{name}}",
+			"emptyInProject": "{{project}} içinde hiçbir şey bulunamadı.",
+			"searchWorkspace": "Tüm çalışma alanında ara"
 		},
 		"notifications": "Bildirimler",
 		"sidebar": {
@@ -6434,7 +6442,8 @@
 				"fallback": "Sonuçlar",
 				"page": "Sayfalar",
 				"whiteboard": "Beyaz tahtalar"
-			}
+			},
+			"allTasks": "Görev aramasında aç"
 		},
 		"userMenu": {
 			"signedOutSuccess": "Başarıyla çıkış yapıldı",
@@ -6487,7 +6496,7 @@
 				"openCommandPalette": "Komut paletini aç",
 				"globalSearch": "Genel arama",
 				"showShortcuts": "Klavye kısayollarını göster",
-				"closeModal": "Modal/açılır pencereyi kapat",
+				"closeModal": "Bir pencereyi veya menüyü kapat",
 				"createTask": "Görev oluştur",
 				"createProject": "Proje oluştur",
 				"createWorkspace": "Çalışma alanı oluştur",
@@ -6525,7 +6534,8 @@
 				"taskCopyLink": "Görev bağlantısını kopyala",
 				"taskCopyBranch": "Görevin dal adını kopyala",
 				"taskDelete": "Görevi sil",
-				"moveBetweenCards": "Panodaki kartlar arasında gezin"
+				"moveBetweenCards": "Panodaki kartlar arasında gezin",
+				"toggleHints": "Bu ekranın ipuçlarını göster veya gizle"
 			}
 		},
 		"favorites": {
@@ -7012,7 +7022,11 @@
 			"openGauge": "Ölçü aletini aç",
 			"openDocument": "Belgeyi aç",
 			"openRisk": "Riski aç",
-			"openRequest": "Talebi aç"
+			"openRequest": "Talebi aç",
+			"openRecord": "Kaydı aç",
+			"openCycle": "Döngüyü aç",
+			"openAutomation": "Otomasyon ayarlarını aç",
+			"openAiSettings": "YZ ayarlarını aç"
 		}
 	},
 	"activity": {
@@ -7537,7 +7551,7 @@
 			"customFields": "Özel alanlar"
 		},
 		"detail": {
-			"subtaskOf": "Şunun alt talebi:",
+			"subtaskOf": "Üst görev:",
 			"customFieldUpdated": "Alan güncellendi",
 			"selectOption": "Seçenek seç",
 			"activity": "Aktivite",
@@ -7723,17 +7737,17 @@
 		},
 		"subtasks": {
 			"title": "Alt görevler",
-			"inputPlaceholder": "Alt talep başlığı...",
+			"inputPlaceholder": "Alt görev başlığı...",
 			"addAction": "Ekle",
-			"empty": "Henüz alt talep yok",
-			"createError": "Alt talep oluşturulamadı",
+			"empty": "Henüz alt görev yok",
+			"createError": "Alt görev oluşturulamadı",
 			"deleteSuccess": "Görev başarıyla silindi",
 			"deleteError": "Görev silinemedi",
 			"deleteDialogTitle": "Görev silinsin mi?",
 			"deleteDialogDescription": "Görev ve alt görevleri projenin çöp kutusuna taşınır. Bunları proje ayarlarındaki Son silinenler bölümünden geri yükleyebilirsiniz.",
 			"deleteAction": "Görevi sil",
-			"completeAria": "Alt talebi tamamlandı olarak işaretle",
-			"noCompletedColumn": "Alt talepleri tamamlanmış olarak işaretlemek için iş akışı ayarlarında bir Tamamlandı sütunu ekleyin",
+			"completeAria": "Alt görevi tamamlandı olarak işaretle",
+			"noCompletedColumn": "Alt görevleri tamamlandı olarak işaretlemek için iş akışı ayarlarında bir Tamamlandı sütunu ekleyin",
 			"addedExisting": "{{key}} alt görev olarak eklendi",
 			"addExisting": "Mevcut olanı ekle",
 			"addExistingTitle": "Mevcut bir görevi alt görev olarak ekle",
@@ -8345,7 +8359,7 @@
 		"detailActions": {
 			"addLink": "Bağlantı ekle",
 			"addRelation": "İlişki ekle",
-			"addSubtask": "Alt talep ekle",
+			"addSubtask": "Alt görev ekle",
 			"attachFile": "Dosya ekle"
 		},
 		"floorActions": {
@@ -8787,7 +8801,8 @@
 			},
 			"noDueDate": "Bitiş tarihi yok",
 			"reorderError": "Projeler yeniden sıralanamadı",
-			"emptyDescriptionGuest": "Henüz bir projeye eklenmediniz. Sizi davet eden kişiden sizi eklemesini isteyin."
+			"emptyDescriptionGuest": "Henüz bir projeye eklenmediniz. Sizi davet eden kişiden sizi eklemesini isteyin.",
+			"nextDueDate": "Sıradaki görev bitişi"
 		},
 		"search": {
 			"pageTitle": "Ara",
@@ -8806,12 +8821,13 @@
 			"suggestionBug": "Hata",
 			"suggestionFeature": "Özellik",
 			"suggestionInProgress": "Devam ediyor",
-			"suggestionCompleted": "Tamamlandı"
+			"suggestionCompleted": "Tamamlandı",
+			"browseAll": "Tüm görevlere göz at"
 		},
 		"create": {
 			"pageTitle": "Çalışma alanı oluştur",
 			"heading": "Yeni çalışma alanı oluştur",
-			"subtitle": "Çalışma alanları, ekiplerin projeler, döngüler ve sorunlar üzerinde çalışabileceği paylaşılan ortamlardır.",
+			"subtitle": "Bir çalışma alanı ekibinizi, projelerini ve fabrikasını tek bir ortak yerde toplar.",
 			"nameLabel": "Çalışma alanı adı",
 			"namePlaceholder": "Çalışma alanı adını girin",
 			"descriptionLabel": "Açıklama (isteğe bağlı)",
@@ -9171,7 +9187,7 @@
 		"scenes": {
 			"hero": {
 				"caption": "Görevi @kişi, !öncelik ve #etiket ile yazın, Margaya bunları özelliklere dönüştürsün.",
-				"description": "Demo: imleç Yapılacak sütununun hızlı ekleme çubuğuna “Giriş yönlendirmesini düzelt @adam !high #bug” yazıyor. Adam Reyes, Yüksek öncelik ve bug etiketi için çipler beliriyor. Enter görevi Yapılacak'a ekliyor. Görev Devam ediyor sütununa sürükleniyor ve bir tıklama; durumu, önceliği, atananı ve etiketiyle görev panelini açıyor."
+				"description": "Demo: imleç Yapılacak sütununun hızlı ekleme çubuğuna “Giriş yönlendirmesini düzelt @adam !high #bug” yazıyor. Adam Reyes, Yüksek öncelik ve bug etiketi için çipler beliriyor. Enter görevi Yapılacak'a ekliyor. Görev Devam ediyor sütununa sürükleniyor ve bir tıklama; durumu, önceliği, atananı ve etiketiyle görev panelini açıyor. Çelik braket için WO-00042 numaralı üretim emri de aynı panoda bir kart."
 			},
 			"viewBoard": {
 				"caption": "Kartı başka bir sütuna sürükleyin, durumu da onunla birlikte değişsin.",
@@ -9284,6 +9300,18 @@
 			"plant": {
 				"caption": "Canlı atölye: parçaları bildirin, hemen stoğa girsin. Bir makine durur ve bir bakım emri açılır.",
 				"description": "Fabrika 1 için bir atölye ekranı. Bir operatör WO-00042 numaralı üretim emrinde 10 sağlam parça bildirir; emir 50 parçadan 42'sini sağlam gösterir ve stok 120'den 130'a çıkar. Ardından CNC 2 makinesi kendiliğinden durur, durumu Durdu olarak değişir ve MO-00017 numaralı bakım emri görünür."
+			},
+			"viewSchedule": {
+				"caption": "Bir makine durur, sonraki plan onun işlerini makinenin yeniden çalışacağı zamana taşır.",
+				"description": "Demo: Çizelgeleme zaman çizelgesi, çarşambadan sonraki salıya kadar üretim emirlerini çubuklar halinde, her iş merkezi için bir satırda gösteriyor. CNC 2 makinesi perşembe öğleden sonraya kadar duruyor. İmleç Yeniden planla düğmesine tıklıyor; CNC 2'deki işler ve onları bekleyen boya işi daha geç saatlere kayıyor."
+			},
+			"worklist": {
+				"caption": "Planlama neyin, neden eksik olduğunu söyler. Neyin siparişe dönüşeceğine siz karar verirsiniz.",
+				"description": "Demo: Planlama iş listesi neyin satın alınacağını, üretileceğini, öne alınacağını veya erteleneceğini nedenleriyle birlikte gösteriyor. İmleç 40 çelik braketin yanındaki Sipariş oluştur düğmesine tıklıyor. Satır listeden çıkıyor ve bir mesaj, WO-00052 numaralı taslak üretim emrinin oluşturulduğunu bildiriyor."
+			},
+			"trace": {
+				"caption": "Bir partiyi geriye doğru teslimata, ileriye doğru müşterilere kadar izleyin.",
+				"description": "Demo: L-2412-07 numaralı çelik braket partisinin sayfası. İmleç İzlenebilirlik sekmesini açıyor. Baştan sona bir şema çiziliyor: RC-00018 ve RC-00021 teslimatları, bunlarla gelen çelik sac ve boya partileri, onları kullanan WO-00042 üretim emri, braket partisi ve onu müşterilere götüren iki sevkiyat."
 			}
 		},
 		"demo": {
@@ -9302,7 +9330,10 @@
 					"projects": "Projeler",
 					"pages": "Sayfalar",
 					"analytics": "Analitik",
-					"settings": "Ayarlar"
+					"settings": "Ayarlar",
+					"production": "Üretim",
+					"scheduling": "Çizelgeleme",
+					"inventory": "Stok"
 				},
 				"panel": {
 					"projects": "Projeler",
@@ -9327,7 +9358,8 @@
 				"website": "Web sitesi",
 				"mobile": "Mobil uygulama",
 				"platform": "Platform API",
-				"handbook": "Ekip el kitabı"
+				"handbook": "Ekip el kitabı",
+				"launch": "Ürün lansmanı"
 			},
 			"people": {
 				"adam": {
@@ -9404,8 +9436,11 @@
 					"contrast": "Ayarlardaki renk kontrastını kontrol et",
 					"export": "Raporlara CSV dışa aktarımı ekle",
 					"cache": "Proje listelerini sunucuda önbelleğe al",
-					"darkMode": "Belgeler için karanlık modu yayınla"
-				}
+					"darkMode": "Belgeler için karanlık modu yayınla",
+					"workOrder": "WO-00042 Braket, çelik",
+					"packaging": "Yeni ambalajı onayla"
+				},
+				"launchKey": "PL"
 			},
 			"views": {
 				"projectKey": "WEB",
@@ -10329,13 +10364,147 @@
 						}
 					}
 				}
+			},
+			"schedule": {
+				"place": "Çizelgeleme",
+				"tabs": {
+					"timeline": "Zaman çizelgesi",
+					"board": "Pano",
+					"staffing": "Personel planı",
+					"capacity": "Kapasite"
+				},
+				"planAgain": "Yeniden planla",
+				"planned": "Az önce planlandı",
+				"changed": "CNC 2 son plandan sonra durdu",
+				"centers": "İş merkezleri",
+				"names": {
+					"drill": "Sütunlu matkap",
+					"pack": "Paketleme"
+				},
+				"down": "Duruşta · MO-00017",
+				"jobs": {
+					"cut": "Kesim",
+					"weld": "Kaynak",
+					"mill": "Frezeleme",
+					"drill": "Delme",
+					"paint": "Boya",
+					"pack": "Paketleme"
+				},
+				"legend": {
+					"ready": "Hazır",
+					"progress": "Devam ediyor",
+					"waiting": "Bekliyor",
+					"closed": "Kapalı"
+				}
+			},
+			"worklist": {
+				"place": "Planlama",
+				"tabs": {
+					"worklist": "İş listesi",
+					"planned": "Planlı siparişler",
+					"demand": "Beklenen talep"
+				},
+				"run": "Planlamayı çalıştır",
+				"open": "Açık ({{count}})",
+				"lastRun": "Son çalıştırma: bugün 06:00",
+				"create": "Sipariş oluştur",
+				"apply": "Uygula",
+				"dismiss": "Yok say",
+				"kinds": {
+					"order": "Sipariş ver",
+					"make": "Üret",
+					"expedite": "Öne al",
+					"defer": "Ertele"
+				},
+				"pieces": "{{count}} adet",
+				"items": {
+					"bracket": {
+						"name": "Braket, çelik",
+						"why": "44. haftada 40 eksik: SO-00012 siparişi",
+						"due": "Bitiş: 26 Eki"
+					},
+					"sheet": {
+						"name": "Çelik sac, 3 mm",
+						"why": "43. haftada 120 eksik: WO-00045 için malzeme",
+						"due": "Bitiş: 19 Eki"
+					},
+					"frame": {
+						"name": "Çerçeve, arka",
+						"why": "43. haftada gerekli. Öne alın: WO-00045",
+						"due": "28 Eki → 21 Eki"
+					},
+					"paint": {
+						"name": "Boya, yeşil",
+						"why": "45. haftadan itibaren emniyet stokunun altında",
+						"due": "Bitiş: 2 Kas"
+					},
+					"hinge": {
+						"name": "Menteşe plakası",
+						"why": "46. haftadan önce gerekli değil. Erteleyin: WO-00051",
+						"due": "30 Eki → 9 Kas"
+					},
+					"bolts": {
+						"name": "Cıvata, M8",
+						"why": "46. haftada 400 eksik: WO-00051 için parça",
+						"due": "Bitiş: 9 Kas"
+					}
+				},
+				"toast": "WO-00052 numaralı taslak üretim emri oluşturuldu"
+			},
+			"trace": {
+				"place": "Partiler",
+				"lot": "L-2412-07",
+				"item": "Braket, çelik",
+				"status": "Stokta",
+				"tabs": {
+					"lot": "Parti",
+					"trace": "İzlenebilirlik",
+					"movements": "Hareketler",
+					"history": "Geçmiş"
+				},
+				"madeFrom": "Nelerden üretildi",
+				"sentOut": "Sevkiyatlar",
+				"where": "Nerede",
+				"rack": "Raf B-03",
+				"made": "Üreten",
+				"order": "WO-00042 üretim emri",
+				"good": "Son kullanma tarihi",
+				"noExpiry": "Son kullanma tarihi yok",
+				"receiptA": {
+					"title": "RC-00018",
+					"detail": "Harbour Metals"
+				},
+				"receiptB": {
+					"title": "RC-00021",
+					"detail": "Quillon Paints"
+				},
+				"materialA": {
+					"title": "S-8841",
+					"detail": "Çelik sac"
+				},
+				"materialB": {
+					"title": "P-0412",
+					"detail": "Boya, yeşil"
+				},
+				"job": {
+					"title": "WO-00042",
+					"detail": "Kesim, kaynak, boya"
+				},
+				"shipmentA": {
+					"title": "SH-00031",
+					"detail": "Kestrel Marine"
+				},
+				"shipmentB": {
+					"title": "SH-00034",
+					"detail": "Harrow Valley"
+				}
 			}
 		},
 		"home": {
 			"hero": {
 				"title": "İşi planlayın.",
 				"titleAccent": "Angaryayı geride bırakın.",
-				"description": "Margaya görevleri, döngüleri, belgeleri ve istek ayıklamayı tek ve hızlı bir çalışma alanında toplar; isterseniz açabileceğiniz bir YZ asistanı da soruları yanıtlar ve değişiklik yapar. Görevi yazın, ilerletin ve asıl işinize dönün.",
+				"description": "Margaya, ekipler ve fabrikalar için tek bir yer. Projeleri planlayın, belgeleri yazın, atölyeyi yönetin ve stoku izleyin; hepsi kendi sunucunuzda. Yalnızca kullandığınız bölümleri açın.",
 				"primaryCta": "Başlayın",
 				"secondaryCta": "Kendiniz barındırın"
 			},
@@ -10359,27 +10528,28 @@
 				}
 			},
 			"views": {
-				"eyebrow": "Görünümler",
-				"title": "Tek proje, beş farklı bakış.",
-				"description": "Pano, liste, tablo, takvim ve Gantt aynı görevleri paylaşır; görünüm değiştirmek asla işi kopyalamak anlamına gelmez.",
+				"eyebrow": "İşi görün",
+				"title": "Tek bir yer, işe bakmanın her yolu.",
+				"description": "Pano, takvim ve Gantt aynı görevleri gösterir. Üretim emri de panoda bir karttır; makine çizelgesi ise her işin ne zaman yapılacağını gösterir.",
 				"tabsLabel": "Proje düzenleri",
 				"tabs": {
 					"board": "Pano",
 					"list": "Liste",
 					"spreadsheet": "Tablo",
 					"calendar": "Takvim",
-					"gantt": "Gantt"
+					"gantt": "Gantt",
+					"schedule": "Makine çizelgesi"
 				}
 			},
 			"plan": {
 				"eyebrow": "Planlama",
-				"title": "Döngüler, modüller ve tahminler; ne zaman isterseniz.",
-				"description": "İşi zaman dilimlerine ve temalara ayırın, ilerlemeyi anında görün. Rutin görevler eskisi kadar hafif kalır."
+				"title": "Projeyi planlayın. Fabrikayı planlayın.",
+				"description": "Planı görevlerin yanındaki bir sayfaya yazın, işi döngülere yerleştirin ve kalan işin gün gün azalmasını izleyin. Fabrika tarafında Margaya, siparişleri stokla karşılaştırır; neyi üreteceğinizi, neyi satın alacağınızı ve nedenini söyler."
 			},
 			"ai": {
 				"eyebrow": "YZ",
 				"title": "Sorun. Oluştursun. Siz onaylayın.",
-				"description": "YZ'ye sor, güncel görevlerinizden yanıt verir; grafikleri ve kullandığı görevleri de gösterir. Oluştur modu bir isteği gözden geçirip onayladığınız değişikliklere dönüştürür, ajanlar da görevleri bir ekip arkadaşı gibi üstlenir."
+				"description": "Görevler, siparişler ve stok hakkında soru sorun, kaynaklarıyla birlikte yanıt alın. Oluştur modu bir isteği değişikliklere dönüştürür; hiçbir şey siz onaylamadan kaydedilmez. YZ, siz açana kadar kapalıdır ve seçtiğiniz modelle çalışır."
 			},
 			"ownIt": {
 				"eyebrow": "Sahibi siz olun",
@@ -10425,7 +10595,7 @@
 				"items": {
 					"selfHost": {
 						"question": "Margaya'yı kendim barındırabilir miyim?",
-						"answer": "Evet. Tek bir sunucuda Docker Compose ile ya da resmi Helm chart ile Kubernetes üzerinde çalıştırın. Bir uygulama konteynerine ve bir PostgreSQL veritabanına ihtiyacınız var. Kurulum kılavuzu ortam değişkenlerini, depolamayı ve ters proxy'leri kapsar."
+						"answer": "Evet. Tek bir sunucuda Docker Compose ile ya da resmi Helm chart ile Kubernetes üzerinde çalıştırın. Bir uygulama konteynerine ve bir PostgreSQL veritabanına ihtiyacınız var. Redis isteğe bağlıdır. Kurulum kılavuzu ortam değişkenlerini, depolamayı ve ters proxy'leri kapsar."
 					},
 					"data": {
 						"question": "Verilerimin sahibi kim?",
@@ -10441,7 +10611,7 @@
 					},
 					"ai": {
 						"question": "Margaya'da YZ var mı, varsayılan olarak açık mı?",
-						"answer": "Evet ve hayır. YZ'ye sor, Oluştur modu, yazma yardımı, önceliklendirme önerileri ve YZ ajanları yerleşik olarak gelir, ancak bir örnek yöneticisi bir model bağlayıp çalışma alanı YZ'yi açana kadar kapalı kalır. YZ'nin önerdiği her değişiklik önce size gösterilir ve geri alınabilir."
+						"answer": "Evet, var ve varsayılan olarak kapalı. Önce bir yönetici bir model bağlar: Claude ya da Ollama veya vLLM ile kendinizin çalıştırdığı bir model. YZ yalnızca soruyu soran kişinin zaten görebildiklerini okur. Oluştur modunda her değişikliği kaydedilmeden önce onaylarsınız ve bir saat içinde geri alabilirsiniz."
 					},
 					"manufacturing": {
 						"question": "Margaya ile bir fabrika yönetebilir miyim?",
@@ -10541,6 +10711,25 @@
 				},
 				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Kendi sunucunuzda barındırmak için tasarlandı"
+			},
+			"run": {
+				"eyebrow": "Günü yönetin",
+				"title": "Herkes sırada ne olduğunu bilir.",
+				"description": "Gelen kutusu yanıtınızı bekleyenleri önünüze getirir. Atölyede çalışanlar işi başlatır, sağlam parçaları telefondan, tabletten veya ortak bir ekrandan bildirir; bir makine durduğunda bunu herkes anında görür."
+			},
+			"know": {
+				"eyebrow": "Ne olduğunu bilin",
+				"title": "Grafiği oluşturun. Partinin izini sürün.",
+				"description": "Görevlerinizi grafiklere dönüştürün ve kimin neyi değiştirdiğini denetim günlüğünde görün. Fabrikada herhangi bir partiyi geriye doğru geldiği teslimata, ileriye doğru onu alan müşterilere kadar izleyin."
+			},
+			"tours": {
+				"views": "Görünümler hakkında daha fazlası",
+				"plan": "Planlama hakkında daha fazlası",
+				"docs": "Belgeler hakkında daha fazlası",
+				"automate": "Entegrasyonlar hakkında daha fazlası",
+				"ai": "YZ hakkında daha fazlası",
+				"manufacturing": "Üretim hakkında daha fazlası",
+				"selfHost": "Kendi sunucunuzda barındırma hakkında daha fazlası"
 			}
 		},
 		"pages": {
@@ -10628,6 +10817,10 @@
 					"keyboard": {
 						"title": "Her şey bir kısayol uzağınızda.",
 						"body": "Aramak, bir yere gitmek ve komut çalıştırmak için Ctrl K'ye basın. Gerisini tek tuşlar halleder."
+					},
+					"yourWork": {
+						"title": "Tüm projelerdeki işiniz",
+						"body": "Her soru için bir liste: size atananlar, oluşturduklarınız ve takip ettikleriniz; durum, öncelik ve bitiş tarihleriyle birlikte."
 					}
 				},
 				"cta": {
@@ -10767,7 +10960,7 @@
 					},
 					"agents": {
 						"title": "YZ ajanları",
-						"body": "Ajanlar, görev atayabileceğiniz üyelerdir. Takıldıklarında bir kişiye sorar, yazmadan önce onay bekler, bir zamanlamaya göre çalışır ve bağladığınız diğer MCP sunucularındaki araçları kullanabilirler."
+						"body": "Ajanlar, görev atayabileceğiniz üyelerdir. Takıldıklarında bir kişiye sorar, riskli değişikliklerden önce onay bekler, bir zamanlamaya göre çalışır ve bağladığınız diğer MCP sunucularındaki araçları kullanabilirler. İsterseniz her değişikliğin onay beklemesini sağlayabilirsiniz."
 					},
 					"privacy": {
 						"title": "Sizin modeliniz, sizin kurallarınız",
@@ -10817,7 +11010,7 @@
 				"sections": {
 					"floor": {
 						"title": "Kendi kendini raporlayan bir atölye",
-						"body": "Operatörler bir işi başlatır, adımlarını izler ve sağlam ile hurda adetleri telefondan, tabletten veya ortak bir ekrandan bildirir. Stok, çizelge ve açık olan her ekran anında güncellenir."
+						"body": "Operatörler bir işi başlatır, adımlarını izler ve sağlam ile hurda adetleri telefondan, tabletten veya ortak bir ekrandan bildirir. Stok, çizelge ve duvar ekranları dahil açık olan her ekran anında güncellenir."
 					},
 					"plan": {
 						"title": "Gerçek rakamlarla planlayın",
@@ -11407,7 +11600,9 @@
 			"firm": "{{week}}. hafta için kesin planlı sipariş: siparişe dönüştürün",
 			"fenced": "Dondurulmuş dönem içinde ({{week}}. hafta): siparişe dönüştürün",
 			"more_one": "ve {{count}} tane daha",
-			"more_other": "ve {{count}} tane daha"
+			"more_other": "ve {{count}} tane daha",
+			"lateStart_one": "({{count}} gün önce başlatılmalıydı)",
+			"lateStart_other": "({{count}} gün önce başlatılmalıydı)"
 		},
 		"runs": {
 			"run": "Planlamayı çalıştır",
@@ -14123,7 +14318,7 @@
 				"confirmPassword": "Parolanızı onaylayın",
 				"continue": "Devam",
 				"setupTitle": "Margaya'yı doğrulayıcı uygulamanıza ekleyin",
-				"setupHint": "Bu kurulum anahtarını doğrulayıcı uygulamanıza girin, ardından gösterdiği 6 haneli kodu yazın.",
+				"setupHint": "Bu kodu doğrulayıcı uygulamanızla tarayın veya kurulum anahtarını elle girin. Ardından gösterdiği 6 haneli kodu yazın.",
 				"setupKey": "Kurulum anahtarı",
 				"openApp": "Bu cihazdaki bir doğrulayıcı uygulamada aç",
 				"code": "Doğrulama kodu",
@@ -14140,7 +14335,8 @@
 				"requiredHint": "Bu sunucu iki adımlı doğrulamayı zorunlu kılar, bu nedenle kapatılamaz. Cihazınızı ve kurtarma kodlarınızı kaybederseniz bir örnek yöneticisi sıfırlayabilir.",
 				"setupRequiredTitle": "Devam etmek için iki adımlı doğrulamayı kurun",
 				"setupRequiredHint": "Bu sunucu, parolası olan her hesap için iki adımlı doğrulamayı zorunlu kılar. Bir doğrulayıcı uygulamaya ihtiyacınız olacak.",
-				"signOutInstead": "Bunun yerine oturumu kapat"
+				"signOutInstead": "Bunun yerine oturumu kapat",
+				"qrLabel": "Doğrulayıcı uygulamanızla taranacak kod"
 			},
 			"challenge": {
 				"title": "İki adımlı doğrulama",
@@ -14806,11 +15002,11 @@
 			"description": "Hazır açıklamalar. Gerekirse kısaltın, ancak lütfen bilgileri olduğu gibi koruyun.",
 			"long": {
 				"label": "Yaklaşık 150 kelime",
-				"text": "Margaya, aracın kendisi ayrı bir iş yüküne dönüşmeden işi planlamak ve teslim etmek isteyen ekipler için geliştirilmiş açık kaynaklı bir proje yönetim platformudur. Görevler, aynı verinin pano, liste, tablo, takvim ve Gantt görünümlerinde ilerler. Döngüler, modüller, tahminler ve bir istek kutusu, ekibin planlamaya ihtiyacı olduğunda hazırdır, olmadığında ise yolunuza çıkmaz. Ekipler görevlerinin yanında birlikte belge yazar, herkese açık panolarda istek toplar ve ilerlemeyi analitik ile denetim günlüğü üzerinden izler. OpenAPI açıklamalı bir REST API, webhook'lar, bir MCP sunucusu ve GitHub, Gitea, Slack, Discord gibi araçlarla entegrasyonlar, Margaya'yı ekibin diğer araçlarına bağlar. Arayüz 20 dilde kullanılabilir. Margaya GNU AGPL-3.0 altında yayımlanır (AGPL koşulları olmadan kullanım için ticari lisans da sunulur) ve Docker ile tek bir sunucuda ya da Helm ile Kubernetes üzerinde çalışır."
+				"text": "Margaya, proje yönetimi ve üretim için açık kaynaklı bir platformdur; aracın kendisi ayrı bir iş yüküne dönüşmeden işi planlamak ve teslim etmek isteyen ekipler için geliştirilmiştir. Görevler, aynı verinin pano, liste, tablo, takvim ve Gantt görünümlerinde ilerler. Döngüler, modüller, tahminler ve bir istek kutusu, ekibin planlamaya ihtiyacı olduğunda hazırdır, olmadığında ise yolunuza çıkmaz. Ekipler görevlerinin yanında birlikte belge yazar, herkese açık panolarda istek toplar ve ilerlemeyi analitik ile denetim günlüğü üzerinden izler. Bir fabrika malzeme, stok, satın alma, üretim, çizelgeleme, kalite, bakım, satış ve servis modüllerini aynı görevler, sayfalar ve izinler üzerinde teker teker açabilir. OpenAPI açıklamalı bir REST API, webhook'lar, bir MCP sunucusu ve GitHub, Gitea, Slack, Discord gibi araçlarla entegrasyonlar, Margaya'yı ekibin diğer araçlarına bağlar. Arayüz 20 dilde kullanılabilir. Margaya GNU AGPL-3.0 altında yayımlanır (bu lisansın koşulları olmadan kullanım için ticari lisans da sunulur) ve Docker ile tek bir sunucuda ya da Helm ile Kubernetes üzerinde çalışır."
 			},
 			"short": {
 				"label": "Yaklaşık 50 kelime",
-				"text": "Margaya, ağır süreçler olmadan net sorumluluk isteyen ekipler için açık kaynaklı bir proje yönetim platformudur. İşi panolarda, listelerde, tablolarda, takvimlerde ve Gantt şemalarında planlayın, görevlerin yanında belgeler yazın ve araçlarınızı REST API ve MCP üzerinden bağlayın. GNU AGPL-3.0 altında ücretsiz ve açık kaynak olarak kendi sunucunuzda çalıştırın."
+				"text": "Margaya, ağır süreçler olmadan net sorumluluk isteyen ekipler ve fabrikalar için açık kaynaklı, tek bir çalışma alanıdır. İşi panolarda, listelerde, tablolarda, takvimlerde ve Gantt şemalarında planlayın, görevlerin yanında belgeler yazın, fabrikayı üretim emirleri, stok ve atölye sayfasıyla yönetin ve araçlarınızı REST API ve MCP üzerinden bağlayın. GNU AGPL-3.0 altında ücretsiz ve açık kaynak olarak kendi sunucunuzda çalıştırın."
 			},
 			"title": "Tanıtım metinleri"
 		},
@@ -14916,7 +15112,7 @@
 			"doTitle": "Lütfen yapın",
 			"title": "Markayı kullanma"
 		},
-		"headline": "Margaya, kendi sunucunuzda çalıştırabileceğiniz açık kaynaklı bir proje yönetim aracıdır.",
+		"headline": "Margaya, kendi sunucunuzda çalıştırabileceğiniz açık kaynaklı bir proje yönetimi ve üretim yazılımıdır.",
 		"intro": "Makaleler, videolar ve konuşmalar için hazır kısa ve uzun açıklamalar, logolar, ekran görüntüleri, renkler ve yazı tipleri. Bu sayfadaki her şey Margaya hakkındaki editoryal içeriklerde kullanılabilir.",
 		"logos": {
 			"description": "Yer olan her yerde yazı logosunu, alanın dar olduğu yerlerde simgeyi kullanın. Her dosyanın bağlantı verebileceğiniz kalıcı bir adresi vardır.",
@@ -17409,6 +17605,12 @@
 				"discount_percent": "İndirim %",
 				"lot_number": "Parti numarası"
 			}
+		},
+		"off": {
+			"noAccess": "Bu çalışma alanında YZ kullanmak için izne ihtiyacınız var.",
+			"manager": "Bu çalışma alanında YZ kapalı.",
+			"openSettings": "YZ ayarlarını aç",
+			"member": "Bu çalışma alanında YZ kapalı. Bir yönetici açabilir."
 		}
 	},
 	"inspections": {
@@ -28655,7 +28857,7 @@
 		"title": "Maliyetlendirme",
 		"exchange": {
 			"title": "Döviz kurları",
-			"hint": "Bir para biriminin bir biriminin, şirket para birimi olan {{company}} cinsinden değeri. Yukarıdaki oranlar başka bir para birimindeyse üretim emirleri bunları kullanır. Her maliyet kullandığı kuru saklar.",
+			"hint": "Bir para biriminin bir biriminin, şirket para birimi olan {{company}} cinsinden değeri. Başka para birimindeki satın almalar, satış belgeleri ve üretim emirleri bu kurları kendi günlerinin kuruyla kullanır. Her biri kullandığı kuru saklar.",
 			"empty": "Henüz döviz kuru yok.",
 			"row": "1 {{currency}} = {{rate}} {{company}}",
 			"currency": "Para birimi",
@@ -29028,7 +29230,10 @@
 			"noMtbf": "Bu dönemde çalışma süresi olan bir arıza yok.",
 			"periodTooLong": "Dönem en fazla 2 yıl olabilir.",
 			"periodYear": "2000 ile 2100 arasında tarihler seçin.",
-			"footnoteHeard": "Duruş süresi, “Durdu” olarak işaretlenen bir emrin iş merkezini durdurduğu süredir; çakışan emirler bir kez sayılır. Onarım süresi, işin başlamasından (veya emrin açılmasından) tamamlanmasına kadar geçen süredir. Arızalar arası süre, çalışma süresinin açılan onarım emri sayısına bölünmesiyle bulunur: çalışma süresi, makineden sinyal alınan zamanlarda iş merkezinin makine sinyallerinden, geri kalan zamanlarda ise çalışma saatlerinden duruş süresi çıkarılarak hesaplanır."
+			"footnoteHeard": "Duruş süresi, “Durdu” olarak işaretlenen bir emrin iş merkezini durdurduğu süredir; çakışan emirler bir kez sayılır. Onarım süresi, işin başlamasından (veya emrin açılmasından) tamamlanmasına kadar geçen süredir. Arızalar arası süre, çalışma süresinin açılan onarım emri sayısına bölünmesiyle bulunur: çalışma süresi, makineden sinyal alınan zamanlarda iş merkezinin makine sinyallerinden, geri kalan zamanlarda ise çalışma saatlerinden duruş süresi çıkarılarak hesaplanır.",
+			"preventiveOverdue": "Önleyici, gecikmiş",
+			"preventiveDueToday": "Önleyici, bugün vadesi gelen",
+			"preventiveDueSoon": "Önleyici, bu hafta vadesi gelen"
 		},
 		"orderForm": {
 			"asset": "Varlık",
@@ -29209,7 +29414,8 @@
 			"what": "Sorun nedir?",
 			"where": "Nerede?",
 			"intro": "Bakım ekibine sorunun ne olduğunu anlatın. Hemen görecekler.",
-			"optional": "İsteğe bağlı ayrıntılar"
+			"optional": "İsteğe bağlı ayrıntılar",
+			"offAction": "Ayarları aç"
 		},
 		"scoreboard": {
 			"alert": "İlgi gerektiriyor",
@@ -30603,8 +30809,8 @@
 				"all": "Tümü",
 				"allSources": "Tüm kökenler"
 			},
-			"emptyTitle": "Henüz muayene partisi yok",
-			"emptyDescription": "Partiler, etkin bir planı olan mal kabullerden, operasyonlardan ve biten emirlerden ya da elle açılır.",
+			"emptyTitle": "Açık muayene partisi yok",
+			"emptyDescription": "Partiler, etkin bir planı olan mal kabullerden, operasyonlardan ve biten emirlerden ya da elle açılır. Kararı verilmiş partileri Durum filtresinde bulabilirsiniz.",
 			"emptyFilteredTitle": "Eşleşen parti yok",
 			"emptyFilteredDescription": "Başka bir arama veya filtre deneyin.",
 			"notFoundTitle": "Parti bulunamadı",
@@ -31571,7 +31777,8 @@
 			"supplier_return": "Tedarikçi iadesi",
 			"service_return": "Müşteri iadesi",
 			"item": "Malzeme",
-			"inventory_lot": "Parti veya seri"
+			"inventory_lot": "Parti veya seri",
+			"inspection_lot": "Muayene partisi"
 		},
 		"recordNcrs": {
 			"title": "NCR'ler",
@@ -33726,8 +33933,8 @@
 	"moduleIntro": {
 		"allDone": "Kurulum tamamlandı. Bu tanıtımı istediğiniz zaman gizleyebilirsiniz.",
 		"checklist": "Kurulum kontrol listesi",
-		"dismiss": "Bu tanıtımı gizle",
-		"dismissed": "Tanıtım gizlendi. Yardım'dan yeniden gösterebilirsiniz.",
+		"dismiss": "Bu satırı gizle",
+		"dismissed": "Gizlendi. Üst çubuktaki ampul ilk adımları göstermeye devam eder.",
 		"glossary": "Sözlük",
 		"modules": {
 			"costing": {
@@ -33791,7 +33998,11 @@
 				"description": "Malzemeleri sorular ve kurallarla varyantlar halinde satın, hammaddeleri tanımlayın ve malzemelerinizin beyan ettiği maddeleri izleyin."
 			}
 		},
-		"progress": "{{done}} / {{total}} tamamlandı"
+		"progress": "{{done}} / {{total}} tamamlandı",
+		"start": {
+			"text": "Burada henüz hiçbir şey ayarlanmadı.",
+			"steps": "İlk adımları gör"
+		}
 	},
 	"pdf": {
 		"bom": {
@@ -34984,7 +35195,7 @@
 				"viewFound": "Bulunan",
 				"viewUncounted": "Sayılmayan"
 			},
-			"missingDescription": "Silinmiş olabilir veya bağlantı yanlıştır.",
+			"missingDescription": "Silinmiş veya açma yetkiniz yok.",
 			"missingTitle": "Sayım bulunamadı",
 			"more": "Daha fazla göster",
 			"new": "Yeni sayım",
@@ -35281,7 +35492,7 @@
 			"noMatchDescription": "Başka bir arama deneyin veya filtreleri temizleyin.",
 			"noMatchTitle": "Eşleşen belge yok",
 			"noStockPosted": "Yalnızca miktarlar, stok değiştirilmedi",
-			"notFoundDescription": "Silinmiş olabilir veya bağlantı yanlıştır.",
+			"notFoundDescription": "Silinmiş veya açma yetkiniz yok.",
 			"notFoundTitle": "Belge bulunamadı",
 			"number": "Numara",
 			"numbering": {
@@ -35644,7 +35855,7 @@
 			"itemCount_one": "{{count}} malzeme",
 			"itemCount_other": "{{count}} malzeme",
 			"lastCounted": "Son sayım",
-			"missingDescription": "Silinmiş olabilir veya başka bir çalışma alanına aittir.",
+			"missingDescription": "Silinmiş veya açma yetkiniz yok.",
 			"missingTitle": "Konum bulunamadı",
 			"movementsEmpty": "Bu konuma giren veya buradan çıkan bir şey yok.",
 			"neverCounted": "Hiç",
@@ -36099,7 +36310,8 @@
 				"average": "Ortalama",
 				"incoming": "Satın alma siparişleriyle gelecek",
 				"late": "Gecikmiş, termin {{date}}",
-				"due": "Termin {{date}}"
+				"due": "Termin {{date}}",
+				"coverYear": "Bir yıldan uzun süre yeter"
 			}
 		},
 		"tabs": {
@@ -36132,7 +36344,7 @@
 			"emptyDescription": "Stoku, tek parça hâlinde taşınan ve sevk edilen, her biri kendi etiketine sahip kutulara ve paletlere paketleyin.",
 			"back": "Taşıma birimleri",
 			"missingTitle": "Taşıma birimi bulunamadı",
-			"missingDescription": "Silinmiş olabilir veya bağlantı yanlıştır.",
+			"missingDescription": "Silinmiş veya açma yetkiniz yok.",
 			"failed": "Birim değiştirilemedi",
 			"kinds": {
 				"box": "Kutu",
@@ -37724,7 +37936,7 @@
 				"files": "Dosyalar",
 				"history": "Geçmiş",
 				"items": "Malzemeler ve fiyatlar",
-				"missingDescription": "Silinmiş veya bağlantı yanlış.",
+				"missingDescription": "Silinmiş veya açma yetkiniz yok.",
 				"missingTitle": "Tedarikçi bulunamadı",
 				"none": "Yok",
 				"orders_one": "{{count}} sipariş",
@@ -37996,7 +38208,7 @@
 			},
 			"create": {
 				"title": "Yeni fatura",
-				"description": "Tedarikçiyi ve faturanın ait olduğu siparişleri seçin. Satırlar, gelen ve henüz faturalanmamış olanlardan doldurulur.",
+				"description": "Tedarikçiyi ve faturanın ait olduğu siparişleri seçin. Satırlar, gelen ve henüz faturalanmamış olanlardan doldurulur. Bir siparişin ilk faturası hazırlık ücretlerini ve nakliyeyi de alır.",
 				"submit": "Fatura oluştur",
 				"dateHint": "Boş bırakılırsa bugün.",
 				"orders": "Siparişler",
@@ -38040,7 +38252,9 @@
 				"fromOrdersTitle": "Siparişlerden ekle",
 				"fromOrdersHint": "Seçilen siparişlerde teslim alınan ve henüz hiçbir faturada yer almayanları, her sipariş satırı için bir satır olarak ekler.",
 				"fromOrdersSubmit": "Satırları ekle",
-				"nothingToAdd": "Bu tedarikçinin bu para birimindeki siparişlerinde teslim alınıp faturalanmamış bir şey yok."
+				"nothingToAdd": "Bu tedarikçinin bu para birimindeki siparişlerinde teslim alınıp faturalanmamış bir şey yok.",
+				"setupCharge": "Hazırlık: {{line}}",
+				"shippingCharge": "Nakliye, {{order}}"
 			},
 			"totals": {
 				"subtotal": "Ara toplam",
@@ -38955,7 +39169,8 @@
 				"reportRest": "{{quantity}} sağlam bildir ve bitir",
 				"short": "Eksik bitir",
 				"shortReason": "Neden eksik bitiriliyor?",
-				"title": "Bitir"
+				"title": "Bitir",
+				"openNext": "{{name}} öğesini aç"
 			},
 			"gone": {
 				"description": "Kaldırılmış veya emrini görme izniniz yok.",
@@ -39063,7 +39278,9 @@
 				"end": "Vardiyamı bitir",
 				"ended_one": "Vardiya bitti. {{count}} zamanlayıcı durduruldu.",
 				"ended_other": "Vardiya bitti. {{count}} zamanlayıcı durduruldu.",
-				"today": "Bugün: {{time}}"
+				"today": "Bugün: {{time}}",
+				"endAndClockOut": "Vardiyayı ve mesaiyi bitir",
+				"endOnly": "Yalnızca işimi durdur"
 			},
 			"someone": "Biri",
 			"start": {
@@ -40014,7 +40231,9 @@
 				"recordMissing": "Üretim kaydı henüz hazırlanmadı.",
 				"recordNotConfirmed": "Üretim kaydı henüz onaylanmadı.",
 				"recordOutOfDate": "Üretim kaydı onaylandıktan sonra değişti.",
-				"workCenterInactive": "{{operation}} operasyonunun yapıldığı {{workCenter}} devre dışı."
+				"workCenterInactive": "{{operation}} operasyonunun yapıldığı {{workCenter}} devre dışı.",
+				"materialNotIssued_one": "Bir malzemeden, biten ürünlerin kullandığından daha az çıkış yapılmış. Emir kapatıldıktan sonra artık çıkış yapılamaz.",
+				"materialNotIssued_other": "{{count}} malzemeden, biten ürünlerin kullandığından daha az çıkış yapılmış. Emir kapatıldıktan sonra artık çıkış yapılamaz."
 			},
 			"rules": {
 				"cancelled": "bir üretim emri iptal edildiğinde",
@@ -40499,7 +40718,7 @@
 				"chooseSupplier": "Tedarikçi seçin",
 				"supplierOption": "{{name}} ({{days}} gün)",
 				"noSuppliers": "Henüz bu prosesi yapan bir tedarikçi yok. Bir tedarikçiyi açıp prosesi Dış prosesler altına ekleyin.",
-				"quantityHint": "Boş bırakılırsa: {{quantity}}",
+				"quantityHint": "Tamamını ({{quantity}}) göndermek için boş bırakın.",
 				"done": "{{number}} satın alma siparişi oluşturuldu",
 				"status": {
 					"ordered": "Dışarıda",
@@ -40586,7 +40805,7 @@
 			"delivered": "{{number}} ile teslim edildi",
 			"from": "Alınacağı yer",
 			"toLabel": "Getirileceği yer",
-			"quantityHint": "Boş bırakılırsa: {{quantity}}",
+			"quantityHint": "İstenen: {{quantity}}",
 			"cancelTitle": "{{number}} talebi iptal edilsin mi?",
 			"cancelDescription": "Deponun kuyruğundan çıkar ve hiçbir şey getirilmez.",
 			"cancelAction": "Talebi iptal et"
@@ -41102,7 +41321,8 @@
 			"notIn": "Mesaide değilsiniz",
 			"off": {
 				"description": "Bir yönetici bunu Personel'de, Ayarlar altında açabilir.",
-				"title": "Mesai girişi ve çıkışı kapalı"
+				"title": "Mesai girişi ve çıkışı kapalı",
+				"action": "Ayarları aç"
 			},
 			"out": "Mesai bitti",
 			"shift": "{{name}}, {{from}} – {{to}}",
@@ -41111,7 +41331,13 @@
 			"today": "Bugün",
 			"todayPlanned": "Bugün planlanan",
 			"todayTitle": "Bugünün saatleri",
-			"week": "Bu hafta"
+			"week": "Bu hafta",
+			"timers": {
+				"title_one": "Bir iş zamanlayıcısı hâlâ çalışıyor",
+				"title_other": "{{count}} iş zamanlayıcısı hâlâ çalışıyor",
+				"description": "Mesainiz bitti, ancak işinizin süresi saymaya devam ediyor.",
+				"stop": "Zamanlayıcılarımı durdur"
+			}
 		},
 		"hours": {
 			"allDepartments": "Tüm departmanlar",
@@ -41408,7 +41634,7 @@
 				"removePass": "Yetkinlik muafiyetini geri al: {{name}}",
 				"title": "Bu operasyon için yetkinlikler",
 				"youMay": "Bunu yapabilirsiniz",
-				"youMayNot": "Bu yetkinliğe sahip değilsiniz"
+				"youMayNot": "Bunu henüz karşılamıyorsunuz"
 			},
 			"forGood": "Süresi dolmaz",
 			"give": {
@@ -41809,7 +42035,8 @@
 				"updated": "Bir yükleniciyi değiştirdi",
 				"deleted": "Bir yükleniciyi sildi",
 				"skillChanged": "Bir yüklenicinin yetkinliğini değiştirdi"
-			}
+			},
+			"accessEnded": "Erişim sona erdi"
 		},
 		"suggestions": {
 			"new": "Yeni fikir",
@@ -42161,7 +42388,9 @@
 				"footer": "Gönderen: {{company}}",
 				"greeting": "Merhaba {{name}},",
 				"greetingNoName": "Merhaba,",
-				"subject": "{{company}} firmasından {{number}} numaralı fatura"
+				"subject": "{{company}} firmasından {{number}} numaralı fatura",
+				"creditSubject": "{{company}} firmasından {{number}} numaralı alacak dekontu",
+				"creditBody": "{{number}} numaralı alacak dekontunu ekte bulabilirsiniz."
 			},
 			"fields": {
 				"billTo": "Fatura adresi",
@@ -42179,7 +42408,8 @@
 				"sent": "Gönderildi",
 				"status": "Durum",
 				"taxPercent": "Vergi",
-				"terms": "Koşullar"
+				"terms": "Koşullar",
+				"creditReference": "Referans"
 			},
 			"history": {
 				"changed": "Değiştirildi",
@@ -42266,7 +42496,8 @@
 				"description": "Paranın tamamı geldiğinde bunu kullanın.",
 				"note": "Not",
 				"noteHint": "Örneğin bankanın referansı. Yalnızca ekibiniz görür.",
-				"title": "{{number}} faturasını ödendi olarak işaretle"
+				"title": "{{number}} faturasını ödendi olarak işaretle",
+				"creditDescription": "Para müşteriye geri gittiğinde veya başka bir faturadan düşüldüğünde bunu kullanın."
 			},
 			"pdf": {
 				"billTo": "Fatura adresi",
@@ -42610,7 +42841,8 @@
 				"sortNumber": "Sipariş numarası",
 				"sortOrderDate": "En son sipariş tarihi",
 				"to": "Sipariş tarihi bitişi",
-				"toShip": "Sevk edilecek"
+				"toShip": "Sevk edilecek",
+				"toInvoice": "Faturalanacak"
 			},
 			"make": {
 				"action": "Üret veya satın al",
@@ -44515,7 +44747,8 @@
 				"labourLine": "{{number}} servis işi için işçilik",
 				"submit": "Taslak fatura oluştur",
 				"timeDescription": "Saatleri ve kullanılan parçaları içeren taslak bir fatura. Göndermeden önce kontrol edebilirsiniz.",
-				"title": "Faturala: {{number}}"
+				"title": "Faturala: {{number}}",
+				"hoursHintPart": "İşte {{total}} sa kayıtlı, bunun {{hours}} sa kadarı faturalanabilir."
 			},
 			"late": "Gecikme başlangıcı: {{date}}",
 			"lines": {
@@ -45444,7 +45677,8 @@
 				"namePlaceholder": "Yıllık servis",
 				"needUnit": "Bir cihaz seçin.",
 				"needInterval": "Ay, çalışma saati veya her ikisini belirleyin.",
-				"hint": "İkisi de varsa hangisi önce gelirse. Çalışma saatleri cihazın okumalarından sayılır."
+				"hint": "İkisi de varsa hangisi önce gelirse. Çalışma saatleri cihazın okumalarından sayılır.",
+				"create": "Plan oluştur"
 			},
 			"every": {
 				"months_one": "Her ay",
@@ -45657,13 +45891,15 @@
 	"tips": {
 		"none": "Bu sayfa için henüz ipucu yok.",
 		"card": {
-			"counter": "İpucu {{current}} / {{total}}",
+			"counter": "{{current}} / {{total}}",
 			"next": "İleri",
 			"back": "Geri",
 			"done": "Bitti",
 			"skip": "Atla",
 			"never": "Bir daha gösterme",
-			"offToast": "Sayfa ipuçları kapalı. Yardım menüsünden yeniden açabilirsiniz."
+			"offToast": "Sayfa ipuçları kapalı. Yardım menüsünden yeniden açabilirsiniz.",
+			"marker": "İpucu {{number}}: {{title}}",
+			"close": "Bu ipucunu kapat"
 		},
 		"help": {
 			"show": "Bu sayfanın ipuçlarını göster",
@@ -45680,10 +45916,12 @@
 				"tabs": "Size atanan her şey, bitiş tarihine göre gruplanmış halde. Görünümü buradan değiştirin."
 			},
 			"inbox": {
-				"tabs": "Bahsetmeler, atamalar ve güncellemeler buraya gelir. Birini açarak ona gidin."
+				"tabs": "Bahsetmeler, atamalar ve güncellemeler buraya gelir. Birini açarak ona gidin.",
+				"toolbar": "<b>Tümü</b> veya <b>Bahsetmeler</b> seçin. Düğmeler her şeyi okundu olarak işaretler, listeyi filtreler ve ertelediklerinizi veya arşivlediklerinizi gösterir."
 			},
 			"projects": {
-				"new": "Şablondan veya sıfırdan bir proje başlatmak için <b>Proje oluştur</b> düğmesine tıklayın."
+				"new": "Şablondan veya sıfırdan bir proje başlatmak için <b>Proje oluştur</b> düğmesine tıklayın.",
+				"screen": "Açabildiğiniz her proje burada. Bir projeyi favorilerinizde tutmak için yıldızına tıklayın."
 			},
 			"board": {
 				"views": "Bu projenin <b>Pano</b>, <b>Liste</b>, <b>Takvim</b> ve diğer görünümleri arasında geçiş yapın.",
@@ -45697,44 +45935,54 @@
 			"task": {
 				"title": "Düzenlemek için başlığa veya açıklamaya tıklayın. Değişiklikler kendiliğinden kaydedilir.",
 				"properties": "Durumu, kişileri, tarihleri ve etiketleri buradan ayarlayın.",
-				"activity": "Buraya yorum yazın. Birinden bahsetmek için <b>@</b> yazın."
+				"activity": "Buraya yorum yazın. Birinden bahsetmek için <b>@</b> yazın.",
+				"screen": "Tek bir görev: konusu, kimin ne zamana kadar yapacağı ve başından geçen her şey."
 			},
 			"pages": {
-				"new": "İşin yanında notlar, şartnameler veya kılavuzlar yazmak için <b>Yeni sayfa</b> düğmesine tıklayın."
+				"new": "İşin yanında notlar, şartnameler veya kılavuzlar yazmak için <b>Yeni sayfa</b> düğmesine tıklayın.",
+				"screen": "Sayfalar bu projenin notlarını, şartnamelerini ve kılavuzlarını tutar. Bir sayfanın kendi alt sayfaları olabilir."
 			},
 			"page": {
-				"editor": "Başlıklar, listeler, tablolar, görseller ve daha fazlası için <b>/</b> yazın."
+				"editor": "Başlıklar, listeler, tablolar, görseller ve daha fazlası için <b>/</b> yazın.",
+				"screen": "Değişiklikleriniz siz yazarken kaydedilir ve o anda burada olanlar bunları hemen görür."
 			},
 			"whiteboards": {
-				"new": "Birlikte eskiz çizmek, plan yapmak veya atölye çalışması yürütmek için <b>Yeni beyaz tahta</b> düğmesine tıklayın."
+				"new": "Birlikte eskiz çizmek, plan yapmak veya atölye çalışması yürütmek için <b>Yeni beyaz tahta</b> düğmesine tıklayın.",
+				"screen": "Beyaz tahtalar ortak çizimlerdir. Aynı tahtaya birkaç kişi aynı anda çizebilir."
 			},
 			"whiteboard": {
-				"toolbar": "Buradan bir araç seçin: kalem, şekiller, yapışkan notlar, metin ve çerçeveler."
+				"toolbar": "Buradan bir araç seçin: kalem, şekiller, yapışkan notlar, metin ve çerçeveler.",
+				"screen": "Değişiklikler kendiliğinden kaydedilir ve başkalarının çizimini anında görürsünüz."
 			},
 			"settings": {
 				"search": "Herhangi bir ayarı adıyla arayın.",
-				"nav": "Ayarlar gruplara ayrılmıştır: çalışma alanı, iş, üretim, güvenlik, entegrasyonlar ve hesabınız."
+				"nav": "Ayarlar gruplara ayrılmıştır: çalışma alanı, iş, üretim, güvenlik, entegrasyonlar ve hesabınız.",
+				"screen": "Çalışma alanının, modüllerinin ve hesabınızın tüm ayarları, gruplar halinde."
 			},
 			"inspections": {
-				"new": "Bir kontrol listesini doldurmak için <b>Denetimi başlat</b> düğmesine tıklayın."
+				"new": "Kontrol listelerini <b>Kontrol listeleri</b> altında yazın. Ardından denetimler bir görevden <b>Denetim ekle</b> ile başlatılır.",
+				"screen": "Denetim, birinin doldurduğu bir kontrol listesidir: her madde geçer, kalır veya bir ölçüm değeri ister."
 			},
 			"inspection": {
 				"page": "Her kontrolü yanıtlayın. Başarısız bir kontrol bir NCR açabilir."
 			},
 			"assets": {
 				"new": "Bir alet, makine veya konum kaydetmek için <b>Ekle</b> düğmesine tıklayın.",
-				"search": "Koda veya ada göre arayın ya da bir etiket okutun."
+				"search": "Koda veya ada göre arayın ya da bir etiket okutun.",
+				"screen": "Aletler, makineler ve yerler; her birinin kendi kodu, etiketi ve geçmişi var."
 			},
 			"assetsAsset": {
-				"sections": "Varlığın ayrıntıları, geçmişi ve dosyaları bu bölümlerdedir."
+				"sections": "Tek bir alet, makine veya yer; görevleri ve denetimleriyle birlikte. Taranabilmesi için etiketini yazdırın."
 			},
 			"itemsItems": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Tamamladıkça işaretleyin veya göz atmak için örnek verileri yükleyin.",
 				"new": "Parça, hammadde veya ürün eklemek için <b>Yeni malzeme</b> düğmesine tıklayın.",
-				"search": "Numaraya veya ada göre arayın. Filtreler türe ve kategoriye göre daraltır."
+				"search": "Numaraya veya ada göre arayın. Filtreler türe ve kategoriye göre daraltır.",
+				"tab": "Ürettiğiniz, satın aldığınız veya sattığınız her parça, malzeme ve ürün. Yöntemini, stokunu ve dosyalarını görmek için birini açın."
 			},
 			"itemsCategories": {
-				"new": "Malzemeleri gruplamak için <b>Yeni kategori</b> düğmesine tıklayın; örneğin hammadde veya mamul."
+				"new": "Malzemeleri gruplamak için <b>Yeni kategori</b> düğmesine tıklayın; örneğin hammadde veya mamul.",
+				"tab": "Kategoriler malzemelerinizi gruplar. Yeni bir malzeme, kategorisinin türü, birimi ve izleme yöntemiyle başlar."
 			},
 			"itemsChanges": {
 				"tab": "Değişiklik talepleri bir tasarım değişikliğini, incelemesini ve serbest bırakılmasını bir araya getirir."
@@ -45753,22 +46001,27 @@
 			"inventoryStock": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Tamamladıkça işaretleyin veya göz atmak için örnek verileri yükleyin.",
 				"receive": "Mal girişi yapmak için <b>Stok teslim al</b> düğmesine tıklayın.",
-				"search": "Elde ne olduğunu, nerede ve hangi partide olduğunu görmek için bir malzeme arayın."
+				"search": "Elde ne olduğunu, nerede ve hangi partide olduğunu görmek için bir malzeme arayın.",
+				"tab": "Şu anda elde ne olduğu; malzemeye, yere ve partiye göre. Hareketlerini görmek için bir satırı açın."
 			},
 			"inventoryDocuments": {
-				"new": "Stok teslim almak, taşımak, çıkış yapmak veya düzeltmek için <b>Yeni belge</b> düğmesine tıklayın."
+				"new": "Stok teslim almak, taşımak, çıkış yapmak veya düzeltmek için <b>Yeni belge</b> düğmesine tıklayın.",
+				"tab": "Belge stoku hareket ettirir: mal kabul, taşıma, çıkış veya düzeltme. İşlenene kadar hiçbir şey değişmez."
 			},
 			"inventoryMovements": {
 				"tab": "En yeniden başlayarak her stok değişikliği. Hiçbir şeyin üzerine asla yazılmaz."
 			},
 			"inventoryCounts": {
-				"new": "Bir rafı veya tüm depoyu saymak için <b>Yeni sayım</b> düğmesine tıklayın."
+				"new": "Bir rafı veya tüm depoyu saymak için <b>Yeni sayım</b> düğmesine tıklayın.",
+				"tab": "Rafta gerçekten ne olduğunu sayın. Sayımı bitirdiğinizde farklar düzeltilir."
 			},
 			"inventoryLocations": {
-				"new": "Depo, koridor veya raf gözü eklemek için <b>Yeni konum</b> düğmesine tıklayın."
+				"new": "Depo, koridor veya raf gözü eklemek için <b>Yeni konum</b> düğmesine tıklayın.",
+				"tab": "Stokun tutulduğu yerler. Taranabilmesi için her birine bir etiket yazdırın."
 			},
 			"inventoryKanban": {
-				"new": "Bir malzemenin kutusu boşalmaya başladığında onu yenilemek için <b>Yeni kart</b> düğmesine tıklayın."
+				"new": "Bir malzemenin kutusu boşalmaya başladığında onu yenilemek için <b>Yeni kart</b> düğmesine tıklayın.",
+				"tab": "Her kart bir yenileme ister. Malın kullanıldığı yere asın ve kutu boşalmak üzereyken tarayın."
 			},
 			"inventorySettings": {
 				"tab": "Stok değişiklikleri için nedenler, depolama kuralları ve onay burada bulunur."
@@ -45777,7 +46030,8 @@
 				"page": "Saydığınız miktarı girin. Farklar sayım bittiğinde işlenir."
 			},
 			"inventoryDocument": {
-				"post": "Satırları kontrol edin, ardından stoku hareket ettirmek için belgeyi işleyin."
+				"post": "Satırları kontrol edin, ardından stoku hareket ettirmek için belgeyi işleyin.",
+				"screen": "Tek bir stok belgesi. Taslakken hiçbir şeyi değiştirmez; işlendikten sonra yalnızca geçersiz kılınabilir."
 			},
 			"inventoryBin": {
 				"page": "Bu konumda saklanan her şey, partileri ve miktarlarıyla."
@@ -45788,10 +46042,12 @@
 			"lotsLots": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Başlamak için tamamladıkça işaretleyin.",
 				"search": "Nereden gelip nereye gittiğini görmek için bir parti veya seri numarası arayın.",
-				"recall": "Kusurlu bir partiyi her müşteriye kadar izlemek için <b>Geri çağırma aç</b> düğmesine tıklayın."
+				"recall": "Kusurlu bir partiyi her müşteriye kadar izlemek için <b>Geri çağırma aç</b> düğmesine tıklayın.",
+				"tab": "Her parti ve seri numarası, durumu ve şu anda nerede olduğu."
 			},
 			"lotsRecalls": {
-				"recall": "Bir partinin gittiği her yeri bulmak için <b>Geri çağırma aç</b> düğmesine tıklayın."
+				"recall": "Bir partinin gittiği her yeri bulmak için <b>Geri çağırma aç</b> düğmesine tıklayın.",
+				"tab": "Geri çağırma, bir partinin gittiği her yeri listeler; böylece kimse atlanmaz."
 			},
 			"lotsSettings": {
 				"tab": "Parti numaralandırma ve son kullanma kuralları burada bulunur."
@@ -45805,19 +46061,24 @@
 			"maintenanceOrders": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Tamamladıkça işaretleyin veya göz atmak için örnek verileri yükleyin.",
 				"new": "Bir makinenin onarıma ihtiyacı olduğunda <b>Emir aç</b> düğmesine tıklayın.",
-				"search": "Emirleri arayın. Filtreler açık, gecikmiş veya size ait olanları gösterir."
+				"search": "Emirleri arayın. Filtreler açık, gecikmiş veya size ait olanları gösterir.",
+				"tab": "Onarımlar ve planlı bakım, en acili önce. İş, parça ve duruş kaydetmek için birini açın."
 			},
 			"maintenancePlans": {
-				"new": "Tarihe veya çalışma saatine göre tekrarlanan bakımlar için <b>Plan ekle</b> düğmesine tıklayın."
+				"new": "Tarihe veya çalışma saatine göre tekrarlanan bakımlar için <b>Plan ekle</b> düğmesine tıklayın.",
+				"tab": "Plan, tarihi veya çalışma saati dolduğunda sonraki emrini kendiliğinden oluşturur."
 			},
 			"maintenanceWorkCenters": {
-				"new": "İş yapılan her makine veya istasyon için <b>İş merkezi ekle</b> düğmesine tıklayın."
+				"new": "İş yapılan her makine veya istasyon için <b>İş merkezi ekle</b> düğmesine tıklayın.",
+				"tab": "Fabrikanızın makineleri ve istasyonları, durumları ve açık emirleriyle birlikte."
 			},
 			"maintenanceMachines": {
-				"new": "Bir makinenin çalıştığını ve durduğunu kendiliğinden bildirmesi için <b>Makine ekle</b> düğmesine tıklayın."
+				"new": "Bir makinenin çalıştığını ve durduğunu kendiliğinden bildirmesi için <b>Makine ekle</b> düğmesine tıklayın.",
+				"tab": "Kendiliğinden bildirim yapan makineler. Margaya sinyallerini çalışma süresine ve duruşlara dönüştürür."
 			},
 			"maintenanceProcesses": {
-				"new": "Kaynak veya boya gibi iş türleri için <b>Proses ekle</b> düğmesine tıklayın."
+				"new": "Kaynak veya boya gibi iş türleri için <b>Proses ekle</b> düğmesine tıklayın.",
+				"tab": "Proses bir iş türüdür. İş merkezleri hangilerini yapabildiğini belirtir, rotalar da bunları ister."
 			},
 			"maintenanceFailureModes": {
 				"tab": "Onarımların nedene göre sayılabilmesi için makinelerin arıza biçimlerini adlandırın."
@@ -45833,7 +46094,8 @@
 				"sections": "Bu emrin işi, parçaları, süresi ve geçmişi."
 			},
 			"maintenancePlan": {
-				"edit": "İşin ne sıklıkla tekrarlanacağını değiştirmek için <b>Düzenle</b> düğmesine tıklayın."
+				"edit": "İşin ne sıklıkla tekrarlanacağını değiştirmek için <b>Düzenle</b> düğmesine tıklayın.",
+				"screen": "Bu planın ne yaptığı, sıradaki zamanı ve oluşturduğu emirler."
 			},
 			"maintenanceRequest": {
 				"form": "Hangi makine olduğunu ve sorunun ne olduğunu yazın. Ekip talebi hemen alır."
@@ -45848,14 +46110,16 @@
 			"productionOrders": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Tamamladıkça işaretleyin veya göz atmak için örnek verileri yükleyin.",
 				"new": "Bir işi planlamak için <b>Yeni üretim emri</b> düğmesine tıklayın.",
-				"more": "<b>Daha fazla</b> altından birden çok emri aynı anda serbest bırakabilirsiniz."
+				"more": "<b>Daha fazla</b> altından birden çok emri aynı anda serbest bırakabilirsiniz.",
+				"tab": "Taslaktan bitmişe üretim emirleri. Operasyonlarını, malzemelerini ve maliyetini görmek için birini açın."
 			},
 			"productionQueue": {
 				"tab": "Her iş merkezinin sıradaki işi. Sırayı değiştirmek için bir kartı sürükleyin.",
 				"floor": "Operatörlerin kullandığı büyük düğmeli ekran için <b>Atölye</b> düğmesine tıklayın."
 			},
 			"productionInstructions": {
-				"new": "Fotoğraflı ve kontrollü adım adım iş yazmak için <b>Yeni talimat</b> düğmesine tıklayın."
+				"new": "Fotoğraflı ve kontrollü adım adım iş yazmak için <b>Yeni talimat</b> düğmesine tıklayın.",
+				"tab": "Operatörlerin makinede gördüğü adım adım talimatlar. Sürümleri olduğu için herkes aynısını izler."
 			},
 			"productionDashboard": {
 				"tab": "Çıktı, gecikmiş emirler ve nedene göre duruşlar, canlı."
@@ -45886,16 +46150,20 @@
 			"purchasingOrders": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Başlamak için tamamladıkça işaretleyin.",
 				"new": "Bir tedarikçiden satın almak için <b>Yeni sipariş</b> düğmesine tıklayın.",
-				"search": "Siparişleri numaraya, tedarikçiye veya malzemeye göre arayın."
+				"search": "Siparişleri numaraya, tedarikçiye veya malzemeye göre arayın.",
+				"tab": "Satın aldıklarınız ve henüz gelmeyenler. Geciken satırlar işaretlenir."
 			},
 			"purchasingRequests": {
-				"new": "Bir şeyin satın alınmasını istemek için <b>Yeni talep</b> düğmesine tıklayın."
+				"new": "Bir şeyin satın alınmasını istemek için <b>Yeni talep</b> düğmesine tıklayın.",
+				"tab": "Satın alınması istenenler. Bir talep onaylandığında satın alma siparişini buradan oluşturun."
 			},
 			"purchasingSuppliers": {
-				"new": "Kimden satın aldığınızı eklemek için <b>Yeni tedarikçi</b> düğmesine tıklayın."
+				"new": "Kimden satın aldığınızı eklemek için <b>Yeni tedarikçi</b> düğmesine tıklayın.",
+				"tab": "Kimlerden satın aldığınız; malzemeleri, fiyatları ve teslimat geçmişleriyle birlikte."
 			},
 			"purchasingQuotes": {
-				"new": "Tedarikçilerden buradan fiyat isteyin, ardından yanıtlarını yan yana karşılaştırın."
+				"new": "Tedarikçilerden buradan fiyat isteyin, ardından yanıtlarını yan yana karşılaştırın.",
+				"tab": "Fiyat talepleri ve yanıtları. En iyisini seçip siparişe dönüştürün."
 			},
 			"purchasingDashboard": {
 				"tab": "Açık siparişler, geciken teslimatlar ve harcamalar bir bakışta."
@@ -45904,7 +46172,8 @@
 				"tab": "Numaralandırma, onay ve tedarikçi bağlantıları burada bulunur."
 			},
 			"purchasingOrder": {
-				"send": "Siparişi tedarikçiye gönderin, mallar geldiğinde teslim alın."
+				"send": "Siparişi tedarikçiye gönderin, mallar geldiğinde teslim alın.",
+				"screen": "Tek bir satın alma siparişi: satırları, şimdiye kadar gelenler ve hâlâ beklenenler."
 			},
 			"purchasingQuote": {
 				"page": "Tedarikçinin fiyatlarını girin veya bağlantı üzerinden yanıt vermesine izin verin."
@@ -45918,13 +46187,15 @@
 			},
 			"qualityIssues": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Tamamladıkça işaretleyin veya göz atmak için örnek verileri yükleyin.",
-				"new": "Bir kusuru veya şikâyeti kaydetmek için <b>Yeni NCR</b> düğmesine tıklayın."
+				"new": "Bir kusuru veya şikâyeti kaydetmek için <b>Yeni NCR</b> düğmesine tıklayın.",
+				"tab": "Uygunsuzluk raporları: neyin, hangi parçada ters gittiği ve ne karar verildiği."
 			},
 			"qualityActions": {
 				"tab": "Her NCR'den gelen düzeltici faaliyetler, sorumluları ve bitiş tarihleriyle."
 			},
 			"qualityGauges": {
-				"new": "Bir ölçüm aletini ve kalibrasyonunu takip etmek için <b>Ölçü aleti ekle</b> düğmesine tıklayın."
+				"new": "Bir ölçüm aletini ve kalibrasyonunu takip etmek için <b>Ölçü aleti ekle</b> düğmesine tıklayın.",
+				"tab": "Ölçü aletleri ve her birinin bir sonraki kalibrasyon zamanı."
 			},
 			"qualityDashboard": {
 				"tab": "Açık NCR'ler, nedenler ve geciken faaliyetler, canlı."
@@ -45943,10 +46214,12 @@
 				"tab": "Her projenin bütçesi ile süre ve masrafların şimdiye kadarki maliyeti."
 			},
 			"costingExpenses": {
-				"new": "Süre dışındaki bir maliyeti kaydetmek için <b>Masraf ekle</b> düğmesine tıklayın."
+				"new": "Süre dışındaki bir maliyeti kaydetmek için <b>Masraf ekle</b> düğmesine tıklayın.",
+				"tab": "Zaman dışındaki maliyetler: malzeme, seyahat, hizmet. Yalnızca onaylananlar sayılır."
 			},
 			"costingRates": {
-				"new": "Bir saatin maliyetini kişi veya rol başına belirleyin."
+				"new": "Bir saatin maliyetini kişi veya rol başına belirleyin.",
+				"tab": "Bir saatin size maliyeti ve karşılığında ne aldığınız. Yeni bir oran kendi tarihinde başlar ve eski saatlere dokunmaz."
 			},
 			"costingExports": {
 				"tab": "Muhasebeniz için maliyetleri dosya olarak indirin."
@@ -45960,23 +46233,29 @@
 			"salesOrders": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Başlamak için tamamladıkça işaretleyin.",
 				"new": "Bir müşterinin satın aldıklarını kaydetmek için <b>Yeni sipariş</b> düğmesine tıklayın.",
-				"search": "Siparişleri numaraya, müşteriye veya malzemeye göre arayın."
+				"search": "Siparişleri numaraya, müşteriye veya malzemeye göre arayın.",
+				"tab": "Müşterilerin sipariş ettikleri, sevk edilenler ve gecikenler."
 			},
 			"salesQuotes": {
-				"new": "Bir müşteriye fiyatlarınızı göndermek için <b>Yeni teklif</b> düğmesine tıklayın."
+				"new": "Bir müşteriye fiyatlarınızı göndermek için <b>Yeni teklif</b> düğmesine tıklayın.",
+				"tab": "Verdiğiniz teklifler. Kabul edilen bir teklif tek tıklamayla siparişe dönüşür."
 			},
 			"salesInvoices": {
-				"new": "Bir müşteriyi faturalandırmak için <b>Yeni fatura</b> düğmesine tıklayın."
+				"new": "Bir müşteriyi faturalandırmak için <b>Yeni fatura</b> düğmesine tıklayın.",
+				"tab": "Gönderdiğiniz faturalar ve henüz ödenmeyenler."
 			},
 			"salesCustomers": {
-				"new": "Kime sattığınızı eklemek için <b>Yeni müşteri</b> düğmesine tıklayın."
+				"new": "Kime sattığınızı eklemek için <b>Yeni müşteri</b> düğmesine tıklayın.",
+				"tab": "Kimlere sattığınız; iletişim kişileri, adresleri ve fiyatlarıyla birlikte."
 			},
 			"salesPipeline": {
-				"new": "Bir satışı siparişe dönüşmeden önce takip etmek için <b>Yeni fırsat</b> düğmesine tıklayın."
+				"new": "Bir satışı siparişe dönüşmeden önce takip etmek için <b>Yeni fırsat</b> düğmesine tıklayın.",
+				"tab": "Aşamalarına göre olası satışlar. Bir fırsat ilerledikçe sonraki sütuna sürükleyin."
 			},
 			"salesPrices": {
 				"new": "Müşteriye veya para birimine özel fiyatlar için <b>Yeni fiyat listesi</b> düğmesine tıklayın.",
-				"rules": "Müşteriye, malzemeye veya miktara göre indirim ya da sabit fiyat için bir <b>fiyatlandırma kuralı</b> ekleyin. Yeni teklif ve sipariş satırlarında geçerli olur."
+				"rules": "Müşteriye, malzemeye veya miktara göre indirim ya da sabit fiyat için bir <b>fiyatlandırma kuralı</b> ekleyin. Yeni teklif ve sipariş satırlarında geçerli olur.",
+				"tab": "Fiyat listeleri ve kurallar. Teklif veya sipariş doğru fiyatı kendiliğinden alır."
 			},
 			"salesDashboard": {
 				"tab": "Açık siparişler, geciken satırlar ve bu ay sevk edilenler."
@@ -45988,13 +46267,16 @@
 				"sections": "Müşterinin ilgili kişileri, adresleri, belgeleri ve dosyaları."
 			},
 			"salesOrder": {
-				"confirm": "Sipariş doğru olduğunda onaylayın, ardından tek seferde veya parça parça sevk edin."
+				"confirm": "Sipariş doğru olduğunda onaylayın, ardından tek seferde veya parça parça sevk edin.",
+				"screen": "Tek bir satış siparişi: satırları, sevkiyatları ve faturaları."
 			},
 			"salesQuote": {
-				"send": "Teklifi gönderin. Müşteri bağlantı üzerinden kabul edebilir."
+				"send": "Teklifi gönderin. Müşteri bağlantı üzerinden kabul edebilir.",
+				"screen": "Tek bir teklif: satırları, fiyatları, sürümleri ve müşterinin yanıtı."
 			},
 			"salesInvoice": {
-				"send": "Faturayı gönderin, para geldiğinde ödendi olarak işaretleyin."
+				"send": "Faturayı gönderin, para geldiğinde ödendi olarak işaretleyin.",
+				"screen": "Tek bir fatura: neyi faturaladığı, vadesi ve ne kadarının ödendiği."
 			},
 			"salesPriceList": {
 				"page": "Bu listeye malzemeler ve miktar kademeleri ekleyin."
@@ -46002,22 +46284,28 @@
 			"serviceJobs": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Başlamak için tamamladıkça işaretleyin.",
 				"new": "Bir onarım veya ziyaret için <b>Yeni iş</b> düğmesine tıklayın.",
-				"search": "İşleri numaraya, müşteriye veya cihaza göre arayın."
+				"search": "İşleri numaraya, müşteriye veya cihaza göre arayın.",
+				"tab": "Onarımlar ve ziyaretler; müşteri, cihaz ve kimin gittiği."
 			},
 			"serviceDispatch": {
-				"new": "<b>Ziyaret planla</b> düğmesine tıklayın veya bir işi bir kişinin üzerine ve bir güne sürükleyin."
+				"new": "<b>Ziyaret planla</b> düğmesine tıklayın veya bir işi bir kişinin üzerine ve bir güne sürükleyin.",
+				"tab": "Kimin nereye, ne zaman gittiği. Ziyareti olmayan işler yanda bekler."
 			},
 			"serviceUnits": {
-				"new": "Müşterideki bir ürünü garantisiyle eklemek için <b>Yeni cihaz</b> düğmesine tıklayın."
+				"new": "Müşterideki bir ürünü garantisiyle eklemek için <b>Yeni cihaz</b> düğmesine tıklayın.",
+				"tab": "Müşterilerinizdeki ürünler; seri numarası, garantisi ve geçmişiyle birlikte."
 			},
 			"serviceReturns": {
-				"new": "Bir müşteri bir şeyi geri gönderdiğinde <b>Yeni iade</b> düğmesine tıklayın."
+				"new": "Bir müşteri bir şeyi geri gönderdiğinde <b>Yeni iade</b> düğmesine tıklayın.",
+				"tab": "Müşterilerin geri gönderdiği ürünler; talepten teslim almaya ve karara kadar."
 			},
 			"serviceCustomers": {
-				"new": "Hizmet verdiğiniz kişileri eklemek için <b>Yeni müşteri</b> düğmesine tıklayın."
+				"new": "Hizmet verdiğiniz kişileri eklemek için <b>Yeni müşteri</b> düğmesine tıklayın.",
+				"tab": "Hizmet verdiğiniz müşteriler. Satış da aynı listeyi kullanır."
 			},
 			"serviceInvoices": {
-				"new": "Biten bir işi faturalandırmak için <b>Yeni fatura</b> düğmesine tıklayın."
+				"new": "Biten bir işi faturalandırmak için <b>Yeni fatura</b> düğmesine tıklayın.",
+				"tab": "Biten işlerin faturaları ve henüz ödenmeyenler."
 			},
 			"serviceSettings": {
 				"tab": "İşler projesi, durumlar ve müşteri e-postaları burada bulunur."
@@ -46040,16 +46328,20 @@
 			"peoplePeople": {
 				"intro": "Bu uygulamadaki ilk adımlarınız. Başlamak için tamamladıkça işaretleyin.",
 				"profile": "Kendi bilgilerinizi doldurmak için <b>Profilim</b> düğmesine tıklayın.",
-				"search": "Kişileri ada, departmana veya yetkinliğe göre arayın."
+				"search": "Kişileri ada, departmana veya yetkinliğe göre arayın.",
+				"tab": "Burada çalışan herkes; departmanı, vardiyası ve yetkinlikleriyle birlikte."
 			},
 			"peopleSkills": {
-				"new": "<b>Yeni yetkinlik</b> düğmesine tıklayın, ardından kimde olduğunu ve ne zamana kadar geçerli olduğunu belirtin."
+				"new": "<b>Yeni yetkinlik</b> düğmesine tıklayın, ardından kimde olduğunu ve ne zamana kadar geçerli olduğunu belirtin.",
+				"tab": "Kimin neyi, hangi düzeyde yapabildiği ve bir sertifikanın ne zaman sona erdiği."
 			},
 			"peopleAbsences": {
-				"new": "İzin veya hastalık için <b>İzin ekle</b> düğmesine tıklayın. Nedenler gizli kalır."
+				"new": "İzin veya hastalık için <b>İzin ekle</b> düğmesine tıklayın. Nedenler gizli kalır.",
+				"tab": "Kimin ne zaman izinli olduğu. Diğerleri yalnızca kişinin izinli olduğunu görür, nedenini asla görmez."
 			},
 			"peopleAttendance": {
-				"clock": "Gününüzü başlatmak veya bitirmek için <b>Mesai girişi ve çıkışı</b> düğmesine tıklayın."
+				"clock": "Gününüzü başlatmak veya bitirmek için <b>Mesai girişi ve çıkışı</b> düğmesine tıklayın.",
+				"tab": "Şu anda kimlerin işte olduğu ve günün çalışma saatleri."
 			},
 			"peopleWeeks": {
 				"tab": "Haftanızı buradan teslim edin. Yöneticiler onaylar."
@@ -46075,7 +46367,8 @@
 				"tab": "Plan, gün sütunları halinde; her operasyon için bir kart."
 			},
 			"schedulingStaffing": {
-				"copy": "<b>Geçen haftayı kopyala</b> düğmesine tıklayın, ardından kişileri iş merkezlerine sürükleyin."
+				"copy": "<b>Geçen haftayı kopyala</b> düğmesine tıklayın, ardından kişileri iş merkezlerine sürükleyin.",
+				"tab": "Gün gün, kimin hangi iş merkezinde çalıştığı."
 			},
 			"schedulingCapacity": {
 				"tab": "İş merkezi ve hafta başına kullanılabilir saatler ile ayrılmış saatler."
@@ -46095,32 +46388,39 @@
 			},
 			"maintenanceTool": {
 				"lend": "<b>Zimmetle</b>, takımı bir üyeye, yükleniciye veya üretim emrine verir. <b>Geri al</b> ise takımı teslim alır.",
-				"history": "Takımın her çıkışı ve dönüşü, en yeniden başlayarak."
+				"history": "Takımın her çıkışı ve dönüşü, en yeniden başlayarak.",
+				"screen": "Tek bir takım: şu anda nerede, kimde ve ne kadar ömrü kaldı."
 			},
 			"peopleContractors": {
 				"new": "Sahada çalışan birini eklemek için <b>Yeni yüklenici</b> düğmesine tıklayın.",
-				"onSite": "Bugün kimlerin gelebileceğini görmek için <b>Bugün sahada</b> seçeneğini seçin."
+				"onSite": "Bugün kimlerin gelebileceğini görmek için <b>Bugün sahada</b> seçeneğini seçin.",
+				"tab": "Sahanızda çalışan, başka şirketlerden kişiler."
 			},
 			"peopleSuggestions": {
 				"new": "Bir fikir paylaşmak için <b>Yeni fikir</b> düğmesine tıklayın. Anonim kalabilirsiniz.",
-				"review": "Fikirleri yanıtlamak, kapatmak veya göreve dönüştürmek için <b>Tüm fikirler</b> görünümüne geçin."
+				"review": "Fikirleri yanıtlamak, kapatmak veya göreve dönüştürmek için <b>Tüm fikirler</b> görünümüne geçin.",
+				"tab": "Atölyeden gelen fikirler. Herkes fikir ekleyebilir ve sonucunu herkes görür."
 			},
 			"peopleContractor": {
 				"page": "Son günleriyle yetkinlikler, erişim tarihleri, emirler ve işler."
 			},
 			"projectApps": {
-				"frame": "Çalışma alanınızın kendi uygulamaları, bağlamı bu proje olacak şekilde burada açılır. Bir yönetici bunları Ayarlar → Uzantılar bölümünden ekler."
+				"frame": "Çalışma alanınızın kendi uygulamaları, bağlamı bu proje olacak şekilde burada açılır. Bir yönetici bunları Ayarlar → Uzantılar bölümünden ekler.",
+				"screen": "Bu projenin içinde açılan, size ait küçük uygulamalar."
 			},
 			"settingsGroups": {
 				"add": "Vardiya veya ekip gibi bir kişi grubuna ad vermek için Grup ekle'yi kullanın.",
-				"assign": "Bir görevin atanan kişi seçicisinde gruplar en üstte görünür: tek tıkla, gruptaki henüz atanmamış herkes eklenir."
+				"assign": "Bir görevin atanan kişi seçicisinde gruplar en üstte görünür: tek tıkla, gruptaki henüz atanmamış herkes eklenir.",
+				"screen": "Grup, tek seferde atayabileceğiniz veya bilgilendirebileceğiniz kişilerden oluşur, örneğin bir vardiya."
 			},
 			"settingsGetStarted": {
-				"progress": "Çalışma alanını kurdukça çoğu adım kendiliğinden işaretlenir. Son adımları bir yönetici elle işaretler: rollerin gözden geçirilmesi, kişilerin eğitilmesi ve canlıya geçiş."
+				"progress": "Çalışma alanını kurdukça çoğu adım kendiliğinden işaretlenir. Son adımları bir yönetici elle işaretler: rollerin gözden geçirilmesi, kişilerin eğitilmesi ve canlıya geçiş.",
+				"screen": "Bu adımları istediğiniz sırayla yapın. Her biri, yapıldığı yere götürür."
 			},
 			"settingsExtensions": {
 				"add": "Kendi sayfanızı proje sekmesi veya görev düğmesi olarak göstermek için Uzantı ekle'yi kullanın.",
-				"token": "Sayfanız imzalı belirteci adresinde değil, bir iletiyle alır. Belirteci, uzantıyı eklediğinizde gösterilen gizli anahtarla kontrol edin."
+				"token": "Sayfanız imzalı belirteci adresinde değil, bir iletiyle alır. Belirteci, uzantıyı eklediğinizde gösterilen gizli anahtarla kontrol edin.",
+				"screen": "Uzantılar, size ait küçük bir uygulamayı Margaya'nın içinde, bir projede veya görevde gösterir."
 			},
 			"productionBatches": {
 				"tab": "Bir operasyonu birkaç emir için birlikte yürütün; süresi her emre bölüştürülür.",
@@ -46134,11 +46434,13 @@
 			},
 			"settingsSignIn": {
 				"idleLock": "Bir ekranın <b>Boşta kalma kilidi</b> devreye girmeden önce ne kadar süre kullanılmadan kalabileceğini seçin.",
-				"domains": "Şirketinizin alan adını <b>E-posta alan adları</b> altına ekleyin, bir DNS kaydıyla doğrulayın, ardından katılmayı açın."
+				"domains": "Şirketinizin alan adını <b>E-posta alan adları</b> altına ekleyin, bir DNS kaydıyla doğrulayın, ardından katılmayı açın.",
+				"screen": "Bu çalışma alanındaki herkesi koruyan kurallar."
 			},
 			"settingsOAuthApps": {
 				"register": "<b>Uygulama kaydet</b>, aracınıza bir istemci kimliği ve gizli anahtar verir.",
-				"endpoints": "Bu adresleri uygulamanızın OAuth ayarlarına kopyalayın."
+				"endpoints": "Bu adresleri uygulamanızın OAuth ayarlarına kopyalayın.",
+				"screen": "Kişilerin kendi araçlarınıza Margaya hesaplarıyla giriş yapmasına izin verin."
 			},
 			"purchasingBills": {
 				"tab": "Tedarikçi faturaları burada bulunur. Gelip faturalanmamış olanları ve gelmeden önce faturalananları görmek için Mutabakat görünümüne geçin.",
@@ -46176,26 +46478,31 @@
 			},
 			"settingsPrinting": {
 				"tabs": "<b>PDF düzenleri</b>, <b>Etiketler</b>, <b>Yazıcılar</b> ve <b>Yazdırma kuyruğu</b> kendi sekmelerindedir.",
-				"document": "Tüm PDF'lerin görünümünü ayarlamak için <b>Tüm belgeler (varsayılan)</b> seçeneğini, yalnızca birini değiştirmek için o belgeyi seçin."
+				"document": "Tüm PDF'lerin görünümünü ayarlamak için <b>Tüm belgeler (varsayılan)</b> seçeneğini, yalnızca birini değiştirmek için o belgeyi seçin.",
+				"screen": "Belgelerinizin ve etiketlerinizin nasıl göründüğü ve nerede yazdırıldığı."
 			},
 			"labelDesigner": {
 				"toolbar": "Etikete <b>Metin</b>, <b>Alan</b>, <b>Barkod</b>, <b>QR kodu</b>, <b>Çizgi</b> veya <b>Kutu</b> ekleyin.",
 				"canvas": "Ögeleri tuvalde sürükleyin; <b>Hizala</b> açıkken ızgarayla ve birbirleriyle hizalanırlar.",
-				"preview": "<b>Önizleme</b>, etiketi örnek değerlerle PDF olarak gösterir."
+				"preview": "<b>Önizleme</b>, etiketi örnek değerlerle PDF olarak gösterir.",
+				"screen": "Bir etiket tasarımı. Türündeki her kayıttan, belirlediğiniz boyutta yazdırılır."
 			},
 			"settingsSignatures": {
 				"kinds": "İmza gerektiren adımları açın. Her biri kişinin parolasını ister.",
-				"image": "İmzaladığınız PDF'lere basılması için imzanızın bir resmini <b>Yükle</b> düğmesiyle ekleyin."
+				"image": "İmzaladığınız PDF'lere basılması için imzanızın bir resmini <b>Yükle</b> düğmesiyle ekleyin.",
+				"screen": "İmza, doğru kişinin onay verdiğini adı ve saatiyle gösterir."
 			},
 			"settingsAutomation": {
 				"new": "NCR'lere, emirlere, işlere ve daha fazlasına tepki vermek için <b>Yeni kural</b> düğmesine tıklayın. Bir kuralda <b>Tuvalde aç</b>; koşul, dal ve bekleme eklemenizi sağlar.",
 				"templates": "Hazır bir otomasyon seçin ve <b>Etkinleştir</b> düğmesine tıklayın.",
-				"history": "Her adımı görmek, başarısız bir çalıştırmayı yeniden denemek veya bir kuralı kapatmak için bu menüyü açıp <b>Çalıştırma geçmişini göster</b> seçeneğini seçin."
+				"history": "Her adımı görmek, başarısız bir çalıştırmayı yeniden denemek veya bir kuralı kapatmak için bu menüyü açıp <b>Çalıştırma geçmişini göster</b> seçeneğini seçin.",
+				"screen": "Bir şey olduğunda kendiliğinden çalışan, tüm çalışma alanı için geçerli kurallar."
 			},
 			"configurator": {
 				"families": "<b>Yapılandırılabilir malzemeler</b> sipariş edilirken soru sorar. Soruları ve kuralları malzemenin <b>Yapılandır</b> sekmesinden ekleyin.",
 				"materials": "<b>Hammaddeler</b> sekmesinde madde, biçim, sınıf, yüzey işlemi ve boyut ekleyin, ardından <b>Yeni hammadde</b> düğmesine tıklayın.",
-				"reviews": "<b>Ürün ağacı incelemeleri</b>, üretim ürün ağacı oluşturulduktan sonra mühendislik ürün ağacı değişen malzemeleri listeler."
+				"reviews": "<b>Ürün ağacı incelemeleri</b>, üretim ürün ağacı oluşturulduktan sonra mühendislik ürün ağacı değişen malzemeleri listeler.",
+				"substances": "RoHS veya REACH gibi kuralların sınırladığı maddeler. Bir malzemenin hammaddeleri her birinden ne kadar içerdiğini gösterir."
 			},
 			"qualityInspections": {
 				"tab": "Muayene planları neyin kontrol edileceğini söyler; partiler her mal kabulün, operasyonun veya biten emrin ölçümlerini tutar."
@@ -46208,10 +46515,12 @@
 			},
 			"serviceContracts": {
 				"new": "Yeni sözleşme: bir müşterinin servisinin neleri, ne zamana kadar ve kaç ziyaret veya saatle kapsadığı.",
-				"search": "Numara, ad veya müşteriye göre sözleşme bulun."
+				"search": "Numara, ad veya müşteriye göre sözleşme bulun.",
+				"tab": "Bir müşteriyle anlaştığınız servis: neleri kapsadığı, ne zamana kadar geçerli olduğu ve ne kadarının kullanıldığı."
 			},
 			"servicePlans": {
-				"new": "Yeni plan: bir cihaza birkaç ayda veya belirli çalışma saatlerinde bir servis. Zamanı geldiğinde bir iş oluşturulur."
+				"new": "Yeni plan: bir cihaza birkaç ayda veya belirli çalışma saatlerinde bir servis. Zamanı geldiğinde bir iş oluşturulur.",
+				"tab": "Tekrarlanan servis. Zamanı geldiğinde bir iş oluşturulur."
 			},
 			"serviceContract": {
 				"renew": "Yenile, sonraki dönemi başlatır; bu sözleşmenin işleri aşağıda listelenir.",
@@ -46219,17 +46528,20 @@
 			},
 			"inventoryUnits": {
 				"new": "Bir konumda kutu veya palet başlatmak için <b>Yeni birim</b> düğmesine tıklayın. Kendi numarasını ve etiketini alır.",
-				"views": "Paketlenen, kapalı ve sevk edilmiş birimler arasında geçiş yapın."
+				"views": "Paketlenen, kapalı ve sevk edilmiş birimler arasında geçiş yapın.",
+				"tab": "Kutular ve paletler. Stoku birine paketleyin, sonra bütün olarak taşıyın veya sevk edin."
 			},
 			"inventoryUnit": {
 				"pack": "Bu konumdaki stoku birime koymak için <b>Paketle</b>, ardından sevk edilebilmesi için <b>Birimi kapat</b> düğmesine tıklayın.",
-				"more": "Birimi buradan taşıyın, başka bir birimin içine koyun veya etiketini yazdırın."
+				"more": "Birimi buradan taşıyın, başka bir birimin içine koyun veya etiketini yazdırın.",
+				"screen": "Tek bir kutu veya palet: içinde ne olduğu, nerede olduğu ve geçmişi."
 			},
 			"purchasingReturns": {
 				"tab": "Tedarikçilere geri gönderilen mallar. Bir satın alma siparişinde <b>Tedarikçiye iade</b> ile iade başlatın."
 			},
 			"purchasingReturn": {
-				"ship": "Malları stoktan çıkarmak için <b>İadeyi sevk et</b> düğmesine tıklayın."
+				"ship": "Malları stoktan çıkarmak için <b>İadeyi sevk et</b> düğmesine tıklayın.",
+				"screen": "Tedarikçiye tek bir iade: neyin, neden geri gittiği ve gönderilip gönderilmediği."
 			},
 			"costingValuation": {
 				"tab": "Herhangi bir günde malzemeye ve tesise göre stok değeri. Bir tarih seçin veya muhasebeniz için CSV dışa aktar'ı kullanın."
@@ -46239,7 +46551,8 @@
 			},
 			"trainingCourses": {
 				"new": "Sayfalarınızdan bir kurs oluşturmak için <b>Yeni kurs</b> düğmesine tıklayın.",
-				"search": "Bir kursu adına göre bulun."
+				"search": "Bir kursu adına göre bulun.",
+				"tab": "Tüm kurslar ve bunları henüz yapmayanlar. Düzenlemek veya kişilere atamak için birini açın."
 			},
 			"trainingCourse": {
 				"tabs": "<b>İçerik</b> sayfaları ve sınavı içerir. <b>Atamalar</b> kimin yapması gerektiğini ve kimin tamamladığını gösterir."
@@ -46255,16 +46568,19 @@
 				"new": "Yeni bir belge yazmak veya elinizdeki bir dosyayı ya da sayfayı eklemek için <b>Yeni belge</b> düğmesine tıklayın."
 			},
 			"qualityDocument": {
-				"revision": "Taslağı buraya yazın, ardından <b>İncelemeye gönder</b> düğmesine tıklayın. Biri onayladığında yürürlüğe girer."
+				"revision": "Taslağı buraya yazın, ardından <b>İncelemeye gönder</b> düğmesine tıklayın. Biri onayladığında yürürlüğe girer.",
+				"screen": "Tek bir kontrollü belge: sürümleri, kimin onayladığı ve kimin okuduğu."
 			},
 			"qualityRisks": {
 				"tab": "Risk kaydı. Bir ürünün veya operasyonun nasıl hata verebileceğini görmek için <b>Göster</b> seçeneğini <b>Hata analizleri (FMEA)</b> olarak ayarlayın."
 			},
 			"qualityRisk": {
-				"actions": "Her eylem bir görevdir; bu yüzden diğer işler gibi bir sorumlusu ve bitiş tarihi vardır."
+				"actions": "Her eylem bir görevdir; bu yüzden diğer işler gibi bir sorumlusu ve bitiş tarihi vardır.",
+				"screen": "Tek bir risk: ne kadar olası, sonucu ne kadar kötü olur ve bu konuda ne yapıyorsunuz."
 			},
 			"qualityFmea": {
-				"rows": "Her hata türü için bir satır. Şiddet, olasılık ve saptanabilirlik çarpılarak <b>RÖS</b> bulunur; önce en yüksek olanı ele alın."
+				"rows": "Her hata türü için bir satır. Şiddet, olasılık ve saptanabilirlik çarpılarak <b>RÖS</b> bulunur; önce en yüksek olanı ele alın.",
+				"screen": "Tek bir hata analizi: bir ürünün veya operasyonun nasıl başarısız olabileceği, satır satır puanlanmış."
 			},
 			"qualitySuppliers": {
 				"tab": "Tedarikçilere yönelik düzeltici faaliyet talepleri. Tedarikçileri karşılaştırmak için <b>Göster</b> seçeneğini <b>Puan kartı</b> olarak ayarlayın."
@@ -46272,14 +46588,234 @@
 			"qualityScar": {
 				"request": "Neyin ters gittiğini yazın ve tedarikçinin yanıtlaması gereken bölümleri seçin.",
 				"link": "<b>Bağlantıyı gönder</b>, tedarikçinin hesap açmadan yanıt verdiği bir sayfa oluşturur.",
-				"decide": "Yanıtı kabul edin veya yeniden yanıtlamaları için bir notla geri gönderin."
+				"decide": "Yanıtı kabul edin veya yeniden yanıtlamaları için bir notla geri gönderin.",
+				"screen": "Bir nedenin giderilmesi için tedarikçiye tek bir talep, yanıtı ve sizin kararınız."
 			},
 			"qualitySpc": {
 				"tab": "Muayene planlarınızın ölçtüğü her şeyin kontrol grafikleri. Bakılması gereken noktalar işaretlenir."
 			},
 			"readDocument": {
 				"page": "Bir alanın sayfada nereden okunduğunu görmek için alana tıklayın. Yanlış olanı düzeltin; siz taslağı oluşturana kadar hiçbir şey oluşturulmaz."
+			},
+			"qualityPlan": {
+				"screen": "Tek bir muayene planı: kontrolleri, sınırları ve kaç parçaya bakılacağı."
+			},
+			"list": {
+				"views": "Bu projenin <b>Liste</b>, <b>Pano</b>, <b>Takvim</b> ve diğer görünümleri arasında geçiş yapın.",
+				"filters": "Listeyi daraltmak ve sütunlarını seçmek için <b>Filtre</b> ve <b>Görüntüle</b> seçeneklerini kullanın."
+			},
+			"calendar": {
+				"tab": "Görevler bitiş günlerinde. Tarihlerini değiştirmek için bir görevi başka bir güne sürükleyin.",
+				"filters": "Yalnızca bazı görevleri, örneğin kendinizinkileri göstermek için <b>Filtre</b> seçeneğini kullanın."
+			},
+			"gantt": {
+				"tab": "Başlangıçtan bitişe çubuklar halinde görevler. Taşımak için çubuğu, uzatmak için kenarını sürükleyin.",
+				"filters": "Yalnızca bazı görevleri göstermek için <b>Filtre</b> seçeneğini kullanın. Tarihi olmayan görevlerin çubuğu yoktur."
+			},
+			"spreadsheet": {
+				"tab": "Her görev bir satır. Yerinde değiştirmek için bir hücreye tıklayın.",
+				"filters": "İhtiyacınız olan satırları ve sütunları seçmek için <b>Filtre</b> ve <b>Görüntüle</b> seçeneklerini kullanın."
+			},
+			"cycles": {
+				"tab": "Döngü, iki haftalık bir sprint gibi sabit bir zaman dilimi ve bu sürede bitirmeyi planladığınız görevlerdir.",
+				"new": "<b>Yeni döngü</b> düğmesine tıklayın, iki tarih verin ve görev ekleyin."
+			},
+			"cycle": {
+				"screen": "Bu döngünün panosu. Buradan başka bir döngüye geçebilirsiniz.",
+				"filters": "Döngünün yalnızca bazı görevlerini, örneğin kendinizinkileri göstermek için <b>Filtre</b> seçeneğini kullanın."
+			},
+			"modules": {
+				"tab": "Modül, daha büyük bir işin görevlerini döngüler arasında bir araya getirir.",
+				"new": "Bir sorumlu ve hedef tarihle yeni bir modül başlatmak için <b>Yeni modül</b> düğmesine tıklayın."
+			},
+			"module": {
+				"screen": "Bu modülün görevleri ve ilerlemesi. Buradan başka bir modüle geçebilirsiniz.",
+				"filters": "Modülün yalnızca bazı görevlerini, örneğin kendinizinkileri göstermek için <b>Filtre</b> seçeneğini kullanın."
+			},
+			"projectViews": {
+				"tab": "Görünüm, sizin veya tüm ekip için kaydedilmiş filtreler ve bir düzendir.",
+				"new": "Sık kullandığınız bir görünümü kaydetmek için <b>Yeni görünüm</b> düğmesine tıklayın."
+			},
+			"projectView": {
+				"screen": "Bu projenin kayıtlı bir görünümü. Buradan başka bir görünüme geçebilirsiniz.",
+				"filters": "Filtreleri veya düzeni değiştirin, ardından görünüme kaydedin ya da bir kopyasını kaydedin."
+			},
+			"intake": {
+				"tab": "İstekler, biri kabul edene veya reddedene kadar burada bekler. Henüz panoda değildirler.",
+				"new": "Kendiniz eklemek için <b>Yeni istek</b> düğmesine tıklayın. Proje ayarlarında istekler için bir form veya e-posta adresi de açabilirsiniz."
+			},
+			"updates": {
+				"tab": "Projenin nasıl gittiğine dair kısa notlar, en yenisi önce.",
+				"new": "<b>Yeni güncelleme</b> düğmesine tıklayın, <b>Planlandığı gibi</b>, <b>Risk altında</b> veya <b>Plandan sapmış</b> seçin ve nedenini yazın."
+			},
+			"projectAnalytics": {
+				"tab": "Bu projedeki işin grafikleri. Arkasındaki sayılar için bir grafiğin üzerine gelin."
+			},
+			"projectArchives": {
+				"screen": "Bu projenin arşivlenmiş görevleri, döngüleri ve modülleri. Silinmediler, yalnızca gizliler ve geri yükleyebilirsiniz."
+			},
+			"analytics": {
+				"screen": "Açabildiğiniz projelerdeki işin grafikleri.",
+				"tabs": "Her sekme işe başka bir yönden bakar: döngüler, teslimat veya zaman gibi."
+			},
+			"agents": {
+				"tab": "YZ ajanlarınızın yaptıkları ve yapmakta oldukları; her adımı, maliyeti ve değişiklikleriyle birlikte.",
+				"screen": "Ajanlar yalnızca isteyen kişinin yapabildiklerini yapar. Çalıştırmak için bir yorumda birinden bahsedin veya ona görev atayın."
+			},
+			"ask": {
+				"screen": "Görevleriniz ve sayfalarınız hakkında günlük dille soru sorun. Yanıtlar yalnızca açabildiklerinizi kullanır ve her bilginin kaynağına bağlantı verir."
+			},
+			"archives": {
+				"screen": "Arşivlenen öğeler panolarda, listelerde ve sayılarda görünmez. Birini eski yerine döndürmek için geri yükleyin.",
+				"tabs": "Görevlerin, döngülerin, modüllerin ve projelerin ayrı birer sekmesi var."
+			},
+			"drafts": {
+				"screen": "Başladığınız ama henüz eklemediğiniz görevler. Bunları yalnızca siz görürsünüz.",
+				"new": "Bir görevi şimdi yazıp projesini sonra seçmek için <b>Yeni taslak</b> düğmesine tıklayın."
+			},
+			"files": {
+				"screen": "Malzemelerinizdeki ve diğer kayıtlardaki tüm dosyalar tek listede, kaydına dönen bir bağlantıyla.",
+				"search": "Dosya adına göre arayın veya yalnızca teknik resimleri, PDF'leri ya da 3B modelleri gösterin."
+			},
+			"profile": {
+				"screen": "Tek bir üye: rolü, açık işleri ve son etkinlikleri. Yalnızca açabildiklerinizi görürsünüz.",
+				"tabs": "<b>Atananlar</b> sekmesi açık görevlerini listeler."
+			},
+			"search": {
+				"screen": "Arama; görevlere, projelere, sayfalara ve yorumlara aynı anda bakar. En az 3 harf yazın."
+			},
+			"stickies": {
+				"screen": "Yalnızca sizin gördüğünüz özel notlar. Ana sayfanızda da görünürler.",
+				"new": "Yeni bir not için <b>Yapışkan not ekle</b> düğmesine tıklayın. Liste ve başlıklar için içinde <b>/</b> yazın."
+			},
+			"views": {
+				"screen": "Açabildiğiniz tüm projelerdeki görevler, tek listede.",
+				"tabs": "Hazır bir görünümle başlayın veya kaydettiğiniz birini açın.",
+				"filters": "Filtreleri değiştirin, ardından kendi görünümünüz olarak kaydedin."
+			},
+			"qualityDrawing": {
+				"screen": "Kontrol edilmesi gereken her ölçünün üzerinde numaralı balon bulunan bir teknik resim.",
+				"plan": "Balonlar doğru olduğunda muayene planını onlardan burada oluşturun."
+			},
+			"qualityStudy": {
+				"screen": "Ölçü aleti çalışması, değerlerinizdeki dağılımın ne kadarının parçalardan değil, aletten ve kişilerden geldiğini gösterir."
+			},
+			"invitations": {
+				"screen": "Davet edildiğiniz çalışma alanları. Katılmak için birini kabul edin; çalışma alanlarınız arasında sol üstten geçiş yapın."
+			},
+			"inventoryPicking": {
+				"tab": "Toplama listesi, bir üretim emrinin veya görevin ihtiyaç duyduklarını tek bir yere getirir."
+			},
+			"costingBilling": {
+				"tab": "Faturalanabilir süreyi ve masrafları taslak faturalara dönüştürün. Zaten bir faturada olanlar dışarıda bırakılır."
+			},
+			"settingsPages": {
+				"accountInformation": "Adınız ve resminiz yaptığınız her şeyin yanında görünür. Buradaki e-posta, giriş yaptığınız e-postadır.",
+				"accountPreferences": "Bu seçimler hesabınızla birlikte her cihaza gelir. Önce <b>Tema</b> ve görünüm yoğunluğunu deneyin.",
+				"accountNotifications": "Size nelerin, nereden ulaşacağını seçin. Sessiz saatlerde iletiler gününüz başlayana kadar bekletilir.",
+				"accountSecurity": "Hesabınızı korumak için bir geçiş anahtarı veya ikinci bir adım ekleyin ve artık kullanmadığınız cihazlardan çıkış yapın.",
+				"accountDeveloper": "Anahtar sizin adınıza çalışır; bu yüzden yalnızca gereken yetkileri ve bir bitiş tarihi verin.",
+				"accountSlack": "Kendi Slack hesabınızı burada bağlayın; böylece orada yaptıklarınız sizin adınıza kaydedilir.",
+				"general": "Herkesin gördüğü ad ve resim, çalışma günleri ve saat dilimi. Çalışma alanını silme en altta.",
+				"members": "Kişileri davet edin ve her birine bir rol verin. Rol, neyi görüp yapabileceklerini belirler.",
+				"labels": "Bu etiketler her projede çalışır. Renkler, onları panoda kolayca fark etmenizi sağlar.",
+				"numbering": "Kayıt numaralarınızın nasıl görüneceğini belirleyin, örneğin QI-0042. Bir numara asla iki kez kullanılmaz.",
+				"roles": "Hiçbir rol uymuyorsa yerleşik bir rolü kopyalayıp değiştirin. <b>Kim ne yapabilir</b>, bir yetkinin kimde olduğunu ve hangi rolden geldiğini gösterir.",
+				"billing": "Planınız ve ödemeleriniz. Kendi sunucunuzda faturalandırma yoktur.",
+				"exports": "Projeleri ve biçimi seçin. Dosya arka planda hazırlanır ve indirmeniz için burada bekler.",
+				"backups": "Tüm çalışma alanını tek bir dosyaya yedekleyin. Bir kopyasını bu sunucudan başka bir yerde de saklayın.",
+				"trash": "Silinenler bir süre burada kalır. Birini geri yükleyin veya kalıcı olarak silin.",
+				"approvals": "Hangi kayıtların ilerlemeden önce birinin onayına ihtiyaç duyduğunu ve onayı kimin vereceğini seçin.",
+				"ai": "Çalışma alanı için YZ'yi açın, neleri kullanabileceğini seçin ve aylık bir sınır belirleyin.",
+				"aiGovernance": "Bu çalışma alanının hangi YZ sağlayıcılarını kullanabileceği, verilerinin nereye gidebileceği ve YZ verilerinin ne kadar saklandığı.",
+				"aiSkills": "Beceri, sık kullandığınız bir istemdir. Bir kez kaydedin, sonra kullanmak için YZ sohbetinde <b>/</b> yazın.",
+				"aiMemory": "YZ'nin yanıt verirken aklında tuttuğu kısa bilgiler, örneğin yayın gününüz.",
+				"agents": "Ajan, görevler üzerinde çalışan bir üyedir. Yetkileri asla ondan isteyen kişininkinden fazla olmaz.",
+				"auditLog": "Ayarlarda kimin neyi, ne zaman değiştirdiği. Kişiye veya değişiklik türüne göre filtreleyin.",
+				"webhooks": "Webhook, burada bir şey olduğunda kendi hizmetinize haber verir. Test göndermek ve günlüğünü görmek için birini açın.",
+				"webhook": "Denemek için <b>Test gönder</b> düğmesine tıklayın. Aşağıdaki teslimatlar hizmetinizin verdiği yanıtı gösterir.",
+				"sharedDevices": "Bir hatta veya rampada tableti bir kez kurun. Ardından kişiler onu kendi PIN'leriyle açar.",
+				"sites": "Her fabrikayı, depoyu veya ofisi ekleyin. Stok, iş merkezleri ve vardiyalar bir tesise aittir.",
+				"units": "Sayarken, tartarken ve ölçerken kullandığınız birimler ve birinin diğerine nasıl çevrildiği.",
+				"slack": "Slack'i herkes için bir kez bağlayın. Ardından herkes kendi hesabını bağlar.",
+				"module": "Bu modülün kuralları. Modülün kendi <b>Ayarlar</b> sekmesi de aynı sayfayı gösterir.",
+				"project": "Özelliklerini, iş akışını ve kişilerini değiştirmek için bir proje seçin.",
+				"projectGeneral": "Projenin adı, anahtarı ve simgesi, kimin yönettiği ve yeni görevlerin kime gittiği.",
+				"projectFeatures": "Yalnızca bu projenin ihtiyaç duyduklarını açın. Bir özelliği kapatmak onu gizler, hiçbir şeyi silmez.",
+				"projectWorkflow": "Panonun sütunları, kendi alanlarınız ve kendiliğinden çalışan kurallar.",
+				"projectEstimates": "Görevleri nasıl boyutlandırdığınızı seçin: puan, beden veya saat. Döngüler de ne kadarının sığdığını gösterir.",
+				"projectIntake": "İstekler için bir form veya e-posta adresi açın. Biri kabul edene kadar <b>Giriş</b> bölümünde beklerler.",
+				"projectIntegrations": "Bir kod deposu veya sohbet kanalı bağlayın; böylece bu proje ile diğer araç uyumlu kalır.",
+				"projectVisibility": "Bu projeyi kimlerin açabileceği ve bağlantıya sahip herkesin panosunu görüp göremeyeceği.",
+				"projectInspections": "Kişilerin bir görevde doldurduğu kontrol listelerini hazırlayın. Başarısız bir kontrol, kendiliğinden bir takip görevi açabilir.",
+				"projectWallboards": "Duvar için büyük bir ekran. Bağlantısı giriş yapmadan açılır, bu yüzden neyi göstereceğini seçin.",
+				"projectTrash": "Bu projeden silinen görevler ve sayfalar. Birini geri yükleyin veya kalıcı olarak silin.",
+				"instanceGeneral": "Bu sunucunun adı ve üzerindeki herkesin yapabilecekleri.",
+				"instanceHealth": "Neyin çalışıp neyin çalışmadığı. E-postalar veya arka plan işleri durduğunda önce buraya bakın.",
+				"instanceAuthentication": "Kimin, neyle kaydolabileceği: parola, e-postayla gelen kod veya şirketinizin girişi.",
+				"instanceEmail": "E-posta olmadan davetler ve kodlar gönderilemez. Her değişiklikten sonra bir test gönderin.",
+				"instanceIntegrations": "Bir hizmeti tüm sunucu için bir kez bağlayın. Ardından her proje ne kullanacağını seçer.",
+				"instanceAi": "Bu sunucunun kullanabileceği YZ sağlayıcıları ve modelleri. Her çalışma alanı YZ'yi yine kendisi açar.",
+				"instanceWorkspaces": "Bu sunucudaki tüm çalışma alanları, boyutları ve sahipleriyle birlikte.",
+				"instanceUsers": "Bu sunucudaki tüm hesaplar. Burada engellediğiniz bir hesap hiçbir yerde giriş yapamaz.",
+				"instancePublicBoards": "Bağlantıya sahip herkese açık olan tüm panolar. Açık olmaması gerekeni buradan kapatın.",
+				"instanceAdmins": "Bir yönetici bu sunucudaki her şeyi değiştirebilir. Kimse dışarıda kalmasın diye en az iki yönetici bulundurun.",
+				"instanceFeedback": "Kişilerin <b>Geri bildirim gönder</b> ile gönderdikleri ve yeni iletilerin nereye gittiği."
 			}
+		},
+		"bulb": {
+			"label": "Bu ekranın ipuçları",
+			"show": "Bu ekranın ipuçlarını göster",
+			"hide": "İpuçlarını gizle"
+		},
+		"names": {
+			"control": "Bu denetim",
+			"rail": "Ana menü",
+			"commandField": "Arama ve komutlar",
+			"screen": "Bu ekran hakkında",
+			"sections": "Sekmeler",
+			"search": "Arama ve filtreler",
+			"app": "Uygulamanın kendisi",
+			"editor": "Sayfa",
+			"widgets": "Bileşenleriniz",
+			"views": "Kayıtlı görünümler",
+			"page": "Bu sayfa hakkında",
+			"settingsSearch": "Ayar bul",
+			"settingsNav": "Ayarlar menüsü",
+			"addTask": "Görev ekle",
+			"filters": "Filtre ve görünüm",
+			"taskTitle": "Başlık ve açıklama",
+			"taskProperties": "Görev ayrıntıları",
+			"comments": "Yorumlar ve geçmiş",
+			"tools": "Çizim araçları",
+			"progress": "İlerlemeniz",
+			"groups": "Grup ata",
+			"extensionsHow": "Nasıl kontrol edilir",
+			"templates": "Hazır kurallar",
+			"runs": "Geçmiş çalıştırmalar",
+			"idleLock": "Boşta kalma kilidi",
+			"domains": "E-posta alan adları",
+			"oauthList": "Uygulamalarınız",
+			"addresses": "Adresler",
+			"document": "Hangi belge",
+			"elements": "Etiket öğeleri",
+			"canvas": "Etiket",
+			"signedSteps": "İmzalanacak adımlar",
+			"signatureImage": "İmzanız",
+			"mtbf": "Arızalar arası süre",
+			"period": "Dönem",
+			"results": "Sonuçlar",
+			"toolPlace": "Takım nerede",
+			"history": "Geçmiş",
+			"pricingRules": "Fiyatlandırma kuralları",
+			"scarRequest": "Ne istediğiniz",
+			"decision": "Kararınız",
+			"riskActions": "Faaliyetler",
+			"fmeaRows": "Satırlar",
+			"revision": "Taslak",
+			"ideas": "Kimin fikirleri",
+			"onSite": "Bugün sahada",
+			"inboxToolbar": "Bildirimlerinizi ayıklayın"
 		}
 	},
 	"onboarding": {
@@ -46356,7 +46892,7 @@
 				"item": "İlk malzeme: {{name}}",
 				"sample": "Örnek fabrika yüklendi",
 				"open": "Fabrika panosunu aç",
-				"hint": "Her sayfa ilk seferde birkaç ipucu gösterir. Yardım → Bu sayfanın ipuçlarını göster ile onları yeniden açabilirsiniz."
+				"hint": "Bir şeyin ne yaptığından emin değil misiniz? Herhangi bir sayfanın üstündeki ampule tıklayın, o sayfayı açıklasın."
 			}
 		}
 	},

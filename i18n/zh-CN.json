@@ -84,7 +84,7 @@
 		"error": {
 			"title": "出错了",
 			"messages": {
-				"cors": "无法连接服务器，可能是 CORS 配置问题。",
+				"cors": "无法连接服务器。请检查你的网络连接，稍后重试。",
 				"network": "网络异常，请检查网络连接后重试。",
 				"auth": "身份验证失败，请重新登录。",
 				"server": "服务器错误，请稍后重试。",
@@ -352,7 +352,7 @@
 			"askAdmin": "请联系可管理此项目的人开启该功能。",
 			"description": "请在项目设置中开启该功能后再使用。",
 			"manage": "管理功能",
-			"title": "此项目已关闭{{feature}}"
+			"title": "此项目已关闭{{feature}}功能"
 		},
 		"projectArchived": {
 			"message": "此项目已归档。",
@@ -568,7 +568,7 @@
 			},
 			"maintenance_order": {
 				"title": "有新维护工单时通知群组",
-				"hint": "这些群组中能查看设备维护的所有人，都会收到每个新工单的通知，创建工单的人除外。"
+				"hint": "这些群组中能查看设备维护的所有人，都会收到每个新工单的通知，创建工单的人除外。如果没有设置群组，车间报告的问题会通知管理设备维护的人员。"
 			},
 			"work_order_completed": {
 				"title": "生产工单完工时通知群组",
@@ -704,7 +704,8 @@
 			"signingIn": "正在登录...",
 			"signIn": "登录",
 			"forgotPassword": "忘记密码？",
-			"locked_other": "失败尝试次数过多，请在 {{count}} 分钟后重试。"
+			"locked_other": "失败尝试次数过多，请在 {{count}} 分钟后重试。",
+			"passwordRequired": "请输入密码"
 		},
 		"signUpForm": {
 			"fullName": "姓名",
@@ -739,7 +740,9 @@
 			"toast": {
 				"acceptFailed": "接受邀请失败",
 				"acceptSuccess": "邀请已接受，欢迎加入团队！"
-			}
+			},
+			"wrongAccount": "此邀请是发给 <invited>{{invitedEmail}}</invited> 的，但你当前登录的是 <email>{{email}}</email>。",
+			"useOtherAccount": "退出并使用其他账户"
 		},
 		"onboarding": {
 			"pageTitle": "欢迎使用 Margaya",
@@ -877,7 +880,7 @@
 		},
 		"layout": {
 			"headline": "纵览整个项目，接手下一个任务。",
-			"lede": "为喜欢快速、安静工具的团队打造的自托管项目管理。"
+			"lede": "项目管理与制造管理，尽在一个快速、自托管的平台。"
 		},
 		"device": {
 			"approve": "批准",
@@ -1337,7 +1340,7 @@
 			"webhookSecretHintOptional": "可选。设置密钥后，Margaya 会对请求体进行签名。",
 			"connectWebhook": "连接 Webhook",
 			"workspaceRulesTitle": "工作区通知规则",
-			"workspaceRulesDescription": "复用你的全局渠道，然后决定哪些工作区和项目可以发送账户通知。",
+			"workspaceRulesDescription": "只有在此开启的工作区，才会发送电子邮件、ntfy、Gotify 和 Webhook 消息。",
 			"workspaceCardHint": "选择该工作区可使用哪些渠道发送账户通知。",
 			"workspaceEnabledLabel": "为 {{workspaceName}} 启用通知",
 			"eventPreferencesTitle": "通知我关于",
@@ -1484,7 +1487,9 @@
 			"pushLoadFailed": "无法加载推送设置。请刷新页面重试。",
 			"emailSendsTo": "发送至 {{email}}。",
 			"pushDesktopTitle": "桌面通知",
-			"pushDesktopDescription": "即使窗口已关闭，Margaya Desktop 也会在此电脑上显示通知。如需关闭通知或更改其显示方式，请使用系统的通知设置。"
+			"pushDesktopDescription": "即使窗口已关闭，Margaya Desktop 也会在此电脑上显示通知。如需关闭通知或更改其显示方式，请使用系统的通知设置。",
+			"noWorkspaceSends": "你的渠道已开启，但还没有任何工作区可以向其发送，因此不会收到任何消息。",
+			"allowWorkspaces": "允许我的工作区"
 		},
 		"preferencesPage": {
 			"title": "偏好设置",
@@ -2842,7 +2847,7 @@
 			"projectNameHint": "项目名称",
 			"projectNamePlaceholder": "输入项目名称",
 			"keyLabel": "标识",
-			"keyHint": "用于工单 ID（例如 {{slug}}-123）",
+			"keyHint": "用于任务 ID，例如 {{slug}}-123",
 			"keyPlaceholder": "PRO",
 			"descriptionLabel": "描述",
 			"descriptionHint": "项目的简要描述",
@@ -5825,7 +5830,8 @@
 				"getStarted": "开始使用 设置 清单 入门 实施 上线 进度",
 				"extensions": "扩展 应用 嵌入 框架 iframe 标签页 按钮 集成 令牌",
 				"planning": "MRP 物料需求 再订货 交货周期 预测 预期需求 工作清单"
-			}
+			},
+			"billingOff": "此服务器没有账单。自托管的 Margaya 免费包含所有功能。"
 		},
 		"groups": {
 			"title": "群组",
@@ -6279,7 +6285,9 @@
 			"scope": "范围",
 			"newBlankProject": "新建空白项目",
 			"newProjectFromTemplate": "从模板新建项目…",
-			"goToModule": "前往{{name}}"
+			"goToModule": "前往{{name}}",
+			"emptyInProject": "在 {{project}} 中未找到任何内容。",
+			"searchWorkspace": "搜索整个工作区"
 		},
 		"notifications": "通知",
 		"sidebar": {
@@ -6319,7 +6327,8 @@
 				"fallback": "结果",
 				"page": "页面",
 				"whiteboard": "白板"
-			}
+			},
+			"allTasks": "在任务搜索中打开"
 		},
 		"userMenu": {
 			"signedOutSuccess": "已成功退出登录",
@@ -6372,7 +6381,7 @@
 				"openCommandPalette": "打开命令面板",
 				"globalSearch": "全局搜索",
 				"showShortcuts": "显示键盘快捷键",
-				"closeModal": "关闭弹窗/弹层",
+				"closeModal": "关闭窗口或菜单",
 				"createTask": "创建任务",
 				"createProject": "创建项目",
 				"createWorkspace": "创建工作区",
@@ -6410,7 +6419,8 @@
 				"taskCopyLink": "复制任务链接",
 				"taskCopyBranch": "复制任务的分支名称",
 				"taskDelete": "删除任务",
-				"moveBetweenCards": "在看板的卡片之间移动"
+				"moveBetweenCards": "在看板的卡片之间移动",
+				"toggleHints": "显示或隐藏此界面的提示"
 			}
 		},
 		"favorites": {
@@ -6888,7 +6898,11 @@
 			"openGauge": "打开量具",
 			"openDocument": "打开文件",
 			"openRisk": "打开风险",
-			"openRequest": "打开要求"
+			"openRequest": "打开要求",
+			"openRecord": "打开记录",
+			"openCycle": "打开迭代",
+			"openAutomation": "打开自动化设置",
+			"openAiSettings": "打开 AI 设置"
 		}
 	},
 	"activity": {
@@ -8623,7 +8637,8 @@
 			},
 			"noDueDate": "无截止日期",
 			"reorderError": "重新排序项目失败",
-			"emptyDescriptionGuest": "你还没有被添加到任何项目。请联系邀请你的人将你添加进去。"
+			"emptyDescriptionGuest": "你还没有被添加到任何项目。请联系邀请你的人将你添加进去。",
+			"nextDueDate": "下一个任务到期"
 		},
 		"search": {
 			"pageTitle": "搜索",
@@ -8641,12 +8656,13 @@
 			"suggestionBug": "缺陷",
 			"suggestionFeature": "新功能",
 			"suggestionInProgress": "进行中",
-			"suggestionCompleted": "已完成"
+			"suggestionCompleted": "已完成",
+			"browseAll": "浏览所有任务"
 		},
 		"create": {
 			"pageTitle": "创建工作区",
 			"heading": "创建新工作区",
-			"subtitle": "工作区是团队协作开展项目、迭代和问题的共享环境。",
+			"subtitle": "工作区把你的团队、项目和工厂放在同一个共享空间里。",
 			"nameLabel": "工作区名称",
 			"namePlaceholder": "输入工作区名称",
 			"descriptionLabel": "描述（可选）",
@@ -9000,7 +9016,7 @@
 		"scenes": {
 			"hero": {
 				"caption": "输入任务时带上 @成员、!优先级 和 #标签，Margaya 会自动把它们变成属性。",
-				"description": "演示：光标在“待办”的快速添加栏中输入“修复登录后的跳转 @adam !high #bug”。随即出现 Adam Reyes、高优先级和 bug 标签的标记。按 Enter 后任务被添加到“待办”。任务被拖到“进行中”，点击后打开任务面板，显示其状态、优先级、负责人和标签。"
+				"description": "演示：光标在“待办”的快速添加栏中输入“修复登录后的跳转 @adam !high #bug”。随即出现 Adam Reyes、高优先级和 bug 标签的标记。按 Enter 后任务被添加到“待办”。任务被拖到“进行中”，点击后打开任务面板，显示其状态、优先级、负责人和标签。同一看板上还有一张卡片，是钢制支架的生产工单 WO-00042。"
 			},
 			"viewBoard": {
 				"caption": "把卡片拖到另一列，状态随之更新。",
@@ -9113,6 +9129,18 @@
 			"plant": {
 				"caption": "实时车间：一报工，库存就到账。设备一停机，维护工单就自动打开。",
 				"description": "1 号工厂的车间屏幕。操作员在生产工单 WO-00042 上报工 10 件合格品，工单显示合格 42/50，库存从 120 增加到 130。随后 CNC 2 号机自行停机，状态变为停机，并出现维护工单 MO-00017。"
+			},
+			"viewSchedule": {
+				"caption": "机器停机后，下一次计划会把它的作业移到恢复之后。",
+				"description": "演示：排程时间线以横条显示生产工单，每个工作中心占一行，从周三到下周二。CNC 2 号机停机到周四下午。光标点击“重新计划”，CNC 2 号机上的作业以及等待它们的喷涂作业都移到了更晚的时间。"
+			},
+			"worklist": {
+				"caption": "计划告诉你缺什么、为什么缺。哪些变成订单，由你决定。",
+				"description": "演示：计划的工作清单列出需要采购、制造、提前或推后的内容，每条都附有原因。光标点击 40 件钢制支架旁的“创建订单”。该行从清单中消失，并有消息提示已创建生产工单草稿 WO-00052。"
+			},
+			"trace": {
+				"caption": "从一个批次向前追溯到来料收货，向后追踪到客户。",
+				"description": "演示：钢制支架批次 L-2412-07 的页面。光标打开“追溯”标签页，一张图从头到尾逐步绘出：收货单 RC-00018 和 RC-00021、随之到货的钢板和油漆批次、使用它们的生产工单 WO-00042、支架批次，以及把它送到客户手中的两次发货。"
 			}
 		},
 		"demo": {
@@ -9131,7 +9159,10 @@
 					"projects": "项目",
 					"pages": "页面",
 					"analytics": "分析",
-					"settings": "设置"
+					"settings": "设置",
+					"production": "生产",
+					"scheduling": "排程",
+					"inventory": "库存"
 				},
 				"panel": {
 					"projects": "项目",
@@ -9156,7 +9187,8 @@
 				"website": "网站",
 				"mobile": "移动应用",
 				"platform": "平台 API",
-				"handbook": "团队手册"
+				"handbook": "团队手册",
+				"launch": "产品发布"
 			},
 			"people": {
 				"adam": {
@@ -9233,8 +9265,11 @@
 					"contrast": "检查设置页的颜色对比度",
 					"export": "为报表添加 CSV 导出",
 					"cache": "在服务器端缓存项目列表",
-					"darkMode": "上线文档的深色模式"
-				}
+					"darkMode": "上线文档的深色模式",
+					"workOrder": "WO-00042 支架，钢制",
+					"packaging": "批准新包装"
+				},
+				"launchKey": "PL"
 			},
 			"views": {
 				"projectKey": "WEB",
@@ -10158,13 +10193,147 @@
 						}
 					}
 				}
+			},
+			"schedule": {
+				"place": "排程",
+				"tabs": {
+					"timeline": "时间线",
+					"board": "看板",
+					"staffing": "人员配置",
+					"capacity": "产能"
+				},
+				"planAgain": "重新计划",
+				"planned": "刚刚完成计划",
+				"changed": "上次计划之后，CNC 2 号机已停机",
+				"centers": "工作中心",
+				"names": {
+					"drill": "钻床",
+					"pack": "包装"
+				},
+				"down": "停机 · MO-00017",
+				"jobs": {
+					"cut": "切割",
+					"weld": "焊接",
+					"mill": "铣削",
+					"drill": "钻孔",
+					"paint": "喷涂",
+					"pack": "包装"
+				},
+				"legend": {
+					"ready": "就绪",
+					"progress": "进行中",
+					"waiting": "等待中",
+					"closed": "休息"
+				}
+			},
+			"worklist": {
+				"place": "计划",
+				"tabs": {
+					"worklist": "工作清单",
+					"planned": "计划订单",
+					"demand": "预期需求"
+				},
+				"run": "运行计划",
+				"open": "待处理（{{count}}）",
+				"lastRun": "上次运行：今天 06:00",
+				"create": "创建订单",
+				"apply": "应用",
+				"dismiss": "忽略",
+				"kinds": {
+					"order": "订购",
+					"make": "制造",
+					"expedite": "加急",
+					"defer": "推迟"
+				},
+				"pieces": "{{count}} 件",
+				"items": {
+					"bracket": {
+						"name": "支架，钢制",
+						"why": "第 44 周短缺 40：订单 SO-00012",
+						"due": "10月26日到期"
+					},
+					"sheet": {
+						"name": "钢板，3 mm",
+						"why": "第 43 周短缺 120：WO-00045 所需零件",
+						"due": "10月19日到期"
+					},
+					"frame": {
+						"name": "车架，后部",
+						"why": "第 43 周需要。请提前：WO-00045",
+						"due": "10月28日 → 10月21日"
+					},
+					"paint": {
+						"name": "油漆，绿色",
+						"why": "从第 45 周起低于安全库存",
+						"due": "11月2日到期"
+					},
+					"hinge": {
+						"name": "铰链板",
+						"why": "第 46 周之前不需要。请推后：WO-00051",
+						"due": "10月30日 → 11月9日"
+					},
+					"bolts": {
+						"name": "螺栓，M8",
+						"why": "第 46 周短缺 400：WO-00051 所需零件",
+						"due": "11月9日到期"
+					}
+				},
+				"toast": "已创建生产工单草稿 WO-00052"
+			},
+			"trace": {
+				"place": "批次",
+				"lot": "L-2412-07",
+				"item": "支架，钢制",
+				"status": "在库",
+				"tabs": {
+					"lot": "批次",
+					"trace": "追溯",
+					"movements": "变动记录",
+					"history": "历史记录"
+				},
+				"madeFrom": "原料来源",
+				"sentOut": "发出",
+				"where": "所在位置",
+				"rack": "货架 B-03",
+				"made": "生产来源",
+				"order": "生产工单 WO-00042",
+				"good": "有效期至",
+				"noExpiry": "无到期日期",
+				"receiptA": {
+					"title": "RC-00018",
+					"detail": "Harbour Metals"
+				},
+				"receiptB": {
+					"title": "RC-00021",
+					"detail": "Quillon Paints"
+				},
+				"materialA": {
+					"title": "S-8841",
+					"detail": "钢板"
+				},
+				"materialB": {
+					"title": "P-0412",
+					"detail": "油漆，绿色"
+				},
+				"job": {
+					"title": "WO-00042",
+					"detail": "切割、焊接、喷涂"
+				},
+				"shipmentA": {
+					"title": "SH-00031",
+					"detail": "Kestrel Marine"
+				},
+				"shipmentB": {
+					"title": "SH-00034",
+					"detail": "Harrow Valley"
+				}
 			}
 		},
 		"home": {
 			"hero": {
 				"title": "专注规划工作，",
 				"titleAccent": "告别琐碎杂务。",
-				"description": "Margaya 将任务、迭代、文档和分派整合在一个快速的工作区里，还有一个可按需开启的 AI 助手，帮你回答问题、做出更改。输入任务、推进进度，然后回到真正的工作中去。",
+				"description": "Margaya 让团队和工厂在同一个地方工作。规划项目、撰写文档、管理车间、跟踪库存，全都在你自己的服务器上完成。只开启你用得到的部分。",
 				"primaryCta": "立即开始",
 				"secondaryCta": "自托管"
 			},
@@ -10188,27 +10357,28 @@
 				}
 			},
 			"views": {
-				"eyebrow": "视图",
-				"title": "一个项目，五种视角。",
-				"description": "看板、列表、电子表格、日历和甘特图共享同一组任务，切换视图从不需要复制工作。",
+				"eyebrow": "看清工作",
+				"title": "同一个地方，用各种方式查看工作。",
+				"description": "看板、日历和甘特图显示的是同一组任务。生产工单也是看板上的卡片，机器排程则显示每项作业何时进行。",
 				"tabsLabel": "项目布局",
 				"tabs": {
 					"board": "看板",
 					"list": "列表",
 					"spreadsheet": "电子表格",
 					"calendar": "日历",
-					"gantt": "甘特图"
+					"gantt": "甘特图",
+					"schedule": "机器排程"
 				}
 			},
 			"plan": {
 				"eyebrow": "规划",
-				"title": "迭代、模块和预估，需要时再用。",
-				"description": "按时间段和主题组织工作，实时查看进度。日常任务依旧轻快如初。"
+				"title": "规划项目，也规划工厂。",
+				"description": "在任务旁的页面里写下计划，把工作放进迭代，看着燃尽图一路下降。对于工厂，Margaya 会对比订单与库存，告诉你该生产什么、采购什么，以及原因。"
 			},
 			"ai": {
 				"eyebrow": "AI",
 				"title": "提问。让它构建。由你确认。",
-				"description": "问 AI 根据实时任务作答，附带图表和它引用的任务。构建模式把请求变成更改，由你审阅并确认；智能体则像队友一样承接任务。"
+				"description": "询问任务、订单和库存，得到附带来源的回答。构建模式把请求变成更改，保存之前都由你确认。AI 在你开启之前一直关闭，并运行在你选择的模型上。"
 			},
 			"ownIt": {
 				"eyebrow": "完全掌控",
@@ -10254,7 +10424,7 @@
 				"items": {
 					"selfHost": {
 						"question": "我可以自己托管 Margaya 吗？",
-						"answer": "可以。在单台服务器上用 Docker Compose 运行，或使用官方 Helm Chart 部署到 Kubernetes。你只需要一个应用容器和一个 PostgreSQL 数据库。安装指南涵盖了环境变量、存储和反向代理的配置。"
+						"answer": "可以。在单台服务器上用 Docker Compose 运行，或使用官方 Helm Chart 部署到 Kubernetes。你需要一个应用容器和一个 PostgreSQL 数据库，Redis 是可选的。安装指南涵盖了环境变量、存储和反向代理的配置。"
 					},
 					"data": {
 						"question": "我的数据归谁所有？",
@@ -10270,7 +10440,7 @@
 					},
 					"ai": {
 						"question": "Margaya 有 AI 吗？默认开启吗？",
-						"answer": "有，但默认不开启。问 AI、构建模式、写作辅助、分拣建议和 AI 智能体都已内置，但在实例管理员连接模型、且工作区开启 AI 之前，它们都处于关闭状态。AI 提出的每项更改都会先展示给你，并且可以撤销。"
+						"answer": "有，但默认关闭。首先由管理员连接一个模型：Claude，或你自己用 Ollama 或 vLLM 运行的模型。AI 只读取提问者本来就有权查看的内容。在构建模式下，每项更改都由你确认后才会保存，并且一小时内可以撤销。"
 					},
 					"manufacturing": {
 						"question": "我能用 Margaya 管理工厂吗？",
@@ -10370,6 +10540,25 @@
 				},
 				"copyright": "© {{year}} Margaya",
 				"selfHosted": "专为自托管打造"
+			},
+			"run": {
+				"eyebrow": "日常运转",
+				"title": "每个人都知道下一步做什么。",
+				"description": "需要你答复的事项会出现在收件箱里。在车间，大家用手机、平板或共享屏幕开始作业、报告合格品；机器一停，所有人立刻就能看到。"
+			},
+			"know": {
+				"eyebrow": "了解来龙去脉",
+				"title": "制作图表，追溯批次。",
+				"description": "把任务变成图表，在审计日志中查看谁改了什么。在工厂里，任何批次都可以向前追溯到它的来料收货，向后追踪到收到它的客户。"
+			},
+			"tours": {
+				"views": "进一步了解视图",
+				"plan": "进一步了解规划",
+				"docs": "进一步了解文档",
+				"automate": "进一步了解集成",
+				"ai": "进一步了解 AI",
+				"manufacturing": "进一步了解制造",
+				"selfHost": "进一步了解自托管"
 			}
 		},
 		"pages": {
@@ -10457,6 +10646,10 @@
 					"keyboard": {
 						"title": "一切操作，一键即达。",
 						"body": "按 Ctrl K 搜索、跳转和执行命令，其余操作用单个按键即可完成。"
+					},
+					"yourWork": {
+						"title": "你在所有项目中的工作",
+						"body": "每个问题对应一个列表：分配给你的、你创建的和你关注的任务，都带有状态、优先级和截止日期。"
 					}
 				},
 				"cta": {
@@ -10596,7 +10789,7 @@
 					},
 					"agents": {
 						"title": "AI 智能体",
-						"body": "智能体是可以分配任务的成员。遇到卡点时会询问真人，写入前等待批准，可按计划运行，还能使用你连接的其他 MCP 服务器中的工具。"
+						"body": "智能体是可以分配任务的成员。遇到卡点时会询问真人，进行有风险的更改前等待批准，可按计划运行，还能使用你连接的其他 MCP 服务器中的工具。你也可以让每项更改都等待批准。"
 					},
 					"privacy": {
 						"title": "你的模型，你的规则",
@@ -10646,7 +10839,7 @@
 				"sections": {
 					"floor": {
 						"title": "自动汇报的车间",
-						"body": "操作员在手机、平板或共享屏幕上开始作业、按步骤操作，并报告合格品和报废数量。库存、排程和所有打开的屏幕都会同时更新。"
+						"body": "操作员在手机、平板或共享屏幕上开始作业、按步骤操作，并报告合格品和报废数量。库存、排程和所有打开的屏幕（包括墙面屏幕）都会立即更新。"
 					},
 					"plan": {
 						"title": "用真实数据做计划",
@@ -11210,7 +11403,8 @@
 			"neededLater": "第 {{week}} 周之前不需要。请推后：{{order}}",
 			"firm": "第 {{week}} 周的固定计划订单：请转为订单",
 			"fenced": "在时间栅栏内（第 {{week}} 周）：请转为订单",
-			"more_other": "另有 {{count}} 项"
+			"more_other": "另有 {{count}} 项",
+			"lateStart_other": "（本应在 {{count}} 天前开工）"
 		},
 		"runs": {
 			"run": "运行计划",
@@ -13879,7 +14073,7 @@
 				"confirmPassword": "确认你的密码",
 				"continue": "继续",
 				"setupTitle": "将 Margaya 添加到身份验证器应用",
-				"setupHint": "在身份验证器应用中输入此设置密钥，然后输入应用显示的 6 位验证码。",
+				"setupHint": "用身份验证器应用扫描此码，或手动输入设置密钥。然后输入应用显示的 6 位验证码。",
 				"setupKey": "设置密钥",
 				"openApp": "在此设备的身份验证器应用中打开",
 				"code": "验证码",
@@ -13896,7 +14090,8 @@
 				"requiredHint": "此服务器要求双重身份验证，因此无法关闭。如果丢失设备和恢复码，实例管理员可以为你重置。",
 				"setupRequiredTitle": "设置双重身份验证以继续",
 				"setupRequiredHint": "此服务器要求所有设有密码的账户启用双重身份验证。你需要一个身份验证器应用。",
-				"signOutInstead": "改为退出登录"
+				"signOutInstead": "改为退出登录",
+				"qrLabel": "用身份验证器应用扫描的二维码"
 			},
 			"challenge": {
 				"title": "双重身份验证",
@@ -14558,11 +14753,11 @@
 			"description": "现成的介绍文字。可按需删减，但请保持事实准确不变。",
 			"long": {
 				"label": "约 150 词",
-				"text": "Margaya 是一款开源项目管理平台，专为希望规划和交付工作、又不想让工具本身变成额外负担的团队而打造。任务在同一份数据的看板、列表、电子表格、日历和甘特图视图之间流转。迭代、模块、预估和收集箱在团队需要规划时随时可用，不需要时也不会碍事。团队在任务旁协作撰写文档，在公开看板上收集需求，并通过分析和审计日志跟踪进度。带 OpenAPI 描述的 REST API、Webhook、MCP 服务器，以及与 GitHub、Gitea、Slack、Discord 等工具的集成，将 Margaya 与团队的其他工具连接起来。界面提供 20 种语言。Margaya 以 GNU AGPL-3.0 发布，并提供可免于其条款约束的商业许可，可通过 Docker 在单台服务器上运行，也可通过 Helm 部署到 Kubernetes。"
+				"text": "Margaya 是一款开源的项目管理与制造管理平台，专为希望规划和交付工作、又不想让工具本身变成额外负担的团队而打造。任务在同一份数据的看板、列表、电子表格、日历和甘特图视图之间流转。迭代、模块、预估和收集箱在团队需要规划时随时可用，不需要时也不会碍事。团队在任务旁协作撰写文档，在公开看板上收集需求，并通过分析和审计日志跟踪进度。工厂可以逐个开启物料、库存、采购、生产、排程、质量、设备维护、销售和服务模块，它们共用同一套任务、页面和权限。带 OpenAPI 描述的 REST API、Webhook、MCP 服务器，以及与 GitHub、Gitea、Slack、Discord 等工具的集成，将 Margaya 与团队的其他工具连接起来。界面提供 20 种语言。Margaya 以 GNU AGPL-3.0 发布，并提供可免于其条款约束的商业许可，可通过 Docker 在单台服务器上运行，也可通过 Helm 部署到 Kubernetes。"
 			},
 			"short": {
 				"label": "约 50 词",
-				"text": "Margaya 是一款开源项目管理平台，适合希望权责清晰又不想被繁重流程拖累的团队。你可以在看板、列表、电子表格、日历和甘特图中规划工作，在任务旁撰写文档，并通过 REST API 和 MCP 连接各种工具。可部署在你自己的服务器上，依据 GNU AGPL-3.0 免费开源。"
+				"text": "Margaya 是一个开源工作区，适合希望权责清晰又不想被繁重流程拖累的团队和工厂。你可以在看板、列表、电子表格、日历和甘特图中规划工作，在任务旁撰写文档，用生产工单、库存和车间页面管理工厂，并通过 REST API 和 MCP 连接各种工具。可部署在你自己的服务器上，依据 GNU AGPL-3.0 免费开源。"
 			},
 			"title": "标准介绍"
 		},
@@ -14668,7 +14863,7 @@
 			"doTitle": "建议这样做",
 			"title": "品牌使用规范"
 		},
-		"headline": "Margaya 是一款可以运行在你自己服务器上的开源项目管理工具。",
+		"headline": "Margaya 是一款可以运行在你自己服务器上的开源项目管理与制造管理软件。",
 		"intro": "长短介绍、Logo、截图、色彩和字体，可直接用于文章、视频和演讲。本页所有内容均可用于对 Margaya 的新闻报道。",
 		"logos": {
 			"description": "空间充足时使用文字标志，空间紧凑时使用图标。每个文件都有可直接链接的永久地址。",
@@ -17108,6 +17303,12 @@
 				"discount_percent": "折扣 %",
 				"lot_number": "批次号"
 			}
+		},
+		"off": {
+			"noAccess": "你需要相应权限才能在此工作区使用 AI。",
+			"manager": "此工作区的 AI 已关闭。",
+			"openSettings": "打开 AI 设置",
+			"member": "此工作区的 AI 已关闭。管理员可以开启。"
 		}
 	},
 	"inspections": {
@@ -28275,7 +28476,7 @@
 		"title": "成本核算",
 		"exchange": {
 			"title": "汇率",
-			"hint": "一个单位的某种货币折合多少公司货币 {{company}}。当上面的费率使用其他货币时，生产工单会使用这些汇率。每笔成本都保留其所用的汇率。",
+			"hint": "一个单位的某种货币折合多少公司货币 {{company}}。使用其他货币的采购、销售单据和生产工单会按当天的汇率换算，并各自保留所用的汇率。",
 			"empty": "暂无汇率。",
 			"row": "1 {{currency}} = {{rate}} {{company}}",
 			"currency": "货币",
@@ -28640,7 +28841,10 @@
 			"noMtbf": "此期间没有带运行时间的故障。",
 			"periodTooLong": "期间最长为 2 年。",
 			"periodYear": "请选择 2000 年至 2100 年之间的日期。",
-			"footnoteHeard": "停机时间统计标记为“停机”的工单使工作中心停止的时间；重叠的工单只计一次。维修时间从开始工作（或工单创建）起算，到完成为止。故障间隔时间等于运行时间除以所创建的维修工单数：能收到机器信号时，运行时间取自工作中心的机器信号；其余时间则取工作时间减去停机时间。"
+			"footnoteHeard": "停机时间统计标记为“停机”的工单使工作中心停止的时间；重叠的工单只计一次。维修时间从开始工作（或工单创建）起算，到完成为止。故障间隔时间等于运行时间除以所创建的维修工单数：能收到机器信号时，运行时间取自工作中心的机器信号；其余时间则取工作时间减去停机时间。",
+			"preventiveOverdue": "预防性维护，已逾期",
+			"preventiveDueToday": "预防性维护，今天到期",
+			"preventiveDueSoon": "预防性维护，本周到期"
 		},
 		"orderForm": {
 			"asset": "资产",
@@ -28814,7 +29018,8 @@
 			"what": "出了什么问题？",
 			"where": "在哪里？",
 			"intro": "告诉维护人员出了什么问题，他们会立即看到。",
-			"optional": "可选详情"
+			"optional": "可选详情",
+			"offAction": "打开设置"
 		},
 		"scoreboard": {
 			"alert": "需要关注",
@@ -30186,8 +30391,8 @@
 				"all": "全部",
 				"allSources": "所有来源"
 			},
-			"emptyTitle": "暂无检验批",
-			"emptyDescription": "有启用中计划的收货、工序和完工工单会自动创建检验批，也可以手动创建。",
+			"emptyTitle": "没有未完成的检验批",
+			"emptyDescription": "有启用中计划的收货、工序和完工工单会自动创建检验批，也可以手动创建。已判定的检验批可在“状态”中查看。",
 			"emptyFilteredTitle": "没有匹配的检验批",
 			"emptyFilteredDescription": "请尝试其他搜索词或筛选条件。",
 			"notFoundTitle": "未找到检验批",
@@ -31128,7 +31333,8 @@
 			"supplier_return": "退回供应商",
 			"service_return": "客户退货",
 			"item": "物料",
-			"inventory_lot": "批次或序列号"
+			"inventory_lot": "批次或序列号",
+			"inspection_lot": "检验批"
 		},
 		"recordNcrs": {
 			"title": "NCR",
@@ -33248,8 +33454,8 @@
 	"moduleIntro": {
 		"allDone": "设置已完成。你可以随时隐藏此简介。",
 		"checklist": "设置清单",
-		"dismiss": "隐藏此简介",
-		"dismissed": "简介已隐藏。可从“帮助”中重新显示。",
+		"dismiss": "隐藏此行",
+		"dismissed": "已隐藏。点击顶部栏的灯泡仍可查看入门步骤。",
 		"glossary": "术语表",
 		"modules": {
 			"costing": {
@@ -33313,7 +33519,11 @@
 				"description": "通过问题和规则按变型销售物料，描述材料，并跟踪物料所申报的物质。"
 			}
 		},
-		"progress": "已完成 {{done}} / {{total}}"
+		"progress": "已完成 {{done}} / {{total}}",
+		"start": {
+			"text": "这里还没有进行任何设置。",
+			"steps": "查看入门步骤"
+		}
 	},
 	"pdf": {
 		"bom": {
@@ -34473,7 +34683,7 @@
 				"viewFound": "新发现",
 				"viewUncounted": "未盘点"
 			},
-			"missingDescription": "它可能已被删除，或链接有误。",
+			"missingDescription": "它已被删除，或你无权打开。",
 			"missingTitle": "未找到盘点",
 			"more": "显示更多",
 			"new": "新建盘点",
@@ -34762,7 +34972,7 @@
 			"noMatchDescription": "请尝试其他搜索词，或清除筛选条件。",
 			"noMatchTitle": "没有匹配的单据",
 			"noStockPosted": "仅记录数量，未更改库存",
-			"notFoundDescription": "它可能已被删除，或链接有误。",
+			"notFoundDescription": "它已被删除，或你无权打开。",
 			"notFoundTitle": "未找到单据",
 			"number": "编号",
 			"numbering": {
@@ -35117,7 +35327,7 @@
 			},
 			"itemCount_other": "{{count}} 个物料",
 			"lastCounted": "上次盘点",
-			"missingDescription": "它可能已被删除，或属于其他工作区。",
+			"missingDescription": "它已被删除，或你无权打开。",
 			"missingTitle": "未找到库位",
 			"movementsEmpty": "此库位没有任何出入变动。",
 			"neverCounted": "从未",
@@ -35562,7 +35772,8 @@
 				"average": "平均",
 				"incoming": "采购订单在途",
 				"late": "已逾期，到期 {{date}}",
-				"due": "到期 {{date}}"
+				"due": "到期 {{date}}",
+				"coverYear": "可用一年以上"
 			}
 		},
 		"tabs": {
@@ -35595,7 +35806,7 @@
 			"emptyDescription": "将库存装入箱子和托盘，作为整体移动和发货，每个单元都有自己的标签。",
 			"back": "物流单元",
 			"missingTitle": "未找到物流单元",
-			"missingDescription": "它可能已被删除，或链接有误。",
+			"missingDescription": "它已被删除，或你无权打开。",
 			"failed": "无法更改该单元",
 			"kinds": {
 				"box": "箱子",
@@ -37139,7 +37350,7 @@
 				"files": "文件",
 				"history": "历史记录",
 				"items": "物料和价格",
-				"missingDescription": "它已被删除，或链接有误。",
+				"missingDescription": "它已被删除，或你无权打开。",
 				"missingTitle": "未找到供应商",
 				"none": "无",
 				"orders_other": "{{count}} 个订单",
@@ -37406,7 +37617,7 @@
 			},
 			"create": {
 				"title": "新建账单",
-				"description": "选择供应商和发票对应的订单。系统会自动填入已到货但尚未开账单的行。",
+				"description": "选择供应商和发票对应的订单。系统会自动填入已到货但尚未开账单的行。订单的首张账单还会包含其开机费和运费。",
 				"submit": "创建账单",
 				"dateHint": "留空则为今天。",
 				"orders": "订单",
@@ -37449,7 +37660,9 @@
 				"fromOrdersTitle": "从订单添加",
 				"fromOrdersHint": "添加所选订单中已收货但尚未计入任何账单的内容，每个订单行对应一行。",
 				"fromOrdersSubmit": "添加行",
-				"nothingToAdd": "该供应商以此币种下达的订单中，没有已收货但未开账单的内容。"
+				"nothingToAdd": "该供应商以此币种下达的订单中，没有已收货但未开账单的内容。",
+				"setupCharge": "开机费：{{line}}",
+				"shippingCharge": "运费，{{order}}"
 			},
 			"totals": {
 				"subtotal": "小计",
@@ -38339,7 +38552,8 @@
 				"reportRest": "报 {{quantity}} 合格并完成",
 				"short": "欠数完成",
 				"shortReason": "为什么欠数完成？",
-				"title": "完成"
+				"title": "完成",
+				"openNext": "打开 {{name}}"
 			},
 			"gone": {
 				"description": "它已被移除，或你无权查看其工单。",
@@ -38445,7 +38659,9 @@
 			"shift": {
 				"end": "下班",
 				"ended_other": "已下班。{{count}} 个计时已停止。",
-				"today": "今天：{{time}}"
+				"today": "今天：{{time}}",
+				"endAndClockOut": "结束班次并下班打卡",
+				"endOnly": "仅停止我的作业"
 			},
 			"someone": "某人",
 			"start": {
@@ -39379,7 +39595,8 @@
 				"recordMissing": "生产记录尚未准备。",
 				"recordNotConfirmed": "生产记录尚未确认。",
 				"recordOutOfDate": "生产记录在确认后发生了变化。",
-				"workCenterInactive": "执行 {{operation}} 的 {{workCenter}} 已停用。"
+				"workCenterInactive": "执行 {{operation}} 的 {{workCenter}} 已停用。",
+				"materialNotIssued_other": "有 {{count}} 种物料的领用量少于完工产品的用量。工单关闭后就无法再领料。"
 			},
 			"rules": {
 				"cancelled": "生产工单被取消",
@@ -39859,7 +40076,7 @@
 				"chooseSupplier": "选择供应商",
 				"supplierOption": "{{name}}（{{days}} 天）",
 				"noSuppliers": "尚无供应商承接此工序。请打开供应商，在“外协工序”中添加。",
-				"quantityHint": "留空则为 {{quantity}}",
+				"quantityHint": "留空则全部发出，共 {{quantity}}。",
 				"done": "采购订单 {{number}} 已创建",
 				"status": {
 					"ordered": "已外发",
@@ -39945,7 +40162,7 @@
 			"delivered": "已通过 {{number}} 配送",
 			"from": "取货库位",
 			"toLabel": "送达库位",
-			"quantityHint": "留空则为 {{quantity}}",
+			"quantityHint": "申请数量：{{quantity}}",
 			"cancelTitle": "取消申请 {{number}}？",
 			"cancelDescription": "该申请将从仓库队列中移除，不会配送任何物料。",
 			"cancelAction": "取消申请"
@@ -40448,7 +40665,8 @@
 			"notIn": "你尚未上班打卡",
 			"off": {
 				"description": "管理员可以在“人员”的设置中启用此功能。",
-				"title": "打卡功能已关闭"
+				"title": "打卡功能已关闭",
+				"action": "打开设置"
 			},
 			"out": "已下班打卡",
 			"shift": "{{name}}，{{from}} 至 {{to}}",
@@ -40457,7 +40675,12 @@
 			"today": "今天",
 			"todayPlanned": "今天计划",
 			"todayTitle": "今天的打卡时间",
-			"week": "本周"
+			"week": "本周",
+			"timers": {
+				"title_other": "还有 {{count}} 个工作计时器在运行",
+				"description": "你已下班打卡，但工作计时仍在继续。",
+				"stop": "停止我的计时器"
+			}
 		},
 		"hours": {
 			"allDepartments": "所有部门",
@@ -40747,7 +40970,7 @@
 				"removePass": "撤回 {{name}} 的临时许可",
 				"title": "此工序所需技能",
 				"youMay": "你可以执行此工作",
-				"youMayNot": "你不具备此技能"
+				"youMayNot": "你尚未满足此要求"
 			},
 			"forGood": "永不过期",
 			"give": {
@@ -41136,7 +41359,8 @@
 				"updated": "更改了承包商",
 				"deleted": "删除了承包商",
 				"skillChanged": "更改了承包商的技能"
-			}
+			},
+			"accessEnded": "访问已结束"
 		},
 		"suggestions": {
 			"new": "新建想法",
@@ -41483,7 +41707,9 @@
 				"footer": "由 {{company}} 发送",
 				"greeting": "{{name}}，你好：",
 				"greetingNoName": "你好：",
-				"subject": "来自 {{company}} 的发票 {{number}}"
+				"subject": "来自 {{company}} 的发票 {{number}}",
+				"creditSubject": "来自 {{company}} 的贷项通知单 {{number}}",
+				"creditBody": "随附贷项通知单 {{number}}，请查收。"
 			},
 			"fields": {
 				"billTo": "账单地址",
@@ -41501,7 +41727,8 @@
 				"sent": "已发送",
 				"status": "状态",
 				"taxPercent": "税率",
-				"terms": "条款"
+				"terms": "条款",
+				"creditReference": "参考号"
 			},
 			"history": {
 				"changed": "已更改",
@@ -41586,7 +41813,8 @@
 				"description": "在全部款项到账后使用。",
 				"note": "备注",
 				"noteHint": "例如银行流水号。仅团队内部可见。",
-				"title": "将发票 {{number}} 标记为已付款"
+				"title": "将发票 {{number}} 标记为已付款",
+				"creditDescription": "当款项已退还给客户，或已从另一张发票中抵扣时，使用此项。"
 			},
 			"pdf": {
 				"billTo": "收票方",
@@ -41925,7 +42153,8 @@
 				"sortNumber": "订单号",
 				"sortOrderDate": "最近下单日期",
 				"to": "下单日期止",
-				"toShip": "待发货"
+				"toShip": "待发货",
+				"toInvoice": "待开票"
 			},
 			"make": {
 				"action": "生产或采购",
@@ -43790,7 +44019,8 @@
 				"labourLine": "服务工单 {{number}} 的人工",
 				"submit": "生成发票草稿",
 				"timeDescription": "按工时和已用零件生成发票草稿。发送前你可以先检查。",
-				"title": "为 {{number}} 开票"
+				"title": "为 {{number}} 开票",
+				"hoursHintPart": "此工单已记录 {{total}} 小时，其中 {{hours}} 小时可计费。"
 			},
 			"late": "自 {{date}} 起逾期",
 			"lines": {
@@ -44712,7 +44942,8 @@
 				"namePlaceholder": "年度保养",
 				"needUnit": "请选择客户设备。",
 				"needInterval": "请设置月数、运行小时数，或两者都设置。",
-				"hint": "两者都设置时，以先到者为准。运行小时根据设备的读数计算。"
+				"hint": "两者都设置时，以先到者为准。运行小时根据设备的读数计算。",
+				"create": "创建计划"
 			},
 			"every": {
 				"months_other": "每 {{count}} 个月",
@@ -44921,13 +45152,15 @@
 	"tips": {
 		"none": "此页面暂无提示。",
 		"card": {
-			"counter": "提示 {{current}}/{{total}}",
+			"counter": "{{current}}/{{total}}",
 			"next": "下一条",
 			"back": "上一条",
 			"done": "完成",
 			"skip": "跳过",
 			"never": "不再显示",
-			"offToast": "页面提示已关闭。可在“帮助”中重新开启。"
+			"offToast": "页面提示已关闭。可在“帮助”中重新开启。",
+			"marker": "提示 {{number}}：{{title}}",
+			"close": "关闭此提示"
 		},
 		"help": {
 			"show": "显示此页面的提示",
@@ -44944,10 +45177,12 @@
 				"tabs": "所有分配给你的工作，按截止时间分组。在这里切换视图。"
 			},
 			"inbox": {
-				"tabs": "提及、分配和更新都会出现在这里。打开一条即可跳转过去。"
+				"tabs": "提及、分配和更新都会出现在这里。打开一条即可跳转过去。",
+				"toolbar": "选择<b>全部</b>或<b>提及</b>。这些按钮可将全部标记为已读、筛选列表，并显示你稍后提醒或归档的通知。"
 			},
 			"projects": {
-				"new": "点击<b>创建项目</b>，从模板或从零开始创建。"
+				"new": "点击<b>创建项目</b>，从模板或从零开始创建。",
+				"screen": "你能打开的所有项目都在这里。点击项目的星标，即可加入收藏。"
 			},
 			"board": {
 				"views": "在此项目的<b>看板</b>、<b>列表</b>、<b>日历</b>和其他视图之间切换。",
@@ -44961,44 +45196,54 @@
 			"task": {
 				"title": "点击标题或描述即可编辑。更改会自动保存。",
 				"properties": "在这里设置状态、人员、日期和标签。",
-				"activity": "在这里评论。输入 <b>@</b> 可提及某人。"
+				"activity": "在这里评论。输入 <b>@</b> 可提及某人。",
+				"screen": "一个任务：它是关于什么的、由谁在何时前完成，以及发生过的一切。"
 			},
 			"pages": {
-				"new": "点击<b>新建页面</b>，在工作旁边编写笔记、规格或指南。"
+				"new": "点击<b>新建页面</b>，在工作旁边编写笔记、规格或指南。",
+				"screen": "页面用来存放此项目的笔记、规格和指南。页面里还可以包含子页面。"
 			},
 			"page": {
-				"editor": "输入 <b>/</b> 可插入标题、列表、表格、图片等。"
+				"editor": "输入 <b>/</b> 可插入标题、列表、表格、图片等。",
+				"screen": "你的更改会边输入边保存，同时在此页面的人会立刻看到。"
 			},
 			"whiteboards": {
-				"new": "点击<b>新建白板</b>，一起绘制草图、做计划或开展研讨。"
+				"new": "点击<b>新建白板</b>，一起绘制草图、做计划或开展研讨。",
+				"screen": "白板是共享的绘图空间。多人可以同时在同一个白板上绘制。"
 			},
 			"whiteboard": {
-				"toolbar": "在这里选择工具：画笔、形状、便利贴、文本和框架。"
+				"toolbar": "在这里选择工具：画笔、形状、便利贴、文本和框架。",
+				"screen": "更改会自动保存，其他人绘制时你也能实时看到。"
 			},
 			"settings": {
 				"search": "按名称搜索任何设置。",
-				"nav": "设置已分组：工作区、工作、制造、安全、集成和你的账户。"
+				"nav": "设置已分组：工作区、工作、制造、安全、集成和你的账户。",
+				"screen": "工作区、各模块和你账户的所有设置，按组排列。"
 			},
 			"inspections": {
-				"new": "点击<b>开始检查</b>填写检查表。"
+				"new": "在<b>检查清单</b>中编写检查项列表。之后，大家就可以在任务中通过<b>添加检查</b>开始检查。",
+				"screen": "检查是一份需要填写的清单：每一项记录合格、不合格或读数。"
 			},
 			"inspection": {
 				"page": "逐项回答检查。未通过的检查可以发起 NCR。"
 			},
 			"assets": {
 				"new": "点击<b>添加</b>登记工具、机器或位置。",
-				"search": "按代码或名称搜索，或扫描标签。"
+				"search": "按代码或名称搜索，或扫描标签。",
+				"screen": "工具、机器和场所，每一项都有自己的代码、标签和历史记录。"
 			},
 			"assetsAsset": {
-				"sections": "资产的详情、历史记录和文件都在这些部分中。"
+				"sections": "一件工具、一台机器或一处场所，以及相关的任务和检查。打印标签后，大家就能扫码打开。"
 			},
 			"itemsItems": {
 				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
 				"new": "点击<b>新建物料</b>添加零件、材料或产品。",
-				"search": "按编号或名称搜索。筛选器可按种类和类别缩小范围。"
+				"search": "按编号或名称搜索。筛选器可按种类和类别缩小范围。",
+				"tab": "你制造、采购或销售的所有零件、材料和产品。打开一项即可查看其制造方法、库存和文件。"
 			},
 			"itemsCategories": {
-				"new": "点击<b>新建类别</b>对物料分组，例如原材料或成品。"
+				"new": "点击<b>新建类别</b>对物料分组，例如原材料或成品。",
+				"tab": "类别用来给物料分组。新物料会沿用其类别的种类、单位和追踪方式。"
 			},
 			"itemsChanges": {
 				"tab": "变更申请汇集设计变更、其评审和发布。"
@@ -45017,22 +45262,27 @@
 			"inventoryStock": {
 				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
 				"receive": "点击<b>收货</b>登记入库货物。",
-				"search": "搜索物料，查看现有数量、所在位置和批次。"
+				"search": "搜索物料，查看现有数量、所在位置和批次。",
+				"tab": "按物料、位置和批次显示当前的现有库存。打开一行可查看其变动记录。"
 			},
 			"inventoryDocuments": {
-				"new": "点击<b>新建单据</b>进行收货、移库、发料或库存调整。"
+				"new": "点击<b>新建单据</b>进行收货、移库、发料或库存调整。",
+				"tab": "单据会变动库存：收货、移库、发料或调整。过账之前，什么都不会改变。"
 			},
 			"inventoryMovements": {
 				"tab": "每一次库存变动，最新的在前。任何记录都不会被覆盖。"
 			},
 			"inventoryCounts": {
-				"new": "点击<b>新建盘点</b>盘点一个货架或整个仓库。"
+				"new": "点击<b>新建盘点</b>盘点一个货架或整个仓库。",
+				"tab": "清点货架上的实际数量。完成盘点后，差异会得到更正。"
 			},
 			"inventoryLocations": {
-				"new": "点击<b>新建库位</b>添加仓库、通道或库位。"
+				"new": "点击<b>新建库位</b>添加仓库、通道或库位。",
+				"tab": "存放库存的地方。为每个库位打印标签，方便扫描。"
 			},
 			"inventoryKanban": {
-				"new": "点击<b>新建卡片</b>，在物料的料箱快用完时补货。"
+				"new": "点击<b>新建卡片</b>，在物料的料箱快用完时补货。",
+				"tab": "每张卡片请求一次补货。把它挂在使用货物的地方，料箱快空时扫描。"
 			},
 			"inventorySettings": {
 				"tab": "库存变动的原因、存储规则和审批都在这里。"
@@ -45041,7 +45291,8 @@
 				"page": "录入你盘点的数量。盘点完成后会过账差异。"
 			},
 			"inventoryDocument": {
-				"post": "检查各行，然后过账单据以移动库存。"
+				"post": "检查各行，然后过账单据以移动库存。",
+				"screen": "一张库存单据。草稿状态下不会改变任何内容；过账后只能作废。"
 			},
 			"inventoryBin": {
 				"page": "此库位中存放的所有物品，含批次和数量。"
@@ -45052,10 +45303,12 @@
 			"lotsLots": {
 				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
 				"search": "搜索批次号或序列号，查看它从哪里来、到哪里去。",
-				"recall": "点击<b>发起召回</b>，将问题批次追溯到每个客户。"
+				"recall": "点击<b>发起召回</b>，将问题批次追溯到每个客户。",
+				"tab": "所有批次和序列号，及其状态和当前位置。"
 			},
 			"lotsRecalls": {
-				"recall": "点击<b>发起召回</b>，找到批次去过的每个地方。"
+				"recall": "点击<b>发起召回</b>，找到批次去过的每个地方。",
+				"tab": "召回会列出批次去过的每个地方，不会遗漏任何人。"
 			},
 			"lotsSettings": {
 				"tab": "批次编号和有效期规则都在这里。"
@@ -45069,19 +45322,24 @@
 			"maintenanceOrders": {
 				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
 				"new": "机器需要维修时，点击<b>提出工单</b>。",
-				"search": "搜索工单。筛选器可显示未完成、逾期或你的工单。"
+				"search": "搜索工单。筛选器可显示未完成、逾期或你的工单。",
+				"tab": "维修和计划保养，最紧急的在前。打开一项即可记录工作、零件和停机时间。"
 			},
 			"maintenancePlans": {
-				"new": "对于按日期或运行小时数重复的保养，点击<b>添加计划</b>。"
+				"new": "对于按日期或运行小时数重复的保养，点击<b>添加计划</b>。",
+				"tab": "到了设定的日期或运行小时数，计划会自动生成下一张工单。"
 			},
 			"maintenanceWorkCenters": {
-				"new": "为每台机器或每个工位点击<b>添加工作中心</b>。"
+				"new": "为每台机器或每个工位点击<b>添加工作中心</b>。",
+				"tab": "工厂里的机器和工位，及其状态和未完成工单。"
 			},
 			"maintenanceMachines": {
-				"new": "点击<b>添加机器</b>，让机器自动报告运行和停机。"
+				"new": "点击<b>添加机器</b>，让机器自动报告运行和停机。",
+				"tab": "能自动报告的机器。Margaya 会把它们的信号转换为运行时间和停机。"
 			},
 			"maintenanceProcesses": {
-				"new": "点击<b>添加工序</b>，添加焊接或喷漆等工作类型。"
+				"new": "点击<b>添加工序</b>，添加焊接或喷漆等工作类型。",
+				"tab": "工序是一类工作。工作中心说明自己能做哪些，工艺路线则提出需要哪些。"
 			},
 			"maintenanceFailureModes": {
 				"tab": "为机器的故障方式命名，以便按原因统计维修。"
@@ -45097,7 +45355,8 @@
 				"sections": "此工单的工作、零件、工时和历史记录。"
 			},
 			"maintenancePlan": {
-				"edit": "点击<b>编辑</b>更改这项工作的周期。"
+				"edit": "点击<b>编辑</b>更改这项工作的周期。",
+				"screen": "此计划的内容、下次到期时间，以及它已生成的工单。"
 			},
 			"maintenanceRequest": {
 				"form": "说明是哪台机器以及出了什么问题。团队会立即收到。"
@@ -45112,14 +45371,16 @@
 			"productionOrders": {
 				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
 				"new": "点击<b>新建生产工单</b>安排一项生产任务。",
-				"more": "在<b>更多</b>下可以一次下达多个工单。"
+				"more": "在<b>更多</b>下可以一次下达多个工单。",
+				"tab": "从草稿到完成的所有生产工单。打开一张可查看其工序、物料和成本。"
 			},
 			"productionQueue": {
 				"tab": "每个工作中心接下来要做什么。拖动卡片可更改顺序。",
 				"floor": "点击<b>车间</b>打开操作员使用的大按钮界面。"
 			},
 			"productionInstructions": {
-				"new": "点击<b>新建指导书</b>，编写带照片和检查项的分步作业。"
+				"new": "点击<b>新建指导书</b>，编写带照片和检查项的分步作业。",
+				"tab": "操作员在机器旁查看的分步作业，带有版本管理，确保人人遵循同一份。"
 			},
 			"productionDashboard": {
 				"tab": "实时显示产出、逾期工单和按原因统计的停机。"
@@ -45150,16 +45411,20 @@
 			"purchasingOrders": {
 				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
 				"new": "点击<b>新建订单</b>向供应商采购。",
-				"search": "按编号、供应商或物料搜索订单。"
+				"search": "按编号、供应商或物料搜索订单。",
+				"tab": "你已采购的内容和尚未到货的内容。逾期的行会被标记。"
 			},
 			"purchasingRequests": {
-				"new": "点击<b>新建请求</b>申请采购某样东西。"
+				"new": "点击<b>新建请求</b>申请采购某样东西。",
+				"tab": "大家申请采购的内容。申请获得同意后，可在此生成采购订单。"
 			},
 			"purchasingSuppliers": {
-				"new": "点击<b>新建供应商</b>添加你的采购来源。"
+				"new": "点击<b>新建供应商</b>添加你的采购来源。",
+				"tab": "你的采购来源，及其物料、价格和交货记录。"
 			},
 			"purchasingQuotes": {
-				"new": "在这里向供应商询价，然后并排比较他们的报价。"
+				"new": "在这里向供应商询价，然后并排比较他们的报价。",
+				"tab": "询价及其答复。选出最合适的一份，转为订单。"
 			},
 			"purchasingDashboard": {
 				"tab": "未完成订单、逾期到货和支出一目了然。"
@@ -45168,7 +45433,8 @@
 				"tab": "编号、审批和供应商链接都在这里。"
 			},
 			"purchasingOrder": {
-				"send": "将订单发送给供应商，货物到达后再收货。"
+				"send": "将订单发送给供应商，货物到达后再收货。",
+				"screen": "一张采购订单：其订单行、已到货的内容和尚未到货的内容。"
 			},
 			"purchasingQuote": {
 				"page": "录入供应商的价格，或让他们通过链接回复。"
@@ -45182,13 +45448,15 @@
 			},
 			"qualityIssues": {
 				"intro": "这是此应用的入门步骤。完成后勾选，或加载示例数据四处看看。",
-				"new": "点击<b>新建 NCR</b>记录缺陷或投诉。"
+				"new": "点击<b>新建 NCR</b>记录缺陷或投诉。",
+				"tab": "不合格报告（NCR）：出了什么问题、涉及哪个零件，以及如何处置。"
 			},
 			"qualityActions": {
 				"tab": "来自每个 NCR 的纠正措施，含负责人和截止日期。"
 			},
 			"qualityGauges": {
-				"new": "点击<b>添加量具</b>跟踪测量工具及其校准。"
+				"new": "点击<b>添加量具</b>跟踪测量工具及其校准。",
+				"tab": "测量工具，以及各自下次需要校准的时间。"
 			},
 			"qualityDashboard": {
 				"tab": "实时显示未关闭的 NCR、原因和逾期措施。"
@@ -45207,10 +45475,12 @@
 				"tab": "每个项目的预算与目前工时和费用成本的对比。"
 			},
 			"costingExpenses": {
-				"new": "点击<b>添加费用</b>记录工时以外的成本。"
+				"new": "点击<b>添加费用</b>记录工时以外的成本。",
+				"tab": "工时以外的成本：材料、差旅、服务。只有已批准的才会计入。"
 			},
 			"costingRates": {
-				"new": "按人员或按角色设置每小时的成本。"
+				"new": "按人员或按角色设置每小时的成本。",
+				"tab": "每小时的成本以及你的收费。新费率从其指定日期起生效，不影响以前的工时。"
 			},
 			"costingExports": {
 				"tab": "将成本下载为文件，用于你的账务。"
@@ -45224,23 +45494,29 @@
 			"salesOrders": {
 				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
 				"new": "点击<b>新建订单</b>登记客户购买的内容。",
-				"search": "按编号、客户或物料搜索订单。"
+				"search": "按编号、客户或物料搜索订单。",
+				"tab": "客户订购了什么、哪些已发货、哪些已逾期。"
 			},
 			"salesQuotes": {
-				"new": "点击<b>新建报价单</b>向客户发送你的价格。"
+				"new": "点击<b>新建报价单</b>向客户发送你的价格。",
+				"tab": "你发出的报价。客户接受后，一键即可转为订单。"
 			},
 			"salesInvoices": {
-				"new": "点击<b>新建发票</b>向客户开票。"
+				"new": "点击<b>新建发票</b>向客户开票。",
+				"tab": "你已发送的发票，以及尚待支付的款项。"
 			},
 			"salesCustomers": {
-				"new": "点击<b>新客户</b>添加你的销售对象。"
+				"new": "点击<b>新客户</b>添加你的销售对象。",
+				"tab": "你的销售对象，及其联系人、地址和价格。"
 			},
 			"salesPipeline": {
-				"new": "点击<b>新建商机</b>，在成为订单之前跟踪一笔销售。"
+				"new": "点击<b>新建商机</b>，在成为订单之前跟踪一笔销售。",
+				"tab": "按阶段排列的潜在销售。商机有进展时，把它拖到下一列。"
 			},
 			"salesPrices": {
 				"new": "点击<b>新建价目表</b>，设置按客户或按货币的价格。",
-				"rules": "添加<b>定价规则</b>，按客户、物料或数量设置折扣或固定价格。它适用于新的报价单行和订单行。"
+				"rules": "添加<b>定价规则</b>，按客户、物料或数量设置折扣或固定价格。它适用于新的报价单行和订单行。",
+				"tab": "价目表和规则。报价单或订单会自动采用正确的价格。"
 			},
 			"salesDashboard": {
 				"tab": "未完成订单、逾期订单行以及本月已发货的内容。"
@@ -45252,13 +45528,16 @@
 				"sections": "客户的联系人、地址、单据和文件。"
 			},
 			"salesOrder": {
-				"confirm": "订单无误后确认，然后一次性或分批发货。"
+				"confirm": "订单无误后确认，然后一次性或分批发货。",
+				"screen": "一张销售订单：其订单行、发货和发票。"
 			},
 			"salesQuote": {
-				"send": "发送报价单。客户可以通过链接接受。"
+				"send": "发送报价单。客户可以通过链接接受。",
+				"screen": "一张报价单：其行、价格和版本，以及客户的答复。"
 			},
 			"salesInvoice": {
-				"send": "发送发票，收到款项后将其标记为已付款。"
+				"send": "发送发票，收到款项后将其标记为已付款。",
+				"screen": "一张发票：开票内容、到期时间和已付金额。"
 			},
 			"salesPriceList": {
 				"page": "向此价目表添加物料和数量折扣档。"
@@ -45266,22 +45545,28 @@
 			"serviceJobs": {
 				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
 				"new": "点击<b>新建工单</b>创建维修或上门服务。",
-				"search": "按编号、客户或设备搜索工单。"
+				"search": "按编号、客户或设备搜索工单。",
+				"tab": "维修和上门服务，含客户、设备和上门人员。"
 			},
 			"serviceDispatch": {
-				"new": "点击<b>安排上门</b>，或将工单拖到某个人和某一天。"
+				"new": "点击<b>安排上门</b>，或将工单拖到某个人和某一天。",
+				"tab": "谁在什么时候去哪里。尚未安排上门的工单在侧边等待。"
 			},
 			"serviceUnits": {
-				"new": "点击<b>新建客户设备</b>，登记客户处的产品及其保修。"
+				"new": "点击<b>新建客户设备</b>，登记客户处的产品及其保修。",
+				"tab": "客户拥有的产品，含序列号、保修和历史记录。"
 			},
 			"serviceReturns": {
-				"new": "客户退回物品时，点击<b>新建退货</b>。"
+				"new": "客户退回物品时，点击<b>新建退货</b>。",
+				"tab": "客户退回的货物，从申请、收货到作出决定。"
 			},
 			"serviceCustomers": {
-				"new": "点击<b>新客户</b>添加你的服务对象。"
+				"new": "点击<b>新客户</b>添加你的服务对象。",
+				"tab": "你服务的客户。销售模块使用同一份列表。"
 			},
 			"serviceInvoices": {
-				"new": "点击<b>新建发票</b>为已完成的工单开票。"
+				"new": "点击<b>新建发票</b>为已完成的工单开票。",
+				"tab": "已完成工单的发票，以及尚待支付的款项。"
 			},
 			"serviceSettings": {
 				"tab": "工单项目、状态和客户邮件都在这里。"
@@ -45304,16 +45589,20 @@
 			"peoplePeople": {
 				"intro": "这是此应用的入门步骤。完成后勾选即可开始。",
 				"profile": "点击<b>我的档案</b>填写你自己的信息。",
-				"search": "按姓名、部门或技能搜索人员。"
+				"search": "按姓名、部门或技能搜索人员。",
+				"tab": "在这里工作的所有人，含部门、班次和技能。"
 			},
 			"peopleSkills": {
-				"new": "点击<b>新建技能</b>，然后说明谁拥有它以及有效期。"
+				"new": "点击<b>新建技能</b>，然后说明谁拥有它以及有效期。",
+				"tab": "谁能做什么、达到什么级别，以及证书何时到期。"
 			},
 			"peopleAbsences": {
-				"new": "点击<b>添加缺勤</b>登记休假或病假。原因保持私密。"
+				"new": "点击<b>添加缺勤</b>登记休假或病假。原因保持私密。",
+				"tab": "谁在什么时候缺勤。其他人只能看到某人不在，看不到原因。"
 			},
 			"peopleAttendance": {
-				"clock": "点击<b>上下班打卡</b>开始或结束你的一天。"
+				"clock": "点击<b>上下班打卡</b>开始或结束你的一天。",
+				"tab": "现在谁在上班，以及当天的工时。"
 			},
 			"peopleWeeks": {
 				"tab": "在这里提交你的周工时。由经理审批。"
@@ -45339,7 +45628,8 @@
 				"tab": "以每日列显示的计划，每道工序一张卡片。"
 			},
 			"schedulingStaffing": {
-				"copy": "点击<b>复制上周</b>，然后将人员拖到工作中心。"
+				"copy": "点击<b>复制上周</b>，然后将人员拖到工作中心。",
+				"tab": "逐日显示谁在哪个工作中心工作。"
 			},
 			"schedulingCapacity": {
 				"tab": "按工作中心和周显示可用工时与已占用工时的对比。"
@@ -45359,32 +45649,39 @@
 			},
 			"maintenanceTool": {
 				"lend": "<b>领用</b>将工具交给成员、承包商或生产工单。<b>归还</b>则将其收回。",
-				"history": "工具每次领用和归还的记录，最新的在前。"
+				"history": "工具每次领用和归还的记录，最新的在前。",
+				"screen": "一件工具：现在在哪里、在谁手上，以及还剩多少寿命。"
 			},
 			"peopleContractors": {
 				"new": "点击<b>新建承包商</b>，添加在现场工作的人员。",
-				"onSite": "选择<b>今天在场</b>，查看今天允许入场的人员。"
+				"onSite": "选择<b>今天在场</b>，查看今天允许入场的人员。",
+				"tab": "在你的站点工作的其他公司人员。"
 			},
 			"peopleSuggestions": {
 				"new": "点击<b>新建想法</b>分享想法。你可以保持匿名。",
-				"review": "切换到<b>所有想法</b>，进行答复、关闭或转为任务。"
+				"review": "切换到<b>所有想法</b>，进行答复、关闭或转为任务。",
+				"tab": "来自车间的建议。任何人都可以添加，所有人都能看到后续结果。"
 			},
 			"peopleContractor": {
 				"page": "技能及其最后有效日、入场日期，以及参与的维护工单和服务工单。"
 			},
 			"projectApps": {
-				"frame": "工作区自己的应用会在这里打开，并以此项目为上下文。管理员可在“设置 → 扩展”中添加。"
+				"frame": "工作区自己的应用会在这里打开，并以此项目为上下文。管理员可在“设置 → 扩展”中添加。",
+				"screen": "你自己的小应用，在此项目内打开。"
 			},
 			"settingsGroups": {
 				"add": "使用“添加群组”为一组人员命名，例如一个班次或班组。",
-				"assign": "在任务的负责人选择器中，群组显示在顶部：点击一次即可添加群组中所有尚未分配的人员。"
+				"assign": "在任务的负责人选择器中，群组显示在顶部：点击一次即可添加群组中所有尚未分配的人员。",
+				"screen": "群组是可以一次性分配或通知的一组人，例如一个班次。"
 			},
 			"settingsGetStarted": {
-				"progress": "在你设置工作区的过程中，大多数步骤会自动勾选。最后几项由管理员手动勾选：已检查角色、已培训人员以及正式上线。"
+				"progress": "在你设置工作区的过程中，大多数步骤会自动勾选。最后几项由管理员手动勾选：已检查角色、已培训人员以及正式上线。",
+				"screen": "可按任意顺序完成这些步骤。每一步都链接到相应的操作位置。"
 			},
 			"settingsExtensions": {
 				"add": "使用“添加扩展”，将你自己的页面显示为项目标签页或任务按钮。",
-				"token": "你的页面会通过消息（而非地址）收到已签名的令牌。请使用添加扩展时显示的密钥进行验证。"
+				"token": "你的页面会通过消息（而非地址）收到已签名的令牌。请使用添加扩展时显示的密钥进行验证。",
+				"screen": "扩展可以在 Margaya 的项目或任务中显示你自己的小应用。"
 			},
 			"productionBatches": {
 				"tab": "同时为多个工单加工一道工序；其工时会分摊回各工单。",
@@ -45398,11 +45695,13 @@
 			},
 			"settingsSignIn": {
 				"idleLock": "选择屏幕闲置多久后由<b>闲置锁定</b>遮盖。",
-				"domains": "在<b>邮箱域名</b>下添加公司域名，通过 DNS 记录验证，然后开启自动加入。"
+				"domains": "在<b>邮箱域名</b>下添加公司域名，通过 DNS 记录验证，然后开启自动加入。",
+				"screen": "保护此工作区所有人的规则。"
 			},
 			"settingsOAuthApps": {
 				"register": "<b>注册应用</b>会为你的工具提供客户端 ID 和密钥。",
-				"endpoints": "将这些地址复制到你的应用的 OAuth 设置中。"
+				"endpoints": "将这些地址复制到你的应用的 OAuth 设置中。",
+				"screen": "让大家用 Margaya 账户登录你自己的工具。"
 			},
 			"purchasingBills": {
 				"tab": "供应商账单都在这里。切换到“对账”，可查看已到货但未开账单的内容，以及未到货就已开账单的内容。",
@@ -45440,26 +45739,31 @@
 			},
 			"settingsPrinting": {
 				"tabs": "<b>PDF 布局</b>、<b>标签</b>、<b>打印机</b>和<b>打印队列</b>各有自己的标签页。",
-				"document": "选择<b>所有单据（默认）</b>可设置所有 PDF 的外观，选择某种单据则只更改该单据。"
+				"document": "选择<b>所有单据（默认）</b>可设置所有 PDF 的外观，选择某种单据则只更改该单据。",
+				"screen": "你的单据和标签的外观，以及在哪里打印。"
 			},
 			"labelDesigner": {
 				"toolbar": "向标签添加<b>文本</b>、<b>字段</b>、<b>条形码</b>、<b>二维码</b>、<b>线条</b>或<b>方框</b>。",
 				"canvas": "在画布上拖动元素；开启<b>吸附</b>后，元素会与网格及彼此对齐。",
-				"preview": "<b>预览</b>使用示例值将标签显示为 PDF。"
+				"preview": "<b>预览</b>使用示例值将标签显示为 PDF。",
+				"screen": "一个标签设计。同类的每条记录都可以按你设定的尺寸打印它。"
 			},
 			"settingsSignatures": {
 				"kinds": "开启需要签名的步骤。每次签名都会要求输入本人的密码。",
-				"image": "<b>上传</b>你的签名图片，即可将其打印在你签署的 PDF 上。"
+				"image": "<b>上传</b>你的签名图片，即可将其打印在你签署的 PDF 上。",
+				"screen": "签名表明由合适的人表示同意，并附上其姓名和时间。"
 			},
 			"settingsAutomation": {
 				"new": "点击<b>新建规则</b>，对 NCR、订单、工单等作出响应。在规则中，<b>在画布中打开</b>可添加条件、分支和等待。",
 				"templates": "选择一个现成的自动化，然后点击<b>开启</b>。",
-				"history": "打开此菜单并选择<b>显示运行历史</b>，可查看每个步骤、重试失败的运行或关闭规则。"
+				"history": "打开此菜单并选择<b>显示运行历史</b>，可查看每个步骤、重试失败的运行或关闭规则。",
+				"screen": "发生某些事情时自动执行的规则，适用于整个工作区。"
 			},
 			"configurator": {
 				"families": "<b>可配置物料</b>在订购时会提出问题。请在物料的<b>配置</b>标签页中添加问题和规则。",
 				"materials": "在<b>材料</b>中添加材质、形态、牌号、表面处理和尺寸，然后点击<b>新建材料物料</b>。",
-				"reviews": "<b>BOM 评审</b>列出在制造 BOM 建立之后工程 BOM 又有更改的物料。"
+				"reviews": "<b>BOM 评审</b>列出在制造 BOM 建立之后工程 BOM 又有更改的物料。",
+				"substances": "RoHS 或 REACH 等法规限制的物质。物料的材料会说明每种物质的含量。"
 			},
 			"qualityInspections": {
 				"tab": "检验计划说明要检查什么；检验批保存每次收货、每道工序或每个完工工单的读数。"
@@ -45472,10 +45776,12 @@
 			},
 			"serviceContracts": {
 				"new": "新建合同：客户服务的涵盖范围、有效期，以及包含的上门次数或工时。",
-				"search": "按编号、名称或客户查找合同。"
+				"search": "按编号、名称或客户查找合同。",
+				"tab": "你与客户约定的服务：涵盖范围、截止时间和已使用量。"
 			},
 			"servicePlans": {
-				"new": "新建计划：每隔几个月或运行小时数对客户设备进行服务。到期时会自动创建工单。"
+				"new": "新建计划：每隔几个月或运行小时数对客户设备进行服务。到期时会自动创建工单。",
+				"tab": "重复进行的服务。到期时会自动生成工单。"
 			},
 			"serviceContract": {
 				"renew": "“续约”会开始下一期限；此合同的工单列在下方。",
@@ -45483,17 +45789,20 @@
 			},
 			"inventoryUnits": {
 				"new": "点击<b>新建单元</b>，在某个库位开始装一个箱子或托盘。它会获得自己的编号和标签。",
-				"views": "在装箱中、已封装和已发货的单元之间切换。"
+				"views": "在装箱中、已封装和已发货的单元之间切换。",
+				"tab": "箱子和托盘。把库存装进去，再整体移动或发货。"
 			},
 			"inventoryUnit": {
 				"pack": "点击<b>装箱</b>，将此库位的库存放入单元，然后点击<b>封装单元</b>以便发货。",
-				"more": "在这里移动单元、将其放入其他单元或打印其标签。"
+				"more": "在这里移动单元、将其放入其他单元或打印其标签。",
+				"screen": "一个箱子或托盘：里面有什么、在哪里，以及历史记录。"
 			},
 			"purchasingReturns": {
 				"tab": "退回给供应商的货物。在采购订单上使用<b>退货给供应商</b>即可发起。"
 			},
 			"purchasingReturn": {
-				"ship": "点击<b>发出退货</b>，将货物从库存中扣减。"
+				"ship": "点击<b>发出退货</b>，将货物从库存中扣减。",
+				"screen": "一笔退给供应商的退货：退什么、为什么退，以及是否已发出。"
 			},
 			"costingValuation": {
 				"tab": "任意日期各物料和站点的库存价值。选择日期，或使用“导出 CSV”供财务记账。"
@@ -45503,7 +45812,8 @@
 			},
 			"trainingCourses": {
 				"new": "点击<b>新建课程</b>，用你的页面创建课程。",
-				"search": "按名称查找课程。"
+				"search": "按名称查找课程。",
+				"tab": "所有课程，以及还有谁需要完成。打开一门即可编辑或分配给他人。"
 			},
 			"trainingCourse": {
 				"tabs": "<b>内容</b>包含页面和测验。<b>分配</b>显示谁需要学习以及谁已完成。"
@@ -45519,16 +45829,19 @@
 				"new": "点击<b>新建文件</b>编写新文件，或添加已有的文件或页面。"
 			},
 			"qualityDocument": {
-				"revision": "在这里编写草稿，然后点击<b>提交审核</b>。经批准后即生效。"
+				"revision": "在这里编写草稿，然后点击<b>提交审核</b>。经批准后即生效。",
+				"screen": "一份受控文件：其版本、由谁批准，以及谁已阅读。"
 			},
 			"qualityRisks": {
 				"tab": "风险登记册。将<b>显示</b>设为<b>失效分析 (FMEA)</b>，可查看产品或工序可能失效的方式。"
 			},
 			"qualityRisk": {
-				"actions": "每项措施都是一个任务，因此与其他工作一样有负责人和截止日期。"
+				"actions": "每项措施都是一个任务，因此与其他工作一样有负责人和截止日期。",
+				"screen": "一项风险：发生的可能性、后果有多严重，以及你如何应对。"
 			},
 			"qualityFmea": {
-				"rows": "每行对应一种失效方式。严重度、频度和探测度相乘得到 <b>RPN</b>；请优先处理数值最高的。"
+				"rows": "每行对应一种失效方式。严重度、频度和探测度相乘得到 <b>RPN</b>；请优先处理数值最高的。",
+				"screen": "一份失效分析（FMEA）：逐行评分产品或工序可能失效的方式。"
 			},
 			"qualitySuppliers": {
 				"tab": "向供应商提出的纠正措施要求。将<b>显示</b>设为<b>记分卡</b>可比较供应商。"
@@ -45536,14 +45849,234 @@
 			"qualityScar": {
 				"request": "说明出了什么问题，并选择供应商必须答复的部分。",
 				"link": "<b>发送链接</b>会生成一个页面，供应商无需账户即可答复。",
-				"decide": "接受答复，或附上备注退回，让对方重新答复。"
+				"decide": "接受答复，或附上备注退回，让对方重新答复。",
+				"screen": "一份要求供应商消除原因的请求，含其答复和你的决定。"
 			},
 			"qualitySpc": {
 				"tab": "检验计划所测量的所有内容的控制图。需要关注的点会被标记。"
 			},
 			"readDocument": {
 				"page": "点击某个字段，可查看它是从页面上哪里读取的。修正任何错误；在你创建草稿之前不会生成任何内容。"
+			},
+			"qualityPlan": {
+				"screen": "一份检验计划：其检查项、限值，以及要检查多少件。"
+			},
+			"list": {
+				"views": "在此项目的<b>列表</b>、<b>看板</b>、<b>日历</b>和其他视图之间切换。",
+				"filters": "使用<b>筛选</b>和<b>显示</b>来缩小列表范围并选择列。"
+			},
+			"calendar": {
+				"tab": "任务显示在其到期日。拖到另一天即可更改日期。",
+				"filters": "使用<b>筛选</b>只显示部分任务，例如你自己的任务。"
+			},
+			"gantt": {
+				"tab": "任务以横条显示，从开始日期到截止日期。拖动横条可移动，拖动边缘可延长。",
+				"filters": "使用<b>筛选</b>只显示部分任务。没有日期的任务不会显示横条。"
+			},
+			"spreadsheet": {
+				"tab": "每个任务显示为一行。点击单元格即可直接修改。",
+				"filters": "使用<b>筛选</b>和<b>显示</b>来选择你需要的行和列。"
+			},
+			"cycles": {
+				"tab": "迭代是一段固定的时间，例如两周的冲刺，包含你计划在其中完成的任务。",
+				"new": "点击<b>新建迭代</b>，设定起止日期，然后添加任务。"
+			},
+			"cycle": {
+				"screen": "此迭代的看板。可在这里切换到其他迭代。",
+				"filters": "使用<b>筛选</b>只显示此迭代的部分任务，例如你自己的任务。"
+			},
+			"modules": {
+				"tab": "模块把一项较大工作的任务归在一起，可跨越多个迭代。",
+				"new": "点击<b>新建模块</b>，设定负责人和目标日期即可开始。"
+			},
+			"module": {
+				"screen": "此模块的任务和进度。可在这里切换到其他模块。",
+				"filters": "使用<b>筛选</b>只显示此模块的部分任务，例如你自己的任务。"
+			},
+			"projectViews": {
+				"tab": "视图是保存下来的一组筛选条件和布局，可供你自己或整个团队使用。",
+				"new": "点击<b>新建视图</b>，保存你常用的视图。"
+			},
+			"projectView": {
+				"screen": "此项目的一个已保存视图。可在这里切换到其他视图。",
+				"filters": "更改筛选条件或布局，然后保存到此视图，或另存为副本。"
+			},
+			"intake": {
+				"tab": "请求会在这里等待，直到有人接受或拒绝。它们还没有出现在看板上。",
+				"new": "点击<b>新建请求</b>可自行添加。你还可以在项目设置中开放用于接收请求的表单或邮箱地址。"
+			},
+			"updates": {
+				"tab": "关于项目进展的简短说明，最新的在前。",
+				"new": "点击<b>新建进展更新</b>，选择<b>进展顺利</b>、<b>有风险</b>或<b>已偏离</b>，并说明原因。"
+			},
+			"projectAnalytics": {
+				"tab": "此项目工作的图表。将鼠标悬停在图表上可查看具体数字。"
+			},
+			"projectArchives": {
+				"screen": "此项目已归档的任务、迭代和模块。它们只是被隐藏，并未删除，你可以恢复。"
+			},
+			"analytics": {
+				"screen": "你能打开的项目中的工作图表。",
+				"tabs": "每个标签页从不同角度查看工作，例如迭代、交付或时间。"
+			},
+			"agents": {
+				"tab": "你的 AI 智能体做过什么、正在做什么，包括每个步骤、成本和更改。",
+				"screen": "智能体只能做请求者有权做的事。在评论中提及它或给它分配任务，即可开始运行。"
+			},
+			"ask": {
+				"screen": "用日常语言询问你的任务和页面。回答只使用你能打开的内容，并链接到每条信息的出处。"
+			},
+			"archives": {
+				"screen": "已归档的内容不会出现在看板、列表和计数中。恢复后会回到原来的位置。",
+				"tabs": "任务、迭代、模块和项目各有一个标签页。"
+			},
+			"drafts": {
+				"screen": "你已开始填写但尚未添加的任务。只有你能看到。",
+				"new": "点击<b>新建草稿</b>，先记下任务，稍后再选择项目。"
+			},
+			"files": {
+				"screen": "你的物料和其他记录中的所有文件，集中在一个列表里，并可链接回原记录。",
+				"search": "按文件名搜索，或只显示图纸、PDF 或 3D 模型。"
+			},
+			"profile": {
+				"screen": "一位成员：其角色、未完成的工作和近期动态。你只能看到自己有权打开的内容。",
+				"tabs": "<b>已指派</b>列出其未完成的任务。"
+			},
+			"search": {
+				"screen": "同时搜索任务、项目、页面和评论。请至少输入 3 个字符。"
+			},
+			"stickies": {
+				"screen": "只有你能看到的私人便签。它们也会显示在你的主页上。",
+				"new": "点击<b>添加便签</b>新建一条。在其中输入 <b>/</b> 可插入列表和标题。"
+			},
+			"views": {
+				"screen": "你能打开的所有项目中的任务，集中在一个列表里。",
+				"tabs": "从现成的视图开始，或打开你保存的视图。",
+				"filters": "更改筛选条件，然后保存为你自己的视图。"
+			},
+			"qualityDrawing": {
+				"screen": "一张图纸，每个需要检查的尺寸上都有带编号的气泡。",
+				"plan": "气泡无误后，可在此根据它们生成检验计划。"
+			},
+			"qualityStudy": {
+				"screen": "量具研究显示读数的波动中，有多少来自量具和人员，而不是零件本身。"
+			},
+			"invitations": {
+				"screen": "你受邀加入的工作区。接受邀请即可加入，并可在左上角切换工作区。"
+			},
+			"inventoryPicking": {
+				"tab": "拣货单把生产工单或任务所需的物品集中到一处。"
+			},
+			"costingBilling": {
+				"tab": "将可计费的工时和费用生成发票草稿。已开票的内容不会重复计入。"
+			},
+			"settingsPages": {
+				"accountInformation": "你的姓名和头像会显示在你的所有操作旁。这里的邮箱是你用来登录的邮箱。",
+				"accountPreferences": "这些选择会随你的账户同步到所有设备。先试试<b>主题</b>和现场布局。",
+				"accountNotifications": "选择接收哪些通知以及在哪里接收。免打扰时段会暂缓发送消息，直到你开始新的一天。",
+				"accountSecurity": "添加通行密钥或第二重验证来保护账户，并退出不再使用的设备。",
+				"accountDeveloper": "密钥会以你的身份操作，因此只授予所需的权限，并设置到期日期。",
+				"accountSlack": "在此关联你自己的 Slack 账户，这样你在 Slack 中的操作会记录为你本人所做。",
+				"general": "所有人看到的名称和图片、工作日和时区。删除工作区的选项在最底部。",
+				"members": "邀请成员并为每个人指定角色。角色决定他们能看到什么、能做什么。",
+				"labels": "这些标签可用于所有项目。用颜色区分，在看板上一眼就能找到。",
+				"numbering": "设置记录编号的格式，例如 QI-0042。同一编号绝不会使用两次。",
+				"roles": "没有合适的角色时，可复制内置角色再修改。<b>谁能做什么</b>显示谁拥有某项权限，以及通过哪个角色获得。",
+				"billing": "你的套餐和付款。自己的服务器没有账单。",
+				"exports": "选择项目和格式。文件会在后台生成，完成后可在此下载。",
+				"backups": "将整个工作区备份为一个文件。请在此服务器以外的地方也保存一份副本。",
+				"trash": "已删除的内容会在这里保留一段时间。你可以恢复，或彻底删除。",
+				"approvals": "选择哪些记录需要有人批准才能继续，以及由谁批准。",
+				"ai": "为工作区开启 AI，选择它可以使用的内容，并设置每月限额。",
+				"aiGovernance": "此工作区可以使用哪些 AI 提供商、数据可以发往哪里，以及 AI 数据保留多久。",
+				"aiSkills": "技能是你常用的提示词。保存一次，之后在 AI 聊天中输入 <b>/</b> 即可使用。",
+				"aiMemory": "AI 回答时会记住的简短信息，例如你们的发布日。",
+				"agents": "智能体是处理任务的成员。它的权限绝不会超过请求它的人。",
+				"auditLog": "谁在何时更改了哪些设置。可按人员或更改类型筛选。",
+				"webhooks": "当这里发生某些事情时，Webhook 会通知你自己的服务。打开一个即可发送测试并查看日志。",
+				"webhook": "点击<b>发送测试</b>试一试。下方的投递记录会显示你的服务返回的响应。",
+				"sharedDevices": "在产线或装卸口的平板上设置一次即可。之后，大家用各自的 PIN 解锁。",
+				"sites": "添加每个工厂、仓库或办公室。库存、工作中心和班次都归属于站点。",
+				"units": "你用来计数、称重和测量的单位，以及它们之间如何换算。",
+				"slack": "为所有人连接一次 Slack，之后每个人再关联自己的账户。",
+				"module": "此模块的规则。模块自己的<b>设置</b>标签页显示的是同一页面。",
+				"project": "选择一个项目，更改其功能、工作流和人员。",
+				"projectGeneral": "项目的名称、标识和图标、由谁主管，以及新任务分配给谁。",
+				"projectFeatures": "只开启此项目需要的功能。关闭功能只会将其隐藏，不会删除任何内容。",
+				"projectWorkflow": "看板的列、你自己的字段，以及自动运行的规则。",
+				"projectEstimates": "选择如何估算任务大小：点数、尺码或小时。之后迭代会显示能容纳多少工作。",
+				"projectIntake": "开放用于接收请求的表单或邮箱地址。请求会在<b>收集箱</b>中等待，直到有人接受。",
+				"projectIntegrations": "连接代码仓库或聊天频道，让此项目与另一款工具保持同步。",
+				"projectVisibility": "谁可以打开此项目，以及拥有链接的人能否查看其看板。",
+				"projectInspections": "创建大家在任务中填写的检查清单。不合格项可以自动创建跟进任务。",
+				"projectWallboards": "挂在墙上的大屏幕。其链接无需登录即可打开，因此请选好要显示的内容。",
+				"projectTrash": "从此项目中删除的任务和页面。你可以恢复，或彻底删除。",
+				"instanceGeneral": "此服务器的名称，以及服务器上的所有人可以做什么。",
+				"instanceHealth": "哪些正常、哪些异常。邮件或后台任务停止时，请先查看这里。",
+				"instanceAuthentication": "谁可以注册，以及用什么方式：密码、邮箱验证码或公司登录。",
+				"instanceEmail": "没有邮件服务，就无法发送邀请和验证码。每次更改后请发送一封测试邮件。",
+				"instanceIntegrations": "为整个服务器连接一次服务，之后每个项目再选择要使用的内容。",
+				"instanceAi": "此服务器可以使用的 AI 提供商和模型。每个工作区仍需自行开启 AI。",
+				"instanceWorkspaces": "此服务器上的所有工作区，含规模和所有者。",
+				"instanceUsers": "此服务器上的所有账户。在此封禁某个账户后，它将无法在任何地方登录。",
+				"instancePublicBoards": "所有向拥有链接的人开放的看板。如果某个看板不应公开，可在此关闭。",
+				"instanceAdmins": "管理员可以更改此服务器上的一切。请至少保留两名，以免所有人都被锁在外面。",
+				"instanceFeedback": "大家通过<b>发送反馈</b>提交的内容，以及新消息发往何处。"
 			}
+		},
+		"bulb": {
+			"label": "此界面的提示",
+			"show": "显示此界面的提示",
+			"hide": "隐藏提示"
+		},
+		"names": {
+			"control": "此控件",
+			"rail": "主菜单",
+			"commandField": "搜索和命令",
+			"screen": "关于此界面",
+			"sections": "标签页",
+			"search": "搜索和筛选",
+			"app": "应用本身",
+			"editor": "页面正文",
+			"widgets": "你的小组件",
+			"views": "已保存的视图",
+			"page": "关于此页面",
+			"settingsSearch": "查找设置",
+			"settingsNav": "设置菜单",
+			"addTask": "添加任务",
+			"filters": "筛选和显示",
+			"taskTitle": "标题和描述",
+			"taskProperties": "任务详情",
+			"comments": "评论和历史记录",
+			"tools": "绘图工具",
+			"progress": "你的进度",
+			"groups": "分配给群组",
+			"extensionsHow": "如何验证",
+			"templates": "现成的规则",
+			"runs": "过往运行",
+			"idleLock": "闲置锁定",
+			"domains": "邮箱域名",
+			"oauthList": "你的应用",
+			"addresses": "地址",
+			"document": "选择单据",
+			"elements": "标签元素",
+			"canvas": "标签",
+			"signedSteps": "需要签名的步骤",
+			"signatureImage": "你的签名",
+			"mtbf": "故障间隔时间",
+			"period": "期间",
+			"results": "结果",
+			"toolPlace": "工具在哪里",
+			"history": "历史记录",
+			"pricingRules": "定价规则",
+			"scarRequest": "你的要求",
+			"decision": "你的决定",
+			"riskActions": "措施",
+			"fmeaRows": "各行",
+			"revision": "草稿",
+			"ideas": "谁的建议",
+			"onSite": "今天在场人员",
+			"inboxToolbar": "整理通知"
 		}
 	},
 	"onboarding": {
@@ -45620,7 +46153,7 @@
 				"item": "首个物料：{{name}}",
 				"sample": "示例工厂已加载",
 				"open": "打开工厂看板",
-				"hint": "每个页面首次打开时都会显示几条提示。通过“帮助 → 显示此页面的提示”可以再次查看。"
+				"hint": "不确定某项功能的作用？点击任意页面顶部的灯泡，即可查看该页面的说明。"
 			}
 		}
 	},

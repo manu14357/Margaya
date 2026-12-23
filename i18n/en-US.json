@@ -1372,7 +1372,22 @@
 			"workspaceCardHint": "Choose which channels this workspace can use for account notifications.",
 			"workspaceEnabledLabel": "Enable notifications for {{workspaceName}}",
 			"eventPreferencesTitle": "Notify me about",
-			"eventPreferencesDescription": "Choose which task events create in-app notifications and can be delivered to your connected channels.",
+			"eventPreferencesDescription": "Choose what creates a notification in your inbox and on your connected channels.",
+			"modules": {
+				"title": "Modules",
+				"alwaysSent": "In every workspace. What waits for you (approvals, a week sent back, documents to read) and failed calibrations always arrive.",
+				"quality": "Calibrations and risk reviews that are due, and answers from suppliers.",
+				"maintenance": "New maintenance orders, tools not back yet and tools near the end of their life.",
+				"inventory": "Approved adjustments that could not be posted.",
+				"purchasing": "Supplier quotes, confirmed orders and late deliveries.",
+				"lots": "Lots that expire soon.",
+				"production": "Work given to you and finished work orders.",
+				"sales": "Answered and expired quotes, late orders and overdue invoices.",
+				"service": "Jobs planned for you, answered estimates and contracts that end soon.",
+				"scheduling": "Work orders that will be late, or are back on time.",
+				"people": "Approved weeks, hours to hand in, forgotten clock-outs, skills that run out and suggestions.",
+				"training": "Training given to you, due soon or late."
+			},
 			"eventTaskAssignments": "Task assignments",
 			"eventComments": "Comments and mentions",
 			"eventCommentsHint": "Includes new comments on tasks you're assigned to or subscribed to, and direct @mentions.",
@@ -8979,6 +8994,7 @@
 			"guestProjectsFailed": "The invitation was sent, but its projects couldn't be added: {{message}}"
 		},
 		"membersTable": {
+			"floorOperator": "Floor operator, no email",
 			"emptyTitle": "No team members yet",
 			"emptyDescription": "Invite your first team member to get started.",
 			"columns": {
@@ -12470,6 +12486,7 @@
 			"reopen": "Reopen",
 			"applied_one": "{{count}} suggestion applied",
 			"applied_other": "{{count}} suggestions applied",
+			"openOrder": "Open order",
 			"refused_one": "{{count}} suggestion was not applied",
 			"refused_other": "{{count}} suggestions were not applied",
 			"refusedWhy_one": "{{count}} suggestion was not applied: {{message}}",
@@ -43636,6 +43653,7 @@
 				"fixedDescription": "A draft invoice for the fixed price. You can check it before you send it.",
 				"hours": "Hours to bill",
 				"hoursHint": "{{hours}} h are logged on the job.",
+				"hoursHintPart": "{{total}} h are logged on the job, {{hours}} h of them billable.",
 				"agreed": "Agreed with the customer in the estimate.",
 				"submit": "Make draft invoice",
 				"fixedLine": "Service job {{number}}",
@@ -45948,7 +45966,7 @@
 				"screen": "Tools, machines and places, each with its own code, label and history."
 			},
 			"assetsAsset": {
-				"sections": "The asset's details, history and files are in these sections."
+				"sections": "One tool, machine or place, with its tasks and inspections. Print its label so people can scan it."
 			},
 			"itemsItems": {
 				"new": "Click <b>New item</b> to add a part, material or product.",
@@ -46074,7 +46092,7 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Click <b>Raise order</b> to report a problem on this work center.",
-				"sections": "Its orders, plans, machine state and files are in these sections."
+				"sections": "One machine or station: its state, orders, plans and files."
 			},
 			"productionOrders": {
 				"new": "Click <b>New work order</b> to plan a job.",
@@ -46672,7 +46690,7 @@
 			},
 			"settingsPages": {
 				"accountInformation": "Your name and picture show next to everything you do. The email here is the one you sign in with.",
-				"accountPreferences": "These choices follow your account to every device. Try <b>Theme</b> and the layout density first.",
+				"accountPreferences": "These choices follow your account to every device. Try <b>Theme</b> and <b>Floor layout</b> first.",
 				"accountNotifications": "Pick what reaches you and where. Quiet hours hold messages back until your day starts.",
 				"accountSecurity": "Add a passkey or a second step to protect your account, and sign out devices you no longer use.",
 				"accountDeveloper": "A key acts as you, so give it only the rights it needs and an end date.",
@@ -46727,7 +46745,8 @@
 		"bulb": {
 			"label": "Hints for this screen",
 			"show": "Show hints for this screen",
-			"hide": "Hide hints"
+			"hide": "Hide hints",
+			"nothing": "There is nothing to explain on this screen right now."
 		},
 		"names": {
 			"control": "This control",

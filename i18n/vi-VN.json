@@ -85,7 +85,7 @@
 			"title": "Đã xảy ra lỗi",
 			"messages": {
 				"auth": "Xác thực thất bại. Vui lòng đăng nhập lại.",
-				"cors": "Không thể kết nối đến máy chủ. Nguyên nhân có thể do cấu hình CORS.",
+				"cors": "Không thể kết nối đến máy chủ. Hãy kiểm tra kết nối của bạn và thử lại sau giây lát.",
 				"network": "Lỗi mạng. Vui lòng kiểm tra kết nối internet và thử lại.",
 				"server": "Lỗi máy chủ. Vui lòng thử lại sau.",
 				"unknown": "Đã xảy ra lỗi ngoài ý muốn."
@@ -352,7 +352,7 @@
 			"askAdmin": "Hãy nhờ người quản lý dự án này bật tính năng lên.",
 			"description": "Bật tính năng này trong cài đặt dự án để sử dụng tại đây.",
 			"manage": "Quản lý tính năng",
-			"title": "{{feature}} đang tắt cho dự án này"
+			"title": "Tính năng {{feature}} đang tắt cho dự án này"
 		},
 		"projectArchived": {
 			"message": "Dự án này đã được lưu trữ.",
@@ -568,7 +568,7 @@
 			},
 			"maintenance_order": {
 				"title": "Báo cho các nhóm về lệnh bảo trì mới",
-				"hint": "Mọi người trong các nhóm này có quyền xem bảo trì sẽ được báo về mỗi lệnh mới, trừ người đã tạo lệnh."
+				"hint": "Mọi người trong các nhóm này có quyền xem bảo trì sẽ được báo về mỗi lệnh mới, trừ người đã tạo lệnh. Khi không có nhóm nào, những người quản lý bảo trì sẽ được báo về các sự cố gửi từ xưởng."
 			},
 			"work_order_completed": {
 				"title": "Báo cho các nhóm khi một lệnh sản xuất hoàn tất",
@@ -704,7 +704,8 @@
 			"signingIn": "Đang đăng nhập...",
 			"signIn": "Đăng nhập",
 			"forgotPassword": "Quên mật khẩu?",
-			"locked_other": "Quá nhiều lần thử không thành công. Hãy thử lại sau {{count}} phút."
+			"locked_other": "Quá nhiều lần thử không thành công. Hãy thử lại sau {{count}} phút.",
+			"passwordRequired": "Nhập mật khẩu của bạn"
 		},
 		"signUpForm": {
 			"fullName": "Họ và tên",
@@ -739,7 +740,9 @@
 			"toast": {
 				"acceptFailed": "Không thể chấp nhận lời mời",
 				"acceptSuccess": "Đã chấp nhận lời mời! Chào mừng bạn đến với nhóm."
-			}
+			},
+			"wrongAccount": "Lời mời này dành cho <invited>{{invitedEmail}}</invited>, nhưng bạn đang đăng nhập bằng <email>{{email}}</email>.",
+			"useOtherAccount": "Đăng xuất và dùng tài khoản khác"
 		},
 		"onboarding": {
 			"pageTitle": "Chào mừng đến với Margaya",
@@ -877,7 +880,7 @@
 		},
 		"layout": {
 			"headline": "Nhìn toàn bộ dự án. Nhận việc tiếp theo.",
-			"lede": "Quản lý dự án tự lưu trữ cho những nhóm thích công cụ nhanh và yên tĩnh."
+			"lede": "Quản lý dự án và sản xuất ở cùng một nơi, nhanh và tự lưu trữ."
 		},
 		"device": {
 			"approve": "Phê duyệt",
@@ -1337,7 +1340,7 @@
 			"webhookSecretHintOptional": "Không bắt buộc. Margaya sẽ ký nội dung yêu cầu khi có thiết lập khóa bí mật.",
 			"connectWebhook": "Kết nối webhook",
 			"workspaceRulesTitle": "Quy tắc gửi thông báo theo không gian làm việc",
-			"workspaceRulesDescription": "Tái sử dụng các kênh chung của bạn, sau đó quyết định không gian làm việc và dự án nào được phép gửi thông báo tài khoản.",
+			"workspaceRulesDescription": "Tin nhắn qua email, ntfy, Gotify và webhook chỉ được gửi cho những không gian làm việc bạn bật tại đây.",
 			"workspaceCardHint": "Chọn kênh mà không gian làm việc này có thể dùng để gửi thông báo tài khoản.",
 			"workspaceEnabledLabel": "Bật thông báo cho {{workspaceName}}",
 			"eventPreferencesTitle": "Thông báo cho tôi về",
@@ -1484,7 +1487,9 @@
 			"pushLoadFailed": "Không thể tải cài đặt thông báo đẩy. Hãy tải lại trang để thử lại.",
 			"emailSendsTo": "Gửi đến {{email}}.",
 			"pushDesktopTitle": "Thông báo trên máy tính",
-			"pushDesktopDescription": "Margaya Desktop hiển thị thông báo trên máy tính này, ngay cả khi cửa sổ ứng dụng đã đóng. Để tắt thông báo hoặc thay đổi cách hiển thị, hãy dùng cài đặt thông báo của hệ thống."
+			"pushDesktopDescription": "Margaya Desktop hiển thị thông báo trên máy tính này, ngay cả khi cửa sổ ứng dụng đã đóng. Để tắt thông báo hoặc thay đổi cách hiển thị, hãy dùng cài đặt thông báo của hệ thống.",
+			"noWorkspaceSends": "Các kênh của bạn đang bật, nhưng chưa không gian làm việc nào được phép gửi đến đó, nên sẽ không có gì được gửi tới.",
+			"allowWorkspaces": "Cho phép các không gian làm việc của tôi"
 		},
 		"preferencesPage": {
 			"title": "Tùy chọn",
@@ -2842,7 +2847,7 @@
 			"projectNameHint": "Tên của dự án",
 			"projectNamePlaceholder": "Nhập tên dự án",
 			"keyLabel": "Mã",
-			"keyHint": "Dùng cho mã số phiếu (ví dụ: {{slug}}-123)",
+			"keyHint": "Dùng trong mã công việc, ví dụ {{slug}}-123",
 			"keyPlaceholder": "PRO",
 			"descriptionLabel": "Mô tả",
 			"descriptionHint": "Mô tả ngắn gọn về dự án của bạn",
@@ -5825,7 +5830,8 @@
 				"getStarted": "bắt đầu thiết lập danh sách kiểm tra làm quen triển khai vận hành chính thức tiến độ",
 				"extensions": "tiện ích mở rộng ứng dụng nhúng khung iframe thẻ tab nút tích hợp token",
 				"planning": "mrp hoạch định nhu cầu vật tư đặt hàng lại thời gian giao hàng dự báo nhu cầu dự kiến danh sách việc"
-			}
+			},
+			"billingOff": "Máy chủ này không có phần thanh toán. Margaya tự lưu trữ có đầy đủ mọi tính năng, miễn phí."
 		},
 		"groups": {
 			"title": "Nhóm",
@@ -6279,7 +6285,9 @@
 			"scope": "Trong",
 			"newBlankProject": "Dự án trống mới",
 			"newProjectFromTemplate": "Dự án mới từ mẫu…",
-			"goToModule": "Đi đến {{name}}"
+			"goToModule": "Đi đến {{name}}",
+			"emptyInProject": "Không tìm thấy gì trong {{project}}.",
+			"searchWorkspace": "Tìm trong toàn bộ không gian làm việc"
 		},
 		"notifications": "Thông báo",
 		"sidebar": {
@@ -6319,7 +6327,8 @@
 				"fallback": "Kết quả",
 				"page": "Trang",
 				"whiteboard": "Bảng trắng"
-			}
+			},
+			"allTasks": "Mở trong tìm kiếm công việc"
 		},
 		"userMenu": {
 			"signedOutSuccess": "Đăng xuất thành công",
@@ -6372,7 +6381,7 @@
 				"openCommandPalette": "Mở bảng lệnh",
 				"globalSearch": "Tìm kiếm toàn cục",
 				"showShortcuts": "Hiện phím tắt",
-				"closeModal": "Đóng modal/popover",
+				"closeModal": "Đóng cửa sổ hoặc menu",
 				"createTask": "Tạo công việc",
 				"createProject": "Tạo dự án",
 				"createWorkspace": "Tạo không gian làm việc",
@@ -6410,7 +6419,8 @@
 				"taskCopyLink": "Sao chép liên kết công việc",
 				"taskCopyBranch": "Sao chép tên nhánh của công việc",
 				"taskDelete": "Xóa công việc",
-				"moveBetweenCards": "Di chuyển giữa các thẻ trên bảng"
+				"moveBetweenCards": "Di chuyển giữa các thẻ trên bảng",
+				"toggleHints": "Hiện hoặc ẩn mẹo cho màn hình này"
 			}
 		},
 		"favorites": {
@@ -6888,7 +6898,11 @@
 			"openGauge": "Mở dụng cụ đo",
 			"openDocument": "Mở tài liệu",
 			"openRisk": "Mở rủi ro",
-			"openRequest": "Mở yêu cầu"
+			"openRequest": "Mở yêu cầu",
+			"openRecord": "Mở bản ghi",
+			"openCycle": "Mở chu kỳ",
+			"openAutomation": "Mở cài đặt tự động hóa",
+			"openAiSettings": "Mở cài đặt AI"
 		}
 	},
 	"activity": {
@@ -8623,7 +8637,8 @@
 			},
 			"noDueDate": "Không có ngày đến hạn",
 			"reorderError": "Không thể sắp xếp lại dự án",
-			"emptyDescriptionGuest": "Bạn chưa được thêm vào dự án nào. Hãy nhờ người đã mời bạn thêm bạn vào."
+			"emptyDescriptionGuest": "Bạn chưa được thêm vào dự án nào. Hãy nhờ người đã mời bạn thêm bạn vào.",
+			"nextDueDate": "Hạn công việc kế tiếp"
 		},
 		"search": {
 			"pageTitle": "Tìm kiếm",
@@ -8641,12 +8656,13 @@
 			"suggestionBug": "Lỗi",
 			"suggestionFeature": "Tính năng",
 			"suggestionInProgress": "Đang thực hiện",
-			"suggestionCompleted": "Đã hoàn thành"
+			"suggestionCompleted": "Đã hoàn thành",
+			"browseAll": "Xem tất cả công việc"
 		},
 		"create": {
 			"pageTitle": "Tạo không gian làm việc",
 			"heading": "Tạo một không gian làm việc mới",
-			"subtitle": "Không gian làm việc là môi trường chung nơi các nhóm có thể làm việc trên dự án, chu kỳ và vấn đề.",
+			"subtitle": "Không gian làm việc gom đội nhóm, các dự án và nhà máy của bạn vào một nơi dùng chung.",
 			"nameLabel": "Tên không gian làm việc",
 			"namePlaceholder": "Nhập tên không gian làm việc",
 			"descriptionLabel": "Mô tả (không bắt buộc)",
@@ -9000,7 +9016,7 @@
 		"scenes": {
 			"hero": {
 				"caption": "Gõ một công việc kèm @người, !mức ưu tiên và #nhãn, Margaya sẽ biến chúng thành thuộc tính.",
-				"description": "Demo: con trỏ gõ “Sửa lỗi chuyển hướng đăng nhập @adam !high #bug” vào thanh nhập nhanh của cột Cần làm. Các chip cho Adam Reyes, mức ưu tiên Cao và nhãn bug xuất hiện. Nhấn Enter để thêm công việc vào Cần làm. Công việc được kéo sang Đang thực hiện, và một cú nhấp mở bảng chi tiết với trạng thái, mức ưu tiên, người được giao và nhãn."
+				"description": "Demo: con trỏ gõ “Sửa lỗi chuyển hướng đăng nhập @adam !high #bug” vào thanh nhập nhanh của cột Cần làm. Các chip cho Adam Reyes, mức ưu tiên Cao và nhãn bug xuất hiện. Nhấn Enter để thêm công việc vào Cần làm. Công việc được kéo sang Đang thực hiện, và một cú nhấp mở bảng chi tiết với trạng thái, mức ưu tiên, người được giao và nhãn. Lệnh sản xuất giá đỡ thép WO-00042 cũng là một thẻ trên cùng bảng đó."
 			},
 			"viewBoard": {
 				"caption": "Kéo thẻ sang cột khác, trạng thái tự cập nhật theo.",
@@ -9113,6 +9129,18 @@
 			"plant": {
 				"caption": "Xưởng sản xuất trực tiếp: báo cáo sản phẩm là chúng vào kho ngay. Một máy dừng và một lệnh bảo trì được mở.",
 				"description": "Màn hình xưởng của Nhà máy 1. Một công nhân báo cáo 10 sản phẩm đạt trên lệnh sản xuất WO-00042, nên lệnh hiển thị 42 trên 50 đạt và tồn kho tăng từ 120 lên 130. Sau đó máy CNC 2 tự dừng, trạng thái chuyển sang Dừng máy và lệnh bảo trì MO-00017 xuất hiện."
+			},
+			"viewSchedule": {
+				"caption": "Khi một máy dừng, lần lập kế hoạch tiếp theo sẽ dời công việc của máy đó đến lúc máy chạy lại.",
+				"description": "Demo: dòng thời gian Lập lịch hiển thị các lệnh sản xuất dưới dạng thanh, mỗi trung tâm sản xuất một hàng, từ thứ Tư đến thứ Ba tuần sau. Máy CNC 2 dừng đến chiều thứ Năm. Con trỏ nhấp Lập lại kế hoạch, và các công việc trên CNC 2 cùng việc sơn đang chờ chúng được dời sang giờ muộn hơn."
+			},
+			"worklist": {
+				"caption": "Hoạch định cho biết đang thiếu gì và vì sao. Bạn quyết định mục nào sẽ thành lệnh.",
+				"description": "Demo: danh sách việc của Hoạch định cho thấy cần mua, sản xuất, đẩy sớm hay lùi lại những gì, mỗi mục kèm lý do. Con trỏ nhấp Tạo lệnh bên cạnh 40 giá đỡ thép. Dòng đó rời khỏi danh sách và một thông báo cho biết lệnh sản xuất nháp WO-00052 đã được tạo."
+			},
+			"trace": {
+				"caption": "Lần theo một lô, ngược về lần nhập hàng và xuôi tới khách hàng.",
+				"description": "Demo: trang của lô L-2412-07, giá đỡ thép. Con trỏ mở thẻ Truy xuất. Một sơ đồ tự vẽ từ đầu đến cuối: các phiếu nhập kho RC-00018 và RC-00021, các lô thép tấm và sơn đi kèm, lệnh sản xuất WO-00042 đã dùng chúng, lô giá đỡ, và hai chuyến giao đã đưa lô này đến khách hàng."
 			}
 		},
 		"demo": {
@@ -9131,7 +9159,10 @@
 					"projects": "Dự án",
 					"pages": "Trang",
 					"analytics": "Phân tích",
-					"settings": "Cài đặt"
+					"settings": "Cài đặt",
+					"production": "Sản xuất",
+					"scheduling": "Lập lịch",
+					"inventory": "Tồn kho"
 				},
 				"panel": {
 					"projects": "Dự án",
@@ -9156,7 +9187,8 @@
 				"website": "Trang web",
 				"mobile": "Ứng dụng di động",
 				"platform": "API nền tảng",
-				"handbook": "Sổ tay nhóm"
+				"handbook": "Sổ tay nhóm",
+				"launch": "Ra mắt sản phẩm"
 			},
 			"people": {
 				"adam": {
@@ -9233,8 +9265,11 @@
 					"contrast": "Kiểm tra độ tương phản màu trong cài đặt",
 					"export": "Thêm xuất CSV cho báo cáo",
 					"cache": "Lưu cache danh sách dự án trên máy chủ",
-					"darkMode": "Ra mắt chế độ tối cho tài liệu"
-				}
+					"darkMode": "Ra mắt chế độ tối cho tài liệu",
+					"workOrder": "WO-00042 Giá đỡ, thép",
+					"packaging": "Phê duyệt bao bì mới"
+				},
+				"launchKey": "PL"
 			},
 			"views": {
 				"projectKey": "WEB",
@@ -10158,13 +10193,147 @@
 						}
 					}
 				}
+			},
+			"schedule": {
+				"place": "Lập lịch",
+				"tabs": {
+					"timeline": "Dòng thời gian",
+					"board": "Bảng",
+					"staffing": "Bố trí nhân sự",
+					"capacity": "Công suất"
+				},
+				"planAgain": "Lập lại kế hoạch",
+				"planned": "Vừa lập kế hoạch xong",
+				"changed": "CNC 2 đã dừng kể từ kế hoạch gần nhất",
+				"centers": "Trung tâm sản xuất",
+				"names": {
+					"drill": "Máy khoan",
+					"pack": "Đóng gói"
+				},
+				"down": "Dừng · MO-00017",
+				"jobs": {
+					"cut": "Cắt",
+					"weld": "Hàn",
+					"mill": "Phay",
+					"drill": "Khoan",
+					"paint": "Sơn",
+					"pack": "Đóng gói"
+				},
+				"legend": {
+					"ready": "Sẵn sàng",
+					"progress": "Đang thực hiện",
+					"waiting": "Đang chờ",
+					"closed": "Nghỉ"
+				}
+			},
+			"worklist": {
+				"place": "Hoạch định",
+				"tabs": {
+					"worklist": "Danh sách việc",
+					"planned": "Lệnh kế hoạch",
+					"demand": "Nhu cầu dự kiến"
+				},
+				"run": "Chạy hoạch định",
+				"open": "Đang mở ({{count}})",
+				"lastRun": "Lần chạy gần nhất: hôm nay, 06:00",
+				"create": "Tạo lệnh",
+				"apply": "Áp dụng",
+				"dismiss": "Bỏ qua",
+				"kinds": {
+					"order": "Đặt hàng",
+					"make": "Sản xuất",
+					"expedite": "Đẩy sớm",
+					"defer": "Lùi lại"
+				},
+				"pieces": "{{count}} cái",
+				"items": {
+					"bracket": {
+						"name": "Giá đỡ, thép",
+						"why": "Thiếu 40 trong tuần 44: đơn hàng SO-00012",
+						"due": "Đến hạn 26 thg 10"
+					},
+					"sheet": {
+						"name": "Thép tấm, 3 mm",
+						"why": "Thiếu 120 trong tuần 43: linh kiện cho WO-00045",
+						"due": "Đến hạn 19 thg 10"
+					},
+					"frame": {
+						"name": "Khung, phía sau",
+						"why": "Cần trong tuần 43. Đẩy lên sớm hơn: WO-00045",
+						"due": "28 thg 10 → 21 thg 10"
+					},
+					"paint": {
+						"name": "Sơn, xanh lá",
+						"why": "Dưới mức tồn kho an toàn từ tuần 45",
+						"due": "Đến hạn 2 thg 11"
+					},
+					"hinge": {
+						"name": "Tấm bản lề",
+						"why": "Không cần trước tuần 46. Dời muộn hơn: WO-00051",
+						"due": "30 thg 10 → 9 thg 11"
+					},
+					"bolts": {
+						"name": "Bu lông, M8",
+						"why": "Thiếu 400 trong tuần 46: linh kiện cho WO-00051",
+						"due": "Đến hạn 9 thg 11"
+					}
+				},
+				"toast": "Đã tạo lệnh sản xuất nháp WO-00052"
+			},
+			"trace": {
+				"place": "Lô",
+				"lot": "L-2412-07",
+				"item": "Giá đỡ, thép",
+				"status": "Trong kho",
+				"tabs": {
+					"lot": "Lô",
+					"trace": "Truy xuất",
+					"movements": "Biến động",
+					"history": "Lịch sử"
+				},
+				"madeFrom": "Được làm từ",
+				"sentOut": "Đã xuất đi",
+				"where": "Hàng đang ở đâu",
+				"rack": "Kệ B-03",
+				"made": "Sản xuất theo",
+				"order": "Lệnh sản xuất WO-00042",
+				"good": "Dùng được đến",
+				"noExpiry": "Không có ngày hết hạn",
+				"receiptA": {
+					"title": "RC-00018",
+					"detail": "Harbour Metals"
+				},
+				"receiptB": {
+					"title": "RC-00021",
+					"detail": "Quillon Paints"
+				},
+				"materialA": {
+					"title": "S-8841",
+					"detail": "Thép tấm"
+				},
+				"materialB": {
+					"title": "P-0412",
+					"detail": "Sơn, xanh lá"
+				},
+				"job": {
+					"title": "WO-00042",
+					"detail": "Cắt, hàn, sơn"
+				},
+				"shipmentA": {
+					"title": "SH-00031",
+					"detail": "Kestrel Marine"
+				},
+				"shipmentB": {
+					"title": "SH-00034",
+					"detail": "Harrow Valley"
+				}
 			}
 		},
 		"home": {
 			"hero": {
 				"title": "Lên kế hoạch công việc.",
 				"titleAccent": "Bỏ qua việc vặt.",
-				"description": "Margaya gom công việc, chu kỳ, tài liệu và phân loại yêu cầu vào một không gian làm việc nhanh, cùng một trợ lý AI bạn có thể bật lên để trả lời câu hỏi và thực hiện thay đổi. Gõ một công việc, đẩy nó tiến lên, rồi quay lại với việc chính.",
+				"description": "Margaya là một nơi chung cho cả đội nhóm và nhà máy. Lập kế hoạch dự án, viết tài liệu, điều hành xưởng và theo dõi tồn kho, tất cả trên máy chủ của riêng bạn. Chỉ bật những phần bạn dùng.",
 				"primaryCta": "Bắt đầu",
 				"secondaryCta": "Tự lưu trữ"
 			},
@@ -10188,27 +10357,28 @@
 				}
 			},
 			"views": {
-				"eyebrow": "Chế độ xem",
-				"title": "Một dự án, năm góc nhìn.",
-				"description": "Bảng, danh sách, bảng tính, lịch và Gantt dùng chung một bộ công việc, nên đổi chế độ xem không bao giờ phải sao chép công việc.",
+				"eyebrow": "Nhìn rõ công việc",
+				"title": "Một nơi, mọi cách nhìn công việc.",
+				"description": "Bảng, lịch và Gantt hiển thị cùng những công việc. Lệnh sản xuất cũng là một thẻ trên bảng, còn lịch máy cho thấy khi nào từng việc được chạy.",
 				"tabsLabel": "Bố cục dự án",
 				"tabs": {
 					"board": "Bảng",
 					"list": "Danh sách",
 					"spreadsheet": "Bảng tính",
 					"calendar": "Lịch",
-					"gantt": "Gantt"
+					"gantt": "Gantt",
+					"schedule": "Lịch máy"
 				}
 			},
 			"plan": {
 				"eyebrow": "Lập kế hoạch",
-				"title": "Chu kỳ, mô-đun và ước tính, khi bạn cần.",
-				"description": "Gom công việc theo khung thời gian và chủ đề, theo dõi tiến độ ngay khi nó diễn ra. Công việc thường ngày vẫn nhẹ nhàng như trước."
+				"title": "Lập kế hoạch cho dự án. Và cho cả nhà máy.",
+				"description": "Viết kế hoạch trên một trang ngay cạnh công việc, đưa việc vào chu kỳ và xem biểu đồ burn-down giảm dần. Với nhà máy, Margaya so sánh đơn hàng với tồn kho và cho bạn biết cần sản xuất gì, mua gì và vì sao."
 			},
 			"ai": {
 				"eyebrow": "AI",
 				"title": "Hãy hỏi. Để nó xây dựng. Bạn xác nhận.",
-				"description": "Hỏi AI trả lời dựa trên công việc đang diễn ra, kèm biểu đồ và những công việc nó đã dùng. Chế độ Xây dựng biến một yêu cầu thành các thay đổi để bạn xem lại và xác nhận, còn các tác tử nhận việc như một đồng đội."
+				"description": "Hỏi về công việc, đơn hàng và tồn kho, và nhận câu trả lời kèm nguồn. Chế độ Xây dựng biến một yêu cầu thành các thay đổi, và bạn xác nhận trước khi bất cứ điều gì được lưu. AI luôn tắt cho đến khi bạn bật, và chạy trên mô hình bạn chọn."
 			},
 			"ownIt": {
 				"eyebrow": "Làm chủ",
@@ -10254,7 +10424,7 @@
 				"items": {
 					"selfHost": {
 						"question": "Tôi có thể tự lưu trữ Margaya không?",
-						"answer": "Có. Chạy bằng Docker Compose trên một máy chủ, hoặc trên Kubernetes với Helm chart chính thức. Bạn cần một container ứng dụng và một cơ sở dữ liệu PostgreSQL. Hướng dẫn cài đặt đề cập đến biến môi trường, lưu trữ và reverse proxy."
+						"answer": "Có. Chạy bằng Docker Compose trên một máy chủ, hoặc trên Kubernetes với Helm chart chính thức. Bạn cần một container ứng dụng và một cơ sở dữ liệu PostgreSQL. Redis là tùy chọn. Hướng dẫn cài đặt đề cập đến biến môi trường, lưu trữ và reverse proxy."
 					},
 					"data": {
 						"question": "Ai sở hữu dữ liệu của tôi?",
@@ -10270,7 +10440,7 @@
 					},
 					"ai": {
 						"question": "Margaya có AI không, và AI có bật sẵn không?",
-						"answer": "Có, và không. Hỏi AI, chế độ Xây dựng, hỗ trợ viết, gợi ý phân loại và tác tử AI đều được tích hợp sẵn, nhưng luôn tắt cho đến khi quản trị viên phiên bản kết nối một mô hình và không gian làm việc bật AI. Mọi thay đổi AI đề xuất đều được hiển thị cho bạn trước và có thể hoàn tác."
+						"answer": "Có, và AI tắt theo mặc định. Trước tiên, quản trị viên kết nối một mô hình: Claude, hoặc mô hình bạn tự chạy bằng Ollama hay vLLM. AI chỉ đọc những gì người hỏi vốn đã được phép xem. Trong chế độ Xây dựng, bạn xác nhận từng thay đổi trước khi lưu, và có thể hoàn tác trong vòng một giờ."
 					},
 					"manufacturing": {
 						"question": "Tôi có thể vận hành một nhà máy bằng Margaya không?",
@@ -10370,6 +10540,25 @@
 				},
 				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Được tạo ra để tự lưu trữ"
+			},
+			"run": {
+				"eyebrow": "Vận hành mỗi ngày",
+				"title": "Ai cũng biết việc tiếp theo là gì.",
+				"description": "Hộp thư đến đưa tới bạn những gì cần trả lời. Tại xưởng, mọi người bắt đầu công việc và báo cáo sản phẩm đạt trên điện thoại, máy tính bảng hoặc màn hình dùng chung, và ai cũng thấy ngay khi một máy dừng."
+			},
+			"know": {
+				"eyebrow": "Biết chuyện gì đã xảy ra",
+				"title": "Dựng biểu đồ. Truy xuất lô hàng.",
+				"description": "Biến công việc thành biểu đồ và xem ai đã thay đổi gì trong nhật ký kiểm tra. Trong nhà máy, lần theo bất kỳ lô nào, ngược về lần nhập hàng ban đầu và xuôi tới những khách hàng đã nhận."
+			},
+			"tours": {
+				"views": "Tìm hiểu thêm về chế độ xem",
+				"plan": "Tìm hiểu thêm về lập kế hoạch",
+				"docs": "Tìm hiểu thêm về tài liệu",
+				"automate": "Tìm hiểu thêm về tích hợp",
+				"ai": "Tìm hiểu thêm về AI",
+				"manufacturing": "Tìm hiểu thêm về sản xuất",
+				"selfHost": "Tìm hiểu thêm về tự lưu trữ"
 			}
 		},
 		"pages": {
@@ -10457,6 +10646,10 @@
 					"keyboard": {
 						"title": "Mọi thứ chỉ cách một phím tắt.",
 						"body": "Nhấn Ctrl K để tìm kiếm, chuyển trang và chạy lệnh. Phần còn lại chỉ cần một phím."
+					},
+					"yourWork": {
+						"title": "Công việc của bạn, trên mọi dự án",
+						"body": "Mỗi câu hỏi một danh sách: việc được giao cho bạn, việc bạn đã tạo và việc bạn theo dõi, kèm trạng thái, mức ưu tiên và ngày đến hạn."
 					}
 				},
 				"cta": {
@@ -10596,7 +10789,7 @@
 					},
 					"agents": {
 						"title": "Tác tử AI",
-						"body": "Tác tử là thành viên mà bạn có thể giao việc. Chúng hỏi một người khi bị vướng, chờ phê duyệt trước khi ghi, chạy theo lịch và có thể dùng công cụ từ các máy chủ MCP khác mà bạn kết nối."
+						"body": "Tác tử là thành viên mà bạn có thể giao việc. Chúng hỏi một người khi bị vướng, chờ phê duyệt trước những thay đổi rủi ro, chạy theo lịch và có thể dùng công cụ từ các máy chủ MCP khác mà bạn kết nối. Bạn cũng có thể buộc mọi thay đổi phải chờ phê duyệt."
 					},
 					"privacy": {
 						"title": "Mô hình của bạn, quy tắc của bạn",
@@ -10646,7 +10839,7 @@
 				"sections": {
 					"floor": {
 						"title": "Xưởng sản xuất tự báo cáo",
-						"body": "Công nhân bắt đầu một công việc, làm theo các bước và báo cáo số chi tiết đạt và phế phẩm trên điện thoại, máy tính bảng hoặc màn hình dùng chung. Tồn kho, lịch trình và mọi màn hình đang mở cập nhật ngay lập tức."
+						"body": "Công nhân bắt đầu một công việc, làm theo các bước và báo cáo số chi tiết đạt và phế phẩm trên điện thoại, máy tính bảng hoặc màn hình dùng chung. Tồn kho, lịch trình và mọi màn hình đang mở, kể cả màn hình treo tường, cập nhật ngay lập tức."
 					},
 					"plan": {
 						"title": "Lập kế hoạch bằng số liệu thật",
@@ -10704,7 +10897,7 @@
 			"transfer_other": "Chuyển {{count}} công việc chưa hoàn thành"
 		},
 		"active": {
-			"burndownTitle": "Burndown",
+			"burndownTitle": "Biểu đồ burn-down",
 			"emptyDescription": "Một chu kỳ sẽ trở nên hoạt động vào ngày bắt đầu của nó.",
 			"emptyTitle": "Không có chu kỳ nào đang chạy",
 			"noHighPriority": "Không có công việc khẩn cấp hoặc ưu tiên cao nào đang mở.",
@@ -10931,8 +11124,8 @@
 		},
 		"chart": {
 			"ariaSummary": "Còn lại {{pending}}/{{scope}} công việc, {{days}} ngày nữa",
-			"burndown": "Burndown",
-			"burnup": "Burnup",
+			"burndown": "Burn-down",
+			"burnup": "Burn-up",
 			"completed": "Công việc đã hoàn thành",
 			"ideal": "Lý tưởng",
 			"noDates": "Đặt ngày bắt đầu và ngày mục tiêu để xem biểu đồ",
@@ -11210,7 +11403,8 @@
 			"neededLater": "Không cần trước tuần {{week}}. Dời muộn hơn: {{order}}",
 			"firm": "Lệnh kế hoạch đã chốt cho tuần {{week}}: hãy chuyển thành lệnh",
 			"fenced": "Trong khoảng cố định (tuần {{week}}): hãy chuyển thành lệnh",
-			"more_other": "và {{count}} mục khác"
+			"more_other": "và {{count}} mục khác",
+			"lateStart_other": "(đáng lẽ phải bắt đầu từ {{count}} ngày trước)"
 		},
 		"runs": {
 			"run": "Chạy hoạch định",
@@ -13879,7 +14073,7 @@
 				"confirmPassword": "Xác nhận mật khẩu của bạn",
 				"continue": "Tiếp tục",
 				"setupTitle": "Thêm Margaya vào ứng dụng xác thực",
-				"setupHint": "Nhập khóa thiết lập này vào ứng dụng xác thực, rồi gõ mã 6 chữ số mà ứng dụng hiển thị.",
+				"setupHint": "Quét mã này bằng ứng dụng xác thực, hoặc nhập khóa thiết lập bằng tay. Sau đó gõ mã 6 chữ số mà ứng dụng hiển thị.",
 				"setupKey": "Khóa thiết lập",
 				"openApp": "Mở trong ứng dụng xác thực trên thiết bị này",
 				"code": "Mã xác thực",
@@ -13896,7 +14090,8 @@
 				"requiredHint": "Máy chủ này yêu cầu xác thực hai yếu tố nên không thể tắt. Nếu bạn mất thiết bị và mã khôi phục, quản trị viên phiên bản có thể đặt lại.",
 				"setupRequiredTitle": "Thiết lập xác thực hai yếu tố để tiếp tục",
 				"setupRequiredHint": "Máy chủ này yêu cầu xác thực hai yếu tố với mọi tài khoản có mật khẩu. Bạn sẽ cần một ứng dụng xác thực.",
-				"signOutInstead": "Thay vào đó, hãy đăng xuất"
+				"signOutInstead": "Thay vào đó, hãy đăng xuất",
+				"qrLabel": "Mã để quét bằng ứng dụng xác thực"
 			},
 			"challenge": {
 				"title": "Xác thực hai yếu tố",
@@ -14558,11 +14753,11 @@
 			"description": "Các mô tả viết sẵn. Bạn có thể rút gọn nếu cần, nhưng xin giữ nguyên các dữ kiện.",
 			"long": {
 				"label": "Khoảng 150 từ",
-				"text": "Margaya là nền tảng quản lý dự án mã nguồn mở dành cho những nhóm muốn lập kế hoạch và hoàn thành công việc mà không để chính công cụ trở thành một gánh nặng. Công việc đi qua các chế độ xem bảng, danh sách, bảng tính, lịch và Gantt của cùng một dữ liệu. Chu kỳ, mô-đun, ước tính và hộp tiếp nhận luôn sẵn sàng khi nhóm cần lập kế hoạch, và không cản đường khi không cần. Các nhóm cùng viết tài liệu ngay cạnh công việc, thu thập yêu cầu trên bảng công khai và theo dõi tiến độ bằng phân tích và nhật ký kiểm tra. REST API có mô tả OpenAPI, webhook, máy chủ MCP và tích hợp với GitHub, Gitea, Slack, Discord cùng nhiều dịch vụ khác kết nối Margaya với các công cụ còn lại của nhóm. Giao diện có sẵn bằng 20 ngôn ngữ. Margaya được phát hành theo giấy phép GNU AGPL-3.0, kèm giấy phép thương mại để dùng mà không chịu các điều kiện của nó, và chạy trên một máy chủ với Docker, hoặc trên Kubernetes với Helm."
+				"text": "Margaya là nền tảng mã nguồn mở để quản lý dự án và sản xuất, dành cho những nhóm muốn lập kế hoạch và hoàn thành công việc mà không để chính công cụ trở thành một gánh nặng. Công việc đi qua các chế độ xem bảng, danh sách, bảng tính, lịch và Gantt của cùng một dữ liệu. Chu kỳ, mô-đun, ước tính và hộp tiếp nhận luôn sẵn sàng khi nhóm cần lập kế hoạch, và không cản đường khi không cần. Các nhóm cùng viết tài liệu ngay cạnh công việc, thu thập yêu cầu trên bảng công khai và theo dõi tiến độ bằng phân tích và nhật ký kiểm tra. Nhà máy có thể bật lần lượt từng mô-đun cho mặt hàng, tồn kho, mua hàng, sản xuất, lập lịch, chất lượng, bảo trì, bán hàng và dịch vụ, trên cùng công việc, trang và quyền truy cập. REST API có mô tả OpenAPI, webhook, máy chủ MCP và tích hợp với GitHub, Gitea, Slack, Discord cùng nhiều dịch vụ khác kết nối Margaya với các công cụ còn lại của nhóm. Giao diện có sẵn bằng 20 ngôn ngữ. Margaya được phát hành theo giấy phép GNU AGPL-3.0, kèm giấy phép thương mại để dùng mà không chịu các điều kiện của nó, và chạy trên một máy chủ với Docker, hoặc trên Kubernetes với Helm."
 			},
 			"short": {
 				"label": "Khoảng 50 từ",
-				"text": "Margaya là nền tảng quản lý dự án mã nguồn mở cho những nhóm muốn phân công rõ ràng mà không cần quy trình nặng nề. Lập kế hoạch công việc trên bảng, danh sách, bảng tính, lịch và biểu đồ Gantt, viết tài liệu ngay cạnh công việc, và kết nối các công cụ của bạn qua REST API và MCP. Chạy trên máy chủ của riêng bạn, miễn phí và mã nguồn mở theo giấy phép GNU AGPL-3.0."
+				"text": "Margaya là một không gian làm việc mã nguồn mở cho những đội nhóm và nhà máy muốn phân công rõ ràng mà không cần quy trình nặng nề. Lập kế hoạch công việc trên bảng, danh sách, bảng tính, lịch và biểu đồ Gantt, viết tài liệu ngay cạnh công việc, vận hành nhà máy với lệnh sản xuất, tồn kho và trang xưởng sản xuất, và kết nối các công cụ của bạn qua REST API và MCP. Chạy trên máy chủ của riêng bạn, miễn phí và mã nguồn mở theo giấy phép GNU AGPL-3.0."
 			},
 			"title": "Đoạn giới thiệu soạn sẵn"
 		},
@@ -14668,7 +14863,7 @@
 			"doTitle": "Nên",
 			"title": "Sử dụng thương hiệu"
 		},
-		"headline": "Margaya là phần mềm quản lý dự án mã nguồn mở mà bạn có thể chạy trên máy chủ của riêng mình.",
+		"headline": "Margaya là phần mềm mã nguồn mở quản lý dự án và sản xuất mà bạn có thể chạy trên máy chủ của riêng mình.",
 		"intro": "Mô tả ngắn và dài, logo, ảnh chụp màn hình, màu sắc và kiểu chữ, sẵn sàng cho bài viết, video và bài thuyết trình. Mọi thứ trên trang này đều có thể dùng cho nội dung biên tập về Margaya.",
 		"logos": {
 			"description": "Dùng logo chữ ở bất cứ đâu có đủ chỗ, và dùng biểu tượng khi không gian chật hẹp. Mỗi tệp có một địa chỉ cố định mà bạn có thể liên kết đến.",
@@ -17108,6 +17303,12 @@
 				"discount_percent": "Chiết khấu %",
 				"lot_number": "Số lô"
 			}
+		},
+		"off": {
+			"noAccess": "Bạn cần có quyền để dùng AI trong không gian làm việc này.",
+			"manager": "AI đang tắt trong không gian làm việc này.",
+			"openSettings": "Mở cài đặt AI",
+			"member": "AI đang tắt trong không gian làm việc này. Quản trị viên có thể bật."
 		}
 	},
 	"inspections": {
@@ -28275,7 +28476,7 @@
 		"title": "Chi phí",
 		"exchange": {
 			"title": "Tỷ giá",
-			"hint": "Một đơn vị tiền tệ có giá trị bao nhiêu {{company}}, tiền tệ của công ty. Lệnh sản xuất dùng các tỷ giá này khi đơn giá ở trên tính bằng tiền tệ khác. Mỗi khoản chi phí giữ nguyên tỷ giá nó đã dùng.",
+			"hint": "Một đơn vị của mỗi loại tiền tệ có giá trị bao nhiêu {{company}}, tiền tệ của công ty. Mua hàng, chứng từ bán hàng và lệnh sản xuất bằng tiền tệ khác dùng các tỷ giá này, theo tỷ giá của ngày đó. Mỗi mục giữ nguyên tỷ giá đã dùng.",
 			"empty": "Chưa có tỷ giá nào.",
 			"row": "1 {{currency}} = {{rate}} {{company}}",
 			"currency": "Tiền tệ",
@@ -28640,7 +28841,10 @@
 			"noMtbf": "Không có lần hỏng nào kèm thời gian chạy trong kỳ này.",
 			"periodTooLong": "Kỳ chỉ được dài tối đa 2 năm.",
 			"periodYear": "Chọn ngày trong khoảng từ năm 2000 đến năm 2100.",
-			"footnoteHeard": "Thời gian dừng máy tính khoảng thời gian một lệnh được đánh dấu Dừng máy làm trung tâm sản xuất ngừng hoạt động; các lệnh trùng thời gian chỉ tính một lần. Thời gian sửa chữa tính từ lúc bắt đầu làm (hoặc lúc tạo lệnh) đến khi hoàn tất. Thời gian giữa các lần hỏng là thời gian chạy chia cho số lệnh sửa chữa đã tạo: thời gian chạy lấy từ tín hiệu máy của trung tâm sản xuất trong lúc máy còn gửi tín hiệu, phần còn lại lấy giờ làm việc trừ thời gian dừng máy."
+			"footnoteHeard": "Thời gian dừng máy tính khoảng thời gian một lệnh được đánh dấu Dừng máy làm trung tâm sản xuất ngừng hoạt động; các lệnh trùng thời gian chỉ tính một lần. Thời gian sửa chữa tính từ lúc bắt đầu làm (hoặc lúc tạo lệnh) đến khi hoàn tất. Thời gian giữa các lần hỏng là thời gian chạy chia cho số lệnh sửa chữa đã tạo: thời gian chạy lấy từ tín hiệu máy của trung tâm sản xuất trong lúc máy còn gửi tín hiệu, phần còn lại lấy giờ làm việc trừ thời gian dừng máy.",
+			"preventiveOverdue": "Phòng ngừa, quá hạn",
+			"preventiveDueToday": "Phòng ngừa, đến hạn hôm nay",
+			"preventiveDueSoon": "Phòng ngừa, đến hạn trong tuần này"
 		},
 		"orderForm": {
 			"asset": "Tài sản",
@@ -28814,7 +29018,8 @@
 			"what": "Có vấn đề gì?",
 			"where": "Ở đâu?",
 			"intro": "Cho bộ phận bảo trì biết đang có sự cố gì. Họ sẽ thấy ngay.",
-			"optional": "Chi tiết bổ sung (không bắt buộc)"
+			"optional": "Chi tiết bổ sung (không bắt buộc)",
+			"offAction": "Mở cài đặt"
 		},
 		"scoreboard": {
 			"alert": "Cần chú ý",
@@ -30186,8 +30391,8 @@
 				"all": "Tất cả",
 				"allSources": "Tất cả nguồn gốc"
 			},
-			"emptyTitle": "Chưa có lô kiểm tra nào",
-			"emptyDescription": "Lô được mở từ phiếu nhập kho, công đoạn và lệnh hoàn tất có kế hoạch đang dùng, hoặc mở thủ công.",
+			"emptyTitle": "Không có lô kiểm tra nào đang mở",
+			"emptyDescription": "Lô được mở từ phiếu nhập kho, công đoạn và lệnh hoàn tất có kế hoạch đang dùng, hoặc mở thủ công. Các lô đã có quyết định nằm trong mục Trạng thái.",
 			"emptyFilteredTitle": "Không có lô nào khớp",
 			"emptyFilteredDescription": "Hãy thử tìm kiếm hoặc bộ lọc khác.",
 			"notFoundTitle": "Không tìm thấy lô",
@@ -31128,7 +31333,8 @@
 			"supplier_return": "Trả lại nhà cung cấp",
 			"service_return": "Khách hàng trả lại",
 			"item": "Mặt hàng",
-			"inventory_lot": "Lô hoặc số sê-ri"
+			"inventory_lot": "Lô hoặc số sê-ri",
+			"inspection_lot": "Lô kiểm tra"
 		},
 		"recordNcrs": {
 			"title": "NCR",
@@ -33248,8 +33454,8 @@
 	"moduleIntro": {
 		"allDone": "Đã thiết lập xong. Bạn có thể ẩn phần giới thiệu này bất cứ lúc nào.",
 		"checklist": "Danh sách thiết lập",
-		"dismiss": "Ẩn phần giới thiệu này",
-		"dismissed": "Đã ẩn phần giới thiệu. Bạn có thể hiển thị lại từ Trợ giúp.",
+		"dismiss": "Ẩn dòng này",
+		"dismissed": "Đã ẩn. Bóng đèn ở thanh trên cùng vẫn hiển thị các bước đầu tiên.",
 		"glossary": "Bảng thuật ngữ",
 		"modules": {
 			"costing": {
@@ -33313,7 +33519,11 @@
 				"description": "Bán mặt hàng theo biến thể với câu hỏi và quy tắc, mô tả vật liệu, và theo dõi các chất mà mặt hàng của bạn khai báo."
 			}
 		},
-		"progress": "Đã xong {{done}} / {{total}}"
+		"progress": "Đã xong {{done}} / {{total}}",
+		"start": {
+			"text": "Ở đây chưa thiết lập gì cả.",
+			"steps": "Xem các bước đầu tiên"
+		}
 	},
 	"pdf": {
 		"bom": {
@@ -34473,7 +34683,7 @@
 				"viewFound": "Phát hiện thêm",
 				"viewUncounted": "Chưa đếm"
 			},
-			"missingDescription": "Đợt kiểm kê có thể đã bị xóa, hoặc liên kết không đúng.",
+			"missingDescription": "Đợt kiểm kê này đã bị xóa, hoặc bạn không mở được.",
 			"missingTitle": "Không tìm thấy đợt kiểm kê",
 			"more": "Hiển thị thêm",
 			"new": "Đợt kiểm kê mới",
@@ -34762,7 +34972,7 @@
 			"noMatchDescription": "Hãy thử tìm kiếm khác hoặc xóa bộ lọc.",
 			"noMatchTitle": "Không có phiếu nào khớp",
 			"noStockPosted": "Chỉ ghi số lượng, tồn kho không thay đổi",
-			"notFoundDescription": "Phiếu có thể đã bị xóa, hoặc liên kết không đúng.",
+			"notFoundDescription": "Phiếu này đã bị xóa, hoặc bạn không mở được.",
 			"notFoundTitle": "Không tìm thấy phiếu",
 			"number": "Số phiếu",
 			"numbering": {
@@ -35117,7 +35327,7 @@
 			},
 			"itemCount_other": "{{count}} mặt hàng",
 			"lastCounted": "Kiểm kê gần nhất",
-			"missingDescription": "Vị trí có thể đã bị xóa, hoặc thuộc không gian làm việc khác.",
+			"missingDescription": "Vị trí này đã bị xóa, hoặc bạn không mở được.",
 			"missingTitle": "Không tìm thấy vị trí",
 			"movementsEmpty": "Chưa có hàng nào vào hoặc ra khỏi vị trí này.",
 			"neverCounted": "Chưa bao giờ",
@@ -35562,7 +35772,8 @@
 				"average": "Trung bình",
 				"incoming": "Đang về theo đơn mua hàng",
 				"late": "Trễ, hạn {{date}}",
-				"due": "Hạn {{date}}"
+				"due": "Hạn {{date}}",
+				"coverYear": "Đủ dùng hơn một năm"
 			}
 		},
 		"tabs": {
@@ -35595,7 +35806,7 @@
 			"emptyDescription": "Đóng hàng vào thùng và pallet để di chuyển và giao như một khối, mỗi kiện có nhãn riêng.",
 			"back": "Kiện hàng",
 			"missingTitle": "Không tìm thấy kiện hàng",
-			"missingDescription": "Kiện có thể đã bị xóa hoặc liên kết không đúng.",
+			"missingDescription": "Kiện hàng này đã bị xóa, hoặc bạn không mở được.",
 			"failed": "Không thể thay đổi kiện hàng",
 			"kinds": {
 				"box": "Thùng",
@@ -37139,7 +37350,7 @@
 				"files": "Tệp",
 				"history": "Lịch sử",
 				"items": "Mặt hàng và giá",
-				"missingDescription": "Nhà cung cấp đã bị xóa, hoặc liên kết không đúng.",
+				"missingDescription": "Nhà cung cấp này đã bị xóa, hoặc bạn không mở được.",
 				"missingTitle": "Không tìm thấy nhà cung cấp",
 				"none": "Không có",
 				"orders_other": "{{count}} đơn hàng",
@@ -37406,7 +37617,7 @@
 			},
 			"create": {
 				"title": "Hóa đơn mới",
-				"description": "Chọn nhà cung cấp và các đơn hàng của hóa đơn. Các dòng được điền từ hàng đã về mà chưa có hóa đơn.",
+				"description": "Chọn nhà cung cấp và các đơn hàng của hóa đơn. Các dòng được điền từ hàng đã về mà chưa có hóa đơn. Hóa đơn đầu tiên của một đơn hàng cũng gồm phí thiết lập và phí vận chuyển.",
 				"submit": "Tạo hóa đơn",
 				"dateHint": "Hôm nay nếu để trống.",
 				"orders": "Đơn hàng",
@@ -37449,7 +37660,9 @@
 				"fromOrdersTitle": "Thêm từ đơn hàng",
 				"fromOrdersHint": "Thêm những gì các đơn hàng đã chọn nhận được mà chưa có hóa đơn nào tính, mỗi dòng đơn hàng một dòng.",
 				"fromOrdersSubmit": "Thêm các dòng",
-				"nothingToAdd": "Không có hàng nào đã nhận mà chưa có hóa đơn trong các đơn hàng của nhà cung cấp này theo tiền tệ này."
+				"nothingToAdd": "Không có hàng nào đã nhận mà chưa có hóa đơn trong các đơn hàng của nhà cung cấp này theo tiền tệ này.",
+				"setupCharge": "Phí thiết lập: {{line}}",
+				"shippingCharge": "Phí vận chuyển, {{order}}"
 			},
 			"totals": {
 				"subtotal": "Tạm tính",
@@ -38339,7 +38552,8 @@
 				"reportRest": "Báo cáo đạt {{quantity}} và hoàn tất",
 				"short": "Hoàn tất thiếu",
 				"shortReason": "Vì sao hoàn tất khi còn thiếu?",
-				"title": "Hoàn tất"
+				"title": "Hoàn tất",
+				"openNext": "Mở {{name}}"
 			},
 			"gone": {
 				"description": "Công đoạn đã bị gỡ, hoặc bạn không thể xem lệnh của nó.",
@@ -38445,7 +38659,9 @@
 			"shift": {
 				"end": "Kết thúc ca của tôi",
 				"ended_other": "Đã kết thúc ca. Đã dừng {{count}} bộ đếm giờ.",
-				"today": "Hôm nay: {{time}}"
+				"today": "Hôm nay: {{time}}",
+				"endAndClockOut": "Kết thúc ca và chấm công ra",
+				"endOnly": "Chỉ dừng việc của tôi"
 			},
 			"someone": "Ai đó",
 			"start": {
@@ -39379,7 +39595,8 @@
 				"recordMissing": "Hồ sơ sản xuất chưa được lập.",
 				"recordNotConfirmed": "Hồ sơ sản xuất chưa được xác nhận.",
 				"recordOutOfDate": "Hồ sơ sản xuất đã thay đổi sau khi được xác nhận.",
-				"workCenterInactive": "{{workCenter}}, nơi thực hiện {{operation}}, đã tắt."
+				"workCenterInactive": "{{workCenter}}, nơi thực hiện {{operation}}, đã tắt.",
+				"materialNotIssued_other": "{{count}} vật tư có lượng đã xuất ít hơn lượng mà thành phẩm đã dùng. Khi lệnh đã đóng thì không thể xuất thêm nữa."
 			},
 			"rules": {
 				"cancelled": "một lệnh sản xuất bị hủy",
@@ -39859,7 +40076,7 @@
 				"chooseSupplier": "Chọn nhà cung cấp",
 				"supplierOption": "{{name}} ({{days}} ngày)",
 				"noSuppliers": "Chưa có nhà cung cấp nào làm quy trình này. Hãy mở một nhà cung cấp và thêm trong mục Quy trình gia công ngoài.",
-				"quantityHint": "Để trống: {{quantity}}",
+				"quantityHint": "Để trống để gửi toàn bộ {{quantity}}.",
 				"done": "Đã tạo đơn mua hàng {{number}}",
 				"status": {
 					"ordered": "Đã gửi đi",
@@ -39945,7 +40162,7 @@
 			"delivered": "Đã giao bằng {{number}}",
 			"from": "Lấy từ",
 			"toLabel": "Đưa đến",
-			"quantityHint": "Để trống: {{quantity}}",
+			"quantityHint": "Số lượng yêu cầu: {{quantity}}",
 			"cancelTitle": "Hủy yêu cầu {{number}}?",
 			"cancelDescription": "Yêu cầu sẽ rời khỏi hàng đợi của kho và không có vật tư nào được mang đến.",
 			"cancelAction": "Hủy yêu cầu"
@@ -40448,7 +40665,8 @@
 			"notIn": "Bạn chưa chấm công vào",
 			"off": {
 				"description": "Quản trị viên có thể bật tính năng này trong Nhân sự, mục Cài đặt.",
-				"title": "Chấm công vào và ra đang tắt"
+				"title": "Chấm công vào và ra đang tắt",
+				"action": "Mở cài đặt"
 			},
 			"out": "Đã chấm công ra",
 			"shift": "{{name}}, {{from}} đến {{to}}",
@@ -40457,7 +40675,12 @@
 			"today": "Hôm nay",
 			"todayPlanned": "Dự kiến hôm nay",
 			"todayTitle": "Giờ hôm nay",
-			"week": "Tuần này"
+			"week": "Tuần này",
+			"timers": {
+				"title_other": "{{count}} đồng hồ tính giờ làm việc vẫn đang chạy",
+				"description": "Bạn đã chấm công ra, nhưng thời gian làm việc vẫn đang được tính tiếp.",
+				"stop": "Dừng đồng hồ của tôi"
+			}
 		},
 		"hours": {
 			"allDepartments": "Tất cả phòng ban",
@@ -40747,7 +40970,7 @@
 				"removePass": "Rút lại phép đặc cách của {{name}}",
 				"title": "Kỹ năng cho công đoạn này",
 				"youMay": "Bạn được làm việc này",
-				"youMayNot": "Bạn chưa có kỹ năng này"
+				"youMayNot": "Bạn chưa đáp ứng yêu cầu này"
 			},
 			"forGood": "Không bao giờ hết hạn",
 			"give": {
@@ -41136,7 +41359,8 @@
 				"updated": "Đã thay đổi một nhà thầu",
 				"deleted": "Đã xóa một nhà thầu",
 				"skillChanged": "Đã thay đổi kỹ năng của một nhà thầu"
-			}
+			},
+			"accessEnded": "Đã hết quyền truy cập"
 		},
 		"suggestions": {
 			"new": "Ý tưởng mới",
@@ -41483,7 +41707,9 @@
 				"footer": "Gửi bởi {{company}}",
 				"greeting": "Xin chào {{name}},",
 				"greetingNoName": "Xin chào,",
-				"subject": "Hóa đơn {{number}} từ {{company}}"
+				"subject": "Hóa đơn {{number}} từ {{company}}",
+				"creditSubject": "Phiếu ghi có {{number}} từ {{company}}",
+				"creditBody": "Vui lòng xem phiếu ghi có {{number}} đính kèm."
 			},
 			"fields": {
 				"billTo": "Địa chỉ hóa đơn",
@@ -41501,7 +41727,8 @@
 				"sent": "Đã gửi",
 				"status": "Trạng thái",
 				"taxPercent": "Thuế",
-				"terms": "Điều khoản"
+				"terms": "Điều khoản",
+				"creditReference": "Tham chiếu"
 			},
 			"history": {
 				"changed": "Đã thay đổi",
@@ -41586,7 +41813,8 @@
 				"description": "Hãy dùng khi đã nhận đủ toàn bộ số tiền.",
 				"note": "Ghi chú",
 				"noteHint": "Ví dụ mã tham chiếu của ngân hàng. Chỉ đội ngũ của bạn nhìn thấy.",
-				"title": "Đánh dấu hóa đơn {{number}} là đã thanh toán"
+				"title": "Đánh dấu hóa đơn {{number}} là đã thanh toán",
+				"creditDescription": "Dùng khi tiền đã được trả lại cho khách hàng, hoặc đã trừ vào một hóa đơn khác."
 			},
 			"pdf": {
 				"billTo": "Gửi hóa đơn đến",
@@ -41925,7 +42153,8 @@
 				"sortNumber": "Số đơn hàng",
 				"sortOrderDate": "Ngày đặt hàng gần nhất",
 				"to": "Đặt đến ngày",
-				"toShip": "Cần giao"
+				"toShip": "Cần giao",
+				"toInvoice": "Cần lập hóa đơn"
 			},
 			"make": {
 				"action": "Sản xuất hoặc mua",
@@ -43790,7 +44019,8 @@
 				"labourLine": "Nhân công cho phiếu dịch vụ {{number}}",
 				"submit": "Tạo hóa đơn nháp",
 				"timeDescription": "Một hóa đơn nháp với số giờ và linh kiện đã dùng. Bạn có thể kiểm tra trước khi gửi.",
-				"title": "Xuất hóa đơn {{number}}"
+				"title": "Xuất hóa đơn {{number}}",
+				"hoursHintPart": "Phiếu này đã ghi {{total}} giờ, trong đó {{hours}} giờ tính phí."
 			},
 			"late": "Trễ từ {{date}}",
 			"lines": {
@@ -44712,7 +44942,8 @@
 				"namePlaceholder": "Dịch vụ hằng năm",
 				"needUnit": "Hãy chọn thiết bị.",
 				"needInterval": "Hãy đặt số tháng, số giờ chạy hoặc cả hai.",
-				"hint": "Nếu đặt cả hai, điều kiện nào đến trước được áp dụng. Số giờ chạy tính theo chỉ số đã đọc của thiết bị."
+				"hint": "Nếu đặt cả hai, điều kiện nào đến trước được áp dụng. Số giờ chạy tính theo chỉ số đã đọc của thiết bị.",
+				"create": "Tạo kế hoạch"
 			},
 			"every": {
 				"months_other": "Mỗi {{count}} tháng",
@@ -44921,13 +45152,15 @@
 	"tips": {
 		"none": "Chưa có mẹo nào cho trang này.",
 		"card": {
-			"counter": "Mẹo {{current}}/{{total}}",
+			"counter": "{{current}}/{{total}}",
 			"next": "Tiếp",
 			"back": "Quay lại",
 			"done": "Xong",
 			"skip": "Bỏ qua",
 			"never": "Không hiện lại",
-			"offToast": "Mẹo trang đã tắt. Bật lại trong Trợ giúp."
+			"offToast": "Mẹo trang đã tắt. Bật lại trong Trợ giúp.",
+			"marker": "Mẹo {{number}}: {{title}}",
+			"close": "Đóng mẹo này"
 		},
 		"help": {
 			"show": "Hiện mẹo cho trang này",
@@ -44944,10 +45177,12 @@
 				"tabs": "Mọi thứ được giao cho bạn, nhóm theo thời hạn. Chuyển chế độ xem tại đây."
 			},
 			"inbox": {
-				"tabs": "Lượt nhắc, giao việc và cập nhật đều đến đây. Mở một mục để chuyển tới đó."
+				"tabs": "Lượt nhắc, giao việc và cập nhật đều đến đây. Mở một mục để chuyển tới đó.",
+				"toolbar": "Chọn <b>Tất cả</b> hoặc <b>Lượt nhắc đến</b>. Các nút dùng để đánh dấu tất cả là đã đọc, lọc danh sách và hiện những gì bạn đã tạm hoãn hoặc lưu trữ."
 			},
 			"projects": {
-				"new": "Nhấp <b>Tạo dự án</b> để bắt đầu từ mẫu hoặc từ đầu."
+				"new": "Nhấp <b>Tạo dự án</b> để bắt đầu từ mẫu hoặc từ đầu.",
+				"screen": "Mọi dự án bạn mở được đều ở đây. Nhấp vào ngôi sao của một dự án để giữ nó trong mục yêu thích."
 			},
 			"board": {
 				"views": "Chuyển giữa <b>Bảng</b>, <b>Danh sách</b>, <b>Lịch</b> và các chế độ xem khác của dự án này.",
@@ -44961,44 +45196,54 @@
 			"task": {
 				"title": "Nhấp vào tiêu đề hoặc mô tả để chỉnh sửa. Thay đổi được tự động lưu.",
 				"properties": "Đặt trạng thái, người, ngày và nhãn tại đây.",
-				"activity": "Bình luận tại đây. Gõ <b>@</b> để nhắc đến ai đó."
+				"activity": "Bình luận tại đây. Gõ <b>@</b> để nhắc đến ai đó.",
+				"screen": "Một công việc: nội dung là gì, ai làm và hạn khi nào, cùng mọi điều đã xảy ra với nó."
 			},
 			"pages": {
-				"new": "Nhấp <b>Trang mới</b> để viết ghi chú, đặc tả hoặc hướng dẫn ngay cạnh công việc."
+				"new": "Nhấp <b>Trang mới</b> để viết ghi chú, đặc tả hoặc hướng dẫn ngay cạnh công việc.",
+				"screen": "Trang chứa ghi chú, đặc tả và hướng dẫn của dự án này. Một trang có thể chứa các trang con."
 			},
 			"page": {
-				"editor": "Gõ <b>/</b> để chèn tiêu đề, danh sách, bảng, hình ảnh và hơn thế nữa."
+				"editor": "Gõ <b>/</b> để chèn tiêu đề, danh sách, bảng, hình ảnh và hơn thế nữa.",
+				"screen": "Thay đổi được lưu ngay khi bạn gõ, và những người đang mở trang cùng lúc sẽ thấy ngay."
 			},
 			"whiteboards": {
-				"new": "Nhấp <b>Bảng trắng mới</b> để cùng phác thảo, lập kế hoạch hoặc tổ chức hội thảo."
+				"new": "Nhấp <b>Bảng trắng mới</b> để cùng phác thảo, lập kế hoạch hoặc tổ chức hội thảo.",
+				"screen": "Bảng trắng là bản vẽ dùng chung. Nhiều người có thể vẽ trên cùng một bảng cùng lúc."
 			},
 			"whiteboard": {
-				"toolbar": "Chọn công cụ tại đây: bút, hình khối, giấy ghi chú, văn bản và khung."
+				"toolbar": "Chọn công cụ tại đây: bút, hình khối, giấy ghi chú, văn bản và khung.",
+				"screen": "Thay đổi được tự động lưu, và bạn thấy người khác vẽ ngay khi họ đang vẽ."
 			},
 			"settings": {
 				"search": "Tìm bất kỳ cài đặt nào theo tên.",
-				"nav": "Cài đặt được chia nhóm: không gian làm việc, công việc, sản xuất, bảo mật, tích hợp và tài khoản của bạn."
+				"nav": "Cài đặt được chia nhóm: không gian làm việc, công việc, sản xuất, bảo mật, tích hợp và tài khoản của bạn.",
+				"screen": "Mọi cài đặt của không gian làm việc, các mô-đun và tài khoản của bạn, được chia theo nhóm."
 			},
 			"inspections": {
-				"new": "Nhấp <b>Bắt đầu kiểm tra</b> để điền danh sách kiểm tra."
+				"new": "Soạn các danh sách mục kiểm tra trong <b>Danh sách kiểm tra</b>. Sau đó mọi người bắt đầu kiểm tra từ một công việc bằng <b>Thêm phiếu kiểm tra</b>.",
+				"screen": "Phiếu kiểm tra là một danh sách cần điền: mỗi mục đạt, không đạt hoặc ghi một số đo."
 			},
 			"inspection": {
 				"page": "Trả lời từng mục kiểm tra. Mục không đạt có thể tạo một NCR."
 			},
 			"assets": {
 				"new": "Nhấp <b>Thêm</b> để đăng ký công cụ, máy hoặc vị trí.",
-				"search": "Tìm theo mã hoặc tên, hoặc quét nhãn."
+				"search": "Tìm theo mã hoặc tên, hoặc quét nhãn.",
+				"screen": "Dụng cụ, máy và địa điểm, mỗi mục có mã, nhãn và lịch sử riêng."
 			},
 			"assetsAsset": {
-				"sections": "Thông tin, lịch sử và tệp của tài sản nằm trong các phần này."
+				"sections": "Một dụng cụ, máy hoặc địa điểm, cùng các công việc và phiếu kiểm tra của nó. In nhãn để mọi người có thể quét."
 			},
 			"itemsItems": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong, hoặc tải dữ liệu mẫu để xem thử.",
 				"new": "Nhấp <b>Mặt hàng mới</b> để thêm linh kiện, vật liệu hoặc sản phẩm.",
-				"search": "Tìm theo mã số hoặc tên. Bộ lọc thu hẹp theo loại và nhóm."
+				"search": "Tìm theo mã số hoặc tên. Bộ lọc thu hẹp theo loại và nhóm.",
+				"tab": "Mọi linh kiện, vật liệu và sản phẩm bạn sản xuất, mua hoặc bán. Mở một mục để xem phương pháp, tồn kho và tệp."
 			},
 			"itemsCategories": {
-				"new": "Nhấp <b>Nhóm mới</b> để nhóm các mặt hàng, ví dụ nguyên vật liệu hoặc thành phẩm."
+				"new": "Nhấp <b>Nhóm mới</b> để nhóm các mặt hàng, ví dụ nguyên vật liệu hoặc thành phẩm.",
+				"tab": "Nhóm giúp gom các mặt hàng. Mặt hàng mới bắt đầu với loại, đơn vị và cách theo dõi của nhóm."
 			},
 			"itemsChanges": {
 				"tab": "Yêu cầu thay đổi gom một thay đổi thiết kế, phần xem xét và việc phát hành của nó."
@@ -45017,22 +45262,27 @@
 			"inventoryStock": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong, hoặc tải dữ liệu mẫu để xem thử.",
 				"receive": "Nhấp <b>Nhập hàng</b> để ghi nhận hàng nhập kho.",
-				"search": "Tìm một mặt hàng để xem số lượng hiện có, ở đâu và thuộc lô nào."
+				"search": "Tìm một mặt hàng để xem số lượng hiện có, ở đâu và thuộc lô nào.",
+				"tab": "Những gì đang có trong kho, theo mặt hàng, nơi để và lô. Mở một dòng để xem biến động."
 			},
 			"inventoryDocuments": {
-				"new": "Nhấp <b>Phiếu mới</b> để nhập, chuyển, xuất hoặc điều chỉnh tồn kho."
+				"new": "Nhấp <b>Phiếu mới</b> để nhập, chuyển, xuất hoặc điều chỉnh tồn kho.",
+				"tab": "Phiếu làm thay đổi tồn kho: nhập, chuyển, xuất hoặc điều chỉnh. Không có gì thay đổi cho đến khi phiếu được ghi sổ."
 			},
 			"inventoryMovements": {
 				"tab": "Mọi thay đổi tồn kho, mới nhất ở đầu. Không có gì bị ghi đè."
 			},
 			"inventoryCounts": {
-				"new": "Nhấp <b>Đợt kiểm kê mới</b> để kiểm kê một kệ hoặc toàn bộ kho."
+				"new": "Nhấp <b>Đợt kiểm kê mới</b> để kiểm kê một kệ hoặc toàn bộ kho.",
+				"tab": "Đếm những gì thực sự có trên kệ. Chênh lệch được điều chỉnh khi bạn hoàn tất đợt kiểm kê."
 			},
 			"inventoryLocations": {
-				"new": "Nhấp <b>Vị trí mới</b> để thêm kho, dãy kệ hoặc ô chứa."
+				"new": "Nhấp <b>Vị trí mới</b> để thêm kho, dãy kệ hoặc ô chứa.",
+				"tab": "Những nơi chứa hàng. In nhãn cho từng vị trí để có thể quét."
 			},
 			"inventoryKanban": {
-				"new": "Nhấp <b>Thẻ mới</b> để bổ sung một mặt hàng khi thùng chứa sắp hết."
+				"new": "Nhấp <b>Thẻ mới</b> để bổ sung một mặt hàng khi thùng chứa sắp hết.",
+				"tab": "Mỗi thẻ yêu cầu một lần bổ sung hàng. Treo thẻ ở nơi dùng hàng và quét khi thùng chứa gần hết."
 			},
 			"inventorySettings": {
 				"tab": "Lý do, quy tắc lưu kho và phê duyệt thay đổi tồn kho nằm ở đây."
@@ -45041,7 +45291,8 @@
 				"page": "Nhập số lượng bạn đếm được. Chênh lệch được ghi sổ khi đợt kiểm kê hoàn tất."
 			},
 			"inventoryDocument": {
-				"post": "Kiểm tra các dòng, rồi ghi sổ phiếu để di chuyển hàng."
+				"post": "Kiểm tra các dòng, rồi ghi sổ phiếu để di chuyển hàng.",
+				"screen": "Một phiếu kho. Khi còn là bản nháp, phiếu không thay đổi gì; đã ghi sổ thì chỉ có thể hủy bỏ."
 			},
 			"inventoryBin": {
 				"page": "Mọi thứ được lưu tại vị trí này, kèm lô và số lượng."
@@ -45052,10 +45303,12 @@
 			"lotsLots": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong để bắt đầu.",
 				"search": "Tìm số lô hoặc số sê-ri để xem nó đến từ đâu và đã đi đâu.",
-				"recall": "Nhấp <b>Mở đợt thu hồi</b> để truy một lô lỗi đến từng khách hàng."
+				"recall": "Nhấp <b>Mở đợt thu hồi</b> để truy một lô lỗi đến từng khách hàng.",
+				"tab": "Mọi lô và số sê-ri, cùng trạng thái và nơi đang để."
 			},
 			"lotsRecalls": {
-				"recall": "Nhấp <b>Mở đợt thu hồi</b> để tìm mọi nơi một lô đã đến."
+				"recall": "Nhấp <b>Mở đợt thu hồi</b> để tìm mọi nơi một lô đã đến.",
+				"tab": "Đợt thu hồi liệt kê mọi nơi một lô đã đến, để không bỏ sót ai."
 			},
 			"lotsSettings": {
 				"tab": "Quy tắc đánh số lô và hạn sử dụng nằm ở đây."
@@ -45069,19 +45322,24 @@
 			"maintenanceOrders": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong, hoặc tải dữ liệu mẫu để xem thử.",
 				"new": "Nhấp <b>Tạo lệnh</b> khi một máy cần sửa chữa.",
-				"search": "Tìm lệnh. Bộ lọc hiển thị lệnh đang mở, trễ hạn hoặc của bạn."
+				"search": "Tìm lệnh. Bộ lọc hiển thị lệnh đang mở, trễ hạn hoặc của bạn.",
+				"tab": "Sửa chữa và bảo dưỡng theo kế hoạch, khẩn cấp nhất ở đầu. Mở một lệnh để ghi công việc, phụ tùng và thời gian dừng máy."
 			},
 			"maintenancePlans": {
-				"new": "Nhấp <b>Thêm kế hoạch</b> cho công việc bảo dưỡng lặp lại theo ngày hoặc theo giờ chạy máy."
+				"new": "Nhấp <b>Thêm kế hoạch</b> cho công việc bảo dưỡng lặp lại theo ngày hoặc theo giờ chạy máy.",
+				"tab": "Kế hoạch tự tạo lệnh tiếp theo khi đến ngày hoặc đủ số giờ chạy."
 			},
 			"maintenanceWorkCenters": {
-				"new": "Nhấp <b>Thêm trung tâm sản xuất</b> cho mỗi máy hoặc trạm nơi công việc được thực hiện."
+				"new": "Nhấp <b>Thêm trung tâm sản xuất</b> cho mỗi máy hoặc trạm nơi công việc được thực hiện.",
+				"tab": "Các máy và trạm của nhà máy, cùng trạng thái và lệnh đang mở."
 			},
 			"maintenanceMachines": {
-				"new": "Nhấp <b>Thêm máy</b> để máy tự báo trạng thái chạy và dừng."
+				"new": "Nhấp <b>Thêm máy</b> để máy tự báo trạng thái chạy và dừng.",
+				"tab": "Những máy tự báo cáo. Margaya biến tín hiệu của máy thành thời gian chạy và các lần dừng."
 			},
 			"maintenanceProcesses": {
-				"new": "Nhấp <b>Thêm quy trình</b> cho các loại công việc, như hàn hoặc sơn."
+				"new": "Nhấp <b>Thêm quy trình</b> cho các loại công việc, như hàn hoặc sơn.",
+				"tab": "Quy trình là một loại công việc. Trung tâm sản xuất cho biết mình làm được loại nào, còn quy trình công nghệ yêu cầu loại cần dùng."
 			},
 			"maintenanceFailureModes": {
 				"tab": "Đặt tên cho các kiểu hỏng của máy để đếm số lần sửa chữa theo nguyên nhân."
@@ -45097,7 +45355,8 @@
 				"sections": "Công việc, phụ tùng, thời gian và lịch sử của lệnh này."
 			},
 			"maintenancePlan": {
-				"edit": "Nhấp <b>Chỉnh sửa</b> để thay đổi tần suất lặp lại của công việc."
+				"edit": "Nhấp <b>Chỉnh sửa</b> để thay đổi tần suất lặp lại của công việc.",
+				"screen": "Kế hoạch này làm gì, khi nào đến lượt tiếp theo, và các lệnh nó đã tạo."
 			},
 			"maintenanceRequest": {
 				"form": "Cho biết máy nào và có vấn đề gì. Nhóm sẽ nhận được ngay."
@@ -45112,14 +45371,16 @@
 			"productionOrders": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong, hoặc tải dữ liệu mẫu để xem thử.",
 				"new": "Nhấp <b>Lệnh sản xuất mới</b> để lên kế hoạch cho một công việc.",
-				"more": "Trong <b>Thêm</b>, bạn có thể phát hành nhiều lệnh cùng lúc."
+				"more": "Trong <b>Thêm</b>, bạn có thể phát hành nhiều lệnh cùng lúc.",
+				"tab": "Lệnh sản xuất, từ bản nháp đến khi xong. Mở một lệnh để xem công đoạn, vật tư và chi phí."
 			},
 			"productionQueue": {
 				"tab": "Mỗi trung tâm sản xuất sẽ làm gì tiếp theo. Kéo thẻ để đổi thứ tự.",
 				"floor": "Nhấp <b>Xưởng sản xuất</b> để mở màn hình nút lớn mà công nhân vận hành dùng."
 			},
 			"productionInstructions": {
-				"new": "Nhấp <b>Hướng dẫn mới</b> để viết hướng dẫn từng bước kèm ảnh và mục kiểm tra."
+				"new": "Nhấp <b>Hướng dẫn mới</b> để viết hướng dẫn từng bước kèm ảnh và mục kiểm tra.",
+				"tab": "Hướng dẫn từng bước mà công nhân vận hành xem tại máy, có phiên bản để mọi người làm theo cùng một bản."
 			},
 			"productionDashboard": {
 				"tab": "Sản lượng, lệnh trễ hạn và dừng máy theo lý do, theo thời gian thực."
@@ -45150,16 +45411,20 @@
 			"purchasingOrders": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong để bắt đầu.",
 				"new": "Nhấp <b>Đơn hàng mới</b> để mua từ nhà cung cấp.",
-				"search": "Tìm đơn hàng theo số, nhà cung cấp hoặc mặt hàng."
+				"search": "Tìm đơn hàng theo số, nhà cung cấp hoặc mặt hàng.",
+				"tab": "Những gì bạn đã mua và những gì chưa về. Các dòng trễ hạn được đánh dấu."
 			},
 			"purchasingRequests": {
-				"new": "Nhấp <b>Yêu cầu mới</b> để đề nghị mua một thứ gì đó."
+				"new": "Nhấp <b>Yêu cầu mới</b> để đề nghị mua một thứ gì đó.",
+				"tab": "Những gì mọi người đề nghị mua. Khi một yêu cầu được đồng ý, hãy tạo đơn mua hàng từ đây."
 			},
 			"purchasingSuppliers": {
-				"new": "Nhấp <b>Nhà cung cấp mới</b> để thêm nơi bạn mua hàng."
+				"new": "Nhấp <b>Nhà cung cấp mới</b> để thêm nơi bạn mua hàng.",
+				"tab": "Những nơi bạn mua hàng, cùng mặt hàng, giá và lịch sử giao hàng của họ."
 			},
 			"purchasingQuotes": {
-				"new": "Hỏi giá nhà cung cấp tại đây, rồi so sánh các câu trả lời cạnh nhau."
+				"new": "Hỏi giá nhà cung cấp tại đây, rồi so sánh các câu trả lời cạnh nhau.",
+				"tab": "Các yêu cầu báo giá và câu trả lời. Chọn báo giá tốt nhất và chuyển thành đơn hàng."
 			},
 			"purchasingDashboard": {
 				"tab": "Đơn hàng đang mở, giao hàng trễ và chi tiêu trong nháy mắt."
@@ -45168,7 +45433,8 @@
 				"tab": "Đánh số, phê duyệt và liên kết nhà cung cấp nằm ở đây."
 			},
 			"purchasingOrder": {
-				"send": "Gửi đơn hàng cho nhà cung cấp, rồi nhận hàng khi hàng đến."
+				"send": "Gửi đơn hàng cho nhà cung cấp, rồi nhận hàng khi hàng đến.",
+				"screen": "Một đơn mua hàng: các dòng, những gì đã về và những gì còn chờ."
 			},
 			"purchasingQuote": {
 				"page": "Nhập giá của nhà cung cấp, hoặc để họ trả lời qua liên kết."
@@ -45182,13 +45448,15 @@
 			},
 			"qualityIssues": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong, hoặc tải dữ liệu mẫu để xem thử.",
-				"new": "Nhấp <b>NCR mới</b> để ghi nhận một lỗi hoặc khiếu nại."
+				"new": "Nhấp <b>NCR mới</b> để ghi nhận một lỗi hoặc khiếu nại.",
+				"tab": "Báo cáo không phù hợp: điều gì đã sai, ở chi tiết nào, và đã quyết định ra sao."
 			},
 			"qualityActions": {
 				"tab": "Hành động khắc phục từ mọi NCR, kèm người phụ trách và ngày đến hạn."
 			},
 			"qualityGauges": {
-				"new": "Nhấp <b>Thêm dụng cụ đo</b> để theo dõi một dụng cụ đo và việc hiệu chuẩn nó."
+				"new": "Nhấp <b>Thêm dụng cụ đo</b> để theo dõi một dụng cụ đo và việc hiệu chuẩn nó.",
+				"tab": "Các dụng cụ đo và thời điểm từng dụng cụ phải hiệu chuẩn lần tới."
 			},
 			"qualityDashboard": {
 				"tab": "NCR đang mở, nguyên nhân và hành động trễ hạn, theo thời gian thực."
@@ -45207,10 +45475,12 @@
 				"tab": "Ngân sách của mỗi dự án so với chi phí thời gian và khoản chi tính đến nay."
 			},
 			"costingExpenses": {
-				"new": "Nhấp <b>Thêm khoản chi</b> để ghi nhận một chi phí không phải thời gian."
+				"new": "Nhấp <b>Thêm khoản chi</b> để ghi nhận một chi phí không phải thời gian.",
+				"tab": "Các chi phí không phải thời gian: vật liệu, đi lại, dịch vụ. Chỉ những khoản đã duyệt mới được tính."
 			},
 			"costingRates": {
-				"new": "Đặt chi phí cho một giờ, theo người hoặc theo vai trò."
+				"new": "Đặt chi phí cho một giờ, theo người hoặc theo vai trò.",
+				"tab": "Một giờ tốn bao nhiêu và bạn tính phí bao nhiêu. Đơn giá mới áp dụng từ ngày riêng của nó và không ảnh hưởng đến số giờ cũ."
 			},
 			"costingExports": {
 				"tab": "Tải chi phí xuống thành tệp cho bộ phận kế toán."
@@ -45224,23 +45494,29 @@
 			"salesOrders": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong để bắt đầu.",
 				"new": "Nhấp <b>Đơn hàng mới</b> để ghi nhận những gì khách hàng đã mua.",
-				"search": "Tìm đơn hàng theo số, khách hàng hoặc mặt hàng."
+				"search": "Tìm đơn hàng theo số, khách hàng hoặc mặt hàng.",
+				"tab": "Khách hàng đã đặt gì, đã giao gì và những gì đang trễ."
 			},
 			"salesQuotes": {
-				"new": "Nhấp <b>Báo giá mới</b> để gửi giá của bạn cho khách hàng."
+				"new": "Nhấp <b>Báo giá mới</b> để gửi giá của bạn cho khách hàng.",
+				"tab": "Những báo giá bạn đã gửi. Báo giá được chấp nhận sẽ thành đơn hàng chỉ với một cú nhấp."
 			},
 			"salesInvoices": {
-				"new": "Nhấp <b>Hóa đơn mới</b> để lập hóa đơn cho khách hàng."
+				"new": "Nhấp <b>Hóa đơn mới</b> để lập hóa đơn cho khách hàng.",
+				"tab": "Các hóa đơn bạn đã gửi và số tiền còn phải thu."
 			},
 			"salesCustomers": {
-				"new": "Nhấp <b>Khách hàng mới</b> để thêm người bạn bán hàng cho."
+				"new": "Nhấp <b>Khách hàng mới</b> để thêm người bạn bán hàng cho.",
+				"tab": "Những khách hàng bạn bán cho, cùng người liên hệ, địa chỉ và giá của họ."
 			},
 			"salesPipeline": {
-				"new": "Nhấp <b>Cơ hội mới</b> để theo dõi một thương vụ trước khi nó thành đơn hàng."
+				"new": "Nhấp <b>Cơ hội mới</b> để theo dõi một thương vụ trước khi nó thành đơn hàng.",
+				"tab": "Các thương vụ tiềm năng theo giai đoạn. Kéo cơ hội sang cột tiếp theo khi có tiến triển."
 			},
 			"salesPrices": {
 				"new": "Nhấp <b>Bảng giá mới</b> để đặt giá theo khách hàng hoặc theo tiền tệ.",
-				"rules": "Thêm <b>quy tắc giá</b> để đặt chiết khấu hoặc giá cố định theo khách hàng, mặt hàng hoặc số lượng. Quy tắc áp dụng cho các dòng báo giá và đơn hàng mới."
+				"rules": "Thêm <b>quy tắc giá</b> để đặt chiết khấu hoặc giá cố định theo khách hàng, mặt hàng hoặc số lượng. Quy tắc áp dụng cho các dòng báo giá và đơn hàng mới.",
+				"tab": "Bảng giá và quy tắc giá. Báo giá hoặc đơn hàng tự lấy đúng giá."
 			},
 			"salesDashboard": {
 				"tab": "Đơn hàng đang mở, dòng trễ hạn và những gì đã giao trong tháng này."
@@ -45252,13 +45528,16 @@
 				"sections": "Người liên hệ, địa chỉ, chứng từ và tệp của khách hàng."
 			},
 			"salesOrder": {
-				"confirm": "Xác nhận đơn hàng khi đã đúng, rồi giao một lần hoặc chia thành nhiều đợt."
+				"confirm": "Xác nhận đơn hàng khi đã đúng, rồi giao một lần hoặc chia thành nhiều đợt.",
+				"screen": "Một đơn bán hàng: các dòng, lần giao hàng và hóa đơn."
 			},
 			"salesQuote": {
-				"send": "Gửi báo giá. Khách hàng có thể chấp nhận qua liên kết."
+				"send": "Gửi báo giá. Khách hàng có thể chấp nhận qua liên kết.",
+				"screen": "Một báo giá: các dòng, giá và phiên bản, cùng câu trả lời của khách hàng."
 			},
 			"salesInvoice": {
-				"send": "Gửi hóa đơn, rồi đánh dấu đã thanh toán khi nhận được tiền."
+				"send": "Gửi hóa đơn, rồi đánh dấu đã thanh toán khi nhận được tiền.",
+				"screen": "Một hóa đơn: tính tiền cho những gì, khi nào đến hạn và đã thanh toán bao nhiêu."
 			},
 			"salesPriceList": {
 				"page": "Thêm mặt hàng và các mức giá theo số lượng vào bảng giá này."
@@ -45266,22 +45545,28 @@
 			"serviceJobs": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong để bắt đầu.",
 				"new": "Nhấp <b>Phiếu mới</b> cho một lần sửa chữa hoặc một chuyến đến tận nơi.",
-				"search": "Tìm phiếu theo số, khách hàng hoặc thiết bị."
+				"search": "Tìm phiếu theo số, khách hàng hoặc thiết bị.",
+				"tab": "Các lần sửa chữa và lượt đến, cùng khách hàng, thiết bị và người đi."
 			},
 			"serviceDispatch": {
-				"new": "Nhấp <b>Xếp lượt đến</b>, hoặc kéo một phiếu vào một người và một ngày."
+				"new": "Nhấp <b>Xếp lượt đến</b>, hoặc kéo một phiếu vào một người và một ngày.",
+				"tab": "Ai đi đâu và khi nào. Các phiếu chưa có lượt đến chờ ở bên cạnh."
 			},
 			"serviceUnits": {
-				"new": "Nhấp <b>Thiết bị mới</b> cho một sản phẩm tại khách hàng, kèm bảo hành của nó."
+				"new": "Nhấp <b>Thiết bị mới</b> cho một sản phẩm tại khách hàng, kèm bảo hành của nó.",
+				"tab": "Các sản phẩm khách hàng đang có, cùng số sê-ri, bảo hành và lịch sử."
 			},
 			"serviceReturns": {
-				"new": "Nhấp <b>Phiếu trả hàng mới</b> khi khách hàng gửi trả một thứ gì đó."
+				"new": "Nhấp <b>Phiếu trả hàng mới</b> khi khách hàng gửi trả một thứ gì đó.",
+				"tab": "Hàng khách gửi trả, từ lúc yêu cầu, nhận hàng đến khi có quyết định."
 			},
 			"serviceCustomers": {
-				"new": "Nhấp <b>Khách hàng mới</b> để thêm người bạn phục vụ."
+				"new": "Nhấp <b>Khách hàng mới</b> để thêm người bạn phục vụ.",
+				"tab": "Những khách hàng bạn phục vụ. Bán hàng dùng chung danh sách này."
 			},
 			"serviceInvoices": {
-				"new": "Nhấp <b>Hóa đơn mới</b> để lập hóa đơn cho một phiếu đã hoàn tất."
+				"new": "Nhấp <b>Hóa đơn mới</b> để lập hóa đơn cho một phiếu đã hoàn tất.",
+				"tab": "Hóa đơn cho các phiếu đã hoàn tất và số tiền còn phải thu."
 			},
 			"serviceSettings": {
 				"tab": "Dự án phiếu dịch vụ, trạng thái và email gửi khách hàng nằm ở đây."
@@ -45304,16 +45589,20 @@
 			"peoplePeople": {
 				"intro": "Các bước đầu tiên với ứng dụng này. Đánh dấu khi xong để bắt đầu.",
 				"profile": "Nhấp <b>Hồ sơ của tôi</b> để điền thông tin của chính bạn.",
-				"search": "Tìm người theo tên, phòng ban hoặc kỹ năng."
+				"search": "Tìm người theo tên, phòng ban hoặc kỹ năng.",
+				"tab": "Tất cả những người làm việc tại đây, cùng phòng ban, ca làm việc và kỹ năng."
 			},
 			"peopleSkills": {
-				"new": "Nhấp <b>Kỹ năng mới</b>, rồi cho biết ai có kỹ năng đó và đến khi nào."
+				"new": "Nhấp <b>Kỹ năng mới</b>, rồi cho biết ai có kỹ năng đó và đến khi nào.",
+				"tab": "Ai làm được gì, ở cấp độ nào, và khi nào chứng chỉ hết hạn."
 			},
 			"peopleAbsences": {
-				"new": "Nhấp <b>Thêm vắng mặt</b> cho nghỉ phép hoặc nghỉ ốm. Lý do được giữ kín."
+				"new": "Nhấp <b>Thêm vắng mặt</b> cho nghỉ phép hoặc nghỉ ốm. Lý do được giữ kín.",
+				"tab": "Ai vắng mặt và khi nào. Những người khác chỉ thấy là người đó vắng mặt, không thấy lý do."
 			},
 			"peopleAttendance": {
-				"clock": "Nhấp <b>Chấm công vào và ra</b> để bắt đầu hoặc kết thúc ngày làm việc."
+				"clock": "Nhấp <b>Chấm công vào và ra</b> để bắt đầu hoặc kết thúc ngày làm việc.",
+				"tab": "Ai đang có mặt làm việc, và số giờ trong ngày."
 			},
 			"peopleWeeks": {
 				"tab": "Nộp tuần làm việc của bạn tại đây. Quản lý sẽ phê duyệt."
@@ -45339,7 +45628,8 @@
 				"tab": "Kế hoạch theo cột ngày, mỗi công đoạn một thẻ."
 			},
 			"schedulingStaffing": {
-				"copy": "Nhấp <b>Sao chép tuần trước</b>, rồi kéo người vào các trung tâm sản xuất."
+				"copy": "Nhấp <b>Sao chép tuần trước</b>, rồi kéo người vào các trung tâm sản xuất.",
+				"tab": "Ai làm ở trung tâm sản xuất nào, theo từng ngày."
 			},
 			"schedulingCapacity": {
 				"tab": "Số giờ sẵn có so với số giờ đã đặt, theo trung tâm sản xuất và theo tuần."
@@ -45359,32 +45649,39 @@
 			},
 			"maintenanceTool": {
 				"lend": "<b>Cho mượn</b> giao dụng cụ cho thành viên, nhà thầu hoặc lệnh sản xuất. <b>Nhận lại</b> để thu dụng cụ về.",
-				"history": "Mọi lần dụng cụ được cho mượn và trả lại, mới nhất trước."
+				"history": "Mọi lần dụng cụ được cho mượn và trả lại, mới nhất trước.",
+				"screen": "Một dụng cụ: đang ở đâu, ai đang giữ và còn bao nhiêu tuổi thọ."
 			},
 			"peopleContractors": {
 				"new": "Nhấp <b>Nhà thầu mới</b> để thêm người làm việc tại chỗ.",
-				"onSite": "Chọn <b>Có mặt hôm nay</b> để xem ai được vào hôm nay."
+				"onSite": "Chọn <b>Có mặt hôm nay</b> để xem ai được vào hôm nay.",
+				"tab": "Người của các công ty khác làm việc tại địa điểm của bạn."
 			},
 			"peopleSuggestions": {
 				"new": "Nhấp <b>Ý tưởng mới</b> để chia sẻ ý tưởng. Bạn có thể ẩn danh.",
-				"review": "Chuyển sang <b>Tất cả ý tưởng</b> để trả lời, đóng hoặc chuyển chúng thành công việc."
+				"review": "Chuyển sang <b>Tất cả ý tưởng</b> để trả lời, đóng hoặc chuyển chúng thành công việc.",
+				"tab": "Ý tưởng từ xưởng. Ai cũng có thể thêm, và mọi người đều thấy kết quả của từng ý tưởng."
 			},
 			"peopleContractor": {
 				"page": "Kỹ năng kèm ngày cuối, thời hạn ra vào, cùng các lệnh và phiếu."
 			},
 			"projectApps": {
-				"frame": "Các ứng dụng riêng của không gian làm việc mở ở đây, với dự án này làm ngữ cảnh. Quản trị viên thêm chúng trong Cài đặt → Tiện ích mở rộng."
+				"frame": "Các ứng dụng riêng của không gian làm việc mở ở đây, với dự án này làm ngữ cảnh. Quản trị viên thêm chúng trong Cài đặt → Tiện ích mở rộng.",
+				"screen": "Các ứng dụng nhỏ của riêng bạn, mở ngay trong dự án này."
 			},
 			"settingsGroups": {
 				"add": "Dùng Thêm nhóm để đặt tên cho một nhóm người, chẳng hạn một ca hoặc một tổ.",
-				"assign": "Trong danh sách chọn người được giao của công việc, các nhóm hiển thị ở đầu: một lần nhấp sẽ thêm mọi người trong nhóm chưa được giao."
+				"assign": "Trong danh sách chọn người được giao của công việc, các nhóm hiển thị ở đầu: một lần nhấp sẽ thêm mọi người trong nhóm chưa được giao.",
+				"screen": "Nhóm là một tập hợp người mà bạn có thể giao việc hoặc thông báo cùng lúc, chẳng hạn một ca làm việc."
 			},
 			"settingsGetStarted": {
-				"progress": "Hầu hết các bước tự được đánh dấu khi bạn thiết lập không gian làm việc. Quản trị viên tự đánh dấu các bước cuối: đã xem lại vai trò, đã đào tạo mọi người và vận hành chính thức."
+				"progress": "Hầu hết các bước tự được đánh dấu khi bạn thiết lập không gian làm việc. Quản trị viên tự đánh dấu các bước cuối: đã xem lại vai trò, đã đào tạo mọi người và vận hành chính thức.",
+				"screen": "Thực hiện các bước này theo thứ tự bất kỳ. Mỗi bước có liên kết đến nơi cần làm."
 			},
 			"settingsExtensions": {
 				"add": "Dùng Thêm tiện ích mở rộng để hiển thị trang của riêng bạn dưới dạng thẻ dự án hoặc nút trên công việc.",
-				"token": "Trang của bạn nhận token đã ký qua thông điệp, không qua địa chỉ. Hãy kiểm tra token bằng khóa bí mật được hiển thị khi bạn thêm tiện ích mở rộng."
+				"token": "Trang của bạn nhận token đã ký qua thông điệp, không qua địa chỉ. Hãy kiểm tra token bằng khóa bí mật được hiển thị khi bạn thêm tiện ích mở rộng.",
+				"screen": "Tiện ích mở rộng hiển thị một ứng dụng nhỏ của riêng bạn bên trong Margaya, trong dự án hoặc trên công việc."
 			},
 			"productionBatches": {
 				"tab": "Chạy chung một công đoạn cho nhiều lệnh; thời gian được chia lại cho từng lệnh.",
@@ -45398,11 +45695,13 @@
 			},
 			"settingsSignIn": {
 				"idleLock": "Chọn màn hình được để không bao lâu trước khi <b>Khóa khi không hoạt động</b> che lại.",
-				"domains": "Thêm tên miền của công ty trong <b>Tên miền email</b>, xác minh bằng bản ghi DNS, rồi bật tự động tham gia."
+				"domains": "Thêm tên miền của công ty trong <b>Tên miền email</b>, xác minh bằng bản ghi DNS, rồi bật tự động tham gia.",
+				"screen": "Các quy tắc bảo vệ mọi người trong không gian làm việc này."
 			},
 			"settingsOAuthApps": {
 				"register": "<b>Đăng ký ứng dụng</b> cấp cho công cụ của bạn một client ID và khóa bí mật.",
-				"endpoints": "Sao chép các địa chỉ này vào cài đặt OAuth của ứng dụng."
+				"endpoints": "Sao chép các địa chỉ này vào cài đặt OAuth của ứng dụng.",
+				"screen": "Cho phép mọi người đăng nhập vào công cụ của riêng bạn bằng tài khoản Margaya."
 			},
 			"purchasingBills": {
 				"tab": "Hóa đơn nhà cung cấp nằm ở đây. Chuyển sang Đối soát để xem hàng đã về mà chưa có hóa đơn, và hóa đơn đến trước khi hàng về.",
@@ -45440,26 +45739,31 @@
 			},
 			"settingsPrinting": {
 				"tabs": "<b>Bố cục PDF</b>, <b>Nhãn</b>, <b>Máy in</b> và <b>Hàng đợi in</b> đều có thẻ riêng.",
-				"document": "Chọn <b>Mọi tài liệu (mặc định)</b> để đặt giao diện cho tất cả PDF, hoặc chọn một tài liệu để chỉ thay đổi tài liệu đó."
+				"document": "Chọn <b>Mọi tài liệu (mặc định)</b> để đặt giao diện cho tất cả PDF, hoặc chọn một tài liệu để chỉ thay đổi tài liệu đó.",
+				"screen": "Chứng từ và nhãn của bạn trông như thế nào, và được in ở đâu."
 			},
 			"labelDesigner": {
 				"toolbar": "Thêm <b>Văn bản</b>, <b>Trường</b>, <b>Mã vạch</b>, <b>Mã QR</b>, <b>Đường kẻ</b> hoặc <b>Khung</b> vào nhãn.",
 				"canvas": "Kéo các thành phần trên vùng thiết kế; khi bật <b>Bắt dính</b>, chúng thẳng hàng với lưới và với nhau.",
-				"preview": "<b>Xem trước</b> hiển thị nhãn dưới dạng PDF với giá trị mẫu."
+				"preview": "<b>Xem trước</b> hiển thị nhãn dưới dạng PDF với giá trị mẫu.",
+				"screen": "Một mẫu thiết kế nhãn. Nhãn in được từ mọi bản ghi cùng loại, theo kích thước bạn đặt."
 			},
 			"settingsSignatures": {
 				"kinds": "Bật các bước cần chữ ký. Mỗi bước sẽ yêu cầu mật khẩu của người ký.",
-				"image": "<b>Tải lên</b> ảnh chữ ký của bạn để in trên các PDF bạn ký."
+				"image": "<b>Tải lên</b> ảnh chữ ký của bạn để in trên các PDF bạn ký.",
+				"screen": "Chữ ký cho thấy đúng người đã đồng ý, kèm tên và thời điểm."
 			},
 			"settingsAutomation": {
 				"new": "Nhấp <b>Quy tắc mới</b> để phản ứng với NCR, lệnh, phiếu và nhiều thứ khác. Trong quy tắc, <b>Mở trên sơ đồ</b> cho phép thêm điều kiện, nhánh và bước chờ.",
 				"templates": "Chọn một tự động hóa làm sẵn và nhấp <b>Bật</b>.",
-				"history": "Mở menu này và chọn <b>Hiển thị lịch sử chạy</b> để xem từng bước, chạy lại lần thất bại hoặc tắt quy tắc."
+				"history": "Mở menu này và chọn <b>Hiển thị lịch sử chạy</b> để xem từng bước, chạy lại lần thất bại hoặc tắt quy tắc.",
+				"screen": "Các quy tắc tự chạy khi có điều gì đó xảy ra, cho toàn bộ không gian làm việc."
 			},
 			"configurator": {
 				"families": "<b>Mặt hàng cấu hình được</b> đặt câu hỏi khi được đặt hàng. Thêm câu hỏi và quy tắc trong thẻ <b>Cấu hình</b> của mặt hàng.",
 				"materials": "Trong <b>Vật liệu</b>, thêm chất liệu, dạng, mác, bề mặt và kích thước, rồi nhấp <b>Mặt hàng vật liệu mới</b>.",
-				"reviews": "<b>Xem xét BOM</b> liệt kê các mặt hàng có BOM kỹ thuật thay đổi sau khi BOM sản xuất được lập."
+				"reviews": "<b>Xem xét BOM</b> liệt kê các mặt hàng có BOM kỹ thuật thay đổi sau khi BOM sản xuất được lập.",
+				"substances": "Các chất bị hạn chế bởi những quy định như RoHS hoặc REACH. Vật liệu của mặt hàng cho biết hàm lượng từng chất."
 			},
 			"qualityInspections": {
 				"tab": "Kế hoạch kiểm tra cho biết cần kiểm tra những gì; lô kiểm tra giữ số đo của từng lần nhập kho, công đoạn hoặc lệnh hoàn tất."
@@ -45472,10 +45776,12 @@
 			},
 			"serviceContracts": {
 				"new": "Hợp đồng mới: dịch vụ của khách hàng gồm những gì, đến khi nào, với bao nhiêu lượt đến hoặc số giờ.",
-				"search": "Tìm hợp đồng theo số, tên hoặc khách hàng."
+				"search": "Tìm hợp đồng theo số, tên hoặc khách hàng.",
+				"tab": "Dịch vụ bạn đã thỏa thuận với khách hàng: phạm vi áp dụng, đến khi nào và đã dùng bao nhiêu."
 			},
 			"servicePlans": {
-				"new": "Kế hoạch mới: dịch vụ cho một thiết bị theo số tháng hoặc số giờ chạy. Một phiếu được tạo khi đến hạn."
+				"new": "Kế hoạch mới: dịch vụ cho một thiết bị theo số tháng hoặc số giờ chạy. Một phiếu được tạo khi đến hạn.",
+				"tab": "Dịch vụ lặp lại. Phiếu được tạo khi đến hạn."
 			},
 			"serviceContract": {
 				"renew": "Gia hạn bắt đầu kỳ tiếp theo; các phiếu của hợp đồng này được liệt kê bên dưới.",
@@ -45483,17 +45789,20 @@
 			},
 			"inventoryUnits": {
 				"new": "Nhấp <b>Kiện mới</b> để bắt đầu một thùng hoặc pallet tại một vị trí. Kiện sẽ có số và nhãn riêng.",
-				"views": "Chuyển giữa các kiện đang đóng gói, đã đóng và đã giao."
+				"views": "Chuyển giữa các kiện đang đóng gói, đã đóng và đã giao.",
+				"tab": "Thùng và pallet. Đóng hàng vào, rồi chuyển hoặc giao nguyên kiện."
 			},
 			"inventoryUnit": {
 				"pack": "Nhấp <b>Đóng gói</b> để đưa hàng từ vị trí này vào kiện, rồi <b>Đóng kiện</b> để có thể giao.",
-				"more": "Từ đây, bạn có thể chuyển kiện, đặt vào kiện khác hoặc in nhãn."
+				"more": "Từ đây, bạn có thể chuyển kiện, đặt vào kiện khác hoặc in nhãn.",
+				"screen": "Một thùng hoặc pallet: bên trong có gì, đang ở đâu và lịch sử của nó."
 			},
 			"purchasingReturns": {
 				"tab": "Hàng trả lại cho nhà cung cấp. Bắt đầu từ một đơn mua hàng bằng <b>Trả hàng cho nhà cung cấp</b>."
 			},
 			"purchasingReturn": {
-				"ship": "Nhấp <b>Xuất hàng trả</b> để đưa hàng ra khỏi tồn kho."
+				"ship": "Nhấp <b>Xuất hàng trả</b> để đưa hàng ra khỏi tồn kho.",
+				"screen": "Một lần trả hàng cho nhà cung cấp: trả gì, vì sao, và hàng đã rời đi chưa."
 			},
 			"costingValuation": {
 				"tab": "Giá trị tồn kho theo mặt hàng và địa điểm vào bất kỳ ngày nào. Chọn ngày, hoặc dùng Xuất CSV cho kế toán."
@@ -45503,7 +45812,8 @@
 			},
 			"trainingCourses": {
 				"new": "Nhấp <b>Khóa học mới</b> để tạo khóa học từ các trang của bạn.",
-				"search": "Tìm khóa học theo tên."
+				"search": "Tìm khóa học theo tên.",
+				"tab": "Mọi khóa học, cùng những người còn phải học. Mở một khóa để chỉnh sửa hoặc giao cho mọi người."
 			},
 			"trainingCourse": {
 				"tabs": "<b>Nội dung</b> chứa các trang và bài kiểm tra. <b>Phân công</b> cho biết ai phải học và ai đã xong."
@@ -45519,16 +45829,19 @@
 				"new": "Nhấp <b>Tài liệu mới</b> để soạn tài liệu, hoặc thêm tệp hay trang bạn đã có."
 			},
 			"qualityDocument": {
-				"revision": "Soạn bản nháp ở đây, rồi nhấp <b>Gửi xem xét</b>. Tài liệu có hiệu lực sau khi có người phê duyệt."
+				"revision": "Soạn bản nháp ở đây, rồi nhấp <b>Gửi xem xét</b>. Tài liệu có hiệu lực sau khi có người phê duyệt.",
+				"screen": "Một tài liệu được kiểm soát: các phiên bản, ai đã phê duyệt và ai đã đọc."
 			},
 			"qualityRisks": {
 				"tab": "Sổ đăng ký rủi ro. Đặt <b>Hiển thị</b> thành <b>Phân tích sai hỏng (FMEA)</b> để xem các cách một sản phẩm hoặc công đoạn có thể hỏng."
 			},
 			"qualityRisk": {
-				"actions": "Mỗi hành động là một công việc, nên có người phụ trách và ngày đến hạn như mọi việc khác."
+				"actions": "Mỗi hành động là một công việc, nên có người phụ trách và ngày đến hạn như mọi việc khác.",
+				"screen": "Một rủi ro: khả năng xảy ra, mức độ ảnh hưởng và bạn làm gì với nó."
 			},
 			"qualityFmea": {
-				"rows": "Mỗi hàng là một kiểu sai hỏng. Mức nghiêm trọng, tần suất xảy ra và khả năng phát hiện nhân với nhau thành <b>RPN</b>; hãy xử lý số cao nhất trước."
+				"rows": "Mỗi hàng là một kiểu sai hỏng. Mức nghiêm trọng, tần suất xảy ra và khả năng phát hiện nhân với nhau thành <b>RPN</b>; hãy xử lý số cao nhất trước.",
+				"screen": "Một phân tích hỏng hóc (FMEA): các cách một sản phẩm hoặc công đoạn có thể hỏng, chấm điểm từng dòng."
 			},
 			"qualitySuppliers": {
 				"tab": "Yêu cầu hành động khắc phục gửi nhà cung cấp. Đặt <b>Hiển thị</b> thành <b>Bảng điểm</b> để so sánh các nhà cung cấp."
@@ -45536,14 +45849,234 @@
 			"qualityScar": {
 				"request": "Nêu điều gì đã sai và chọn các phần nhà cung cấp phải trả lời.",
 				"link": "<b>Gửi liên kết</b> tạo một trang để nhà cung cấp trả lời mà không cần tài khoản.",
-				"decide": "Chấp nhận câu trả lời, hoặc gửi trả kèm ghi chú để họ trả lời lại."
+				"decide": "Chấp nhận câu trả lời, hoặc gửi trả kèm ghi chú để họ trả lời lại.",
+				"screen": "Một yêu cầu nhà cung cấp khắc phục nguyên nhân, cùng câu trả lời của họ và quyết định của bạn."
 			},
 			"qualitySpc": {
 				"tab": "Biểu đồ kiểm soát của mọi thứ mà kế hoạch kiểm tra đo. Các điểm cần xem được đánh dấu."
 			},
 			"readDocument": {
 				"page": "Nhấp vào một trường để xem nó được đọc ở đâu trên trang. Sửa bất cứ điều gì sai; không có gì được tạo cho đến khi bạn tạo bản nháp."
+			},
+			"qualityPlan": {
+				"screen": "Một kế hoạch kiểm tra: các mục kiểm tra, giới hạn và số lượng cần xem."
+			},
+			"list": {
+				"views": "Chuyển giữa <b>Danh sách</b>, <b>Bảng</b>, <b>Lịch</b> và các chế độ xem khác của dự án này.",
+				"filters": "Dùng <b>Lọc</b> và <b>Hiển thị</b> để thu hẹp danh sách và chọn các cột."
+			},
+			"calendar": {
+				"tab": "Công việc nằm ở ngày đến hạn. Kéo sang ngày khác để đổi ngày.",
+				"filters": "Dùng <b>Lọc</b> để chỉ hiện một số công việc, ví dụ của riêng bạn."
+			},
+			"gantt": {
+				"tab": "Công việc là các thanh từ ngày bắt đầu đến ngày đến hạn. Kéo thanh để dời, hoặc kéo mép thanh để kéo dài.",
+				"filters": "Dùng <b>Lọc</b> để chỉ hiện một số công việc. Công việc không có ngày sẽ không có thanh."
+			},
+			"spreadsheet": {
+				"tab": "Mỗi công việc là một dòng. Nhấp vào một ô để sửa ngay tại chỗ.",
+				"filters": "Dùng <b>Lọc</b> và <b>Hiển thị</b> để chọn các dòng và cột bạn cần."
+			},
+			"cycles": {
+				"tab": "Chu kỳ là một khoảng thời gian cố định, chẳng hạn sprint hai tuần, cùng các công việc bạn định hoàn thành trong đó.",
+				"new": "Nhấp <b>Chu kỳ mới</b>, đặt ngày bắt đầu và ngày kết thúc rồi thêm công việc vào."
+			},
+			"cycle": {
+				"screen": "Bảng của chu kỳ này. Chuyển sang chu kỳ khác tại đây.",
+				"filters": "Dùng <b>Lọc</b> để chỉ hiện một số công việc của chu kỳ, ví dụ của riêng bạn."
+			},
+			"modules": {
+				"tab": "Mô-đun gom các công việc của một phần việc lớn hơn, xuyên suốt nhiều chu kỳ.",
+				"new": "Nhấp <b>Mô-đun mới</b> để bắt đầu, với người phụ trách và ngày mục tiêu."
+			},
+			"module": {
+				"screen": "Công việc và tiến độ của mô-đun này. Chuyển sang mô-đun khác tại đây.",
+				"filters": "Dùng <b>Lọc</b> để chỉ hiện một số công việc của mô-đun, ví dụ của riêng bạn."
+			},
+			"projectViews": {
+				"tab": "Chế độ xem là một bộ lọc và bố cục đã lưu, cho riêng bạn hoặc cho cả nhóm.",
+				"new": "Nhấp <b>Chế độ xem mới</b> để lưu một chế độ bạn hay dùng."
+			},
+			"projectView": {
+				"screen": "Một chế độ xem đã lưu của dự án này. Chuyển sang chế độ xem khác tại đây.",
+				"filters": "Thay đổi bộ lọc hoặc bố cục, rồi lưu vào chế độ xem này hoặc lưu thành bản sao."
+			},
+			"intake": {
+				"tab": "Các yêu cầu chờ ở đây cho đến khi có người chấp nhận hoặc từ chối. Chúng chưa có trên bảng.",
+				"new": "Nhấp <b>Yêu cầu mới</b> để tự thêm một yêu cầu. Trong cài đặt của dự án, bạn cũng có thể mở biểu mẫu hoặc địa chỉ email để nhận yêu cầu."
+			},
+			"updates": {
+				"tab": "Ghi chú ngắn về tình hình dự án, mới nhất ở đầu.",
+				"new": "Nhấp <b>Cập nhật mới</b>, chọn <b>Đúng tiến độ</b>, <b>Có rủi ro</b> hoặc <b>Chệch hướng</b> và cho biết lý do."
+			},
+			"projectAnalytics": {
+				"tab": "Biểu đồ về công việc của dự án này. Di chuột lên biểu đồ để xem số liệu cụ thể."
+			},
+			"projectArchives": {
+				"screen": "Các công việc, chu kỳ và mô-đun đã lưu trữ của dự án này. Chúng được ẩn đi chứ không bị xóa, và bạn có thể khôi phục."
+			},
+			"analytics": {
+				"screen": "Biểu đồ về công việc trong các dự án bạn mở được.",
+				"tabs": "Mỗi thẻ nhìn công việc từ một góc khác, chẳng hạn chu kỳ, bàn giao hoặc thời gian."
+			},
+			"agents": {
+				"tab": "Các tác tử AI của bạn đã làm gì và đang làm gì, kèm từng bước, chi phí và thay đổi.",
+				"screen": "Tác tử chỉ làm những gì người yêu cầu được phép làm. Nhắc đến tác tử trong bình luận hoặc giao cho nó một công việc để bắt đầu một lần chạy."
+			},
+			"ask": {
+				"screen": "Hỏi bằng lời lẽ thông thường về công việc và trang của bạn. Câu trả lời chỉ dùng những gì bạn mở được, và liên kết đến nơi có từng thông tin."
+			},
+			"archives": {
+				"screen": "Các mục đã lưu trữ không hiện trên bảng, danh sách và số đếm. Khôi phục để đưa về chỗ cũ.",
+				"tabs": "Công việc, chu kỳ, mô-đun và dự án, mỗi loại có một thẻ."
+			},
+			"drafts": {
+				"screen": "Những công việc bạn đã bắt đầu soạn nhưng chưa thêm. Chỉ mình bạn thấy chúng.",
+				"new": "Nhấp <b>Bản nháp mới</b> để ghi lại một công việc ngay bây giờ và chọn dự án sau."
+			},
+			"files": {
+				"screen": "Mọi tệp trên mặt hàng và các bản ghi khác trong một danh sách, kèm liên kết về bản ghi của tệp.",
+				"search": "Tìm theo tên tệp, hoặc chỉ hiện bản vẽ, PDF hay mô hình 3D."
+			},
+			"profile": {
+				"screen": "Một thành viên: vai trò, công việc đang mở và hoạt động gần đây. Bạn chỉ thấy những gì mình được phép mở.",
+				"tabs": "<b>Được giao</b> liệt kê các công việc đang mở của họ."
+			},
+			"search": {
+				"screen": "Tìm kiếm cùng lúc trong công việc, dự án, trang và bình luận. Gõ ít nhất 3 chữ cái."
+			},
+			"stickies": {
+				"screen": "Ghi chú riêng tư chỉ mình bạn thấy. Chúng cũng hiện trên Trang chủ của bạn.",
+				"new": "Nhấp <b>Thêm ghi chú nhanh</b> để tạo ghi chú mới. Gõ <b>/</b> trong đó để chèn danh sách và tiêu đề."
+			},
+			"views": {
+				"screen": "Công việc từ mọi dự án bạn mở được, trong một danh sách.",
+				"tabs": "Bắt đầu từ một chế độ xem có sẵn, hoặc mở chế độ xem bạn đã lưu.",
+				"filters": "Thay đổi bộ lọc, rồi lưu thành chế độ xem của riêng bạn."
+			},
+			"qualityDrawing": {
+				"screen": "Một bản vẽ có bóng đánh số trên từng kích thước cần kiểm tra.",
+				"plan": "Khi các bóng đã đúng, tạo kế hoạch kiểm tra từ chúng tại đây."
+			},
+			"qualityStudy": {
+				"screen": "Nghiên cứu dụng cụ đo cho thấy bao nhiêu phần dao động trong số đo đến từ dụng cụ và người đo, chứ không phải từ chi tiết."
+			},
+			"invitations": {
+				"screen": "Các không gian làm việc mời bạn tham gia. Chấp nhận để tham gia, và chuyển giữa các không gian làm việc ở góc trên bên trái."
+			},
+			"inventoryPicking": {
+				"tab": "Phiếu lấy hàng gom những gì một lệnh sản xuất hoặc công việc cần về một chỗ."
+			},
+			"costingBilling": {
+				"tab": "Chuyển thời gian và khoản chi tính phí thành hóa đơn nháp. Những gì đã có trên hóa đơn sẽ được bỏ qua."
+			},
+			"settingsPages": {
+				"accountInformation": "Tên và ảnh của bạn hiện bên cạnh mọi việc bạn làm. Email ở đây là email bạn dùng để đăng nhập.",
+				"accountPreferences": "Các lựa chọn này đi theo tài khoản của bạn trên mọi thiết bị. Hãy thử <b>Chủ đề</b> và Bố cục xưởng trước.",
+				"accountNotifications": "Chọn những gì được gửi đến bạn và gửi đến đâu. Giờ yên lặng giữ tin nhắn lại cho đến khi ngày của bạn bắt đầu.",
+				"accountSecurity": "Thêm khóa truy cập hoặc bước xác thực thứ hai để bảo vệ tài khoản, và đăng xuất những thiết bị bạn không còn dùng.",
+				"accountDeveloper": "Khóa hoạt động thay mặt bạn, vì vậy chỉ cấp những quyền cần thiết và đặt ngày hết hạn.",
+				"accountSlack": "Liên kết tài khoản Slack của riêng bạn tại đây, để những gì bạn làm ở đó được ghi nhận là của bạn.",
+				"general": "Tên và ảnh mà mọi người nhìn thấy, ngày làm việc và múi giờ. Mục xóa không gian làm việc nằm ở cuối trang.",
+				"members": "Mời mọi người và gán cho mỗi người một vai trò. Vai trò quyết định họ thấy được gì và làm được gì.",
+				"labels": "Các nhãn này dùng được trong mọi dự án. Màu sắc giúp dễ nhận ra chúng trên bảng.",
+				"numbering": "Đặt định dạng số của các bản ghi, ví dụ QI-0042. Một số không bao giờ được dùng hai lần.",
+				"roles": "Sao chép một vai trò có sẵn rồi chỉnh sửa khi không có vai trò nào phù hợp. <b>Ai có thể làm gì</b> cho biết ai có một quyền, và nhờ vai trò nào.",
+				"billing": "Gói dịch vụ và các khoản thanh toán của bạn. Máy chủ riêng của bạn không có phần thanh toán.",
+				"exports": "Chọn dự án và định dạng. Tệp được tạo ở chế độ nền và chờ ở đây để bạn tải xuống.",
+				"backups": "Sao lưu toàn bộ không gian làm việc vào một tệp. Hãy giữ một bản sao ở nơi khác, ngoài máy chủ này.",
+				"trash": "Những thứ đã xóa được giữ ở đây một thời gian. Khôi phục, hoặc xóa vĩnh viễn.",
+				"approvals": "Chọn những bản ghi cần có người đồng ý trước khi đi tiếp, và ai là người phê duyệt.",
+				"ai": "Bật AI cho không gian làm việc, chọn những gì AI được dùng và đặt giới hạn hằng tháng.",
+				"aiGovernance": "Không gian làm việc này được dùng nhà cung cấp AI nào, dữ liệu được phép đi đâu và dữ liệu AI được giữ bao lâu.",
+				"aiSkills": "Kỹ năng là một câu lệnh bạn hay dùng. Lưu một lần, rồi gõ <b>/</b> trong khung trò chuyện AI để dùng.",
+				"aiMemory": "Những thông tin ngắn AI ghi nhớ khi trả lời, chẳng hạn ngày phát hành của bạn.",
+				"agents": "Tác tử là một thành viên xử lý công việc. Nó không bao giờ có nhiều quyền hơn người yêu cầu nó.",
+				"auditLog": "Ai đã thay đổi gì trong cài đặt, và khi nào. Lọc theo người hoặc loại thay đổi.",
+				"webhooks": "Webhook báo cho dịch vụ của riêng bạn khi có điều gì đó xảy ra ở đây. Mở một webhook để gửi thử và xem nhật ký.",
+				"webhook": "Nhấp <b>Gửi thử</b> để thử. Các lần gửi bên dưới cho thấy phản hồi từ dịch vụ của bạn.",
+				"sharedDevices": "Thiết lập một lần máy tính bảng ở dây chuyền hoặc bến xếp dỡ. Sau đó mọi người mở khóa bằng mã PIN của riêng mình.",
+				"sites": "Thêm từng nhà máy, kho hoặc văn phòng. Tồn kho, trung tâm sản xuất và ca làm việc đều thuộc về một địa điểm.",
+				"units": "Các đơn vị bạn dùng để đếm, cân và đo, và cách quy đổi giữa chúng.",
+				"slack": "Kết nối Slack một lần cho tất cả. Sau đó mỗi người liên kết tài khoản của riêng mình.",
+				"module": "Các quy tắc của mô-đun này. Thẻ <b>Cài đặt</b> trong mô-đun cũng hiển thị cùng trang này.",
+				"project": "Chọn một dự án để thay đổi tính năng, quy trình và người của dự án.",
+				"projectGeneral": "Tên, mã và biểu tượng của dự án, ai phụ trách và công việc mới được giao cho ai.",
+				"projectFeatures": "Chỉ bật những gì dự án này cần. Tắt một tính năng chỉ ẩn nó đi, không xóa gì cả.",
+				"projectWorkflow": "Các cột của bảng, trường của riêng bạn và những quy tắc tự chạy.",
+				"projectEstimates": "Chọn cách ước lượng công việc: điểm, cỡ hoặc giờ. Chu kỳ sẽ cho thấy chứa được bao nhiêu việc.",
+				"projectIntake": "Mở biểu mẫu hoặc địa chỉ email để nhận yêu cầu. Chúng chờ trong <b>Tiếp nhận</b> cho đến khi có người chấp nhận.",
+				"projectIntegrations": "Kết nối một kho mã nguồn hoặc kênh trò chuyện để dự án này và công cụ kia luôn khớp với nhau.",
+				"projectVisibility": "Ai có thể mở dự án này, và liệu bất kỳ ai có liên kết có xem được bảng hay không.",
+				"projectInspections": "Tạo các danh sách kiểm tra để mọi người điền trên công việc. Mục không đạt có thể tự mở một công việc xử lý tiếp.",
+				"projectWallboards": "Màn hình lớn để treo tường. Liên kết mở được mà không cần đăng nhập, nên hãy chọn kỹ nội dung hiển thị.",
+				"projectTrash": "Các công việc và trang đã xóa khỏi dự án này. Khôi phục, hoặc xóa vĩnh viễn.",
+				"instanceGeneral": "Tên của máy chủ này và những gì mọi người trên máy chủ được phép làm.",
+				"instanceHealth": "Những gì đang hoạt động và những gì không. Hãy xem ở đây trước khi email hoặc tác vụ nền ngừng chạy.",
+				"instanceAuthentication": "Ai có thể đăng ký, và bằng cách nào: mật khẩu, mã qua email, hoặc đăng nhập của công ty.",
+				"instanceEmail": "Không có email thì không thể gửi lời mời và mã. Hãy gửi thử sau mỗi lần thay đổi.",
+				"instanceIntegrations": "Kết nối một dịch vụ một lần cho cả máy chủ. Sau đó mỗi dự án chọn những gì mình dùng.",
+				"instanceAi": "Các nhà cung cấp và mô hình AI mà máy chủ này được dùng. Mỗi không gian làm việc vẫn tự bật AI cho mình.",
+				"instanceWorkspaces": "Mọi không gian làm việc trên máy chủ này, cùng quy mô và chủ sở hữu.",
+				"instanceUsers": "Mọi tài khoản trên máy chủ này. Chặn một tài khoản ở đây thì tài khoản đó không thể đăng nhập ở bất cứ đâu.",
+				"instancePublicBoards": "Mọi bảng đang mở cho bất kỳ ai có liên kết. Đóng một bảng tại đây nếu nó không nên được công khai.",
+				"instanceAdmins": "Quản trị viên có thể thay đổi mọi thứ trên máy chủ này. Hãy giữ ít nhất hai người, để không ai bị khóa ngoài.",
+				"instanceFeedback": "Những gì mọi người đã gửi qua <b>Gửi góp ý</b>, và nơi nhận tin nhắn mới."
 			}
+		},
+		"bulb": {
+			"label": "Mẹo cho màn hình này",
+			"show": "Hiện mẹo cho màn hình này",
+			"hide": "Ẩn mẹo"
+		},
+		"names": {
+			"control": "Mục điều khiển này",
+			"rail": "Menu chính",
+			"commandField": "Tìm kiếm và lệnh",
+			"screen": "Về màn hình này",
+			"sections": "Các thẻ",
+			"search": "Tìm kiếm và bộ lọc",
+			"app": "Chính ứng dụng",
+			"editor": "Nội dung trang",
+			"widgets": "Tiện ích của bạn",
+			"views": "Chế độ xem đã lưu",
+			"page": "Về trang này",
+			"settingsSearch": "Tìm một cài đặt",
+			"settingsNav": "Menu cài đặt",
+			"addTask": "Thêm công việc",
+			"filters": "Lọc và hiển thị",
+			"taskTitle": "Tiêu đề và mô tả",
+			"taskProperties": "Chi tiết công việc",
+			"comments": "Bình luận và lịch sử",
+			"tools": "Công cụ vẽ",
+			"progress": "Tiến độ của bạn",
+			"groups": "Giao cho một nhóm",
+			"extensionsHow": "Cách kiểm tra",
+			"templates": "Quy tắc có sẵn",
+			"runs": "Các lần chạy trước",
+			"idleLock": "Khóa khi không hoạt động",
+			"domains": "Tên miền email",
+			"oauthList": "Ứng dụng của bạn",
+			"addresses": "Địa chỉ",
+			"document": "Chứng từ nào",
+			"elements": "Thành phần của nhãn",
+			"canvas": "Nhãn",
+			"signedSteps": "Các bước cần ký",
+			"signatureImage": "Chữ ký của bạn",
+			"mtbf": "Thời gian giữa các lần hỏng",
+			"period": "Kỳ",
+			"results": "Kết quả",
+			"toolPlace": "Dụng cụ đang ở đâu",
+			"history": "Lịch sử",
+			"pricingRules": "Quy tắc giá",
+			"scarRequest": "Điều bạn yêu cầu",
+			"decision": "Quyết định của bạn",
+			"riskActions": "Hành động",
+			"fmeaRows": "Các dòng",
+			"revision": "Bản nháp",
+			"ideas": "Góp ý của ai",
+			"onSite": "Có mặt hôm nay",
+			"inboxToolbar": "Sắp xếp thông báo"
 		}
 	},
 	"onboarding": {
@@ -45620,7 +46153,7 @@
 				"item": "Mặt hàng đầu tiên: {{name}}",
 				"sample": "Đã tải nhà máy mẫu",
 				"open": "Mở bảng điều khiển nhà máy",
-				"hint": "Mỗi trang hiển thị vài mẹo ở lần mở đầu tiên. Trợ giúp → Hiện mẹo cho trang này sẽ hiện lại chúng."
+				"hint": "Chưa rõ một mục dùng để làm gì? Nhấp vào bóng đèn ở đầu bất kỳ trang nào để xem giải thích về trang đó."
 			}
 		}
 	},

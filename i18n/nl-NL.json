@@ -87,7 +87,7 @@
 			"title": "Er is iets misgegaan",
 			"messages": {
 				"auth": "Authenticatie mislukt. Meld je opnieuw aan.",
-				"cors": "Kan geen verbinding maken met de server. Dit kan komen door een CORS-configuratieprobleem.",
+				"cors": "De server is niet bereikbaar. Controleer je verbinding en probeer het zo nog eens.",
 				"network": "Netwerkfout. Controleer je internetverbinding en probeer het opnieuw.",
 				"server": "Serverfout. Probeer het later opnieuw.",
 				"unknown": "Er is een onverwachte fout opgetreden."
@@ -362,7 +362,7 @@
 			"askAdmin": "Vraag iemand die dit project beheert om het in te schakelen.",
 			"description": "Schakel het in bij de projectinstellingen om het hier te gebruiken.",
 			"manage": "Functies beheren",
-			"title": "{{feature}} is uitgeschakeld voor dit project"
+			"title": "De functie {{feature}} staat uit voor dit project"
 		},
 		"projectArchived": {
 			"message": "Dit project is gearchiveerd.",
@@ -581,7 +581,7 @@
 			},
 			"maintenance_order": {
 				"title": "Groepen inlichten over nieuwe onderhoudsorders",
-				"hint": "Iedereen in deze groepen die onderhoud kan zien, hoort van elke nieuwe order, behalve degene die hem heeft gemaakt."
+				"hint": "Iedereen in deze groepen die onderhoud kan zien, hoort van elke nieuwe order, behalve degene die hem heeft gemaakt. Zonder groep horen de mensen die het onderhoud beheren van problemen die vanaf de werkvloer worden gemeld."
 			},
 			"work_order_completed": {
 				"title": "Groepen inlichten als een werkorder klaar is",
@@ -718,7 +718,8 @@
 			"signIn": "Inloggen",
 			"forgotPassword": "Wachtwoord vergeten?",
 			"locked_one": "Te veel mislukte pogingen. Probeer het over {{count}} minuut opnieuw.",
-			"locked_other": "Te veel mislukte pogingen. Probeer het over {{count}} minuten opnieuw."
+			"locked_other": "Te veel mislukte pogingen. Probeer het over {{count}} minuten opnieuw.",
+			"passwordRequired": "Voer je wachtwoord in"
 		},
 		"signUpForm": {
 			"fullName": "Volledige naam",
@@ -753,7 +754,9 @@
 			"toast": {
 				"acceptFailed": "Accepteren van uitnodiging mislukt",
 				"acceptSuccess": "Uitnodiging geaccepteerd! Welkom bij het team."
-			}
+			},
+			"wrongAccount": "Deze uitnodiging is voor <invited>{{invitedEmail}}</invited>, maar je bent ingelogd als <email>{{email}}</email>.",
+			"useOtherAccount": "Uitloggen en een ander account gebruiken"
 		},
 		"onboarding": {
 			"pageTitle": "Welkom bij Margaya",
@@ -897,7 +900,7 @@
 		},
 		"layout": {
 			"headline": "Zie het hele project. Pak de volgende taak op.",
-			"lede": "Zelf gehoste projectbeheersoftware voor teams die van snelle, rustige tools houden."
+			"lede": "Projectmanagement en productie op één snelle, zelf gehoste plek."
 		},
 		"device": {
 			"approve": "Goedkeuren",
@@ -1505,7 +1508,7 @@
 			"projectNameHint": "De naam van je project",
 			"projectNamePlaceholder": "Voer projectnaam in",
 			"keyLabel": "Sleutel",
-			"keyHint": "Gebruikt voor ticket-ID's (bijv. {{slug}}-123)",
+			"keyHint": "Wordt gebruikt in taak-ID's, bijvoorbeeld {{slug}}-123",
 			"keyPlaceholder": "PRO",
 			"descriptionLabel": "Beschrijving",
 			"descriptionHint": "Een korte beschrijving van je project",
@@ -2381,7 +2384,7 @@
 			"webhookSecretHintOptional": "Optioneel. Margaya ondertekent de verzoektekst wanneer er een geheim is ingesteld.",
 			"connectWebhook": "Webhook verbinden",
 			"workspaceRulesTitle": "Bezorgingsregels per werkruimte",
-			"workspaceRulesDescription": "Hergebruik je globale kanalen en bepaal vervolgens welke werkruimtes en projecten accountmeldingen mogen versturen.",
+			"workspaceRulesDescription": "Berichten via e-mail, ntfy, Gotify en webhook worden alleen verstuurd voor de werkruimtes die je hier aanzet.",
 			"workspaceCardHint": "Kies welke kanalen deze werkruimte mag gebruiken voor accountmeldingen.",
 			"workspaceEnabledLabel": "Meldingen inschakelen voor {{workspaceName}}",
 			"eventPreferencesTitle": "Stuur mij meldingen over",
@@ -2528,7 +2531,9 @@
 			"pushLoadFailed": "Je pushinstellingen konden niet worden geladen. Laad deze pagina opnieuw om het nog eens te proberen.",
 			"emailSendsTo": "Wordt verzonden naar {{email}}.",
 			"pushDesktopTitle": "Bureaubladmeldingen",
-			"pushDesktopDescription": "Margaya Desktop toont meldingen op deze computer, ook als het venster gesloten is. Gebruik de meldingsinstellingen van je systeem om ze uit te zetten of hun weergave te wijzigen."
+			"pushDesktopDescription": "Margaya Desktop toont meldingen op deze computer, ook als het venster gesloten is. Gebruik de meldingsinstellingen van je systeem om ze uit te zetten of hun weergave te wijzigen.",
+			"noWorkspaceSends": "Je kanalen staan aan, maar nog geen enkele werkruimte mag er iets naartoe sturen. Er komt dus niets aan.",
+			"allowWorkspaces": "Mijn werkruimtes toestaan"
 		},
 		"workspaceRoles": {
 			"pageTitle": "Rollen",
@@ -5339,7 +5344,7 @@
 				"priority": "Prioriteit",
 				"daysFromRun": "dagen nadat de regel is uitgevoerd",
 				"comment": "Reactie",
-				"subtaskTitle": "Titel van subtaak",
+				"subtaskTitle": "Titel van de subtaak",
 				"cycle": "Cyclus",
 				"module": "Module",
 				"roles": "Rollen",
@@ -5934,7 +5939,8 @@
 				"getStarted": "aan de slag instellen checklist onboarding implementatie live gaan voortgang",
 				"extensions": "extensies apps insluiten frame iframe tabblad knop integratie token",
 				"planning": "mrp materiaalbehoefte bestellen levertijd prognose verwachte vraag werklijst"
-			}
+			},
+			"billingOff": "Deze server heeft geen facturering. Zelf gehoste Margaya bevat elke functie gratis."
 		},
 		"groups": {
 			"title": "Groepen",
@@ -6394,7 +6400,9 @@
 			"scope": "In",
 			"newBlankProject": "Nieuw leeg project",
 			"newProjectFromTemplate": "Nieuw project op basis van sjabloon…",
-			"goToModule": "Ga naar {{name}}"
+			"goToModule": "Ga naar {{name}}",
+			"emptyInProject": "Niets gevonden in {{project}}.",
+			"searchWorkspace": "In de hele werkruimte zoeken"
 		},
 		"notifications": "Meldingen",
 		"sidebar": {
@@ -6434,7 +6442,8 @@
 				"fallback": "Resultaten",
 				"page": "Pagina's",
 				"whiteboard": "Tekenborden"
-			}
+			},
+			"allTasks": "Openen in taken zoeken"
 		},
 		"userMenu": {
 			"signedOutSuccess": "Succesvol uitgelogd",
@@ -6487,7 +6496,7 @@
 				"openCommandPalette": "Opdrachtpalet openen",
 				"globalSearch": "Globaal zoeken",
 				"showShortcuts": "Sneltoetsen tonen",
-				"closeModal": "Venster/popover sluiten",
+				"closeModal": "Een venster of menu sluiten",
 				"createTask": "Taak aanmaken",
 				"createProject": "Project aanmaken",
 				"createWorkspace": "Werkruimte aanmaken",
@@ -6525,7 +6534,8 @@
 				"taskCopyLink": "Taaklink kopiëren",
 				"taskCopyBranch": "Branchnaam van de taak kopiëren",
 				"taskDelete": "Taak verwijderen",
-				"moveBetweenCards": "Wisselen tussen kaarten op het bord"
+				"moveBetweenCards": "Wisselen tussen kaarten op het bord",
+				"toggleHints": "Tips voor dit scherm tonen of verbergen"
 			}
 		},
 		"favorites": {
@@ -7012,7 +7022,11 @@
 			"openGauge": "Meetmiddel openen",
 			"openDocument": "Document openen",
 			"openRisk": "Risico openen",
-			"openRequest": "Verzoek openen"
+			"openRequest": "Verzoek openen",
+			"openRecord": "Record openen",
+			"openCycle": "Cyclus openen",
+			"openAutomation": "Automatiseringsinstellingen openen",
+			"openAiSettings": "AI-instellingen openen"
 		}
 	},
 	"activity": {
@@ -7723,16 +7737,16 @@
 		},
 		"subtasks": {
 			"title": "Subtaken",
-			"inputPlaceholder": "Titel subtaak...",
+			"inputPlaceholder": "Titel van de subtaak...",
 			"addAction": "Toevoegen",
 			"empty": "Nog geen subtaken",
-			"createError": "Aanmaken subtaak mislukt",
+			"createError": "Subtaak aanmaken mislukt",
 			"deleteSuccess": "Taak succesvol verwijderd",
 			"deleteError": "Verwijderen taak mislukt",
 			"deleteDialogTitle": "Taak verwijderen?",
 			"deleteDialogDescription": "De taak en de subtaken ervan worden naar de prullenbak van het project verplaatst. Je kunt ze herstellen via Recent verwijderd in de projectinstellingen.",
 			"deleteAction": "Taak verwijderen",
-			"completeAria": "Markeer subtaak als voltooid",
+			"completeAria": "Subtaak als voltooid markeren",
 			"noCompletedColumn": "Voeg een kolom Voltooid toe in de workflow-instellingen om subtaken als voltooid te markeren",
 			"addedExisting": "{{key}} toegevoegd als subtaak",
 			"addExisting": "Bestaande toevoegen",
@@ -8787,7 +8801,8 @@
 			},
 			"noDueDate": "Geen einddatum",
 			"reorderError": "Projecten opnieuw ordenen mislukt",
-			"emptyDescriptionGuest": "Je bent nog niet aan een project toegevoegd. Vraag de persoon die je heeft uitgenodigd om je toe te voegen."
+			"emptyDescriptionGuest": "Je bent nog niet aan een project toegevoegd. Vraag de persoon die je heeft uitgenodigd om je toe te voegen.",
+			"nextDueDate": "Eerstvolgende taak"
 		},
 		"search": {
 			"pageTitle": "Zoeken",
@@ -8806,12 +8821,13 @@
 			"suggestionBug": "Bug",
 			"suggestionFeature": "Functie",
 			"suggestionInProgress": "In behandeling",
-			"suggestionCompleted": "Voltooid"
+			"suggestionCompleted": "Voltooid",
+			"browseAll": "Alle taken bekijken"
 		},
 		"create": {
 			"pageTitle": "Werkruimte aanmaken",
 			"heading": "Maak een nieuwe werkruimte",
-			"subtitle": "Werkruimtes zijn gedeelde omgevingen waar teams samenwerken aan projecten en taken.",
+			"subtitle": "Een werkruimte brengt je team, de projecten en de fabriek samen op één gedeelde plek.",
 			"nameLabel": "Naam werkruimte",
 			"namePlaceholder": "Voer naam in",
 			"descriptionLabel": "Beschrijving (optioneel)",
@@ -9171,7 +9187,7 @@
 		"scenes": {
 			"hero": {
 				"caption": "Typ een taak met @persoon, !prioriteit en #label, en Margaya maakt er eigenschappen van.",
-				"description": "Demo: een cursor typt ‘Login-doorverwijzing repareren @adam !high #bug’ in de invoerbalk van Te doen. Chips voor Adam Reyes, prioriteit Hoog en het label bug verschijnen. Enter zet de taak in Te doen. De taak wordt naar In behandeling gesleept en een klik opent het taakpaneel met status, prioriteit, toegewezen persoon en label."
+				"description": "Demo: een cursor typt ‘Login-doorverwijzing repareren @adam !high #bug’ in de invoerbalk van Te doen. Chips voor Adam Reyes, prioriteit Hoog en het label bug verschijnen. Enter zet de taak in Te doen. De taak wordt naar In behandeling gesleept en een klik opent het taakpaneel met status, prioriteit, toegewezen persoon en label. Een werkorder voor stalen beugels, WO-00042, is een kaart op hetzelfde bord."
 			},
 			"viewBoard": {
 				"caption": "Sleep een kaart naar een andere kolom en de status gaat mee.",
@@ -9284,6 +9300,18 @@
 			"plant": {
 				"caption": "De werkvloer, live: meld stuks en ze staan op voorraad. Een machine stopt en er gaat een onderhoudsorder open.",
 				"description": "Een werkvloerscherm voor fabriek 1. Een operator meldt 10 goede stuks op werkorder WO-00042, die daarna 42 van 50 goed toont, en de voorraad gaat van 120 naar 130. Dan stopt machine CNC 2 vanzelf, de status wordt Stilstand en onderhoudsorder MO-00017 verschijnt."
+			},
+			"viewSchedule": {
+				"caption": "Een machine stopt, en de volgende planning schuift het werk op tot die weer draait.",
+				"description": "Demo: de tijdlijn van Planning toont werkorders als balken, één rij per werkplek, van woensdag tot en met de dinsdag erna. Machine CNC 2 ligt stil tot donderdagmiddag. De cursor klikt op Opnieuw plannen, en het werk op CNC 2 schuift naar later, samen met het spuitwerk dat erop wacht."
+			},
+			"worklist": {
+				"caption": "De planning zegt wat er tekortkomt en waarom. Jij bepaalt wat een order wordt.",
+				"description": "Demo: de werklijst van Materiaalplanning toont wat je moet inkopen, maken, vervroegen of uitstellen, steeds met de reden erbij. De cursor klikt op Order aanmaken naast 40 stalen beugels. De regel verdwijnt uit de lijst en een melding zegt dat conceptwerkorder WO-00052 is aangemaakt."
+			},
+			"trace": {
+				"caption": "Volg een partij terug naar de levering en verder naar de klanten.",
+				"description": "Demo: de pagina van partij L-2412-07, stalen beugels. De cursor opent het tabblad Traceren. Een schema tekent zich van begin tot eind: de ontvangsten RC-00018 en RC-00021, de partijen staalplaat en verf die ermee binnenkwamen, werkorder WO-00042 die ze gebruikte, de partij beugels en de twee zendingen waarmee die naar klanten ging."
 			}
 		},
 		"demo": {
@@ -9302,7 +9330,10 @@
 					"projects": "Projecten",
 					"pages": "Pagina's",
 					"analytics": "Analyse",
-					"settings": "Instellingen"
+					"settings": "Instellingen",
+					"production": "Productie",
+					"scheduling": "Planning",
+					"inventory": "Voorraad"
 				},
 				"panel": {
 					"projects": "Projecten",
@@ -9327,7 +9358,8 @@
 				"website": "Website",
 				"mobile": "Mobiele app",
 				"platform": "Platform-API",
-				"handbook": "Teamhandboek"
+				"handbook": "Teamhandboek",
+				"launch": "Productlancering"
 			},
 			"people": {
 				"adam": {
@@ -9404,8 +9436,11 @@
 					"contrast": "Kleurcontrast in instellingen controleren",
 					"export": "CSV-export toevoegen aan rapporten",
 					"cache": "Projectlijsten op de server cachen",
-					"darkMode": "Donkere modus voor de docs uitbrengen"
-				}
+					"darkMode": "Donkere modus voor de docs uitbrengen",
+					"workOrder": "WO-00042 Beugel, staal",
+					"packaging": "Nieuwe verpakking goedkeuren"
+				},
+				"launchKey": "PL"
 			},
 			"views": {
 				"projectKey": "WEB",
@@ -10329,13 +10364,147 @@
 						}
 					}
 				}
+			},
+			"schedule": {
+				"place": "Planning",
+				"tabs": {
+					"timeline": "Tijdlijn",
+					"board": "Bord",
+					"staffing": "Bezetting",
+					"capacity": "Capaciteit"
+				},
+				"planAgain": "Opnieuw plannen",
+				"planned": "Zojuist gepland",
+				"changed": "CNC 2 ligt stil sinds de laatste planning",
+				"centers": "Werkplekken",
+				"names": {
+					"drill": "Kolomboor",
+					"pack": "Inpakken"
+				},
+				"down": "Ligt stil · MO-00017",
+				"jobs": {
+					"cut": "Snijden",
+					"weld": "Lassen",
+					"mill": "Frezen",
+					"drill": "Boren",
+					"paint": "Spuiten",
+					"pack": "Inpakken"
+				},
+				"legend": {
+					"ready": "Gereed om te starten",
+					"progress": "In uitvoering",
+					"waiting": "Wacht",
+					"closed": "Gesloten"
+				}
+			},
+			"worklist": {
+				"place": "Materiaalplanning",
+				"tabs": {
+					"worklist": "Werklijst",
+					"planned": "Geplande orders",
+					"demand": "Verwachte vraag"
+				},
+				"run": "Planning uitvoeren",
+				"open": "Open ({{count}})",
+				"lastRun": "Laatste run vandaag, 06:00",
+				"create": "Order aanmaken",
+				"apply": "Toepassen",
+				"dismiss": "Negeren",
+				"kinds": {
+					"order": "Bestellen",
+					"make": "Maken",
+					"expedite": "Vervroegen",
+					"defer": "Uitstellen"
+				},
+				"pieces": "{{count}} stuks",
+				"items": {
+					"bracket": {
+						"name": "Beugel, staal",
+						"why": "Tekort van 40 in week 44: order SO-00012",
+						"due": "Nodig op 26 okt"
+					},
+					"sheet": {
+						"name": "Staalplaat, 3 mm",
+						"why": "Tekort van 120 in week 43: onderdelen voor WO-00045",
+						"due": "Nodig op 19 okt"
+					},
+					"frame": {
+						"name": "Achterframe",
+						"why": "Nodig in week 43. Naar voren halen: WO-00045",
+						"due": "28 okt → 21 okt"
+					},
+					"paint": {
+						"name": "Verf, groen",
+						"why": "Vanaf week 45 onder de veiligheidsvoorraad",
+						"due": "Nodig op 2 nov"
+					},
+					"hinge": {
+						"name": "Scharnierplaat",
+						"why": "Niet nodig vóór week 46. Naar later verplaatsen: WO-00051",
+						"due": "30 okt → 9 nov"
+					},
+					"bolts": {
+						"name": "Bout, M8",
+						"why": "Tekort van 400 in week 46: onderdelen voor WO-00051",
+						"due": "Nodig op 9 nov"
+					}
+				},
+				"toast": "Conceptwerkorder WO-00052 aangemaakt"
+			},
+			"trace": {
+				"place": "Partijen",
+				"lot": "L-2412-07",
+				"item": "Beugel, staal",
+				"status": "Op voorraad",
+				"tabs": {
+					"lot": "Partij",
+					"trace": "Traceren",
+					"movements": "Bewegingen",
+					"history": "Geschiedenis"
+				},
+				"madeFrom": "Gemaakt van",
+				"sentOut": "Verzonden",
+				"where": "Waar het ligt",
+				"rack": "Rek B-03",
+				"made": "Gemaakt met",
+				"order": "Werkorder WO-00042",
+				"good": "Houdbaar tot en met",
+				"noExpiry": "Geen houdbaarheidsdatum",
+				"receiptA": {
+					"title": "RC-00018",
+					"detail": "Harbour Metals"
+				},
+				"receiptB": {
+					"title": "RC-00021",
+					"detail": "Quillon Paints"
+				},
+				"materialA": {
+					"title": "S-8841",
+					"detail": "Staalplaat"
+				},
+				"materialB": {
+					"title": "P-0412",
+					"detail": "Verf, groen"
+				},
+				"job": {
+					"title": "WO-00042",
+					"detail": "Snijden, lassen, spuiten"
+				},
+				"shipmentA": {
+					"title": "SH-00031",
+					"detail": "Kestrel Marine"
+				},
+				"shipmentB": {
+					"title": "SH-00034",
+					"detail": "Harrow Valley"
+				}
 			}
 		},
 		"home": {
 			"hero": {
 				"title": "Plan het werk.",
 				"titleAccent": "Schrap het gedoe.",
-				"description": "Margaya brengt taken, cyclussen, docs en triage samen in één snelle werkruimte, met een AI-assistent die je kunt inschakelen om vragen te beantwoorden en wijzigingen door te voeren. Typ een taak, breng hem verder en ga terug naar het echte werk.",
+				"description": "Margaya is één plek voor teams en fabrieken. Plan projecten, schrijf de docs, stuur de werkvloer aan en volg de voorraad, allemaal op je eigen server. Zet alleen aan wat je gebruikt.",
 				"primaryCta": "Aan de slag",
 				"secondaryCta": "Zelf hosten"
 			},
@@ -10359,27 +10528,28 @@
 				}
 			},
 			"views": {
-				"eyebrow": "Weergaven",
-				"title": "Eén project, vijf manieren om ernaar te kijken.",
-				"description": "Bord, lijst, spreadsheet, kalender en Gantt delen dezelfde taken. Wisselen van weergave betekent nooit werk kopiëren.",
+				"eyebrow": "Zie het werk",
+				"title": "Eén plek, elke manier om naar het werk te kijken.",
+				"description": "Bord, kalender en Gantt tonen dezelfde taken. Een werkorder is ook een kaart op het bord, en de machineplanning laat zien wanneer elke klus draait.",
 				"tabsLabel": "Projectindelingen",
 				"tabs": {
 					"board": "Bord",
 					"list": "Lijst",
 					"spreadsheet": "Spreadsheet",
 					"calendar": "Kalender",
-					"gantt": "Gantt"
+					"gantt": "Gantt",
+					"schedule": "Machineplanning"
 				}
 			},
 			"plan": {
 				"eyebrow": "Plannen",
-				"title": "Cyclussen, modules en inschattingen, als je ze wilt.",
-				"description": "Deel werk in tijdvakken en thema's in en zie de voortgang live. Dagelijkse taken blijven net zo licht als voorheen."
+				"title": "Plan het project. Plan de fabriek.",
+				"description": "Schrijf het plan op een pagina naast de taken, verdeel het werk over cyclussen en zie hoe er steeds minder overblijft. Voor de fabriek vergelijkt Margaya orders met de voorraad en vertelt je wat je moet maken, wat je moet inkopen en waarom."
 			},
 			"ai": {
 				"eyebrow": "AI",
 				"title": "Vraag het. Laat het bouwen. Jij bevestigt.",
-				"description": "Vraag het AI antwoordt op basis van je actuele taken, met grafieken en de taken die het gebruikte. De modus Bouwen zet een verzoek om in wijzigingen die je controleert en bevestigt, en agents pakken taken op zoals teamgenoten."
+				"description": "Stel vragen over taken, orders en voorraad en krijg een antwoord met bronnen. De modus Bouwen zet een verzoek om in wijzigingen, en jij bevestigt ze voordat er iets wordt opgeslagen. AI staat uit tot jij het aanzet en draait op het model dat je kiest."
 			},
 			"ownIt": {
 				"eyebrow": "In eigen hand",
@@ -10425,7 +10595,7 @@
 				"items": {
 					"selfHost": {
 						"question": "Kan ik Margaya zelf hosten?",
-						"answer": "Ja. Draai het met Docker Compose op één server, of op Kubernetes met de officiële Helm-chart. Je hebt één app-container en een PostgreSQL-database nodig. De installatiegids behandelt omgevingsvariabelen, opslag en reverse proxy's."
+						"answer": "Ja. Draai het met Docker Compose op één server, of op Kubernetes met de officiële Helm-chart. Je hebt één app-container en een PostgreSQL-database nodig. Redis is optioneel. De installatiegids behandelt omgevingsvariabelen, opslag en reverse proxy's."
 					},
 					"data": {
 						"question": "Van wie is mijn data?",
@@ -10441,7 +10611,7 @@
 					},
 					"ai": {
 						"question": "Heeft Margaya AI, en staat het standaard aan?",
-						"answer": "Ja, en nee. Vraag het AI, de modus Bouwen, schrijfhulp, triagesuggesties en AI-agents zijn ingebouwd, maar blijven uit tot een instantiebeheerder een model koppelt en een werkruimte AI inschakelt. Elke wijziging die de AI voorstelt, zie je eerst en kun je ongedaan maken."
+						"answer": "Ja, en het staat standaard uit. Een beheerder koppelt eerst een model: Claude, of een model dat je zelf draait met Ollama of vLLM. De AI leest alleen wat degene die de vraag stelt al mag zien. In de modus Bouwen bevestig je elke wijziging voordat die wordt opgeslagen, en je kunt die een uur lang ongedaan maken."
 					},
 					"manufacturing": {
 						"question": "Kan ik een fabriek runnen met Margaya?",
@@ -10541,6 +10711,25 @@
 				},
 				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Gemaakt om zelf te hosten"
+			},
+			"run": {
+				"eyebrow": "De werkdag",
+				"title": "Iedereen weet wat er hierna komt.",
+				"description": "De inbox brengt je wat een antwoord nodig heeft. Op de werkvloer starten mensen een klus en melden ze goede stuks op een telefoon, een tablet of een gedeeld scherm, en iedereen ziet het meteen als een machine stopt."
+			},
+			"know": {
+				"eyebrow": "Weet wat er gebeurd is",
+				"title": "Maak de grafiek. Traceer de partij.",
+				"description": "Maak grafieken van je taken en zie in het auditlog wie wat heeft gewijzigd. In de fabriek volg je elke partij terug naar de levering waar die uit komt en verder naar de klanten die hem kregen."
+			},
+			"tours": {
+				"views": "Meer over weergaven",
+				"plan": "Meer over plannen",
+				"docs": "Meer over docs",
+				"automate": "Meer over integraties",
+				"ai": "Meer over AI",
+				"manufacturing": "Meer over productie",
+				"selfHost": "Meer over zelf hosten"
 			}
 		},
 		"pages": {
@@ -10628,6 +10817,10 @@
 					"keyboard": {
 						"title": "Alles zit onder een sneltoets.",
 						"body": "Druk op Ctrl K om te zoeken, te springen en opdrachten uit te voeren. Losse toetsen doen de rest."
+					},
+					"yourWork": {
+						"title": "Jouw werk, uit alle projecten",
+						"body": "Voor elke vraag een lijst: wat aan jou is toegewezen, wat je hebt aangemaakt en wat je volgt, met status, prioriteit en einddatum."
 					}
 				},
 				"cta": {
@@ -10767,7 +10960,7 @@
 					},
 					"agents": {
 						"title": "AI-agents",
-						"body": "Agents zijn leden aan wie je taken kunt toewijzen. Ze vragen het aan een mens als ze vastlopen, wachten op goedkeuring voordat ze schrijven, draaien volgens een schema en kunnen tools gebruiken van andere MCP-servers die je koppelt."
+						"body": "Agents zijn leden aan wie je taken kunt toewijzen. Ze vragen het aan een mens als ze vastlopen, wachten op goedkeuring vóór riskante wijzigingen, draaien volgens een schema en kunnen tools gebruiken van andere MCP-servers die je koppelt. Je kunt ook elke wijziging op goedkeuring laten wachten."
 					},
 					"privacy": {
 						"title": "Jouw model, jouw regels",
@@ -10817,7 +11010,7 @@
 				"sections": {
 					"floor": {
 						"title": "Een werkvloer die zichzelf meldt",
-						"body": "Operators starten een opdracht, volgen de stappen en melden goede en afgekeurde stuks op een telefoon, een tablet of een gedeeld scherm. Voorraad, werkplanning en elk open scherm worden meteen bijgewerkt."
+						"body": "Operators starten een opdracht, volgen de stappen en melden goede en afgekeurde stuks op een telefoon, een tablet of een gedeeld scherm. Voorraad, werkplanning en elk open scherm, ook de schermen aan de muur, worden meteen bijgewerkt."
 					},
 					"plan": {
 						"title": "Plannen met echte cijfers",
@@ -11407,7 +11600,9 @@
 			"firm": "Vaste geplande order voor week {{week}}: zet die om in een order",
 			"fenced": "Binnen de bevroren periode (week {{week}}): zet dit om in een order",
 			"more_one": "en nog {{count}}",
-			"more_other": "en nog {{count}}"
+			"more_other": "en nog {{count}}",
+			"lateStart_one": "(had {{count}} dag geleden gestart moeten zijn)",
+			"lateStart_other": "(had {{count}} dagen geleden gestart moeten zijn)"
 		},
 		"runs": {
 			"run": "Planning uitvoeren",
@@ -14123,7 +14318,7 @@
 				"confirmPassword": "Bevestig je wachtwoord",
 				"continue": "Doorgaan",
 				"setupTitle": "Voeg Margaya toe aan je authenticator-app",
-				"setupHint": "Voer deze instelsleutel in je authenticator-app in en typ daarna de 6-cijferige code die de app toont.",
+				"setupHint": "Scan deze code met je authenticator-app of voer de instelsleutel met de hand in. Typ daarna de 6-cijferige code die de app toont.",
 				"setupKey": "Instelsleutel",
 				"openApp": "Openen in een authenticator-app op dit apparaat",
 				"code": "Verificatiecode",
@@ -14140,7 +14335,8 @@
 				"requiredHint": "Deze server vereist tweestapsverificatie, dus die kan niet worden uitgeschakeld. Als je je apparaat en herstelcodes kwijtraakt, kan een instantiebeheerder die opnieuw instellen.",
 				"setupRequiredTitle": "Stel tweestapsverificatie in om door te gaan",
 				"setupRequiredHint": "Deze server vereist tweestapsverificatie voor elk account met een wachtwoord. Je hebt een authenticator-app nodig.",
-				"signOutInstead": "In plaats daarvan uitloggen"
+				"signOutInstead": "In plaats daarvan uitloggen",
+				"qrLabel": "Code om te scannen met je authenticator-app"
 			},
 			"challenge": {
 				"title": "Tweestapsverificatie",
@@ -14806,11 +15002,11 @@
 			"description": "Kant-en-klare beschrijvingen. Kort ze gerust in als dat nodig is, maar laat de feiten zoals ze zijn.",
 			"long": {
 				"label": "Ongeveer 150 woorden",
-				"text": "Margaya is een opensource platform voor projectmanagement, gemaakt voor teams die werk willen plannen en opleveren zonder dat de tool zelf een baan wordt. Taken gaan door bord-, lijst-, spreadsheet-, kalender- en Gantt-weergaven van dezelfde gegevens. Cyclussen, modules, inschattingen en een intake-inbox zijn er wanneer een team planning nodig heeft, en blijven uit de weg wanneer dat niet zo is. Teams schrijven samen documenten naast hun taken, verzamelen verzoeken op openbare borden en volgen de voortgang met analyses en een auditlog. Een REST API met een OpenAPI-beschrijving, webhooks, een MCP-server en integraties met GitHub, Gitea, Slack, Discord en meer verbinden Margaya met de rest van de tools van een team. De interface is beschikbaar in 20 talen. Margaya wordt uitgebracht onder de GNU AGPL-3.0, met een commerciële licentie voor gebruik zonder de voorwaarden daarvan, en draait op één server met Docker, of op Kubernetes met Helm."
+				"text": "Margaya is een opensource platform voor projectmanagement en productie, gemaakt voor teams die werk willen plannen en opleveren zonder dat de tool zelf een baan wordt. Taken gaan door bord-, lijst-, spreadsheet-, kalender- en Gantt-weergaven van dezelfde gegevens. Cyclussen, modules, inschattingen en een intake-inbox zijn er wanneer een team planning nodig heeft, en blijven uit de weg wanneer dat niet zo is. Teams schrijven samen documenten naast hun taken, verzamelen verzoeken op openbare borden en volgen de voortgang met analyses en een auditlog. Een fabriek kan modules voor artikelen, voorraad, inkoop, productie, planning, kwaliteit, onderhoud, verkoop en service één voor één aanzetten, met dezelfde taken, pagina's en permissies. Een REST API met een OpenAPI-beschrijving, webhooks, een MCP-server en integraties met GitHub, Gitea, Slack, Discord en meer verbinden Margaya met de rest van de tools van een team. De interface is beschikbaar in 20 talen. Margaya wordt uitgebracht onder de GNU AGPL-3.0, met een commerciële licentie voor gebruik zonder de voorwaarden daarvan, en draait op één server met Docker, of op Kubernetes met Helm."
 			},
 			"short": {
 				"label": "Ongeveer 50 woorden",
-				"text": "Margaya is een opensource platform voor projectmanagement voor teams die duidelijk eigenaarschap willen zonder zware processen. Plan werk op borden, lijsten, spreadsheets, kalenders en Gantt-diagrammen, schrijf documenten naast de taken en koppel je tools via een REST API en MCP. Draai het op je eigen server, gratis en open source onder de GNU AGPL-3.0."
+				"text": "Margaya is één opensource werkruimte voor teams en fabrieken die duidelijk eigenaarschap willen zonder zware processen. Plan werk op borden, lijsten, spreadsheets, kalenders en Gantt-diagrammen, schrijf documenten naast de taken, stuur de fabriek aan met werkorders, voorraad en een werkvloerpagina, en koppel je tools via een REST API en MCP. Draai het op je eigen server, gratis en open source onder de GNU AGPL-3.0."
 			},
 			"title": "Standaardteksten"
 		},
@@ -14916,7 +15112,7 @@
 			"doTitle": "Graag wel",
 			"title": "Het merk gebruiken"
 		},
-		"headline": "Margaya is opensource projectmanagement dat je op je eigen server kunt draaien.",
+		"headline": "Margaya is opensource software voor projectmanagement en productie die je op je eigen server kunt draaien.",
 		"intro": "Korte en lange beschrijvingen, logo's, screenshots, kleuren en lettertypen, klaar voor artikelen, video's en presentaties. Alles op deze pagina mag worden gebruikt voor redactionele berichtgeving over Margaya.",
 		"logos": {
 			"description": "Gebruik het woordmerk overal waar er ruimte voor is, en het icoon waar de ruimte krap is. Elk bestand heeft een vast adres waarnaar je kunt linken.",
@@ -17409,6 +17605,12 @@
 				"discount_percent": "Korting %",
 				"lot_number": "Partijnummer"
 			}
+		},
+		"off": {
+			"noAccess": "Je hebt een permissie nodig om AI in deze werkruimte te gebruiken.",
+			"manager": "AI staat uit in deze werkruimte.",
+			"openSettings": "AI-instellingen openen",
+			"member": "AI staat uit in deze werkruimte. Een beheerder kan het aanzetten."
 		}
 	},
 	"inspections": {
@@ -28655,7 +28857,7 @@
 		"title": "Kostenbeheer",
 		"exchange": {
 			"title": "Wisselkoersen",
-			"hint": "Wat één eenheid van een valuta waard is in {{company}}, de bedrijfsvaluta. Werkorders gebruiken ze wanneer de tarieven hierboven in een andere valuta staan. Elke kostenpost behoudt de koers die is gebruikt.",
+			"hint": "Wat één eenheid van een valuta waard is in {{company}}, de bedrijfsvaluta. Inkopen, verkoopdocumenten en werkorders in een andere valuta gebruiken ze, tegen de koers van hun dag. Elk document behoudt de koers die is gebruikt.",
 			"empty": "Nog geen wisselkoersen.",
 			"row": "1 {{currency}} = {{rate}} {{company}}",
 			"currency": "Valuta",
@@ -29028,7 +29230,10 @@
 			"noMtbf": "Geen storingen met draaitijd in deze periode.",
 			"periodTooLong": "De periode mag hoogstens 2 jaar lang zijn.",
 			"periodYear": "Kies datums tussen 2000 en 2100.",
-			"footnoteHeard": "Stilstand telt de tijd dat een order met impact Stilstand een werkplek stillegde; overlappende orders tellen één keer. Reparatietijd loopt van het begin van het werk (of het aanmaken van de order) tot de afronding. De tijd tussen storingen is de draaitijd gedeeld door het aantal reparatieorders: zolang de machine van een werkplek signalen gaf, komt de draaitijd uit die signalen, en voor de rest uit de werktijden min stilstand."
+			"footnoteHeard": "Stilstand telt de tijd dat een order met impact Stilstand een werkplek stillegde; overlappende orders tellen één keer. Reparatietijd loopt van het begin van het werk (of het aanmaken van de order) tot de afronding. De tijd tussen storingen is de draaitijd gedeeld door het aantal reparatieorders: zolang de machine van een werkplek signalen gaf, komt de draaitijd uit die signalen, en voor de rest uit de werktijden min stilstand.",
+			"preventiveOverdue": "Preventief, achterstallig",
+			"preventiveDueToday": "Preventief, vandaag gepland",
+			"preventiveDueSoon": "Preventief, deze week gepland"
 		},
 		"orderForm": {
 			"asset": "Bedrijfsmiddel",
@@ -29209,7 +29414,8 @@
 			"what": "Wat is er mis?",
 			"where": "Waar?",
 			"intro": "Vertel onderhoud wat er mis is. Ze zien het meteen.",
-			"optional": "Optionele details"
+			"optional": "Optionele details",
+			"offAction": "Instellingen openen"
 		},
 		"scoreboard": {
 			"alert": "Vraagt aandacht",
@@ -30603,8 +30809,8 @@
 				"all": "Alle",
 				"allSources": "Elke herkomst"
 			},
-			"emptyTitle": "Nog geen inspectiepartijen",
-			"emptyDescription": "Partijen worden geopend vanuit ontvangsten, bewerkingen en afgeronde orders met een actief plan, of met de hand.",
+			"emptyTitle": "Geen openstaande inspectiepartijen",
+			"emptyDescription": "Partijen worden geopend vanuit ontvangsten, bewerkingen en afgeronde orders met een actief plan, of met de hand. Partijen waarover al is besloten, vind je onder Status.",
 			"emptyFilteredTitle": "Geen partijen gevonden",
 			"emptyFilteredDescription": "Probeer een andere zoekopdracht of een ander filter.",
 			"notFoundTitle": "Partij niet gevonden",
@@ -31571,7 +31777,8 @@
 			"supplier_return": "Retour naar leverancier",
 			"service_return": "Klantretour",
 			"item": "Artikel",
-			"inventory_lot": "Partij of serienummer"
+			"inventory_lot": "Partij of serienummer",
+			"inspection_lot": "Inspectiepartij"
 		},
 		"recordNcrs": {
 			"title": "Afwijkingsrapporten",
@@ -31683,8 +31890,7 @@
 			"grrOfTolerance": "Gauge R&R is {{percent}}% van de tolerantie",
 			"grrOfStudy": "Gauge R&R is {{percent}}% van de variatie in de analyse",
 			"ndc": "ndc",
-			"ndcLong_one": "{{count}} onderscheidbare categorie",
-			"ndcLong_other": "{{count}} onderscheidbare categorieën",
+			"ndcLong": "{{count}} onderscheidbare categorieën",
 			"ndcHint": "5 of meer wordt aanbevolen.",
 			"verdictLabel": "Oordeel",
 			"verdict": {
@@ -33727,8 +33933,8 @@
 	"moduleIntro": {
 		"allDone": "De inrichting is klaar. Verberg deze introductie wanneer je wilt.",
 		"checklist": "Inrichtingschecklist",
-		"dismiss": "Deze introductie verbergen",
-		"dismissed": "Introductie verborgen. Toon hem weer via Help.",
+		"dismiss": "Deze regel verbergen",
+		"dismissed": "Verborgen. Het lampje in de bovenste balk toont de eerste stappen nog steeds.",
 		"glossary": "Begrippenlijst",
 		"modules": {
 			"costing": {
@@ -33792,7 +33998,11 @@
 				"title": "Welkom bij Service"
 			}
 		},
-		"progress": "{{done}} van {{total}} klaar"
+		"progress": "{{done}} van {{total}} klaar",
+		"start": {
+			"text": "Hier is nog niets ingesteld.",
+			"steps": "De eerste stappen bekijken"
+		}
 	},
 	"pdf": {
 		"bom": {
@@ -34985,7 +35195,7 @@
 				"viewFound": "Gevonden",
 				"viewUncounted": "Niet geteld"
 			},
-			"missingDescription": "Misschien is de telling verwijderd, of klopt de link niet.",
+			"missingDescription": "De telling is verwijderd, of je kunt hem niet openen.",
 			"missingTitle": "Telling niet gevonden",
 			"more": "Meer tonen",
 			"new": "Nieuwe telling",
@@ -35282,7 +35492,7 @@
 			"noMatchDescription": "Probeer een andere zoekopdracht of wis de filters.",
 			"noMatchTitle": "Geen documenten gevonden",
 			"noStockPosted": "Alleen aantallen, de voorraad is niet gewijzigd",
-			"notFoundDescription": "Misschien is het document verwijderd, of klopt de link niet.",
+			"notFoundDescription": "Het document is verwijderd, of je kunt het niet openen.",
 			"notFoundTitle": "Document niet gevonden",
 			"number": "Nummer",
 			"numbering": {
@@ -35645,7 +35855,7 @@
 			"itemCount_one": "{{count}} artikel",
 			"itemCount_other": "{{count}} artikelen",
 			"lastCounted": "Laatst geteld",
-			"missingDescription": "Misschien is de locatie verwijderd, of hoort die bij een andere werkruimte.",
+			"missingDescription": "De locatie is verwijderd, of je kunt die niet openen.",
 			"missingTitle": "Locatie niet gevonden",
 			"movementsEmpty": "Er is nog niets deze locatie in- of uitgegaan.",
 			"neverCounted": "Nooit",
@@ -36100,7 +36310,8 @@
 				"average": "Gemiddeld",
 				"incoming": "Binnenkomend op inkooporders",
 				"late": "Te laat, verwacht {{date}}",
-				"due": "Verwacht {{date}}"
+				"due": "Verwacht {{date}}",
+				"coverYear": "Meer dan een jaar dekking"
 			}
 		},
 		"tabs": {
@@ -36133,7 +36344,7 @@
 			"emptyDescription": "Pak voorraad in dozen en op pallets die als één geheel worden verplaatst en verzonden, elk met een eigen label.",
 			"back": "Logistieke eenheden",
 			"missingTitle": "Logistieke eenheid niet gevonden",
-			"missingDescription": "Misschien is de eenheid verwijderd, of klopt de link niet.",
+			"missingDescription": "De eenheid is verwijderd, of je kunt die niet openen.",
 			"failed": "De eenheid kon niet worden gewijzigd",
 			"kinds": {
 				"box": "Doos",
@@ -37725,7 +37936,7 @@
 				"files": "Bestanden",
 				"history": "Geschiedenis",
 				"items": "Artikelen en prijzen",
-				"missingDescription": "De leverancier is verwijderd, of de link klopt niet.",
+				"missingDescription": "De leverancier is verwijderd, of je kunt die niet openen.",
 				"missingTitle": "Leverancier niet gevonden",
 				"none": "Geen",
 				"orders_one": "{{count}} order",
@@ -37997,7 +38208,7 @@
 			},
 			"create": {
 				"title": "Nieuwe factuur",
-				"description": "Kies de leverancier en de orders waarvoor de factuur is. De regels worden ingevuld met wat is binnengekomen en nog niet is gefactureerd.",
+				"description": "Kies de leverancier en de orders waarvoor de factuur is. De regels worden ingevuld met wat is binnengekomen en nog niet is gefactureerd. De eerste factuur van een order neemt ook de instelkosten en verzendkosten mee.",
 				"submit": "Factuur aanmaken",
 				"dateHint": "Leeg betekent vandaag.",
 				"orders": "Orders",
@@ -38041,7 +38252,9 @@
 				"fromOrdersTitle": "Toevoegen uit orders",
 				"fromOrdersHint": "Voegt toe wat op de gekozen orders is ontvangen en nog op geen factuur staat, één regel per orderregel.",
 				"fromOrdersSubmit": "Regels toevoegen",
-				"nothingToAdd": "Niets dat is ontvangen en nog niet is gefactureerd op orders van deze leverancier in deze valuta."
+				"nothingToAdd": "Niets dat is ontvangen en nog niet is gefactureerd op orders van deze leverancier in deze valuta.",
+				"setupCharge": "Instelkosten: {{line}}",
+				"shippingCharge": "Verzendkosten, {{order}}"
 			},
 			"totals": {
 				"subtotal": "Subtotaal",
@@ -38956,7 +39169,8 @@
 				"reportRest": "{{quantity}} goed melden en afronden",
 				"short": "Met minder afronden",
 				"shortReason": "Waarom wordt er met minder afgerond?",
-				"title": "Afronden"
+				"title": "Afronden",
+				"openNext": "{{name}} openen"
 			},
 			"gone": {
 				"description": "De bewerking is verwijderd, of je kunt de order niet zien.",
@@ -39064,7 +39278,9 @@
 				"end": "Mijn dienst beëindigen",
 				"ended_one": "Dienst beëindigd. {{count}} timer gestopt.",
 				"ended_other": "Dienst beëindigd. {{count}} timers gestopt.",
-				"today": "Vandaag: {{time}}"
+				"today": "Vandaag: {{time}}",
+				"endAndClockOut": "Dienst beëindigen en uitklokken",
+				"endOnly": "Alleen mijn werk stoppen"
 			},
 			"someone": "Iemand",
 			"start": {
@@ -40015,7 +40231,9 @@
 				"recordMissing": "Het productiedossier is nog niet opgesteld.",
 				"recordNotConfirmed": "Het productiedossier is nog niet bevestigd.",
 				"recordOutOfDate": "Het productiedossier is gewijzigd nadat het was bevestigd.",
-				"workCenterInactive": "{{workCenter}}, waar {{operation}} wordt gedaan, is uitgeschakeld."
+				"workCenterInactive": "{{workCenter}}, waar {{operation}} wordt gedaan, is uitgeschakeld.",
+				"materialNotIssued_one": "Van één materiaal is minder uitgegeven dan de gereedgekomen stuks hebben verbruikt. Zodra de order gesloten is, kan dat niet meer.",
+				"materialNotIssued_other": "Van {{count}} materialen is minder uitgegeven dan de gereedgekomen stuks hebben verbruikt. Zodra de order gesloten is, kan dat niet meer."
 			},
 			"rules": {
 				"cancelled": "een werkorder wordt geannuleerd",
@@ -40500,7 +40718,7 @@
 				"chooseSupplier": "Kies een leverancier",
 				"supplierOption": "{{name}} ({{days}} dagen)",
 				"noSuppliers": "Nog geen leverancier doet dit proces. Open een leverancier en voeg het toe bij Uitbestede processen.",
-				"quantityHint": "Leeg gelaten: {{quantity}}",
+				"quantityHint": "Laat dit leeg om alle {{quantity}} te sturen.",
 				"done": "Inkooporder {{number}} aangemaakt",
 				"status": {
 					"ordered": "Weg",
@@ -40587,7 +40805,7 @@
 			"delivered": "Geleverd met {{number}}",
 			"from": "Halen van",
 			"toLabel": "Brengen naar",
-			"quantityHint": "Leeg gelaten: {{quantity}}",
+			"quantityHint": "{{quantity}} gevraagd",
 			"cancelTitle": "Aanvraag {{number}} annuleren?",
 			"cancelDescription": "De aanvraag verdwijnt uit de wachtrij van het magazijn en er wordt niets gebracht.",
 			"cancelAction": "Aanvraag annuleren"
@@ -41103,7 +41321,8 @@
 			"notIn": "Je bent niet ingeklokt",
 			"off": {
 				"description": "Een beheerder kan het inschakelen in Personeel, onder Instellingen.",
-				"title": "In- en uitklokken is uitgeschakeld"
+				"title": "In- en uitklokken is uitgeschakeld",
+				"action": "Instellingen openen"
 			},
 			"out": "Uitgeklokt",
 			"shift": "{{name}}, {{from}} tot {{to}}",
@@ -41112,7 +41331,13 @@
 			"today": "Vandaag",
 			"todayPlanned": "Vandaag gepland",
 			"todayTitle": "Tijden van vandaag",
-			"week": "Deze week"
+			"week": "Deze week",
+			"timers": {
+				"title_one": "Er loopt nog een werktimer",
+				"title_other": "Er lopen nog {{count}} werktimers",
+				"description": "Je bent uitgeklokt, maar de tijd op je werk loopt door.",
+				"stop": "Mijn timers stoppen"
+			}
 		},
 		"hours": {
 			"allDepartments": "Alle afdelingen",
@@ -41409,7 +41634,7 @@
 				"removePass": "De eenmalige toestemming van {{name}} intrekken",
 				"title": "Vaardigheden voor deze bewerking",
 				"youMay": "Je mag dit doen",
-				"youMayNot": "Je hebt deze vaardigheid niet"
+				"youMayNot": "Je voldoet hier nog niet aan"
 			},
 			"forGood": "Verloopt nooit",
 			"give": {
@@ -41810,7 +42035,8 @@
 				"updated": "Heeft een aannemer gewijzigd",
 				"deleted": "Heeft een aannemer verwijderd",
 				"skillChanged": "Heeft een vaardigheid van een aannemer gewijzigd"
-			}
+			},
+			"accessEnded": "Toegang beëindigd"
 		},
 		"suggestions": {
 			"new": "Nieuw idee",
@@ -42162,7 +42388,9 @@
 				"footer": "Verstuurd door {{company}}",
 				"greeting": "Beste {{name}},",
 				"greetingNoName": "Goedendag,",
-				"subject": "Factuur {{number}} van {{company}}"
+				"subject": "Factuur {{number}} van {{company}}",
+				"creditSubject": "Creditnota {{number}} van {{company}}",
+				"creditBody": "Hierbij ontvangt u creditnota {{number}}."
 			},
 			"fields": {
 				"billTo": "Factuuradres",
@@ -42180,7 +42408,8 @@
 				"sent": "Verstuurd",
 				"status": "Status",
 				"taxPercent": "Btw",
-				"terms": "Voorwaarden"
+				"terms": "Voorwaarden",
+				"creditReference": "Referentie"
 			},
 			"history": {
 				"changed": "Gewijzigd",
@@ -42267,7 +42496,8 @@
 				"description": "Gebruik dit als het hele bedrag is binnengekomen.",
 				"note": "Notitie",
 				"noteHint": "Bijvoorbeeld de referentie van de bank. Alleen je team ziet dit.",
-				"title": "Factuur {{number}} markeren als betaald"
+				"title": "Factuur {{number}} markeren als betaald",
+				"creditDescription": "Gebruik dit als het geld terug is naar de klant of van een andere factuur is afgetrokken."
 			},
 			"pdf": {
 				"billTo": "Factuuradres",
@@ -42611,7 +42841,8 @@
 				"sortNumber": "Ordernummer",
 				"sortOrderDate": "Laatste orderdatum",
 				"to": "Besteld tot",
-				"toShip": "Te verzenden"
+				"toShip": "Te verzenden",
+				"toInvoice": "Te factureren"
 			},
 			"make": {
 				"action": "Maken of kopen",
@@ -44516,7 +44747,8 @@
 				"labourLine": "Arbeid voor serviceopdracht {{number}}",
 				"submit": "Conceptfactuur maken",
 				"timeDescription": "Een conceptfactuur met de uren en de gebruikte onderdelen. Je kunt haar controleren voordat je haar verstuurt.",
-				"title": "{{number}} factureren"
+				"title": "{{number}} factureren",
+				"hoursHintPart": "Er zijn {{total}} u op de opdracht geboekt, waarvan {{hours}} u factureerbaar."
 			},
 			"late": "Te laat sinds {{date}}",
 			"lines": {
@@ -45445,7 +45677,8 @@
 				"namePlaceholder": "Jaarlijkse servicebeurt",
 				"needUnit": "Kies een installatie.",
 				"needInterval": "Stel maanden, draaiuren of beide in.",
-				"hint": "Bij beide telt wat het eerst komt. Draaiuren worden geteld vanaf de standen van de installatie."
+				"hint": "Bij beide telt wat het eerst komt. Draaiuren worden geteld vanaf de standen van de installatie.",
+				"create": "Plan aanmaken"
 			},
 			"every": {
 				"months_one": "Elke maand",
@@ -45658,13 +45891,15 @@
 	"tips": {
 		"none": "Nog geen tips voor deze pagina.",
 		"card": {
-			"counter": "Tip {{current}} van {{total}}",
+			"counter": "{{current}} van {{total}}",
 			"next": "Volgende",
 			"back": "Terug",
 			"done": "Klaar",
 			"skip": "Overslaan",
 			"never": "Niet meer tonen",
-			"offToast": "Paginatips staan uit. Zet ze weer aan via Help."
+			"offToast": "Paginatips staan uit. Zet ze weer aan via Help.",
+			"marker": "Tip {{number}}: {{title}}",
+			"close": "Deze tip sluiten"
 		},
 		"help": {
 			"show": "Tips voor deze pagina tonen",
@@ -45681,10 +45916,12 @@
 				"tabs": "Alles wat aan jou is toegewezen, gegroepeerd op vervaldatum. Wissel hier van weergave."
 			},
 			"inbox": {
-				"tabs": "Vermeldingen, toewijzingen en updates komen hier binnen. Open er een om ernaartoe te gaan."
+				"tabs": "Vermeldingen, toewijzingen en updates komen hier binnen. Open er een om ernaartoe te gaan.",
+				"toolbar": "Kies <b>Alle</b> of <b>Vermeldingen</b>. Met de knoppen markeer je alles als gelezen, filter je de lijst en zie je wat je hebt uitgesteld of gearchiveerd."
 			},
 			"projects": {
-				"new": "Klik op <b>Project aanmaken</b> om er een te starten vanuit een sjabloon of helemaal opnieuw."
+				"new": "Klik op <b>Project aanmaken</b> om er een te starten vanuit een sjabloon of helemaal opnieuw.",
+				"screen": "Hier staat elk project dat je kunt openen. Klik op de ster van een project om het bij je favorieten te houden."
 			},
 			"board": {
 				"views": "Wissel tussen <b>Bord</b>, <b>Lijst</b>, <b>Kalender</b> en de andere weergaven van dit project.",
@@ -45698,44 +45935,54 @@
 			"task": {
 				"title": "Klik op de titel of de beschrijving om ze te bewerken. Wijzigingen worden vanzelf opgeslagen.",
 				"properties": "Stel hier de status, personen, datums en labels in.",
-				"activity": "Reageer hier. Typ <b>@</b> om iemand te vermelden."
+				"activity": "Reageer hier. Typ <b>@</b> om iemand te vermelden.",
+				"screen": "Eén taak: waar het om gaat, wie het doet en wanneer het klaar moet zijn, en alles wat ermee is gebeurd."
 			},
 			"pages": {
-				"new": "Klik op <b>Nieuwe pagina</b> om notities, specificaties of handleidingen naast het werk te schrijven."
+				"new": "Klik op <b>Nieuwe pagina</b> om notities, specificaties of handleidingen naast het werk te schrijven.",
+				"screen": "Pagina's bevatten de notities, specificaties en handleidingen van dit project. Een pagina kan zelf ook pagina's bevatten."
 			},
 			"page": {
-				"editor": "Typ <b>/</b> voor koppen, lijsten, tabellen, afbeeldingen en meer."
+				"editor": "Typ <b>/</b> voor koppen, lijsten, tabellen, afbeeldingen en meer.",
+				"screen": "Je wijzigingen worden opgeslagen terwijl je typt, en mensen die hier tegelijk zijn, zien ze meteen."
 			},
 			"whiteboards": {
-				"new": "Klik op <b>Nieuw tekenbord</b> om samen te schetsen, te plannen of een workshop te houden."
+				"new": "Klik op <b>Nieuw tekenbord</b> om samen te schetsen, te plannen of een workshop te houden.",
+				"screen": "Tekenborden zijn gedeelde tekeningen. Je kunt met meerdere mensen tegelijk op hetzelfde bord tekenen."
 			},
 			"whiteboard": {
-				"toolbar": "Kies hier een hulpmiddel: pen, vormen, plakbriefjes, tekst en frames."
+				"toolbar": "Kies hier een hulpmiddel: pen, vormen, plakbriefjes, tekst en frames.",
+				"screen": "Wijzigingen worden vanzelf opgeslagen, en je ziet anderen live tekenen."
 			},
 			"settings": {
 				"search": "Zoek elke instelling op naam.",
-				"nav": "Instellingen zijn gegroepeerd: werkruimte, werk, productie, beveiliging, integraties en je account."
+				"nav": "Instellingen zijn gegroepeerd: werkruimte, werk, productie, beveiliging, integraties en je account.",
+				"screen": "Alle instellingen van de werkruimte, de modules en je account, in groepen."
 			},
 			"inspections": {
-				"new": "Klik op <b>Inspectie starten</b> om een checklist in te vullen."
+				"new": "Schrijf de lijsten met controles onder <b>Checklists</b>. Daarna start je vanuit een taak een inspectie met <b>Een inspectie toevoegen</b>.",
+				"screen": "Een inspectie is een checklist die iemand invult: elke controle slaagt, mislukt of legt een meetwaarde vast."
 			},
 			"inspection": {
 				"page": "Beantwoord elke controle. Een mislukte controle kan een afwijkingsrapport opleveren."
 			},
 			"assets": {
 				"new": "Klik op <b>Toevoegen</b> om gereedschap, een machine of een locatie te registreren.",
-				"search": "Zoek op code of naam, of scan een label."
+				"search": "Zoek op code of naam, of scan een label.",
+				"screen": "Gereedschap, machines en plekken, elk met een eigen code, label en geschiedenis."
 			},
 			"assetsAsset": {
-				"sections": "De gegevens, geschiedenis en bestanden van het middel staan in deze secties."
+				"sections": "Eén gereedschap, machine of plek, met de taken en inspecties erbij. Print het label zodat mensen het kunnen scannen."
 			},
 			"itemsItems": {
 				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
 				"new": "Klik op <b>Nieuw artikel</b> om een onderdeel, materiaal of product toe te voegen.",
-				"search": "Zoek op nummer of naam. Filters beperken op soort en categorie."
+				"search": "Zoek op nummer of naam. Filters beperken op soort en categorie.",
+				"tab": "Elk onderdeel, materiaal en product dat je maakt, koopt of verkoopt. Open een artikel voor de methode, voorraad en bestanden."
 			},
 			"itemsCategories": {
-				"new": "Klik op <b>Nieuwe categorie</b> om artikelen te groeperen, bijvoorbeeld grondstoffen of eindproducten."
+				"new": "Klik op <b>Nieuwe categorie</b> om artikelen te groeperen, bijvoorbeeld grondstoffen of eindproducten.",
+				"tab": "Categorieën groeperen je artikelen. Een nieuw artikel begint met de soort, eenheid en tracering van de categorie."
 			},
 			"itemsChanges": {
 				"tab": "Wijzigingsverzoeken bundelen een ontwerpwijziging, de beoordeling en de vrijgave ervan."
@@ -45754,22 +46001,27 @@
 			"inventoryStock": {
 				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
 				"receive": "Klik op <b>Voorraad ontvangen</b> om goederen in te boeken.",
-				"search": "Zoek een artikel om te zien wat er op voorraad is, waar en in welke partij."
+				"search": "Zoek een artikel om te zien wat er op voorraad is, waar en in welke partij.",
+				"tab": "Wat er nu aanwezig is, per artikel, locatie en partij. Open een rij om de bewegingen te zien."
 			},
 			"inventoryDocuments": {
-				"new": "Klik op <b>Nieuw document</b> om voorraad te ontvangen, te verplaatsen, uit te geven of aan te passen."
+				"new": "Klik op <b>Nieuw document</b> om voorraad te ontvangen, te verplaatsen, uit te geven of aan te passen.",
+				"tab": "Een document verplaatst voorraad: een ontvangst, een overplaatsing, een uitgifte of een aanpassing. Er verandert niets totdat het is geboekt."
 			},
 			"inventoryMovements": {
 				"tab": "Elke voorraadwijziging, de nieuwste eerst. Er wordt nooit iets overschreven."
 			},
 			"inventoryCounts": {
-				"new": "Klik op <b>Nieuwe telling</b> om een schap of het hele magazijn te tellen."
+				"new": "Klik op <b>Nieuwe telling</b> om een schap of het hele magazijn te tellen.",
+				"tab": "Tel wat er echt op de plank ligt. Verschillen worden gecorrigeerd als je de telling afrondt."
 			},
 			"inventoryLocations": {
-				"new": "Klik op <b>Nieuwe locatie</b> om een magazijn, gangpad of vak toe te voegen."
+				"new": "Klik op <b>Nieuwe locatie</b> om een magazijn, gangpad of vak toe te voegen.",
+				"tab": "De plekken waar voorraad ligt. Print voor elke locatie een label, zodat je die kunt scannen."
 			},
 			"inventoryKanban": {
-				"new": "Klik op <b>Nieuwe kaart</b> om een artikel aan te vullen wanneer de bak bijna leeg is."
+				"new": "Klik op <b>Nieuwe kaart</b> om een artikel aan te vullen wanneer de bak bijna leeg is.",
+				"tab": "Elke kaart vraagt om één aanvulling. Hang de kaart waar de goederen worden gebruikt en scan hem als de bak bijna leeg is."
 			},
 			"inventorySettings": {
 				"tab": "Hier vind je redenen, opslagregels en goedkeuring voor voorraadwijzigingen."
@@ -45778,7 +46030,8 @@
 				"page": "Vul in wat je hebt geteld. Verschillen worden geboekt wanneer de telling klaar is."
 			},
 			"inventoryDocument": {
-				"post": "Controleer de regels en boek dan het document om de voorraad te verplaatsen."
+				"post": "Controleer de regels en boek dan het document om de voorraad te verplaatsen.",
+				"screen": "Eén voorraaddocument. Als concept verandert het niets; eenmaal geboekt kun je het alleen nog ongeldig maken."
 			},
 			"inventoryBin": {
 				"page": "Alles wat op deze locatie ligt, met partijen en aantallen."
@@ -45789,10 +46042,12 @@
 			"lotsLots": {
 				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
 				"search": "Zoek een partij- of serienummer om te zien waar het vandaan kwam en waar het naartoe ging.",
-				"recall": "Klik op <b>Een terugroepactie openen</b> om een slechte partij tot bij elke klant te volgen."
+				"recall": "Klik op <b>Een terugroepactie openen</b> om een slechte partij tot bij elke klant te volgen.",
+				"tab": "Elke partij en elk serienummer, met de status en waar die nu is."
 			},
 			"lotsRecalls": {
-				"recall": "Klik op <b>Een terugroepactie openen</b> om elke plek te vinden waar een partij naartoe ging."
+				"recall": "Klik op <b>Een terugroepactie openen</b> om elke plek te vinden waar een partij naartoe ging.",
+				"tab": "Een terugroepactie toont elke plek waar een partij naartoe ging, zodat je niemand overslaat."
 			},
 			"lotsSettings": {
 				"tab": "Hier vind je de partijnummering en houdbaarheidsregels."
@@ -45806,19 +46061,24 @@
 			"maintenanceOrders": {
 				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
 				"new": "Klik op <b>Order aanmaken</b> wanneer een machine gerepareerd moet worden.",
-				"search": "Zoek orders. Filters tonen open, te late of je eigen orders."
+				"search": "Zoek orders. Filters tonen open, te late of je eigen orders.",
+				"tab": "Reparaties en gepland onderhoud, het dringendste eerst. Open een order om werk, onderdelen en stilstand vast te leggen."
 			},
 			"maintenancePlans": {
-				"new": "Klik op <b>Plan toevoegen</b> voor terugkerend onderhoud, op datum of op draaiuren."
+				"new": "Klik op <b>Plan toevoegen</b> voor terugkerend onderhoud, op datum of op draaiuren.",
+				"tab": "Een plan maakt zelf de volgende order aan zodra de datum of het aantal draaiuren is bereikt."
 			},
 			"maintenanceWorkCenters": {
-				"new": "Klik op <b>Werkplek toevoegen</b> voor elke machine of elk station waar werk wordt gedaan."
+				"new": "Klik op <b>Werkplek toevoegen</b> voor elke machine of elk station waar werk wordt gedaan.",
+				"tab": "De machines en stations van je fabriek, met hun status en openstaande orders."
 			},
 			"maintenanceMachines": {
-				"new": "Klik op <b>Machine toevoegen</b> zodat een machine zelf meldt of hij draait of stilstaat."
+				"new": "Klik op <b>Machine toevoegen</b> zodat een machine zelf meldt of hij draait of stilstaat.",
+				"tab": "Machines die zelf melden hoe het gaat. Margaya maakt van hun signalen draaitijd en stops."
 			},
 			"maintenanceProcesses": {
-				"new": "Klik op <b>Proces toevoegen</b> voor soorten werk, zoals lassen of lakken."
+				"new": "Klik op <b>Proces toevoegen</b> voor soorten werk, zoals lassen of lakken.",
+				"tab": "Een proces is een soort werk. Werkplekken geven aan welke ze kunnen doen, en bewerkingsvolgordes vragen erom."
 			},
 			"maintenanceFailureModes": {
 				"tab": "Benoem de manieren waarop machines uitvallen, zodat reparaties per oorzaak geteld kunnen worden."
@@ -45834,7 +46094,8 @@
 				"sections": "Het werk, de onderdelen, de tijd en de geschiedenis van deze order."
 			},
 			"maintenancePlan": {
-				"edit": "Klik op <b>Bewerken</b> om te wijzigen hoe vaak het werk terugkomt."
+				"edit": "Klik op <b>Bewerken</b> om te wijzigen hoe vaak het werk terugkomt.",
+				"screen": "Wat dit plan doet, wanneer het weer aan de beurt is en welke orders het heeft gemaakt."
 			},
 			"maintenanceRequest": {
 				"form": "Geef aan welke machine het is en wat er mis is. Het team krijgt het meteen."
@@ -45849,14 +46110,16 @@
 			"productionOrders": {
 				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
 				"new": "Klik op <b>Nieuwe werkorder</b> om een klus te plannen.",
-				"more": "Onder <b>Meer</b> kun je meerdere orders tegelijk vrijgeven."
+				"more": "Onder <b>Meer</b> kun je meerdere orders tegelijk vrijgeven.",
+				"tab": "Werkorders, van concept tot klaar. Open er een voor de bewerkingen, materialen en kosten."
 			},
 			"productionQueue": {
 				"tab": "Wat elke werkplek hierna doet. Sleep een kaart om de volgorde te wijzigen.",
 				"floor": "Klik op <b>Werkvloer</b> voor het scherm met grote knoppen dat operators gebruiken."
 			},
 			"productionInstructions": {
-				"new": "Klik op <b>Nieuwe instructie</b> om stap voor stap werk te beschrijven met foto's en controles."
+				"new": "Klik op <b>Nieuwe instructie</b> om stap voor stap werk te beschrijven met foto's en controles.",
+				"tab": "Werk stap voor stap, zoals operators het bij de machine zien, met versies, zodat iedereen dezelfde volgt."
 			},
 			"productionDashboard": {
 				"tab": "Output, te late orders en stilstanden per reden, live."
@@ -45887,16 +46150,20 @@
 			"purchasingOrders": {
 				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
 				"new": "Klik op <b>Nieuwe order</b> om bij een leverancier te kopen.",
-				"search": "Zoek orders op nummer, leverancier of artikel."
+				"search": "Zoek orders op nummer, leverancier of artikel.",
+				"tab": "Wat je hebt gekocht en wat nog moet komen. Late regels zijn gemarkeerd."
 			},
 			"purchasingRequests": {
-				"new": "Klik op <b>Nieuwe aanvraag</b> om te vragen of iets kan worden gekocht."
+				"new": "Klik op <b>Nieuwe aanvraag</b> om te vragen of iets kan worden gekocht.",
+				"tab": "Wat mensen hebben gevraagd om te kopen. Is een aanvraag goedgekeurd, maak dan hier de inkooporder."
 			},
 			"purchasingSuppliers": {
-				"new": "Klik op <b>Nieuwe leverancier</b> om toe te voegen bij wie je koopt."
+				"new": "Klik op <b>Nieuwe leverancier</b> om toe te voegen bij wie je koopt.",
+				"tab": "Bij wie je koopt, met hun artikelen, prijzen en leverprestaties."
 			},
 			"purchasingQuotes": {
-				"new": "Vraag hier prijzen op bij leveranciers en vergelijk hun antwoorden naast elkaar."
+				"new": "Vraag hier prijzen op bij leveranciers en vergelijk hun antwoorden naast elkaar.",
+				"tab": "Prijsaanvragen en de antwoorden. Kies de beste en maak er een order van."
 			},
 			"purchasingDashboard": {
 				"tab": "Open orders, te late leveringen en uitgaven in één oogopslag."
@@ -45905,7 +46172,8 @@
 				"tab": "Hier vind je de nummering, goedkeuring en leverancierslinks."
 			},
 			"purchasingOrder": {
-				"send": "Stuur de order naar de leverancier en ontvang de goederen wanneer ze binnenkomen."
+				"send": "Stuur de order naar de leverancier en ontvang de goederen wanneer ze binnenkomen.",
+				"screen": "Eén inkooporder: de regels, wat er al binnen is en wat nog openstaat."
 			},
 			"purchasingQuote": {
 				"page": "Vul de prijzen van de leverancier in, of laat de leverancier via een link antwoorden."
@@ -45919,13 +46187,15 @@
 			},
 			"qualityIssues": {
 				"intro": "Je eerste stappen in deze app. Vink ze af, of laad voorbeeldgegevens om rond te kijken.",
-				"new": "Klik op <b>Nieuw afwijkingsrapport</b> om een defect of een klacht vast te leggen."
+				"new": "Klik op <b>Nieuw afwijkingsrapport</b> om een defect of een klacht vast te leggen.",
+				"tab": "Afwijkingsrapporten: wat er misging, bij welk onderdeel, en wat er is besloten."
 			},
 			"qualityActions": {
 				"tab": "Corrigerende maatregelen uit elk afwijkingsrapport, met eigenaars en vervaldatums."
 			},
 			"qualityGauges": {
-				"new": "Klik op <b>Meetmiddel toevoegen</b> om een meetinstrument en de kalibratie ervan te volgen."
+				"new": "Klik op <b>Meetmiddel toevoegen</b> om een meetinstrument en de kalibratie ervan te volgen.",
+				"tab": "Meetmiddelen en wanneer elk weer gekalibreerd moet worden."
 			},
 			"qualityDashboard": {
 				"tab": "Open afwijkingsrapporten, oorzaken en te late maatregelen, live."
@@ -45944,10 +46214,12 @@
 				"tab": "Het budget van elk project tegenover wat tijd en uitgaven tot nu toe kosten."
 			},
 			"costingExpenses": {
-				"new": "Klik op <b>Uitgave toevoegen</b> om kosten vast te leggen die geen tijd zijn."
+				"new": "Klik op <b>Uitgave toevoegen</b> om kosten vast te leggen die geen tijd zijn.",
+				"tab": "Kosten die geen tijd zijn: materiaal, reizen, diensten. Alleen goedgekeurde tellen mee."
 			},
 			"costingRates": {
-				"new": "Stel in wat een uur kost, per persoon of per rol."
+				"new": "Stel in wat een uur kost, per persoon of per rol.",
+				"tab": "Wat een uur kost en wat je ervoor rekent. Een nieuw tarief gaat in op zijn eigen datum en laat oude uren ongemoeid."
 			},
 			"costingExports": {
 				"tab": "Download kosten als bestand voor je boekhouding."
@@ -45961,23 +46233,29 @@
 			"salesOrders": {
 				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
 				"new": "Klik op <b>Nieuwe order</b> om vast te leggen wat een klant heeft gekocht.",
-				"search": "Zoek orders op nummer, klant of artikel."
+				"search": "Zoek orders op nummer, klant of artikel.",
+				"tab": "Wat klanten hebben besteld, wat is verzonden en wat te laat is."
 			},
 			"salesQuotes": {
-				"new": "Klik op <b>Nieuwe offerte</b> om een klant je prijzen te sturen."
+				"new": "Klik op <b>Nieuwe offerte</b> om een klant je prijzen te sturen.",
+				"tab": "Offertes die je hebt gemaakt. Een geaccepteerde offerte wordt met één klik een order."
 			},
 			"salesInvoices": {
-				"new": "Klik op <b>Nieuwe factuur</b> om een klant te factureren."
+				"new": "Klik op <b>Nieuwe factuur</b> om een klant te factureren.",
+				"tab": "Facturen die je hebt verstuurd en wat nog betaald moet worden."
 			},
 			"salesCustomers": {
-				"new": "Klik op <b>Nieuwe klant</b> om toe te voegen aan wie je verkoopt."
+				"new": "Klik op <b>Nieuwe klant</b> om toe te voegen aan wie je verkoopt.",
+				"tab": "Aan wie je verkoopt, met hun contacten, adressen en prijzen."
 			},
 			"salesPipeline": {
-				"new": "Klik op <b>Nieuwe verkoopkans</b> om een verkoop te volgen voordat het een order is."
+				"new": "Klik op <b>Nieuwe verkoopkans</b> om een verkoop te volgen voordat het een order is.",
+				"tab": "Mogelijke verkopen per fase. Sleep een verkoopkans naar de volgende kolom als die verder komt."
 			},
 			"salesPrices": {
 				"new": "Klik op <b>Nieuwe prijslijst</b> voor prijzen per klant of per valuta.",
-				"rules": "Voeg een <b>prijsregel</b> toe voor een korting of vaste prijs per klant, artikel of aantal. Die geldt voor nieuwe offerte- en orderregels."
+				"rules": "Voeg een <b>prijsregel</b> toe voor een korting of vaste prijs per klant, artikel of aantal. Die geldt voor nieuwe offerte- en orderregels.",
+				"tab": "Prijslijsten en regels. Een offerte of order neemt vanzelf de juiste prijs."
 			},
 			"salesDashboard": {
 				"tab": "Open orders, te late regels en wat er deze maand is verzonden."
@@ -45989,13 +46267,16 @@
 				"sections": "De contactpersonen, adressen, documenten en bestanden van de klant."
 			},
 			"salesOrder": {
-				"confirm": "Bevestig de order als die klopt en verzend hem in één keer of in delen."
+				"confirm": "Bevestig de order als die klopt en verzend hem in één keer of in delen.",
+				"screen": "Eén verkooporder: de regels, zendingen en facturen."
 			},
 			"salesQuote": {
-				"send": "Verstuur de offerte. De klant kan die via een link accepteren."
+				"send": "Verstuur de offerte. De klant kan die via een link accepteren.",
+				"screen": "Eén offerte: de regels, prijzen en versies, en wat de klant antwoordde."
 			},
 			"salesInvoice": {
-				"send": "Verstuur de factuur en markeer hem als betaald wanneer het geld binnen is."
+				"send": "Verstuur de factuur en markeer hem als betaald wanneer het geld binnen is.",
+				"screen": "Eén factuur: wat er wordt gefactureerd, wanneer die vervalt en wat er is betaald."
 			},
 			"salesPriceList": {
 				"page": "Voeg artikelen en staffels toe aan deze lijst."
@@ -46003,22 +46284,28 @@
 			"serviceJobs": {
 				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
 				"new": "Klik op <b>Nieuwe opdracht</b> voor een reparatie of een bezoek.",
-				"search": "Zoek opdrachten op nummer, klant of installatie."
+				"search": "Zoek opdrachten op nummer, klant of installatie.",
+				"tab": "Reparaties en bezoeken, met de klant, de installatie en wie er gaat."
 			},
 			"serviceDispatch": {
-				"new": "Klik op <b>Bezoek plannen</b>, of sleep een opdracht naar een persoon en een dag."
+				"new": "Klik op <b>Bezoek plannen</b>, of sleep een opdracht naar een persoon en een dag.",
+				"tab": "Wie gaat waarheen en wanneer. Opdrachten zonder bezoek wachten aan de zijkant."
 			},
 			"serviceUnits": {
-				"new": "Klik op <b>Nieuwe installatie</b> voor een product bij een klant, met de garantie ervan."
+				"new": "Klik op <b>Nieuwe installatie</b> voor een product bij een klant, met de garantie ervan.",
+				"tab": "Producten die je klanten hebben, met serienummer, garantie en geschiedenis."
 			},
 			"serviceReturns": {
-				"new": "Klik op <b>Nieuwe retour</b> wanneer een klant iets terugstuurt."
+				"new": "Klik op <b>Nieuwe retour</b> wanneer een klant iets terugstuurt.",
+				"tab": "Goederen die klanten terugsturen, van aanvraag en ontvangst tot een besluit."
 			},
 			"serviceCustomers": {
-				"new": "Klik op <b>Nieuwe klant</b> om toe te voegen wie je bedient."
+				"new": "Klik op <b>Nieuwe klant</b> om toe te voegen wie je bedient.",
+				"tab": "De klanten die je bedient. Verkoop gebruikt dezelfde lijst."
 			},
 			"serviceInvoices": {
-				"new": "Klik op <b>Nieuwe factuur</b> om een afgeronde opdracht te factureren."
+				"new": "Klik op <b>Nieuwe factuur</b> om een afgeronde opdracht te factureren.",
+				"tab": "Facturen voor afgeronde opdrachten en wat nog betaald moet worden."
 			},
 			"serviceSettings": {
 				"tab": "Hier vind je het opdrachtenproject, de statussen en de e-mails aan klanten."
@@ -46041,16 +46328,20 @@
 			"peoplePeople": {
 				"intro": "Je eerste stappen in deze app. Vink ze af om aan de slag te gaan.",
 				"profile": "Klik op <b>Mijn profiel</b> om je eigen gegevens in te vullen.",
-				"search": "Zoek personen op naam, afdeling of vaardigheid."
+				"search": "Zoek personen op naam, afdeling of vaardigheid.",
+				"tab": "Iedereen die hier werkt, met afdeling, dienst en vaardigheden."
 			},
 			"peopleSkills": {
-				"new": "Klik op <b>Nieuwe vaardigheid</b> en geef dan aan wie die heeft en tot wanneer."
+				"new": "Klik op <b>Nieuwe vaardigheid</b> en geef dan aan wie die heeft en tot wanneer.",
+				"tab": "Wie wat kan, op welk niveau, en wanneer een certificaat verloopt."
 			},
 			"peopleAbsences": {
-				"new": "Klik op <b>Afwezigheid toevoegen</b> voor verlof of ziekte. Redenen blijven privé."
+				"new": "Klik op <b>Afwezigheid toevoegen</b> voor verlof of ziekte. Redenen blijven privé.",
+				"tab": "Wie er afwezig is en wanneer. Alle anderen zien alleen dat iemand er niet is, nooit waarom."
 			},
 			"peopleAttendance": {
-				"clock": "Klik op <b>In- en uitklokken</b> om je dag te beginnen of te beëindigen."
+				"clock": "Klik op <b>In- en uitklokken</b> om je dag te beginnen of te beëindigen.",
+				"tab": "Wie er nu aan het werk is, en de uren van de dag."
 			},
 			"peopleWeeks": {
 				"tab": "Dien hier je week in. Leidinggevenden keuren die goed."
@@ -46076,7 +46367,8 @@
 				"tab": "De planning in dagkolommen, één kaart per bewerking."
 			},
 			"schedulingStaffing": {
-				"copy": "Klik op <b>Vorige week kopiëren</b> en sleep dan mensen naar werkplekken."
+				"copy": "Klik op <b>Vorige week kopiëren</b> en sleep dan mensen naar werkplekken.",
+				"tab": "Wie op welke werkplek werkt, dag voor dag."
 			},
 			"schedulingCapacity": {
 				"tab": "Beschikbare uren tegenover geboekte uren, per werkplek en week."
@@ -46096,32 +46388,39 @@
 			},
 			"maintenanceTool": {
 				"lend": "Met <b>Uitlenen</b> geef je het gereedschap aan een lid, aannemer of werkorder. Met <b>Innemen</b> neem je het terug.",
-				"history": "Elke keer dat het gereedschap is uitgeleend en teruggekomen, de nieuwste eerst."
+				"history": "Elke keer dat het gereedschap is uitgeleend en teruggekomen, de nieuwste eerst.",
+				"screen": "Eén gereedschap: waar het nu is, wie het heeft en hoeveel standtijd er nog over is."
 			},
 			"peopleContractors": {
 				"new": "Klik op <b>Nieuwe aannemer</b> om iemand toe te voegen die op locatie werkt.",
-				"onSite": "Kies <b>Vandaag op locatie</b> om te zien wie vandaag mag komen."
+				"onSite": "Kies <b>Vandaag op locatie</b> om te zien wie vandaag mag komen.",
+				"tab": "Mensen van andere bedrijven die bij jou op locatie werken."
 			},
 			"peopleSuggestions": {
 				"new": "Klik op <b>Nieuw idee</b> om een idee te delen. Je kunt anoniem blijven.",
-				"review": "Schakel over naar <b>Alle ideeën</b> om ze te beantwoorden, te sluiten of om te zetten naar taken."
+				"review": "Schakel over naar <b>Alle ideeën</b> om ze te beantwoorden, te sluiten of om te zetten naar taken.",
+				"tab": "Ideeën van de werkvloer. Iedereen kan er een toevoegen, en iedereen ziet wat ermee is gedaan."
 			},
 			"peopleContractor": {
 				"page": "Vaardigheden met hun laatste dag, toegangsdata, en de orders en opdrachten."
 			},
 			"projectApps": {
-				"frame": "De eigen apps van je werkruimte openen hier, met dit project als context. Een beheerder voegt ze toe via Instellingen → Extensies."
+				"frame": "De eigen apps van je werkruimte openen hier, met dit project als context. Een beheerder voegt ze toe via Instellingen → Extensies.",
+				"screen": "Je eigen kleine apps, geopend binnen dit project."
 			},
 			"settingsGroups": {
 				"add": "Gebruik Groep toevoegen om een groep mensen een naam te geven, zoals een dienst of een ploeg.",
-				"assign": "Als je iemand aan een taak toewijst, staan groepen bovenaan: met één klik voeg je iedereen uit de groep toe die nog niet is toegewezen."
+				"assign": "Als je iemand aan een taak toewijst, staan groepen bovenaan: met één klik voeg je iedereen uit de groep toe die nog niet is toegewezen.",
+				"screen": "Een groep is een aantal mensen die je in één keer kunt toewijzen of inlichten, zoals een ploeg."
 			},
 			"settingsGetStarted": {
-				"progress": "De meeste stappen worden vanzelf afgevinkt terwijl je de werkruimte instelt. Een beheerder vinkt de laatste met de hand af: rollen gecontroleerd, mensen opgeleid en live gaan."
+				"progress": "De meeste stappen worden vanzelf afgevinkt terwijl je de werkruimte instelt. Een beheerder vinkt de laatste met de hand af: rollen gecontroleerd, mensen opgeleid en live gaan.",
+				"screen": "Doorloop deze stappen in willekeurige volgorde. Elke stap linkt naar de plek waar je hem uitvoert."
 			},
 			"settingsExtensions": {
 				"add": "Gebruik Extensie toevoegen om je eigen pagina als projecttabblad of taakknop te tonen.",
-				"token": "Je pagina krijgt een ondertekend token via een bericht, niet in het adres. Controleer het met het geheim dat je ziet als je de extensie toevoegt."
+				"token": "Je pagina krijgt een ondertekend token via een bericht, niet in het adres. Controleer het met het geheim dat je ziet als je de extensie toevoegt.",
+				"screen": "Extensies tonen een kleine eigen app binnen Margaya, in een project of bij een taak."
 			},
 			"productionBatches": {
 				"tab": "Voer één bewerking voor meerdere orders samen uit; de tijd wordt weer over de orders verdeeld.",
@@ -46135,11 +46434,13 @@
 			},
 			"settingsSignIn": {
 				"idleLock": "Kies hoelang een scherm ongebruikt mag blijven voordat <b>Vergrendeling bij inactiviteit</b> het afdekt.",
-				"domains": "Voeg het domein van je bedrijf toe onder <b>E-maildomeinen</b>, toon met een DNS-record aan dat het van jou is en schakel dan automatisch lid worden in."
+				"domains": "Voeg het domein van je bedrijf toe onder <b>E-maildomeinen</b>, toon met een DNS-record aan dat het van jou is en schakel dan automatisch lid worden in.",
+				"screen": "Regels die iedereen in deze werkruimte beschermen."
 			},
 			"settingsOAuthApps": {
 				"register": "<b>App registreren</b> geeft je hulpmiddel een client-ID en een geheim.",
-				"endpoints": "Kopieer deze adressen naar de OAuth-instellingen van je app."
+				"endpoints": "Kopieer deze adressen naar de OAuth-instellingen van je app.",
+				"screen": "Laat mensen met hun Margaya-account inloggen bij je eigen tools."
 			},
 			"purchasingBills": {
 				"tab": "Hier staan leveranciersfacturen. Schakel over naar Aansluiting om te zien wat is binnengekomen en niet gefactureerd, en wat is gefactureerd voordat het binnenkwam.",
@@ -46177,26 +46478,31 @@
 			},
 			"settingsPrinting": {
 				"tabs": "<b>PDF-indelingen</b>, <b>Labels</b>, <b>Printers</b> en <b>Afdrukwachtrij</b> hebben elk een eigen tabblad.",
-				"document": "Kies <b>Elk document (standaard)</b> om het uiterlijk van alle PDF's in te stellen, of één document om alleen dat te wijzigen."
+				"document": "Kies <b>Elk document (standaard)</b> om het uiterlijk van alle PDF's in te stellen, of één document om alleen dat te wijzigen.",
+				"screen": "Hoe je documenten en labels eruitzien en waar ze worden geprint."
 			},
 			"labelDesigner": {
 				"toolbar": "Voeg <b>Tekst</b>, <b>Veld</b>, <b>Barcode</b>, <b>QR-code</b>, <b>Lijn</b> of <b>Kader</b> toe aan het label.",
 				"canvas": "Sleep elementen op het canvas; met <b>Uitlijnhulp</b> aan sluiten ze aan op het raster en op elkaar.",
-				"preview": "<b>Voorbeeld</b> toont het label als PDF met voorbeeldwaarden."
+				"preview": "<b>Voorbeeld</b> toont het label als PDF met voorbeeldwaarden.",
+				"screen": "Een labelontwerp. Je print het vanuit elk record van die soort, op het formaat dat je instelt."
 			},
 			"settingsSignatures": {
 				"kinds": "Schakel de stappen in die een handtekening nodig hebben. Elke stap vraagt om het wachtwoord van de persoon.",
-				"image": "Kies <b>Uploaden</b> om een afbeelding van je handtekening te plaatsen op de PDF's die je ondertekent."
+				"image": "Kies <b>Uploaden</b> om een afbeelding van je handtekening te plaatsen op de PDF's die je ondertekent.",
+				"screen": "Een handtekening laat zien dat de juiste persoon akkoord ging, met naam en tijdstip."
 			},
 			"settingsAutomation": {
 				"new": "Klik op <b>Nieuwe regel</b> om te reageren op afwijkingsrapporten, orders, opdrachten en meer. In een regel voeg je met <b>Openen in canvas</b> voorwaarden, vertakkingen en wachttijden toe.",
 				"templates": "Kies een kant-en-klare automatisering en klik op <b>Inschakelen</b>.",
-				"history": "Open dit menu en kies <b>Uitvoeringsgeschiedenis tonen</b> om elke stap te zien, een mislukte uitvoering opnieuw te proberen of een regel uit te schakelen."
+				"history": "Open dit menu en kies <b>Uitvoeringsgeschiedenis tonen</b> om elke stap te zien, een mislukte uitvoering opnieuw te proberen of een regel uit te schakelen.",
+				"screen": "Regels die vanzelf in actie komen als er iets gebeurt, voor de hele werkruimte."
 			},
 			"configurator": {
 				"families": "<b>Configureerbare artikelen</b> stellen vragen bij het bestellen. Voeg de vragen en regels toe op het tabblad <b>Configureren</b> van een artikel.",
 				"materials": "Voeg bij <b>Materialen</b> stoffen, vormen, kwaliteiten, afwerkingen en afmetingen toe en klik daarna op <b>Nieuw materiaalartikel</b>.",
-				"reviews": "<b>Stuklijstcontroles</b> toont artikelen waarvan de ontwerpstuklijst is gewijzigd nadat de productiestuklijst is gemaakt."
+				"reviews": "<b>Stuklijstcontroles</b> toont artikelen waarvan de ontwerpstuklijst is gewijzigd nadat de productiestuklijst is gemaakt.",
+				"substances": "Stoffen die regels zoals RoHS of REACH beperken. De materialen van een artikel geven aan hoeveel het van elke stof bevat."
 			},
 			"qualityInspections": {
 				"tab": "Inspectieplannen zeggen wat er wordt gecontroleerd; partijen bevatten de meetwaarden van elke ontvangst, bewerking of afgeronde order."
@@ -46209,10 +46515,12 @@
 			},
 			"serviceContracts": {
 				"new": "Nieuw contract: wat de service aan een klant dekt, tot wanneer, en met hoeveel bezoeken of uren.",
-				"search": "Zoek een contract op nummer, naam of klant."
+				"search": "Zoek een contract op nummer, naam of klant.",
+				"tab": "Service die je met een klant hebt afgesproken: wat eronder valt, tot wanneer en hoeveel er is gebruikt."
 			},
 			"servicePlans": {
-				"new": "Nieuw plan: service aan een installatie om de zoveel maanden of draaiuren. Er wordt een opdracht gemaakt zodra die nodig is."
+				"new": "Nieuw plan: service aan een installatie om de zoveel maanden of draaiuren. Er wordt een opdracht gemaakt zodra die nodig is.",
+				"tab": "Service die zich herhaalt. Er wordt een opdracht gemaakt zodra die nodig is."
 			},
 			"serviceContract": {
 				"renew": "Vernieuwen start de volgende looptijd; de opdrachten van dit contract staan hieronder.",
@@ -46220,17 +46528,20 @@
 			},
 			"inventoryUnits": {
 				"new": "Klik op <b>Nieuwe eenheid</b> om op een locatie een doos of pallet te beginnen. Die krijgt een eigen nummer en label.",
-				"views": "Schakel tussen eenheden die worden ingepakt, gesloten zijn of verzonden zijn."
+				"views": "Schakel tussen eenheden die worden ingepakt, gesloten zijn of verzonden zijn.",
+				"tab": "Dozen en pallets. Pak er voorraad in en verplaats of verzend die daarna als één geheel."
 			},
 			"inventoryUnit": {
 				"pack": "Klik op <b>Inpakken</b> om voorraad van deze locatie in de eenheid te doen, en daarna op <b>Eenheid sluiten</b> zodat die kan worden verzonden.",
-				"more": "Hier verplaats je de eenheid, zet je haar in een andere eenheid of druk je het label af."
+				"more": "Hier verplaats je de eenheid, zet je haar in een andere eenheid of druk je het label af.",
+				"screen": "Eén doos of pallet: wat erin zit, waar die is en de geschiedenis."
 			},
 			"purchasingReturns": {
 				"tab": "Goederen die naar leveranciers zijn teruggestuurd. Start een retour vanaf een inkooporder met <b>Terug naar leverancier</b>."
 			},
 			"purchasingReturn": {
-				"ship": "Klik op <b>Retour verzenden</b> om de goederen uit de voorraad te halen."
+				"ship": "Klik op <b>Retour verzenden</b> om de goederen uit de voorraad te halen.",
+				"screen": "Eén retour naar een leverancier: wat er teruggaat, waarom, en of het al weg is."
 			},
 			"costingValuation": {
 				"tab": "Voorraadwaarde per artikel en vestiging op elke dag. Kies een datum, of gebruik CSV exporteren voor je boekhouding."
@@ -46240,7 +46551,8 @@
 			},
 			"trainingCourses": {
 				"new": "Klik op <b>Nieuwe cursus</b> om er een te maken van je pagina's.",
-				"search": "Zoek een cursus op naam."
+				"search": "Zoek een cursus op naam.",
+				"tab": "Alle cursussen, met wie ze nog moet doen. Open er een om hem te bewerken of aan mensen te geven."
 			},
 			"trainingCourse": {
 				"tabs": "<b>Inhoud</b> bevat de pagina's en de toets. <b>Toewijzingen</b> laat zien wie de cursus moet doen en wie klaar is."
@@ -46256,16 +46568,19 @@
 				"new": "Klik op <b>Nieuw document</b> om er een te schrijven, of om een bestand of pagina toe te voegen die je al hebt."
 			},
 			"qualityDocument": {
-				"revision": "Schrijf hier het concept en klik daarna op <b>Ter beoordeling versturen</b>. Het gaat in zodra iemand het goedkeurt."
+				"revision": "Schrijf hier het concept en klik daarna op <b>Ter beoordeling versturen</b>. Het gaat in zodra iemand het goedkeurt.",
+				"screen": "Eén beheerst document: de versies, wie het heeft goedgekeurd en wie het heeft gelezen."
 			},
 			"qualityRisks": {
 				"tab": "Het risicoregister. Zet <b>Tonen</b> op <b>Faalanalyses (FMEA)</b> voor de manieren waarop een product of bewerking kan falen."
 			},
 			"qualityRisk": {
-				"actions": "Elke maatregel is een taak, en heeft dus een eigenaar en een einddatum zoals al het andere werk."
+				"actions": "Elke maatregel is een taak, en heeft dus een eigenaar en een einddatum zoals al het andere werk.",
+				"screen": "Eén risico: hoe waarschijnlijk het is, hoe erg het zou zijn en wat je eraan doet."
 			},
 			"qualityFmea": {
-				"rows": "Eén rij per manier van falen. Ernst, kans op optreden en detectie worden vermenigvuldigd tot de <b>RPN</b>; pak de hoogste eerst aan."
+				"rows": "Eén rij per manier van falen. Ernst, kans op optreden en detectie worden vermenigvuldigd tot de <b>RPN</b>; pak de hoogste eerst aan.",
+				"screen": "Eén faalanalyse: de manieren waarop een product of bewerking kan falen, regel voor regel beoordeeld."
 			},
 			"qualitySuppliers": {
 				"tab": "Verzoeken om corrigerende maatregelen aan leveranciers. Zet <b>Tonen</b> op <b>Scorekaart</b> om leveranciers te vergelijken."
@@ -46273,14 +46588,234 @@
 			"qualityScar": {
 				"request": "Zeg wat er misging en kies de onderdelen die de leverancier moet beantwoorden.",
 				"link": "<b>Link versturen</b> maakt een pagina waar de leverancier zonder account kan antwoorden.",
-				"decide": "Accepteer het antwoord, of stuur het terug met een notitie zodat de leverancier opnieuw antwoordt."
+				"decide": "Accepteer het antwoord, of stuur het terug met een notitie zodat de leverancier opnieuw antwoordt.",
+				"screen": "Eén verzoek aan een leverancier om een oorzaak weg te nemen, met het antwoord en jouw besluit."
 			},
 			"qualitySpc": {
 				"tab": "Regelkaarten van alles wat je inspectieplannen meten. Punten die aandacht vragen, zijn gemarkeerd."
 			},
 			"readDocument": {
 				"page": "Klik op een veld om te zien waar het op de pagina is gelezen. Corrigeer wat niet klopt; er wordt niets gemaakt tot je het concept aanmaakt."
+			},
+			"qualityPlan": {
+				"screen": "Eén inspectieplan: de controles, de grenzen en hoeveel stuks je bekijkt."
+			},
+			"list": {
+				"views": "Wissel tussen <b>Lijst</b>, <b>Bord</b>, <b>Kalender</b> en de andere weergaven van dit project.",
+				"filters": "Gebruik <b>Filteren</b> en <b>Weergave</b> om de lijst te beperken en de kolommen te kiezen."
+			},
+			"calendar": {
+				"tab": "Taken op de dag waarop ze klaar moeten zijn. Sleep er een naar een andere dag om de datums te verschuiven.",
+				"filters": "Gebruik <b>Filteren</b> om alleen bepaalde taken te tonen, bijvoorbeeld die van jezelf."
+			},
+			"gantt": {
+				"tab": "Taken als balken, van start tot einddatum. Sleep een balk om hem te verplaatsen, of de rand om hem langer te maken.",
+				"filters": "Gebruik <b>Filteren</b> om alleen bepaalde taken te tonen. Taken zonder datum hebben geen balk."
+			},
+			"spreadsheet": {
+				"tab": "Elke taak als een rij. Klik op een cel om die ter plekke te wijzigen.",
+				"filters": "Gebruik <b>Filteren</b> en <b>Weergave</b> om de rijen en kolommen te kiezen die je nodig hebt."
+			},
+			"cycles": {
+				"tab": "Een cyclus is een vaste periode, zoals een sprint van twee weken, met de taken die je daarin wilt afronden.",
+				"new": "Klik op <b>Nieuwe cyclus</b>, geef twee datums op en voeg taken toe."
+			},
+			"cycle": {
+				"screen": "Het bord van deze cyclus. Schakel hier over naar een andere cyclus.",
+				"filters": "Gebruik <b>Filteren</b> om alleen bepaalde taken van de cyclus te tonen, bijvoorbeeld die van jezelf."
+			},
+			"modules": {
+				"tab": "Een module bundelt de taken van een grotere klus, over cyclussen heen.",
+				"new": "Klik op <b>Nieuwe module</b> om er een te starten, met een trekker en een streefdatum."
+			},
+			"module": {
+				"screen": "De taken en voortgang van deze module. Schakel hier over naar een andere module.",
+				"filters": "Gebruik <b>Filteren</b> om alleen bepaalde taken van de module te tonen, bijvoorbeeld die van jezelf."
+			},
+			"projectViews": {
+				"tab": "Een weergave is een opgeslagen set filters met een indeling, voor jou of voor het hele team.",
+				"new": "Klik op <b>Nieuwe weergave</b> om er een op te slaan die je vaak gebruikt."
+			},
+			"projectView": {
+				"screen": "Een opgeslagen weergave van dit project. Schakel hier over naar een andere weergave.",
+				"filters": "Wijzig de filters of de indeling en sla ze daarna op in de weergave, of sla een kopie op."
+			},
+			"intake": {
+				"tab": "Verzoeken wachten hier tot iemand ze accepteert of afwijst. Ze staan nog niet op het bord.",
+				"new": "Klik op <b>Nieuw verzoek</b> om er zelf een toe te voegen. In de projectinstellingen kun je er ook een formulier of e-mailadres voor openen."
+			},
+			"updates": {
+				"tab": "Korte notities over hoe het project gaat, nieuwste eerst.",
+				"new": "Klik op <b>Nieuwe update</b>, kies <b>Op schema</b>, <b>Risico</b> of <b>Achter op schema</b> en vertel waarom."
+			},
+			"projectAnalytics": {
+				"tab": "Grafieken van het werk in dit project. Wijs een grafiek aan voor de cijfers erachter."
+			},
+			"projectArchives": {
+				"screen": "Gearchiveerde taken, cyclussen en modules van dit project. Ze zijn verborgen, niet verwijderd, en je kunt ze herstellen."
+			},
+			"analytics": {
+				"screen": "Grafieken van het werk in de projecten die je kunt openen.",
+				"tabs": "Elk tabblad bekijkt het werk van een andere kant, zoals cyclussen, oplevering of tijd."
+			},
+			"agents": {
+				"tab": "Wat je AI-agents hebben gedaan en nu doen, met elke stap, de kosten en de wijzigingen.",
+				"screen": "Agents doen alleen wat de persoon die het vraagt ook mag. Vermeld er een in een reactie of wijs er een taak aan toe om een uitvoering te starten."
+			},
+			"ask": {
+				"screen": "Stel in gewone woorden vragen over je taken en pagina's. Antwoorden gebruiken alleen wat jij kunt openen en linken naar waar elk feit staat."
+			},
+			"archives": {
+				"screen": "Gearchiveerde items zijn verborgen in borden, lijsten en aantallen. Herstel er een om het terug te zetten waar het stond.",
+				"tabs": "Taken, cyclussen, modules en projecten hebben elk een eigen tabblad."
+			},
+			"drafts": {
+				"screen": "Taken waaraan je bent begonnen, maar die je nog niet hebt toegevoegd. Alleen jij ziet ze.",
+				"new": "Klik op <b>Nieuw concept</b> om nu een taak op te schrijven en later het project te kiezen."
+			},
+			"files": {
+				"screen": "Alle bestanden bij je artikelen en andere records in één lijst, met een link terug naar het record.",
+				"search": "Zoek op bestandsnaam of toon alleen tekeningen, pdf's of 3D-modellen."
+			},
+			"profile": {
+				"screen": "Eén lid: de rol, het openstaande werk en recente activiteit. Je ziet alleen wat je mag openen.",
+				"tabs": "<b>Toegewezen</b> toont de openstaande taken van dit lid."
+			},
+			"search": {
+				"screen": "De zoekfunctie doorzoekt taken, projecten, pagina's en reacties tegelijk. Typ minstens 3 letters."
+			},
+			"stickies": {
+				"screen": "Privénotities die alleen jij ziet. Ze staan ook op je Home-pagina.",
+				"new": "Klik op <b>Plaknotitie toevoegen</b> voor een nieuwe notitie. Typ er <b>/</b> in voor lijsten en koppen."
+			},
+			"views": {
+				"screen": "Taken uit alle projecten die je kunt openen, in één lijst.",
+				"tabs": "Begin met een kant-en-klare weergave, of open er een die je hebt opgeslagen.",
+				"filters": "Wijzig de filters en sla ze daarna op als je eigen weergave."
+			},
+			"qualityDrawing": {
+				"screen": "Een tekening met een genummerde ballon bij elke maat die gecontroleerd moet worden.",
+				"plan": "Kloppen de ballonnen, maak er dan hier het inspectieplan van."
+			},
+			"qualityStudy": {
+				"screen": "Een Gauge R&R-analyse laat zien hoeveel van de spreiding in je metingen van het meetmiddel en de mensen komt, en niet van de onderdelen."
+			},
+			"invitations": {
+				"screen": "Werkruimtes waarvoor je bent uitgenodigd. Accepteer een uitnodiging om mee te doen en wissel linksboven tussen je werkruimtes."
+			},
+			"inventoryPicking": {
+				"tab": "Een picklijst brengt op één plek samen wat een werkorder of taak nodig heeft."
+			},
+			"costingBilling": {
+				"tab": "Zet factureerbare tijd en uitgaven om in conceptfacturen. Wat al op een factuur staat, wordt overgeslagen."
+			},
+			"settingsPages": {
+				"accountInformation": "Je naam en foto staan bij alles wat je doet. Met het e-mailadres dat hier staat, log je in.",
+				"accountPreferences": "Deze keuzes gaan met je account mee naar elk apparaat. Probeer eerst <b>Thema</b> en <b>Werkvloerindeling</b>.",
+				"accountNotifications": "Kies wat je bereikt en waar. Stille uren houden berichten vast tot je dag begint.",
+				"accountSecurity": "Voeg een passkey of een tweede stap toe om je account te beschermen, en log apparaten uit die je niet meer gebruikt.",
+				"accountDeveloper": "Een sleutel handelt namens jou, dus geef hem alleen de rechten die nodig zijn en een einddatum.",
+				"accountSlack": "Koppel hier je eigen Slack-account, zodat wat je daar doet op jouw naam wordt vastgelegd.",
+				"general": "De naam en afbeelding die iedereen ziet, de werkdagen en de tijdzone. Onderaan kun je de werkruimte verwijderen.",
+				"members": "Nodig mensen uit en geef iedereen een rol. De rol bepaalt wat iemand kan zien en doen.",
+				"labels": "Deze labels werken in elk project. Door de kleuren vallen ze op een bord meteen op.",
+				"numbering": "Stel in hoe de nummers van je records eruitzien, bijvoorbeeld QI-0042. Een nummer wordt nooit twee keer gebruikt.",
+				"roles": "Kopieer een ingebouwde rol en pas die aan als er geen past. <b>Wie mag wat</b> toont wie een recht heeft, en via welke rol.",
+				"billing": "Je abonnement en je betalingen. Een eigen server heeft geen facturering.",
+				"exports": "Kies projecten en een formaat. Het bestand wordt op de achtergrond gemaakt en staat hier klaar om te downloaden.",
+				"backups": "Maak van de hele werkruimte een back-up in één bestand. Bewaar een kopie ergens anders dan op deze server.",
+				"trash": "Verwijderde dingen blijven hier een tijdje staan. Herstel er een, of verwijder het voorgoed.",
+				"approvals": "Kies welke records iemands akkoord nodig hebben voordat ze verdergaan, en wie dat geeft.",
+				"ai": "Zet AI aan voor de werkruimte, kies wat het mag gebruiken en stel een maandlimiet in.",
+				"aiGovernance": "Welke AI-providers deze werkruimte mag gebruiken, waar de gegevens naartoe mogen en hoelang AI-gegevens worden bewaard.",
+				"aiSkills": "Een vaardigheid is een prompt die je vaak gebruikt. Sla die één keer op en typ daarna <b>/</b> in de AI-chat om hem te gebruiken.",
+				"aiMemory": "Korte feiten die AI onthoudt bij het antwoorden, zoals je releasedag.",
+				"agents": "Een agent is een lid dat aan taken werkt. Hij heeft nooit meer rechten dan de persoon die het vraagt.",
+				"auditLog": "Wie wat in de instellingen heeft gewijzigd, en wanneer. Filter op persoon of soort wijziging.",
+				"webhooks": "Een webhook laat je eigen dienst weten dat hier iets gebeurt. Open er een om een test te versturen en het logboek te zien.",
+				"webhook": "Klik op <b>Test versturen</b> om hem te proberen. De leveringen hieronder tonen het antwoord van je dienst.",
+				"sharedDevices": "Stel een tablet bij een lijn of laaddok één keer in. Daarna ontgrendelt iedereen hem met een eigen pincode.",
+				"sites": "Voeg elke fabriek, elk magazijn of kantoor toe. Voorraad, werkplekken en diensten horen bij een vestiging.",
+				"units": "De eenheden waarin je telt, weegt en meet, en hoe je de ene in de andere omrekent.",
+				"slack": "Koppel Slack één keer voor iedereen. Daarna koppelt iedereen zijn eigen account.",
+				"module": "De regels van deze module. Het tabblad <b>Instellingen</b> van de module toont dezelfde pagina.",
+				"project": "Kies een project om de functies, de workflow en de mensen ervan te wijzigen.",
+				"projectGeneral": "De naam, de sleutel en het pictogram van het project, wie het leidt en naar wie nieuwe taken gaan.",
+				"projectFeatures": "Zet alleen aan wat dit project nodig heeft. Een functie uitzetten verbergt die en verwijdert niets.",
+				"projectWorkflow": "De kolommen van het bord, je eigen velden en de regels die vanzelf werken.",
+				"projectEstimates": "Kies hoe je taken inschat: punten, maten of uren. Cyclussen laten dan zien hoeveel erin past.",
+				"projectIntake": "Open een formulier of e-mailadres voor verzoeken. Ze wachten in <b>Intake</b> tot iemand ze accepteert.",
+				"projectIntegrations": "Koppel een coderepository of een chatkanaal, zodat dit project en de andere tool gelijk blijven lopen.",
+				"projectVisibility": "Wie dit project kan openen, en of iedereen met de link het bord kan zien.",
+				"projectInspections": "Maak de checklists die mensen bij een taak invullen. Een mislukte controle kan vanzelf een vervolgtaak openen.",
+				"projectWallboards": "Een groot scherm voor aan de muur. De link opent zonder in te loggen, dus kies wat het toont.",
+				"projectTrash": "Taken en pagina's die uit dit project zijn verwijderd. Herstel er een, of verwijder die voorgoed.",
+				"instanceGeneral": "De naam van deze server en wat iedereen erop mag doen.",
+				"instanceHealth": "Wat werkt en wat niet. Kijk hier als eerste als e-mails of achtergrondtaken stoppen.",
+				"instanceAuthentication": "Wie zich kan registreren, en waarmee: wachtwoord, code per e-mail of de login van je bedrijf.",
+				"instanceEmail": "Zonder e-mail kunnen uitnodigingen en codes niet worden verstuurd. Verstuur na elke wijziging een test.",
+				"instanceIntegrations": "Koppel een dienst één keer voor de hele server. Elk project kiest daarna wat het gebruikt.",
+				"instanceAi": "De AI-providers en modellen die deze server mag gebruiken. Elke werkruimte zet AI nog steeds zelf aan.",
+				"instanceWorkspaces": "Elke werkruimte op deze server, met de grootte en de eigenaar.",
+				"instanceUsers": "Elk account op deze server. Blokkeer er hier een en het kan nergens meer inloggen.",
+				"instancePublicBoards": "Elk bord dat openstaat voor iedereen met de link. Sluit er hier een als dat niet de bedoeling is.",
+				"instanceAdmins": "Een beheerder kan alles op deze server wijzigen. Houd er minstens twee, zodat niemand buitengesloten raakt.",
+				"instanceFeedback": "Wat mensen hebben gestuurd met <b>Feedback sturen</b>, en waar nieuwe berichten naartoe gaan."
 			}
+		},
+		"bulb": {
+			"label": "Tips voor dit scherm",
+			"show": "Tips voor dit scherm tonen",
+			"hide": "Tips verbergen"
+		},
+		"names": {
+			"control": "Dit onderdeel",
+			"rail": "Hoofdmenu",
+			"commandField": "Zoeken en opdrachten",
+			"screen": "Over dit scherm",
+			"sections": "Tabbladen",
+			"search": "Zoeken en filters",
+			"app": "De app zelf",
+			"editor": "De pagina",
+			"widgets": "Jouw widgets",
+			"views": "Opgeslagen weergaven",
+			"page": "Over deze pagina",
+			"settingsSearch": "Een instelling zoeken",
+			"settingsNav": "Instellingenmenu",
+			"addTask": "Een taak toevoegen",
+			"filters": "Filter en weergave",
+			"taskTitle": "Titel en beschrijving",
+			"taskProperties": "Taakgegevens",
+			"comments": "Reacties en geschiedenis",
+			"tools": "Tekengereedschap",
+			"progress": "Jouw voortgang",
+			"groups": "Een groep toewijzen",
+			"extensionsHow": "Hoe het wordt gecontroleerd",
+			"templates": "Kant-en-klare regels",
+			"runs": "Eerdere uitvoeringen",
+			"idleLock": "Vergrendeling bij inactiviteit",
+			"domains": "E-maildomeinen",
+			"oauthList": "Jouw apps",
+			"addresses": "Adressen",
+			"document": "Welk document",
+			"elements": "Labelelementen",
+			"canvas": "Het label",
+			"signedSteps": "Stappen om te ondertekenen",
+			"signatureImage": "Jouw handtekening",
+			"mtbf": "Tijd tussen storingen",
+			"period": "Periode",
+			"results": "Resultaten",
+			"toolPlace": "Waar gereedschap is",
+			"history": "Geschiedenis",
+			"pricingRules": "Prijsregels",
+			"scarRequest": "Wat je vraagt",
+			"decision": "Jouw besluit",
+			"riskActions": "Maatregelen",
+			"fmeaRows": "De regels",
+			"revision": "Het concept",
+			"ideas": "Wiens ideeën",
+			"onSite": "Vandaag op locatie",
+			"inboxToolbar": "Je meldingen ordenen"
 		}
 	},
 	"onboarding": {
@@ -46357,7 +46892,7 @@
 				"item": "Eerste artikel: {{name}}",
 				"sample": "Voorbeeldfabriek geladen",
 				"open": "Het fabrieksdashboard openen",
-				"hint": "Elke pagina toont de eerste keer een paar tips. Help → Tips voor deze pagina tonen haalt ze terug."
+				"hint": "Weet je niet wat iets doet? Klik op het lampje boven aan een pagina en het legt die pagina uit."
 			}
 		}
 	},

@@ -86,7 +86,7 @@
 		"error": {
 			"title": "Xəta baş verdi",
 			"messages": {
-				"cors": "Serverə qoşulmaq mümkün olmadı. Buna CORS parametrlərindəki problemlər səbəb ola bilər.",
+				"cors": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və bir azdan yenidən cəhd edin.",
 				"network": "Şəbəkə xətası. İnternetə qoşulmanızı yoxlayıb yenidən cəhd edin.",
 				"auth": "Kimlik doğrulaması alınmadı. Yenidən daxil olun.",
 				"server": "Server xətası. Daha sonra yenidən cəhd edin.",
@@ -362,7 +362,7 @@
 			"askAdmin": "Onu aktivləşdirmək üçün bu layihəni idarə edən şəxsdən xahiş edin.",
 			"description": "Burada istifadə etmək üçün onu layihə parametrlərində aktivləşdirin.",
 			"manage": "Xüsusiyyətləri idarə et",
-			"title": "{{feature}} bu layihə üçün deaktiv edilib"
+			"title": "{{feature}} funksiyası bu layihədə söndürülüb"
 		},
 		"projectArchived": {
 			"message": "Bu layihə arxivlənib.",
@@ -581,7 +581,7 @@
 			},
 			"maintenance_order": {
 				"title": "Yeni texniki xidmət sifarişləri barədə qruplara bildir",
-				"hint": "Bu qruplarda texniki xidməti görə bilən hər kəs, onu yaradan şəxs istisna olmaqla, hər yeni sifarişdən xəbər tutur."
+				"hint": "Bu qruplarda texniki xidməti görə bilən hər kəs, onu yaradan şəxs istisna olmaqla, hər yeni sifarişdən xəbər tutur. Qrup seçilməyibsə, sexdən bildirilən problemlərdən texniki xidməti idarə edənlər xəbər tutur."
 			},
 			"work_order_completed": {
 				"title": "İş sifarişi bitəndə qruplara bildir",
@@ -718,7 +718,8 @@
 			"signIn": "Daxil ol",
 			"forgotPassword": "Parolu unutmusunuz?",
 			"locked_one": "Həddən çox uğursuz cəhd. {{count}} dəqiqədən sonra yenidən cəhd edin.",
-			"locked_other": "Həddən çox uğursuz cəhd. {{count}} dəqiqədən sonra yenidən cəhd edin."
+			"locked_other": "Həddən çox uğursuz cəhd. {{count}} dəqiqədən sonra yenidən cəhd edin.",
+			"passwordRequired": "Parolunuzu daxil edin"
 		},
 		"signUpForm": {
 			"fullName": "Ad və soyad",
@@ -753,7 +754,9 @@
 			"toast": {
 				"acceptFailed": "Dəvəti qəbul etmək alınmadı",
 				"acceptSuccess": "Dəvət qəbul edildi! Komandaya xoş gəlmisiniz."
-			}
+			},
+			"wrongAccount": "Bu dəvət <invited>{{invitedEmail}}</invited> üçündür, amma siz <email>{{email}}</email> kimi daxil olmusunuz.",
+			"useOtherAccount": "Çıxış et və başqa hesabdan istifadə et"
 		},
 		"onboarding": {
 			"pageTitle": "Margaya-ya xoş gəlmisiniz",
@@ -897,7 +900,7 @@
 		},
 		"layout": {
 			"headline": "Bütün layihəni görün. Növbəti tapşırığı götürün.",
-			"lede": "Alətlərinin sürətli və sakit olmasını istəyən komandalar üçün özünüz yerləşdirdiyiniz layihə idarəetməsi."
+			"lede": "Layihə idarəetməsi və istehsal bir sürətli məkanda, öz serverinizdə."
 		},
 		"device": {
 			"approve": "Təsdiqlə",
@@ -1363,7 +1366,7 @@
 			"webhookSecretHintOptional": "İstəyə bağlıdır. Sirr təyin edildikdə Margaya sorğunun gövdəsini imzalayır.",
 			"connectWebhook": "Webhook-a qoşul",
 			"workspaceRulesTitle": "İş sahəsi üzrə çatdırılma qaydaları",
-			"workspaceRulesDescription": "Ümumi kanallarınızdan yenidən istifadə edin, sonra hansı iş sahələrinin və layihələrin hesab bildirişləri göndərə biləcəyini seçin.",
+			"workspaceRulesDescription": "E-poçt, ntfy, Gotify və webhook mesajları yalnız burada yandırdığınız iş sahələri üçün göndərilir.",
 			"workspaceCardHint": "Bu iş sahəsinin hesab bildirişləri üçün hansı kanallardan istifadə edə biləcəyini seçin.",
 			"workspaceEnabledLabel": "{{workspaceName}} üçün bildirişləri aktivləşdir",
 			"eventPreferencesTitle": "Mənə bunlar barədə bildir",
@@ -1510,7 +1513,9 @@
 			"pushLoadFailed": "Push parametrlərinizi yükləmək mümkün olmadı. Yenidən cəhd etmək üçün bu səhifəni yeniləyin.",
 			"emailSendsTo": "{{email}} ünvanına göndərilir.",
 			"pushDesktopTitle": "Masaüstü bildirişləri",
-			"pushDesktopDescription": "Margaya Desktop pəncərəsi bağlı olsa belə, bu kompüterdə bildirişlər göstərir. Onları söndürmək və ya görünüşünü dəyişmək üçün sisteminizin bildiriş parametrlərindən istifadə edin."
+			"pushDesktopDescription": "Margaya Desktop pəncərəsi bağlı olsa belə, bu kompüterdə bildirişlər göstərir. Onları söndürmək və ya görünüşünü dəyişmək üçün sisteminizin bildiriş parametrlərindən istifadə edin.",
+			"noWorkspaceSends": "Kanallarınız yanılıdır, amma hələ heç bir iş sahəsinə onlara göndərməyə icazə verilməyib, ona görə heç nə gəlməyəcək.",
+			"allowWorkspaces": "İş sahələrimə icazə ver"
 		},
 		"preferencesPage": {
 			"title": "Tərcihlər",
@@ -2869,7 +2874,7 @@
 			"projectNameHint": "Layihənizin adı",
 			"projectNamePlaceholder": "Layihənin adını daxil edin",
 			"keyLabel": "Açar",
-			"keyHint": "Tapşırıq identifikatorları üçün istifadə olunur (məs., {{slug}}-123)",
+			"keyHint": "Tapşırıq identifikatorlarında istifadə olunur, məsələn {{slug}}-123",
 			"keyPlaceholder": "LAY",
 			"descriptionLabel": "Təsvir",
 			"descriptionHint": "Layihənizin qısa təsviri",
@@ -5934,7 +5939,8 @@
 				"getStarted": "başlanğıc başlamaq quraşdırma yoxlama siyahısı ilk addımlar tətbiq etmə işə keçid gedişat",
 				"extensions": "genişləndirmələr tətbiqlər yerləşdirmə çərçivə iframe tab düymə inteqrasiya giriş nişanı",
 				"planning": "mrp material tələbatı yenidən sifariş çatdırılma müddəti proqnoz gözlənilən tələbat iş siyahısı"
-			}
+			},
+			"billingOff": "Bu serverdə ödəniş yoxdur. Öz serverinizdəki Margaya bütün imkanları pulsuz təqdim edir."
 		},
 		"groups": {
 			"title": "Qruplar",
@@ -6394,7 +6400,9 @@
 			"scope": "Layihə:",
 			"newBlankProject": "Yeni boş layihə",
 			"newProjectFromTemplate": "Şablondan yeni layihə…",
-			"goToModule": "{{name}} bölməsinə keç"
+			"goToModule": "{{name}} bölməsinə keç",
+			"emptyInProject": "{{project}} layihəsində heç nə tapılmadı.",
+			"searchWorkspace": "Bütün iş sahəsində axtar"
 		},
 		"notifications": "Bildirişlər",
 		"sidebar": {
@@ -6434,7 +6442,8 @@
 				"fallback": "Nəticələr",
 				"page": "Səhifələr",
 				"whiteboard": "Ağ lövhələr"
-			}
+			},
+			"allTasks": "Tapşırıq axtarışında aç"
 		},
 		"userMenu": {
 			"signedOutSuccess": "Uğurla çıxış edildi",
@@ -6487,7 +6496,7 @@
 				"openCommandPalette": "Əmr palitrasını aç",
 				"globalSearch": "Ümumi axtarış",
 				"showShortcuts": "Klaviatura qısayollarını göstər",
-				"closeModal": "Modal/açılan pəncərəni bağla",
+				"closeModal": "Pəncərəni və ya menyunu bağla",
 				"createTask": "Tapşırıq yarat",
 				"createProject": "Layihə yarat",
 				"createWorkspace": "İş sahəsi yarat",
@@ -6525,7 +6534,8 @@
 				"taskCopyLink": "Tapşırıq keçidini kopyala",
 				"taskCopyBranch": "Tapşırığın budaq adını kopyala",
 				"taskDelete": "Tapşırığı sil",
-				"moveBetweenCards": "Lövhədəki kartlar arasında keçid et"
+				"moveBetweenCards": "Lövhədəki kartlar arasında keçid et",
+				"toggleHints": "Bu ekranın məsləhətlərini göstər və ya gizlət"
 			}
 		},
 		"favorites": {
@@ -7012,7 +7022,11 @@
 			"openGauge": "Ölçü alətini aç",
 			"openDocument": "Sənədi aç",
 			"openRisk": "Riski aç",
-			"openRequest": "Sorğunu aç"
+			"openRequest": "Sorğunu aç",
+			"openRecord": "Qeydi aç",
+			"openCycle": "Dövrü aç",
+			"openAutomation": "Avtomatlaşdırma parametrlərini aç",
+			"openAiSettings": "Sİ parametrlərini aç"
 		}
 	},
 	"activity": {
@@ -7733,7 +7747,7 @@
 			"deleteDialogDescription": "Tapşırıq və onun alt tapşırıqları layihənin zibil qutusuna köçürülür. Onları layihə parametrlərindəki Son silinənlər bölməsindən bərpa edə bilərsiniz.",
 			"deleteAction": "Tapşırığı sil",
 			"completeAria": "Alt tapşırığı tamamlanmış kimi işarələ",
-			"noCompletedColumn": "Alt tapşırıqları hazır kimi işarələmək üçün iş axını parametrlərində \"Tamamlanmış\" sütunu əlavə edin",
+			"noCompletedColumn": "Alt tapşırıqları hazır kimi işarələmək üçün iş axını parametrlərində “Tamamlanmış” sütunu əlavə edin",
 			"addedExisting": "{{key}} alt tapşırıq kimi əlavə edildi",
 			"addExisting": "Mövcud olanı əlavə et",
 			"addExistingTitle": "Mövcud tapşırığı alt tapşırıq kimi əlavə et",
@@ -8787,7 +8801,8 @@
 			},
 			"noDueDate": "Son tarix yoxdur",
 			"reorderError": "Layihələrin sırasını dəyişmək alınmadı",
-			"emptyDescriptionGuest": "Hələ heç bir layihəyə əlavə edilməmisiniz. Sizi dəvət edən şəxsdən sizi əlavə etməsini xahiş edin."
+			"emptyDescriptionGuest": "Hələ heç bir layihəyə əlavə edilməmisiniz. Sizi dəvət edən şəxsdən sizi əlavə etməsini xahiş edin.",
+			"nextDueDate": "Növbəti tapşırığın son tarixi"
 		},
 		"search": {
 			"pageTitle": "Axtarış",
@@ -8806,12 +8821,13 @@
 			"suggestionBug": "Xəta",
 			"suggestionFeature": "İmkan",
 			"suggestionInProgress": "İcra olunur",
-			"suggestionCompleted": "Tamamlanıb"
+			"suggestionCompleted": "Tamamlanıb",
+			"browseAll": "Bütün tapşırıqlara bax"
 		},
 		"create": {
 			"pageTitle": "İş sahəsi yarat",
 			"heading": "Yeni iş sahəsi yarat",
-			"subtitle": "İş sahələri komandaların layihələr, dövrlər və məsələlər üzərində işləyə bildiyi ortaq mühitlərdir.",
+			"subtitle": "İş sahəsi komandanızı, onun layihələrini və zavodunu bir ortaq məkanda birləşdirir.",
 			"nameLabel": "İş sahəsinin adı",
 			"namePlaceholder": "İş sahəsinin adını daxil edin",
 			"descriptionLabel": "Təsvir (istəyə bağlı)",
@@ -9171,7 +9187,7 @@
 		"scenes": {
 			"hero": {
 				"caption": "Tapşırığı @şəxs, !prioritet və #etiket ilə yazın, Margaya onları xüsusiyyətlərə çevirsin.",
-				"description": "Demo: kursor Görüləcək sütununun sürətli əlavə sahəsinə “Girişdən sonra yönləndirməni düzəlt @adam !high #bug” yazır. Adam Reyes, Yüksək prioritet və bug etiketi üçün nişanlar görünür. Enter tapşırığı Görüləcək sütununa əlavə edir. Tapşırıq İcra olunur sütununa sürüklənir, bir klik isə vəziyyəti, prioriteti, icraçısı və etiketi ilə tapşırıq vərəqini açır."
+				"description": "Demo: kursor Görüləcək sütununun sürətli əlavə sahəsinə “Girişdən sonra yönləndirməni düzəlt @adam !high #bug” yazır. Adam Reyes, Yüksək prioritet və bug etiketi üçün nişanlar görünür. Enter tapşırığı Görüləcək sütununa əlavə edir. Tapşırıq İcra olunur sütununa sürüklənir, bir klik isə vəziyyəti, prioriteti, icraçısı və etiketi ilə tapşırıq vərəqini açır. Polad kronşteynlər üçün WO-00042 iş sifarişi də eyni lövhədə bir kartdır."
 			},
 			"viewBoard": {
 				"caption": "Kartı başqa sütuna sürükləyin, vəziyyəti də onunla dəyişsin.",
@@ -9284,6 +9300,18 @@
 			"plant": {
 				"caption": "Canlı sex: hissələri qeyd edin və onlar dərhal ehtiyata düşsün. Maşın dayanır və texniki xidmət sifarişi açılır.",
 				"description": "Zavod 1 üçün sex ekranı. Operator WO-00042 iş sifarişi üzrə 10 yararlı hissə qeyd edir, sifariş 50-dən 42 yararlı göstərir və ehtiyat 120-dən 130-a qalxır. Sonra CNC 2 maşını öz-özünə dayanır, statusu Dayanıb olur və MO-00017 texniki xidmət sifarişi görünür."
+			},
+			"viewSchedule": {
+				"caption": "Maşın dayanır, növbəti plan isə onun işlərini maşın yenidən işə düşən vaxta keçirir.",
+				"description": "Demo: Planlaşdırma bölməsindəki zaman xətti iş sifarişlərini zolaqlar kimi göstərir: çərşənbə günündən növbəti çərşənbə axşamınadək, hər iş mərkəzi üçün bir sətir. CNC 2 maşını cümə axşamı günortadan sonrayadək dayanır. Kursor “Yenidən planlaşdır” düyməsini klikləyir və CNC 2-dəki işlər, onları gözləyən boyama işi ilə birlikdə, daha gec vaxta keçir."
+			},
+			"worklist": {
+				"caption": "Planlaşdırma nəyin və niyə çatışmadığını deyir. Nəyin sifarişə çevriləcəyinə siz qərar verirsiniz.",
+				"description": "Demo: Material planlaşdırması bölməsinin iş siyahısı nəyi almaq, istehsal etmək, tezləşdirmək və ya sonraya keçirmək lazım olduğunu səbəbi ilə birlikdə göstərir. Kursor 40 polad kronşteynin yanındakı “Sifariş yarat” düyməsini klikləyir. Sətir siyahıdan çıxır və bildiriş WO-00052 iş sifarişi qaralamasının yaradıldığını deyir."
+			},
+			"trace": {
+				"caption": "Partiyanı geriyə, çatdırılmaya qədər, irəliyə isə müştərilərə qədər izləyin.",
+				"description": "Demo: L-2412-07 partiyasının səhifəsi, polad kronşteynlər. Kursor İzləmə tabını açır. Qrafik əvvəldən axıra özünü çəkir: RC-00018 və RC-00021 qəbulları, onlarla gələn polad vərəq və boya partiyaları, onlardan istifadə edən WO-00042 iş sifarişi, kronşteyn partiyası və onu müştərilərə çatdıran iki göndəriş."
 			}
 		},
 		"demo": {
@@ -9302,7 +9330,10 @@
 					"projects": "Layihələr",
 					"pages": "Səhifələr",
 					"analytics": "Analitika",
-					"settings": "Parametrlər"
+					"settings": "Parametrlər",
+					"production": "İstehsal",
+					"scheduling": "Planlaşdırma",
+					"inventory": "Anbar"
 				},
 				"panel": {
 					"projects": "Layihələr",
@@ -9327,7 +9358,8 @@
 				"website": "Veb-sayt",
 				"mobile": "Mobil tətbiq",
 				"platform": "Platforma API",
-				"handbook": "Komanda bələdçisi"
+				"handbook": "Komanda bələdçisi",
+				"launch": "Məhsul buraxılışı"
 			},
 			"people": {
 				"adam": {
@@ -9404,8 +9436,11 @@
 					"contrast": "Parametrlərdə rəng kontrastını yoxla",
 					"export": "Hesabatlara CSV ixracı əlavə et",
 					"cache": "Layihə siyahılarını serverdə keşlə",
-					"darkMode": "Sənədlər üçün tünd rejimi təqdim et"
-				}
+					"darkMode": "Sənədlər üçün tünd rejimi təqdim et",
+					"workOrder": "WO-00042 Kronşteyn, polad",
+					"packaging": "Yeni qablaşdırmanı təsdiqlə"
+				},
+				"launchKey": "PL"
 			},
 			"views": {
 				"projectKey": "WEB",
@@ -10329,13 +10364,147 @@
 						}
 					}
 				}
+			},
+			"schedule": {
+				"place": "Planlaşdırma",
+				"tabs": {
+					"timeline": "Zaman xətti",
+					"board": "Lövhə",
+					"staffing": "Kadr təminatı",
+					"capacity": "Güc"
+				},
+				"planAgain": "Yenidən planlaşdır",
+				"planned": "İndicə planlaşdırılıb",
+				"changed": "CNC 2 son plandan sonra dayanıb",
+				"centers": "İş mərkəzləri",
+				"names": {
+					"drill": "Burğu dəzgahı",
+					"pack": "Qablaşdırma"
+				},
+				"down": "Dayanıb · MO-00017",
+				"jobs": {
+					"cut": "Kəsmə",
+					"weld": "Qaynaq",
+					"mill": "Frezləmə",
+					"drill": "Burğulama",
+					"paint": "Boyama",
+					"pack": "Qablaşdırma"
+				},
+				"legend": {
+					"ready": "Hazırdır",
+					"progress": "İcra olunur",
+					"waiting": "Gözləyir",
+					"closed": "Bağlıdır"
+				}
+			},
+			"worklist": {
+				"place": "Material planlaşdırması",
+				"tabs": {
+					"worklist": "İş siyahısı",
+					"planned": "Planlı sifarişlər",
+					"demand": "Gözlənilən tələbat"
+				},
+				"run": "Planlaşdırmanı işə sal",
+				"open": "Açıq ({{count}})",
+				"lastRun": "Son hesablama: bu gün, 06:00",
+				"create": "Sifariş yarat",
+				"apply": "Tətbiq et",
+				"dismiss": "Rədd et",
+				"kinds": {
+					"order": "Sifariş ver",
+					"make": "İstehsal et",
+					"expedite": "Tezləşdir",
+					"defer": "Sonraya keçir"
+				},
+				"pieces": "{{count}} əd.",
+				"items": {
+					"bracket": {
+						"name": "Kronşteyn, polad",
+						"why": "Həftə 44: 40 çatışmır. Səbəb: sifariş SO-00012",
+						"due": "Son tarix: 26 okt"
+					},
+					"sheet": {
+						"name": "Polad vərəq, 3 mm",
+						"why": "Həftə 43: 120 çatışmır. Səbəb: WO-00045 üçün hissələr",
+						"due": "Son tarix: 19 okt"
+					},
+					"frame": {
+						"name": "Çərçivə, arxa",
+						"why": "Həftə 43 üçün lazımdır. Daha tez tarixə keçirin: WO-00045",
+						"due": "28 okt → 21 okt"
+					},
+					"paint": {
+						"name": "Boya, yaşıl",
+						"why": "45-ci həftədən etibarən təhlükəsizlik ehtiyatından aşağıdır",
+						"due": "Son tarix: 2 noy"
+					},
+					"hinge": {
+						"name": "Rəzə lövhəsi",
+						"why": "Həftə 46 çatmamış lazım deyil. Daha gec tarixə keçirin: WO-00051",
+						"due": "30 okt → 9 noy"
+					},
+					"bolts": {
+						"name": "Bolt, M8",
+						"why": "Həftə 46: 400 çatışmır. Səbəb: WO-00051 üçün hissələr",
+						"due": "Son tarix: 9 noy"
+					}
+				},
+				"toast": "WO-00052 iş sifarişi qaralaması yaradıldı"
+			},
+			"trace": {
+				"place": "Partiyalar",
+				"lot": "L-2412-07",
+				"item": "Kronşteyn, polad",
+				"status": "Anbarda",
+				"tabs": {
+					"lot": "Partiya",
+					"trace": "İzləmə",
+					"movements": "Hərəkətlər",
+					"history": "Tarixçə"
+				},
+				"madeFrom": "Nədən hazırlanıb",
+				"sentOut": "Göndərilib",
+				"where": "Harada yerləşir",
+				"rack": "Rəf B-03",
+				"made": "Mənbəyi",
+				"order": "İş sifarişi WO-00042",
+				"good": "Son istifadə tarixi",
+				"noExpiry": "Müddətsiz",
+				"receiptA": {
+					"title": "RC-00018",
+					"detail": "Harbour Metals"
+				},
+				"receiptB": {
+					"title": "RC-00021",
+					"detail": "Quillon Paints"
+				},
+				"materialA": {
+					"title": "S-8841",
+					"detail": "Polad vərəq"
+				},
+				"materialB": {
+					"title": "P-0412",
+					"detail": "Boya, yaşıl"
+				},
+				"job": {
+					"title": "WO-00042",
+					"detail": "Kəsmə, qaynaq, boyama"
+				},
+				"shipmentA": {
+					"title": "SH-00031",
+					"detail": "Kestrel Marine"
+				},
+				"shipmentB": {
+					"title": "SH-00034",
+					"detail": "Harrow Valley"
+				}
 			}
 		},
 		"home": {
 			"hero": {
 				"title": "İşi planlaşdırın.",
 				"titleAccent": "Lazımsız əziyyəti unudun.",
-				"description": "Margaya tapşırıqları, dövrləri, sənədləri və sorğuların çeşidlənməsini bir sürətli iş sahəsində saxlayır; suallara cavab vermək və dəyişikliklər etmək üçün Sİ köməkçisini də yandıra bilərsiniz. Tapşırığı yazın, irəli aparın və əsl işinizə qayıdın.",
+				"description": "Margaya komandalar və zavodlar üçün vahid məkandır. Layihələri planlaşdırın, sənədləri yazın, sexi idarə edin və ehtiyatı izləyin, hamısı öz serverinizdə. Yalnız istifadə etdiyiniz hissələri yandırın.",
 				"primaryCta": "Başlayın",
 				"secondaryCta": "Öz serverinizdə"
 			},
@@ -10359,27 +10528,28 @@
 				}
 			},
 			"views": {
-				"eyebrow": "Görünüşlər",
-				"title": "Bir layihə, ona baxmağın beş yolu.",
-				"description": "Lövhə, siyahı, cədvəl, təqvim və Qant eyni tapşırıqları bölüşür, ona görə görünüşü dəyişmək heç vaxt işi kopyalamaq demək deyil.",
+				"eyebrow": "İşi görün",
+				"title": "Bir məkan, işə baxmağın hər yolu.",
+				"description": "Lövhə, təqvim və Qant eyni tapşırıqları göstərir. İş sifarişi də lövhədə bir kartdır, maşın cədvəli isə hər işin nə vaxt görüləcəyini göstərir.",
 				"tabsLabel": "Layihə düzülüşləri",
 				"tabs": {
 					"board": "Lövhə",
 					"list": "Siyahı",
 					"spreadsheet": "Cədvəl",
 					"calendar": "Təqvim",
-					"gantt": "Qant"
+					"gantt": "Qant",
+					"schedule": "Maşın cədvəli"
 				}
 			},
 			"plan": {
 				"eyebrow": "Planlaşdırma",
-				"title": "Dövrlər, modullar və qiymətləndirmələr, istədiyiniz zaman.",
-				"description": "İşi zaman çərçivələrinə və mövzulara bölün, irəliləyişi anında görün. Gündəlik tapşırıqlar əvvəlki kimi yüngül qalır."
+				"title": "Layihəni planlaşdırın. İstehsalı planlaşdırın.",
+				"description": "Planı tapşırıqların yanındakı səhifədə yazın, işi dövrlərə bölün və burn-down qrafikinin necə endiyini izləyin. Zavod üçün Margaya sifarişləri ehtiyatla müqayisə edir və nəyi istehsal etməyi, nəyi almağı və bunun səbəbini deyir."
 			},
 			"ai": {
 				"eyebrow": "Sİ",
 				"title": "Soruşun. Qursun. Siz təsdiqləyin.",
-				"description": "“Sİ-dən soruş” canlı tapşırıqlarınız əsasında cavab verir, qrafikləri və istifadə etdiyi tapşırıqları göstərir. Qur rejimi sorğunu sizin yoxlayıb təsdiqlədiyiniz dəyişikliklərə çevirir, agentlər isə komanda üzvləri kimi tapşırıqları öz üzərinə götürür."
+				"description": "Tapşırıqlar, sifarişlər və ehtiyat haqqında soruşun, cavabı mənbələri ilə birlikdə alın. Qur rejimi sorğunu dəyişikliklərə çevirir, siz isə heç nə yadda saxlanmamış onları təsdiqləyirsiniz. Siz yandırana qədər Sİ söndürülüdür və seçdiyiniz modeldə işləyir."
 			},
 			"ownIt": {
 				"eyebrow": "Sizə məxsusdur",
@@ -10425,7 +10595,7 @@
 				"items": {
 					"selfHost": {
 						"question": "Margaya-nı öz serverimdə yerləşdirə bilərəmmi?",
-						"answer": "Bəli. Onu tək serverdə Docker Compose ilə və ya rəsmi Helm chart ilə Kubernetes-də işlədin. Sizə bir tətbiq konteyneri və PostgreSQL verilənlər bazası lazımdır. Quraşdırma təlimatı mühit dəyişənlərini, yaddaşı və reverse proxy-ləri əhatə edir."
+						"answer": "Bəli. Onu tək serverdə Docker Compose ilə və ya rəsmi Helm chart ilə Kubernetes-də işlədin. Sizə bir tətbiq konteyneri və PostgreSQL verilənlər bazası lazımdır. Redis istəyə bağlıdır. Quraşdırma təlimatı mühit dəyişənlərini, yaddaşı və reverse proxy-ləri əhatə edir."
 					},
 					"data": {
 						"question": "Datam kimə məxsusdur?",
@@ -10441,7 +10611,7 @@
 					},
 					"ai": {
 						"question": "Margaya-da Sİ varmı və o, defolt olaraq yanılıdırmı?",
-						"answer": "Bəli və xeyr. “Sİ-dən soruş”, Qur rejimi, yazı köməyi, çeşidləmə təklifləri və Sİ agentləri daxildir, lakin quraşdırma admini modeli qoşana və iş sahəsi Sİ-ni yandırana qədər söndürülü qalır. Sİ-nin təklif etdiyi hər dəyişiklik əvvəlcə sizə göstərilir və geri qaytarıla bilər."
+						"answer": "Bəli, amma defolt olaraq söndürülüdür. Əvvəlcə admin bir model qoşur: Claude və ya Ollama, yaxud vLLM ilə özünüz işlətdiyiniz model. Sİ yalnız sual verən şəxsin onsuz da görə bildiklərini oxuyur. Qur rejimində hər dəyişikliyi yadda saxlanmazdan əvvəl təsdiqləyirsiniz və onu bir saat ərzində geri qaytara bilərsiniz."
 					},
 					"manufacturing": {
 						"question": "Margaya ilə zavod idarə edə bilərəmmi?",
@@ -10541,6 +10711,25 @@
 				},
 				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Öz serverinizdə işlətmək üçün yaradılıb"
+			},
+			"run": {
+				"eyebrow": "Günü idarə edin",
+				"title": "Hər kəs növbəti işi bilir.",
+				"description": "Gələnlər cavab gözləyən işləri qarşınıza gətirir. Sexdə insanlar işi başladır və yararlı hissələri telefonda, planşetdə və ya ortaq ekranda qeyd edir, maşın dayananda isə bunu hamı dərhal görür."
+			},
+			"know": {
+				"eyebrow": "Nə baş verdiyini bilin",
+				"title": "Qrafiki qurun. Partiyanı izləyin.",
+				"description": "Tapşırıqlarınızı qrafiklərə çevirin və kimin nəyi dəyişdiyini audit jurnalında görün. Zavodda istənilən partiyanı geriyə, gəldiyi çatdırılmaya qədər, irəliyə isə onu alan müştərilərə qədər izləyin."
+			},
+			"tours": {
+				"views": "Görünüşlər haqqında ətraflı",
+				"plan": "Planlaşdırma haqqında ətraflı",
+				"docs": "Sənədlər haqqında ətraflı",
+				"automate": "İnteqrasiyalar haqqında ətraflı",
+				"ai": "Sİ haqqında ətraflı",
+				"manufacturing": "İstehsal haqqında ətraflı",
+				"selfHost": "Öz serverinizdə yerləşdirmə haqqında ətraflı"
 			}
 		},
 		"pages": {
@@ -10628,6 +10817,10 @@
 					"keyboard": {
 						"title": "Hər şey bir qısayol uzaqlığındadır.",
 						"body": "Axtarmaq, keçmək və əmrləri işlətmək üçün Ctrl K basın. Qalanını tək düymələr həll edir."
+					},
+					"yourWork": {
+						"title": "Bütün layihələr üzrə sizin işiniz",
+						"body": "Hər sual üçün bir siyahı: sizə təyin olunanlar, yaratdıqlarınız və izlədikləriniz, vəziyyəti, prioriteti və son tarixi ilə."
 					}
 				},
 				"cta": {
@@ -10767,7 +10960,7 @@
 					},
 					"agents": {
 						"title": "Sİ agentləri",
-						"body": "Agentlər tapşırıq təyin edə biləcəyiniz üzvlərdir. İşləri ilişəndə insandan soruşur, yazmazdan əvvəl təsdiq gözləyir, cədvəl üzrə işləyir və qoşduğunuz digər MCP serverlərinin alətlərindən istifadə edə bilirlər."
+						"body": "Agentlər tapşırıq təyin edə biləcəyiniz üzvlərdir. İşləri ilişəndə insandan soruşur, riskli dəyişikliklərdən əvvəl təsdiq gözləyir, cədvəl üzrə işləyir və qoşduğunuz digər MCP serverlərinin alətlərindən istifadə edə bilirlər. İstəsəniz, hər dəyişikliyi təsdiq gözləyən edə bilərsiniz."
 					},
 					"privacy": {
 						"title": "Sizin modeliniz, sizin qaydalarınız",
@@ -10817,7 +11010,7 @@
 				"sections": {
 					"floor": {
 						"title": "Özü haqqında hesabat verən sex",
-						"body": "Operatorlar işi başladır, onun addımlarını izləyir və yararlı və hurdaya çıxan hissələri telefonda, planşetdə və ya ortaq ekranda qeyd edir. Ehtiyat, cədvəl və açıq olan hər ekran dərhal yenilənir."
+						"body": "Operatorlar işi başladır, onun addımlarını izləyir, yararlı və hurdaya çıxan hissələri telefonda, planşetdə və ya ortaq ekranda qeyd edir. Ehtiyat, cədvəl və açıq olan hər ekran, o cümlədən divar ekranları, dərhal yenilənir."
 					},
 					"plan": {
 						"title": "Real rəqəmlərlə planlaşdırın",
@@ -11407,7 +11600,9 @@
 			"firm": "Həftə {{week}} üçün sabit planlı sifariş: onu sifarişə çevirin",
 			"fenced": "Dondurulmuş müddət daxilindədir (həftə {{week}}): onu sifarişə çevirin",
 			"more_one": "və daha {{count}}",
-			"more_other": "və daha {{count}}"
+			"more_other": "və daha {{count}}",
+			"lateStart_one": "({{count}} gün əvvəl başlanmalı idi)",
+			"lateStart_other": "({{count}} gün əvvəl başlanmalı idi)"
 		},
 		"runs": {
 			"run": "Planlaşdırmanı işə sal",
@@ -14123,7 +14318,7 @@
 				"confirmPassword": "Parolunuzu təsdiqləyin",
 				"continue": "Davam et",
 				"setupTitle": "Margaya-nı autentifikator tətbiqinizə əlavə edin",
-				"setupHint": "Bu quraşdırma açarını tətbiqə daxil edin, sonra göstərdiyi 6 rəqəmli kodu yazın.",
+				"setupHint": "Bu kodu autentifikator tətbiqinizlə skan edin və ya quraşdırma açarını əl ilə daxil edin. Sonra tətbiqin göstərdiyi 6 rəqəmli kodu yazın.",
 				"setupKey": "Quraşdırma açarı",
 				"openApp": "Bu cihazdakı autentifikator tətbiqində aç",
 				"code": "Autentifikasiya kodu",
@@ -14140,7 +14335,8 @@
 				"requiredHint": "Bu server iki faktorlu autentifikasiyanı tələb edir, ona görə onu söndürmək olmaz. Cihazınızı və bərpa kodlarınızı itirsəniz, instans admini onu sıfırlaya bilər.",
 				"setupRequiredTitle": "Davam etmək üçün iki faktorlu autentifikasiyanı quraşdırın",
 				"setupRequiredHint": "Bu server parolu olan hər hesab üçün iki faktorlu autentifikasiyanı tələb edir. Sizə autentifikator tətbiqi lazım olacaq.",
-				"signOutInstead": "Bunun əvəzinə çıxış et"
+				"signOutInstead": "Bunun əvəzinə çıxış et",
+				"qrLabel": "Autentifikator tətbiqi ilə skan ediləcək kod"
 			},
 			"challenge": {
 				"title": "İki faktorlu autentifikasiya",
@@ -14806,11 +15002,11 @@
 			"description": "Hazır təsvirlər. Lazım olsa qısaldın, amma faktları olduğu kimi saxlayın.",
 			"long": {
 				"label": "Təxminən 150 söz",
-				"text": "Margaya işi planlaşdırıb təhvil vermək istəyən, lakin alətin özünün ayrıca işə çevrilməsini istəməyən komandalar üçün yaradılmış açıq mənbəli layihə idarəetmə platformasıdır. Tapşırıqlar eyni məlumatların lövhə, siyahı, cədvəl, təqvim və Qant görünüşlərində irəliləyir. Dövrlər, modullar, qiymətləndirmələr və qəbul qutusu komandaya planlaşdırma lazım olanda yanındadır, lazım olmayanda isə mane olmur. Komandalar tapşırıqlarının yanında birlikdə sənəd yazır, ictimai lövhələrdə sorğular toplayır və irəliləyişi analitika və audit jurnalı ilə izləyir. OpenAPI təsviri olan REST API, webhook-lar, MCP serveri və GitHub, Gitea, Slack, Discord və digərləri ilə inteqrasiyalar Margaya-nı komandanın digər alətləri ilə birləşdirir. İnterfeys 20 dildə mövcuddur. Margaya GNU AGPL-3.0 ilə yayımlanır (onun şərtləri olmadan istifadə üçün kommersiya lisenziyası da təklif olunur) və Docker ilə tək serverdə və ya Helm ilə Kubernetes-də işləyir."
+				"text": "Margaya işi planlaşdırıb təhvil vermək istəyən, lakin alətin özünün ayrıca işə çevrilməsini istəməyən komandalar üçün yaradılmış, layihə və istehsal idarəetməsi üçün açıq mənbəli platformadır. Tapşırıqlar eyni məlumatların lövhə, siyahı, cədvəl, təqvim və Qant görünüşlərində irəliləyir. Dövrlər, modullar, qiymətləndirmələr və qəbul qutusu komandaya planlaşdırma lazım olanda yanındadır, lazım olmayanda isə mane olmur. Komandalar tapşırıqlarının yanında birlikdə sənəd yazır, ictimai lövhələrdə sorğular toplayır və irəliləyişi analitika və audit jurnalı ilə izləyir. Zavod eyni tapşırıqlar, səhifələr və icazələr üzərində məhsullar, ehtiyat, satınalma, istehsal, planlaşdırma, keyfiyyət, texniki xidmət, satış və servis modullarını bir-bir yandıra bilər. OpenAPI təsviri olan REST API, webhook-lar, MCP serveri və GitHub, Gitea, Slack, Discord və digərləri ilə inteqrasiyalar Margaya-nı komandanın digər alətləri ilə birləşdirir. İnterfeys 20 dildə mövcuddur. Margaya GNU AGPL-3.0 ilə yayımlanır (onun şərtləri olmadan istifadə üçün kommersiya lisenziyası da təklif olunur) və Docker ilə tək serverdə və ya Helm ilə Kubernetes-də işləyir."
 			},
 			"short": {
 				"label": "Təxminən 50 söz",
-				"text": "Margaya ağır proseslər olmadan aydın məsuliyyət bölgüsü istəyən komandalar üçün açıq mənbəli layihə idarəetmə platformasıdır. Komandalar işi lövhələrdə, siyahılarda, cədvəllərdə, təqvimlərdə və Qant diaqramlarında planlaşdırır, sənədləri tapşırıqların yanında yazır və alətlərini REST API və MCP vasitəsilə qoşur. Margaya-nı GNU AGPL-3.0 ilə pulsuz və açıq mənbəli olaraq öz serverinizdə işlədə bilərsiniz."
+				"text": "Margaya ağır proseslər olmadan aydın məsuliyyət bölgüsü istəyən komandalar və zavodlar üçün vahid, açıq mənbəli iş sahəsidir. İşi lövhələrdə, siyahılarda, cədvəllərdə, təqvimlərdə və Qant diaqramlarında planlaşdırın, sənədləri tapşırıqların yanında yazın, zavodu iş sifarişləri, ehtiyat və sex səhifəsi ilə idarə edin, alətlərinizi REST API və MCP vasitəsilə qoşun. Onu GNU AGPL-3.0 ilə pulsuz və açıq mənbəli olaraq öz serverinizdə işlədin."
 			},
 			"title": "Hazır mətnlər"
 		},
@@ -14916,7 +15112,7 @@
 			"doTitle": "Belə edin",
 			"title": "Brenddən istifadə"
 		},
-		"headline": "Margaya öz serverinizdə işlədə biləcəyiniz açıq mənbəli layihə idarəetmə sistemidir.",
+		"headline": "Margaya layihə və istehsal idarəetməsi üçün öz serverinizdə işlədə biləcəyiniz açıq mənbəli proqramdır.",
 		"intro": "Qısa və uzun təsvirlər, loqolar, ekran görüntüləri, rənglər və şriftlər məqalələr, videolar və çıxışlar üçün hazırdır. Bu səhifədəki hər şeydən Margaya haqqında redaksiya materiallarında istifadə etmək olar.",
 		"logos": {
 			"description": "Yer olan hər yerdə yazılı loqodan, yer dar olanda isə ikonadan istifadə edin. Hər faylın keçid verə biləcəyiniz daimi ünvanı var.",
@@ -17409,6 +17605,12 @@
 				"discount_percent": "Endirim %",
 				"lot_number": "Partiya nömrəsi"
 			}
+		},
+		"off": {
+			"noAccess": "Bu iş sahəsində Sİ-dən istifadə etmək üçün icazəniz olmalıdır.",
+			"manager": "Bu iş sahəsində Sİ söndürülüb.",
+			"openSettings": "Sİ parametrlərini aç",
+			"member": "Bu iş sahəsində Sİ söndürülüb. Onu admin yandıra bilər."
 		}
 	},
 	"inspections": {
@@ -28655,7 +28857,7 @@
 		"title": "Xərclərin uçotu",
 		"exchange": {
 			"title": "Valyuta məzənnələri",
-			"hint": "Bir valyuta vahidinin şirkət valyutası olan {{company}} ilə dəyəri. Yuxarıdakı dərəcələr başqa valyutada olduqda iş sifarişləri bunlardan istifadə edir. Hər xərc istifadə etdiyi məzənnəni saxlayır.",
+			"hint": "Bir valyuta vahidinin şirkət valyutası olan {{company}} ilə dəyəri. Başqa valyutadakı satınalmalar, satış sənədləri və iş sifarişləri öz günlərinin məzənnəsi ilə bunlardan istifadə edir. Hər biri istifadə etdiyi məzənnəni saxlayır.",
 			"empty": "Hələ valyuta məzənnəsi yoxdur.",
 			"row": "1 {{currency}} = {{rate}} {{company}}",
 			"currency": "Valyuta",
@@ -29028,7 +29230,10 @@
 			"noMtbf": "Bu dövrdə işləmə vaxtı olan nasazlıq yoxdur.",
 			"periodTooLong": "Dövr ən çoxu 2 il ola bilər.",
 			"periodYear": "2000 ilə 2100 arasında tarixlər seçin.",
-			"footnoteHeard": "Boşdayanma “Dayanıb” kimi işarələnmiş sifarişin iş mərkəzini dayanmış saxladığı vaxtdır; üst-üstə düşən sifarişlər bir dəfə sayılır. Təmir vaxtı işin başlanmasından (və ya sifarişin açılmasından) tamamlanmasına qədər hesablanır. Nasazlıqlar arasında vaxt işləmə vaxtının açılmış təmir sifarişlərinin sayına bölünməsidir: işləmə vaxtı maşından siqnal gələn müddətdə iş mərkəzinin maşın siqnallarından, qalan vaxtda isə iş saatlarından boşdayanma çıxılmaqla götürülür."
+			"footnoteHeard": "Boşdayanma “Dayanıb” kimi işarələnmiş sifarişin iş mərkəzini dayanmış saxladığı vaxtdır; üst-üstə düşən sifarişlər bir dəfə sayılır. Təmir vaxtı işin başlanmasından (və ya sifarişin açılmasından) tamamlanmasına qədər hesablanır. Nasazlıqlar arasında vaxt işləmə vaxtının açılmış təmir sifarişlərinin sayına bölünməsidir: işləmə vaxtı maşından siqnal gələn müddətdə iş mərkəzinin maşın siqnallarından, qalan vaxtda isə iş saatlarından boşdayanma çıxılmaqla götürülür.",
+			"preventiveOverdue": "Profilaktik, gecikmiş",
+			"preventiveDueToday": "Profilaktik, bu gün son tarixli",
+			"preventiveDueSoon": "Profilaktik, bu həftə son tarixli"
 		},
 		"orderForm": {
 			"asset": "Aktiv",
@@ -29209,7 +29414,8 @@
 			"what": "Nə problem var?",
 			"where": "Harada?",
 			"intro": "Texniki xidmətə nə problem olduğunu bildirin. Onlar bunu dərhal görəcəklər.",
-			"optional": "Əlavə təfərrüatlar (istəyə bağlı)"
+			"optional": "Əlavə təfərrüatlar (istəyə bağlı)",
+			"offAction": "Parametrləri aç"
 		},
 		"scoreboard": {
 			"alert": "Diqqət tələb edir",
@@ -30603,8 +30809,8 @@
 				"all": "Hamısı",
 				"allSources": "Bütün mənşələr"
 			},
-			"emptyTitle": "Hələ yoxlama partiyası yoxdur",
-			"emptyDescription": "Partiyalar aktiv planı olan qəbullardan, əməliyyatlardan və bitmiş sifarişlərdən, yaxud əl ilə açılır.",
+			"emptyTitle": "Açıq yoxlama partiyası yoxdur",
+			"emptyDescription": "Partiyalar aktiv planı olan qəbullardan, əməliyyatlardan və bitmiş sifarişlərdən, yaxud əl ilə açılır. Qərar verilmiş partiyalar “Vəziyyət” süzgəcindədir.",
 			"emptyFilteredTitle": "Uyğun partiya yoxdur",
 			"emptyFilteredDescription": "Başqa axtarış və ya filtr sınayın.",
 			"notFoundTitle": "Partiya tapılmadı",
@@ -31571,7 +31777,8 @@
 			"supplier_return": "Təchizatçıya qaytarma",
 			"service_return": "Müştəri qaytarması",
 			"item": "Məhsul",
-			"inventory_lot": "Partiya və ya seriya"
+			"inventory_lot": "Partiya və ya seriya",
+			"inspection_lot": "Yoxlama partiyası"
 		},
 		"recordNcrs": {
 			"title": "NCR-lər",
@@ -33726,8 +33933,8 @@
 	"moduleIntro": {
 		"allDone": "Quraşdırma tamamlandı. Bu təqdimatı istədiyiniz vaxt gizlədə bilərsiniz.",
 		"checklist": "Quraşdırma siyahısı",
-		"dismiss": "Bu təqdimatı gizlət",
-		"dismissed": "Təqdimat gizlədildi. Onu Kömək menyusundan yenidən göstərə bilərsiniz.",
+		"dismiss": "Bu sətri gizlət",
+		"dismissed": "Gizlədildi. Yuxarı paneldəki lampa ilk addımları yenə də göstərir.",
 		"glossary": "Lüğət",
 		"modules": {
 			"costing": {
@@ -33791,7 +33998,11 @@
 				"title": "Servis moduluna xoş gəlmisiniz"
 			}
 		},
-		"progress": "{{done}} / {{total}} tamamlanıb"
+		"progress": "{{done}} / {{total}} tamamlanıb",
+		"start": {
+			"text": "Burada hələ heç nə qurulmayıb.",
+			"steps": "İlk addımlara bax"
+		}
 	},
 	"pdf": {
 		"bom": {
@@ -34984,7 +35195,7 @@
 				"viewFound": "Tapılıb",
 				"viewUncounted": "Sayılmayıb"
 			},
-			"missingDescription": "Silinmiş ola bilər və ya keçid səhvdir.",
+			"missingDescription": "Sayım silinib və ya siz onu aça bilmirsiniz.",
 			"missingTitle": "Sayım tapılmadı",
 			"more": "Daha çox göstər",
 			"new": "Yeni sayım",
@@ -35281,7 +35492,7 @@
 			"noMatchDescription": "Başqa axtarış yoxlayın və ya filtrləri təmizləyin.",
 			"noMatchTitle": "Uyğun sənəd yoxdur",
 			"noStockPosted": "Yalnız miqdarlar, ehtiyat dəyişdirilməyib",
-			"notFoundDescription": "Silinmiş ola bilər və ya keçid səhvdir.",
+			"notFoundDescription": "Sənəd silinib və ya siz onu aça bilmirsiniz.",
 			"notFoundTitle": "Sənəd tapılmadı",
 			"number": "Nömrə",
 			"numbering": {
@@ -35644,7 +35855,7 @@
 			"itemCount_one": "{{count}} məhsul",
 			"itemCount_other": "{{count}} məhsul",
 			"lastCounted": "Son sayım",
-			"missingDescription": "Silinmiş ola bilər və ya başqa iş sahəsinə aiddir.",
+			"missingDescription": "Yer silinib və ya siz onu aça bilmirsiniz.",
 			"missingTitle": "Yer tapılmadı",
 			"movementsEmpty": "Bu yerə heç nə daxil olmayıb və buradan heç nə çıxmayıb.",
 			"neverCounted": "Heç vaxt",
@@ -36099,7 +36310,8 @@
 				"average": "Orta",
 				"incoming": "Satınalma sifarişləri ilə gələn",
 				"late": "Gecikir, son tarix {{date}}",
-				"due": "Son tarix {{date}}"
+				"due": "Son tarix {{date}}",
+				"coverYear": "Bir ildən çox çatacaq ehtiyat"
 			}
 		},
 		"tabs": {
@@ -36132,7 +36344,7 @@
 			"emptyDescription": "Ehtiyatı bir bütöv kimi köçürülən və göndərilən, hər biri öz etiketi olan qutu və paletlərə yığın.",
 			"back": "Yük vahidləri",
 			"missingTitle": "Yük vahidi tapılmadı",
-			"missingDescription": "Silinmiş ola bilər və ya keçid səhvdir.",
+			"missingDescription": "Vahid silinib və ya siz onu aça bilmirsiniz.",
 			"failed": "Vahidi dəyişmək mümkün olmadı",
 			"kinds": {
 				"box": "Qutu",
@@ -37724,7 +37936,7 @@
 				"files": "Fayllar",
 				"history": "Tarixçə",
 				"items": "Məhsullar və qiymətlər",
-				"missingDescription": "O silinib və ya keçid səhvdir.",
+				"missingDescription": "Təchizatçı silinib və ya siz onu aça bilmirsiniz.",
 				"missingTitle": "Təchizatçı tapılmadı",
 				"none": "Yoxdur",
 				"orders_one": "{{count}} sifariş",
@@ -37996,7 +38208,7 @@
 			},
 			"create": {
 				"title": "Yeni faktura",
-				"description": "Təchizatçını və fakturanın aid olduğu sifarişləri seçin. Sətirlər gəlmiş, lakin hələ fakturalanmamış mallardan doldurulur.",
+				"description": "Təchizatçını və fakturanın aid olduğu sifarişləri seçin. Sətirlər gəlmiş, lakin hələ fakturalanmamış mallardan doldurulur. Sifarişin ilk fakturası onun hazırlıq xərclərini və daşınmasını da əhatə edir.",
 				"submit": "Faktura yarat",
 				"dateHint": "Boş saxlanılsa, bu günün tarixi.",
 				"orders": "Sifarişlər",
@@ -38040,7 +38252,9 @@
 				"fromOrdersTitle": "Sifarişlərdən əlavə edin",
 				"fromOrdersHint": "Seçilmiş sifarişlər üzrə qəbul edilmiş və hələ heç bir fakturada olmayanları əlavə edir; hər sifariş sətri üçün bir sətir.",
 				"fromOrdersSubmit": "Sətirləri əlavə et",
-				"nothingToAdd": "Bu təchizatçının bu valyutadakı sifarişlərində qəbul edilib fakturalanmamış heç nə yoxdur."
+				"nothingToAdd": "Bu təchizatçının bu valyutadakı sifarişlərində qəbul edilib fakturalanmamış heç nə yoxdur.",
+				"setupCharge": "Hazırlıq: {{line}}",
+				"shippingCharge": "Daşınma, {{order}}"
 			},
 			"totals": {
 				"subtotal": "Aralıq cəm",
@@ -38955,7 +39169,8 @@
 				"reportRest": "{{quantity}} yararlı bildir və bitir",
 				"short": "Natamam bitir",
 				"shortReason": "Nə üçün natamam bitirilir?",
-				"title": "Bitir"
+				"title": "Bitir",
+				"openNext": "Aç: {{name}}"
 			},
 			"gone": {
 				"description": "O, silinib və ya siz onun sifarişini görə bilmirsiniz.",
@@ -39063,7 +39278,9 @@
 				"end": "İş növbəmi bitir",
 				"ended_one": "İş növbəsi bitdi. {{count}} taymer dayandırıldı.",
 				"ended_other": "İş növbəsi bitdi. {{count}} taymer dayandırıldı.",
-				"today": "Bu gün: {{time}}"
+				"today": "Bu gün: {{time}}",
+				"endAndClockOut": "Növbəni bitir və gedişi qeyd et",
+				"endOnly": "Yalnız işimi dayandır"
 			},
 			"someone": "Kimsə",
 			"start": {
@@ -40014,7 +40231,9 @@
 				"recordMissing": "İstehsal protokolu hələ hazırlanmayıb.",
 				"recordNotConfirmed": "İstehsal protokolu hələ təsdiqlənməyib.",
 				"recordOutOfDate": "İstehsal protokolu təsdiqləndikdən sonra dəyişib.",
-				"workCenterInactive": "{{operation}} əməliyyatının görüldüyü {{workCenter}} söndürülüb."
+				"workCenterInactive": "{{operation}} əməliyyatının görüldüyü {{workCenter}} söndürülüb.",
+				"materialNotIssued_one": "Bir material hazır ədədlərin işlətdiyindən az verilib. Sifariş bağlandıqdan sonra onu daha vermək olmayacaq.",
+				"materialNotIssued_other": "{{count}} material hazır ədədlərin işlətdiyindən az verilib. Sifariş bağlandıqdan sonra onları daha vermək olmayacaq."
 			},
 			"rules": {
 				"cancelled": "iş sifarişi ləğv edilir",
@@ -40499,7 +40718,7 @@
 				"chooseSupplier": "Təchizatçı seçin",
 				"supplierOption": "{{name}} ({{days}} gün)",
 				"noSuppliers": "Hələ heç bir təchizatçı bu prosesi görmür. Təchizatçını açıb onu “Xarici proseslər” bölməsində əlavə edin.",
-				"quantityHint": "Boş saxlanılsa: {{quantity}}",
+				"quantityHint": "Hamısını ({{quantity}}) göndərmək üçün boş saxlayın.",
 				"done": "Satınalma sifarişi {{number}} yaradıldı",
 				"status": {
 					"ordered": "Göndərilib",
@@ -40586,7 +40805,7 @@
 			"delivered": "Çatdırıldı: {{number}}",
 			"from": "Haradan götürülsün",
 			"toLabel": "Hara gətirilsin",
-			"quantityHint": "Boş saxlanılsa: {{quantity}}",
+			"quantityHint": "Tələb olunub: {{quantity}}",
 			"cancelTitle": "{{number}} tələbi ləğv edilsin?",
 			"cancelDescription": "Tələb anbarın növbəsindən çıxır və heç nə gətirilmir.",
 			"cancelAction": "Tələbi ləğv et"
@@ -41102,7 +41321,8 @@
 			"notIn": "Gəlişiniz qeyd olunmayıb",
 			"off": {
 				"description": "Administrator bunu İnsanlar modulunda, Parametrlər bölməsində aktivləşdirə bilər.",
-				"title": "Gəliş və gedişin qeydi söndürülüb"
+				"title": "Gəliş və gedişin qeydi söndürülüb",
+				"action": "Parametrləri aç"
 			},
 			"out": "Getdi",
 			"shift": "{{name}}, {{from}} – {{to}}",
@@ -41111,7 +41331,13 @@
 			"today": "Bu gün",
 			"todayPlanned": "Bu gün planlaşdırılıb",
 			"todayTitle": "Bugünkü vaxtlar",
-			"week": "Bu həftə"
+			"week": "Bu həftə",
+			"timers": {
+				"title_one": "Bir iş taymeri hələ işləyir",
+				"title_other": "{{count}} iş taymeri hələ işləyir",
+				"description": "Gedişiniz qeyd olunub, amma işinizin vaxtı hələ də sayılır.",
+				"stop": "Taymerlərimi dayandır"
+			}
 		},
 		"hours": {
 			"allDepartments": "Bütün şöbələr",
@@ -41408,7 +41634,7 @@
 				"removePass": "Birdəfəlik icazəni geri götür: {{name}}",
 				"title": "Bu əməliyyat üçün bacarıqlar",
 				"youMay": "Bunu edə bilərsiniz",
-				"youMayNot": "Bu bacarığınız yoxdur"
+				"youMayNot": "Bu tələbə hələ cavab vermirsiniz"
 			},
 			"forGood": "Müddəti bitmir",
 			"give": {
@@ -41809,7 +42035,8 @@
 				"updated": "Podratçını dəyişdi",
 				"deleted": "Podratçını sildi",
 				"skillChanged": "Podratçının bacarığını dəyişdi"
-			}
+			},
+			"accessEnded": "Giriş icazəsi bitib"
 		},
 		"suggestions": {
 			"new": "Yeni ideya",
@@ -42161,7 +42388,9 @@
 				"footer": "Göndərən: {{company}}",
 				"greeting": "Salam, {{name}},",
 				"greetingNoName": "Salam,",
-				"subject": "Faktura {{number}}, göndərən: {{company}}"
+				"subject": "Faktura {{number}}, göndərən: {{company}}",
+				"creditSubject": "{{company}} şirkətindən {{number}} nömrəli kredit qaimə",
+				"creditBody": "{{number}} nömrəli kredit qaimə əlavə olunub."
 			},
 			"fields": {
 				"billTo": "Faktura ünvanı",
@@ -42179,7 +42408,8 @@
 				"sent": "Göndərilib",
 				"status": "Status",
 				"taxPercent": "Vergi",
-				"terms": "Şərtlər"
+				"terms": "Şərtlər",
+				"creditReference": "İstinad"
 			},
 			"history": {
 				"changed": "Dəyişdirilib",
@@ -42266,7 +42496,8 @@
 				"description": "Bütün pul daxil olduqda bundan istifadə edin.",
 				"note": "Qeyd",
 				"noteHint": "Məsələn, bankın istinad nömrəsi. Bunu yalnız komandanız görür.",
-				"title": "{{number}} fakturasını ödənilmiş kimi qeyd edin"
+				"title": "{{number}} fakturasını ödənilmiş kimi qeyd edin",
+				"creditDescription": "Pul müştəriyə qaytarılanda və ya başqa fakturadan çıxılanda bundan istifadə edin."
 			},
 			"pdf": {
 				"billTo": "Alıcı",
@@ -42610,7 +42841,8 @@
 				"sortNumber": "Sifariş nömrəsi",
 				"sortOrderDate": "Ən son sifariş tarixi",
 				"to": "Sifariş tarixi (son)",
-				"toShip": "Göndəriləcək"
+				"toShip": "Göndəriləcək",
+				"toInvoice": "Fakturalanacaq"
 			},
 			"make": {
 				"action": "Hazırla və ya al",
@@ -44515,7 +44747,8 @@
 				"labourLine": "Servis işi üzrə əmək: {{number}}",
 				"submit": "Qaralama faktura yarat",
 				"timeDescription": "Saatlar və istifadə olunan hissələrlə qaralama faktura. Göndərməzdən əvvəl onu yoxlaya bilərsiniz.",
-				"title": "Faktura: {{number}}"
+				"title": "Faktura: {{number}}",
+				"hoursHintPart": "İşdə {{total}} saat qeyd olunub, onun {{hours}} saatı ödənişlidir."
 			},
 			"late": "Gecikir: {{date}} tarixindən",
 			"lines": {
@@ -45444,7 +45677,8 @@
 				"namePlaceholder": "İllik servis",
 				"needUnit": "Qurğu seçin.",
 				"needInterval": "Ayları, iş saatlarını və ya hər ikisini təyin edin.",
-				"hint": "Hər ikisi varsa, hansı tez çatsa. İş saatları qurğunun sayğac göstəricilərinə əsasən hesablanır."
+				"hint": "Hər ikisi varsa, hansı tez çatsa. İş saatları qurğunun sayğac göstəricilərinə əsasən hesablanır.",
+				"create": "Plan yarat"
 			},
 			"every": {
 				"months_one": "Hər ay",
@@ -45657,13 +45891,15 @@
 	"tips": {
 		"none": "Bu səhifə üçün hələ məsləhət yoxdur.",
 		"card": {
-			"counter": "Məsləhət {{current}} / {{total}}",
+			"counter": "{{current}} / {{total}}",
 			"next": "Növbəti",
 			"back": "Geri",
 			"done": "Hazır",
 			"skip": "Ötür",
 			"never": "Bir daha göstərmə",
-			"offToast": "Səhifə məsləhətləri söndürülüb. Onları Kömək menyusundan yenidən aktivləşdirin."
+			"offToast": "Səhifə məsləhətləri söndürülüb. Onları Kömək menyusundan yenidən aktivləşdirin.",
+			"marker": "Məsləhət {{number}}: {{title}}",
+			"close": "Bu məsləhəti bağla"
 		},
 		"help": {
 			"show": "Bu səhifənin məsləhətlərini göstər",
@@ -45680,10 +45916,12 @@
 				"tabs": "Sizə təyin olunan hər şey, son tarixə görə qruplaşdırılıb. Görünüşü burada dəyişin."
 			},
 			"inbox": {
-				"tabs": "Xatırlatmalar, təyinatlar və yeniliklər bura gəlir. Birini açaraq ona keçin."
+				"tabs": "Xatırlatmalar, təyinatlar və yeniliklər bura gəlir. Birini açaraq ona keçin.",
+				"toolbar": "<b>Hamısı</b> və ya <b>Xatırlatmalar</b> seçin. Düymələr hər şeyi oxunmuş kimi işarələyir, siyahını süzgəcdən keçirir, təxirə saldıqlarınızı və arxivlədiklərinizi göstərir."
 			},
 			"projects": {
-				"new": "Şablondan və ya sıfırdan layihəyə başlamaq üçün <b>Layihə yarat</b> düyməsini klikləyin."
+				"new": "Şablondan və ya sıfırdan layihəyə başlamaq üçün <b>Layihə yarat</b> düyməsini klikləyin.",
+				"screen": "Aça bildiyiniz bütün layihələr buradadır. Layihəni sevimlilərdə saxlamaq üçün onun ulduzunu klikləyin."
 			},
 			"board": {
 				"views": "Bu layihənin <b>Lövhə</b>, <b>Siyahı</b>, <b>Təqvim</b> və digər görünüşləri arasında keçid edin.",
@@ -45697,44 +45935,54 @@
 			"task": {
 				"title": "Redaktə etmək üçün başlığa və ya təsvirə klikləyin. Dəyişikliklər avtomatik saxlanılır.",
 				"properties": "Statusu, şəxsləri, tarixləri və etiketləri burada təyin edin.",
-				"activity": "Burada şərh yazın. Kimisə xatırlatmaq üçün <b>@</b> yazın."
+				"activity": "Burada şərh yazın. Kimisə xatırlatmaq üçün <b>@</b> yazın.",
+				"screen": "Bir tapşırıq: nə haqqındadır, kim nə vaxta qədər görür və onunla nələr baş verib."
 			},
 			"pages": {
-				"new": "İşin yanında qeydlər, spesifikasiyalar və ya bələdçilər yazmaq üçün <b>Yeni səhifə</b> düyməsini klikləyin."
+				"new": "İşin yanında qeydlər, spesifikasiyalar və ya bələdçilər yazmaq üçün <b>Yeni səhifə</b> düyməsini klikləyin.",
+				"screen": "Səhifələr bu layihənin qeydlərini, spesifikasiyalarını və bələdçilərini saxlayır. Səhifənin öz alt səhifələri ola bilər."
 			},
 			"page": {
-				"editor": "Başlıqlar, siyahılar, cədvəllər, şəkillər və daha çoxu üçün <b>/</b> yazın."
+				"editor": "Başlıqlar, siyahılar, cədvəllər, şəkillər və daha çoxu üçün <b>/</b> yazın.",
+				"screen": "Dəyişiklikləriniz siz yazdıqca saxlanılır, eyni vaxtda burada olanlar isə onları dərhal görür."
 			},
 			"whiteboards": {
-				"new": "Birlikdə eskiz çəkmək, planlaşdırmaq və ya seminar keçirmək üçün <b>Yeni ağ lövhə</b> düyməsini klikləyin."
+				"new": "Birlikdə eskiz çəkmək, planlaşdırmaq və ya seminar keçirmək üçün <b>Yeni ağ lövhə</b> düyməsini klikləyin.",
+				"screen": "Ağ lövhələr ortaq rəsmlərdir. Bir neçə nəfər eyni lövhədə eyni vaxtda çəkə bilər."
 			},
 			"whiteboard": {
-				"toolbar": "Buradan alət seçin: qələm, fiqurlar, yapışqan qeydlər, mətn və çərçivələr."
+				"toolbar": "Buradan alət seçin: qələm, fiqurlar, yapışqan qeydlər, mətn və çərçivələr.",
+				"screen": "Dəyişikliklər özü saxlanılır və başqalarının necə çəkdiyini canlı görürsünüz."
 			},
 			"settings": {
 				"search": "İstənilən parametri adı ilə axtarın.",
-				"nav": "Parametrlər qruplara bölünüb: iş sahəsi, iş, istehsal, təhlükəsizlik, inteqrasiyalar və hesabınız."
+				"nav": "Parametrlər qruplara bölünüb: iş sahəsi, iş, istehsal, təhlükəsizlik, inteqrasiyalar və hesabınız.",
+				"screen": "İş sahəsinin, onun modullarının və hesabınızın bütün parametrləri, qruplar üzrə."
 			},
 			"inspections": {
-				"new": "Yoxlama siyahısını doldurmaq üçün <b>Yoxlamaya başla</b> düyməsini klikləyin."
+				"new": "Yoxlamaların siyahılarını <b>Yoxlama siyahıları</b> bölməsində yazın. Sonra insanlar tapşırıqdan <b>Yoxlama əlavə et</b> düyməsi ilə yoxlamaya başlayır.",
+				"screen": "Yoxlama kiminsə doldurduğu siyahıdır: hər bənd keçir, keçmir və ya göstərici qeyd edir."
 			},
 			"inspection": {
 				"page": "Hər yoxlamaya cavab verin. Uğursuz yoxlama NCR yarada bilər."
 			},
 			"assets": {
 				"new": "Alət, maşın və ya məkanı qeydiyyata almaq üçün <b>Əlavə et</b> düyməsini klikləyin.",
-				"search": "Koda və ya ada görə axtarın, yaxud etiketi skan edin."
+				"search": "Koda və ya ada görə axtarın, yaxud etiketi skan edin.",
+				"screen": "Alətlər, maşınlar və yerlər; hər birinin öz kodu, etiketi və tarixçəsi var."
 			},
 			"assetsAsset": {
-				"sections": "Aktivin təfərrüatları, tarixçəsi və faylları bu bölmələrdədir."
+				"sections": "Bir alət, maşın və ya yer, tapşırıqları və yoxlamaları ilə. Skan edilə bilməsi üçün etiketini çap edin."
 			},
 			"itemsItems": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
 				"new": "Hissə, material və ya məhsul əlavə etmək üçün <b>Yeni məhsul</b> düyməsini klikləyin.",
-				"search": "Nömrəyə və ya ada görə axtarın. Süzgəclər növə və kateqoriyaya görə daraldır."
+				"search": "Nömrəyə və ya ada görə axtarın. Süzgəclər növə və kateqoriyaya görə daraldır.",
+				"tab": "İstehsal etdiyiniz, aldığınız və ya satdığınız hər hissə, material və məhsul. Metodu, ehtiyatı və faylları üçün birini açın."
 			},
 			"itemsCategories": {
-				"new": "Məhsulları qruplaşdırmaq üçün <b>Yeni kateqoriya</b> düyməsini klikləyin, məsələn, xammal və ya hazır məhsul."
+				"new": "Məhsulları qruplaşdırmaq üçün <b>Yeni kateqoriya</b> düyməsini klikləyin, məsələn, xammal və ya hazır məhsul.",
+				"tab": "Kateqoriyalar məhsullarınızı qruplaşdırır. Yeni məhsul öz kateqoriyasının növü, vahidi və izləmə üsulu ilə başlayır."
 			},
 			"itemsChanges": {
 				"tab": "Dəyişiklik sorğuları dizayn dəyişikliyini, ona baxışı və onun buraxılışını bir yerə toplayır."
@@ -45753,22 +46001,27 @@
 			"inventoryStock": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
 				"receive": "Malları qəbul etmək üçün <b>Ehtiyat qəbul et</b> düyməsini klikləyin.",
-				"search": "Əldə nə olduğunu, harada və hansı partiyada olduğunu görmək üçün məhsul axtarın."
+				"search": "Əldə nə olduğunu, harada və hansı partiyada olduğunu görmək üçün məhsul axtarın.",
+				"tab": "İndi əldə nə var: məhsul, yer və partiya üzrə. Hərəkətlərini görmək üçün sətri açın."
 			},
 			"inventoryDocuments": {
-				"new": "Ehtiyatı qəbul etmək, köçürmək, vermək və ya düzəltmək üçün <b>Yeni sənəd</b> düyməsini klikləyin."
+				"new": "Ehtiyatı qəbul etmək, köçürmək, vermək və ya düzəltmək üçün <b>Yeni sənəd</b> düyməsini klikləyin.",
+				"tab": "Sənəd ehtiyatı hərəkət etdirir: qəbul, köçürmə, vermə və ya tənzimləmə. O, uçota alınmayana qədər heç nə dəyişmir."
 			},
 			"inventoryMovements": {
 				"tab": "Hər ehtiyat dəyişikliyi, ən yenisi birinci. Heç nə heç vaxt üzərinə yazılmır."
 			},
 			"inventoryCounts": {
-				"new": "Bir rəfi və ya bütün anbarı saymaq üçün <b>Yeni sayım</b> düyməsini klikləyin."
+				"new": "Bir rəfi və ya bütün anbarı saymaq üçün <b>Yeni sayım</b> düyməsini klikləyin.",
+				"tab": "Rəfdə həqiqətən nə olduğunu sayın. Sayımı bitirdikdə fərqlər düzəldilir."
 			},
 			"inventoryLocations": {
-				"new": "Anbar, keçid və ya saxlama yeri əlavə etmək üçün <b>Yeni yer</b> düyməsini klikləyin."
+				"new": "Anbar, keçid və ya saxlama yeri əlavə etmək üçün <b>Yeni yer</b> düyməsini klikləyin.",
+				"tab": "Ehtiyatın saxlandığı yerlər. Skan edilə bilməsi üçün hər birinə etiket çap edin."
 			},
 			"inventoryKanban": {
-				"new": "Məhsulun qutusu boşalmağa başlayanda onu doldurmaq üçün <b>Yeni kart</b> düyməsini klikləyin."
+				"new": "Məhsulun qutusu boşalmağa başlayanda onu doldurmaq üçün <b>Yeni kart</b> düyməsini klikləyin.",
+				"tab": "Hər kart bir doldurma tələb edir. Onu malların istifadə olunduğu yerdən asın və qutu demək olar ki, boşalanda skan edin."
 			},
 			"inventorySettings": {
 				"tab": "Ehtiyat dəyişiklikləri üçün səbəblər, saxlama qaydaları və təsdiq buradadır."
@@ -45777,7 +46030,8 @@
 				"page": "Saydığınızı daxil edin. Fərqlər sayım bitəndə uçota alınır."
 			},
 			"inventoryDocument": {
-				"post": "Sətirləri yoxlayın, sonra ehtiyatı hərəkət etdirmək üçün sənədi uçota alın."
+				"post": "Sətirləri yoxlayın, sonra ehtiyatı hərəkət etdirmək üçün sənədi uçota alın.",
+				"screen": "Bir ehtiyat sənədi. Qaralama kimi heç nəyi dəyişmir, uçota alındıqdan sonra isə onu yalnız etibarsız etmək olar."
 			},
 			"inventoryBin": {
 				"page": "Bu yerdə saxlanılan hər şey, partiyaları və miqdarları ilə."
@@ -45788,10 +46042,12 @@
 			"lotsLots": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
 				"search": "Haradan gəldiyini və hara getdiyini görmək üçün partiya və ya seriya nömrəsi axtarın.",
-				"recall": "Qüsurlu partiyanı hər müştəriyə qədər izləmək üçün <b>Geri çağırma aç</b> düyməsini klikləyin."
+				"recall": "Qüsurlu partiyanı hər müştəriyə qədər izləmək üçün <b>Geri çağırma aç</b> düyməsini klikləyin.",
+				"tab": "Hər partiya və seriya nömrəsi, vəziyyəti və indi harada olduğu ilə."
 			},
 			"lotsRecalls": {
-				"recall": "Partiyanın getdiyi hər yeri tapmaq üçün <b>Geri çağırma aç</b> düyməsini klikləyin."
+				"recall": "Partiyanın getdiyi hər yeri tapmaq üçün <b>Geri çağırma aç</b> düyməsini klikləyin.",
+				"tab": "Geri çağırma partiyanın getdiyi hər yeri sadalayır ki, heç kim nəzərdən qaçmasın."
 			},
 			"lotsSettings": {
 				"tab": "Partiya nömrələmə və istifadə müddəti qaydaları buradadır."
@@ -45805,19 +46061,24 @@
 			"maintenanceOrders": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
 				"new": "Maşının təmirə ehtiyacı olanda <b>Sifariş yarat</b> düyməsini klikləyin.",
-				"search": "Sifarişləri axtarın. Süzgəclər açıq, gecikmiş və ya sizə aid olanları göstərir."
+				"search": "Sifarişləri axtarın. Süzgəclər açıq, gecikmiş və ya sizə aid olanları göstərir.",
+				"tab": "Təmirlər və planlı xidmət, ən təcililəri birinci. İşi, hissələri və boşdayanmanı qeyd etmək üçün birini açın."
 			},
 			"maintenancePlans": {
-				"new": "Tarixə və ya iş saatlarına görə təkrarlanan xidmət üçün <b>Plan əlavə et</b> düyməsini klikləyin."
+				"new": "Tarixə və ya iş saatlarına görə təkrarlanan xidmət üçün <b>Plan əlavə et</b> düyməsini klikləyin.",
+				"tab": "Tarix və ya iş saatları çatanda plan növbəti sifarişi özü yaradır."
 			},
 			"maintenanceWorkCenters": {
-				"new": "İş görülən hər maşın və ya məntəqə üçün <b>İş mərkəzi əlavə et</b> düyməsini klikləyin."
+				"new": "İş görülən hər maşın və ya məntəqə üçün <b>İş mərkəzi əlavə et</b> düyməsini klikləyin.",
+				"tab": "Zavodunuzun maşınları və stansiyaları, vəziyyəti və açıq sifarişləri ilə."
 			},
 			"maintenanceMachines": {
-				"new": "Maşının işlədiyini və dayandığını özü bildirməsi üçün <b>Maşın əlavə et</b> düyməsini klikləyin."
+				"new": "Maşının işlədiyini və dayandığını özü bildirməsi üçün <b>Maşın əlavə et</b> düyməsini klikləyin.",
+				"tab": "Özü məlumat verən maşınlar. Margaya onların siqnallarını işləmə vaxtına və dayanmalara çevirir."
 			},
 			"maintenanceProcesses": {
-				"new": "Qaynaq və ya rəngləmə kimi iş növləri üçün <b>Proses əlavə et</b> düyməsini klikləyin."
+				"new": "Qaynaq və ya rəngləmə kimi iş növləri üçün <b>Proses əlavə et</b> düyməsini klikləyin.",
+				"tab": "Proses bir iş növüdür. İş mərkəzləri hansıları görə bildiyini deyir, texnoloji marşrutlar isə onları tələb edir."
 			},
 			"maintenanceFailureModes": {
 				"tab": "Təmirləri səbəbə görə saymaq mümkün olsun deyə maşınların sıradan çıxma növlərini adlandırın."
@@ -45833,7 +46094,8 @@
 				"sections": "Bu sifarişin işi, hissələri, vaxtı və tarixçəsi."
 			},
 			"maintenancePlan": {
-				"edit": "İşin nə qədər tez-tez təkrarlandığını dəyişmək üçün <b>Redaktə et</b> düyməsini klikləyin."
+				"edit": "İşin nə qədər tez-tez təkrarlandığını dəyişmək üçün <b>Redaktə et</b> düyməsini klikləyin.",
+				"screen": "Bu planın nə etdiyi, növbəti dəfə nə vaxt çatdığı və yaratdığı sifarişlər."
 			},
 			"maintenanceRequest": {
 				"form": "Hansı maşın olduğunu və nəyin nasaz olduğunu yazın. Komanda bunu dərhal alır."
@@ -45848,14 +46110,16 @@
 			"productionOrders": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
 				"new": "İşi planlaşdırmaq üçün <b>Yeni iş sifarişi</b> düyməsini klikləyin.",
-				"more": "<b>Daha çox</b> menyusunda bir neçə sifarişi birdən buraxa bilərsiniz."
+				"more": "<b>Daha çox</b> menyusunda bir neçə sifarişi birdən buraxa bilərsiniz.",
+				"tab": "İş sifarişləri, qaralamadan bitənə qədər. Əməliyyatlarını, materiallarını və xərcini görmək üçün birini açın."
 			},
 			"productionQueue": {
 				"tab": "Hər iş mərkəzinin növbəti işi. Sıranı dəyişmək üçün kartı sürükləyin.",
 				"floor": "Operatorların istifadə etdiyi böyük düyməli ekran üçün <b>Sex</b> düyməsini klikləyin."
 			},
 			"productionInstructions": {
-				"new": "Fotolar və yoxlamalarla addım-addım iş yazmaq üçün <b>Yeni təlimat</b> düyməsini klikləyin."
+				"new": "Fotolar və yoxlamalarla addım-addım iş yazmaq üçün <b>Yeni təlimat</b> düyməsini klikləyin.",
+				"tab": "Operatorların maşının yanında gördüyü addım-addım iş; versiyaları var ki, hamı eynisinə əməl etsin."
 			},
 			"productionDashboard": {
 				"tab": "Buraxılış, gecikmiş sifarişlər və səbəbə görə dayanmalar, canlı."
@@ -45886,16 +46150,20 @@
 			"purchasingOrders": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
 				"new": "Təchizatçıdan almaq üçün <b>Yeni sifariş</b> düyməsini klikləyin.",
-				"search": "Sifarişləri nömrəyə, təchizatçıya və ya məhsula görə axtarın."
+				"search": "Sifarişləri nömrəyə, təchizatçıya və ya məhsula görə axtarın.",
+				"tab": "Nə aldığınız və hələ nəyin gələcəyi. Gecikən sətirlər işarələnir."
 			},
 			"purchasingRequests": {
-				"new": "Nəyinsə alınmasını istəmək üçün <b>Yeni tələb</b> düyməsini klikləyin."
+				"new": "Nəyinsə alınmasını istəmək üçün <b>Yeni tələb</b> düyməsini klikləyin.",
+				"tab": "İnsanların alınmasını istədikləri. Tələb təsdiqlənəndə satınalma sifarişini buradan yaradın."
 			},
 			"purchasingSuppliers": {
-				"new": "Kimdən aldığınızı əlavə etmək üçün <b>Yeni təchizatçı</b> düyməsini klikləyin."
+				"new": "Kimdən aldığınızı əlavə etmək üçün <b>Yeni təchizatçı</b> düyməsini klikləyin.",
+				"tab": "Kimdən aldığınız, məhsulları, qiymətləri və çatdırılma tarixçəsi ilə."
 			},
 			"purchasingQuotes": {
-				"new": "Təchizatçılardan qiymətləri burada soruşun, sonra onların cavablarını yan-yana müqayisə edin."
+				"new": "Təchizatçılardan qiymətləri burada soruşun, sonra onların cavablarını yan-yana müqayisə edin.",
+				"tab": "Qiymət sorğuları və cavabları. Ən yaxşısını seçib sifarişə çevirin."
 			},
 			"purchasingDashboard": {
 				"tab": "Açıq sifarişlər, gecikən çatdırılmalar və xərclər bir baxışda."
@@ -45904,7 +46172,8 @@
 				"tab": "Nömrələmə, təsdiq və təchizatçı linkləri buradadır."
 			},
 			"purchasingOrder": {
-				"send": "Sifarişi təchizatçıya göndərin, mallar gələndə onları qəbul edin."
+				"send": "Sifarişi təchizatçıya göndərin, mallar gələndə onları qəbul edin.",
+				"screen": "Bir satınalma sifarişi: sətirləri, indiyədək gələnlər və hələ açıq qalanlar."
 			},
 			"purchasingQuote": {
 				"page": "Təchizatçının qiymətlərini daxil edin və ya onun link vasitəsilə cavab verməsinə imkan verin."
@@ -45918,13 +46187,15 @@
 			},
 			"qualityIssues": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Onları qeyd edin və ya tanış olmaq üçün nümunə məlumatları yükləyin.",
-				"new": "Qüsuru və ya şikayəti qeyd etmək üçün <b>Yeni NCR</b> düyməsini klikləyin."
+				"new": "Qüsuru və ya şikayəti qeyd etmək üçün <b>Yeni NCR</b> düyməsini klikləyin.",
+				"tab": "Uyğunsuzluq hesabatları: nə səhv getdi, hansı hissədə və nə qərar verildi."
 			},
 			"qualityActions": {
 				"tab": "Hər NCR-dən gələn düzəldici tədbirlər, məsul şəxslər və son tarixlərlə."
 			},
 			"qualityGauges": {
-				"new": "Ölçmə alətini və onun kalibrləməsini izləmək üçün <b>Ölçü aləti əlavə et</b> düyməsini klikləyin."
+				"new": "Ölçmə alətini və onun kalibrləməsini izləmək üçün <b>Ölçü aləti əlavə et</b> düyməsini klikləyin.",
+				"tab": "Ölçü alətləri və hər birinin növbəti dəfə nə vaxt kalibrlənməli olduğu."
 			},
 			"qualityDashboard": {
 				"tab": "Açıq NCR-lər, səbəblər və gecikmiş tədbirlər, canlı."
@@ -45943,10 +46214,12 @@
 				"tab": "Hər layihənin büdcəsi və vaxtın, məsrəflərin indiyədək neçəyə başa gəldiyi."
 			},
 			"costingExpenses": {
-				"new": "Vaxt olmayan xərci qeyd etmək üçün <b>Məsrəf əlavə et</b> düyməsini klikləyin."
+				"new": "Vaxt olmayan xərci qeyd etmək üçün <b>Məsrəf əlavə et</b> düyməsini klikləyin.",
+				"tab": "Vaxtdan başqa xərclər: material, səfər, xidmətlər. Yalnız təsdiqlənənlər sayılır."
 			},
 			"costingRates": {
-				"new": "Bir saatın neçəyə başa gəldiyini hər şəxs və ya rol üzrə təyin edin."
+				"new": "Bir saatın neçəyə başa gəldiyini hər şəxs və ya rol üzrə təyin edin.",
+				"tab": "Bir saat neçəyə başa gəlir və ona görə nə qədər alırsınız. Yeni dərəcə öz tarixindən başlayır və köhnə saatlara toxunmur."
 			},
 			"costingExports": {
 				"tab": "Mühasibatlığınız üçün xərcləri fayl kimi endirin."
@@ -45960,23 +46233,29 @@
 			"salesOrders": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
 				"new": "Müştərinin aldığını qeyd etmək üçün <b>Yeni sifariş</b> düyməsini klikləyin.",
-				"search": "Sifarişləri nömrəyə, müştəriyə və ya məhsula görə axtarın."
+				"search": "Sifarişləri nömrəyə, müştəriyə və ya məhsula görə axtarın.",
+				"tab": "Müştərilər nə sifariş edib, nə göndərilib və nə gecikir."
 			},
 			"salesQuotes": {
-				"new": "Müştəriyə qiymətlərinizi göndərmək üçün <b>Yeni təklif</b> düyməsini klikləyin."
+				"new": "Müştəriyə qiymətlərinizi göndərmək üçün <b>Yeni təklif</b> düyməsini klikləyin.",
+				"tab": "Verdiyiniz təkliflər. Qəbul edilmiş təklif bir kliklə sifarişə çevrilir."
 			},
 			"salesInvoices": {
-				"new": "Müştəriyə hesab kəsmək üçün <b>Yeni faktura</b> düyməsini klikləyin."
+				"new": "Müştəriyə hesab kəsmək üçün <b>Yeni faktura</b> düyməsini klikləyin.",
+				"tab": "Göndərdiyiniz fakturalar və hələ ödənilməli olanlar."
 			},
 			"salesCustomers": {
-				"new": "Kimə satdığınızı əlavə etmək üçün <b>Yeni müştəri</b> düyməsini klikləyin."
+				"new": "Kimə satdığınızı əlavə etmək üçün <b>Yeni müştəri</b> düyməsini klikləyin.",
+				"tab": "Kimə satdığınız, əlaqələri, ünvanları və qiymətləri ilə."
 			},
 			"salesPipeline": {
-				"new": "Satışı sifarişə çevrilməzdən əvvəl izləmək üçün <b>Yeni sövdələşmə</b> düyməsini klikləyin."
+				"new": "Satışı sifarişə çevrilməzdən əvvəl izləmək üçün <b>Yeni sövdələşmə</b> düyməsini klikləyin.",
+				"tab": "Mərhələlər üzrə mümkün satışlar. Sövdələşmə irəlilədikcə onu növbəti sütuna sürükləyin."
 			},
 			"salesPrices": {
 				"new": "Müştəri və ya valyuta üzrə qiymətlər üçün <b>Yeni qiymət siyahısı</b> düyməsini klikləyin.",
-				"rules": "Müştəri, məhsul və ya miqdara görə endirim və ya sabit qiymət üçün <b>qiymət qaydası</b> əlavə edin. O, yeni təklif və sifariş sətirlərinə tətbiq olunur."
+				"rules": "Müştəri, məhsul və ya miqdara görə endirim və ya sabit qiymət üçün <b>qiymət qaydası</b> əlavə edin. O, yeni təklif və sifariş sətirlərinə tətbiq olunur.",
+				"tab": "Qiymət siyahıları və qaydaları. Təklif və ya sifariş düzgün qiyməti özü götürür."
 			},
 			"salesDashboard": {
 				"tab": "Açıq sifarişlər, gecikən sətirlər və bu ay göndərilənlər."
@@ -45988,13 +46267,16 @@
 				"sections": "Müştərinin əlaqə şəxsləri, ünvanları, sənədləri və faylları."
 			},
 			"salesOrder": {
-				"confirm": "Sifariş düzgün olanda onu təsdiqləyin, sonra bir dəfəyə və ya hissə-hissə göndərin."
+				"confirm": "Sifariş düzgün olanda onu təsdiqləyin, sonra bir dəfəyə və ya hissə-hissə göndərin.",
+				"screen": "Bir satış sifarişi: sətirləri, göndərişləri və fakturaları."
 			},
 			"salesQuote": {
-				"send": "Təklifi göndərin. Müştəri onu link vasitəsilə qəbul edə bilər."
+				"send": "Təklifi göndərin. Müştəri onu link vasitəsilə qəbul edə bilər.",
+				"screen": "Bir təklif: sətirləri, qiymətləri və versiyaları, həmçinin müştərinin cavabı."
 			},
 			"salesInvoice": {
-				"send": "Fakturanı göndərin, pul gələndə onu ödənilmiş kimi işarələyin."
+				"send": "Fakturanı göndərin, pul gələndə onu ödənilmiş kimi işarələyin.",
+				"screen": "Bir faktura: nə üçündür, son tarixi nə vaxtdır və nə qədər ödənilib."
 			},
 			"salesPriceList": {
 				"page": "Bu siyahıya məhsullar və miqdar pillələri əlavə edin."
@@ -46002,22 +46284,28 @@
 			"serviceJobs": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
 				"new": "Təmir və ya səfər üçün <b>Yeni iş</b> düyməsini klikləyin.",
-				"search": "İşləri nömrəyə, müştəriyə və ya qurğuya görə axtarın."
+				"search": "İşləri nömrəyə, müştəriyə və ya qurğuya görə axtarın.",
+				"tab": "Təmirlər və səfərlər, müştəri, qurğu və kimin getdiyi ilə."
 			},
 			"serviceDispatch": {
-				"new": "<b>Səfəri planlaşdır</b> düyməsini klikləyin və ya işi bir şəxsin və günün üzərinə sürükləyin."
+				"new": "<b>Səfəri planlaşdır</b> düyməsini klikləyin və ya işi bir şəxsin və günün üzərinə sürükləyin.",
+				"tab": "Kim hara və nə vaxt gedir. Səfəri olmayan işlər yanda gözləyir."
 			},
 			"serviceUnits": {
-				"new": "Müştəridəki məhsulu zəmanəti ilə birlikdə əlavə etmək üçün <b>Yeni qurğu</b> düyməsini klikləyin."
+				"new": "Müştəridəki məhsulu zəmanəti ilə birlikdə əlavə etmək üçün <b>Yeni qurğu</b> düyməsini klikləyin.",
+				"tab": "Müştərilərinizdə olan məhsullar, seriya nömrəsi, zəmanəti və tarixçəsi ilə."
 			},
 			"serviceReturns": {
-				"new": "Müştəri nəyisə geri göndərəndə <b>Yeni qaytarma</b> düyməsini klikləyin."
+				"new": "Müştəri nəyisə geri göndərəndə <b>Yeni qaytarma</b> düyməsini klikləyin.",
+				"tab": "Müştərilərin geri göndərdiyi mallar: sorğudan qəbula, oradan qərara qədər."
 			},
 			"serviceCustomers": {
-				"new": "Xidmət göstərdiyiniz müştəriləri əlavə etmək üçün <b>Yeni müştəri</b> düyməsini klikləyin."
+				"new": "Xidmət göstərdiyiniz müştəriləri əlavə etmək üçün <b>Yeni müştəri</b> düyməsini klikləyin.",
+				"tab": "Xidmət göstərdiyiniz müştərilər. Satış da eyni siyahıdan istifadə edir."
 			},
 			"serviceInvoices": {
-				"new": "Bitmiş işə hesab kəsmək üçün <b>Yeni faktura</b> düyməsini klikləyin."
+				"new": "Bitmiş işə hesab kəsmək üçün <b>Yeni faktura</b> düyməsini klikləyin.",
+				"tab": "Bitmiş işlərin fakturaları və hələ ödənilməli olanlar."
 			},
 			"serviceSettings": {
 				"tab": "İşlər layihəsi, statuslar və müştəri e-poçtları buradadır."
@@ -46040,16 +46328,20 @@
 			"peoplePeople": {
 				"intro": "Bu tətbiqdəki ilk addımlarınız. Başlamaq üçün onları qeyd edin.",
 				"profile": "Öz məlumatlarınızı doldurmaq üçün <b>Profilim</b> düyməsini klikləyin.",
-				"search": "İnsanları ada, şöbəyə və ya bacarığa görə axtarın."
+				"search": "İnsanları ada, şöbəyə və ya bacarığa görə axtarın.",
+				"tab": "Burada işləyən hər kəs, şöbəsi, növbəsi və bacarıqları ilə."
 			},
 			"peopleSkills": {
-				"new": "<b>Yeni bacarıq</b> düyməsini klikləyin, sonra onun kimdə olduğunu və nə vaxtadək qüvvədə olduğunu göstərin."
+				"new": "<b>Yeni bacarıq</b> düyməsini klikləyin, sonra onun kimdə olduğunu və nə vaxtadək qüvvədə olduğunu göstərin.",
+				"tab": "Kim nəyi, hansı səviyyədə bacarır və sertifikatın vaxtı nə zaman bitir."
 			},
 			"peopleAbsences": {
-				"new": "Məzuniyyət və ya xəstəlik üçün <b>Yoxluq əlavə et</b> düyməsini klikləyin. Səbəblər məxfi qalır."
+				"new": "Məzuniyyət və ya xəstəlik üçün <b>Yoxluq əlavə et</b> düyməsini klikləyin. Səbəblər məxfi qalır.",
+				"tab": "Kim nə vaxt yoxdur. Qalanlar yalnız şəxsin olmadığını görür, səbəbini heç vaxt görmür."
 			},
 			"peopleAttendance": {
-				"clock": "Gününüzə başlamaq və ya onu bitirmək üçün <b>Gəliş və gediş</b> düyməsini klikləyin."
+				"clock": "Gününüzə başlamaq və ya onu bitirmək üçün <b>Gəliş və gediş</b> düyməsini klikləyin.",
+				"tab": "İndi kim işdədir və günün saatları."
 			},
 			"peopleWeeks": {
 				"tab": "Həftənizi burada təhvil verin. Rəhbərlər onu təsdiqləyir."
@@ -46075,7 +46367,8 @@
 				"tab": "Gün sütunları şəklində plan, hər əməliyyat üçün bir kart."
 			},
 			"schedulingStaffing": {
-				"copy": "<b>Keçən həftəni kopyala</b> düyməsini klikləyin, sonra insanları iş mərkəzlərinə sürükləyin."
+				"copy": "<b>Keçən həftəni kopyala</b> düyməsini klikləyin, sonra insanları iş mərkəzlərinə sürükləyin.",
+				"tab": "Kim hansı iş mərkəzində işləyir, gün-gün."
 			},
 			"schedulingCapacity": {
 				"tab": "Hər iş mərkəzi və həftə üzrə mövcud saatlar və bron edilmiş saatlar."
@@ -46095,32 +46388,39 @@
 			},
 			"maintenanceTool": {
 				"lend": "<b>Ver</b> aləti üzvə, podratçıya və ya iş sifarişinə verir. <b>Geri götür</b> onu geri alır.",
-				"history": "Alətin hər verilməsi və qaytarılması, ən yenisi birinci."
+				"history": "Alətin hər verilməsi və qaytarılması, ən yenisi birinci.",
+				"screen": "Bir alət: indi haradadır, kimdədir və nə qədər resursu qalıb."
 			},
 			"peopleContractors": {
 				"new": "Obyektdə işləyən şəxs əlavə etmək üçün <b>Yeni podratçı</b> düyməsini klikləyin.",
-				"onSite": "Bu gün kimin gələ biləcəyini görmək üçün <b>Bu gün obyektdə</b> seçin."
+				"onSite": "Bu gün kimin gələ biləcəyini görmək üçün <b>Bu gün obyektdə</b> seçin.",
+				"tab": "Obyektinizdə işləyən başqa şirkətlərin əməkdaşları."
 			},
 			"peopleSuggestions": {
 				"new": "İdeya paylaşmaq üçün <b>Yeni ideya</b> düyməsini klikləyin. Anonim qala bilərsiniz.",
-				"review": "Cavab vermək, bağlamaq və ya tapşırığa çevirmək üçün <b>Bütün ideyalar</b> görünüşünə keçin."
+				"review": "Cavab vermək, bağlamaq və ya tapşırığa çevirmək üçün <b>Bütün ideyalar</b> görünüşünə keçin.",
+				"tab": "Sexdən gələn fikirlər. Hər kəs fikir əlavə edə bilər və hamı onun aqibətini görür."
 			},
 			"peopleContractor": {
 				"page": "Son günü ilə bacarıqlar, giriş tarixləri, sifarişlər və işlər."
 			},
 			"projectApps": {
-				"frame": "İş sahənizin öz tətbiqləri bu layihənin konteksti ilə burada açılır. İnzibatçı onları Parametrlər → Genişləndirmələr bölməsində əlavə edir."
+				"frame": "İş sahənizin öz tətbiqləri bu layihənin konteksti ilə burada açılır. İnzibatçı onları Parametrlər → Genişləndirmələr bölməsində əlavə edir.",
+				"screen": "Bu layihənin içində açılan öz kiçik tətbiqləriniz."
 			},
 			"settingsGroups": {
 				"add": "Növbə və ya briqada kimi insan dəstinə ad vermək üçün “Qrup əlavə et” düyməsindən istifadə edin.",
-				"assign": "Tapşırığın icraçı siyahısında qruplar yuxarıda görünür: bir klik qrupda hələ təyin edilməmiş hər kəsi əlavə edir."
+				"assign": "Tapşırığın icraçı siyahısında qruplar yuxarıda görünür: bir klik qrupda hələ təyin edilməmiş hər kəsi əlavə edir.",
+				"screen": "Qrup, məsələn növbə, bir dəfəyə təyin edə və ya xəbərdar edə bildiyiniz insanlar toplusudur."
 			},
 			"settingsGetStarted": {
-				"progress": "İş sahəsini qurduqca addımların çoxu özü işarələnir. Son addımları inzibatçı əl ilə işarələyir: rolların yoxlanılması, insanların təlimi və real işə keçid."
+				"progress": "İş sahəsini qurduqca addımların çoxu özü işarələnir. Son addımları inzibatçı əl ilə işarələyir: rolların yoxlanılması, insanların təlimi və real işə keçid.",
+				"screen": "Bu addımları istədiyiniz ardıcıllıqla yerinə yetirin. Hər biri işin görüldüyü yerə aparır."
 			},
 			"settingsExtensions": {
 				"add": "Öz səhifənizi layihə tabı və ya tapşırıq düyməsi kimi göstərmək üçün “Genişləndirmə əlavə et” düyməsindən istifadə edin.",
-				"token": "Səhifəniz imzalı nişanı ünvanında deyil, mesajla alır. Onu genişləndirməni əlavə edəndə göstərilən sirlə yoxlayın."
+				"token": "Səhifəniz imzalı nişanı ünvanında deyil, mesajla alır. Onu genişləndirməni əlavə edəndə göstərilən sirlə yoxlayın.",
+				"screen": "Genişləndirmələr öz kiçik tətbiqinizi Margaya daxilində, layihədə və ya tapşırıqda göstərir."
 			},
 			"productionBatches": {
 				"tab": "Bir əməliyyatı bir neçə sifariş üçün birlikdə icra edin; vaxtı hər sifarişə bölünür.",
@@ -46134,11 +46434,13 @@
 			},
 			"settingsSignIn": {
 				"idleLock": "<b>Hərəkətsizlik kilidi</b> ekranı örtməzdən əvvəl onun nə qədər istifadəsiz qala biləcəyini seçin.",
-				"domains": "<b>E-poçt domenləri</b> bölməsində şirkətinizin domenini əlavə edin, onu DNS qeydi ilə təsdiqləyin, sonra qoşulmanı aktivləşdirin."
+				"domains": "<b>E-poçt domenləri</b> bölməsində şirkətinizin domenini əlavə edin, onu DNS qeydi ilə təsdiqləyin, sonra qoşulmanı aktivləşdirin.",
+				"screen": "Bu iş sahəsində hamını qoruyan qaydalar."
 			},
 			"settingsOAuthApps": {
 				"register": "<b>Tətbiqi qeydiyyatdan keçir</b> alətinizə müştəri ID-si və sirr verir.",
-				"endpoints": "Bu ünvanları tətbiqinizin OAuth parametrlərinə kopyalayın."
+				"endpoints": "Bu ünvanları tətbiqinizin OAuth parametrlərinə kopyalayın.",
+				"screen": "İnsanların öz alətlərinizə Margaya hesabı ilə daxil olmasına imkan verin."
 			},
 			"purchasingBills": {
 				"tab": "Təchizatçı fakturaları buradadır. Nəyin gəlib fakturalanmadığını və nəyin gəlməzdən əvvəl fakturalandığını görmək üçün “Üzləşdirmə” görünüşünə keçin.",
@@ -46176,26 +46478,31 @@
 			},
 			"settingsPrinting": {
 				"tabs": "<b>PDF düzənləri</b>, <b>Etiketlər</b>, <b>Printerlər</b> və <b>Çap növbəsi</b> üçün ayrıca tab var.",
-				"document": "Bütün PDF-lərin görünüşünü təyin etmək üçün <b>Bütün sənədlər (standart)</b>, yalnız birini dəyişmək üçün isə həmin sənədi seçin."
+				"document": "Bütün PDF-lərin görünüşünü təyin etmək üçün <b>Bütün sənədlər (standart)</b>, yalnız birini dəyişmək üçün isə həmin sənədi seçin.",
+				"screen": "Sənəd və etiketlərinizin necə göründüyü və harada çap olunduğu."
 			},
 			"labelDesigner": {
 				"toolbar": "Etiketə <b>Mətn</b>, <b>Sahə</b>, <b>Barkod</b>, <b>QR kod</b>, <b>Xətt</b> və ya <b>Çərçivə</b> əlavə edin.",
 				"canvas": "Elementləri kətanda sürükləyin; <b>Yapışdır</b> aktiv olanda onlar şəbəkəyə və bir-birinə hizalanır.",
-				"preview": "<b>Önizləmə</b> etiketi nümunə dəyərlərlə PDF kimi göstərir."
+				"preview": "<b>Önizləmə</b> etiketi nümunə dəyərlərlə PDF kimi göstərir.",
+				"screen": "Etiket dizaynı. O, öz növündən olan hər qeyddən təyin etdiyiniz ölçüdə çap olunur."
 			},
 			"settingsSignatures": {
 				"kinds": "İmza tələb edən addımları aktivləşdirin. Hər biri şəxsin parolunu soruşur.",
-				"image": "İmzaladığınız PDF-lərdə çap olunması üçün imzanızın şəklini <b>Yüklə</b> düyməsi ilə əlavə edin."
+				"image": "İmzaladığınız PDF-lərdə çap olunması üçün imzanızın şəklini <b>Yüklə</b> düyməsi ilə əlavə edin.",
+				"screen": "İmza düzgün şəxsin razılaşdığını onun adı və vaxtı ilə göstərir."
 			},
 			"settingsAutomation": {
 				"new": "NCR-lərə, sifarişlərə, işlərə və digərlərinə reaksiya vermək üçün <b>Yeni qayda</b> düyməsini klikləyin. Qaydada <b>Kətanda aç</b> şərtlər, budaqlar və gözləmələr əlavə edir.",
 				"templates": "Hazır avtomatlaşdırma seçin və <b>Aktivləşdir</b> düyməsini klikləyin.",
-				"history": "Hər addımı görmək, uğursuz icranı təkrarlamaq və ya qaydanı söndürmək üçün bu menyunu açın və <b>İcra tarixçəsini göstər</b> seçin."
+				"history": "Hər addımı görmək, uğursuz icranı təkrarlamaq və ya qaydanı söndürmək üçün bu menyunu açın və <b>İcra tarixçəsini göstər</b> seçin.",
+				"screen": "Nəsə baş verəndə özü işə düşən qaydalar, bütün iş sahəsi üçün."
 			},
 			"configurator": {
 				"families": "<b>Konfiqurasiya olunan məhsullar</b> sifariş veriləndə suallar verir. Sualları və qaydaları məhsulun <b>Konfiqurasiya</b> tabında əlavə edin.",
 				"materials": "<b>Materiallar</b> bölməsində maddələr, formalar, markalar, üzlüklər və ölçülər əlavə edin, sonra <b>Yeni material məhsulu</b> düyməsini klikləyin.",
-				"reviews": "<b>Material siyahısı baxışları</b> istehsal material siyahısı qurulandan sonra mühəndislik material siyahısı dəyişən məhsulları göstərir."
+				"reviews": "<b>Material siyahısı baxışları</b> istehsal material siyahısı qurulandan sonra mühəndislik material siyahısı dəyişən məhsulları göstərir.",
+				"substances": "RoHS və ya REACH kimi qaydaların məhdudlaşdırdığı maddələr. Məhsulun materialları hər birindən nə qədər olduğunu göstərir."
 			},
 			"qualityInspections": {
 				"tab": "Yoxlama planları nəyin yoxlanılacağını bildirir; yoxlama partiyaları hər qəbulun, əməliyyatın və ya bitmiş sifarişin ölçmələrini saxlayır."
@@ -46208,10 +46515,12 @@
 			},
 			"serviceContracts": {
 				"new": "“Yeni müqavilə”: müştərinin servisinin nəyi, nə vaxta qədər, neçə səfər və ya saatla əhatə etdiyi.",
-				"search": "Müqaviləni nömrəyə, ada və ya müştəriyə görə tapın."
+				"search": "Müqaviləni nömrəyə, ada və ya müştəriyə görə tapın.",
+				"tab": "Müştəri ilə razılaşdırılmış xidmət: nə daxildir, nə vaxta qədər və nə qədəri istifadə olunub."
 			},
 			"servicePlans": {
-				"new": "“Yeni plan”: qurğuya bir neçə aydan və ya iş saatından bir servis. Vaxtı çatanda iş yaradılır."
+				"new": "“Yeni plan”: qurğuya bir neçə aydan və ya iş saatından bir servis. Vaxtı çatanda iş yaradılır.",
+				"tab": "Təkrarlanan xidmət. Vaxtı çatanda iş yaradılır."
 			},
 			"serviceContract": {
 				"renew": "“Uzat” növbəti müddəti başladır; bu müqavilənin işləri aşağıda göstərilir.",
@@ -46219,17 +46528,20 @@
 			},
 			"inventoryUnits": {
 				"new": "Müəyyən yerdə qutu və ya paletə başlamaq üçün <b>Yeni vahid</b> düyməsini klikləyin. O, öz nömrəsini və etiketini alır.",
-				"views": "Qablaşdırılan, bağlı və göndərilmiş vahidlər arasında keçid edin."
+				"views": "Qablaşdırılan, bağlı və göndərilmiş vahidlər arasında keçid edin.",
+				"tab": "Qutular və paletlər. Ehtiyatı bir vahidə qablaşdırın, sonra onu bütöv köçürün və ya göndərin."
 			},
 			"inventoryUnit": {
 				"pack": "Bu yerdəki ehtiyatı vahidə qoymaq üçün <b>Qablaşdır</b>, sonra onun göndərilə bilməsi üçün <b>Vahidi bağla</b> düyməsini klikləyin.",
-				"more": "Vahidi buradan köçürün, başqasının içinə qoyun və ya etiketini çap edin."
+				"more": "Vahidi buradan köçürün, başqasının içinə qoyun və ya etiketini çap edin.",
+				"screen": "Bir qutu və ya palet: içində nə var, haradadır və tarixçəsi."
 			},
 			"purchasingReturns": {
 				"tab": "Təchizatçılara geri göndərilən mallar. Qaytarmanı satınalma sifarişində <b>Təchizatçıya qaytar</b> ilə başladın."
 			},
 			"purchasingReturn": {
-				"ship": "Malları ehtiyatdan çıxarmaq üçün <b>Qaytarmanı göndər</b> düyməsini klikləyin."
+				"ship": "Malları ehtiyatdan çıxarmaq üçün <b>Qaytarmanı göndər</b> düyməsini klikləyin.",
+				"screen": "Təchizatçıya bir qaytarma: nə geri gedir, niyə və artıq yola düşübmü."
 			},
 			"costingValuation": {
 				"tab": "İstənilən gün üçün məhsul və obyekt üzrə ehtiyatın dəyəri. Tarix seçin və ya mühasibatınız üçün “CSV ixrac et” düyməsindən istifadə edin."
@@ -46239,7 +46551,8 @@
 			},
 			"trainingCourses": {
 				"new": "Səhifələrinizdən kurs qurmaq üçün <b>Yeni kurs</b> düyməsini klikləyin.",
-				"search": "Kursu adına görə tapın."
+				"search": "Kursu adına görə tapın.",
+				"tab": "Bütün kurslar və onları hələ keçməli olanlar. Redaktə etmək və ya insanlara təyin etmək üçün birini açın."
 			},
 			"trainingCourse": {
 				"tabs": "<b>Məzmun</b> səhifələri və testi saxlayır. <b>Təyinatlar</b> kursu kimin keçməli olduğunu və kimin bitirdiyini göstərir."
@@ -46255,16 +46568,19 @@
 				"new": "Sənəd yazmaq və ya hazır fayl və ya səhifə əlavə etmək üçün <b>Yeni sənəd</b> düyməsini klikləyin."
 			},
 			"qualityDocument": {
-				"revision": "Qaralamanı burada yazın, sonra <b>Baxışa göndər</b> düyməsini klikləyin. Kimsə təsdiqləyəndən sonra qüvvəyə minir."
+				"revision": "Qaralamanı burada yazın, sonra <b>Baxışa göndər</b> düyməsini klikləyin. Kimsə təsdiqləyəndən sonra qüvvəyə minir.",
+				"screen": "Bir nəzarətli sənəd: versiyaları, kimin təsdiqlədiyi və kimin oxuduğu."
 			},
 			"qualityRisks": {
 				"tab": "Risk reyestri. Məhsulun və ya əməliyyatın necə uğursuz ola biləcəyini görmək üçün <b>Göstər</b> süzgəcində <b>Nasazlıq təhlilləri (FMEA)</b> seçin."
 			},
 			"qualityRisk": {
-				"actions": "Hər tədbir bir tapşırıqdır, ona görə hər hansı başqa iş kimi məsul şəxsi və son tarixi var."
+				"actions": "Hər tədbir bir tapşırıqdır, ona görə hər hansı başqa iş kimi məsul şəxsi və son tarixi var.",
+				"screen": "Bir risk: nə qədər ehtimallıdır, nə qədər ağır olar və onunla bağlı nə edirsiniz."
 			},
 			"qualityFmea": {
-				"rows": "Hər nasazlıq növü üçün bir sətir. Ciddilik, baş vermə tezliyi və aşkarlanma vurularaq <b>RPN</b> verir; əvvəlcə ən yüksəyi üzərində işləyin."
+				"rows": "Hər nasazlıq növü üçün bir sətir. Ciddilik, baş vermə tezliyi və aşkarlanma vurularaq <b>RPN</b> verir; əvvəlcə ən yüksəyi üzərində işləyin.",
+				"screen": "Bir nasazlıq təhlili: məhsulun və ya əməliyyatın hansı yollarla sıradan çıxa biləcəyi, sətir-sətir qiymətləndirilib."
 			},
 			"qualitySuppliers": {
 				"tab": "Təchizatçılara göndərilən düzəldici tədbir sorğuları. Təchizatçıları müqayisə etmək üçün <b>Göstər</b> süzgəcində <b>Qiymət kartı</b> seçin."
@@ -46272,14 +46588,234 @@
 			"qualityScar": {
 				"request": "Nəyin səhv getdiyini yazın və təchizatçının cavablandırmalı olduğu bölmələri seçin.",
 				"link": "<b>Keçidi göndər</b> təchizatçının hesabsız cavab verə biləcəyi səhifə yaradır.",
-				"decide": "Cavabı qəbul edin və ya yenidən cavab vermələri üçün qeydlə geri göndərin."
+				"decide": "Cavabı qəbul edin və ya yenidən cavab vermələri üçün qeydlə geri göndərin.",
+				"screen": "Səbəbi aradan qaldırmaq üçün təchizatçıya bir sorğu, onun cavabı və sizin qərarınızla."
 			},
 			"qualitySpc": {
 				"tab": "Yoxlama planlarınızın ölçdüyü hər şeyin nəzarət qrafikləri. Diqqət tələb edən nöqtələr işarələnir."
 			},
 			"readDocument": {
 				"page": "Sahənin səhifədə haradan oxunduğunu görmək üçün ona klikləyin. Səhv olanı düzəldin; siz qaralamanı yaradana qədər heç nə yaradılmır."
+			},
+			"qualityPlan": {
+				"screen": "Bir yoxlama planı: yoxlamaları, hədləri və neçə ədədə baxılacağı."
+			},
+			"list": {
+				"views": "Bu layihənin <b>Siyahı</b>, <b>Lövhə</b>, <b>Təqvim</b> və digər görünüşləri arasında keçid edin.",
+				"filters": "Siyahını daraltmaq və sütunlarını seçmək üçün <b>Süzgəc</b> və <b>Görünüş</b> seçimlərindən istifadə edin."
+			},
+			"calendar": {
+				"tab": "Tapşırıqlar son tarix günlərində. Tarixlərini dəyişmək üçün birini başqa günə sürükləyin.",
+				"filters": "Yalnız bəzi tapşırıqları, məsələn özünüzünküləri göstərmək üçün <b>Süzgəc</b> seçimindən istifadə edin."
+			},
+			"gantt": {
+				"tab": "Tapşırıqlar başlanğıcdan son tarixə qədər zolaqlar kimi. Köçürmək üçün zolağı, uzatmaq üçün isə kənarını sürükləyin.",
+				"filters": "Yalnız bəzi tapşırıqları göstərmək üçün <b>Süzgəc</b> seçimindən istifadə edin. Tarixi olmayan tapşırıqların zolağı yoxdur."
+			},
+			"spreadsheet": {
+				"tab": "Hər tapşırıq bir sətirdir. Xananı yerindəcə dəyişmək üçün onu klikləyin.",
+				"filters": "Lazım olan sətir və sütunları seçmək üçün <b>Süzgəc</b> və <b>Görünüş</b> seçimlərindən istifadə edin."
+			},
+			"cycles": {
+				"tab": "Dövr, məsələn ikihəftəlik sprint, sabit vaxt aralığı və onun ərzində bitirməyi planlaşdırdığınız tapşırıqlardır.",
+				"new": "<b>Yeni dövr</b> düyməsini klikləyin, iki tarix verin və ona tapşırıqlar əlavə edin."
+			},
+			"cycle": {
+				"screen": "Bu dövrün lövhəsi. Başqa dövrə buradan keçin.",
+				"filters": "Dövrün yalnız bəzi tapşırıqlarını, məsələn özünüzünküləri göstərmək üçün <b>Süzgəc</b> seçimindən istifadə edin."
+			},
+			"modules": {
+				"tab": "Modul daha böyük bir işin tapşırıqlarını müxtəlif dövrlərdən bir yerə toplayır.",
+				"new": "Rəhbəri və hədəf tarixi olan modul başlatmaq üçün <b>Yeni modul</b> düyməsini klikləyin."
+			},
+			"module": {
+				"screen": "Bu modulun tapşırıqları və irəliləyişi. Başqa modula buradan keçin.",
+				"filters": "Modulun yalnız bəzi tapşırıqlarını, məsələn özünüzünküləri göstərmək üçün <b>Süzgəc</b> seçimindən istifadə edin."
+			},
+			"projectViews": {
+				"tab": "Görünüş sizin və ya bütün komanda üçün saxlanmış filtrlər və düzülüşdür.",
+				"new": "Tez-tez istifadə etdiyinizi saxlamaq üçün <b>Yeni görünüş</b> düyməsini klikləyin."
+			},
+			"projectView": {
+				"screen": "Bu layihənin saxlanmış görünüşü. Başqa görünüşə buradan keçin.",
+				"filters": "Filtrləri və ya düzülüşü dəyişin, sonra onları görünüşdə saxlayın və ya surətini saxlayın."
+			},
+			"intake": {
+				"tab": "Sorğular kimsə onları qəbul və ya rədd edənə qədər burada gözləyir. Onlar hələ lövhədə deyil.",
+				"new": "Özünüz əlavə etmək üçün <b>Yeni sorğu</b> düyməsini klikləyin. Layihə parametrlərində onlar üçün forma və ya e-poçt ünvanı da aça bilərsiniz."
+			},
+			"updates": {
+				"tab": "Layihənin necə getdiyi barədə qısa qeydlər, ən yenisi birinci.",
+				"new": "<b>Yeni yeniləmə</b> düyməsini klikləyin, <b>Plan üzrə</b>, <b>Risk altında</b> və ya <b>Plandan kənarda</b> seçin və səbəbini yazın."
+			},
+			"projectAnalytics": {
+				"tab": "Bu layihənin işlərinin qrafikləri. Arxasındakı rəqəmləri görmək üçün kursoru qrafikin üzərinə gətirin."
+			},
+			"projectArchives": {
+				"screen": "Bu layihənin arxivlənmiş tapşırıqları, dövrləri və modulları. Onlar silinməyib, gizlədilib və bərpa edə bilərsiniz."
+			},
+			"analytics": {
+				"screen": "Aça bildiyiniz layihələrdəki işin qrafikləri.",
+				"tabs": "Hər tab işə başqa tərəfdən baxır, məsələn dövrlər, çatdırılma və ya vaxt."
+			},
+			"agents": {
+				"tab": "Sİ agentlərinizin nə etdiyi və indi nə gördüyü, hər addımı, xərci və dəyişiklikləri ilə.",
+				"screen": "Agentlər yalnız xahiş edən şəxsin icazəsi olan işləri görür. İcranı başlatmaq üçün şərhdə birini qeyd edin və ya ona tapşırıq təyin edin."
+			},
+			"ask": {
+				"screen": "Tapşırıqlarınız və səhifələriniz haqqında sadə sözlərlə soruşun. Cavablar yalnız aça bildiklərinizdən istifadə edir və hər faktın yerinə keçid verir."
+			},
+			"archives": {
+				"screen": "Arxivlənmiş elementlər lövhələrdə, siyahılarda və saylarda görünmür. Əvvəlki yerinə qaytarmaq üçün birini bərpa edin.",
+				"tabs": "Tapşırıqların, dövrlərin, modulların və layihələrin hər birinin öz tabı var."
+			},
+			"drafts": {
+				"screen": "Başladığınız, amma hələ əlavə etmədiyiniz tapşırıqlar. Onları yalnız siz görürsünüz.",
+				"new": "Tapşırığı indi yazıb layihəsini sonra seçmək üçün <b>Yeni qaralama</b> düyməsini klikləyin."
+			},
+			"files": {
+				"screen": "Məhsullarınızın və digər qeydlərin bütün faylları bir siyahıda, öz qeydinə keçidi ilə.",
+				"search": "Fayl adına görə axtarın və ya yalnız çertyojları, PDF-ləri, yaxud 3D modelləri göstərin."
+			},
+			"profile": {
+				"screen": "Bir üzv: rolu, açıq işləri və son fəaliyyəti. Yalnız aça bildiklərinizi görürsünüz.",
+				"tabs": "<b>Təyin edilənlər</b> onun açıq tapşırıqlarını göstərir."
+			},
+			"search": {
+				"screen": "Axtarış eyni anda tapşırıqlara, layihələrə, səhifələrə və şərhlərə baxır. Ən azı 3 hərf yazın."
+			},
+			"stickies": {
+				"screen": "Yalnız sizin gördüyünüz şəxsi qeydlər. Onlar ana səhifənizdə də görünür.",
+				"new": "Yeni qeyd üçün <b>Yapışqan qeyd əlavə et</b> düyməsini klikləyin. Siyahılar və başlıqlar üçün içində <b>/</b> yazın."
+			},
+			"views": {
+				"screen": "Aça bildiyiniz bütün layihələrin tapşırıqları bir siyahıda.",
+				"tabs": "Hazır görünüşdən başlayın və ya saxladığınız birini açın.",
+				"filters": "Filtrləri dəyişin, sonra onları öz görünüşünüz kimi saxlayın."
+			},
+			"qualityDrawing": {
+				"screen": "Yoxlanılmalı olan hər ölçünün üzərində nömrəli balonu olan çertyoj.",
+				"plan": "Balonlar düzgün olanda yoxlama planını onlardan burada yaradın."
+			},
+			"qualityStudy": {
+				"screen": "Ölçü alətinin tədqiqatı göstəricilərinizdəki yayılmanın nə qədərinin hissələrdən deyil, alətdən və insanlardan gəldiyini göstərir."
+			},
+			"invitations": {
+				"screen": "Dəvət olunduğunuz iş sahələri. Qoşulmaq üçün birini qəbul edin, iş sahələriniz arasında isə yuxarı sol küncdə keçid edin."
+			},
+			"inventoryPicking": {
+				"tab": "Yığım siyahısı iş sifarişinə və ya tapşırığa lazım olanları bir yerə gətirir."
+			},
+			"costingBilling": {
+				"tab": "Ödənişli vaxtı və məsrəfləri faktura qaralamalarına çevirin. Artıq fakturada olanlar daxil edilmir."
+			},
+			"settingsPages": {
+				"accountInformation": "Adınız və şəkliniz etdiyiniz hər işin yanında görünür. Buradakı e-poçt daxil olduğunuz ünvandır.",
+				"accountPreferences": "Bu seçimlər hesabınızla hər cihaza keçir. Əvvəlcə <b>Tema</b> və düzülüş sıxlığını sınayın.",
+				"accountNotifications": "Sizə nəyin və hara çatacağını seçin. Sakit saatlar mesajları gününüz başlayana qədər saxlayır.",
+				"accountSecurity": "Hesabınızı qorumaq üçün giriş açarı və ya ikinci addım əlavə edin, artıq istifadə etmədiyiniz cihazlardan çıxış edin.",
+				"accountDeveloper": "Açar sizin adınızdan işləyir, ona görə yalnız lazım olan hüquqları və bitmə tarixi verin.",
+				"accountSlack": "Öz Slack hesabınızı burada bağlayın ki, orada etdikləriniz sizin adınıza qeyd olunsun.",
+				"general": "Hamının gördüyü ad və şəkil, iş günləri və saat qurşağı. İş sahəsini silmək ən aşağıdadır.",
+				"members": "İnsanları dəvət edin və hər birinə rol verin. Rol nəyi görə və edə biləcəklərini müəyyən edir.",
+				"labels": "Bu etiketlər hər layihədə işləyir. Rənglər onları lövhədə asan seçdirir.",
+				"numbering": "Qeydlərinizin nömrələrinin necə görünəcəyini təyin edin, məsələn QI-0042. Bir nömrə heç vaxt iki dəfə işlədilmir.",
+				"roles": "Heç biri uyğun gəlmirsə, hazır rolu kopyalayıb dəyişin. <b>Kim nə edə bilər</b> hüququn kimdə və hansı rol vasitəsilə olduğunu göstərir.",
+				"billing": "Planınız və ödənişləriniz. Öz serverinizdə ödəniş yoxdur.",
+				"exports": "Layihələri və formatı seçin. Fayl arxa planda hazırlanır və yükləmək üçün burada gözləyir.",
+				"backups": "Bütün iş sahəsinin ehtiyat nüsxəsini bir faylda çıxarın. Bir surətini bu serverdən kənarda saxlayın.",
+				"trash": "Silinənlər bir müddət burada qalır. Bərpa edin və ya həmişəlik silin.",
+				"approvals": "İrəliləməzdən əvvəl hansı qeydlərə kiminsə razılığı lazım olduğunu və onu kimin verdiyini seçin.",
+				"ai": "İş sahəsi üçün Sİ-ni yandırın, nədən istifadə edə biləcəyini seçin və aylıq limit təyin edin.",
+				"aiGovernance": "Bu iş sahəsinin hansı Sİ təminatçılarından istifadə edə biləcəyi, datasının hara gedə biləcəyi və Sİ datasının nə qədər saxlanıldığı.",
+				"aiSkills": "Bacarıq tez-tez istifadə etdiyiniz sorğudur. Onu bir dəfə saxlayın, sonra istifadə etmək üçün Sİ söhbətində <b>/</b> yazın.",
+				"aiMemory": "Sİ-nin cavab verərkən nəzərə aldığı qısa faktlar, məsələn buraxılış gününüz.",
+				"agents": "Agent tapşırıqlar üzərində işləyən üzvdür. Onun hüquqları heç vaxt ondan xahiş edən şəxsinkindən çox olmur.",
+				"auditLog": "Parametrlərdə kim nəyi və nə vaxt dəyişib. Şəxsə və ya dəyişiklik növünə görə süzün.",
+				"webhooks": "Webhook burada nəsə baş verəndə öz xidmətinizə xəbər verir. Test göndərmək və jurnalını görmək üçün birini açın.",
+				"webhook": "Sınamaq üçün <b>Test göndər</b> düyməsini klikləyin. Aşağıdakı çatdırılmalar xidmətinizin cavabını göstərir.",
+				"sharedDevices": "Xəttin və ya rampanın yanındakı planşeti bir dəfə qurun. Sonra insanlar onun kilidini öz PIN-i ilə açır.",
+				"sites": "Hər zavodu, anbarı və ya ofisi əlavə edin. Ehtiyat, iş mərkəzləri və növbələr obyektə aiddir.",
+				"units": "Saydığınız, çəkdiyiniz və ölçdüyünüz vahidlər və birinin digərinə necə çevrildiyi.",
+				"slack": "Slack-i hamı üçün bir dəfə qoşun. Sonra hər kəs öz hesabını bağlayır.",
+				"module": "Bu modulun qaydaları. Onun öz <b>Parametrlər</b> tabı da eyni səhifəni göstərir.",
+				"project": "Funksiyalarını, iş axınını və insanlarını dəyişmək üçün layihə seçin.",
+				"projectGeneral": "Layihənin adı, açarı və ikonu, ona kimin rəhbərlik etdiyi və yeni tapşırıqların kimə getdiyi.",
+				"projectFeatures": "Yalnız bu layihəyə lazım olanı yandırın. Funksiyanı söndürmək onu gizlədir və heç nəyi silmir.",
+				"projectWorkflow": "Lövhənin sütunları, öz sahələriniz və özü işləyən qaydalar.",
+				"projectEstimates": "Tapşırıqların həcmini necə ölçdüyünüzü seçin: xal, ölçü və ya saat. Sonra dövrlər nə qədər iş sığdığını göstərir.",
+				"projectIntake": "Sorğular üçün forma və ya e-poçt ünvanı açın. Onlar kimsə qəbul edənə qədər <b>Qəbul</b> bölməsində gözləyir.",
+				"projectIntegrations": "Kod repozitoriyasını və ya söhbət kanalını qoşun ki, bu layihə və digər alət uyğun qalsın.",
+				"projectVisibility": "Bu layihəni kimin aça biləcəyi və keçidi olan hər kəsin onun lövhəsini görüb-görə bilməyəcəyi.",
+				"projectInspections": "İnsanların tapşırıqda doldurduğu yoxlama siyahılarını hazırlayın. Uğursuz yoxlama növbəti tapşırığı özü aça bilər.",
+				"projectWallboards": "Divar üçün böyük ekran. Keçidi daxil olmadan açılır, ona görə nəyi göstərəcəyini seçin.",
+				"projectTrash": "Bu layihədən silinmiş tapşırıqlar və səhifələr. Bərpa edin və ya həmişəlik silin.",
+				"instanceGeneral": "Bu serverin adı və orada hər kəsin nə edə biləcəyi.",
+				"instanceHealth": "Nə işləyir, nə işləmir. E-poçtlar və ya arxa plan işləri dayananda əvvəlcə bura baxın.",
+				"instanceAuthentication": "Kimin və nə ilə qeydiyyatdan keçə biləcəyi: parol, e-poçtla kod və ya şirkətinizin girişi.",
+				"instanceEmail": "E-poçt olmadan dəvətlər və kodlar göndərilə bilmir. Hər dəyişiklikdən sonra test göndərin.",
+				"instanceIntegrations": "Xidməti bütün server üçün bir dəfə qoşun. Sonra hər layihə nədən istifadə edəcəyini seçir.",
+				"instanceAi": "Bu serverin istifadə edə biləcəyi Sİ təminatçıları və modelləri. Hər iş sahəsi Sİ-ni yenə özü yandırır.",
+				"instanceWorkspaces": "Bu serverdəki bütün iş sahələri, həcmi və sahibi ilə.",
+				"instanceUsers": "Bu serverdəki bütün hesablar. Birini burada bloklasanız, o heç yerdə daxil ola bilməz.",
+				"instancePublicBoards": "Keçidi olan hər kəsə açıq olan bütün lövhələr. Açıq olmamalı olanı burada bağlayın.",
+				"instanceAdmins": "Admin bu serverdə hər şeyi dəyişə bilər. Heç kim kənarda qalmasın deyə ən azı iki admin saxlayın.",
+				"instanceFeedback": "İnsanların <b>Rəy göndər</b> ilə göndərdikləri və yeni mesajların hara getdiyi."
 			}
+		},
+		"bulb": {
+			"label": "Bu ekranın məsləhətləri",
+			"show": "Bu ekranın məsləhətlərini göstər",
+			"hide": "Məsləhətləri gizlət"
+		},
+		"names": {
+			"control": "Bu element",
+			"rail": "Əsas menyu",
+			"commandField": "Axtarış və əmrlər",
+			"screen": "Bu ekran haqqında",
+			"sections": "Tablar",
+			"search": "Axtarış və filtrlər",
+			"app": "Tətbiqin özü",
+			"editor": "Səhifə",
+			"widgets": "Vidcetləriniz",
+			"views": "Saxlanmış görünüşlər",
+			"page": "Bu səhifə haqqında",
+			"settingsSearch": "Parametr tap",
+			"settingsNav": "Parametrlər menyusu",
+			"addTask": "Tapşırıq əlavə et",
+			"filters": "Süzgəc və görünüş",
+			"taskTitle": "Başlıq və təsvir",
+			"taskProperties": "Tapşırığın təfərrüatları",
+			"comments": "Şərhlər və tarixçə",
+			"tools": "Çəkmə alətləri",
+			"progress": "İrəliləyişiniz",
+			"groups": "Qrup təyin et",
+			"extensionsHow": "Necə yoxlanılır",
+			"templates": "Hazır qaydalar",
+			"runs": "Əvvəlki icralar",
+			"idleLock": "Hərəkətsizlik kilidi",
+			"domains": "E-poçt domenləri",
+			"oauthList": "Tətbiqləriniz",
+			"addresses": "Ünvanlar",
+			"document": "Hansı sənəd",
+			"elements": "Etiket elementləri",
+			"canvas": "Etiket",
+			"signedSteps": "İmzalanacaq addımlar",
+			"signatureImage": "İmzanız",
+			"mtbf": "Nasazlıqlar arası vaxt",
+			"period": "Dövr",
+			"results": "Nəticələr",
+			"toolPlace": "Alət haradadır",
+			"history": "Tarixçə",
+			"pricingRules": "Qiymət qaydaları",
+			"scarRequest": "Nə istəyirsiniz",
+			"decision": "Qərarınız",
+			"riskActions": "Tədbirlər",
+			"fmeaRows": "Sətirlər",
+			"revision": "Qaralama",
+			"ideas": "Kimin fikirləri",
+			"onSite": "Bu gün obyektdə",
+			"inboxToolbar": "Bildirişlərinizi sıralayın"
 		}
 	},
 	"onboarding": {
@@ -46356,7 +46892,7 @@
 				"item": "İlk məhsul: {{name}}",
 				"sample": "Nümunə zavod yükləndi",
 				"open": "Zavod panelini aç",
-				"hint": "Hər səhifə ilk dəfə bir neçə məsləhət göstərir. Kömək → Bu səhifənin məsləhətlərini göstər onları geri qaytarır."
+				"hint": "Nəyinsə nə iş gördüyünü bilmirsiniz? İstənilən səhifənin yuxarısındakı lampanı klikləyin, o həmin səhifəni izah edəcək."
 			}
 		}
 	},
