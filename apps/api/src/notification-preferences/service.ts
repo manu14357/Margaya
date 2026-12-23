@@ -1,3 +1,4 @@
+import { type AppKey, isAppKey } from "@margaya/apps";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
@@ -43,6 +44,7 @@ export type NotificationPreferenceResponse = {
   taskUpdateEnabled: boolean;
   dueDateReminderEnabled: boolean;
   dueDateReminderLeadTimeMinutes: number;
+  mutedModules: AppKey[];
   digestFrequency: DigestFrequency;
   digestWeekday: number;
   digestHour: number;
@@ -84,6 +86,7 @@ export type UpdateNotificationPreferenceInput = {
   taskUpdateEnabled?: boolean;
   dueDateReminderEnabled?: boolean;
   dueDateReminderLeadTimeMinutes?: number;
+  mutedModules?: AppKey[];
   digestFrequency?: DigestFrequency;
   digestWeekday?: number;
   digestHour?: number;
@@ -259,6 +262,7 @@ export async function getNotificationPreferences(
     dueDateReminderEnabled: preference?.dueDateReminderEnabled ?? true,
     dueDateReminderLeadTimeMinutes:
       preference?.dueDateReminderLeadTimeMinutes ?? 1440,
+    mutedModules: (preference?.mutedModules ?? []).filter(isAppKey),
     digestFrequency: toDigestFrequency(preference?.digestFrequency),
     digestWeekday: preference?.digestWeekday ?? DEFAULT_DIGEST_WEEKDAY,
     digestHour: preference?.digestHour ?? DEFAULT_DIGEST_HOUR,
@@ -452,6 +456,9 @@ export async function updateNotificationPreferences(
       input.dueDateReminderLeadTimeMinutes ??
       existing?.dueDateReminderLeadTimeMinutes ??
       1440,
+    mutedModules: input.mutedModules
+      ? [...new Set(input.mutedModules)]
+      : (existing?.mutedModules ?? []),
     digestFrequency:
       input.digestFrequency ?? existing?.digestFrequency ?? "off",
     digestWeekday:

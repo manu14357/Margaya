@@ -13,9 +13,9 @@ import {
 import { noticePath } from "../notification/link-path";
 import {
   isDirectKind,
-  preferenceKeyForType,
   TASK_EVENT_POLICY,
   type TaskEventKind,
+  wantsNotice,
 } from "../notification/recipient-policy";
 import { notMutedSql } from "../notification/recipients";
 import { notificationResourceAccess } from "../notification/resource-access";
@@ -164,8 +164,7 @@ export async function loadEligibleBatchItems(
     if (isProject && !row.resourceProjectLive) continue;
     if (!isTask && !isProject && row.resourceType !== "workspace") continue;
 
-    const key = preferenceKeyForType(row.type);
-    if (key && preference[key] === false) continue;
+    if (!wantsNotice(row.type, preference)) continue;
     if (isTask && row.taskMuted && !DIRECT_TYPES.has(row.type)) continue;
 
     const rule = ruleByWorkspace.get(row.workspaceId);

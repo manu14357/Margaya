@@ -1,3 +1,4 @@
+import { NOTICE_APPS } from "@margaya/apps";
 import { z } from "../openapi";
 import { isP256PublicKey, isPushAuthSecret } from "./web-push";
 
@@ -35,6 +36,15 @@ export const updatePreferencesBody = z.object({
     .max(43_200)
     .optional()
     .openapi({ description: "Between 5 minutes and 30 days." }),
+  mutedModules: z
+    .array(z.enum(NOTICE_APPS))
+    .max(NOTICE_APPS.length)
+    .optional()
+    .openapi({
+      description:
+        "The modules whose notices you switched off, in every workspace; the list replaces the saved one. What waits for you (an approval, a week sent back, a document to read) and a failed calibration still arrive.",
+      example: ["sales"],
+    }),
   digestFrequency: z.enum(["off", "daily", "weekly"]).optional().openapi({
     description:
       "An optional summary email of due tasks, new mentions and unread inbox items.",

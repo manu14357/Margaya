@@ -254,5 +254,6 @@ export function enabledDependents(
 }
 
 export * from "./kinds.js";
+export * from "./notices.js";
 export * from "./precision.js";
 export * from "./units.js";

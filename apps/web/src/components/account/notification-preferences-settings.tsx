@@ -1,7 +1,9 @@
+import type { AppKey } from "@margaya/apps";
 import { CheckCircle, Trash2, TriangleAlert } from "lucide-react";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { EmailDigestSettings } from "@/components/account/email-digest-settings";
+import { ModuleNoticeSwitches } from "@/components/account/module-notice-switches";
 import { PushNotificationCard } from "@/components/account/push-notification-card";
 import MyBriefEmailSetting from "@/components/insight/my-brief-email-setting";
 import {
@@ -39,6 +41,7 @@ import useGetNotificationPreferences from "@/hooks/queries/notification-preferen
 import useGetPushStatus from "@/hooks/queries/notification-preferences/use-get-push-status";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useGetWorkspaces from "@/hooks/queries/workspace/use-get-workspaces";
+import { useAppsOfWorkspaces } from "@/hooks/queries/workspace-app/use-workspace-apps";
 
 type WorkspaceSummary = {
   id: string;
@@ -71,6 +74,7 @@ type NotificationEventPrefsState = {
   dueDateReminderEnabled: boolean;
   dueDateReminderLeadAmount: number;
   dueDateReminderLeadUnit: "hours" | "days";
+  mutedModules: AppKey[];
 };
 
 function createWorkspaceRuleState(input: {
@@ -584,6 +588,7 @@ export function NotificationPreferencesSettings({
       })),
     [workspacesData],
   );
+  const enabledApps = useAppsOfWorkspaces(workspaces.map(({ id }) => id));
 
   const [globalPrefs, setGlobalPrefs] = React.useState<GlobalChannelPrefsState>(
     createDefaultGlobalChannelPrefs,
@@ -597,6 +602,7 @@ export function NotificationPreferencesSettings({
       dueDateReminderEnabled: true,
       dueDateReminderLeadAmount: 1,
       dueDateReminderLeadUnit: "days",
+      mutedModules: [],
     });
 
   React.useEffect(() => {
@@ -627,6 +633,7 @@ export function NotificationPreferencesSettings({
       taskStatusChangeEnabled: preferences.taskStatusChangeEnabled,
       taskUpdateEnabled: preferences.taskUpdateEnabled ?? true,
       dueDateReminderEnabled: preferences.dueDateReminderEnabled,
+      mutedModules: preferences.mutedModules ?? [],
       ...(leadMinutes > 0 && leadMinutes % 1440 === 0
         ? {
             dueDateReminderLeadAmount: leadMinutes / 1440,
@@ -643,6 +650,9 @@ export function NotificationPreferencesSettings({
   }, [preferences]);
 
   const savedLeadMinutes = preferences?.dueDateReminderLeadTimeMinutes;
+  const modulesDirty =
+    [...eventPrefs.mutedModules].sort().join() !==
+    [...(preferences?.mutedModules ?? [])].sort().join();
   const eventPrefsDirty = Boolean(
     preferences &&
       (eventPrefs.taskAssignmentEnabled !== preferences.taskAssignmentEnabled ||
@@ -653,6 +663,7 @@ export function NotificationPreferencesSettings({
           (preferences.taskUpdateEnabled ?? true) ||
         eventPrefs.dueDateReminderEnabled !==
           preferences.dueDateReminderEnabled ||
+        modulesDirty ||
         (eventPrefs.dueDateReminderEnabled &&
           eventPrefs.dueDateReminderLeadAmount *
             (eventPrefs.dueDateReminderLeadUnit === "days" ? 1440 : 60) !==
@@ -855,6 +866,14 @@ export function NotificationPreferencesSettings({
             )}
           </div>
 
+          <ModuleNoticeSwitches
+            enabled={enabledApps}
+            muted={eventPrefs.mutedModules}
+            onChange={(mutedModules) =>
+              setEventPrefs((current) => ({ ...current, mutedModules }))
+            }
+          />
+
           <SettingsSaveFooter
             className="-mx-4 -mb-4"
             dirty={eventPrefsDirty}
@@ -868,6 +887,9 @@ export function NotificationPreferencesSettings({
                 taskStatusChangeEnabled: eventPrefs.taskStatusChangeEnabled,
                 taskUpdateEnabled: eventPrefs.taskUpdateEnabled,
                 dueDateReminderEnabled: eventPrefs.dueDateReminderEnabled,
+                ...(modulesDirty
+                  ? { mutedModules: eventPrefs.mutedModules }
+                  : {}),
                 ...(eventPrefs.dueDateReminderEnabled
                   ? {
                       dueDateReminderLeadTimeMinutes:

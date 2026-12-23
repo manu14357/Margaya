@@ -1,0 +1,1 @@
+ALTER TABLE "user_notification_preference" ADD COLUMN "muted_modules" text[] DEFAULT '{}' NOT NULL;

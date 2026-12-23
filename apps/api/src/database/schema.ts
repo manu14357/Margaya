@@ -1262,6 +1262,9 @@ export const userNotificationPreferenceTable = pgTable(
     )
       .default(1440)
       .notNull(),
+    // The modules (app keys) whose notices this person switched off. What
+    // each sends, and what always arrives, is in @margaya/apps (notices).
+    mutedModules: text("muted_modules").array().notNull().default([]),
     // Optional summary email: off, daily or weekly (on digestWeekday,
     // 0 = Sunday) at digestHour in the user's local time.
     digestFrequency: text("digest_frequency").default("off").notNull(),

@@ -14,7 +14,7 @@ import { deliverNotification } from "../../notification-preferences/delivery";
 
 import { safeOutboundError } from "../../utils/outbound-request";
 import { notificationCreatedPayload } from "../load-quiet-decision";
-import { preferenceKeyForType } from "../recipient-policy";
+import { wantsNotice } from "../recipient-policy";
 import { canReceiveResourceNotification } from "../resource-access";
 
 /**
@@ -98,19 +98,10 @@ async function createNotification({
     return null;
   }
 
-  const preferenceKey = preferenceKeyForType(type);
-
-  if (preferenceKey) {
-    const preference = await db.query.userNotificationPreferenceTable.findFirst(
-      {
-        where: (table, { eq }) => eq(table.userId, userId),
-      },
-    );
-
-    if (preference?.[preferenceKey] === false) {
-      return null;
-    }
-  }
+  const preference = await db.query.userNotificationPreferenceTable.findFirst({
+    where: (table, { eq }) => eq(table.userId, userId),
+  });
+  if (!wantsNotice(type, preference)) return null;
 
   const [notification] = await db
     .insert(notificationTable)

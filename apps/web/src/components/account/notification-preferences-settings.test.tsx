@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   workspaces: [] as { id: string; name: string }[],
   pushStatus: undefined as { subscriptions: unknown[] } | undefined,
   upsertRule: vi.fn(),
+  enabledApps: [] as string[],
 }));
 const updatePreferences = vi.fn();
 const preferences = {
@@ -39,6 +40,7 @@ const preferences = {
   taskUpdateEnabled: true,
   dueDateReminderEnabled: true,
   dueDateReminderLeadTimeMinutes: 1440,
+  mutedModules: [] as string[],
   workspaces: [] as Record<string, unknown>[],
   createdAt: null,
   updatedAt: null,
@@ -63,6 +65,9 @@ vi.mock("@/components/insight/my-brief-email-setting", () => ({
 }));
 vi.mock("@/hooks/queries/workspace/use-get-workspaces", () => ({
   default: () => ({ data: m.workspaces }),
+}));
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useAppsOfWorkspaces: () => m.enabledApps,
 }));
 vi.mock("@/hooks/queries/project/use-get-projects", () => ({
   default: () => ({ data: [] }),
@@ -99,6 +104,44 @@ describe("NotificationPreferencesSettings", () => {
     m.workspaces = [];
     m.pushStatus = undefined;
     preferences.workspaces = [];
+    preferences.mutedModules = [];
+    m.enabledApps = [];
+  });
+
+  it("switches a module's notices off, for modules that are on or muted", async () => {
+    m.enabledApps = ["sales", "items"];
+    preferences.mutedModules = ["lots"];
+    render(<NotificationPreferencesSettings />);
+
+    // Items sends no notices; Quality is not on anywhere.
+    expect(
+      screen.queryByRole("switch", { name: "apps:items.name" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("switch", { name: "apps:quality.name" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("switch", { name: "apps:lots.name" }),
+    ).not.toBeChecked();
+
+    const save = screen.getByRole("button", {
+      name: "settings:notificationsPage.saveEventPreferences",
+    });
+    expect(save).toBeDisabled();
+    fireEvent.click(screen.getByRole("switch", { name: "apps:sales.name" }));
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(updatePreferences).toHaveBeenCalledWith(
+        expect.objectContaining({ mutedModules: ["lots", "sales"] }),
+      ),
+    );
+  });
+
+  it("shows no module switches in a workspace without modules", () => {
+    render(<NotificationPreferencesSettings />);
+    expect(
+      screen.queryByText("settings:notificationsPage.modules.alwaysSent"),
+    ).toBeNull();
   });
 
   it("says when a channel is on but no workspace may use it, and allows them", async () => {

@@ -151,3 +151,6 @@ const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };
 export function getNotificationKind(type: string): NotificationKind {
   return Object.hasOwn(KINDS, type) ? KINDS[type] : FALLBACK;
 }
+
+/** Every type the app knows, for tests that must not miss a new one. */
+export const NOTIFICATION_TYPES: readonly string[] = Object.keys(KINDS);
