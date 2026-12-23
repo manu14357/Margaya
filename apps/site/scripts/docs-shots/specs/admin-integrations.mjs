@@ -42,11 +42,15 @@ const section = (title) =>
 const integration = (title) =>
   `div:has(> button h3:text-is(${JSON.stringify(title)}))`;
 
-/** Hides table rows for accounts outside the fictional demo domain. */
+/**
+ * Hides table rows for accounts outside the fictional demo domain, and those
+ * that the pictures of signing up leave behind (nora.hale.<something>).
+ */
 async function hideOutsiders(page) {
   await page.evaluate(() => {
     for (const row of document.querySelectorAll("tbody tr")) {
-      if (!row.textContent?.includes("margaya.test")) {
+      const text = row.textContent ?? "";
+      if (!text.includes("margaya.test") || text.includes("nora.hale.")) {
         row.style.display = "none";
       }
     }

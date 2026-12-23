@@ -264,6 +264,26 @@ async function encode(png, size) {
   return { buffer, format: "webp" };
 }
 
+/** Shows a server's usual address where the page prints the capture server's. */
+function showPublicAddress(addresses) {
+  const publicly = (text) =>
+    addresses.reduce(
+      (shown, address) =>
+        shown.replaceAll(address, "https://margaya.example.com"),
+      text,
+    );
+  for (const field of document.querySelectorAll("input, textarea")) {
+    const shown = publicly(field.value);
+    if (shown !== field.value) field.value = shown;
+  }
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const { currentNode: node } = texts;
+    const shown = publicly(node.data);
+    if (shown !== node.data) node.data = shown;
+  }
+}
+
 async function captureShot(browser, states, seed, shot) {
   const theme = "light";
   const viewport = shot.viewport ?? DEFAULT_VIEWPORT;
@@ -340,6 +360,7 @@ async function captureShot(browser, states, seed, shot) {
     ) {
       throw new Error("the app rendered in a dark theme; shots must be light");
     }
+    await page.evaluate(showPublicAddress, [API_URL, CLIENT_URL]);
     const clip = await clipFor(page, shot, viewport);
     const png = await page.screenshot({ clip });
     return { png, size: { width: clip.width, height: clip.height } };
