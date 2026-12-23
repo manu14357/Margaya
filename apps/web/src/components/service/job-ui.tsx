@@ -150,6 +150,10 @@ export function JobRow({
   job: ServiceJobSummary;
 }) {
   const { t } = useTranslation();
+  const people =
+    job.assignees.length === 0 && job.nextVisit
+      ? [job.nextVisit.user]
+      : job.assignees;
   return (
     <ListRowLink
       link={jobLink(workspaceId, job.id)}
@@ -173,10 +177,11 @@ export function JobRow({
                   {unitLabel(job.unit)}
                 </span>
               ),
+              // Who the task is on, else who has the next visit.
               isOpen(job) &&
-                (job.assignees.length > 0 ? (
+                (people.length > 0 ? (
                   <span key="people" className="max-w-36 truncate">
-                    {peopleText(job.assignees)}
+                    {peopleText(people)}
                   </span>
                 ) : (
                   t("service:jobs.nobody")
