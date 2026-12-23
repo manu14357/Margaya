@@ -108,7 +108,9 @@ async function checkLinkable(task: TaskRef, ids: string[]) {
  * Checks an asset picked for an inspection run on the task: in its
  * workspace and offered in its project. null clears it. Setting, changing
  * or clearing it needs asset:update (`canUpdate`), as linking an asset to
- * the task does; leaving it as it is (`current`) needs nothing.
+ * the task does; leaving it as it is (`current`) needs nothing, and neither
+ * does naming one the task links already: whoever records the inspection of
+ * a machine's task may say which machine it was.
  */
 export async function checkRunAsset(
   task: TaskRef,
@@ -120,7 +122,13 @@ export async function checkRunAsset(
 ) {
   if (assetId === undefined || (assetId || null) === current) return;
   if (!canUpdate) {
-    throw new HTTPException(403, { message: "Insufficient permissions" });
+    const linked = assetId ? await linkedItemsOf(task.id) : [];
+    if (!linked.some((item) => item.id === assetId)) {
+      throw new HTTPException(403, {
+        message:
+          "Only an asset linked to the task can be named without the right to edit assets",
+      });
+    }
   }
   if (assetId) await checkLinkable(task, [assetId]);
 }

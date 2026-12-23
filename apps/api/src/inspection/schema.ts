@@ -181,7 +181,7 @@ const location = z
 
 const assetId = z.string().min(1).max(64).nullable().optional().openapi({
   description:
-    "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update.",
+    "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links.",
 });
 
 export const createRunBody = z
