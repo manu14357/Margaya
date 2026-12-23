@@ -9168,547 +9168,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@şəxs, #etiket və !prioritet nişana çevrilir. Enter yaradır.",
-				"placeholder": "Tapşırıq əlavə et…",
-				"preview": "{{column}} sütununda yaradılır:"
+		"scenes": {
+			"hero": {
+				"caption": "Tapşırığı @şəxs, !prioritet və #etiket ilə yazın, Margaya onları xüsusiyyətlərə çevirsin.",
+				"description": "Demo: kursor Görüləcək sütununun sürətli əlavə sahəsinə “Girişdən sonra yönləndirməni düzəlt @adam !high #bug” yazır. Adam Reyes, Yüksək prioritet və bug etiketi üçün nişanlar görünür. Enter tapşırığı Görüləcək sütununa əlavə edir. Tapşırıq İcra olunur sütununa sürüklənir, bir klik isə vəziyyəti, prioriteti, icraçısı və etiketi ilə tapşırıq vərəqini açır."
 			},
+			"viewBoard": {
+				"caption": "Kartı başqa sütuna sürükləyin, vəziyyəti də onunla dəyişsin.",
+				"description": "Demo: Veb-sayt lövhəsində “API tokenlərini yenilə” kartı İcra olunur sütunundan Yoxlanılır sütununa sürüklənir."
+			},
+			"viewList": {
+				"caption": "Vəziyyətə görə qruplaşdırın, bitənləri yığışdırın və tapşırıqları seçib birlikdə dəyişin.",
+				"description": "Demo: siyahı görünüşündə, vəziyyətə görə qruplaşdırılıb, Hazırdır qrupu yığılıb. İcrada olan iki tapşırıq qeyd qutuları ilə seçilir və alətlər paneli hər ikisi üçün eyni anda əməliyyatlar təklif edir. Sonra Hazırdır qrupu yenidən açılır."
+			},
+			"viewSpreadsheet": {
+				"caption": "Hər xüsusiyyət yerindəcə redaktə etdiyiniz bir xanadır.",
+				"description": "Demo: cədvəl görünüşündə “İdarə panelinin yüklənmə vaxtını azalt” tapşırığının Prioritet xanasına klik prioritet seçicisini açır və Təcili Orta-nı əvəz edir."
+			},
+			"viewCalendar": {
+				"caption": "Tapşırığı başqa günə sürükləyib vaxtını dəyişin, sonra həftəyə yaxınlaşın.",
+				"description": "Demo: oktyabr təqvimində “Dialoqlarda fokus ardıcıllığını düzəlt” 14 oktyabrdan 16 oktyabra sürüklənir. Sonra təqvim Aydan Həftəyə keçir və hər tapşırığın icraçıları ilə 12 oktyabr həftəsini göstərir."
+			},
+			"viewGantt": {
+				"caption": "Uzaqlaşdırın, asılılıqları izləyin və tarixləri dəyişmək üçün zolağı uzadın.",
+				"description": "Demo: Qant diaqramı Həftədən Aya uzaqlaşır. “API tokenlərini yenilə” tapşırığından onun blokladığı “2.4 buraxılış qeydlərini yaz” tapşırığına xətt görünür. Birinci zolağın sonu iki gün irəli sürüklənir və indi o, bloklanmış tapşırıq başlayandan sonra bitir: xətt qırmızıya çevrilir və tapşırıq siyahısı ziddiyyəti qeyd edir."
+			},
+			"palette": {
+				"caption": "Ctrl K istənilən əmri işlədir. Burada siçansız açıq tapşırığın vəziyyətini dəyişir.",
+				"description": "Demo: tapşırıq yan vərəqdə açıq ikən Ctrl K komanda panelini açır. “> vəziyyət” yazmaq onu əməliyyatlara daraldır və bu tapşırıq üçün “Vəziyyəti dəyiş…” göstərir. Enter vəziyyət seçicisini açır, aşağı ox İcra olunur üzərinə keçir və Enter onu tətbiq edir. Bildiriş “Vəziyyət dəyişdi” deyə təsdiqləyir."
+			},
+			"cycles": {
+				"caption": "Dövrlər irəliləyişi anında göstərir: tapşırığı bitirin, burn-down qrafiki dərhal tərpənsin.",
+				"description": "Demo: Veb-sayt layihəsinin Dövr 12 səhifəsi. Tapşırıqlar dövrün yan paneli ilə yanaşı vəziyyətə görə sıralanıb; panel 55% irəliləyiş, 30 xaldan 16-sı və ideal xəttə qarşı özünü çəkən burn-down qrafikini göstərir. Kursor “Avatar şəkillərini keşlə” tapşırığının vəziyyətini açıb Hazırdır seçir. Tapşırıq Hazırdır qrupuna keçir, irəliləyiş 64%-ə qalxır və qrafik 4 qalan tapşırığa enir."
+			},
+			"modules": {
+				"caption": "Modullar işin böyük hissələrini qruplaşdırır, hər birinin məsul şəxsi, tarixləri və irəliləyişi olur.",
+				"description": "Demo: Modullar səhifəsi irəliləyiş halqaları, vəziyyət nişanları və məsul şəxslərin avatarları ilə altı modulu göstərir. Kursor hər modulun irəliləyiş zolağı olan qalereya görünüşünə keçir, sonra Mobil tanışlıq modulunu Planlaşdırılmışdan İcra olunur vəziyyətinə dəyişir."
+			},
+			"estimates": {
+				"caption": "Qiymətləndirmələr tapşırıqlarda nişan kimi görünür və dövrlərdə, modullarda toplanır.",
+				"description": "1, 2, 3, 5, 8 və 13 dəyərli xal qiymətləndirmə sistemi və xal nişanları olan dörd tapşırıq. Xülasə 26 xaldan 13-nün tamamlandığını göstərir."
+			},
+			"intake": {
+				"caption": "Sorğuları klaviaturadan çeşidləyin: J və K hərəkət etdirir, A qəbul edir, D rədd edir.",
+				"description": "Demo: Veb-sayt layihəsinin dörd sorğulu Sorğular növbəsi. J və K seçimi hərəkət etdirir. A qəbul dialoqunu açır və “Fakturaları PDF kimi ixrac et” Görüləcək sütununa qəbul olunur. J növbətiyə keçir, D rədd dialoqunu açır, səbəb yazılır və “Tapşırıq bitəndə konfetti göstər” həmin səbəblə rədd edilir."
+			},
+			"inbox": {
+				"caption": "Gələnlər bildirişləri bir yerdə saxlayır: gözləyə biləni təxirə salın, qalanını oxunmuş kimi işarələyin.",
+				"description": "Demo: üçü oxunmamış olan beş bildirişli Gələnlər. Kursor Jonas Berg-in təyinatını sabaha qədər təxirə salır və o, siyahıdan çıxır. Sonra Mira Okafor-un xatırlatmasını oxunmuş kimi işarələyir və oxunmamışların sayı azalır."
+			},
+			"home": {
+				"caption": "Ana səhifə gününüzü sürətli linklər, son baxışlar və şəxsi yapışqan qeydlərlə başladır.",
+				"description": "Demo: Ana səhifə Adam Reyes-i salamlayır və Gələnlərə, Sizin işinizə və yapışqan qeydlərə qısayollar, sonra sürətli linklər və son baxışlar göstərir. Kursor Yapışqan qeydlərə enir, yeni qeyd əlavə edir və ona yazı yazır."
+			},
+			"yourWork": {
+				"caption": "Sizin işiniz sizə təyin olunanları, yaratdıqlarınızı və izlədiklərinizi bir yerə toplayır.",
+				"description": "Demo: Sizin işiniz səhifəsi. Kursor Təyin edilənlər, Yaradılanlar və İzlədiklərim tablarından keçir və hər biri bütün layihələrdəki öz tapşırıqlarını vəziyyət, prioritet və son tarixlə göstərir."
+			},
+			"digest": {
+				"caption": "Gündəlik xülasə, e-poçtla.",
+				"description": "“Gündəlik xülasəniz” başlıqlı e-poçt önizləməsi: Studio North iş sahəsi üçün müddəti yaxınlaşan iki və vaxtı keçmiş bir tapşırıq, iki yeni xatırlatma və dörd oxunmamış bildiriş, Gələnləri aç düyməsi ilə."
+			},
+			"docs": {
+				"caption": "Birlikdə yazın, slash ilə vurğu bloku əlavə edin və canlı nişan üçün tapşırıq linkini yapışdırın.",
+				"description": "Demo: Buraxılış planı səhifəsi açıqdır, solda layihənin səhifə ağacı, Mira Okafor-u göstərən Canlı nişanı ilə. Adam bir abzasda yazır, Mira-nın ad etiketli kursoru isə başqasında yazır. Adam slash yazır, menyunu Vurğu blokuna daraldır və məlumat vurğu bloku əlavə edir. Sonra tapşırıq linkini yapışdırır və o, tapşırığın açarı və başlığı ilə nişana çevrilir."
+			},
+			"docsTogether": {
+				"caption": "İki nəfər, bir səhifə, heç bir ziddiyyət: hər dəyişiklik yazıldığı anda görünür.",
+				"description": "Demo: Buraxılış planı səhifəsində Adam bir abzasda yazır, Mira Okafor-un ad etiketli kursoru isə eyni anda başqasında yazır. Üst paneldəki Canlı nişanı səhifədə kimin olduğunu göstərir."
+			},
+			"docsSlash": {
+				"caption": "Başlıq, siyahı, cədvəl, kod və ya vurğu bloku əlavə etmək üçün slash yazın.",
+				"description": "Demo: Adam boş sətirdə slash yazır. Mətn, Siyahılar və Daxil et qrupları ilə blok menyusu açılır. O, menyunu Vurğu blokuna daraldıb Enter basır və içində yaza biləcəyi məlumat vurğu bloku görünür."
+			},
+			"docsTasks": {
+				"caption": "Tapşırıq linkini yapışdırın, o, tapşırığın açarı, başlığı və vəziyyəti ilə nişana çevrilsin.",
+				"description": "Demo: Adam cümlənin sonuna tapşırıq linki yapışdırır. Link WEB-31 və onun başlığını göstərən nişana çevrilir. Nişanın üzərinə gəldikdə icraçı, vəziyyət və prioritetlə önizləmə açılır."
+			},
+			"analytics": {
+				"caption": "Tapşırıqları vəziyyət, prioritet, icraçı və ya etiketə görə qruplaşdırın, qrafik yenidən qurulsun.",
+				"description": "Demo: Analitikada fərdi diaqram tapşırıqları prioritetə görə göstərir. Kursor X oxu menyusunu açıb Vəziyyət seçir. Sütunlar yenidən böyüyərək Backlog, Görüləcək, İcra olunur, Yoxlanılır və Hazırdır saylarını göstərir."
+			},
+			"auditLog": {
+				"caption": "Üzvlərə, rollara, açarlara, webhook-lara və inteqrasiyalara edilən hər dəyişiklik qeydə alınır.",
+				"description": "Demo: iş sahəsinin audit jurnalı vaxtı, icra edəni, əməliyyatı və hədəfi göstərir. Yeni qeydlər yuxarıda peyda olur: API açarı yaradıldı, Slack qoşuldu, webhook API açarı ilə dəyişdirildi."
+			},
+			"trash": {
+				"caption": "Səhvən sildiniz? Tapşırığı alt tapşırıqları ilə birlikdə bir kliklə bərpa edin.",
+				"description": "Demo: layihənin Son silinənlər səhifəsi silinmiş tapşırığı, onu kimin və nə vaxt sildiyini göstərir. Kursor Bərpa et düyməsini basır, Tapşırıq bərpa olundu mesajı görünür və lövhədə tapşırıq yenidən Görüləcək sütunundadır."
+			},
+			"integrations": {
+				"caption": "Git hostinqi, çat, push bildirişləri, webhook-lar, REST API və MCP.",
+				"description": "Demo: GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook-lar, REST API və MCP inteqrasiyaları şəbəkəsi, hər biri öz vəziyyəti ilə. Kursor Slack-i #launch kanalına qoşur."
+			},
+			"api": {
+				"caption": "Tətbiqdəki hər əməliyyat OpenAPI ilə təsvir olunmuş sənədləşdirilmiş REST sorğusudur.",
+				"description": "Tapşırıq yaradan curl əmri: layihə id-si ilə /api/task/ ünvanına POST, Bearer token kimi API açarı və başlıq, təsvir, prioritet və vəziyyət olan JSON gövdəsi ilə. Cavab yaradılmış tapşırığı qaytarır."
+			},
+			"mcp": {
+				"caption": "AI agentini MCP ilə qoşun, o da sizinlə eyni tapşırıqlar üzərində işləsin.",
+				"description": "Demo: Margaya-ya MCP ilə qoşulmuş agent çatında kimsə buraxılış yoxlama siyahısı üçün üç tapşırıq yaratmağı xahiş edir. Agent create_task alətini üç dəfə çağırır və tapşırıqlar lövhədə Görüləcək sütununda MCP vasitəsilə nişanı ilə görünür."
+			},
+			"jira": {
+				"caption": "Jira-dan keçirsiniz? CSV ixracını yükləyin, vəziyyətləri uyğunlaşdırın və idxal edin.",
+				"description": "Demo: Jira CSV ixracı idxal dialoquna atılır və dialoq 42 məsələni oxuyur. Uyğunlaşdırma addımında Code Review Yoxlanılır sütununa uyğunlaşdırılır. İdxal işləyir və 42 tapşırığın idxal olunduğunu bildirir."
+			},
+			"publicBoard": {
+				"caption": "Ziyarətçilər vacib olana səs verir və komandanızın əvvəlcə nəzərdən keçirdiyi sorğular göndərir.",
+				"description": "Demo: Planlaşdırılıb, İcra olunur və Buraxılıb sütunları olan ictimai yol xəritəsi lövhəsi. Ziyarətçilər səs verdikcə səs sayları artır. Kursor tapşırığı açıb ona səs verir, sonra Lövhəni PDF kimi ixrac et sorğusunu göndərir və Sorğu göndərildi mesajı görünür."
+			},
+			"ask": {
+				"caption": "İş barədə soruşun, sonra dəyişikliyi Qur rejiminə həvalə edin. Siz təsdiqləyirsiniz.",
+				"description": "Demo: “Sİ-dən soruş” söhbəti açıq olan Veb-sayt lövhəsi. Kimsə cari dövrü nəyin blokladığını soruşur. Köməkçi oxuduqlarını sadalayır, iki saniyə düşünür və cavab verir: WEB-5 və WEB-6 bloklanıb, WEB-5-in isə icraçısı yoxdur. Qur rejiminə keçib WEB-5-i Miraya təyin etməyi xahiş edirlər. Köməkçi dəyişikliyi təklif edir, onlar təsdiqləyir, kartda “Geri qaytar” düyməsi ilə “Hazırdır” görünür və WEB-5-də Miranın avatarı peyda olur."
+			},
+			"plant": {
+				"caption": "Canlı sex: hissələri qeyd edin və onlar dərhal ehtiyata düşsün. Maşın dayanır və texniki xidmət sifarişi açılır.",
+				"description": "Zavod 1 üçün sex ekranı. Operator WO-00042 iş sifarişi üzrə 10 yararlı hissə qeyd edir, sifariş 50-dən 42 yararlı göstərir və ehtiyat 120-dən 130-a qalxır. Sonra CNC 2 maşını öz-özünə dayanır, statusu Dayanıb olur və MO-00017 texniki xidmət sifarişi görünür."
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "Demonu dayandır",
 				"play": "Demonu oynat",
+				"pause": "Demonu dayandır",
 				"replay": "Demonu yenidən oynat",
 				"yourTurn": "İndi sizin növbənizdir: sınayın."
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes tapşırığı yaratdı",
-				"cycle": "Dövr 12",
-				"dueDate": "24 okt",
-				"estimate": "3 xal",
-				"newTaskDescription": "Daxil olduqdan sonra istifadəçilər istədikləri səhifə əvəzinə idarə panelinə düşürlər. Onları başladıqları yerə qaytarın.",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "Layihə siyahılarını serverdə keşlə",
-					"contrast": "Parametrlərdə rəng kontrastını yoxla",
-					"darkMode": "Sənədlər üçün tünd rejimi təqdim et",
-					"export": "Hesabatlara CSV ixracı əlavə et",
-					"onboarding": "Tanışlıq yoxlama siyahısını yaz"
-				},
-				"typed": "Girişdən sonra yönləndirməni düzəlt @adam !high #bug"
-			},
-			"labels": {
-				"bug": "xəta",
-				"design": "dizayn",
-				"docs": "sənədlər",
-				"feature": "funksiya"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "Yüksək",
-				"low": "Aşağı",
-				"medium": "Orta",
-				"none": "Prioritet yoxdur",
-				"urgent": "Təcili"
-			},
-			"projects": {
-				"handbook": "Komanda bələdçisi",
-				"mobile": "Mobil tətbiq",
-				"platform": "Platforma API",
-				"website": "Veb-sayt"
-			},
-			"sheet": {
-				"activity": "Fəaliyyət",
-				"assignees": "İcraçılar",
-				"close": "Bağla",
-				"cycle": "Dövr",
-				"description": "Təsvir",
-				"dueDate": "Son tarix",
-				"empty": "Yoxdur",
-				"estimate": "Qiymətləndirmə",
-				"labels": "Etiketlər",
-				"priority": "Prioritet",
-				"properties": "Xüsusiyyətlər",
-				"startDate": "Başlama tarixi",
-				"status": "Vəziyyət"
-			},
 			"shell": {
-				"commandField": "Axtarın və ya keçin…",
-				"commandShortcut": "Ctrl K",
-				"display": "Görünüş",
-				"filter": "Filtr",
-				"newTask": "Yeni tapşırıq",
-				"panel": {
-					"favorites": "Sevimlilər",
-					"projects": "Layihələr",
-					"recent": "Son"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "Analitika",
 					"home": "Ana səhifə",
 					"inbox": "Gələnlər",
 					"myWork": "Sizin işiniz",
-					"pages": "Səhifələr",
 					"projects": "Layihələr",
+					"pages": "Səhifələr",
+					"analytics": "Analitika",
 					"settings": "Parametrlər"
 				},
-				"share": "Paylaş",
+				"panel": {
+					"projects": "Layihələr",
+					"favorites": "Sevimlilər",
+					"recent": "Son"
+				},
+				"commandField": "Axtarın və ya keçin…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "Yeni tapşırıq",
 				"views": {
 					"backlog": "Backlog",
 					"board": "Lövhə",
+					"spreadsheet": "Cədvəl",
 					"calendar": "Təqvim",
-					"gantt": "Qant",
-					"spreadsheet": "Cədvəl"
+					"gantt": "Qant"
 				},
-				"workspace": "Studio North"
+				"filter": "Filtr",
+				"display": "Görünüş",
+				"share": "Paylaş"
+			},
+			"projects": {
+				"website": "Veb-sayt",
+				"mobile": "Mobil tətbiq",
+				"platform": "Platforma API",
+				"handbook": "Komanda bələdçisi"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "Backlog",
-				"done": "Hazırdır",
+				"todo": "Görüləcək",
 				"inProgress": "İcra olunur",
 				"inReview": "Yoxlanılır",
-				"todo": "Görüləcək"
+				"done": "Hazırdır"
 			},
-			"analytics": {
-				"allProjects": "Bütün layihələr",
-				"chart": "Diaqram",
-				"chartSubtitle": "Nəyi müqayisə edəcəyinizi seçin. Yuxarıdakı filtrlər burada da tətbiq olunur.",
-				"chartTitle": "Fərdi diaqram",
-				"dimensions": {
-					"assignee": "İcraçı",
-					"label": "Etiket",
-					"priority": "Prioritet",
-					"status": "Vəziyyət"
-				},
-				"kpis": {
-					"completed": "Tamamlanmış",
-					"open": "Açıq tapşırıqlar",
-					"overdue": "Vaxtı keçmiş"
-				},
-				"metric": "Metrik",
-				"none": "Yoxdur",
-				"period": "Son 30 gün",
-				"segment": "Seqment",
-				"summary": "{{dimension}} üzrə {{count}} tapşırıq",
-				"table": "Cədvəl",
-				"tabs": {
-					"cycles": "Dövrlər",
-					"intake": "Sorğular",
-					"modules": "Modullar",
-					"overview": "İcmal",
-					"tasks": "Tapşırıqlar"
-				},
-				"tasks": "Tapşırıqlar",
-				"title": "Analitika",
-				"workspaceAnalytics": "İş sahəsi analitikası",
-				"xAxis": "X oxu"
+			"priorities": {
+				"none": "Prioritet yoxdur",
+				"low": "Aşağı",
+				"medium": "Orta",
+				"high": "Yüksək",
+				"urgent": "Təcili"
 			},
-			"api": {
-				"copied": "Kopyalandı",
-				"copy": "Kopyala",
-				"host": "https://margaya.example.com",
-				"reference": "API arayışını aç",
-				"response": "200 OK · yaradılmış tapşırığı qaytarır",
-				"taskTitle": "Buraxılış yoxlama siyahısını dərc et",
-				"title": "Tapşırıq yarat"
+			"labels": {
+				"bug": "xəta",
+				"feature": "funksiya",
+				"design": "dizayn",
+				"docs": "sənədlər"
 			},
-			"auditLog": {
-				"apiKey": "API açarı",
-				"areas": {
-					"account": "Hesab",
-					"members": "Üzvlər",
-					"projects": "Layihələr",
-					"workspace": "İş sahəsi"
+			"sheet": {
+				"properties": "Xüsusiyyətlər",
+				"status": "Vəziyyət",
+				"priority": "Prioritet",
+				"assignees": "İcraçılar",
+				"labels": "Etiketlər",
+				"startDate": "Başlama tarixi",
+				"dueDate": "Son tarix",
+				"cycle": "Dövr",
+				"estimate": "Qiymətləndirmə",
+				"description": "Təsvir",
+				"activity": "Fəaliyyət",
+				"close": "Bağla",
+				"empty": "Yoxdur"
+			},
+			"capture": {
+				"placeholder": "Tapşırıq əlavə et…",
+				"preview": "{{column}} sütununda yaradılır:",
+				"hint": "@şəxs, #etiket və !prioritet nişana çevrilir. Enter yaradır."
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "Girişdən sonra yönləndirməni düzəlt @adam !high #bug",
+				"newTaskDescription": "Daxil olduqdan sonra istifadəçilər istədikləri səhifə əvəzinə idarə panelinə düşürlər. Onları başladıqları yerə qaytarın.",
+				"createdActivity": "Adam Reyes tapşırığı yaratdı",
+				"dueDate": "24 okt",
+				"cycle": "Dövr 12",
+				"estimate": "3 xal",
+				"tasks": {
+					"onboarding": "Tanışlıq yoxlama siyahısını yaz",
+					"contrast": "Parametrlərdə rəng kontrastını yoxla",
+					"export": "Hesabatlara CSV ixracı əlavə et",
+					"cache": "Layihə siyahılarını serverdə keşlə",
+					"darkMode": "Sənədlər üçün tünd rejimi təqdim et"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "Dövr 14",
+				"date": "{{day}} {{month}}",
+				"months": {
+					"sep": "sen",
+					"oct": "okt",
+					"nov": "noy"
 				},
+				"layout": {
+					"label": "Düzülüş",
+					"board": "Lövhə",
+					"list": "Siyahı"
+				},
+				"tasks": {
+					"search": "Yardım mərkəzinə axtarış əlavə et",
+					"invoices": "Fakturaları CSV kimi ixrac et",
+					"avatars": "Profil şəkli yükləməni əlavə et",
+					"tokens": "API tokenlərini yenilə",
+					"latency": "İdarə panelinin yüklənmə vaxtını azalt",
+					"release": "2.4 buraxılış qeydlərini yaz",
+					"a11y": "Dialoqlarda fokus ardıcıllığını düzəlt",
+					"sitemap": "Sayt xəritəsini yarat",
+					"onboarding": "Tanışlıq yoxlama siyahısını təkmilləşdir"
+				}
+			},
+			"viewList": {
+				"selected": "{{number}} seçilib",
+				"select": "{{key}} seç",
+				"moveToBacklog": "Backlog-a köçür",
+				"setDueDate": "Son tarix təyin et",
+				"actions": "Əməliyyatlar",
+				"clearSelection": "Seçimi təmizlə"
+			},
+			"viewSpreadsheet": {
+				"task": "Tapşırıq",
+				"select": "{{key}} seç",
+				"priorityPicker": "Prioriteti dəyiş…",
 				"columns": {
-					"action": "Əməliyyat",
-					"actor": "İcra edən",
-					"target": "Hədəf",
-					"time": "Vaxt"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "API açarı yaratdı",
-						"target": "CI yerləşdirmə",
-						"time": "İndicə",
-						"type": "API açarı"
-					},
-					"import": {
-						"action": "Tapşırıqları idxal etdi",
-						"target": "Platforma API",
-						"time": "3 gün əvvəl",
-						"type": "Layihə"
-					},
-					"integration": {
-						"action": "İnteqrasiya qoşdu",
-						"target": "Slack · #launch",
-						"time": "4 dəq əvvəl",
-						"type": "İnteqrasiya"
-					},
-					"publicBoard": {
-						"action": "İctimai lövhə dərc etdi",
-						"target": "Veb-sayt",
-						"time": "Dünən",
-						"type": "Layihə"
-					},
-					"purge": {
-						"action": "Tapşırıqları zibil qutusundan həmişəlik sildi",
-						"target": "Mobil tətbiq",
-						"time": "2 gün əvvəl",
-						"type": "Layihə"
-					},
-					"role": {
-						"action": "Üzvün rolunu dəyişdi",
-						"target": "Priya Nair",
-						"time": "3 saat əvvəl",
-						"type": "Üzv"
-					},
-					"webhook": {
-						"action": "Webhook-u dəyişdi",
-						"target": "Yerləşdirmə bildirişçisi",
-						"time": "12 dəq əvvəl",
-						"type": "Webhook"
-					}
-				},
-				"export": "CSV ixrac et",
-				"filters": {
-					"allActions": "Bütün əməliyyatlar",
-					"anyone": "İstənilən şəxs",
-					"anyTime": "İstənilən vaxt"
-				},
-				"keyActor": "Buraxılış botu",
-				"nav": {
-					"auditLog": "Audit jurnalı",
-					"exports": "İxraclar",
-					"general": "Ümumi",
+					"status": "Vəziyyət",
+					"priority": "Prioritet",
+					"assignees": "İcraçılar",
 					"labels": "Etiketlər",
-					"roles": "Rollar",
-					"trash": "Son silinənlər",
-					"webhooks": "Webhook-lar"
+					"cycle": "Dövr",
+					"dueDate": "Son tarix"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "Təqvim rejimi",
+				"month": "Ay",
+				"week": "Həftə",
+				"weekends": "Həftəsonlarını göstər",
+				"today": "Bu gün",
+				"previous": "Əvvəlki",
+				"next": "Növbəti",
+				"monthLabel": "Oktyabr 2026",
+				"weekLabel": "12 okt – 18 okt 2026",
+				"weekdays": {
+					"mon": "B.e.",
+					"tue": "Ç.a.",
+					"wed": "Ç.",
+					"thu": "C.a.",
+					"fri": "C.",
+					"sat": "Ş.",
+					"sun": "B."
+				}
+			},
+			"viewGantt": {
+				"search": "Tapşırıqları axtar…",
+				"zoomLabel": "Miqyas",
+				"week": "Həftə",
+				"month": "Ay",
+				"quarter": "Rüb",
+				"taskHeader": "Tapşırıq",
+				"periodStart": "12 okt 2026",
+				"periodEndWeek": "– 8 noy 2026",
+				"periodEndMonth": "– 10 yan 2027",
+				"periodEndQuarter": "– 11 apr 2027",
+				"today": "Bu gün",
+				"range": "{{start}} – {{end}}",
+				"conflict": "Asılılıq ziddiyyəti"
+			},
+			"palette": {
+				"placeholder": "Axtarın və ya keçin…",
+				"placeholderActions": "Əməliyyat icra edin…",
+				"typed": "> vəziyyət",
+				"empty": "Nəticə tapılmadı.",
+				"groups": {
+					"thisTask": "Bu tapşırıq",
+					"suggestions": "Təkliflər",
+					"commands": "Əmrlər"
 				},
-				"settingsTitle": "Parametrlər",
-				"subtitle": "Bu iş sahəsində üzvləri, rolları, API açarlarını, webhook-ları, inteqrasiyaları, parametrləri və layihələri kim dəyişib.",
-				"system": "Sistem",
-				"title": "Audit jurnalı"
+				"items": {
+					"status": "Vəziyyəti dəyiş…",
+					"priority": "Prioriteti dəyiş…",
+					"assignees": "İcraçıları dəyiş…",
+					"labels": "Etiketləri dəyiş…",
+					"home": "Ana səhifə",
+					"inbox": "Gələnlərə keç",
+					"myWork": "Sizin işiniz",
+					"createTask": "Tapşırıq yarat",
+					"newSticky": "Yeni yapışqan qeyd",
+					"darkTheme": "Tünd tema",
+					"shortcuts": "Klaviatura qısayolları"
+				},
+				"footer": {
+					"navigate": "Hərəkət",
+					"open": "Aç"
+				},
+				"prefixes": {
+					"actions": "Əməliyyatlar",
+					"tasks": "Tapşırıqlar",
+					"people": "İnsanlar",
+					"places": "Yerlər"
+				},
+				"statusPicker": "Vəziyyəti dəyiş…",
+				"toast": "Vəziyyət dəyişdi",
+				"taskDescription": "Ziyarətçilər yardım mərkəzindən çıxmadan cavab tapa bilməlidir. Məqalələri indeksləyin və onlar yazdıqca ən uyğun nəticələri göstərin."
+			},
+			"planning": {
+				"sections": {
+					"tasks": "Tapşırıqlar",
+					"cycles": "Dövrlər",
+					"modules": "Modullar",
+					"intake": "Sorğular"
+				},
+				"groups": {
+					"completed": "Tamamlanmış",
+					"started": "Başlanmış",
+					"unstarted": "Başlanmamış",
+					"backlog": "Backlog"
+				},
+				"doneOfScope": "{{done}}/{{scope}} hazırdır",
+				"points": "{{value}} xal",
+				"pointsTotal": "{{completed}} / {{total}} xal",
+				"estimate": "Qiymətləndirmə"
 			},
 			"cycles": {
-				"addTasks": "Tapşırıq əlavə et",
-				"badge": "5 gün qalıb",
-				"burndown": "Burn-down",
-				"burnup": "Burn-up",
-				"dates": "Tarixlər",
-				"end": "19 okt",
-				"ideal": "İdeal",
 				"name": "Dövr 12",
-				"owner": "Sahibi",
-				"pending": "Qalan tapşırıqlar",
-				"progress": "İrəliləyiş",
 				"range": "6 okt – 19 okt",
 				"start": "6 okt",
+				"end": "19 okt",
+				"badge": "5 gün qalıb",
+				"addTasks": "Tapşırıq əlavə et",
+				"progress": "İrəliləyiş",
+				"burndown": "Burn-down",
+				"burnup": "Burn-up",
+				"pending": "Qalan tapşırıqlar",
+				"ideal": "İdeal",
+				"tasksLeft": "{{count}} tapşırıq qalıb",
+				"dates": "Tarixlər",
+				"owner": "Sahibi",
 				"tasks": {
 					"avatars": "Avatar şəkillərini keşlə",
-					"export": "Hesabatlara CSV ixracı əlavə et",
-					"invite": "Dəvət e-poçtunun mətnini nəzərdən keçir",
-					"redirect": "Girişdən sonra yönləndirməni düzəlt",
+					"webhooks": "Uğursuz webhook-ları yenidən göndər",
 					"search": "Şərhlərin içində axtarış",
 					"timezone": "Son tarixləri baxanın saat qurşağında göstər",
-					"webhooks": "Uğursuz webhook-ları yenidən göndər"
-				},
-				"tasksLeft": "{{count}} tapşırıq qalıb"
+					"invite": "Dəvət e-poçtunun mətnini nəzərdən keçir",
+					"export": "Hesabatlara CSV ixracı əlavə et",
+					"redirect": "Girişdən sonra yönləndirməni düzəlt"
+				}
 			},
-			"digest": {
-				"due": "Son tarix",
-				"dueHeading": "Müddəti yaxınlaşan və vaxtı keçmiş",
-				"footer": "Bu xülasəni almağı siz seçmisiniz.",
-				"from": "Margaya",
-				"manage": "Bildiriş parametrlərini idarə et",
-				"mentions": {
-					"mira": "Mira Okafor sizi xatırlatdı",
-					"sam": "Sam Torres sizi xatırlatdı"
+			"modules": {
+				"newModule": "Yeni modul",
+				"list": "Siyahı",
+				"gallery": "Qalereya",
+				"statuses": {
+					"backlog": "Backlog",
+					"planned": "Planlaşdırılmış",
+					"in-progress": "İcra olunur",
+					"paused": "Dayandırılıb",
+					"completed": "Tamamlanıb",
+					"cancelled": "Ləğv edilib"
 				},
-				"mentionsHeading": "2 yeni xatırlatma",
-				"openInbox": "Gələnləri aç",
-				"overdue": "Vaxtı keçib",
-				"subject": "Gündəlik xülasəniz",
-				"subtitle": "Vaxtı keçmiş və ya 7 gün ərzində bitən açıq tapşırıqlarınız və Gələnlərdəki yeniliklər.",
-				"tasks": {
-					"redirect": {
-						"due": "12 okt",
-						"project": "Veb-sayt",
-						"title": "Girişdən sonra yönləndirməni düzəlt"
+				"items": {
+					"billing": {
+						"name": "Ödənişlərin yenilənməsi",
+						"dates": "22 sen – 14 noy"
 					},
-					"release": {
-						"due": "17 okt",
-						"project": "Komanda bələdçisi",
-						"title": "Oktyabr buraxılış qeydlərinin qaralamasını hazırla"
+					"api": {
+						"name": "İctimai API v2",
+						"dates": "1 okt – 12 dek"
 					},
-					"webhooks": {
-						"due": "15 okt",
-						"project": "Platforma API",
-						"title": "Uğursuz webhook-ları yenidən göndər"
+					"onboarding": {
+						"name": "Mobil tanışlıq",
+						"dates": "20 okt başlayır"
+					},
+					"search": {
+						"name": "Axtarış",
+						"dates": "4 avq – 31 okt"
+					},
+					"docs": {
+						"name": "Sənədləşmə saytı",
+						"dates": "7 iyl – 26 sen"
+					},
+					"roles": {
+						"name": "Fərdi rollar",
+						"dates": "Tarix yoxdur"
 					}
-				},
-				"title": "Gündəlik xülasəniz",
-				"unread": "Gələnlərdə 4 oxunmamış bildiriş"
-			},
-			"docs": {
-				"access": "İş sahəsi",
-				"callout": "22 oktyabrdan qiymətlər səhifəsində dəyişiklikləri dondurun.",
-				"collab": "Mira cümə axşamına qədər ekran görüntülərini və mətbuat dəstini hazırlayır.",
-				"dependsHeading": "Asılıdır",
-				"dependsLead": "Bundan əvvəl heç nə buraxılmır:",
-				"edited": "İndicə redaktə edildi",
-				"introLead": "Yeni veb-saytı 24 oktyabrda istifadəyə veririk. Suallar üçün:",
-				"live": "Canlı",
-				"mine": "Adam elanın qaralamasını yazır və mətni hüquq şöbəsi ilə yoxlayır.",
-				"newPage": "Yeni səhifə",
-				"ownersHeading": "Kim nə edir",
-				"presence": "Bu səhifədə olanlar: {{names}}",
-				"projectKey": "WEB",
-				"saved": "Saxlanıldı",
-				"slashCommands": {
-					"bulletList": "İşarəli siyahı",
-					"callout": "Vurğu bloku",
-					"codeBlock": "Kod bloku",
-					"divider": "Ayırıcı",
-					"heading1": "Başlıq 1",
-					"heading2": "Başlıq 2",
-					"paragraph": "Mətn",
-					"quote": "Sitat",
-					"taskList": "Görüləcək işlər siyahısı"
-				},
-				"slashEmpty": "Əmr yoxdur",
-				"slashGroups": {
-					"insert": "Daxil et",
-					"lists": "Siyahılar",
-					"text": "Mətn"
-				},
-				"slashQuery": "vurğu",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "Buraxılış qeydlərini dərc et"
-				},
-				"title": "Buraxılış planı",
-				"tree": {
-					"launchPlan": "Buraxılış planı",
-					"pressKit": "Mətbuat dəsti",
-					"principles": "Dizayn prinsipləri",
-					"releaseNotes": "Buraxılış qeydləri",
-					"runbook": "Buraxılış günü təlimatı"
-				},
-				"treeTitle": "Səhifələr"
+				}
 			},
 			"estimates": {
-				"active": "Aktiv",
 				"system": "Xallar",
 				"systemHint": "Fibonaççi tipli dəyərlər",
+				"active": "Aktiv",
+				"values": "Dəyərlər",
 				"tasks": {
-					"export": "Hesabatlara CSV ixracı əlavə et",
-					"invite": "Dəvət e-poçtunun mətnini nəzərdən keçir",
 					"redirect": "Girişdən sonra yönləndirməni düzəlt",
-					"webhooks": "Uğursuz webhook-ları yenidən göndər"
-				},
-				"values": "Dəyərlər"
-			},
-			"home": {
-				"addLink": "Link əlavə et",
-				"addSticky": "Yapışqan qeyd əlavə et",
-				"date": "Çərşənbə axşamı, 14 oktyabr · 9:41",
-				"focus": {
-					"inbox": "Gələnlər",
-					"myWork": "Sizin işiniz",
-					"open": "5 açıq",
-					"overdue": "1 vaxtı keçmiş",
-					"stickies": "Yapışqan qeydlər",
-					"stickiesHint": "Şəxsi qeydlər, yalnız sizin üçün",
-					"unread": "3 oxunmamış"
-				},
-				"greeting": "Sabahınız xeyir, {{name}}",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "Buraxılış yoxlama siyahısı"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "Test mühiti"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "Status səhifəsi"
-					}
-				},
-				"manageWidgets": "Vidcetləri idarə et",
-				"notes": {
-					"reading": "Cümə axşamından əvvəl keş RFC-ni oxu.",
-					"standup": "Saat 10-da stend-ap: yeni sorğu qısayollarının demosu."
-				},
-				"placeholder": "Qeyd yazın və ya əmrlər üçün / basın",
-				"quickLinks": "Sürətli linklər",
-				"recentItems": {
-					"page": "Buraxılış planı",
-					"project": "Veb-sayt",
-					"task": "Girişdən sonra yönləndirməni düzəlt"
-				},
-				"recents": "Sonuncular",
-				"recentTabs": {
-					"all": "Hamısı",
-					"pages": "Səhifələr",
-					"projects": "Layihələr",
-					"tasks": "Tapşırıqlar"
-				},
-				"recentTimes": {
-					"page": "1h",
-					"project": "2h",
-					"task": "10m"
-				},
-				"saving": "Saxlanılır…",
-				"stickies": "Yapışqan qeydlər",
-				"typed": "Buraxılış mətnləri barədə Mira-dan soruş, sonra buraxılış qeydlərini göndər."
-			},
-			"inbox": {
-				"all": "Hamısı",
-				"archive": "Arxivləşdir",
-				"custom": "Fərdi…",
-				"items": {
-					"assigned": {
-						"task": "Uğursuz webhook-ları yenidən göndər",
-						"time": "1h"
-					},
-					"commented": {
-						"preview": "Deaktiv düymələr artıq yoxlamadan keçir.",
-						"task": "Parametrlərdə rəng kontrastını yoxla",
-						"time": "1d"
-					},
-					"due": {
-						"task": "Girişdən sonra yönləndirməni düzəlt",
-						"time": "2h"
-					},
-					"mention": {
-						"preview": "@adam cümədən əvvəl cəmlər sətrini yoxlaya bilərsən?",
-						"task": "Hesabatlara CSV ixracı əlavə et",
-						"time": "5m"
-					},
-					"moved": {
-						"task": "Layihə siyahılarını serverdə keşlə",
-						"time": "3h"
-					}
-				},
-				"markAllRead": "Hamısını oxunmuş kimi işarələ",
-				"markRead": "Oxunmuş kimi işarələ",
-				"mentions": "Xatırlatmalar",
-				"presets": {
-					"oneDay": "1 gün",
-					"oneWeek": "1 həftə",
-					"threeDays": "3 gün",
-					"twoWeeks": "2 həftə"
-				},
-				"refresh": "Yenilə",
-				"snooze": "Təxirə sal",
-				"snoozedToast": "Sabah 9:00-a qədər təxirə salındı",
-				"targets": {
-					"oneDay": "Sabah, 9:00",
-					"oneWeek": "21 okt, 9:00",
-					"threeDays": "C., 9:00",
-					"twoWeeks": "28 okt, 9:00"
-				},
-				"verbs": {
-					"assigned": "sizə təyin etdi",
-					"commented": "şərh yazdı",
-					"due": "Son tarixə 1 gün qalıb",
-					"mention": "sizi şərhdə xatırlatdı",
-					"moved": "onu İcra olunur sütunundan Yoxlanılır sütununa köçürdü"
+					"export": "Hesabatlara CSV ixracı əlavə et",
+					"webhooks": "Uğursuz webhook-ları yenidən göndər",
+					"invite": "Dəvət e-poçtunun mətnini nəzərdən keçir"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "Sütun",
-					"description": "Bu sorğunu tapşırıq kimi lövhəyə köçürün.",
-					"title": "{{key}} qəbul et"
-				},
-				"acceptedBanner": "{{name}} indicə {{column}} sütununa qəbul etdi",
-				"acceptedInto": "{{column}} sütununda",
-				"actions": {
-					"accept": "Qəbul et",
-					"cancel": "Ləğv et",
-					"decline": "Rədd et",
-					"openTask": "Tapşırığı aç",
-					"reopen": "Yenidən aç",
-					"snooze": "Təxirə sal"
-				},
-				"closed": "Bağlı",
-				"decline": {
-					"description": "Sorğu bağlanır və lövhəyə düşmür. Onu sonra yenidən aça bilərsiniz.",
-					"placeholder": "Bu niyə irəli getmir?",
-					"reasonHint": "Sorğu göndərən bunu bildirişində görəcək.",
-					"reasonLabel": "Səbəb (istəyə bağlı)",
-					"title": "{{key}} rədd edilsin?",
-					"typed": "Bu rübün əhatəsindən kənardır: diqqəti yayındıran işləri artırmaq yox, azaltmaq istəyirik."
-				},
-				"declinedBanner": "{{name}} indicə rədd etdi",
-				"hints": {
-					"accept": "Qəbul et",
-					"decline": "Rədd et",
-					"move": "Hərəkət",
-					"snooze": "Təxirə sal"
-				},
-				"labels": "Etiketlər",
 				"newRequest": "Yeni sorğu",
 				"open": "Açıq",
-				"priority": "Prioritet",
-				"properties": "Xüsusiyyətlər",
-				"reason": "Səbəb: {{note}}",
-				"requests": {
-					"guests": {
-						"body": "Müştərilər ictimai lövhəmizə baxır, amma qeydlərini bizə e-poçtla göndərməli olurlar. Qonaqlar üçün şərh sahəsi hər şeyi bir yerdə saxlayardı.",
-						"source": "İctimai lövhə",
-						"time": "3 saat əvvəl",
-						"title": "Qonaqlara paylaşılan lövhələrdə şərh yazmağa icazə ver"
-					},
-					"invoices": {
-						"body": "Maliyyə şöbəsi hər ay fakturaları yükləyib sənədə yapışdırır. Ödəniş səhifəsindən PDF ixracı bütöv bir günortaya qənaət edərdi.",
-						"source": "Forma",
-						"time": "1 saat əvvəl",
-						"title": "Fakturaları PDF kimi ixrac et"
-					},
-					"theme": {
-						"body": "Kiçik bir bayram tapşırıqları bağlamağı daha əyləncəli edərdi.",
-						"source": "E-poçt",
-						"time": "20 dəqiqə əvvəl",
-						"title": "Tapşırıq bitəndə konfetti göstər"
-					},
-					"weeks": {
-						"body": "Təqvim həftələri ilə planlaşdırırıq. Təqvim görünüşündə nömrələr kömək edərdi.",
-						"source": "Tətbiqdən",
-						"time": "dünən",
-						"title": "Təqvimdə həftə nömrələrini göstər"
-					}
+				"closed": "Bağlı",
+				"hints": {
+					"move": "Hərəkət",
+					"accept": "Qəbul et",
+					"decline": "Rədd et",
+					"snooze": "Təxirə sal"
+				},
+				"actions": {
+					"accept": "Qəbul et",
+					"decline": "Rədd et",
+					"snooze": "Təxirə sal",
+					"openTask": "Tapşırığı aç",
+					"cancel": "Ləğv et",
+					"reopen": "Yenidən aç"
 				},
 				"status": {
 					"accepted": "Qəbul edilib",
@@ -9716,402 +9644,512 @@
 					"pending": "Gözləyir"
 				},
 				"submittedBy": "{{name}} göndərib, {{time}}",
+				"via": "{{source}} vasitəsilə",
+				"acceptedInto": "{{column}} sütununda",
+				"acceptedBanner": "{{name}} indicə {{column}} sütununa qəbul etdi",
+				"declinedBanner": "{{name}} indicə rədd etdi",
+				"reason": "Səbəb: {{note}}",
 				"toast": "{{key}} {{column}} sütununa qəbul edildi",
-				"via": "{{source}} vasitəsilə"
+				"properties": "Xüsusiyyətlər",
+				"priority": "Prioritet",
+				"labels": "Etiketlər",
+				"accept": {
+					"title": "{{key}} qəbul et",
+					"description": "Bu sorğunu tapşırıq kimi lövhəyə köçürün.",
+					"column": "Sütun"
+				},
+				"decline": {
+					"title": "{{key}} rədd edilsin?",
+					"description": "Sorğu bağlanır və lövhəyə düşmür. Onu sonra yenidən aça bilərsiniz.",
+					"reasonLabel": "Səbəb (istəyə bağlı)",
+					"reasonHint": "Sorğu göndərən bunu bildirişində görəcək.",
+					"placeholder": "Bu niyə irəli getmir?",
+					"typed": "Bu rübün əhatəsindən kənardır: diqqəti yayındıran işləri artırmaq yox, azaltmaq istəyirik."
+				},
+				"requests": {
+					"guests": {
+						"title": "Qonaqlara paylaşılan lövhələrdə şərh yazmağa icazə ver",
+						"body": "Müştərilər ictimai lövhəmizə baxır, amma qeydlərini bizə e-poçtla göndərməli olurlar. Qonaqlar üçün şərh sahəsi hər şeyi bir yerdə saxlayardı.",
+						"time": "3 saat əvvəl",
+						"source": "İctimai lövhə"
+					},
+					"invoices": {
+						"title": "Fakturaları PDF kimi ixrac et",
+						"body": "Maliyyə şöbəsi hər ay fakturaları yükləyib sənədə yapışdırır. Ödəniş səhifəsindən PDF ixracı bütöv bir günortaya qənaət edərdi.",
+						"time": "1 saat əvvəl",
+						"source": "Forma"
+					},
+					"theme": {
+						"title": "Tapşırıq bitəndə konfetti göstər",
+						"body": "Kiçik bir bayram tapşırıqları bağlamağı daha əyləncəli edərdi.",
+						"time": "20 dəqiqə əvvəl",
+						"source": "E-poçt"
+					},
+					"weeks": {
+						"title": "Təqvimdə həftə nömrələrini göstər",
+						"body": "Təqvim həftələri ilə planlaşdırırıq. Təqvim görünüşündə nömrələr kömək edərdi.",
+						"time": "dünən",
+						"source": "Tətbiqdən"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "Daxili",
-				"channel": "#launch",
-				"connect": "Qoş",
-				"connected": "Qoşulub",
+			"inbox": {
+				"all": "Hamısı",
+				"mentions": "Xatırlatmalar",
+				"markAllRead": "Hamısını oxunmuş kimi işarələ",
+				"markRead": "Oxunmuş kimi işarələ",
+				"archive": "Arxivləşdir",
+				"snooze": "Təxirə sal",
+				"custom": "Fərdi…",
+				"presets": {
+					"oneDay": "1 gün",
+					"threeDays": "3 gün",
+					"oneWeek": "1 həftə",
+					"twoWeeks": "2 həftə"
+				},
+				"targets": {
+					"oneDay": "Sabah, 9:00",
+					"threeDays": "C., 9:00",
+					"oneWeek": "21 okt, 9:00",
+					"twoWeeks": "28 okt, 9:00"
+				},
+				"snoozedToast": "Sabah 9:00-a qədər təxirə salındı",
+				"verbs": {
+					"mention": "sizi şərhdə xatırlatdı",
+					"assigned": "sizə təyin etdi",
+					"due": "Son tarixə 1 gün qalıb",
+					"moved": "onu İcra olunur sütunundan Yoxlanılır sütununa köçürdü",
+					"commented": "şərh yazdı"
+				},
 				"items": {
-					"api": {
-						"detail": "OpenAPI ilə təsvir olunub",
-						"name": "REST API"
+					"mention": {
+						"task": "Hesabatlara CSV ixracı əlavə et",
+						"preview": "@adam cümədən əvvəl cəmlər sətrini yoxlaya bilərsən?",
+						"time": "5m"
 					},
-					"discord": {
-						"detail": "Kanalda tapşırıq yenilikləri",
-						"name": "Discord"
+					"assigned": {
+						"task": "Uğursuz webhook-ları yenidən göndər",
+						"time": "1h"
 					},
-					"gitea": {
-						"detail": "Issue-lar, pull request-lər, webhook-lar",
-						"name": "Gitea"
+					"due": {
+						"task": "Girişdən sonra yönləndirməni düzəlt",
+						"time": "2h"
 					},
-					"github": {
-						"detail": "İkitərəfli issue sinxronizasiyası",
-						"name": "GitHub"
+					"moved": {
+						"task": "Layihə siyahılarını serverdə keşlə",
+						"time": "3h"
 					},
-					"gotify": {
-						"detail": "Bildirişləriniz push kimi",
-						"name": "Gotify"
+					"commented": {
+						"task": "Parametrlərdə rəng kontrastını yoxla",
+						"preview": "Deaktiv düymələr artıq yoxlamadan keçir.",
+						"time": "1d"
+					}
+				},
+				"refresh": "Yenilə"
+			},
+			"home": {
+				"manageWidgets": "Vidcetləri idarə et",
+				"greeting": "Sabahınız xeyir, {{name}}",
+				"date": "Çərşənbə axşamı, 14 oktyabr · 9:41",
+				"focus": {
+					"inbox": "Gələnlər",
+					"unread": "3 oxunmamış",
+					"myWork": "Sizin işiniz",
+					"open": "5 açıq",
+					"overdue": "1 vaxtı keçmiş",
+					"stickies": "Yapışqan qeydlər",
+					"stickiesHint": "Şəxsi qeydlər, yalnız sizin üçün"
+				},
+				"quickLinks": "Sürətli linklər",
+				"addLink": "Link əlavə et",
+				"links": {
+					"release": {
+						"label": "Buraxılış yoxlama siyahısı",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "Kanalda tapşırıq yenilikləri",
-						"name": "Mattermost"
+					"status": {
+						"label": "Status səhifəsi",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "AI agentləri üçün alətlər",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "Bildirişləriniz push kimi",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "Kanalda tapşırıq yenilikləri",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "Çatda və ya mövzuda yeniliklər",
-						"name": "Telegram"
+					"staging": {
+						"label": "Test mühiti",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "Sonuncular",
+				"recentTabs": {
+					"all": "Hamısı",
+					"tasks": "Tapşırıqlar",
+					"projects": "Layihələr",
+					"pages": "Səhifələr"
+				},
+				"recentItems": {
+					"task": "Girişdən sonra yönləndirməni düzəlt",
+					"page": "Buraxılış planı",
+					"project": "Veb-sayt"
+				},
+				"recentTimes": {
+					"task": "10m",
+					"page": "1h",
+					"project": "2h"
+				},
+				"stickies": "Yapışqan qeydlər",
+				"addSticky": "Yapışqan qeyd əlavə et",
+				"placeholder": "Qeyd yazın və ya əmrlər üçün / basın",
+				"saving": "Saxlanılır…",
+				"notes": {
+					"standup": "Saat 10-da stend-ap: yeni sorğu qısayollarının demosu.",
+					"reading": "Cümə axşamından əvvəl keş RFC-ni oxu."
+				},
+				"typed": "Buraxılış mətnləri barədə Mira-dan soruş, sonra buraxılış qeydlərini göndər."
+			},
+			"yourWork": {
+				"title": "Sizin işiniz",
+				"tabs": {
+					"summary": "Xülasə",
+					"assigned": "Təyin edilənlər",
+					"created": "Yaradılanlar",
+					"subscribed": "İzlədiklərim"
+				},
+				"due": {
+					"today": "Bu gün",
+					"tomorrow": "Sabah",
+					"overdue": "12 okt",
+					"later": "24 okt"
+				},
+				"tasks": {
+					"redirect": "Girişdən sonra yönləndirməni düzəlt",
+					"webhooks": "Uğursuz webhook-ları yenidən göndər",
+					"export": "Hesabatlara CSV ixracı əlavə et",
+					"onboarding": "Tanışlıq yoxlama siyahısını yaz",
+					"invoices": "Fakturaları PDF kimi ixrac et",
+					"weeks": "Təqvimdə həftə nömrələrini göstər",
+					"release": "Oktyabr buraxılış qeydlərinin qaralamasını hazırla",
+					"contrast": "Parametrlərdə rəng kontrastını yoxla",
+					"cache": "Layihə siyahılarını serverdə keşlə",
+					"roles": "Fərdi rollar: icazə matrisi",
+					"demo": "Dövr demosunu hazırla",
+					"shortcuts": "Çeşidləmə qısayollarını sənədləşdir",
+					"retention": "Audit jurnalının saxlanma müddətini təyin et"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "Gündəlik xülasəniz",
+				"title": "Gündəlik xülasəniz",
+				"subtitle": "Vaxtı keçmiş və ya 7 gün ərzində bitən açıq tapşırıqlarınız və Gələnlərdəki yeniliklər.",
+				"dueHeading": "Müddəti yaxınlaşan və vaxtı keçmiş",
+				"overdue": "Vaxtı keçib",
+				"due": "Son tarix",
+				"mentionsHeading": "2 yeni xatırlatma",
+				"unread": "Gələnlərdə 4 oxunmamış bildiriş",
+				"openInbox": "Gələnləri aç",
+				"manage": "Bildiriş parametrlərini idarə et",
+				"footer": "Bu xülasəni almağı siz seçmisiniz.",
+				"tasks": {
+					"redirect": {
+						"title": "Girişdən sonra yönləndirməni düzəlt",
+						"due": "12 okt",
+						"project": "Veb-sayt"
 					},
 					"webhooks": {
-						"detail": "İstənilən endpoint-ə imzalı JSON",
-						"name": "Webhook-lar"
+						"title": "Uğursuz webhook-ları yenidən göndər",
+						"due": "15 okt",
+						"project": "Platforma API"
+					},
+					"release": {
+						"title": "Oktyabr buraxılış qeydlərinin qaralamasını hazırla",
+						"due": "17 okt",
+						"project": "Komanda bələdçisi"
 					}
 				},
-				"subtitle": "Margaya-nı komandanızın artıq istifadə etdiyi alətlərə qoşun.",
-				"title": "İnteqrasiyalar"
+				"mentions": {
+					"mira": "Mira Okafor sizi xatırlatdı",
+					"sam": "Sam Torres sizi xatırlatdı"
+				}
 			},
-			"jira": {
-				"back": "Geri",
-				"cancel": "Ləğv et",
-				"column": "Sütun",
-				"contents": "18 şərh, 6 alt tapşırıq, 4 məsələ əlaqəsi",
-				"done": "Hazırdır",
-				"dropHint": "Jira-nın CSV ixracını bura sürükləyib buraxın",
-				"extras": "18 şərh, 6 alt tapşırıq və 4 məsələ əlaqəsi də köçürüldü.",
-				"fileName": "jira-export.csv",
-				"importAction": "42 məsələni idxal et",
-				"importing": "42 məsələ idxal olunur…",
-				"issueCount": "42 məsələ",
-				"jiraStatus": "Jira vəziyyəti",
-				"limits": "Hər fayl üçün 5 MB və 5.000 məsələyə qədər.",
-				"next": "Növbəti",
-				"result": "42 tapşırıq idxal olundu",
-				"selectFile": "Fayl seçin",
-				"source": "Jira (CSV ixracı)",
-				"statuses": {
-					"done": {
-						"meta": "14 məsələ",
-						"name": "Hazırdır"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "Səhifələr",
+				"tree": {
+					"launchPlan": "Buraxılış planı",
+					"pressKit": "Mətbuat dəsti",
+					"runbook": "Buraxılış günü təlimatı",
+					"releaseNotes": "Buraxılış qeydləri",
+					"principles": "Dizayn prinsipləri"
+				},
+				"newPage": "Yeni səhifə",
+				"live": "Canlı",
+				"saved": "Saxlanıldı",
+				"access": "İş sahəsi",
+				"edited": "İndicə redaktə edildi",
+				"presence": "Bu səhifədə olanlar: {{names}}",
+				"title": "Buraxılış planı",
+				"introLead": "Yeni veb-saytı 24 oktyabrda istifadəyə veririk. Suallar üçün:",
+				"ownersHeading": "Kim nə edir",
+				"mine": "Adam elanın qaralamasını yazır və mətni hüquq şöbəsi ilə yoxlayır.",
+				"collab": "Mira cümə axşamına qədər ekran görüntülərini və mətbuat dəstini hazırlayır.",
+				"slashQuery": "vurğu",
+				"slashGroups": {
+					"text": "Mətn",
+					"lists": "Siyahılar",
+					"insert": "Daxil et"
+				},
+				"slashCommands": {
+					"paragraph": "Mətn",
+					"heading1": "Başlıq 1",
+					"heading2": "Başlıq 2",
+					"bulletList": "İşarəli siyahı",
+					"taskList": "Görüləcək işlər siyahısı",
+					"quote": "Sitat",
+					"callout": "Vurğu bloku",
+					"codeBlock": "Kod bloku",
+					"divider": "Ayırıcı"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "Əmr yoxdur",
+				"callout": "22 oktyabrdan qiymətlər səhifəsində dəyişiklikləri dondurun.",
+				"dependsHeading": "Asılıdır",
+				"dependsLead": "Bundan əvvəl heç nə buraxılmır:",
+				"task": {
+					"key": "WEB-31",
+					"title": "Buraxılış qeydlərini dərc et"
+				}
+			},
+			"analytics": {
+				"title": "Analitika",
+				"workspaceAnalytics": "İş sahəsi analitikası",
+				"tabs": {
+					"overview": "İcmal",
+					"tasks": "Tapşırıqlar",
+					"cycles": "Dövrlər",
+					"modules": "Modullar",
+					"intake": "Sorğular"
+				},
+				"allProjects": "Bütün layihələr",
+				"period": "Son 30 gün",
+				"kpis": {
+					"open": "Açıq tapşırıqlar",
+					"completed": "Tamamlanmış",
+					"overdue": "Vaxtı keçmiş"
+				},
+				"chartTitle": "Fərdi diaqram",
+				"chartSubtitle": "Nəyi müqayisə edəcəyinizi seçin. Yuxarıdakı filtrlər burada da tətbiq olunur.",
+				"xAxis": "X oxu",
+				"metric": "Metrik",
+				"tasks": "Tapşırıqlar",
+				"segment": "Seqment",
+				"none": "Yoxdur",
+				"chart": "Diaqram",
+				"table": "Cədvəl",
+				"dimensions": {
+					"status": "Vəziyyət",
+					"priority": "Prioritet",
+					"assignee": "İcraçı",
+					"label": "Etiket"
+				},
+				"summary": "{{dimension}} üzrə {{count}} tapşırıq"
+			},
+			"auditLog": {
+				"settingsTitle": "Parametrlər",
+				"areas": {
+					"account": "Hesab",
+					"workspace": "İş sahəsi",
+					"members": "Üzvlər",
+					"projects": "Layihələr"
+				},
+				"nav": {
+					"general": "Ümumi",
+					"labels": "Etiketlər",
+					"roles": "Rollar",
+					"webhooks": "Webhook-lar",
+					"auditLog": "Audit jurnalı",
+					"exports": "İxraclar",
+					"trash": "Son silinənlər"
+				},
+				"title": "Audit jurnalı",
+				"subtitle": "Bu iş sahəsində üzvləri, rolları, API açarlarını, webhook-ları, inteqrasiyaları, parametrləri və layihələri kim dəyişib.",
+				"filters": {
+					"anyone": "İstənilən şəxs",
+					"allActions": "Bütün əməliyyatlar",
+					"anyTime": "İstənilən vaxt"
+				},
+				"export": "CSV ixrac et",
+				"columns": {
+					"time": "Vaxt",
+					"actor": "İcra edən",
+					"action": "Əməliyyat",
+					"target": "Hədəf"
+				},
+				"apiKey": "API açarı",
+				"system": "Sistem",
+				"entries": {
+					"apiKey": {
+						"time": "İndicə",
+						"action": "API açarı yaratdı",
+						"target": "CI yerləşdirmə",
+						"type": "API açarı"
 					},
-					"inProgress": {
-						"meta": "9 məsələ",
-						"name": "İcra olunur"
+					"integration": {
+						"time": "4 dəq əvvəl",
+						"action": "İnteqrasiya qoşdu",
+						"target": "Slack · #launch",
+						"type": "İnteqrasiya"
 					},
-					"open": {
-						"meta": "14 məsələ",
-						"name": "Açıq"
+					"webhook": {
+						"time": "12 dəq əvvəl",
+						"action": "Webhook-u dəyişdi",
+						"target": "Yerləşdirmə bildirişçisi",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 məsələ",
-						"name": "Kod yoxlaması"
+					"role": {
+						"time": "3 saat əvvəl",
+						"action": "Üzvün rolunu dəyişdi",
+						"target": "Priya Nair",
+						"type": "Üzv"
+					},
+					"publicBoard": {
+						"time": "Dünən",
+						"action": "İctimai lövhə dərc etdi",
+						"target": "Veb-sayt",
+						"type": "Layihə"
+					},
+					"purge": {
+						"time": "2 gün əvvəl",
+						"action": "Tapşırıqları zibil qutusundan həmişəlik sildi",
+						"target": "Mobil tətbiq",
+						"type": "Layihə"
+					},
+					"import": {
+						"time": "3 gün əvvəl",
+						"action": "Tapşırıqları idxal etdi",
+						"target": "Platforma API",
+						"type": "Layihə"
 					}
 				},
-				"statusesTitle": "Vəziyyətlər",
-				"steps": {
-					"import": "İdxal et",
-					"map": "Uyğunlaşdır",
-					"upload": "Yüklə"
+				"keyActor": "Buraxılış botu"
+			},
+			"trash": {
+				"settings": "Parametrlər",
+				"nav": {
+					"general": "Ümumi",
+					"workflow": "İş axını",
+					"features": "Xüsusiyyətlər",
+					"integrations": "İnteqrasiyalar",
+					"visibility": "Görünürlük",
+					"trash": "Son silinənlər"
 				},
-				"title": "Jira-dan idxal"
+				"title": "Son silinənlər",
+				"subtitle": "Silinmiş tapşırıqlar həmişəlik silinənə qədər burada qalır. Tapşırığı bərpa etmək onunla birlikdə silinmiş alt tapşırıqları da qaytarır.",
+				"search": "Silinmiş tapşırıqları axtar",
+				"emptyTrash": "Zibil qutusunu boşalt",
+				"restore": "Bərpa et",
+				"deletedBy": "{{name}} sildi, {{time}}",
+				"purgeOn": "{{date}} tarixində həmişəlik silinəcək",
+				"empty": "Silinmiş tapşırıq yoxdur",
+				"restored": "Tapşırıq bərpa olundu",
+				"items": {
+					"pricing": {
+						"title": "Qiymət cədvəlini yenilə",
+						"detail": "2 alt tapşırıqla",
+						"time": "2 dəqiqə əvvəl",
+						"purge": "13 noy"
+					},
+					"banner": {
+						"title": "Köhnə cookie bannerini sil",
+						"time": "dünən",
+						"purge": "12 noy"
+					},
+					"legacy": {
+						"title": "Köhnə blog temasını istifadədən çıxar",
+						"time": "6 gün əvvəl",
+						"purge": "7 noy"
+					}
+				}
+			},
+			"integrations": {
+				"title": "İnteqrasiyalar",
+				"subtitle": "Margaya-nı komandanızın artıq istifadə etdiyi alətlərə qoşun.",
+				"connect": "Qoş",
+				"connected": "Qoşulub",
+				"builtIn": "Daxili",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "İkitərəfli issue sinxronizasiyası"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issue-lar, pull request-lər, webhook-lar"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "Kanalda tapşırıq yenilikləri"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "Kanalda tapşırıq yenilikləri"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "Çatda və ya mövzuda yeniliklər"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "Kanalda tapşırıq yenilikləri"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "Bildirişləriniz push kimi"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "Bildirişləriniz push kimi"
+					},
+					"webhooks": {
+						"name": "Webhook-lar",
+						"detail": "İstənilən endpoint-ə imzalı JSON"
+					},
+					"api": {
+						"name": "REST API",
+						"detail": "OpenAPI ilə təsvir olunub"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "AI agentləri üçün alətlər"
+					}
+				}
+			},
+			"api": {
+				"title": "Tapşırıq yarat",
+				"host": "https://margaya.example.com",
+				"taskTitle": "Buraxılış yoxlama siyahısını dərc et",
+				"response": "200 OK · yaradılmış tapşırığı qaytarır",
+				"copy": "Kopyala",
+				"copied": "Kopyalandı",
+				"reference": "API arayışını aç"
 			},
 			"mcp": {
 				"agent": "Agent",
 				"connected": "Margaya-ya MCP ilə qoşulub",
 				"placeholder": "Agentdən soruşun…",
-				"prompt": "Buraxılış yoxlama siyahısı üçün üç tapşırıq yarat",
-				"reply": "Hazırdır. Üç tapşırıq Veb-sayt layihəsində, Görüləcək sütunundadır.",
 				"send": "Göndər",
-				"tasks": {
-					"announcement": "Buraxılış elanını yaz",
-					"monitoring": "Status səhifəsi monitorinqini qur",
-					"pressKit": "Mətbuat dəstini hazırla"
-				},
+				"prompt": "Buraxılış yoxlama siyahısı üçün üç tapşırıq yarat",
 				"tool": "create_task",
 				"toolDone": "Hazırdır",
-				"via": "MCP vasitəsilə"
-			},
-			"modules": {
-				"gallery": "Qalereya",
-				"items": {
-					"api": {
-						"dates": "1 okt – 12 dek",
-						"name": "İctimai API v2"
-					},
-					"billing": {
-						"dates": "22 sen – 14 noy",
-						"name": "Ödənişlərin yenilənməsi"
-					},
-					"docs": {
-						"dates": "7 iyl – 26 sen",
-						"name": "Sənədləşmə saytı"
-					},
-					"onboarding": {
-						"dates": "20 okt başlayır",
-						"name": "Mobil tanışlıq"
-					},
-					"roles": {
-						"dates": "Tarix yoxdur",
-						"name": "Fərdi rollar"
-					},
-					"search": {
-						"dates": "4 avq – 31 okt",
-						"name": "Axtarış"
-					}
-				},
-				"list": "Siyahı",
-				"newModule": "Yeni modul",
-				"statuses": {
-					"backlog": "Backlog",
-					"cancelled": "Ləğv edilib",
-					"completed": "Tamamlanıb",
-					"in-progress": "İcra olunur",
-					"paused": "Dayandırılıb",
-					"planned": "Planlaşdırılmış"
-				}
-			},
-			"palette": {
-				"empty": "Nəticə tapılmadı.",
-				"footer": {
-					"navigate": "Hərəkət",
-					"open": "Aç"
-				},
-				"groups": {
-					"commands": "Əmrlər",
-					"suggestions": "Təkliflər",
-					"thisTask": "Bu tapşırıq"
-				},
-				"items": {
-					"assignees": "İcraçıları dəyiş…",
-					"createTask": "Tapşırıq yarat",
-					"darkTheme": "Tünd tema",
-					"home": "Ana səhifə",
-					"inbox": "Gələnlərə keç",
-					"labels": "Etiketləri dəyiş…",
-					"myWork": "Sizin işiniz",
-					"newSticky": "Yeni yapışqan qeyd",
-					"priority": "Prioriteti dəyiş…",
-					"shortcuts": "Klaviatura qısayolları",
-					"status": "Vəziyyəti dəyiş…"
-				},
-				"placeholder": "Axtarın və ya keçin…",
-				"placeholderActions": "Əməliyyat icra edin…",
-				"prefixes": {
-					"actions": "Əməliyyatlar",
-					"people": "İnsanlar",
-					"places": "Yerlər",
-					"tasks": "Tapşırıqlar"
-				},
-				"statusPicker": "Vəziyyəti dəyiş…",
-				"taskDescription": "Ziyarətçilər yardım mərkəzindən çıxmadan cavab tapa bilməlidir. Məqalələri indeksləyin və onlar yazdıqca ən uyğun nəticələri göstərin.",
-				"toast": "Vəziyyət dəyişdi",
-				"typed": "> vəziyyət"
-			},
-			"planning": {
-				"doneOfScope": "{{done}}/{{scope}} hazırdır",
-				"estimate": "Qiymətləndirmə",
-				"groups": {
-					"backlog": "Backlog",
-					"completed": "Tamamlanmış",
-					"started": "Başlanmış",
-					"unstarted": "Başlanmamış"
-				},
-				"points": "{{value}} xal",
-				"pointsTotal": "{{completed}} / {{total}} xal",
-				"sections": {
-					"cycles": "Dövrlər",
-					"intake": "Sorğular",
-					"modules": "Modullar",
-					"tasks": "Tapşırıqlar"
-				}
-			},
-			"publicBoard": {
-				"badge": "İctimai",
-				"cancel": "Ləğv et",
-				"close": "Bağla",
-				"columns": {
-					"inProgress": "İcra olunur",
-					"planned": "Planlaşdırılıb",
-					"shipped": "Buraxılıb"
-				},
-				"description": "Növbəti nəyi qururuq. Sizin üçün vacib olana səs verin.",
-				"detailsLabel": "Təfərrüatlar",
-				"detailsPlaceholder": "Kontekst, addımlar və ya nümunələr əlavə edin (istəyə bağlı)",
-				"dialogTitle": "{{project}} layihəsinə sorğu göndər",
-				"downvote": "Əleyhinə səs ({{count}})",
-				"myRequests": "Sorğularım",
-				"note": "Komanda sorğuları lövhəyə düşməzdən əvvəl nəzərdən keçirir.",
-				"poweredBy": "Margaya ilə işləyir",
-				"search": "Tapşırıqları axtar",
-				"send": "Sorğunu göndər",
-				"sent": "Sorğu göndərildi",
-				"submit": "Sorğu göndər",
+				"reply": "Hazırdır. Üç tapşırıq Veb-sayt layihəsində, Görüləcək sütunundadır.",
+				"via": "MCP vasitəsilə",
 				"tasks": {
-					"commentHooks": "Yeni şərhlər üçün webhook-lar",
-					"darkMode": "Sənədlər üçün tünd rejim",
-					"export": "Hesabatlar üçün CSV ixracı",
-					"offline": "Mobil tətbiqdə oflayn rejim",
-					"search": "Layihələr üzrə daha sürətli axtarış",
-					"sso": "Vahid giriş (SSO) ilə daxil olma"
-				},
-				"title": "Veb-sayt yol xəritəsi",
-				"titleLabel": "Başlıq",
-				"titlePlaceholder": "Komanda nə barədə bilməlidir?",
-				"typed": "Lövhəni PDF kimi ixrac et",
-				"upvote": "Lehinə səs ({{count}})",
-				"votes": "Səslər"
-			},
-			"trash": {
-				"deletedBy": "{{name}} sildi, {{time}}",
-				"empty": "Silinmiş tapşırıq yoxdur",
-				"emptyTrash": "Zibil qutusunu boşalt",
-				"items": {
-					"banner": {
-						"purge": "12 noy",
-						"time": "dünən",
-						"title": "Köhnə cookie bannerini sil"
-					},
-					"legacy": {
-						"purge": "7 noy",
-						"time": "6 gün əvvəl",
-						"title": "Köhnə blog temasını istifadədən çıxar"
-					},
-					"pricing": {
-						"detail": "2 alt tapşırıqla",
-						"purge": "13 noy",
-						"time": "2 dəqiqə əvvəl",
-						"title": "Qiymət cədvəlini yenilə"
-					}
-				},
-				"nav": {
-					"features": "Xüsusiyyətlər",
-					"general": "Ümumi",
-					"integrations": "İnteqrasiyalar",
-					"trash": "Son silinənlər",
-					"visibility": "Görünürlük",
-					"workflow": "İş axını"
-				},
-				"purgeOn": "{{date}} tarixində həmişəlik silinəcək",
-				"restore": "Bərpa et",
-				"restored": "Tapşırıq bərpa olundu",
-				"search": "Silinmiş tapşırıqları axtar",
-				"settings": "Parametrlər",
-				"subtitle": "Silinmiş tapşırıqlar həmişəlik silinənə qədər burada qalır. Tapşırığı bərpa etmək onunla birlikdə silinmiş alt tapşırıqları da qaytarır.",
-				"title": "Son silinənlər"
-			},
-			"viewCalendar": {
-				"modeLabel": "Təqvim rejimi",
-				"month": "Ay",
-				"monthLabel": "Oktyabr 2026",
-				"next": "Növbəti",
-				"previous": "Əvvəlki",
-				"today": "Bu gün",
-				"week": "Həftə",
-				"weekdays": {
-					"fri": "C.",
-					"mon": "B.e.",
-					"sat": "Ş.",
-					"sun": "B.",
-					"thu": "C.a.",
-					"tue": "Ç.a.",
-					"wed": "Ç."
-				},
-				"weekends": "Həftəsonlarını göstər",
-				"weekLabel": "12 okt – 18 okt 2026"
-			},
-			"viewGantt": {
-				"conflict": "Asılılıq ziddiyyəti",
-				"month": "Ay",
-				"periodEndMonth": "– 10 yan 2027",
-				"periodEndQuarter": "– 11 apr 2027",
-				"periodEndWeek": "– 8 noy 2026",
-				"periodStart": "12 okt 2026",
-				"quarter": "Rüb",
-				"range": "{{start}} – {{end}}",
-				"search": "Tapşırıqları axtar…",
-				"taskHeader": "Tapşırıq",
-				"today": "Bu gün",
-				"week": "Həftə",
-				"zoomLabel": "Miqyas"
-			},
-			"viewList": {
-				"actions": "Əməliyyatlar",
-				"clearSelection": "Seçimi təmizlə",
-				"moveToBacklog": "Backlog-a köçür",
-				"select": "{{key}} seç",
-				"selected": "{{number}} seçilib",
-				"setDueDate": "Son tarix təyin et"
-			},
-			"views": {
-				"cycle": "Dövr 14",
-				"date": "{{day}} {{month}}",
-				"layout": {
-					"board": "Lövhə",
-					"label": "Düzülüş",
-					"list": "Siyahı"
-				},
-				"months": {
-					"nov": "noy",
-					"oct": "okt",
-					"sep": "sen"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "Dialoqlarda fokus ardıcıllığını düzəlt",
-					"avatars": "Profil şəkli yükləməni əlavə et",
-					"invoices": "Fakturaları CSV kimi ixrac et",
-					"latency": "İdarə panelinin yüklənmə vaxtını azalt",
-					"onboarding": "Tanışlıq yoxlama siyahısını təkmilləşdir",
-					"release": "2.4 buraxılış qeydlərini yaz",
-					"search": "Yardım mərkəzinə axtarış əlavə et",
-					"sitemap": "Sayt xəritəsini yarat",
-					"tokens": "API tokenlərini yenilə"
+					"announcement": "Buraxılış elanını yaz",
+					"pressKit": "Mətbuat dəstini hazırla",
+					"monitoring": "Status səhifəsi monitorinqini qur"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "İcraçılar",
-					"cycle": "Dövr",
-					"dueDate": "Son tarix",
-					"labels": "Etiketlər",
-					"priority": "Prioritet",
-					"status": "Vəziyyət"
-				},
-				"priorityPicker": "Prioriteti dəyiş…",
-				"select": "{{key}} seç",
-				"task": "Tapşırıq"
-			},
-			"yourWork": {
-				"due": {
-					"later": "24 okt",
-					"overdue": "12 okt",
-					"today": "Bu gün",
-					"tomorrow": "Sabah"
-				},
-				"tabs": {
-					"assigned": "Təyin edilənlər",
-					"created": "Yaradılanlar",
-					"subscribed": "İzlədiklərim",
-					"summary": "Xülasə"
-				},
-				"tasks": {
-					"cache": "Layihə siyahılarını serverdə keşlə",
-					"contrast": "Parametrlərdə rəng kontrastını yoxla",
-					"export": "Hesabatlara CSV ixracı əlavə et",
-					"invoices": "Fakturaları PDF kimi ixrac et",
-					"onboarding": "Tanışlıq yoxlama siyahısını yaz",
-					"redirect": "Girişdən sonra yönləndirməni düzəlt",
-					"release": "Oktyabr buraxılış qeydlərinin qaralamasını hazırla",
-					"roles": "Fərdi rollar: icazə matrisi",
-					"webhooks": "Uğursuz webhook-ları yenidən göndər",
-					"weeks": "Təqvimdə həftə nömrələrini göstər",
-					"demo": "Dövr demosunu hazırla",
-					"retention": "Audit jurnalının saxlanma müddətini təyin et",
-					"shortcuts": "Çeşidləmə qısayollarını sənədləşdir"
-				},
-				"title": "Sizin işiniz"
 			},
 			"ask": {
 				"title": "Sİ-dən soruş",
@@ -10157,210 +10195,143 @@
 					"pricing": "Qiymətlər səhifəsini yenilə",
 					"mobileMenu": "Mobil menyunu düzəlt"
 				}
+			},
+			"jira": {
+				"title": "Jira-dan idxal",
+				"source": "Jira (CSV ixracı)",
+				"steps": {
+					"upload": "Yüklə",
+					"map": "Uyğunlaşdır",
+					"import": "İdxal et"
+				},
+				"dropHint": "Jira-nın CSV ixracını bura sürükləyib buraxın",
+				"selectFile": "Fayl seçin",
+				"limits": "Hər fayl üçün 5 MB və 5.000 məsələyə qədər.",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 məsələ",
+				"contents": "18 şərh, 6 alt tapşırıq, 4 məsələ əlaqəsi",
+				"statusesTitle": "Vəziyyətlər",
+				"jiraStatus": "Jira vəziyyəti",
+				"column": "Sütun",
+				"statuses": {
+					"open": {
+						"name": "Açıq",
+						"meta": "14 məsələ"
+					},
+					"inProgress": {
+						"name": "İcra olunur",
+						"meta": "9 məsələ"
+					},
+					"review": {
+						"name": "Kod yoxlaması",
+						"meta": "5 məsələ"
+					},
+					"done": {
+						"name": "Hazırdır",
+						"meta": "14 məsələ"
+					}
+				},
+				"next": "Növbəti",
+				"back": "Geri",
+				"cancel": "Ləğv et",
+				"importAction": "42 məsələni idxal et",
+				"importing": "42 məsələ idxal olunur…",
+				"result": "42 tapşırıq idxal olundu",
+				"extras": "18 şərh, 6 alt tapşırıq və 4 məsələ əlaqəsi də köçürüldü.",
+				"done": "Hazırdır"
+			},
+			"publicBoard": {
+				"title": "Veb-sayt yol xəritəsi",
+				"badge": "İctimai",
+				"description": "Növbəti nəyi qururuq. Sizin üçün vacib olana səs verin.",
+				"search": "Tapşırıqları axtar",
+				"submit": "Sorğu göndər",
+				"poweredBy": "Margaya ilə işləyir",
+				"columns": {
+					"planned": "Planlaşdırılıb",
+					"inProgress": "İcra olunur",
+					"shipped": "Buraxılıb"
+				},
+				"tasks": {
+					"sso": "Vahid giriş (SSO) ilə daxil olma",
+					"offline": "Mobil tətbiqdə oflayn rejim",
+					"export": "Hesabatlar üçün CSV ixracı",
+					"commentHooks": "Yeni şərhlər üçün webhook-lar",
+					"darkMode": "Sənədlər üçün tünd rejim",
+					"search": "Layihələr üzrə daha sürətli axtarış"
+				},
+				"votes": "Səslər",
+				"upvote": "Lehinə səs ({{count}})",
+				"downvote": "Əleyhinə səs ({{count}})",
+				"close": "Bağla",
+				"dialogTitle": "{{project}} layihəsinə sorğu göndər",
+				"titleLabel": "Başlıq",
+				"titlePlaceholder": "Komanda nə barədə bilməlidir?",
+				"detailsLabel": "Təfərrüatlar",
+				"detailsPlaceholder": "Kontekst, addımlar və ya nümunələr əlavə edin (istəyə bağlı)",
+				"note": "Komanda sorğuları lövhəyə düşməzdən əvvəl nəzərdən keçirir.",
+				"cancel": "Ləğv et",
+				"send": "Sorğunu göndər",
+				"sent": "Sorğu göndərildi",
+				"typed": "Lövhəni PDF kimi ixrac et",
+				"myRequests": "Sorğularım"
+			},
+			"plant": {
+				"place": "Sex",
+				"site": "Zavod 1",
+				"live": "Canlı",
+				"order": {
+					"number": "WO-00042",
+					"due": "Cümə gününə qədər",
+					"item": "Kronşteyn, polad",
+					"operation": "Qaynaq · Qaynaq hücrəsi 2",
+					"progress": "{{done}} / {{total}} yararlı",
+					"report": "10 yararlı qeyd et",
+					"pause": "Fasilə ver"
+				},
+				"stock": {
+					"title": "Ehtiyat",
+					"lot": "Partiya L-2412-07 · Rəf B-03",
+					"inStock": "{{count}} anbarda"
+				},
+				"centers": {
+					"title": "İş mərkəzləri",
+					"names": {
+						"press": "Pres 4",
+						"weld": "Qaynaq hücrəsi 2",
+						"paint": "Boya xətti",
+						"cnc": "CNC 2"
+					},
+					"states": {
+						"running": "İşləyir",
+						"idle": "Boşdadır",
+						"down": "Dayanıb"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2: şpindel dayandı",
+					"by": "Maşının siqnalı əsasında indicə açıldı"
+				},
+				"toast": "10 yararlı hissə qeyd edildi və ehtiyata əlavə olundu",
+				"queue": {
+					"title": "Qaynaq hücrəsi 2-də növbəti",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "Çərçivə, arxa",
+							"start": "Başlanğıc 13:30"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "Rəzə lövhəsi",
+							"start": "Başlanğıc 15:10"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "Çat və Git inteqrasiyaları, webhook-lar, sənədləşdirilmiş REST API, agentlər üçün MCP və Jira-dan idxal.",
-				"eyebrow": "Avtomatlaşdırın və qoşun",
-				"title": "Margaya-nı artıq istifadə etdiyiniz alətlərə qoşun."
-			},
-			"docs": {
-				"description": "Real vaxtda birlikdə yazın, slash ilə bloklar əlavə edin və tapşırıqları birbaşa mətndə xatırladın.",
-				"eyebrow": "Sənədlər",
-				"title": "İşin düz yanında duran səhifələr."
-			},
-			"facts": {
-				"api": {
-					"detail": "OpenAPI ilə REST",
-					"title": "API və MCP"
-				},
-				"label": "Margaya bir baxışda",
-				"languages": {
-					"detail": "Tərcümə olunmuş interfeys",
-					"title": "20 dil"
-				},
-				"openSource": {
-					"detail": "AGPL-3.0 lisenziyası",
-					"title": "Açıq mənbə"
-				},
-				"selfHosted": {
-					"detail": "Docker və ya Helm",
-					"title": "Öz serverinizdə"
-				},
-				"singleServer": {
-					"detail": "Redis istəyə bağlıdır",
-					"title": "Bir server kifayətdir"
-				},
-				"ai": {
-					"title": "Sİ sizin şərtlərinizlə",
-					"detail": "Defolt olaraq söndürülüb, öz modeliniz"
-				}
-			},
-			"faq": {
-				"eyebrow": "TVS",
-				"items": {
-					"api": {
-						"answer": "Hər nüsxədə OpenAPI ilə təsvir olunmuş REST API, həmçinin API açarları və çıxan webhook-lar var. Daxili MCP endpoint-i AI agentlərinə onları təsdiqləyən şəxsin adından tapşırıqları oxumağa və yeniləməyə imkan verir.",
-						"question": "API varmı və o, AI agentləri ilə işləyirmi?"
-					},
-					"cost": {
-						"answer": "Margaya-nı AGPL-3.0 ilə öz serverinizdə işlətmək pulsuzdur və bütün imkanlar daxildir. Ondan AGPL şərtləri olmadan, məsələn, dəyişikliklərini gizli saxlamaqla istifadə etməli olan bizneslər kommersiya lisenziyası ala bilər.",
-						"question": "Bu neçəyə başa gəlir?"
-					},
-					"data": {
-						"answer": "Sizə. Margaya yalnız öz serverinizdə işləyir, ona görə heç nə infrastrukturunuzdan kənara çıxmır və biz oradan heç bir data almırıq. Tapşırıqları istənilən vaxt CSV, Excel və ya JSON formatına ixrac edə bilərsiniz.",
-						"question": "Datam kimə məxsusdur?"
-					},
-					"jira": {
-						"answer": "Bəli. Jira-nın ixrac etdiyi CSV faylını idxal edin, sonra onun vəziyyətlərini, prioritetlərini və insanlarını layihənizə uyğunlaşdırın. Margaya heç vaxt Jira saytınıza qoşulmur, ona görə Jira tokeni lazım deyil. Ümumi CSV idxalı digər alətləri də əhatə edir.",
-						"question": "İşimi Jira-dan köçürə bilərəmmi?"
-					},
-					"languages": {
-						"answer": "İnterfeys 20 dildə mövcuddur və hər kəs öz dilini seçə bilər.",
-						"question": "Tətbiq hansı dilləri dəstəkləyir?"
-					},
-					"license": {
-						"answer": "GNU AGPL-3.0 ilə. Margaya-dan pulsuz istifadə edə, onu dəyişə və öz serverinizdə yerləşdirə bilərsiniz. Onu dəyişib insanların şəbəkə üzərindən istifadəsinə versəniz, dəyişikliklərinizi eyni lisenziya ilə dərc edirsiniz. Margaya-dan bu şərtlər olmadan istifadə etmək üçün, məsələn, dəyişikliklərinizi gizli saxlamaq və ya onu qapalı məhsula daxil etmək üçün kommersiya lisenziyası əldə edə bilərsiniz. Vahid giriş (SSO), audit jurnalı, API və MCP hamısı açıq mənbəli versiyadadır.",
-						"question": "Margaya hansı lisenziya ilə yayılır?"
-					},
-					"redis": {
-						"answer": "Xeyr. Tək server Redis olmadan işləyir. Redis istəyə bağlıdır və yalnız bir neçə API nüsxəsi işlətdikdə və real vaxt yeniliklərinin hər birinə çatmasını istədikdə lazımdır.",
-						"question": "Redis və ya başqa əlavə xidmətlər lazımdırmı?"
-					},
-					"selfHost": {
-						"answer": "Bəli. Onu tək serverdə Docker Compose ilə və ya rəsmi Helm chart ilə Kubernetes-də işlədin. Sizə bir tətbiq konteyneri və PostgreSQL verilənlər bazası lazımdır. Quraşdırma təlimatı mühit dəyişənlərini, yaddaşı və reverse proxy-ləri əhatə edir.",
-						"question": "Margaya-nı öz serverimdə yerləşdirə bilərəmmi?"
-					},
-					"ai": {
-						"question": "Margaya-da Sİ varmı və o, defolt olaraq yanılıdırmı?",
-						"answer": "Bəli və xeyr. “Sİ-dən soruş”, Qur rejimi, yazı köməyi, çeşidləmə təklifləri və Sİ agentləri daxildir, lakin quraşdırma admini modeli qoşana və iş sahəsi Sİ-ni yandırana qədər söndürülü qalır. Sİ-nin təklif etdiyi hər dəyişiklik əvvəlcə sizə göstərilir və geri qaytarıla bilər."
-					},
-					"aiData": {
-						"question": "Hansı Sİ modellərindən istifadə edə bilərəm və datam hara gedir?",
-						"answer": "Claude-dan və ya özünüz işlətdiyiniz istənilən OpenAI ilə uyğun modeldən, məsələn Ollama və ya vLLM-dən istifadə edin. Yalnız lokal marşrutlaşdırma ilə heç nə şəbəkənizdən kənara çıxmır. Margaya yalnız soruşan şəxsin onsuz da görə bildiyini göndərir, server tarixçəsini yandırmasanız heç bir sorğu və ya cavab saxlamır, büdcələr üçün isə istifadə saylarını qeyd edir."
-					},
-					"manufacturing": {
-						"question": "Margaya ilə zavod idarə edə bilərəmmi?",
-						"answer": "Bəli. İş sahəsi məhsullar, ehtiyat, satınalma, istehsal, keyfiyyət, texniki xidmət, satış və servis tətbiqlərini bir-bir aktivləşdirə bilər. Onların hamısı eyni tapşırıqları, səhifələri, girişi və icazələri paylaşır. Heç nə istehsal etməyən komanda onları heç vaxt görmür."
-					}
-				},
-				"title": "Suallar və aydın cavablar"
-			},
-			"finalCta": {
-				"description": "Margaya-nı bu gün öz serverinizdə işlədin, AGPL-3.0 ilə pulsuz və açıq mənbəli.",
-				"note": "Margaya-dan AGPL şərtləri olmadan istifadə etməli olsanız, kommersiya lisenziyası mövcuddur.",
-				"primary": "Özünüz quraşdırın",
-				"secondary": "Sənədləri oxuyun",
-				"title": "Vaxtınızı alətə yox, işə sərf edin."
-			},
-			"manufacturing": {
-				"eyebrow": "İstehsalat üçün Margaya",
-				"title": "Zavodu eyni yerdən idarə edin.",
-				"description": "Zavod tətbiqlərini lazım olanda işə salın. İşləri planlaşdırın, sexdə istehsal edin, ehtiyatı və partiyaları izləyin, keyfiyyəti və maşınları nəzarətdə saxlayın, istehsal etdiyinizi satın və ona xidmət göstərin. Hamısı öz serverinizdə.",
-				"cta": "İstehsalat təlimatını oxuyun",
-				"items": {
-					"plan": {
-						"title": "Planlaşdırma",
-						"body": "Hissələri və addımları ilə birlikdə məhsullar hər iş mərkəzinin real iş saatlarına görə planlaşdırılan iş sifarişlərinə çevrilir."
-					},
-					"make": {
-						"title": "İstehsal",
-						"body": "Operatorlar işi telefonda, planşetdə və ya ortaq ekranda addım-addım təlimatlarla başladır, qeydə alır və bitirir."
-					},
-					"stock": {
-						"title": "Ehtiyat və partiyalar",
-						"body": "Ehtiyatı qəbul edin, yerini dəyişin və sayın, hər partiyanı və seriya nömrəsini təchizatçıdan müştəriyə qədər izləyin."
-					},
-					"quality": {
-						"title": "Keyfiyyət",
-						"body": "Nəyin səhv getdiyini qeyd edin, təsirlənən materialı saxlayın və ölçü alətlərinizi kalibrlənmiş vəziyyətdə saxlayın."
-					},
-					"maintenance": {
-						"title": "Texniki xidmət",
-						"body": "Nasazlıqları tez aradan qaldırın, profilaktik işləri planlaşdırın və hazırda hansı maşınların dayandığını görün."
-					},
-					"sell": {
-						"title": "Satış və servis",
-						"body": "Təklif hazırlayın, sifariş qəbul edin, göndərin və hesab-faktura kəsin, sonra müştərilərinizdə olanları təmir edin və onlara xidmət göstərin."
-					},
-					"live": {
-						"title": "Canlı sex ekranları",
-						"body": "Lövhələr, idarə panelləri və divar ekranları kimsə iş qeyd etdiyi və ya maşın dayandığı anda dəyişir."
-					},
-					"models": {
-						"title": "3D modellər",
-						"body": "STEP və digər CAD fayllarını brauzerdə açın, çəkini və ölçünü yoxlayın və hissələrdən material siyahısı hazırlayın."
-					},
-					"ai": {
-						"title": "İstəyə bağlı Sİ",
-						"body": "Tətbiq üçün aktivləşdirənə qədər söndürülüdür. Sənədləriniz və planlarınız əsasında qaralama hazırlayır, hər dəyişikliyi isə bir insan təsdiqləyir."
-					},
-					"server": {
-						"title": "Öz serverinizdə",
-						"body": "Çertyojlar, qiymətlər və istehsal məlumatları sizdə qalır. Xərcləri yalnız görməyə icazəsi olan şəxslər görür."
-					}
-				},
-				"scene": {
-					"caption": "Canlı sex: hissələri qeyd edin və onlar dərhal ehtiyata düşsün. Maşın dayanır və texniki xidmət sifarişi açılır.",
-					"description": "Zavod 1 üçün sex ekranı. Operator WO-00042 iş sifarişi üzrə 10 yararlı hissə qeyd edir, sifariş 50-dən 42 yararlı göstərir və ehtiyat 120-dən 130-a qalxır. Sonra CNC 2 maşını öz-özünə dayanır, statusu Dayanıb olur və MO-00017 texniki xidmət sifarişi görünür."
-				},
-				"demo": {
-					"place": "Sex",
-					"site": "Zavod 1",
-					"live": "Canlı",
-					"order": {
-						"number": "WO-00042",
-						"due": "Cümə gününə qədər",
-						"item": "Kronşteyn, polad",
-						"operation": "Qaynaq · Qaynaq hücrəsi 2",
-						"progress": "{{done}} / {{total}} yararlı",
-						"report": "10 yararlı qeyd et",
-						"pause": "Fasilə ver"
-					},
-					"stock": {
-						"title": "Ehtiyat",
-						"lot": "Partiya L-2412-07 · Rəf B-03",
-						"inStock": "{{count}} anbarda"
-					},
-					"centers": {
-						"title": "İş mərkəzləri",
-						"names": {
-							"press": "Pres 4",
-							"weld": "Qaynaq hücrəsi 2",
-							"paint": "Boya xətti",
-							"cnc": "CNC 2"
-						},
-						"states": {
-							"running": "İşləyir",
-							"idle": "Boşdadır",
-							"down": "Dayanıb"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2: şpindel dayandı",
-						"by": "Maşının siqnalı əsasında indicə açıldı"
-					},
-					"toast": "10 yararlı hissə qeyd edildi və ehtiyata əlavə olundu",
-					"queue": {
-						"title": "Qaynaq hücrəsi 2-də növbəti",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "Çərçivə, arxa",
-								"start": "Başlanğıc 13:30"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "Rəzə lövhəsi",
-								"start": "Başlanğıc 15:10"
-							}
-						}
-					}
-				},
-				"tour": "Nələrin daxil olduğuna baxın"
-			},
 			"hero": {
 				"title": "İşi planlaşdırın.",
 				"titleAccent": "Lazımsız əziyyəti unudun.",
@@ -10368,382 +10339,474 @@
 				"primaryCta": "Başlayın",
 				"secondaryCta": "Öz serverinizdə"
 			},
-			"insight": {
-				"description": "Tapşırıqlarınızdan diaqramlar qurun, audit jurnalını izləyin və istənilən şeyi zibil qutusundan bərpa edin.",
-				"eyebrow": "Şəffaflıq və etibar",
-				"title": "Nəyin dəyişdiyini görün, olmamalı olanı geri qaytarın."
-			},
-			"keyboard": {
-				"description": "Axtarmaq, keçmək və əmrləri işlətmək üçün Ctrl K basın. Qalanını tək düymələr həll edir.",
-				"eyebrow": "Əvvəlcə klaviatura",
-				"title": "Hər şey bir qısayol uzaqlığındadır.",
-				"groups": {
-					"commandBar": "Komanda panelində",
-					"create": "Yaratma",
-					"general": "Ümumi",
-					"navigate": "Hərəkət",
-					"task": "Açıq tapşırıq",
-					"views": "Düzülüşü dəyişmə"
+			"facts": {
+				"label": "Margaya bir baxışda",
+				"openSource": {
+					"title": "Açıq mənbə",
+					"detail": "AGPL-3.0 lisenziyası"
 				},
-				"items": {
-					"actions": "Əməliyyat icra et",
-					"assignees": "İcraçıları dəyiş",
-					"assignSelf": "Özünü təyin et və ya təyinatdan çıxar",
+				"selfHosted": {
+					"title": "Öz serverinizdə",
+					"detail": "Docker və ya Helm"
+				},
+				"languages": {
+					"title": "20 dil",
+					"detail": "Tərcümə olunmuş interfeys"
+				},
+				"api": {
+					"title": "API və MCP",
+					"detail": "OpenAPI ilə REST"
+				}
+			},
+			"views": {
+				"eyebrow": "Görünüşlər",
+				"title": "Bir layihə, ona baxmağın beş yolu.",
+				"description": "Lövhə, siyahı, cədvəl, təqvim və Qant eyni tapşırıqları bölüşür, ona görə görünüşü dəyişmək heç vaxt işi kopyalamaq demək deyil.",
+				"tabsLabel": "Layihə düzülüşləri",
+				"tabs": {
 					"board": "Lövhə",
-					"calendar": "Təqvim",
-					"capture": "Lövhəyə və ya siyahıya tapşırıq əlavə et",
-					"createProject": "Layihə yarat",
-					"createTask": "Tapşırıq yarat",
-					"dueDate": "Son tarixi dəyiş",
-					"gantt": "Qant",
-					"help": "Bütün qısayolları göstər",
-					"home": "Ana səhifəyə keç",
-					"inbox": "Gələnləri aç",
-					"labels": "Etiketləri dəyiş",
 					"list": "Siyahı",
-					"myWork": "Sizin işinizə keç",
-					"next": "Növbəti tapşırıq",
-					"open": "Fokusdakı tapşırığı aç",
-					"palette": "Komanda panelini aç",
-					"panel": "Yan paneli göstər və ya gizlət",
-					"people": "Şəxs tap",
-					"places": "Bir yerə keç",
-					"previous": "Əvvəlki tapşırıq",
-					"priority": "Prioriteti dəyiş",
-					"search": "Axtar",
-					"select": "Fokusdakı tapşırığı seç",
 					"spreadsheet": "Cədvəl",
-					"status": "Vəziyyəti dəyiş",
-					"tasks": "Tapşırığı açar və ya başlığa görə tap",
-					"ask": "“Sİ-dən soruş”u aç"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "Klaviatura qısayolları",
-				"then": "sonra"
+					"calendar": "Təqvim",
+					"gantt": "Qant"
+				}
 			},
-			"nav": {
-				"closeMenu": "Menyunu bağla",
-				"docs": "Sənədlər",
-				"features": "İmkanlar",
-				"getStarted": "Başlayın",
-				"github": "GitHub",
-				"home": "Margaya ana səhifəsi",
+			"plan": {
+				"eyebrow": "Planlaşdırma",
+				"title": "Dövrlər, modullar və qiymətləndirmələr, istədiyiniz zaman.",
+				"description": "İşi zaman çərçivələrinə və mövzulara bölün, irəliləyişi anında görün. Gündəlik tapşırıqlar əvvəlki kimi yüngül qalır."
+			},
+			"ai": {
+				"eyebrow": "Sİ",
+				"title": "Soruşun. Qursun. Siz təsdiqləyin.",
+				"description": "“Sİ-dən soruş” canlı tapşırıqlarınız əsasında cavab verir, qrafikləri və istifadə etdiyi tapşırıqları göstərir. Qur rejimi sorğunu sizin yoxlayıb təsdiqlədiyiniz dəyişikliklərə çevirir, agentlər isə komanda üzvləri kimi tapşırıqları öz üzərinə götürür."
+			},
+			"ownIt": {
+				"eyebrow": "Sizə məxsusdur",
+				"title": "Sizin serveriniz, sizin datanız, sizin qaydalarınız.",
+				"description": "Margaya PostgreSQL-in yanında tək tətbiq konteyneri kimi işləyir. Bir maşında başlayın və ehtiyac olanda böyüyün; bütün imkanlar açıq mənbəli versiyadadır.",
+				"terminalLabel": "Margaya-nın Docker Compose ilə işə salınması",
+				"terminalReady": "Margaya hazırdır",
 				"items": {
-					"automate": {
-						"description": "İnteqrasiyalar, REST API, MCP və Jira-dan idxal",
-						"title": "Avtomatlaşdırma"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "Bir tətbiq konteyneri və PostgreSQL. Başlamaq üçün 2 GB yaddaşlı kiçik server kifayətdir."
 					},
-					"docs": {
-						"description": "İşin yanında birlikdə yazdığınız səhifələr",
-						"title": "Sənədlər"
+					"helm": {
+						"title": "Helm chart",
+						"body": "Bir maşın artıq kifayət etmədikdə rəsmi chart ilə Kubernetes-ə yerləşdirin."
 					},
-					"plan": {
-						"description": "Dövrlər, modullar, qiymətləndirmələr və sorğular",
-						"title": "Planlaşdırma"
+					"redis": {
+						"title": "Redis istəyə bağlıdır",
+						"body": "Onu yalnız bir neçə API nüsxəsi işlətdikdə və real vaxt yeniliklərinin hamısına çatmasını istədikdə əlavə edin."
 					},
+					"trash": {
+						"title": "Zibil qutusu və bərpa",
+						"body": "Silinmiş tapşırıq və layihələr 30 gün zibil qutusunda gözləyir, ona görə heç bir səhv həmişəlik deyil."
+					},
+					"audit": {
+						"title": "Audit jurnalı",
+						"body": "Üzvləri, rolları, API açarlarını və parametrləri kimin dəyişdiyini görün, sonra tarixçəni filtrləyin və ya CSV kimi ixrac edin."
+					},
+					"license": {
+						"title": "AGPL-3.0 lisenziyası",
+						"body": "Vahid giriş (SSO) daxil olmaqla hər imkan GNU AGPL-3.0 ilə açıq mənbəlidir. Margaya-dan AGPL şərtləri olmadan istifadə etməli olsanız, kommersiya lisenziyası mövcuddur."
+					},
+					"data": {
+						"title": "Datanız sizdə qalır",
+						"body": "Tapşırıqları istənilən vaxt CSV, Excel və ya JSON formatına ixrac edin. Öz serverinizdəki nüsxə bizə heç nə göndərmir."
+					}
+				},
+				"cta": "Quraşdırma təlimatını oxuyun"
+			},
+			"faq": {
+				"eyebrow": "TVS",
+				"title": "Suallar və aydın cavablar",
+				"items": {
 					"selfHost": {
-						"description": "Docker, Helm və idarəsi sizdə olan verilənlər bazası",
-						"title": "Öz serverinizdə"
+						"question": "Margaya-nı öz serverimdə yerləşdirə bilərəmmi?",
+						"answer": "Bəli. Onu tək serverdə Docker Compose ilə və ya rəsmi Helm chart ilə Kubernetes-də işlədin. Sizə bir tətbiq konteyneri və PostgreSQL verilənlər bazası lazımdır. Quraşdırma təlimatı mühit dəyişənlərini, yaddaşı və reverse proxy-ləri əhatə edir."
+					},
+					"data": {
+						"question": "Datam kimə məxsusdur?",
+						"answer": "Sizə. Margaya yalnız öz serverinizdə işləyir, ona görə heç nə infrastrukturunuzdan kənara çıxmır və biz oradan heç bir data almırıq. Tapşırıqları istənilən vaxt CSV, Excel və ya JSON formatına ixrac edə bilərsiniz."
+					},
+					"cost": {
+						"question": "Bu neçəyə başa gəlir?",
+						"answer": "Margaya-nı AGPL-3.0 ilə öz serverinizdə işlətmək pulsuzdur və bütün imkanlar daxildir. Ondan AGPL şərtləri olmadan, məsələn, dəyişikliklərini gizli saxlamaqla istifadə etməli olan bizneslər kommersiya lisenziyası ala bilər."
+					},
+					"jira": {
+						"question": "İşimi Jira-dan köçürə bilərəmmi?",
+						"answer": "Bəli. Jira-nın ixrac etdiyi CSV faylını idxal edin, sonra onun vəziyyətlərini, prioritetlərini və insanlarını layihənizə uyğunlaşdırın. Margaya heç vaxt Jira saytınıza qoşulmur, ona görə Jira tokeni lazım deyil. Ümumi CSV idxalı digər alətləri də əhatə edir."
+					},
+					"ai": {
+						"question": "Margaya-da Sİ varmı və o, defolt olaraq yanılıdırmı?",
+						"answer": "Bəli və xeyr. “Sİ-dən soruş”, Qur rejimi, yazı köməyi, çeşidləmə təklifləri və Sİ agentləri daxildir, lakin quraşdırma admini modeli qoşana və iş sahəsi Sİ-ni yandırana qədər söndürülü qalır. Sİ-nin təklif etdiyi hər dəyişiklik əvvəlcə sizə göstərilir və geri qaytarıla bilər."
 					},
 					"manufacturing": {
-						"title": "İstehsal",
-						"description": "Ehtiyat, istehsal, keyfiyyət, maşınlar və satış"
+						"question": "Margaya ilə zavod idarə edə bilərəmmi?",
+						"answer": "Bəli. İş sahəsi məhsullar, ehtiyat, satınalma, istehsal, keyfiyyət, texniki xidmət, satış və servis tətbiqlərini bir-bir aktivləşdirə bilər. Onların hamısı eyni tapşırıqları, səhifələri, girişi və icazələri paylaşır. Heç nə istehsal etməyən komanda onları heç vaxt görmür."
+					}
+				}
+			},
+			"finalCta": {
+				"title": "Vaxtınızı alətə yox, işə sərf edin.",
+				"description": "Margaya-nı bu gün öz serverinizdə işlədin, AGPL-3.0 ilə pulsuz və açıq mənbəli.",
+				"primary": "Özünüz quraşdırın",
+				"secondary": "Sənədləri oxuyun",
+				"note": "Margaya-dan AGPL şərtləri olmadan istifadə etməli olsanız, kommersiya lisenziyası mövcuddur."
+			},
+			"placeholder": "Bu bölmə tezliklə gəlir.",
+			"prefs": {
+				"label": "Tərcihlər",
+				"language": "Dil",
+				"languageCurrent": "Dil: {{language}}",
+				"theme": "Tema",
+				"themeCurrent": "Tema: {{theme}}",
+				"light": "Açıq",
+				"dark": "Tünd",
+				"system": "Sistem"
+			},
+			"nav": {
+				"label": "Əsas",
+				"home": "Margaya ana səhifəsi",
+				"features": "İmkanlar",
+				"docs": "Sənədlər",
+				"github": "GitHub",
+				"signIn": "Daxil ol",
+				"getStarted": "Başlayın",
+				"openMenu": "Menyunu aç",
+				"closeMenu": "Menyunu bağla",
+				"menu": "Menyu",
+				"items": {
+					"plan": {
+						"title": "Planlaşdırma",
+						"description": "Dövrlər, modullar, qiymətləndirmələr və sorğular"
 					},
 					"views": {
-						"description": "Lövhə, siyahı, cədvəl, təqvim və Qant",
-						"title": "Görünüşlər"
+						"title": "Görünüşlər",
+						"description": "Lövhə, siyahı, cədvəl, təqvim və Qant"
+					},
+					"docs": {
+						"title": "Sənədlər",
+						"description": "İşin yanında birlikdə yazdığınız səhifələr"
+					},
+					"automate": {
+						"title": "Avtomatlaşdırma",
+						"description": "İnteqrasiyalar, REST API, MCP və Jira-dan idxal"
 					},
 					"ai": {
 						"title": "Sİ",
 						"description": "Sİ-dən soruş, Qur rejimi, yazı köməyi və agentlər"
+					},
+					"selfHost": {
+						"title": "Öz serverinizdə",
+						"description": "Docker, Helm və idarəsi sizdə olan verilənlər bazası"
+					},
+					"manufacturing": {
+						"title": "İstehsal",
+						"description": "Ehtiyat, istehsal, keyfiyyət, maşınlar və satış"
 					}
 				},
-				"label": "Əsas",
-				"menu": "Menyu",
-				"openMenu": "Menyunu aç",
-				"signIn": "Daxil ol",
 				"explore": "Kəşf et",
 				"featuresIntro": "Margaya üzrə yeddi qısa tur. Hər birində idarəsini öz üzərinizə götürə biləcəyiniz canlı demo var.",
 				"newTab": "(yeni vərəqdə açılır)",
 				"download": "Yüklə"
 			},
-			"ownIt": {
-				"cta": "Quraşdırma təlimatını oxuyun",
-				"description": "Margaya PostgreSQL-in yanında tək tətbiq konteyneri kimi işləyir. Bir maşında başlayın və ehtiyac olanda böyüyün; bütün imkanlar açıq mənbəli versiyadadır.",
-				"eyebrow": "Sizə məxsusdur",
-				"items": {
-					"audit": {
-						"body": "Üzvləri, rolları, API açarlarını və parametrləri kimin dəyişdiyini görün, sonra tarixçəni filtrləyin və ya CSV kimi ixrac edin.",
-						"title": "Audit jurnalı"
-					},
-					"data": {
-						"body": "Tapşırıqları istənilən vaxt CSV, Excel və ya JSON formatına ixrac edin. Öz serverinizdəki nüsxə bizə heç nə göndərmir.",
-						"title": "Datanız sizdə qalır"
-					},
-					"docker": {
-						"body": "Bir tətbiq konteyneri və PostgreSQL. Başlamaq üçün 2 GB yaddaşlı kiçik server kifayətdir.",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "Bir maşın artıq kifayət etmədikdə rəsmi chart ilə Kubernetes-ə yerləşdirin.",
-						"title": "Helm chart"
-					},
-					"license": {
-						"body": "Vahid giriş (SSO) daxil olmaqla hər imkan GNU AGPL-3.0 ilə açıq mənbəlidir. Margaya-dan AGPL şərtləri olmadan istifadə etməli olsanız, kommersiya lisenziyası mövcuddur.",
-						"title": "AGPL-3.0 lisenziyası"
-					},
-					"redis": {
-						"body": "Onu yalnız bir neçə API nüsxəsi işlətdikdə və real vaxt yeniliklərinin hamısına çatmasını istədikdə əlavə edin.",
-						"title": "Redis istəyə bağlıdır"
-					},
-					"trash": {
-						"body": "Silinmiş tapşırıq və layihələr 30 gün zibil qutusunda gözləyir, ona görə heç bir səhv həmişəlik deyil.",
-						"title": "Zibil qutusu və bərpa"
-					}
-				},
-				"terminalLabel": "Margaya-nın Docker Compose ilə işə salınması",
-				"terminalReady": "Margaya hazırdır",
-				"title": "Sizin serveriniz, sizin datanız, sizin qaydalarınız."
-			},
-			"placeholder": "Bu bölmə tezliklə gəlir.",
-			"plan": {
-				"description": "İşi zaman çərçivələrinə və mövzulara bölün, irəliləyişi anında görün. Gündəlik tapşırıqlar əvvəlki kimi yüngül qalır.",
-				"eyebrow": "Planlaşdırma",
-				"title": "Dövrlər, modullar və qiymətləndirmələr, istədiyiniz zaman.",
-				"estimates": {
-					"description": "Xallar, ölçülər və ya vaxt. Onları layihə üzrə aktivləşdirin, dövrlər və modullar sizin əvəzinizə hesablasın.",
-					"title": "Qiymətləndirmələr, komandanız istifadə edirsə"
-				}
-			},
-			"publicBoards": {
-				"description": "Lövhəni ictimai paylaşın, hesab vermədən sorğu və səslər toplayın.",
-				"eyebrow": "İctimai lövhələr",
-				"title": "Növbəti addıma insanlar səs versin."
-			},
-			"triage": {
-				"description": "Gələnlərdən çıxmadan sorğu və bildirişləri qəbul edin, rədd edin və ya təxirə salın.",
-				"eyebrow": "Çeşidləmə",
-				"title": "Sorğu növbəsini klaviaturadan boşaldın.",
-				"keys": {
-					"accept": "Sütuna qəbul et",
-					"decline": "Səbəb göstərərək rədd et",
-					"description": "Sorğu növbəsi klaviaturadan, düymələrlə eyni dialoqlarla işləyir.",
-					"duplicate": "Təkrar kimi işarələ",
-					"move": "Növbəti və əvvəlki sorğu",
-					"open": "Tapşırığı aç",
-					"snooze": "Sonraya təxirə sal",
-					"title": "Hər qərar üçün bir düymə"
-				}
-			},
-			"views": {
-				"description": "Lövhə, siyahı, cədvəl, təqvim və Qant eyni tapşırıqları bölüşür, ona görə görünüşü dəyişmək heç vaxt işi kopyalamaq demək deyil.",
-				"eyebrow": "Görünüşlər",
-				"title": "Bir layihə, ona baxmağın beş yolu.",
-				"tabs": {
-					"board": "Lövhə",
-					"calendar": "Təqvim",
-					"gantt": "Qant",
-					"list": "Siyahı",
-					"spreadsheet": "Cədvəl"
-				},
-				"tabsLabel": "Layihə düzülüşləri"
-			},
-			"yourDay": {
-				"description": "Ana səhifə vidcetləri, yapışqan qeydlər, Sizin işiniz və gündəlik xülasə öz növbənizi daim gözünüz önündə saxlayır.",
-				"eyebrow": "Gününüz",
-				"title": "Sizə aid olandan başlayın.",
-				"digest": {
-					"description": "Müddəti çatanlar və yeniliklərlə gündəlik və ya həftəlik e-poçt seçin, ya da heç birini.",
-					"title": "Sel əvəzinə xülasə"
-				}
-			},
-			"prefs": {
-				"dark": "Tünd",
-				"label": "Tərcihlər",
-				"language": "Dil",
-				"languageCurrent": "Dil: {{language}}",
-				"light": "Açıq",
-				"system": "Sistem",
-				"theme": "Tema",
-				"themeCurrent": "Tema: {{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "AGPL-3.0 lisenziyası",
-					"commercial": "Kommersiya lisenziyası",
-					"privacy": "Məxfilik",
-					"terms": "Şərtlər",
-					"freeForever": "Həmişəlik pulsuz",
-					"title": "Şirkət"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "Səhifənin altlığı",
 				"mission": "İşi planlayın, təhvil verin və bunu etdiyiniz alətin sahibi olun.",
 				"missionNote": "Margaya GNU AGPL-3.0 ilə açıq mənbəlidir. Onu bütün imkanları ilə öz serverinizdə işlədin.",
 				"product": {
+					"title": "Məhsul",
 					"changelog": "Dəyişikliklər jurnalı",
 					"roadmap": "Yol xəritəsi",
-					"download": "Masaüstü tətbiqi",
-					"title": "Məhsul"
+					"download": "Masaüstü tətbiqi"
 				},
 				"resources": {
-					"api": "API arayışı",
+					"title": "Resurslar",
 					"docs": "Sənədlər",
+					"api": "API arayışı",
 					"guides": "Bələdçilər",
-					"press": "Mətbuat dəsti",
-					"title": "Resurslar"
+					"press": "Mətbuat dəsti"
 				},
+				"company": {
+					"title": "Şirkət",
+					"privacy": "Məxfilik",
+					"terms": "Şərtlər",
+					"freeForever": "Həmişəlik pulsuz",
+					"licence": "AGPL-3.0 lisenziyası",
+					"commercial": "Kommersiya lisenziyası",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Öz serverinizdə işlətmək üçün yaradılıb"
-			},
-			"ai": {
-				"eyebrow": "Sİ",
-				"title": "Soruşun. Qursun. Siz təsdiqləyin.",
-				"description": "“Sİ-dən soruş” canlı tapşırıqlarınız əsasında cavab verir, qrafikləri və istifadə etdiyi tapşırıqları göstərir. Qur rejimi sorğunu sizin yoxlayıb təsdiqlədiyiniz dəyişikliklərə çevirir, agentlər isə komanda üzvləri kimi tapşırıqları öz üzərinə götürür.",
-				"agents": {
-					"title": "Komanda üzvləri kimi işləyən agentlər",
-					"description": "Tapşırığı agentə təyin edin və gedişatını Agent Masasında izləyin. İşi ilişəndə insandan soruşur, yazmazdan əvvəl təsdiq gözləyir və cədvəl üzrə işləyə bilir."
-				},
-				"privacy": {
-					"title": "Defolt olaraq məxfi",
-					"description": "Admin yandırana qədər Sİ söndürülü qalır və onun harada işləyəcəyinə siz qərar verirsiniz.",
-					"items": {
-						"model": "Claude və ya Ollama, yaxud vLLM vasitəsilə öz modeliniz",
-						"local": "Yalnız lokal marşrutlaşdırma datanı şəbəkənizdə saxlayır",
-						"stored": "Server tarixçəsini seçməsəniz, heç bir sorğu və ya cavab saxlanılmır",
-						"budget": "Aylıq və gündəlik büdcələr, istifadə jurnalı ilə",
-						"undo": "Qur rejimindəki hər dəyişikliyi bir saat ərzində geri qaytarmaq olar"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "API arayışını oxuyun və ya ilk inteqrasiyanızı bir neçə dəqiqəyə qoşun.",
-					"title": "Margaya-nı texnologiya yığınınızın bir hissəsinə çevirin."
-				},
-				"description": "İnteqrasiyalar, sənədləşdirilmiş API və daxili MCP endpoint-i, hamısı açıq mənbəli versiyaya daxildir.",
-				"eyebrow": "Avtomatlaşdırma",
-				"metaDescription": "Margaya-nı GitHub, Gitea, Slack, Discord, Telegram, Mattermost və webhook-larla qoşun, sənədləşdirilmiş REST API ilə skriptləşdirin, AI agentlərinin MCP ilə işləməsinə imkan verin və Jira-dan idxal edin.",
-				"metaTitle": "İnteqrasiyalar, REST API, MCP və Jira-dan idxal",
-				"sections": {
-					"api": {
-						"body": "Tətbiqin etdiyi hər şey eyni sənədləşdirilmiş API-dən keçir. API açarları yaradın və istənilən dildən skript yazın.",
-						"title": "OpenAPI ilə REST API"
-					},
-					"cleanup": {
-						"body": "Gündəlik işlər üçün “Nə vaxt, Əgər, Onda” qaydaları qurun, məsələn yeni tapşırıqları təyin etmək və ya etiketləmək üçün, köhnəlmiş tapşırıqları isə cədvəl üzrə arxivləşdirin və ya bağlayın; hər qaydanın nəyə toxunacağını əvvəlcədən görün.",
-						"title": "Avtomatlaşdırma qaydaları"
-					},
-					"integrations": {
-						"body": "GitHub və ya Gitea-dan pull request-ləri əlaqələndirin, yenilikləri Slack, Discord, Telegram və ya Mattermost-a göndərin və çıxan webhook-larla hadisələri istənilən URL-ə ötürün.",
-						"title": "İnteqrasiyalar və webhook-lar"
-					},
-					"jira": {
-						"body": "Jira-nın CSV ixracını yükləyin, vəziyyətləri, prioritetləri və insanları uyğunlaşdırın, alt tapşırıqları, əlaqələri və şərhləri də köçürün.",
-						"title": "Jira-dan idxal"
-					},
-					"mcp": {
-						"body": "Hər nüsxə MCP endpoint-i təqdim edir. Agentlər əvvəlcə təsdiqinizi istəyir, sonra sizin adınızdan tapşırıqlar yaradır və yeniləyir.",
-						"title": "AI agentləri üçün MCP"
-					}
-				},
-				"title": "Artıq istifadə etdiyiniz alətləri qoşun."
-			},
 			"common": {
 				"getStarted": "Başlayın",
-				"moreFeatures": "Daha çox imkan",
-				"previewLabel": "Məhsulun önizləməsi",
+				"selfHost": "Margaya-nı öz serverinizdə qurun",
 				"readDocs": "Sənədləri oxuyun",
-				"selfHost": "Margaya-nı öz serverinizdə qurun"
-			},
-			"docs": {
-				"cta": {
-					"description": "Səhifələr hər layihədə standart olaraq aktivdir.",
-					"title": "“Niyə”ni “nə”nin yanında saxlayın."
-				},
-				"description": "Hər layihənin öz səhifə ağacı var. Birlikdə yazın, xatırlatdığınız tapşırıqları əlaqələndirin və hər dəyişikliyin tarixçəsini saxlayın.",
-				"eyebrow": "Sənədlər",
-				"metaDescription": "Layihə səhifələrində spesifikasiya və qeydlər yazın, onları canlı birlikdə redaktə edin, tapşırıqları mətndə xatırladın, versiya tarixçəsini və şəxsi qaralamaları saxlayın.",
-				"metaTitle": "Səhifələr: tapşırıqların yanında birlikdə yazılan sənədlər",
-				"sections": {
-					"history": {
-						"body": "Əvvəlki versiyaları bərpa edin, bitmiş səhifələri kilidləyin və yalnız sizin gördüyünüz şəxsi səhifələr saxlayın.",
-						"title": "Tarixçə, kilidlər və şəxsi qaralamalar"
-					},
-					"slash": {
-						"body": "Klaviaturadan ayrılmadan başlıqlar, görüləcək işlər siyahıları, vurğu blokları, cədvəllər, kod blokları və ya Mermaid diaqramları əlavə etmək üçün slash yazın.",
-						"title": "Struktur üçün slash menyusu"
-					},
-					"tasks": {
-						"body": "Səhifədə tapşırığı xatırladın, tapşırıq da həmin səhifəni Səhifələrdə qeyd olunub bölməsində göstərsin; spesifikasiya bir klik uzaqlığında olur.",
-						"title": "Səhifələr və tapşırıqlar, iki tərəfli əlaqədə"
-					},
-					"together": {
-						"body": "Bir neçə nəfər eyni səhifəni eyni anda redaktə edə və bir-birinin kursorunu görə bilər.",
-						"title": "Canlı, birlikdə redaktə"
-					}
-				},
-				"title": "Spesifikasiyalar təsvir etdikləri işin yanında yaşayır."
+				"previewLabel": "Məhsulun önizləməsi",
+				"moreFeatures": "Daha çox imkan"
 			},
 			"plan": {
-				"cta": {
-					"description": "Hər planlaşdırma imkanı layihə onu istəyənə qədər söndürülüdür.",
-					"title": "Yalnız kömək edəni aktivləşdirin."
-				},
-				"description": "Dövrlər, modullar, qiymətləndirmələr və sorğular layihə üzrə aktivləşdirilir. İstəyən komandalar əsl planlaşdırma əldə edir; istəməyənlər isə onları heç görmür.",
-				"eyebrow": "Planlaşdırma",
-				"metaDescription": "Zamanla məhdud dövrlərdə planlaşdırın, funksiyaları modullarda qruplaşdırın, işi qiymətləndirmələrlə ölçün və daxil olan sorğuları nəzərdən keçirin. Hər planlaşdırma aləti layihə üzrə istəyə bağlıdır.",
 				"metaTitle": "İşi dövrlər, modullar və qiymətləndirmələrlə planlaşdırın",
+				"metaDescription": "Zamanla məhdud dövrlərdə planlaşdırın, funksiyaları modullarda qruplaşdırın, işi qiymətləndirmələrlə ölçün və daxil olan sorğuları nəzərdən keçirin. Hər planlaşdırma aləti layihə üzrə istəyə bağlıdır.",
+				"eyebrow": "Planlaşdırma",
+				"title": "Lazım olduğu qədər planlaşdırın, artıq yox.",
+				"description": "Dövrlər, modullar, qiymətləndirmələr və sorğular layihə üzrə aktivləşdirilir. İstəyən komandalar əsl planlaşdırma əldə edir; istəməyənlər isə onları heç görmür.",
 				"sections": {
 					"cycles": {
-						"body": "Dövrün vəziyyəti onun tarixlərindən gəlir, ona görə heç kim onu əllə yeniləmir. İş bağlandıqca burndown qrafikini izləyin və bitməmiş tapşırıqları bir addımda növbəti dövrə keçirin.",
-						"title": "Vəziyyətini özü izləyən dövrlər"
-					},
-					"estimates": {
-						"body": "Fibonaççi xallarını, T-shirt ölçülərini və ya saatları seçin. Cəmlər lövhədə, dövr və modul hesabatlarında toplanır.",
-						"title": "Xal, ölçü və ya vaxtla qiymətləndirmələr"
-					},
-					"intake": {
-						"body": "Sorğular nəzərdən keçirmə növbəsində gözləyir. Lövhəyə bir şey düşməzdən əvvəl klaviaturadan qəbul edin, rədd edin, təxirə salın və ya təkrar kimi işarələyin.",
-						"title": "Sorğular lövhəni təmiz saxlayır"
+						"title": "Vəziyyətini özü izləyən dövrlər",
+						"body": "Dövrün vəziyyəti onun tarixlərindən gəlir, ona görə heç kim onu əllə yeniləmir. İş bağlandıqca burndown qrafikini izləyin və bitməmiş tapşırıqları bir addımda növbəti dövrə keçirin."
 					},
 					"modules": {
-						"body": "Bir funksiyanın arxasındakı tapşırıqları məsul şəxs, üzvlər, hədəf tarix və linklərlə bir modulda toplayın. İrəliləyiş sütunlar və dövrlər üzrə izlənir.",
-						"title": "Böyük hissələr üçün modullar"
+						"title": "Böyük hissələr üçün modullar",
+						"body": "Bir funksiyanın arxasındakı tapşırıqları məsul şəxs, üzvlər, hədəf tarix və linklərlə bir modulda toplayın. İrəliləyiş sütunlar və dövrlər üzrə izlənir."
+					},
+					"estimates": {
+						"title": "Xal, ölçü və ya vaxtla qiymətləndirmələr",
+						"body": "Fibonaççi xallarını, T-shirt ölçülərini və ya saatları seçin. Cəmlər lövhədə, dövr və modul hesabatlarında toplanır."
+					},
+					"intake": {
+						"title": "Sorğular lövhəni təmiz saxlayır",
+						"body": "Sorğular nəzərdən keçirmə növbəsində gözləyir. Lövhəyə bir şey düşməzdən əvvəl klaviaturadan qəbul edin, rədd edin, təxirə salın və ya təkrar kimi işarələyin."
+					},
+					"publicBoards": {
+						"title": "Növbəti addıma insanlar səs versin.",
+						"body": "Lövhəni ictimai paylaşın, hesab vermədən sorğu və səslər toplayın."
 					}
 				},
-				"title": "Lazım olduğu qədər planlaşdırın, artıq yox."
+				"cta": {
+					"title": "Yalnız kömək edəni aktivləşdirin.",
+					"description": "Hər planlaşdırma imkanı layihə onu istəyənə qədər söndürülüdür."
+				},
+				"intakeKeys": {
+					"title": "Hər qərar üçün bir düymə",
+					"description": "Sorğu növbəsi klaviaturadan, düymələrlə eyni dialoqlarla işləyir.",
+					"move": "Növbəti və əvvəlki sorğu",
+					"accept": "Sütuna qəbul et",
+					"decline": "Səbəb göstərərək rədd et",
+					"snooze": "Sonraya təxirə sal",
+					"duplicate": "Təkrar kimi işarələ",
+					"open": "Tapşırığı aç"
+				}
+			},
+			"views": {
+				"metaTitle": "Lövhə, siyahı, cədvəl, təqvim və Qant görünüşləri",
+				"metaDescription": "Eyni tapşırıqları lövhə, siyahı, cədvəl, təqvim və ya Qant diaqramı kimi görün. Filtrləyin, qruplaşdırın, görünüşləri özünüz üçün saxlayın və ya komanda ilə paylaşın.",
+				"eyebrow": "Görünüşlər",
+				"title": "Bir tapşırıq dəsti, ehtiyac duyduğunuz hər baxış bucağı.",
+				"description": "Datanı kopyalamadan düzülüşü dəyişin. Hər görünüş öz filtrlərini, qruplaşdırmasını və görünən xüsusiyyətlərini saxlayır.",
+				"sections": {
+					"board": {
+						"title": "Gündəlik iş üçün lövhə və siyahı",
+						"body": "Kartları sütunlar arasında sürükləyin və ya vəziyyət, icraçı və ya prioritetə görə qruplaşdırılmış sıx siyahıya göz gəzdirin. Komanda yoldaşları dəyişiklik etdikcə hər ikisi aktual qalır."
+					},
+					"spreadsheet": {
+						"title": "Toplu redaktə üçün cədvəl",
+						"body": "Hər tapşırığı açmadan, sətir-sətir xüsusiyyətləri yerindəcə redaktə edin."
+					},
+					"timeline": {
+						"title": "Tarixlər üçün təqvim və Qant",
+						"body": "Təqvimdə tapşırığı başqa günə sürükləyib vaxtını dəyişin. Qant diaqramında həftələrdən rüblərə qədər miqyası dəyişin və asılı tapşırıqlar arasındakı xətləri izləyin."
+					},
+					"saved": {
+						"title": "Hər gün baxdığınız siyahılar üçün saxlanılmış görünüşlər",
+						"body": "İstənilən xüsusiyyətə, o cümlədən bu həftə və ya vaxtı keçmiş kimi nisbi tarixlərə görə filtrləyin. Nəticəni şəxsi saxlayın və ya paylaşın; “Mən” həmişə onu açan şəxs deməkdir."
+					},
+					"home": {
+						"title": "Sizə aid olandan başlayın.",
+						"body": "Ana səhifə vidcetləri, yapışqan qeydlər, Sizin işiniz və gündəlik xülasə öz növbənizi daim gözünüz önündə saxlayır."
+					},
+					"digest": {
+						"title": "Sel əvəzinə xülasə",
+						"body": "Müddəti çatanlar və yeniliklərlə gündəlik və ya həftəlik e-poçt seçin, ya da heç birini."
+					},
+					"keyboard": {
+						"title": "Hər şey bir qısayol uzaqlığındadır.",
+						"body": "Axtarmaq, keçmək və əmrləri işlətmək üçün Ctrl K basın. Qalanını tək düymələr həll edir."
+					}
+				},
+				"cta": {
+					"title": "Suala uyğun düzülüşü seçin.",
+					"description": "Bütün görünüşlər açıq mənbəli versiyaya daxildir."
+				},
+				"shortcuts": {
+					"label": "Klaviatura qısayolları",
+					"modifier": "Ctrl",
+					"then": "sonra",
+					"groups": {
+						"general": "Ümumi",
+						"commandBar": "Komanda panelində",
+						"create": "Yaratma",
+						"views": "Düzülüşü dəyişmə",
+						"navigate": "Hərəkət",
+						"task": "Açıq tapşırıq"
+					},
+					"items": {
+						"palette": "Komanda panelini aç",
+						"search": "Axtar",
+						"panel": "Yan paneli göstər və ya gizlət",
+						"inbox": "Gələnləri aç",
+						"help": "Bütün qısayolları göstər",
+						"ask": "“Sİ-dən soruş”u aç",
+						"actions": "Əməliyyat icra et",
+						"tasks": "Tapşırığı açar və ya başlığa görə tap",
+						"people": "Şəxs tap",
+						"places": "Bir yerə keç",
+						"capture": "Lövhəyə və ya siyahıya tapşırıq əlavə et",
+						"createTask": "Tapşırıq yarat",
+						"createProject": "Layihə yarat",
+						"board": "Lövhə",
+						"list": "Siyahı",
+						"spreadsheet": "Cədvəl",
+						"calendar": "Təqvim",
+						"gantt": "Qant",
+						"next": "Növbəti tapşırıq",
+						"previous": "Əvvəlki tapşırıq",
+						"open": "Fokusdakı tapşırığı aç",
+						"select": "Fokusdakı tapşırığı seç",
+						"home": "Ana səhifəyə keç",
+						"myWork": "Sizin işinizə keç",
+						"status": "Vəziyyəti dəyiş",
+						"priority": "Prioriteti dəyiş",
+						"assignees": "İcraçıları dəyiş",
+						"labels": "Etiketləri dəyiş",
+						"dueDate": "Son tarixi dəyiş",
+						"assignSelf": "Özünü təyin et və ya təyinatdan çıxar"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "Səhifələr: tapşırıqların yanında birlikdə yazılan sənədlər",
+				"metaDescription": "Layihə səhifələrində spesifikasiya və qeydlər yazın, onları canlı birlikdə redaktə edin, tapşırıqları mətndə xatırladın, versiya tarixçəsini və şəxsi qaralamaları saxlayın.",
+				"eyebrow": "Sənədlər",
+				"title": "Spesifikasiyalar təsvir etdikləri işin yanında yaşayır.",
+				"description": "Hər layihənin öz səhifə ağacı var. Birlikdə yazın, xatırlatdığınız tapşırıqları əlaqələndirin və hər dəyişikliyin tarixçəsini saxlayın.",
+				"sections": {
+					"together": {
+						"title": "Canlı, birlikdə redaktə",
+						"body": "Bir neçə nəfər eyni səhifəni eyni anda redaktə edə və bir-birinin kursorunu görə bilər."
+					},
+					"slash": {
+						"title": "Struktur üçün slash menyusu",
+						"body": "Klaviaturadan ayrılmadan başlıqlar, görüləcək işlər siyahıları, vurğu blokları, cədvəllər, kod blokları və ya Mermaid diaqramları əlavə etmək üçün slash yazın."
+					},
+					"tasks": {
+						"title": "Səhifələr və tapşırıqlar, iki tərəfli əlaqədə",
+						"body": "Səhifədə tapşırığı xatırladın, tapşırıq da həmin səhifəni Səhifələrdə qeyd olunub bölməsində göstərsin; spesifikasiya bir klik uzaqlığında olur."
+					},
+					"history": {
+						"title": "Tarixçə, kilidlər və şəxsi qaralamalar",
+						"body": "Əvvəlki versiyaları bərpa edin, bitmiş səhifələri kilidləyin və yalnız sizin gördüyünüz şəxsi səhifələr saxlayın."
+					}
+				},
+				"cta": {
+					"title": "“Niyə”ni “nə”nin yanında saxlayın.",
+					"description": "Səhifələr hər layihədə standart olaraq aktivdir."
+				}
+			},
+			"automate": {
+				"metaTitle": "İnteqrasiyalar, REST API, MCP və Jira-dan idxal",
+				"metaDescription": "Margaya-nı GitHub, Gitea, Slack, Discord, Telegram, Mattermost və webhook-larla qoşun, sənədləşdirilmiş REST API ilə skriptləşdirin, AI agentlərinin MCP ilə işləməsinə imkan verin və Jira-dan idxal edin.",
+				"eyebrow": "Avtomatlaşdırma",
+				"title": "Artıq istifadə etdiyiniz alətləri qoşun.",
+				"description": "İnteqrasiyalar, sənədləşdirilmiş API və daxili MCP endpoint-i, hamısı açıq mənbəli versiyaya daxildir.",
+				"sections": {
+					"integrations": {
+						"title": "İnteqrasiyalar və webhook-lar",
+						"body": "GitHub və ya Gitea-dan pull request-ləri əlaqələndirin, yenilikləri Slack, Discord, Telegram və ya Mattermost-a göndərin və çıxan webhook-larla hadisələri istənilən URL-ə ötürün."
+					},
+					"api": {
+						"title": "OpenAPI ilə REST API",
+						"body": "Tətbiqin etdiyi hər şey eyni sənədləşdirilmiş API-dən keçir. API açarları yaradın və istənilən dildən skript yazın."
+					},
+					"mcp": {
+						"title": "AI agentləri üçün MCP",
+						"body": "Hər nüsxə MCP endpoint-i təqdim edir. Agentlər əvvəlcə təsdiqinizi istəyir, sonra sizin adınızdan tapşırıqlar yaradır və yeniləyir."
+					},
+					"jira": {
+						"title": "Jira-dan idxal",
+						"body": "Jira-nın CSV ixracını yükləyin, vəziyyətləri, prioritetləri və insanları uyğunlaşdırın, alt tapşırıqları, əlaqələri və şərhləri də köçürün."
+					},
+					"cleanup": {
+						"title": "Avtomatlaşdırma qaydaları",
+						"body": "Gündəlik işlər üçün “Nə vaxt, Əgər, Onda” qaydaları qurun, məsələn yeni tapşırıqları təyin etmək və ya etiketləmək üçün, köhnəlmiş tapşırıqları isə cədvəl üzrə arxivləşdirin və ya bağlayın; hər qaydanın nəyə toxunacağını əvvəlcədən görün."
+					}
+				},
+				"cta": {
+					"title": "Margaya-nı texnologiya yığınınızın bir hissəsinə çevirin.",
+					"description": "API arayışını oxuyun və ya ilk inteqrasiyanızı bir neçə dəqiqəyə qoşun."
+				}
+			},
+			"ai": {
+				"metaTitle": "Sİ köməkçisi, Qur rejimi və agentlər",
+				"metaDescription": "İşinizlə bağlı suallar verin və canlı datadan cavab alın, Qur rejiminə təsdiqləyəcəyiniz dəyişikliklər təklif etdirin, Sİ köməyi ilə yazın və tapşırıqları Sİ agentlərinə təyin edin; öz modelinizlə və defolt olaraq söndürülmüş Sİ ilə.",
+				"eyebrow": "Sİ",
+				"title": "İşi tanıyan köməkçi.",
+				"description": "Sİ-dən soruş, Qur rejimi, yazı köməyi və agentlər; hamısı açıq mənbəli versiyada, seçdiyiniz modeldə işləyir.",
+				"sections": {
+					"ask": {
+						"title": "Sİ-dən soruş",
+						"body": "Sadə sözlərlə soruşun və canlı tapşırıqlardan cavab alın: saylar, qrafiklər, istifadə olunan tapşırıq və səhifələrə keçidlərlə. Tapşırığı, səhifəni və ya şəxsi @ ilə qeyd edin, fayl əlavə edin və ya yazmaq əvəzinə danışın."
+					},
+					"build": {
+						"title": "Qur rejimi",
+						"body": "Dəyişikliyi təsvir edin, məsələn üç tapşırıqlı bir layihə və ya Mia üçün bir tapşırıq. Nəyi oxuduğunu və necə düşündüyünü görürsünüz, təklif olunan dəyişiklikləri redaktə edir, təsdiqləyir və istənilənini bir saat ərzində geri qaytara bilirsiniz."
+					},
+					"writing": {
+						"title": "Yazı köməyi",
+						"body": "Təsviri və ya şərhi təkmilləşdirin, qısaldın, tərcümə edin və ya tonunu dəyişin, başlıq təklifi alın, tapşırığın xülasəsini çıxarın və ya səhifəyə Sİ bloku əlavə edin."
+					},
+					"triage": {
+						"title": "Çeşidləmə və xülasələr",
+						"body": "Yeni iş üçün etiket və prioritet təklifləri alın, dublikatları aşkar edin, istədiyinizi təsvir etməklə lövhəni filtrləyin, oxunmamış gələnlərinizin xülasəsini və ya dövr üzrə qısa hesabat alın."
+					},
+					"agents": {
+						"title": "Sİ agentləri",
+						"body": "Agentlər tapşırıq təyin edə biləcəyiniz üzvlərdir. İşləri ilişəndə insandan soruşur, yazmazdan əvvəl təsdiq gözləyir, cədvəl üzrə işləyir və qoşduğunuz digər MCP serverlərinin alətlərindən istifadə edə bilirlər."
+					},
+					"privacy": {
+						"title": "Sizin modeliniz, sizin qaydalarınız",
+						"body": "Admin yandırana qədər Sİ söndürülüdür. Claude və ya lokal modeldən istifadə edin, datanı şəbəkənizdə saxlayın, büdcələr təyin edin və özünüz seçməsəniz, heç bir sorğu və ya cavab saxlanılmasın."
+					}
+				},
+				"cta": {
+					"title": "Hazır olanda Sİ-ni yandırın.",
+					"description": "Sİ quraşdırma təlimatını oxuyun və ya “Sİ-dən soruş”u öz iş sahənizdə sınayın."
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "Quraşdırma təlimatına əməl edin və Margaya-nı öz serverinizdə işlədin.",
-					"title": "Bir neçə dəqiqəyə işə salın."
-				},
-				"description": "Bir tətbiq konteyneri və PostgreSQL. Bütün imkanlar daxildir, kilidli imkan yoxdur və bizə heç nə göndərilmir.",
-				"eyebrow": "Öz serverinizdə",
-				"metaDescription": "Margaya-nı öz serverinizdə Docker Compose ilə və ya Helm ilə Kubernetes-də işlədin. Yalnız PostgreSQL, Redis istəyə bağlı, AGPL-3.0 lisenziyalı; zibil qutusu, audit jurnalı və tam ixraclarla.",
 				"metaTitle": "Margaya-nı Docker və ya Helm ilə öz serverinizdə qurun",
+				"metaDescription": "Margaya-nı öz serverinizdə Docker Compose ilə və ya Helm ilə Kubernetes-də işlədin. Yalnız PostgreSQL, Redis istəyə bağlı, AGPL-3.0 lisenziyalı; zibil qutusu, audit jurnalı və tam ixraclarla.",
+				"eyebrow": "Öz serverinizdə",
+				"title": "Özünüz işlədin, hər şey sizdə qalsın.",
+				"description": "Bir tətbiq konteyneri və PostgreSQL. Bütün imkanlar daxildir, kilidli imkan yoxdur və bizə heç nə göndərilmir.",
 				"sections": {
 					"deploy": {
-						"body": "Tək serverdə Docker Compose ilə başlayın və ya rəsmi Helm chart-ı Kubernetes-ə yerləşdirin.",
-						"title": "Docker Compose və ya Helm"
-					},
-					"ownership": {
-						"body": "Tapşırıqları CSV, Excel və ya JSON formatına ixrac edin, öz OIDC provayderinizlə daxil olun və ehtiyat nüsxələri istədiyiniz yerdə saxlayın.",
-						"title": "Datanız açıq formatlarda"
-					},
-					"safety": {
-						"body": "Silinmiş iş 30 gün zibil qutusunda gözləyir, audit jurnalı isə üzvləri, rolları, açarları və parametrləri kimin dəyişdiyini qeyd edir.",
-						"title": "Zibil qutusu və audit jurnalı"
+						"title": "Docker Compose və ya Helm",
+						"body": "Tək serverdə Docker Compose ilə başlayın və ya rəsmi Helm chart-ı Kubernetes-ə yerləşdirin."
 					},
 					"scale": {
-						"body": "Tək nüsxəyə PostgreSQL-dən başqa heç nə lazım deyil. Redis-i yalnız bir neçə API nüsxəsi real vaxt yeniliklərini bölüşməli olduqda əlavə edin.",
-						"title": "Əvvəlcə tək server, böyüyəndə Redis"
+						"title": "Əvvəlcə tək server, böyüyəndə Redis",
+						"body": "Tək nüsxəyə PostgreSQL-dən başqa heç nə lazım deyil. Redis-i yalnız bir neçə API nüsxəsi real vaxt yeniliklərini bölüşməli olduqda əlavə edin."
+					},
+					"safety": {
+						"title": "Zibil qutusu və audit jurnalı",
+						"body": "Silinmiş iş 30 gün zibil qutusunda gözləyir, audit jurnalı isə üzvləri, rolları, açarları və parametrləri kimin dəyişdiyini qeyd edir."
+					},
+					"ownership": {
+						"title": "Datanız açıq formatlarda",
+						"body": "Tapşırıqları CSV, Excel və ya JSON formatına ixrac edin, öz OIDC provayderinizlə daxil olun və ehtiyat nüsxələri istədiyiniz yerdə saxlayın."
 					}
 				},
-				"title": "Özünüz işlədin, hər şey sizdə qalsın."
+				"cta": {
+					"title": "Bir neçə dəqiqəyə işə salın.",
+					"description": "Quraşdırma təlimatına əməl edin və Margaya-nı öz serverinizdə işlədin."
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "İstehsal: istehsalın planlaşdırılması, ehtiyat, keyfiyyət və texniki xidmət",
@@ -10797,186 +10860,6 @@
 					"title": "Nümunə zavodla sınayın.",
 					"description": "İstehsal iş sahəsi yaradın, onu nümunə məlumatlarla doldurun və öz məlumatlarınızı əlavə etməzdən əvvəl hər şeyə baxın."
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "Bütün görünüşlər açıq mənbəli versiyaya daxildir.",
-					"title": "Suala uyğun düzülüşü seçin."
-				},
-				"description": "Datanı kopyalamadan düzülüşü dəyişin. Hər görünüş öz filtrlərini, qruplaşdırmasını və görünən xüsusiyyətlərini saxlayır.",
-				"eyebrow": "Görünüşlər",
-				"metaDescription": "Eyni tapşırıqları lövhə, siyahı, cədvəl, təqvim və ya Qant diaqramı kimi görün. Filtrləyin, qruplaşdırın, görünüşləri özünüz üçün saxlayın və ya komanda ilə paylaşın.",
-				"metaTitle": "Lövhə, siyahı, cədvəl, təqvim və Qant görünüşləri",
-				"sections": {
-					"board": {
-						"body": "Kartları sütunlar arasında sürükləyin və ya vəziyyət, icraçı və ya prioritetə görə qruplaşdırılmış sıx siyahıya göz gəzdirin. Komanda yoldaşları dəyişiklik etdikcə hər ikisi aktual qalır.",
-						"title": "Gündəlik iş üçün lövhə və siyahı"
-					},
-					"saved": {
-						"body": "İstənilən xüsusiyyətə, o cümlədən bu həftə və ya vaxtı keçmiş kimi nisbi tarixlərə görə filtrləyin. Nəticəni şəxsi saxlayın və ya paylaşın; “Mən” həmişə onu açan şəxs deməkdir.",
-						"title": "Hər gün baxdığınız siyahılar üçün saxlanılmış görünüşlər"
-					},
-					"spreadsheet": {
-						"body": "Hər tapşırığı açmadan, sətir-sətir xüsusiyyətləri yerindəcə redaktə edin.",
-						"title": "Toplu redaktə üçün cədvəl"
-					},
-					"timeline": {
-						"body": "Təqvimdə tapşırığı başqa günə sürükləyib vaxtını dəyişin. Qant diaqramında həftələrdən rüblərə qədər miqyası dəyişin və asılı tapşırıqlar arasındakı xətləri izləyin.",
-						"title": "Tarixlər üçün təqvim və Qant"
-					}
-				},
-				"title": "Bir tapşırıq dəsti, ehtiyac duyduğunuz hər baxış bucağı."
-			},
-			"ai": {
-				"metaTitle": "Sİ köməkçisi, Qur rejimi və agentlər",
-				"metaDescription": "İşinizlə bağlı suallar verin və canlı datadan cavab alın, Qur rejiminə təsdiqləyəcəyiniz dəyişikliklər təklif etdirin, Sİ köməyi ilə yazın və tapşırıqları Sİ agentlərinə təyin edin; öz modelinizlə və defolt olaraq söndürülmüş Sİ ilə.",
-				"eyebrow": "Sİ",
-				"title": "İşi tanıyan köməkçi.",
-				"description": "Sİ-dən soruş, Qur rejimi, yazı köməyi və agentlər; hamısı açıq mənbəli versiyada, seçdiyiniz modeldə işləyir.",
-				"sections": {
-					"ask": {
-						"title": "Sİ-dən soruş",
-						"body": "Sadə sözlərlə soruşun və canlı tapşırıqlardan cavab alın: saylar, qrafiklər, istifadə olunan tapşırıq və səhifələrə keçidlərlə. Tapşırığı, səhifəni və ya şəxsi @ ilə qeyd edin, fayl əlavə edin və ya yazmaq əvəzinə danışın."
-					},
-					"build": {
-						"title": "Qur rejimi",
-						"body": "Dəyişikliyi təsvir edin, məsələn üç tapşırıqlı bir layihə və ya Mia üçün bir tapşırıq. Nəyi oxuduğunu və necə düşündüyünü görürsünüz, təklif olunan dəyişiklikləri redaktə edir, təsdiqləyir və istənilənini bir saat ərzində geri qaytara bilirsiniz."
-					},
-					"writing": {
-						"title": "Yazı köməyi",
-						"body": "Təsviri və ya şərhi təkmilləşdirin, qısaldın, tərcümə edin və ya tonunu dəyişin, başlıq təklifi alın, tapşırığın xülasəsini çıxarın və ya səhifəyə Sİ bloku əlavə edin."
-					},
-					"triage": {
-						"title": "Çeşidləmə və xülasələr",
-						"body": "Yeni iş üçün etiket və prioritet təklifləri alın, dublikatları aşkar edin, istədiyinizi təsvir etməklə lövhəni filtrləyin, oxunmamış gələnlərinizin xülasəsini və ya dövr üzrə qısa hesabat alın."
-					},
-					"agents": {
-						"title": "Sİ agentləri",
-						"body": "Agentlər tapşırıq təyin edə biləcəyiniz üzvlərdir. İşləri ilişəndə insandan soruşur, yazmazdan əvvəl təsdiq gözləyir, cədvəl üzrə işləyir və qoşduğunuz digər MCP serverlərinin alətlərindən istifadə edə bilirlər."
-					},
-					"privacy": {
-						"title": "Sizin modeliniz, sizin qaydalarınız",
-						"body": "Admin yandırana qədər Sİ söndürülüdür. Claude və ya lokal modeldən istifadə edin, datanı şəbəkənizdə saxlayın, büdcələr təyin edin və özünüz seçməsəniz, heç bir sorğu və ya cavab saxlanılmasın."
-					}
-				},
-				"cta": {
-					"title": "Hazır olanda Sİ-ni yandırın.",
-					"description": "Sİ quraşdırma təlimatını oxuyun və ya “Sİ-dən soruş”u öz iş sahənizdə sınayın."
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "Tapşırığı @şəxs, !prioritet və #etiket ilə yazın, Margaya onları xüsusiyyətlərə çevirsin.",
-				"description": "Demo: kursor Görüləcək sütununun sürətli əlavə sahəsinə “Girişdən sonra yönləndirməni düzəlt @adam !high #bug” yazır. Adam Reyes, Yüksək prioritet və bug etiketi üçün nişanlar görünür. Enter tapşırığı Görüləcək sütununa əlavə edir. Tapşırıq İcra olunur sütununa sürüklənir, bir klik isə vəziyyəti, prioriteti, icraçısı və etiketi ilə tapşırıq vərəqini açır."
-			},
-			"analytics": {
-				"caption": "Tapşırıqları vəziyyət, prioritet, icraçı və ya etiketə görə qruplaşdırın, qrafik yenidən qurulsun.",
-				"description": "Demo: Analitikada fərdi diaqram tapşırıqları prioritetə görə göstərir. Kursor X oxu menyusunu açıb Vəziyyət seçir. Sütunlar yenidən böyüyərək Backlog, Görüləcək, İcra olunur, Yoxlanılır və Hazırdır saylarını göstərir."
-			},
-			"api": {
-				"caption": "Tətbiqdəki hər əməliyyat OpenAPI ilə təsvir olunmuş sənədləşdirilmiş REST sorğusudur.",
-				"description": "Tapşırıq yaradan curl əmri: layihə id-si ilə /api/task/ ünvanına POST, Bearer token kimi API açarı və başlıq, təsvir, prioritet və vəziyyət olan JSON gövdəsi ilə. Cavab yaradılmış tapşırığı qaytarır."
-			},
-			"auditLog": {
-				"caption": "Üzvlərə, rollara, açarlara, webhook-lara və inteqrasiyalara edilən hər dəyişiklik qeydə alınır.",
-				"description": "Demo: iş sahəsinin audit jurnalı vaxtı, icra edəni, əməliyyatı və hədəfi göstərir. Yeni qeydlər yuxarıda peyda olur: API açarı yaradıldı, Slack qoşuldu, webhook API açarı ilə dəyişdirildi."
-			},
-			"cycles": {
-				"caption": "Dövrlər irəliləyişi anında göstərir: tapşırığı bitirin, burn-down qrafiki dərhal tərpənsin.",
-				"description": "Demo: Veb-sayt layihəsinin Dövr 12 səhifəsi. Tapşırıqlar dövrün yan paneli ilə yanaşı vəziyyətə görə sıralanıb; panel 55% irəliləyiş, 30 xaldan 16-sı və ideal xəttə qarşı özünü çəkən burn-down qrafikini göstərir. Kursor “Avatar şəkillərini keşlə” tapşırığının vəziyyətini açıb Hazırdır seçir. Tapşırıq Hazırdır qrupuna keçir, irəliləyiş 64%-ə qalxır və qrafik 4 qalan tapşırığa enir."
-			},
-			"digest": {
-				"caption": "Gündəlik xülasə, e-poçtla.",
-				"description": "“Gündəlik xülasəniz” başlıqlı e-poçt önizləməsi: Studio North iş sahəsi üçün müddəti yaxınlaşan iki və vaxtı keçmiş bir tapşırıq, iki yeni xatırlatma və dörd oxunmamış bildiriş, Gələnləri aç düyməsi ilə."
-			},
-			"docs": {
-				"caption": "Birlikdə yazın, slash ilə vurğu bloku əlavə edin və canlı nişan üçün tapşırıq linkini yapışdırın.",
-				"description": "Demo: Buraxılış planı səhifəsi açıqdır, solda layihənin səhifə ağacı, Mira Okafor-u göstərən Canlı nişanı ilə. Adam bir abzasda yazır, Mira-nın ad etiketli kursoru isə başqasında yazır. Adam slash yazır, menyunu Vurğu blokuna daraldır və məlumat vurğu bloku əlavə edir. Sonra tapşırıq linkini yapışdırır və o, tapşırığın açarı və başlığı ilə nişana çevrilir."
-			},
-			"docsSlash": {
-				"caption": "Başlıq, siyahı, cədvəl, kod və ya vurğu bloku əlavə etmək üçün slash yazın.",
-				"description": "Demo: Adam boş sətirdə slash yazır. Mətn, Siyahılar və Daxil et qrupları ilə blok menyusu açılır. O, menyunu Vurğu blokuna daraldıb Enter basır və içində yaza biləcəyi məlumat vurğu bloku görünür."
-			},
-			"docsTasks": {
-				"caption": "Tapşırıq linkini yapışdırın, o, tapşırığın açarı, başlığı və vəziyyəti ilə nişana çevrilsin.",
-				"description": "Demo: Adam cümlənin sonuna tapşırıq linki yapışdırır. Link WEB-31 və onun başlığını göstərən nişana çevrilir. Nişanın üzərinə gəldikdə icraçı, vəziyyət və prioritetlə önizləmə açılır."
-			},
-			"docsTogether": {
-				"caption": "İki nəfər, bir səhifə, heç bir ziddiyyət: hər dəyişiklik yazıldığı anda görünür.",
-				"description": "Demo: Buraxılış planı səhifəsində Adam bir abzasda yazır, Mira Okafor-un ad etiketli kursoru isə eyni anda başqasında yazır. Üst paneldəki Canlı nişanı səhifədə kimin olduğunu göstərir."
-			},
-			"estimates": {
-				"caption": "Qiymətləndirmələr tapşırıqlarda nişan kimi görünür və dövrlərdə, modullarda toplanır.",
-				"description": "1, 2, 3, 5, 8 və 13 dəyərli xal qiymətləndirmə sistemi və xal nişanları olan dörd tapşırıq. Xülasə 26 xaldan 13-nün tamamlandığını göstərir."
-			},
-			"home": {
-				"caption": "Ana səhifə gününüzü sürətli linklər, son baxışlar və şəxsi yapışqan qeydlərlə başladır.",
-				"description": "Demo: Ana səhifə Adam Reyes-i salamlayır və Gələnlərə, Sizin işinizə və yapışqan qeydlərə qısayollar, sonra sürətli linklər və son baxışlar göstərir. Kursor Yapışqan qeydlərə enir, yeni qeyd əlavə edir və ona yazı yazır."
-			},
-			"inbox": {
-				"caption": "Gələnlər bildirişləri bir yerdə saxlayır: gözləyə biləni təxirə salın, qalanını oxunmuş kimi işarələyin.",
-				"description": "Demo: üçü oxunmamış olan beş bildirişli Gələnlər. Kursor Jonas Berg-in təyinatını sabaha qədər təxirə salır və o, siyahıdan çıxır. Sonra Mira Okafor-un xatırlatmasını oxunmuş kimi işarələyir və oxunmamışların sayı azalır."
-			},
-			"intake": {
-				"caption": "Sorğuları klaviaturadan çeşidləyin: J və K hərəkət etdirir, A qəbul edir, D rədd edir.",
-				"description": "Demo: Veb-sayt layihəsinin dörd sorğulu Sorğular növbəsi. J və K seçimi hərəkət etdirir. A qəbul dialoqunu açır və “Fakturaları PDF kimi ixrac et” Görüləcək sütununa qəbul olunur. J növbətiyə keçir, D rədd dialoqunu açır, səbəb yazılır və “Tapşırıq bitəndə konfetti göstər” həmin səbəblə rədd edilir."
-			},
-			"integrations": {
-				"caption": "Git hostinqi, çat, push bildirişləri, webhook-lar, REST API və MCP.",
-				"description": "Demo: GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook-lar, REST API və MCP inteqrasiyaları şəbəkəsi, hər biri öz vəziyyəti ilə. Kursor Slack-i #launch kanalına qoşur."
-			},
-			"jira": {
-				"caption": "Jira-dan keçirsiniz? CSV ixracını yükləyin, vəziyyətləri uyğunlaşdırın və idxal edin.",
-				"description": "Demo: Jira CSV ixracı idxal dialoquna atılır və dialoq 42 məsələni oxuyur. Uyğunlaşdırma addımında Code Review Yoxlanılır sütununa uyğunlaşdırılır. İdxal işləyir və 42 tapşırığın idxal olunduğunu bildirir."
-			},
-			"mcp": {
-				"caption": "AI agentini MCP ilə qoşun, o da sizinlə eyni tapşırıqlar üzərində işləsin.",
-				"description": "Demo: Margaya-ya MCP ilə qoşulmuş agent çatında kimsə buraxılış yoxlama siyahısı üçün üç tapşırıq yaratmağı xahiş edir. Agent create_task alətini üç dəfə çağırır və tapşırıqlar lövhədə Görüləcək sütununda MCP vasitəsilə nişanı ilə görünür."
-			},
-			"modules": {
-				"caption": "Modullar işin böyük hissələrini qruplaşdırır, hər birinin məsul şəxsi, tarixləri və irəliləyişi olur.",
-				"description": "Demo: Modullar səhifəsi irəliləyiş halqaları, vəziyyət nişanları və məsul şəxslərin avatarları ilə altı modulu göstərir. Kursor hər modulun irəliləyiş zolağı olan qalereya görünüşünə keçir, sonra Mobil tanışlıq modulunu Planlaşdırılmışdan İcra olunur vəziyyətinə dəyişir."
-			},
-			"palette": {
-				"caption": "Ctrl K istənilən əmri işlədir. Burada siçansız açıq tapşırığın vəziyyətini dəyişir.",
-				"description": "Demo: tapşırıq yan vərəqdə açıq ikən Ctrl K komanda panelini açır. “> vəziyyət” yazmaq onu əməliyyatlara daraldır və bu tapşırıq üçün “Vəziyyəti dəyiş…” göstərir. Enter vəziyyət seçicisini açır, aşağı ox İcra olunur üzərinə keçir və Enter onu tətbiq edir. Bildiriş “Vəziyyət dəyişdi” deyə təsdiqləyir."
-			},
-			"publicBoard": {
-				"caption": "Ziyarətçilər vacib olana səs verir və komandanızın əvvəlcə nəzərdən keçirdiyi sorğular göndərir.",
-				"description": "Demo: Planlaşdırılıb, İcra olunur və Buraxılıb sütunları olan ictimai yol xəritəsi lövhəsi. Ziyarətçilər səs verdikcə səs sayları artır. Kursor tapşırığı açıb ona səs verir, sonra Lövhəni PDF kimi ixrac et sorğusunu göndərir və Sorğu göndərildi mesajı görünür."
-			},
-			"trash": {
-				"caption": "Səhvən sildiniz? Tapşırığı alt tapşırıqları ilə birlikdə bir kliklə bərpa edin.",
-				"description": "Demo: layihənin Son silinənlər səhifəsi silinmiş tapşırığı, onu kimin və nə vaxt sildiyini göstərir. Kursor Bərpa et düyməsini basır, Tapşırıq bərpa olundu mesajı görünür və lövhədə tapşırıq yenidən Görüləcək sütunundadır."
-			},
-			"viewBoard": {
-				"caption": "Kartı başqa sütuna sürükləyin, vəziyyəti də onunla dəyişsin.",
-				"description": "Demo: Veb-sayt lövhəsində “API tokenlərini yenilə” kartı İcra olunur sütunundan Yoxlanılır sütununa sürüklənir."
-			},
-			"viewCalendar": {
-				"caption": "Tapşırığı başqa günə sürükləyib vaxtını dəyişin, sonra həftəyə yaxınlaşın.",
-				"description": "Demo: oktyabr təqvimində “Dialoqlarda fokus ardıcıllığını düzəlt” 14 oktyabrdan 16 oktyabra sürüklənir. Sonra təqvim Aydan Həftəyə keçir və hər tapşırığın icraçıları ilə 12 oktyabr həftəsini göstərir."
-			},
-			"viewGantt": {
-				"caption": "Uzaqlaşdırın, asılılıqları izləyin və tarixləri dəyişmək üçün zolağı uzadın.",
-				"description": "Demo: Qant diaqramı Həftədən Aya uzaqlaşır. “API tokenlərini yenilə” tapşırığından onun blokladığı “2.4 buraxılış qeydlərini yaz” tapşırığına xətt görünür. Birinci zolağın sonu iki gün irəli sürüklənir və indi o, bloklanmış tapşırıq başlayandan sonra bitir: xətt qırmızıya çevrilir və tapşırıq siyahısı ziddiyyəti qeyd edir."
-			},
-			"viewList": {
-				"caption": "Vəziyyətə görə qruplaşdırın, bitənləri yığışdırın və tapşırıqları seçib birlikdə dəyişin.",
-				"description": "Demo: siyahı görünüşündə, vəziyyətə görə qruplaşdırılıb, Hazırdır qrupu yığılıb. İcrada olan iki tapşırıq qeyd qutuları ilə seçilir və alətlər paneli hər ikisi üçün eyni anda əməliyyatlar təklif edir. Sonra Hazırdır qrupu yenidən açılır."
-			},
-			"viewSpreadsheet": {
-				"caption": "Hər xüsusiyyət yerindəcə redaktə etdiyiniz bir xanadır.",
-				"description": "Demo: cədvəl görünüşündə “İdarə panelinin yüklənmə vaxtını azalt” tapşırığının Prioritet xanasına klik prioritet seçicisini açır və Təcili Orta-nı əvəz edir."
-			},
-			"yourWork": {
-				"caption": "Sizin işiniz sizə təyin olunanları, yaratdıqlarınızı və izlədiklərinizi bir yerə toplayır.",
-				"description": "Demo: Sizin işiniz səhifəsi. Kursor Təyin edilənlər, Yaradılanlar və İzlədiklərim tablarından keçir və hər biri bütün layihələrdəki öz tapşırıqlarını vəziyyət, prioritet və son tarixlə göstərir."
-			},
-			"ask": {
-				"caption": "İş barədə soruşun, sonra dəyişikliyi Qur rejiminə həvalə edin. Siz təsdiqləyirsiniz.",
-				"description": "Demo: “Sİ-dən soruş” söhbəti açıq olan Veb-sayt lövhəsi. Kimsə cari dövrü nəyin blokladığını soruşur. Köməkçi oxuduqlarını sadalayır, iki saniyə düşünür və cavab verir: WEB-5 və WEB-6 bloklanıb, WEB-5-in isə icraçısı yoxdur. Qur rejiminə keçib WEB-5-i Miraya təyin etməyi xahiş edirlər. Köməkçi dəyişikliyi təklif edir, onlar təsdiqləyir, kartda “Geri qaytar” düyməsi ilə “Hazırdır” görünür və WEB-5-də Miranın avatarı peyda olur."
 			}
 		}
 	},

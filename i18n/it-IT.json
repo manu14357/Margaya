@@ -9341,547 +9341,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@persona, #etichetta e !priorità diventano chip. Invio crea.",
-				"placeholder": "Aggiungi attività…",
-				"preview": "Crea in {{column}} con"
+		"scenes": {
+			"hero": {
+				"caption": "Scrivi un'attività con @persona, !priorità e #etichetta, e Margaya li trasforma in proprietà.",
+				"description": "Demo: un cursore scrive «Correggere il redirect del login @adam !high #bug» nella barra di inserimento di Da fare. Compaiono i chip per Adam Reyes, la priorità Alta e l'etichetta bug. Invio aggiunge l'attività a Da fare. L'attività viene trascinata in In corso e un clic apre la sua scheda con stato, priorità, assegnatario ed etichetta."
 			},
+			"viewBoard": {
+				"caption": "Trascina una scheda in un'altra colonna e lo stato la segue.",
+				"description": "Demo: nella board Sito web, la scheda «Ruotare i token API» viene trascinata da In corso a In revisione."
+			},
+			"viewList": {
+				"caption": "Raggruppa per stato, comprimi ciò che è fatto e seleziona più attività per modificarle insieme.",
+				"description": "Demo: nella vista elenco, raggruppata per stato, il gruppo Fatto è compresso. Due attività in corso vengono selezionate con le loro caselle e una barra degli strumenti offre azioni per entrambe. Poi il gruppo Fatto si riapre."
+			},
+			"viewSpreadsheet": {
+				"caption": "Ogni proprietà è una cella da modificare sul posto.",
+				"description": "Demo: nella vista foglio di calcolo, un clic sulla cella Priorità di «Ridurre i tempi di caricamento della dashboard» apre il selettore di priorità, e Urgente prende il posto di Media."
+			},
+			"viewCalendar": {
+				"caption": "Trascina un'attività su un altro giorno per ripianificarla, poi ingrandisci la settimana.",
+				"description": "Demo: nel calendario di ottobre, «Correggere l'ordine del focus nelle finestre di dialogo» viene trascinata dal 14 al 16 ottobre. Poi il calendario passa da Mese a Settimana e mostra la settimana del 12 ottobre con gli assegnatari di ogni attività."
+			},
+			"viewGantt": {
+				"caption": "Allarga la vista, segui le dipendenze e allunga una barra per cambiarne le date.",
+				"description": "Demo: il diagramma di Gantt passa da Settimana a Mese. Compare una linea da «Ruotare i token API» a «Scrivere le note di rilascio della 2.4», l'attività che blocca. La fine della prima barra viene spostata di due giorni, così ora termina dopo l'inizio dell'attività bloccata: la linea diventa rossa e l'elenco delle attività segnala il conflitto."
+			},
+			"palette": {
+				"caption": "Ctrl K esegue qualsiasi comando. Qui cambia lo stato dell'attività aperta senza usare il mouse.",
+				"description": "Demo: con un'attività aperta nel pannello laterale, Ctrl K apre la barra dei comandi. Digitando «> status» si filtrano le azioni e compare «Cambia stato…» per questa attività. Invio apre il selettore di stato, la freccia giù passa a In corso e Invio lo applica. Una notifica conferma «Stato cambiato»."
+			},
+			"cycles": {
+				"caption": "I cicli mostrano i progressi in tempo reale: completa un'attività e il burn-down si aggiorna.",
+				"description": "Demo: la pagina del Ciclo 12 del progetto Sito web. Le attività sono elencate per stato accanto alla barra laterale del ciclo, che mostra il 55% di avanzamento, 16 punti su 30 e un grafico burn-down che si disegna rispetto alla linea ideale. Il cursore apre lo stato di «Mettere in cache le immagini degli avatar» e sceglie Fatto. L'attività passa nel gruppo Fatto, l'avanzamento sale al 64% e il grafico scende a 4 attività rimanenti."
+			},
+			"modules": {
+				"caption": "I moduli raggruppano i lavori più grandi, ciascuno con responsabile, date e avanzamento.",
+				"description": "Demo: la pagina Moduli elenca sei moduli con anelli di avanzamento, chip di stato e avatar dei responsabili. Il cursore passa alla vista galleria, dove ogni modulo ha una barra di avanzamento, poi sposta Onboarding mobile da Pianificato a In corso."
+			},
+			"estimates": {
+				"caption": "Le stime compaiono come chip sulle attività e si sommano in cicli e moduli.",
+				"description": "Un sistema di stima a punti con i valori 1, 2, 3, 5, 8 e 13, e quattro attività con i chip dei punti. Un riepilogo mostra 13 punti completati su 26."
+			},
+			"intake": {
+				"caption": "Smista le richieste da tastiera: J e K per muoverti, A per accettare, D per rifiutare.",
+				"description": "Demo: la coda Richieste del progetto Sito web con quattro richieste. J e K spostano la selezione. A apre la finestra di accettazione e «Esportare le fatture in PDF» viene accettata in Da fare. J passa alla successiva, D apre la finestra di rifiuto, si scrive un motivo e «Lanciare coriandoli quando un'attività è fatta» viene rifiutata con quel motivo."
+			},
+			"inbox": {
+				"caption": "La posta in arrivo raccoglie le notifiche in un unico posto: posticipa ciò che può aspettare e segna il resto come letto.",
+				"description": "Demo: la posta in arrivo con cinque notifiche, tre non lette. Il cursore posticipa a domani l'assegnazione di Jonas Berg, che sparisce dall'elenco. Poi segna come letta la menzione di Mira Okafor e il contatore dei non letti scende."
+			},
+			"home": {
+				"caption": "Home apre la tua giornata con link rapidi, visite recenti e note adesive private.",
+				"description": "Demo: la pagina Home saluta Adam Reyes e mostra scorciatoie per la posta in arrivo, Il tuo lavoro e le note adesive, seguite da link rapidi e visite recenti. Il cursore scorre fino a Note adesive, ne aggiunge una e ci scrive un appunto."
+			},
+			"yourWork": {
+				"caption": "Il tuo lavoro raccoglie ciò che ti è assegnato, ciò che hai creato e ciò che segui.",
+				"description": "Demo: la pagina Il tuo lavoro. Il cursore scorre le schede Assegnate, Create e Seguite, e ognuna elenca le proprie attività di tutti i progetti con stato, priorità e scadenze."
+			},
+			"digest": {
+				"caption": "Il riepilogo giornaliero, via email.",
+				"description": "L'anteprima di un'email intitolata «Il tuo riepilogo giornaliero»: per il workspace Studio North, due attività in scadenza e una in ritardo, due nuove menzioni e quattro notifiche non lette, con un pulsante Apri posta in arrivo."
+			},
+			"docs": {
+				"caption": "Scrivi in team, inserisci un riquadro con una barra e incolla il link di un'attività per avere un chip sempre aggiornato.",
+				"description": "Demo: è aperta la pagina Piano di lancio, con l'albero delle pagine del progetto a sinistra e un indicatore Live che mostra Mira Okafor. Adam scrive in un paragrafo mentre il cursore di Mira, con il suo nome, scrive in un altro. Adam digita una barra, filtra il menu fino a Riquadro e inserisce un riquadro informativo. Poi incolla il link di un'attività, che diventa un chip con la chiave e il titolo dell'attività."
+			},
+			"docsTogether": {
+				"caption": "Due persone, una pagina, nessun conflitto: ogni modifica compare mentre viene scritta.",
+				"description": "Demo: nella pagina Piano di lancio, Adam scrive in un paragrafo mentre il cursore di Mira Okafor, con il suo nome, scrive in un altro nello stesso momento. L'indicatore Live nella barra superiore mostra chi è sulla pagina."
+			},
+			"docsSlash": {
+				"caption": "Digita una barra per inserire titoli, elenchi, tabelle, codice o un riquadro.",
+				"description": "Demo: Adam digita una barra su una riga vuota. Si apre il menu dei blocchi con i gruppi Testo, Elenchi e Inserisci. Lo filtra fino a Riquadro, preme Invio e compare un riquadro informativo pronto per la scrittura."
+			},
+			"docsTasks": {
+				"caption": "Incolla il link di un'attività e diventa un chip con chiave, titolo e stato.",
+				"description": "Demo: Adam incolla il link di un'attività alla fine di una frase. Diventa un chip che mostra WEB-31 e il suo titolo. Passando il puntatore sul chip compare un'anteprima con assegnatario, stato e priorità."
+			},
+			"analytics": {
+				"caption": "Raggruppa le attività per stato, priorità, assegnatario o etichetta, e il grafico si ricostruisce.",
+				"description": "Demo: in Analisi, un grafico personalizzato mostra le attività per priorità. Il cursore apre il menu dell'asse X e sceglie Stato. Le barre si ridisegnano mostrando i conteggi di Backlog, Da fare, In corso, In revisione e Fatto."
+			},
+			"auditLog": {
+				"caption": "Ogni modifica a membri, ruoli, chiavi, webhook e integrazioni resta registrata.",
+				"description": "Demo: il registro di audit del workspace elenca ora, autore, azione e oggetto. Nuove voci arrivano in cima: una chiave API creata, Slack collegato, un webhook modificato da una chiave API."
+			},
+			"trash": {
+				"caption": "Eliminata per sbaglio? Ripristina l'attività, con le sue sotto-attività, in un clic.",
+				"description": "Demo: la pagina Eliminati di recente di un progetto mostra un'attività eliminata, chi l'ha eliminata e quando. Il cursore fa clic su Ripristina, compare il messaggio Attività ripristinata e, tornati sulla board, l'attività è di nuovo in Da fare."
+			},
+			"integrations": {
+				"caption": "Hosting Git, chat, notifiche push, webhook, una API REST e MCP.",
+				"description": "Demo: una griglia di integrazioni con GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook, l'API REST e MCP, ognuna con il proprio stato. Il cursore collega Slack al canale #launch."
+			},
+			"api": {
+				"caption": "Ogni azione nell'app è una chiamata REST documentata, descritta con OpenAPI.",
+				"description": "Un comando curl che crea un'attività: POST a /api/task/ seguito dall'id del progetto, con una chiave API come token Bearer e un corpo JSON con titolo, descrizione, priorità e stato. La risposta restituisce l'attività creata."
+			},
+			"mcp": {
+				"caption": "Collega un agente IA tramite MCP e lavorerà sulle tue stesse attività.",
+				"description": "Demo: in una chat con un agente collegato a Margaya tramite MCP, qualcuno chiede di creare tre attività per la checklist del lancio. L'agente chiama create_task tre volte e le attività compaiono in Da fare sulla board con un badge via MCP."
+			},
+			"jira": {
+				"caption": "Arrivi da Jira? Carica l'esportazione CSV, mappa gli stati e importa.",
+				"description": "Demo: un'esportazione CSV di Jira viene rilasciata nella finestra di importazione, che legge 42 issue. Nel passaggio di mappatura, Code Review viene associato alla colonna In revisione. L'importazione parte e riporta 42 attività importate."
+			},
+			"publicBoard": {
+				"caption": "I visitatori votano ciò che conta e inviano richieste che il tuo team esamina per primo.",
+				"description": "Demo: una board pubblica della roadmap con le colonne Pianificato, In corso e Rilasciato. I voti salgono man mano che i visitatori votano. Il cursore apre un'attività e la vota, poi invia una richiesta, Esportare una board in PDF, e compare il messaggio Richiesta inviata."
+			},
+			"ask": {
+				"caption": "Fai una domanda sul lavoro, poi lascia che Crea apporti la modifica. Tu la confermi.",
+				"description": "Demo: la board Sito web con la chat Chiedi all'IA aperta. Qualcuno chiede cosa sta bloccando il ciclo corrente. L'assistente elenca ciò che ha letto, ragiona per due secondi e risponde: WEB-5 e WEB-6 sono bloccate, e WEB-5 non ha un assegnatario. Passati a Crea, chiedono di assegnare WEB-5 a Mira. L'assistente propone la modifica, la confermano, la scheda mostra Fatto con Annulla modifica e l'avatar di Mira compare su WEB-5."
+			},
+			"plant": {
+				"caption": "Il reparto in diretta: dichiari i pezzi e sono già a magazzino. Una macchina si ferma e si apre un ordine di manutenzione.",
+				"description": "Uno schermo di reparto per lo stabilimento 1. Un operatore dichiara 10 pezzi buoni sull'ordine di produzione WO-00042, che mostra 42 buoni su 50, e le scorte passano da 120 a 130. Poi la macchina CNC 2 si ferma da sola, il suo stato diventa Ferma e compare l'ordine di manutenzione MO-00017."
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "Metti in pausa la demo",
 				"play": "Avvia la demo",
+				"pause": "Metti in pausa la demo",
 				"replay": "Rivedi la demo",
 				"yourTurn": "Tocca a te: prova a cliccare."
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes ha creato l'attività",
-				"cycle": "Ciclo 12",
-				"dueDate": "24 ott",
-				"estimate": "3 punti",
-				"newTaskDescription": "Dopo l'accesso, gli utenti finiscono sulla dashboard invece che sulla pagina richiesta. Riportiamoli al punto di partenza.",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "Mettere in cache gli elenchi dei progetti sul server",
-					"contrast": "Verificare il contrasto dei colori nelle impostazioni",
-					"darkMode": "Rilasciare la modalità scura per la documentazione",
-					"export": "Aggiungere l'esportazione CSV ai report",
-					"onboarding": "Scrivere la checklist di onboarding"
-				},
-				"typed": "Correggere il redirect del login @adam !high #bug"
-			},
-			"labels": {
-				"bug": "bug",
-				"design": "design",
-				"docs": "documenti",
-				"feature": "funzionalità"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "Alta",
-				"low": "Bassa",
-				"medium": "Media",
-				"none": "Nessuna priorità",
-				"urgent": "Urgente"
-			},
-			"projects": {
-				"handbook": "Manuale del team",
-				"mobile": "App mobile",
-				"platform": "API della piattaforma",
-				"website": "Sito web"
-			},
-			"sheet": {
-				"activity": "Attività",
-				"assignees": "Assegnatari",
-				"close": "Chiudi",
-				"cycle": "Ciclo",
-				"description": "Descrizione",
-				"dueDate": "Data scadenza",
-				"empty": "Nessuno",
-				"estimate": "Stima",
-				"labels": "Etichette",
-				"priority": "Priorità",
-				"properties": "Proprietà",
-				"startDate": "Data inizio",
-				"status": "Stato"
-			},
 			"shell": {
-				"commandField": "Cerca o vai a…",
-				"commandShortcut": "Ctrl K",
-				"display": "Visualizzazione",
-				"filter": "Filtra",
-				"newTask": "Nuova attività",
-				"panel": {
-					"favorites": "Preferiti",
-					"projects": "Progetti",
-					"recent": "Recenti"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "Analisi",
 					"home": "Home",
 					"inbox": "Posta in arrivo",
 					"myWork": "Il tuo lavoro",
-					"pages": "Pagine",
 					"projects": "Progetti",
+					"pages": "Pagine",
+					"analytics": "Analisi",
 					"settings": "Impostazioni"
 				},
-				"share": "Condividi",
+				"panel": {
+					"projects": "Progetti",
+					"favorites": "Preferiti",
+					"recent": "Recenti"
+				},
+				"commandField": "Cerca o vai a…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "Nuova attività",
 				"views": {
 					"backlog": "Backlog",
 					"board": "Board",
+					"spreadsheet": "Foglio di calcolo",
 					"calendar": "Calendario",
-					"gantt": "Gantt",
-					"spreadsheet": "Foglio di calcolo"
+					"gantt": "Gantt"
 				},
-				"workspace": "Studio North"
+				"filter": "Filtra",
+				"display": "Visualizzazione",
+				"share": "Condividi"
+			},
+			"projects": {
+				"website": "Sito web",
+				"mobile": "App mobile",
+				"platform": "API della piattaforma",
+				"handbook": "Manuale del team"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "Backlog",
-				"done": "Fatto",
+				"todo": "Da fare",
 				"inProgress": "In corso",
 				"inReview": "In revisione",
-				"todo": "Da fare"
+				"done": "Fatto"
 			},
-			"analytics": {
-				"allProjects": "Tutti i progetti",
-				"chart": "Grafico",
-				"chartSubtitle": "Scegli cosa confrontare. I filtri qui sopra valgono anche qui.",
-				"chartTitle": "Grafico personalizzato",
-				"dimensions": {
-					"assignee": "Assegnatario",
-					"label": "Etichetta",
-					"priority": "Priorità",
-					"status": "Stato"
-				},
-				"kpis": {
-					"completed": "Completate",
-					"open": "Attività aperte",
-					"overdue": "In ritardo"
-				},
-				"metric": "Metrica",
-				"none": "Nessuno",
-				"period": "Ultimi 30 giorni",
-				"segment": "Segmento",
-				"summary": "{{count}} attività per {{dimension}}",
-				"table": "Tabella",
-				"tabs": {
-					"cycles": "Cicli",
-					"intake": "Richieste",
-					"modules": "Moduli",
-					"overview": "Panoramica",
-					"tasks": "Attività"
-				},
-				"tasks": "Attività",
-				"title": "Analisi",
-				"workspaceAnalytics": "Analisi del workspace",
-				"xAxis": "Asse X"
+			"priorities": {
+				"none": "Nessuna priorità",
+				"low": "Bassa",
+				"medium": "Media",
+				"high": "Alta",
+				"urgent": "Urgente"
 			},
-			"api": {
-				"copied": "Copiato",
-				"copy": "Copia",
-				"host": "https://margaya.example.com",
-				"reference": "Apri il riferimento API",
-				"response": "200 OK · restituisce l'attività creata",
-				"taskTitle": "Pubblicare la checklist del lancio",
-				"title": "Crea un'attività"
+			"labels": {
+				"bug": "bug",
+				"feature": "funzionalità",
+				"design": "design",
+				"docs": "documenti"
 			},
-			"auditLog": {
-				"apiKey": "Chiave API",
-				"areas": {
-					"account": "Account",
-					"members": "Membri",
-					"projects": "Progetti",
-					"workspace": "Workspace"
+			"sheet": {
+				"properties": "Proprietà",
+				"status": "Stato",
+				"priority": "Priorità",
+				"assignees": "Assegnatari",
+				"labels": "Etichette",
+				"startDate": "Data inizio",
+				"dueDate": "Data scadenza",
+				"cycle": "Ciclo",
+				"estimate": "Stima",
+				"description": "Descrizione",
+				"activity": "Attività",
+				"close": "Chiudi",
+				"empty": "Nessuno"
+			},
+			"capture": {
+				"placeholder": "Aggiungi attività…",
+				"preview": "Crea in {{column}} con",
+				"hint": "@persona, #etichetta e !priorità diventano chip. Invio crea."
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "Correggere il redirect del login @adam !high #bug",
+				"newTaskDescription": "Dopo l'accesso, gli utenti finiscono sulla dashboard invece che sulla pagina richiesta. Riportiamoli al punto di partenza.",
+				"createdActivity": "Adam Reyes ha creato l'attività",
+				"dueDate": "24 ott",
+				"cycle": "Ciclo 12",
+				"estimate": "3 punti",
+				"tasks": {
+					"onboarding": "Scrivere la checklist di onboarding",
+					"contrast": "Verificare il contrasto dei colori nelle impostazioni",
+					"export": "Aggiungere l'esportazione CSV ai report",
+					"cache": "Mettere in cache gli elenchi dei progetti sul server",
+					"darkMode": "Rilasciare la modalità scura per la documentazione"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "Ciclo 14",
+				"date": "{{day}} {{month}}",
+				"months": {
+					"sep": "set",
+					"oct": "ott",
+					"nov": "nov"
 				},
+				"layout": {
+					"label": "Layout",
+					"board": "Board",
+					"list": "Elenco"
+				},
+				"tasks": {
+					"search": "Aggiungere la ricerca al centro assistenza",
+					"invoices": "Esportare le fatture in CSV",
+					"avatars": "Caricare le foto profilo",
+					"tokens": "Ruotare i token API",
+					"latency": "Ridurre i tempi di caricamento della dashboard",
+					"release": "Scrivere le note di rilascio della 2.4",
+					"a11y": "Correggere l'ordine del focus nelle finestre di dialogo",
+					"sitemap": "Generare la sitemap",
+					"onboarding": "Rifinire la checklist di onboarding"
+				}
+			},
+			"viewList": {
+				"selected": "{{number}} selezionate",
+				"select": "Seleziona {{key}}",
+				"moveToBacklog": "Sposta nel backlog",
+				"setDueDate": "Imposta scadenza",
+				"actions": "Azioni",
+				"clearSelection": "Annulla selezione"
+			},
+			"viewSpreadsheet": {
+				"task": "Attività",
+				"select": "Seleziona {{key}}",
+				"priorityPicker": "Cambia priorità…",
 				"columns": {
-					"action": "Azione",
-					"actor": "Autore",
-					"target": "Oggetto",
-					"time": "Ora"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "Ha creato una chiave API",
-						"target": "Deploy CI",
-						"time": "Adesso",
-						"type": "Chiave API"
-					},
-					"import": {
-						"action": "Ha importato attività",
-						"target": "API della piattaforma",
-						"time": "3 giorni fa",
-						"type": "Progetto"
-					},
-					"integration": {
-						"action": "Ha collegato un'integrazione",
-						"target": "Slack · #launch",
-						"time": "4 min fa",
-						"type": "Integrazione"
-					},
-					"publicBoard": {
-						"action": "Ha pubblicato una board pubblica",
-						"target": "Sito web",
-						"time": "Ieri",
-						"type": "Progetto"
-					},
-					"purge": {
-						"action": "Ha eliminato definitivamente attività dal cestino",
-						"target": "App mobile",
-						"time": "2 giorni fa",
-						"type": "Progetto"
-					},
-					"role": {
-						"action": "Ha cambiato il ruolo di un membro",
-						"target": "Priya Nair",
-						"time": "3 ore fa",
-						"type": "Membro"
-					},
-					"webhook": {
-						"action": "Ha modificato un webhook",
-						"target": "Notifiche di deploy",
-						"time": "12 min fa",
-						"type": "Webhook"
-					}
-				},
-				"export": "Esporta CSV",
-				"filters": {
-					"allActions": "Tutte le azioni",
-					"anyone": "Chiunque",
-					"anyTime": "Sempre"
-				},
-				"keyActor": "Bot dei rilasci",
-				"nav": {
-					"auditLog": "Registro di audit",
-					"exports": "Esportazioni",
-					"general": "Generale",
+					"status": "Stato",
+					"priority": "Priorità",
+					"assignees": "Assegnatari",
 					"labels": "Etichette",
-					"roles": "Ruoli",
-					"trash": "Eliminati di recente",
-					"webhooks": "Webhook"
+					"cycle": "Ciclo",
+					"dueDate": "Scadenza"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "Modalità calendario",
+				"month": "Mese",
+				"week": "Settimana",
+				"weekends": "Mostra i weekend",
+				"today": "Oggi",
+				"previous": "Precedente",
+				"next": "Successivo",
+				"monthLabel": "Ottobre 2026",
+				"weekLabel": "12 ott – 18 ott 2026",
+				"weekdays": {
+					"mon": "lun",
+					"tue": "mar",
+					"wed": "mer",
+					"thu": "gio",
+					"fri": "ven",
+					"sat": "sab",
+					"sun": "dom"
+				}
+			},
+			"viewGantt": {
+				"search": "Cerca attività…",
+				"zoomLabel": "Zoom",
+				"week": "Settimana",
+				"month": "Mese",
+				"quarter": "Trimestre",
+				"taskHeader": "Attività",
+				"periodStart": "12 ott 2026",
+				"periodEndWeek": "– 8 nov 2026",
+				"periodEndMonth": "– 10 gen 2027",
+				"periodEndQuarter": "– 11 apr 2027",
+				"today": "Oggi",
+				"range": "{{start}} – {{end}}",
+				"conflict": "Conflitto di dipendenze"
+			},
+			"palette": {
+				"placeholder": "Cerca o vai a…",
+				"placeholderActions": "Esegui un'azione…",
+				"typed": "> stato",
+				"empty": "Nessun risultato.",
+				"groups": {
+					"thisTask": "Questa attività",
+					"suggestions": "Suggerimenti",
+					"commands": "Comandi"
 				},
-				"settingsTitle": "Impostazioni",
-				"subtitle": "Chi ha modificato membri, ruoli, chiavi API, webhook, integrazioni, impostazioni e progetti in questo workspace.",
-				"system": "Sistema",
-				"title": "Registro di audit"
+				"items": {
+					"status": "Cambia stato…",
+					"priority": "Cambia priorità…",
+					"assignees": "Cambia assegnatari…",
+					"labels": "Cambia etichette…",
+					"home": "Home",
+					"inbox": "Vai alla posta in arrivo",
+					"myWork": "Il tuo lavoro",
+					"createTask": "Crea attività",
+					"newSticky": "Nuova nota adesiva",
+					"darkTheme": "Tema scuro",
+					"shortcuts": "Scorciatoie da tastiera"
+				},
+				"footer": {
+					"navigate": "Naviga",
+					"open": "Apri"
+				},
+				"prefixes": {
+					"actions": "Azioni",
+					"tasks": "Attività",
+					"people": "Persone",
+					"places": "Luoghi"
+				},
+				"statusPicker": "Cambia stato…",
+				"toast": "Stato cambiato",
+				"taskDescription": "I visitatori dovrebbero trovare risposte senza uscire dal centro assistenza. Indicizza gli articoli e mostra i risultati migliori mentre digitano."
+			},
+			"planning": {
+				"sections": {
+					"tasks": "Attività",
+					"cycles": "Cicli",
+					"modules": "Moduli",
+					"intake": "Richieste"
+				},
+				"groups": {
+					"completed": "Completate",
+					"started": "Avviate",
+					"unstarted": "Non avviate",
+					"backlog": "Backlog"
+				},
+				"doneOfScope": "{{done}}/{{scope}} fatte",
+				"points": "{{value}} pt",
+				"pointsTotal": "{{completed}} / {{total}} pt",
+				"estimate": "Stima"
 			},
 			"cycles": {
-				"addTasks": "Aggiungi attività",
-				"badge": "Mancano 5 giorni",
-				"burndown": "Burn-down",
-				"burnup": "Burn-up",
-				"dates": "Date",
-				"end": "19 ott",
-				"ideal": "Ideale",
 				"name": "Ciclo 12",
-				"owner": "Responsabile",
-				"pending": "Attività rimanenti",
-				"progress": "Avanzamento",
 				"range": "6 ott – 19 ott",
 				"start": "6 ott",
+				"end": "19 ott",
+				"badge": "Mancano 5 giorni",
+				"addTasks": "Aggiungi attività",
+				"progress": "Avanzamento",
+				"burndown": "Burn-down",
+				"burnup": "Burn-up",
+				"pending": "Attività rimanenti",
+				"ideal": "Ideale",
+				"tasksLeft": "{{count}} attività rimanenti",
+				"dates": "Date",
+				"owner": "Responsabile",
 				"tasks": {
 					"avatars": "Mettere in cache le immagini degli avatar",
-					"export": "Aggiungere l'esportazione CSV ai report",
-					"invite": "Rivedere il testo dell'email di invito",
-					"redirect": "Correggere il redirect del login",
+					"webhooks": "Ritentare i webhook non riusciti",
 					"search": "Cercare all'interno dei commenti",
 					"timezone": "Mostrare le scadenze nel fuso orario di chi guarda",
-					"webhooks": "Ritentare i webhook non riusciti"
-				},
-				"tasksLeft": "{{count}} attività rimanenti"
+					"invite": "Rivedere il testo dell'email di invito",
+					"export": "Aggiungere l'esportazione CSV ai report",
+					"redirect": "Correggere il redirect del login"
+				}
 			},
-			"digest": {
-				"due": "Scadenza",
-				"dueHeading": "In scadenza e in ritardo",
-				"footer": "Ricevi questo riepilogo perché l'hai attivato.",
-				"from": "Margaya",
-				"manage": "Gestisci le impostazioni delle notifiche",
-				"mentions": {
-					"mira": "Mira Okafor ti ha menzionato",
-					"sam": "Sam Torres ti ha menzionato"
+			"modules": {
+				"newModule": "Nuovo modulo",
+				"list": "Elenco",
+				"gallery": "Galleria",
+				"statuses": {
+					"backlog": "Backlog",
+					"planned": "Pianificato",
+					"in-progress": "In corso",
+					"paused": "In pausa",
+					"completed": "Completato",
+					"cancelled": "Annullato"
 				},
-				"mentionsHeading": "2 nuove menzioni",
-				"openInbox": "Apri posta in arrivo",
-				"overdue": "In ritardo",
-				"subject": "Il tuo riepilogo giornaliero",
-				"subtitle": "Le tue attività aperte in ritardo o in scadenza nei prossimi 7 giorni, e le novità nella tua posta in arrivo.",
-				"tasks": {
-					"redirect": {
-						"due": "12 ott",
-						"project": "Sito web",
-						"title": "Correggere il redirect del login"
+				"items": {
+					"billing": {
+						"name": "Rinnovo della fatturazione",
+						"dates": "22 set – 14 nov"
 					},
-					"release": {
-						"due": "17 ott",
-						"project": "Manuale del team",
-						"title": "Preparare la bozza delle note di rilascio di ottobre"
+					"api": {
+						"name": "API pubblica v2",
+						"dates": "1 ott – 12 dic"
 					},
-					"webhooks": {
-						"due": "15 ott",
-						"project": "API della piattaforma",
-						"title": "Ritentare i webhook non riusciti"
+					"onboarding": {
+						"name": "Onboarding mobile",
+						"dates": "Inizia il 20 ott"
+					},
+					"search": {
+						"name": "Ricerca",
+						"dates": "4 ago – 31 ott"
+					},
+					"docs": {
+						"name": "Sito della documentazione",
+						"dates": "7 lug – 26 set"
+					},
+					"roles": {
+						"name": "Ruoli personalizzati",
+						"dates": "Nessuna data"
 					}
-				},
-				"title": "Il tuo riepilogo giornaliero",
-				"unread": "4 notifiche non lette nella tua posta in arrivo"
-			},
-			"docs": {
-				"access": "Workspace",
-				"callout": "Bloccare le modifiche alla pagina dei prezzi dal 22 ottobre.",
-				"collab": "Mira prepara gli screenshot e la cartella stampa entro giovedì.",
-				"dependsHeading": "Dipende da",
-				"dependsLead": "Non si rilascia nulla prima di",
-				"edited": "Modificato poco fa",
-				"introLead": "Lanciamo il nuovo sito web il 24 ottobre. Per domande, rivolgetevi a",
-				"live": "Live",
-				"mine": "Adam prepara la bozza dell'annuncio e verifica il testo con l'ufficio legale.",
-				"newPage": "Nuova pagina",
-				"ownersHeading": "Chi fa cosa",
-				"presence": "Persone su questa pagina: {{names}}",
-				"projectKey": "WEB",
-				"saved": "Salvato",
-				"slashCommands": {
-					"bulletList": "Elenco puntato",
-					"callout": "Riquadro",
-					"codeBlock": "Blocco di codice",
-					"divider": "Divisore",
-					"heading1": "Titolo 1",
-					"heading2": "Titolo 2",
-					"paragraph": "Testo",
-					"quote": "Citazione",
-					"taskList": "Elenco di cose da fare"
-				},
-				"slashEmpty": "Nessun comando",
-				"slashGroups": {
-					"insert": "Inserisci",
-					"lists": "Elenchi",
-					"text": "Testo"
-				},
-				"slashQuery": "riq",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "Pubblicare le note di rilascio"
-				},
-				"title": "Piano di lancio",
-				"tree": {
-					"launchPlan": "Piano di lancio",
-					"pressKit": "Cartella stampa",
-					"principles": "Principi di design",
-					"releaseNotes": "Note di rilascio",
-					"runbook": "Runbook del giorno del lancio"
-				},
-				"treeTitle": "Pagine"
+				}
 			},
 			"estimates": {
-				"active": "Attivo",
 				"system": "Punti",
 				"systemHint": "Valori in stile Fibonacci",
+				"active": "Attivo",
+				"values": "Valori",
 				"tasks": {
-					"export": "Aggiungere l'esportazione CSV ai report",
-					"invite": "Rivedere il testo dell'email di invito",
 					"redirect": "Correggere il redirect del login",
-					"webhooks": "Ritentare i webhook non riusciti"
-				},
-				"values": "Valori"
-			},
-			"home": {
-				"addLink": "Aggiungi link",
-				"addSticky": "Aggiungi nota adesiva",
-				"date": "Martedì 14 ottobre · 9:41",
-				"focus": {
-					"inbox": "Posta in arrivo",
-					"myWork": "Il tuo lavoro",
-					"open": "5 aperte",
-					"overdue": "1 in ritardo",
-					"stickies": "Note adesive",
-					"stickiesHint": "Note private, solo per te",
-					"unread": "3 non lette"
-				},
-				"greeting": "Buongiorno, {{name}}",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "Checklist di rilascio"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "Staging"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "Pagina di stato"
-					}
-				},
-				"manageWidgets": "Gestisci widget",
-				"notes": {
-					"reading": "Leggere l'RFC sulla cache prima di giovedì.",
-					"standup": "Stand-up alle 10: mostrare le nuove scorciatoie delle Richieste."
-				},
-				"placeholder": "Scrivi una nota o premi / per i comandi",
-				"quickLinks": "Link rapidi",
-				"recentItems": {
-					"page": "Piano di lancio",
-					"project": "Sito web",
-					"task": "Correggere il redirect del login"
-				},
-				"recents": "Recenti",
-				"recentTabs": {
-					"all": "Tutto",
-					"pages": "Pagine",
-					"projects": "Progetti",
-					"tasks": "Attività"
-				},
-				"recentTimes": {
-					"page": "1h",
-					"project": "2h",
-					"task": "10m"
-				},
-				"saving": "Salvataggio…",
-				"stickies": "Note adesive",
-				"typed": "Chiedere a Mira dei testi per il lancio, poi inviare le note di rilascio."
-			},
-			"inbox": {
-				"all": "Tutte",
-				"archive": "Archivia",
-				"custom": "Personalizzato…",
-				"items": {
-					"assigned": {
-						"task": "Ritentare i webhook non riusciti",
-						"time": "1h"
-					},
-					"commented": {
-						"preview": "Ora i pulsanti disabilitati superano il controllo.",
-						"task": "Verificare il contrasto dei colori nelle impostazioni",
-						"time": "1d"
-					},
-					"due": {
-						"task": "Correggere il redirect del login",
-						"time": "2h"
-					},
-					"mention": {
-						"preview": "@adam puoi controllare la riga dei totali prima di venerdì?",
-						"task": "Aggiungere l'esportazione CSV ai report",
-						"time": "5m"
-					},
-					"moved": {
-						"task": "Mettere in cache gli elenchi dei progetti sul server",
-						"time": "3h"
-					}
-				},
-				"markAllRead": "Segna tutte come lette",
-				"markRead": "Segna come letta",
-				"mentions": "Menzioni",
-				"presets": {
-					"oneDay": "1 giorno",
-					"oneWeek": "1 settimana",
-					"threeDays": "3 giorni",
-					"twoWeeks": "2 settimane"
-				},
-				"refresh": "Aggiorna",
-				"snooze": "Posticipa",
-				"snoozedToast": "Posticipata a domani alle 9:00",
-				"targets": {
-					"oneDay": "Domani, 9:00",
-					"oneWeek": "21 ott, 9:00",
-					"threeDays": "Ven, 9:00",
-					"twoWeeks": "28 ott, 9:00"
-				},
-				"verbs": {
-					"assigned": "ti ha assegnato",
-					"commented": "ha commentato",
-					"due": "Scade tra 1 giorno",
-					"mention": "ti ha menzionato in un commento",
-					"moved": "l'ha spostata da In corso a In revisione"
+					"export": "Aggiungere l'esportazione CSV ai report",
+					"webhooks": "Ritentare i webhook non riusciti",
+					"invite": "Rivedere il testo dell'email di invito"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "Colonna",
-					"description": "Porta questa richiesta sulla board come attività.",
-					"title": "Accetta {{key}}"
-				},
-				"acceptedBanner": "Accettata in {{column}} da {{name}} poco fa",
-				"acceptedInto": "In {{column}}",
-				"actions": {
-					"accept": "Accetta",
-					"cancel": "Annulla",
-					"decline": "Rifiuta",
-					"openTask": "Apri attività",
-					"reopen": "Riapri",
-					"snooze": "Posticipa"
-				},
-				"closed": "Chiuse",
-				"decline": {
-					"description": "La richiesta viene chiusa e resta fuori dalla board. Puoi riaprirla in seguito.",
-					"placeholder": "Perché non si procede?",
-					"reasonHint": "Chi ha inviato la richiesta lo vedrà nella notifica.",
-					"reasonLabel": "Motivo (facoltativo)",
-					"title": "Rifiutare {{key}}?",
-					"typed": "Fuori dal perimetro di questo trimestre: vogliamo meno distrazioni, non di più."
-				},
-				"declinedBanner": "Rifiutata da {{name}} poco fa",
-				"hints": {
-					"accept": "Accetta",
-					"decline": "Rifiuta",
-					"move": "Sposta",
-					"snooze": "Posticipa"
-				},
-				"labels": "Etichette",
 				"newRequest": "Nuova richiesta",
 				"open": "Aperte",
-				"priority": "Priorità",
-				"properties": "Proprietà",
-				"reason": "Motivo: {{note}}",
-				"requests": {
-					"guests": {
-						"body": "I clienti guardano la nostra board pubblica ma devono mandarci le loro note via email. Un box commenti per gli ospiti terrebbe tutto in un unico posto.",
-						"source": "Board pubblica",
-						"time": "3 ore fa",
-						"title": "Permettere agli ospiti di commentare le board condivise"
-					},
-					"invoices": {
-						"body": "L'amministrazione scarica le fatture ogni mese e le incolla in un documento. Un'esportazione PDF dalla pagina di fatturazione farebbe risparmiare un pomeriggio.",
-						"source": "Modulo",
-						"time": "1 ora fa",
-						"title": "Esportare le fatture in PDF"
-					},
-					"theme": {
-						"body": "Una piccola festa renderebbe più divertente chiudere le attività.",
-						"source": "Email",
-						"time": "20 minuti fa",
-						"title": "Lanciare coriandoli quando un'attività è fatta"
-					},
-					"weeks": {
-						"body": "Pianifichiamo per settimane di calendario. I numeri nella vista calendario ci aiuterebbero.",
-						"source": "Nell'app",
-						"time": "ieri",
-						"title": "Mostrare i numeri delle settimane nel calendario"
-					}
+				"closed": "Chiuse",
+				"hints": {
+					"move": "Sposta",
+					"accept": "Accetta",
+					"decline": "Rifiuta",
+					"snooze": "Posticipa"
+				},
+				"actions": {
+					"accept": "Accetta",
+					"decline": "Rifiuta",
+					"snooze": "Posticipa",
+					"openTask": "Apri attività",
+					"cancel": "Annulla",
+					"reopen": "Riapri"
 				},
 				"status": {
 					"accepted": "Accettata",
@@ -9889,402 +9817,512 @@
 					"pending": "In attesa"
 				},
 				"submittedBy": "Inviata da {{name}} {{time}}",
+				"via": "tramite {{source}}",
+				"acceptedInto": "In {{column}}",
+				"acceptedBanner": "Accettata in {{column}} da {{name}} poco fa",
+				"declinedBanner": "Rifiutata da {{name}} poco fa",
+				"reason": "Motivo: {{note}}",
 				"toast": "{{key}} accettata in {{column}}",
-				"via": "tramite {{source}}"
+				"properties": "Proprietà",
+				"priority": "Priorità",
+				"labels": "Etichette",
+				"accept": {
+					"title": "Accetta {{key}}",
+					"description": "Porta questa richiesta sulla board come attività.",
+					"column": "Colonna"
+				},
+				"decline": {
+					"title": "Rifiutare {{key}}?",
+					"description": "La richiesta viene chiusa e resta fuori dalla board. Puoi riaprirla in seguito.",
+					"reasonLabel": "Motivo (facoltativo)",
+					"reasonHint": "Chi ha inviato la richiesta lo vedrà nella notifica.",
+					"placeholder": "Perché non si procede?",
+					"typed": "Fuori dal perimetro di questo trimestre: vogliamo meno distrazioni, non di più."
+				},
+				"requests": {
+					"guests": {
+						"title": "Permettere agli ospiti di commentare le board condivise",
+						"body": "I clienti guardano la nostra board pubblica ma devono mandarci le loro note via email. Un box commenti per gli ospiti terrebbe tutto in un unico posto.",
+						"time": "3 ore fa",
+						"source": "Board pubblica"
+					},
+					"invoices": {
+						"title": "Esportare le fatture in PDF",
+						"body": "L'amministrazione scarica le fatture ogni mese e le incolla in un documento. Un'esportazione PDF dalla pagina di fatturazione farebbe risparmiare un pomeriggio.",
+						"time": "1 ora fa",
+						"source": "Modulo"
+					},
+					"theme": {
+						"title": "Lanciare coriandoli quando un'attività è fatta",
+						"body": "Una piccola festa renderebbe più divertente chiudere le attività.",
+						"time": "20 minuti fa",
+						"source": "Email"
+					},
+					"weeks": {
+						"title": "Mostrare i numeri delle settimane nel calendario",
+						"body": "Pianifichiamo per settimane di calendario. I numeri nella vista calendario ci aiuterebbero.",
+						"time": "ieri",
+						"source": "Nell'app"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "Integrato",
-				"channel": "#launch",
-				"connect": "Collega",
-				"connected": "Collegato",
+			"inbox": {
+				"all": "Tutte",
+				"mentions": "Menzioni",
+				"markAllRead": "Segna tutte come lette",
+				"markRead": "Segna come letta",
+				"archive": "Archivia",
+				"snooze": "Posticipa",
+				"custom": "Personalizzato…",
+				"presets": {
+					"oneDay": "1 giorno",
+					"threeDays": "3 giorni",
+					"oneWeek": "1 settimana",
+					"twoWeeks": "2 settimane"
+				},
+				"targets": {
+					"oneDay": "Domani, 9:00",
+					"threeDays": "Ven, 9:00",
+					"oneWeek": "21 ott, 9:00",
+					"twoWeeks": "28 ott, 9:00"
+				},
+				"snoozedToast": "Posticipata a domani alle 9:00",
+				"verbs": {
+					"mention": "ti ha menzionato in un commento",
+					"assigned": "ti ha assegnato",
+					"due": "Scade tra 1 giorno",
+					"moved": "l'ha spostata da In corso a In revisione",
+					"commented": "ha commentato"
+				},
 				"items": {
-					"api": {
-						"detail": "Descritta con OpenAPI",
-						"name": "API REST"
+					"mention": {
+						"task": "Aggiungere l'esportazione CSV ai report",
+						"preview": "@adam puoi controllare la riga dei totali prima di venerdì?",
+						"time": "5m"
 					},
-					"discord": {
-						"detail": "Aggiornamenti delle attività in un canale",
-						"name": "Discord"
+					"assigned": {
+						"task": "Ritentare i webhook non riusciti",
+						"time": "1h"
 					},
-					"gitea": {
-						"detail": "Issue, pull request, webhook",
-						"name": "Gitea"
+					"due": {
+						"task": "Correggere il redirect del login",
+						"time": "2h"
 					},
-					"github": {
-						"detail": "Sincronizzazione bidirezionale delle issue",
-						"name": "GitHub"
+					"moved": {
+						"task": "Mettere in cache gli elenchi dei progetti sul server",
+						"time": "3h"
 					},
-					"gotify": {
-						"detail": "Le tue notifiche come push",
-						"name": "Gotify"
+					"commented": {
+						"task": "Verificare il contrasto dei colori nelle impostazioni",
+						"preview": "Ora i pulsanti disabilitati superano il controllo.",
+						"time": "1d"
+					}
+				},
+				"refresh": "Aggiorna"
+			},
+			"home": {
+				"manageWidgets": "Gestisci widget",
+				"greeting": "Buongiorno, {{name}}",
+				"date": "Martedì 14 ottobre · 9:41",
+				"focus": {
+					"inbox": "Posta in arrivo",
+					"unread": "3 non lette",
+					"myWork": "Il tuo lavoro",
+					"open": "5 aperte",
+					"overdue": "1 in ritardo",
+					"stickies": "Note adesive",
+					"stickiesHint": "Note private, solo per te"
+				},
+				"quickLinks": "Link rapidi",
+				"addLink": "Aggiungi link",
+				"links": {
+					"release": {
+						"label": "Checklist di rilascio",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "Aggiornamenti delle attività in un canale",
-						"name": "Mattermost"
+					"status": {
+						"label": "Pagina di stato",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "Strumenti per agenti IA",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "Le tue notifiche come push",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "Aggiornamenti delle attività in un canale",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "Aggiornamenti in una chat o in un topic",
-						"name": "Telegram"
+					"staging": {
+						"label": "Staging",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "Recenti",
+				"recentTabs": {
+					"all": "Tutto",
+					"tasks": "Attività",
+					"projects": "Progetti",
+					"pages": "Pagine"
+				},
+				"recentItems": {
+					"task": "Correggere il redirect del login",
+					"page": "Piano di lancio",
+					"project": "Sito web"
+				},
+				"recentTimes": {
+					"task": "10m",
+					"page": "1h",
+					"project": "2h"
+				},
+				"stickies": "Note adesive",
+				"addSticky": "Aggiungi nota adesiva",
+				"placeholder": "Scrivi una nota o premi / per i comandi",
+				"saving": "Salvataggio…",
+				"notes": {
+					"standup": "Stand-up alle 10: mostrare le nuove scorciatoie delle Richieste.",
+					"reading": "Leggere l'RFC sulla cache prima di giovedì."
+				},
+				"typed": "Chiedere a Mira dei testi per il lancio, poi inviare le note di rilascio."
+			},
+			"yourWork": {
+				"title": "Il tuo lavoro",
+				"tabs": {
+					"summary": "Riepilogo",
+					"assigned": "Assegnate",
+					"created": "Create",
+					"subscribed": "Seguite"
+				},
+				"due": {
+					"today": "Oggi",
+					"tomorrow": "Domani",
+					"overdue": "12 ott",
+					"later": "24 ott"
+				},
+				"tasks": {
+					"redirect": "Correggere il redirect del login",
+					"webhooks": "Ritentare i webhook non riusciti",
+					"export": "Aggiungere l'esportazione CSV ai report",
+					"onboarding": "Scrivere la checklist di onboarding",
+					"invoices": "Esportare le fatture in PDF",
+					"weeks": "Mostrare i numeri delle settimane nel calendario",
+					"release": "Preparare la bozza delle note di rilascio di ottobre",
+					"contrast": "Verificare il contrasto dei colori nelle impostazioni",
+					"cache": "Mettere in cache gli elenchi dei progetti sul server",
+					"roles": "Ruoli personalizzati: matrice dei permessi",
+					"demo": "Preparare la demo del ciclo",
+					"shortcuts": "Documentare le scorciatoie di smistamento",
+					"retention": "Impostare la conservazione del registro di audit"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "Il tuo riepilogo giornaliero",
+				"title": "Il tuo riepilogo giornaliero",
+				"subtitle": "Le tue attività aperte in ritardo o in scadenza nei prossimi 7 giorni, e le novità nella tua posta in arrivo.",
+				"dueHeading": "In scadenza e in ritardo",
+				"overdue": "In ritardo",
+				"due": "Scadenza",
+				"mentionsHeading": "2 nuove menzioni",
+				"unread": "4 notifiche non lette nella tua posta in arrivo",
+				"openInbox": "Apri posta in arrivo",
+				"manage": "Gestisci le impostazioni delle notifiche",
+				"footer": "Ricevi questo riepilogo perché l'hai attivato.",
+				"tasks": {
+					"redirect": {
+						"title": "Correggere il redirect del login",
+						"due": "12 ott",
+						"project": "Sito web"
 					},
 					"webhooks": {
-						"detail": "JSON firmato verso qualsiasi endpoint",
-						"name": "Webhook"
+						"title": "Ritentare i webhook non riusciti",
+						"due": "15 ott",
+						"project": "API della piattaforma"
+					},
+					"release": {
+						"title": "Preparare la bozza delle note di rilascio di ottobre",
+						"due": "17 ott",
+						"project": "Manuale del team"
 					}
 				},
-				"subtitle": "Collega Margaya agli strumenti che il tuo team usa già.",
-				"title": "Integrazioni"
+				"mentions": {
+					"mira": "Mira Okafor ti ha menzionato",
+					"sam": "Sam Torres ti ha menzionato"
+				}
 			},
-			"jira": {
-				"back": "Indietro",
-				"cancel": "Annulla",
-				"column": "Colonna",
-				"contents": "18 commenti, 6 sotto-attività, 4 collegamenti tra issue",
-				"done": "Fatto",
-				"dropHint": "Trascina qui l'esportazione CSV di Jira",
-				"extras": "Sono arrivati anche 18 commenti, 6 sotto-attività e 4 collegamenti tra issue.",
-				"fileName": "jira-export.csv",
-				"importAction": "Importa 42 issue",
-				"importing": "Importazione di 42 issue…",
-				"issueCount": "42 issue",
-				"jiraStatus": "Stato in Jira",
-				"limits": "Fino a 5 MB e 5.000 issue per file.",
-				"next": "Avanti",
-				"result": "42 attività importate",
-				"selectFile": "Seleziona file",
-				"source": "Jira (esportazione CSV)",
-				"statuses": {
-					"done": {
-						"meta": "14 issue",
-						"name": "Fatto"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "Pagine",
+				"tree": {
+					"launchPlan": "Piano di lancio",
+					"pressKit": "Cartella stampa",
+					"runbook": "Runbook del giorno del lancio",
+					"releaseNotes": "Note di rilascio",
+					"principles": "Principi di design"
+				},
+				"newPage": "Nuova pagina",
+				"live": "Live",
+				"saved": "Salvato",
+				"access": "Workspace",
+				"edited": "Modificato poco fa",
+				"presence": "Persone su questa pagina: {{names}}",
+				"title": "Piano di lancio",
+				"introLead": "Lanciamo il nuovo sito web il 24 ottobre. Per domande, rivolgetevi a",
+				"ownersHeading": "Chi fa cosa",
+				"mine": "Adam prepara la bozza dell'annuncio e verifica il testo con l'ufficio legale.",
+				"collab": "Mira prepara gli screenshot e la cartella stampa entro giovedì.",
+				"slashQuery": "riq",
+				"slashGroups": {
+					"text": "Testo",
+					"lists": "Elenchi",
+					"insert": "Inserisci"
+				},
+				"slashCommands": {
+					"paragraph": "Testo",
+					"heading1": "Titolo 1",
+					"heading2": "Titolo 2",
+					"bulletList": "Elenco puntato",
+					"taskList": "Elenco di cose da fare",
+					"quote": "Citazione",
+					"callout": "Riquadro",
+					"codeBlock": "Blocco di codice",
+					"divider": "Divisore"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "Nessun comando",
+				"callout": "Bloccare le modifiche alla pagina dei prezzi dal 22 ottobre.",
+				"dependsHeading": "Dipende da",
+				"dependsLead": "Non si rilascia nulla prima di",
+				"task": {
+					"key": "WEB-31",
+					"title": "Pubblicare le note di rilascio"
+				}
+			},
+			"analytics": {
+				"title": "Analisi",
+				"workspaceAnalytics": "Analisi del workspace",
+				"tabs": {
+					"overview": "Panoramica",
+					"tasks": "Attività",
+					"cycles": "Cicli",
+					"modules": "Moduli",
+					"intake": "Richieste"
+				},
+				"allProjects": "Tutti i progetti",
+				"period": "Ultimi 30 giorni",
+				"kpis": {
+					"open": "Attività aperte",
+					"completed": "Completate",
+					"overdue": "In ritardo"
+				},
+				"chartTitle": "Grafico personalizzato",
+				"chartSubtitle": "Scegli cosa confrontare. I filtri qui sopra valgono anche qui.",
+				"xAxis": "Asse X",
+				"metric": "Metrica",
+				"tasks": "Attività",
+				"segment": "Segmento",
+				"none": "Nessuno",
+				"chart": "Grafico",
+				"table": "Tabella",
+				"dimensions": {
+					"status": "Stato",
+					"priority": "Priorità",
+					"assignee": "Assegnatario",
+					"label": "Etichetta"
+				},
+				"summary": "{{count}} attività per {{dimension}}"
+			},
+			"auditLog": {
+				"settingsTitle": "Impostazioni",
+				"areas": {
+					"account": "Account",
+					"workspace": "Workspace",
+					"members": "Membri",
+					"projects": "Progetti"
+				},
+				"nav": {
+					"general": "Generale",
+					"labels": "Etichette",
+					"roles": "Ruoli",
+					"webhooks": "Webhook",
+					"auditLog": "Registro di audit",
+					"exports": "Esportazioni",
+					"trash": "Eliminati di recente"
+				},
+				"title": "Registro di audit",
+				"subtitle": "Chi ha modificato membri, ruoli, chiavi API, webhook, integrazioni, impostazioni e progetti in questo workspace.",
+				"filters": {
+					"anyone": "Chiunque",
+					"allActions": "Tutte le azioni",
+					"anyTime": "Sempre"
+				},
+				"export": "Esporta CSV",
+				"columns": {
+					"time": "Ora",
+					"actor": "Autore",
+					"action": "Azione",
+					"target": "Oggetto"
+				},
+				"apiKey": "Chiave API",
+				"system": "Sistema",
+				"entries": {
+					"apiKey": {
+						"time": "Adesso",
+						"action": "Ha creato una chiave API",
+						"target": "Deploy CI",
+						"type": "Chiave API"
 					},
-					"inProgress": {
-						"meta": "9 issue",
-						"name": "In corso"
+					"integration": {
+						"time": "4 min fa",
+						"action": "Ha collegato un'integrazione",
+						"target": "Slack · #launch",
+						"type": "Integrazione"
 					},
-					"open": {
-						"meta": "14 issue",
-						"name": "Aperto"
+					"webhook": {
+						"time": "12 min fa",
+						"action": "Ha modificato un webhook",
+						"target": "Notifiche di deploy",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 issue",
-						"name": "Revisione del codice"
+					"role": {
+						"time": "3 ore fa",
+						"action": "Ha cambiato il ruolo di un membro",
+						"target": "Priya Nair",
+						"type": "Membro"
+					},
+					"publicBoard": {
+						"time": "Ieri",
+						"action": "Ha pubblicato una board pubblica",
+						"target": "Sito web",
+						"type": "Progetto"
+					},
+					"purge": {
+						"time": "2 giorni fa",
+						"action": "Ha eliminato definitivamente attività dal cestino",
+						"target": "App mobile",
+						"type": "Progetto"
+					},
+					"import": {
+						"time": "3 giorni fa",
+						"action": "Ha importato attività",
+						"target": "API della piattaforma",
+						"type": "Progetto"
 					}
 				},
-				"statusesTitle": "Stati",
-				"steps": {
-					"import": "Importa",
-					"map": "Mappa",
-					"upload": "Carica"
+				"keyActor": "Bot dei rilasci"
+			},
+			"trash": {
+				"settings": "Impostazioni",
+				"nav": {
+					"general": "Generale",
+					"workflow": "Flusso di lavoro",
+					"features": "Funzionalità",
+					"integrations": "Integrazioni",
+					"visibility": "Visibilità",
+					"trash": "Eliminati di recente"
 				},
-				"title": "Importa da Jira"
+				"title": "Eliminati di recente",
+				"subtitle": "Le attività eliminate restano qui finché non vengono eliminate definitivamente. Ripristinando un'attività tornano anche le sotto-attività eliminate insieme a lei.",
+				"search": "Cerca attività eliminate",
+				"emptyTrash": "Svuota cestino",
+				"restore": "Ripristina",
+				"deletedBy": "Eliminata da {{name}} {{time}}",
+				"purgeOn": "Eliminazione definitiva prevista il {{date}}",
+				"empty": "Nessuna attività eliminata",
+				"restored": "Attività ripristinata",
+				"items": {
+					"pricing": {
+						"title": "Aggiornare la tabella dei prezzi",
+						"detail": "con 2 sotto-attività",
+						"time": "2 minuti fa",
+						"purge": "13 nov"
+					},
+					"banner": {
+						"title": "Rimuovere il vecchio banner dei cookie",
+						"time": "ieri",
+						"purge": "12 nov"
+					},
+					"legacy": {
+						"title": "Dismettere il vecchio tema del blog",
+						"time": "6 giorni fa",
+						"purge": "7 nov"
+					}
+				}
+			},
+			"integrations": {
+				"title": "Integrazioni",
+				"subtitle": "Collega Margaya agli strumenti che il tuo team usa già.",
+				"connect": "Collega",
+				"connected": "Collegato",
+				"builtIn": "Integrato",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "Sincronizzazione bidirezionale delle issue"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issue, pull request, webhook"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "Aggiornamenti delle attività in un canale"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "Aggiornamenti delle attività in un canale"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "Aggiornamenti in una chat o in un topic"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "Aggiornamenti delle attività in un canale"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "Le tue notifiche come push"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "Le tue notifiche come push"
+					},
+					"webhooks": {
+						"name": "Webhook",
+						"detail": "JSON firmato verso qualsiasi endpoint"
+					},
+					"api": {
+						"name": "API REST",
+						"detail": "Descritta con OpenAPI"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "Strumenti per agenti IA"
+					}
+				}
+			},
+			"api": {
+				"title": "Crea un'attività",
+				"host": "https://margaya.example.com",
+				"taskTitle": "Pubblicare la checklist del lancio",
+				"response": "200 OK · restituisce l'attività creata",
+				"copy": "Copia",
+				"copied": "Copiato",
+				"reference": "Apri il riferimento API"
 			},
 			"mcp": {
 				"agent": "Agente",
 				"connected": "Collegato a Margaya tramite MCP",
 				"placeholder": "Chiedi all'agente…",
-				"prompt": "Crea tre attività per la checklist del lancio",
-				"reply": "Fatto. Ci sono tre attività in Sito web, sotto Da fare.",
 				"send": "Invia",
-				"tasks": {
-					"announcement": "Scrivere l'annuncio del lancio",
-					"monitoring": "Configurare il monitoraggio della pagina di stato",
-					"pressKit": "Preparare la cartella stampa"
-				},
+				"prompt": "Crea tre attività per la checklist del lancio",
 				"tool": "create_task",
 				"toolDone": "Fatto",
-				"via": "via MCP"
-			},
-			"modules": {
-				"gallery": "Galleria",
-				"items": {
-					"api": {
-						"dates": "1 ott – 12 dic",
-						"name": "API pubblica v2"
-					},
-					"billing": {
-						"dates": "22 set – 14 nov",
-						"name": "Rinnovo della fatturazione"
-					},
-					"docs": {
-						"dates": "7 lug – 26 set",
-						"name": "Sito della documentazione"
-					},
-					"onboarding": {
-						"dates": "Inizia il 20 ott",
-						"name": "Onboarding mobile"
-					},
-					"roles": {
-						"dates": "Nessuna data",
-						"name": "Ruoli personalizzati"
-					},
-					"search": {
-						"dates": "4 ago – 31 ott",
-						"name": "Ricerca"
-					}
-				},
-				"list": "Elenco",
-				"newModule": "Nuovo modulo",
-				"statuses": {
-					"backlog": "Backlog",
-					"cancelled": "Annullato",
-					"completed": "Completato",
-					"in-progress": "In corso",
-					"paused": "In pausa",
-					"planned": "Pianificato"
-				}
-			},
-			"palette": {
-				"empty": "Nessun risultato.",
-				"footer": {
-					"navigate": "Naviga",
-					"open": "Apri"
-				},
-				"groups": {
-					"commands": "Comandi",
-					"suggestions": "Suggerimenti",
-					"thisTask": "Questa attività"
-				},
-				"items": {
-					"assignees": "Cambia assegnatari…",
-					"createTask": "Crea attività",
-					"darkTheme": "Tema scuro",
-					"home": "Home",
-					"inbox": "Vai alla posta in arrivo",
-					"labels": "Cambia etichette…",
-					"myWork": "Il tuo lavoro",
-					"newSticky": "Nuova nota adesiva",
-					"priority": "Cambia priorità…",
-					"shortcuts": "Scorciatoie da tastiera",
-					"status": "Cambia stato…"
-				},
-				"placeholder": "Cerca o vai a…",
-				"placeholderActions": "Esegui un'azione…",
-				"prefixes": {
-					"actions": "Azioni",
-					"people": "Persone",
-					"places": "Luoghi",
-					"tasks": "Attività"
-				},
-				"statusPicker": "Cambia stato…",
-				"taskDescription": "I visitatori dovrebbero trovare risposte senza uscire dal centro assistenza. Indicizza gli articoli e mostra i risultati migliori mentre digitano.",
-				"toast": "Stato cambiato",
-				"typed": "> stato"
-			},
-			"planning": {
-				"doneOfScope": "{{done}}/{{scope}} fatte",
-				"estimate": "Stima",
-				"groups": {
-					"backlog": "Backlog",
-					"completed": "Completate",
-					"started": "Avviate",
-					"unstarted": "Non avviate"
-				},
-				"points": "{{value}} pt",
-				"pointsTotal": "{{completed}} / {{total}} pt",
-				"sections": {
-					"cycles": "Cicli",
-					"intake": "Richieste",
-					"modules": "Moduli",
-					"tasks": "Attività"
-				}
-			},
-			"publicBoard": {
-				"badge": "Pubblica",
-				"cancel": "Annulla",
-				"close": "Chiudi",
-				"columns": {
-					"inProgress": "In corso",
-					"planned": "Pianificato",
-					"shipped": "Rilasciato"
-				},
-				"description": "Ciò che stiamo per costruire. Vota ciò che conta per te.",
-				"detailsLabel": "Dettagli",
-				"detailsPlaceholder": "Aggiungi contesto, passaggi o esempi (facoltativo)",
-				"dialogTitle": "Invia una richiesta a {{project}}",
-				"downvote": "Vota contro ({{count}})",
-				"myRequests": "Le mie richieste",
-				"note": "Il team esamina le richieste prima che arrivino sulla board.",
-				"poweredBy": "Realizzato con Margaya",
-				"search": "Cerca attività",
-				"send": "Invia richiesta",
-				"sent": "Richiesta inviata",
-				"submit": "Invia una richiesta",
+				"reply": "Fatto. Ci sono tre attività in Sito web, sotto Da fare.",
+				"via": "via MCP",
 				"tasks": {
-					"commentHooks": "Webhook per i nuovi commenti",
-					"darkMode": "Modalità scura per la documentazione",
-					"export": "Esportazione CSV dei report",
-					"offline": "Modalità offline nell'app mobile",
-					"search": "Ricerca più veloce tra i progetti",
-					"sso": "Accesso con single sign-on"
-				},
-				"title": "Roadmap del sito web",
-				"titleLabel": "Titolo",
-				"titlePlaceholder": "Cosa dovrebbe sapere il team?",
-				"typed": "Esportare una board in PDF",
-				"upvote": "Vota a favore ({{count}})",
-				"votes": "Voti"
-			},
-			"trash": {
-				"deletedBy": "Eliminata da {{name}} {{time}}",
-				"empty": "Nessuna attività eliminata",
-				"emptyTrash": "Svuota cestino",
-				"items": {
-					"banner": {
-						"purge": "12 nov",
-						"time": "ieri",
-						"title": "Rimuovere il vecchio banner dei cookie"
-					},
-					"legacy": {
-						"purge": "7 nov",
-						"time": "6 giorni fa",
-						"title": "Dismettere il vecchio tema del blog"
-					},
-					"pricing": {
-						"detail": "con 2 sotto-attività",
-						"purge": "13 nov",
-						"time": "2 minuti fa",
-						"title": "Aggiornare la tabella dei prezzi"
-					}
-				},
-				"nav": {
-					"features": "Funzionalità",
-					"general": "Generale",
-					"integrations": "Integrazioni",
-					"trash": "Eliminati di recente",
-					"visibility": "Visibilità",
-					"workflow": "Flusso di lavoro"
-				},
-				"purgeOn": "Eliminazione definitiva prevista il {{date}}",
-				"restore": "Ripristina",
-				"restored": "Attività ripristinata",
-				"search": "Cerca attività eliminate",
-				"settings": "Impostazioni",
-				"subtitle": "Le attività eliminate restano qui finché non vengono eliminate definitivamente. Ripristinando un'attività tornano anche le sotto-attività eliminate insieme a lei.",
-				"title": "Eliminati di recente"
-			},
-			"viewCalendar": {
-				"modeLabel": "Modalità calendario",
-				"month": "Mese",
-				"monthLabel": "Ottobre 2026",
-				"next": "Successivo",
-				"previous": "Precedente",
-				"today": "Oggi",
-				"week": "Settimana",
-				"weekdays": {
-					"fri": "ven",
-					"mon": "lun",
-					"sat": "sab",
-					"sun": "dom",
-					"thu": "gio",
-					"tue": "mar",
-					"wed": "mer"
-				},
-				"weekends": "Mostra i weekend",
-				"weekLabel": "12 ott – 18 ott 2026"
-			},
-			"viewGantt": {
-				"conflict": "Conflitto di dipendenze",
-				"month": "Mese",
-				"periodEndMonth": "– 10 gen 2027",
-				"periodEndQuarter": "– 11 apr 2027",
-				"periodEndWeek": "– 8 nov 2026",
-				"periodStart": "12 ott 2026",
-				"quarter": "Trimestre",
-				"range": "{{start}} – {{end}}",
-				"search": "Cerca attività…",
-				"taskHeader": "Attività",
-				"today": "Oggi",
-				"week": "Settimana",
-				"zoomLabel": "Zoom"
-			},
-			"viewList": {
-				"actions": "Azioni",
-				"clearSelection": "Annulla selezione",
-				"moveToBacklog": "Sposta nel backlog",
-				"select": "Seleziona {{key}}",
-				"selected": "{{number}} selezionate",
-				"setDueDate": "Imposta scadenza"
-			},
-			"views": {
-				"cycle": "Ciclo 14",
-				"date": "{{day}} {{month}}",
-				"layout": {
-					"board": "Board",
-					"label": "Layout",
-					"list": "Elenco"
-				},
-				"months": {
-					"nov": "nov",
-					"oct": "ott",
-					"sep": "set"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "Correggere l'ordine del focus nelle finestre di dialogo",
-					"avatars": "Caricare le foto profilo",
-					"invoices": "Esportare le fatture in CSV",
-					"latency": "Ridurre i tempi di caricamento della dashboard",
-					"onboarding": "Rifinire la checklist di onboarding",
-					"release": "Scrivere le note di rilascio della 2.4",
-					"search": "Aggiungere la ricerca al centro assistenza",
-					"sitemap": "Generare la sitemap",
-					"tokens": "Ruotare i token API"
+					"announcement": "Scrivere l'annuncio del lancio",
+					"pressKit": "Preparare la cartella stampa",
+					"monitoring": "Configurare il monitoraggio della pagina di stato"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "Assegnatari",
-					"cycle": "Ciclo",
-					"dueDate": "Scadenza",
-					"labels": "Etichette",
-					"priority": "Priorità",
-					"status": "Stato"
-				},
-				"priorityPicker": "Cambia priorità…",
-				"select": "Seleziona {{key}}",
-				"task": "Attività"
-			},
-			"yourWork": {
-				"due": {
-					"later": "24 ott",
-					"overdue": "12 ott",
-					"today": "Oggi",
-					"tomorrow": "Domani"
-				},
-				"tabs": {
-					"assigned": "Assegnate",
-					"created": "Create",
-					"subscribed": "Seguite",
-					"summary": "Riepilogo"
-				},
-				"tasks": {
-					"cache": "Mettere in cache gli elenchi dei progetti sul server",
-					"contrast": "Verificare il contrasto dei colori nelle impostazioni",
-					"export": "Aggiungere l'esportazione CSV ai report",
-					"invoices": "Esportare le fatture in PDF",
-					"onboarding": "Scrivere la checklist di onboarding",
-					"redirect": "Correggere il redirect del login",
-					"release": "Preparare la bozza delle note di rilascio di ottobre",
-					"roles": "Ruoli personalizzati: matrice dei permessi",
-					"webhooks": "Ritentare i webhook non riusciti",
-					"weeks": "Mostrare i numeri delle settimane nel calendario",
-					"demo": "Preparare la demo del ciclo",
-					"retention": "Impostare la conservazione del registro di audit",
-					"shortcuts": "Documentare le scorciatoie di smistamento"
-				},
-				"title": "Il tuo lavoro"
 			},
 			"ask": {
 				"title": "Chiedi all'IA",
@@ -10330,210 +10368,143 @@
 					"pricing": "Aggiornare la pagina dei prezzi",
 					"mobileMenu": "Correggere il menu mobile"
 				}
+			},
+			"jira": {
+				"title": "Importa da Jira",
+				"source": "Jira (esportazione CSV)",
+				"steps": {
+					"upload": "Carica",
+					"map": "Mappa",
+					"import": "Importa"
+				},
+				"dropHint": "Trascina qui l'esportazione CSV di Jira",
+				"selectFile": "Seleziona file",
+				"limits": "Fino a 5 MB e 5.000 issue per file.",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 issue",
+				"contents": "18 commenti, 6 sotto-attività, 4 collegamenti tra issue",
+				"statusesTitle": "Stati",
+				"jiraStatus": "Stato in Jira",
+				"column": "Colonna",
+				"statuses": {
+					"open": {
+						"name": "Aperto",
+						"meta": "14 issue"
+					},
+					"inProgress": {
+						"name": "In corso",
+						"meta": "9 issue"
+					},
+					"review": {
+						"name": "Revisione del codice",
+						"meta": "5 issue"
+					},
+					"done": {
+						"name": "Fatto",
+						"meta": "14 issue"
+					}
+				},
+				"next": "Avanti",
+				"back": "Indietro",
+				"cancel": "Annulla",
+				"importAction": "Importa 42 issue",
+				"importing": "Importazione di 42 issue…",
+				"result": "42 attività importate",
+				"extras": "Sono arrivati anche 18 commenti, 6 sotto-attività e 4 collegamenti tra issue.",
+				"done": "Fatto"
+			},
+			"publicBoard": {
+				"title": "Roadmap del sito web",
+				"badge": "Pubblica",
+				"description": "Ciò che stiamo per costruire. Vota ciò che conta per te.",
+				"search": "Cerca attività",
+				"submit": "Invia una richiesta",
+				"poweredBy": "Realizzato con Margaya",
+				"columns": {
+					"planned": "Pianificato",
+					"inProgress": "In corso",
+					"shipped": "Rilasciato"
+				},
+				"tasks": {
+					"sso": "Accesso con single sign-on",
+					"offline": "Modalità offline nell'app mobile",
+					"export": "Esportazione CSV dei report",
+					"commentHooks": "Webhook per i nuovi commenti",
+					"darkMode": "Modalità scura per la documentazione",
+					"search": "Ricerca più veloce tra i progetti"
+				},
+				"votes": "Voti",
+				"upvote": "Vota a favore ({{count}})",
+				"downvote": "Vota contro ({{count}})",
+				"close": "Chiudi",
+				"dialogTitle": "Invia una richiesta a {{project}}",
+				"titleLabel": "Titolo",
+				"titlePlaceholder": "Cosa dovrebbe sapere il team?",
+				"detailsLabel": "Dettagli",
+				"detailsPlaceholder": "Aggiungi contesto, passaggi o esempi (facoltativo)",
+				"note": "Il team esamina le richieste prima che arrivino sulla board.",
+				"cancel": "Annulla",
+				"send": "Invia richiesta",
+				"sent": "Richiesta inviata",
+				"typed": "Esportare una board in PDF",
+				"myRequests": "Le mie richieste"
+			},
+			"plant": {
+				"place": "Reparto",
+				"site": "Stabilimento 1",
+				"live": "In diretta",
+				"order": {
+					"number": "WO-00042",
+					"due": "Scade venerdì",
+					"item": "Staffa, acciaio",
+					"operation": "Saldatura · Cella di saldatura 2",
+					"progress": "{{done}} buoni su {{total}}",
+					"report": "Dichiara 10 buoni",
+					"pause": "Pausa"
+				},
+				"stock": {
+					"title": "Scorte",
+					"lot": "Lotto L-2412-07 · Scaffale B-03",
+					"inStock": "{{count}} in magazzino"
+				},
+				"centers": {
+					"title": "Centri di lavoro",
+					"names": {
+						"press": "Pressa 4",
+						"weld": "Cella di saldatura 2",
+						"paint": "Linea di verniciatura",
+						"cnc": "CNC 2"
+					},
+					"states": {
+						"running": "In funzione",
+						"idle": "Inattiva",
+						"down": "Ferma"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2: mandrino fermo",
+					"by": "Aperto dal segnale della macchina, proprio ora"
+				},
+				"toast": "10 pezzi buoni dichiarati e messi a magazzino",
+				"queue": {
+					"title": "Prossimi alla Cella di saldatura 2",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "Telaio, posteriore",
+							"start": "Inizio alle 13:30"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "Piastra cerniera",
+							"start": "Inizio alle 15:10"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "Integrazioni con chat e Git, webhook, una API REST documentata, MCP per gli agenti e importazione da Jira.",
-				"eyebrow": "Automatizza e collega",
-				"title": "Collega Margaya agli strumenti che usi già."
-			},
-			"docs": {
-				"description": "Scrivi con il team in tempo reale, inserisci blocchi con una barra e menziona le attività direttamente nel testo.",
-				"eyebrow": "Documenti",
-				"title": "Pagine accanto al lavoro."
-			},
-			"facts": {
-				"api": {
-					"detail": "REST con OpenAPI",
-					"title": "API e MCP"
-				},
-				"label": "Margaya in breve",
-				"languages": {
-					"detail": "Interfaccia tradotta",
-					"title": "20 lingue"
-				},
-				"openSource": {
-					"detail": "Licenza AGPL-3.0",
-					"title": "Open source"
-				},
-				"selfHosted": {
-					"detail": "Docker o Helm",
-					"title": "Self-hosted"
-				},
-				"singleServer": {
-					"detail": "Redis è facoltativo",
-					"title": "Basta un server"
-				},
-				"ai": {
-					"title": "L'IA alle tue condizioni",
-					"detail": "Disattivata di default, con il tuo modello"
-				}
-			},
-			"faq": {
-				"eyebrow": "Domande frequenti",
-				"items": {
-					"api": {
-						"answer": "Ogni istanza ha una API REST descritta con OpenAPI, oltre a chiavi API e webhook in uscita. Un endpoint MCP integrato permette agli agenti IA di leggere e aggiornare le attività per conto della persona che li ha autorizzati.",
-						"question": "C'è un'API? Funziona con gli agenti IA?"
-					},
-					"cost": {
-						"answer": "Il self-hosting di Margaya con licenza AGPL-3.0 è gratuito, con tutte le funzionalità incluse. Le aziende che devono usarlo senza le condizioni dell'AGPL, ad esempio per mantenere private le proprie modifiche, possono acquistare una licenza commerciale.",
-						"question": "Quanto costa?"
-					},
-					"data": {
-						"answer": "Tuoi. Margaya gira solo sul tuo server, quindi nulla esce dalla tua infrastruttura e noi non riceviamo alcun dato. Puoi esportare le attività in CSV, Excel o JSON in qualsiasi momento.",
-						"question": "Di chi sono i miei dati?"
-					},
-					"jira": {
-						"answer": "Sì. Importa il file CSV esportato da Jira, poi mappa stati, priorità e persone sul tuo progetto. Margaya non si collega mai al tuo sito Jira, quindi non serve alcun token Jira. Per altri strumenti c'è un'importazione CSV generica.",
-						"question": "Posso portare il mio lavoro da Jira?"
-					},
-					"languages": {
-						"answer": "L'interfaccia è disponibile in 20 lingue e ognuno può scegliere la propria.",
-						"question": "Quali lingue supporta l'app?"
-					},
-					"license": {
-						"answer": "La GNU AGPL-3.0. Puoi usare, modificare e ospitare Margaya gratuitamente. Se lo modifichi e lo rendi utilizzabile da altri tramite una rete, pubblichi le tue modifiche con la stessa licenza. Per usare Margaya senza queste condizioni, ad esempio per mantenere private le tue modifiche o integrarlo in un prodotto chiuso, puoi ottenere una licenza commerciale. Single sign-on, registro di audit, API e MCP sono tutti nella versione open source.",
-						"question": "Con quale licenza è distribuito Margaya?"
-					},
-					"redis": {
-						"answer": "No. Un singolo server funziona senza Redis. Redis è facoltativo e serve solo se esegui più istanze dell'API e vuoi che gli aggiornamenti in tempo reale arrivino a ognuna di esse.",
-						"question": "Mi servono Redis o altri servizi aggiuntivi?"
-					},
-					"selfHost": {
-						"answer": "Sì. Eseguilo con Docker Compose su un singolo server o su Kubernetes con il chart Helm ufficiale. Ti servono un container applicativo e un database PostgreSQL. La guida all'installazione copre variabili d'ambiente, storage e reverse proxy.",
-						"question": "Posso ospitare Margaya da solo?"
-					},
-					"ai": {
-						"question": "Margaya ha l'IA, ed è attiva di default?",
-						"answer": "Sì, e no. Chiedi all'IA, la modalità Crea, l'aiuto alla scrittura, i suggerimenti di smistamento e gli agenti IA sono integrati, ma restano disattivati finché un amministratore dell'istanza non collega un modello e un workspace non attiva l'IA. Ogni modifica proposta dall'IA ti viene mostrata prima e si può annullare."
-					},
-					"aiData": {
-						"question": "Quali modelli di IA posso usare, e dove finiscono i miei dati?",
-						"answer": "Usa Claude, o qualsiasi modello compatibile con OpenAI che esegui tu, come Ollama o vLLM. Con l'instradamento solo locale nulla esce dalla tua rete. Margaya invia solo ciò che la persona che chiede può già vedere, non conserva prompt né risposte a meno che tu non attivi la cronologia sul server, e registra i conteggi di utilizzo per i budget."
-					},
-					"manufacturing": {
-						"question": "Posso gestire una fabbrica con Margaya?",
-						"answer": "Sì. Un workspace può attivare app per articoli, magazzino, acquisti, produzione, qualità, manutenzione, vendite e assistenza, una alla volta. Condividono le stesse attività, pagine, accessi e autorizzazioni. Un team che non produce nulla non le vede mai."
-					}
-				},
-				"title": "Domande, risposte chiare"
-			},
-			"finalCta": {
-				"description": "Esegui Margaya sul tuo server oggi stesso, gratuito e open source con licenza AGPL-3.0.",
-				"note": "È disponibile una licenza commerciale se devi usare Margaya senza le condizioni dell'AGPL.",
-				"primary": "Installalo tu",
-				"secondary": "Leggi la documentazione",
-				"title": "Dedica il tuo tempo al lavoro, non allo strumento."
-			},
-			"manufacturing": {
-				"eyebrow": "Margaya per la produzione",
-				"title": "Gestisci lo stabilimento dallo stesso posto.",
-				"description": "Attiva le app di stabilimento quando ti servono. Pianifica i lavori, realizzali in reparto, traccia scorte e lotti, tieni sotto controllo qualità e macchine, e vendi e assisti ciò che produci. Tutto sul tuo server.",
-				"cta": "Leggi la guida alla produzione",
-				"items": {
-					"plan": {
-						"title": "Pianifica",
-						"body": "Gli articoli con i loro componenti e le loro fasi diventano ordini di produzione, pianificati sulle ore reali di ogni centro di lavoro."
-					},
-					"make": {
-						"title": "Produci",
-						"body": "Gli operatori avviano, dichiarano e chiudono il lavoro da telefono, tablet o schermo condiviso, con istruzioni passo passo."
-					},
-					"stock": {
-						"title": "Scorte e lotti",
-						"body": "Ricevi, sposta e conta le scorte, e traccia ogni lotto e numero di serie dal fornitore al cliente."
-					},
-					"quality": {
-						"title": "Qualità",
-						"body": "Registra cosa è andato storto, blocca il materiale coinvolto e tieni tarati i tuoi strumenti di misura."
-					},
-					"maintenance": {
-						"title": "Manutenzione",
-						"body": "Ripara i guasti in fretta, pianifica la manutenzione preventiva e vedi quali macchine sono ferme in questo momento."
-					},
-					"sell": {
-						"title": "Vendita e assistenza",
-						"body": "Prepara offerte, ricevi ordini, spedisci e fattura, poi ripara e assisti ciò che hanno i tuoi clienti."
-					},
-					"live": {
-						"title": "Schermi di reparto in tempo reale",
-						"body": "Bacheche, dashboard e schermi a parete cambiano nell'istante in cui qualcuno dichiara del lavoro o una macchina si ferma."
-					},
-					"models": {
-						"title": "Modelli 3D",
-						"body": "Apri file STEP e altri file CAD nel browser, controlla peso e dimensioni e prepara una distinta base dalle parti."
-					},
-					"ai": {
-						"title": "IA facoltativa",
-						"body": "Spenta finché non la attivi per un'app. Prepara bozze dai tuoi documenti e piani, e una persona approva ogni modifica."
-					},
-					"server": {
-						"title": "Sul tuo server",
-						"body": "Disegni, prezzi e dati di produzione restano con te. I costi sono visibili solo a chi è autorizzato a vederli."
-					}
-				},
-				"scene": {
-					"caption": "Il reparto in diretta: dichiari i pezzi e sono già a magazzino. Una macchina si ferma e si apre un ordine di manutenzione.",
-					"description": "Uno schermo di reparto per lo stabilimento 1. Un operatore dichiara 10 pezzi buoni sull'ordine di produzione WO-00042, che mostra 42 buoni su 50, e le scorte passano da 120 a 130. Poi la macchina CNC 2 si ferma da sola, il suo stato diventa Ferma e compare l'ordine di manutenzione MO-00017."
-				},
-				"demo": {
-					"place": "Reparto",
-					"site": "Stabilimento 1",
-					"live": "In diretta",
-					"order": {
-						"number": "WO-00042",
-						"due": "Scade venerdì",
-						"item": "Staffa, acciaio",
-						"operation": "Saldatura · Cella di saldatura 2",
-						"progress": "{{done}} buoni su {{total}}",
-						"report": "Dichiara 10 buoni",
-						"pause": "Pausa"
-					},
-					"stock": {
-						"title": "Scorte",
-						"lot": "Lotto L-2412-07 · Scaffale B-03",
-						"inStock": "{{count}} in magazzino"
-					},
-					"centers": {
-						"title": "Centri di lavoro",
-						"names": {
-							"press": "Pressa 4",
-							"weld": "Cella di saldatura 2",
-							"paint": "Linea di verniciatura",
-							"cnc": "CNC 2"
-						},
-						"states": {
-							"running": "In funzione",
-							"idle": "Inattiva",
-							"down": "Ferma"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2: mandrino fermo",
-						"by": "Aperto dal segnale della macchina, proprio ora"
-					},
-					"toast": "10 pezzi buoni dichiarati e messi a magazzino",
-					"queue": {
-						"title": "Prossimi alla Cella di saldatura 2",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "Telaio, posteriore",
-								"start": "Inizio alle 13:30"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "Piastra cerniera",
-								"start": "Inizio alle 15:10"
-							}
-						}
-					}
-				},
-				"tour": "Scopri cosa include"
-			},
 			"hero": {
 				"title": "Pianifica il lavoro.",
 				"titleAccent": "Salta la burocrazia.",
@@ -10541,382 +10512,474 @@
 				"primaryCta": "Inizia",
 				"secondaryCta": "Ospitalo tu"
 			},
-			"insight": {
-				"description": "Crea grafici dalle tue attività, segui il registro di audit e ripristina qualsiasi cosa dal cestino.",
-				"eyebrow": "Visibilità e fiducia",
-				"title": "Scopri cosa è cambiato e annulla ciò che non doveva succedere."
-			},
-			"keyboard": {
-				"description": "Premi Ctrl K per cercare, spostarti ed eseguire comandi. Per il resto basta un tasto.",
-				"eyebrow": "Tastiera prima di tutto",
-				"title": "Tutto a portata di scorciatoia.",
-				"groups": {
-					"commandBar": "Nella barra dei comandi",
-					"create": "Crea",
-					"general": "Generale",
-					"navigate": "Spostati",
-					"task": "L'attività aperta",
-					"views": "Cambia layout"
+			"facts": {
+				"label": "Margaya in breve",
+				"openSource": {
+					"title": "Open source",
+					"detail": "Licenza AGPL-3.0"
 				},
-				"items": {
-					"actions": "Esegui un'azione",
-					"assignees": "Cambia gli assegnatari",
-					"assignSelf": "Assegnati o rimuovi l'assegnazione",
+				"selfHosted": {
+					"title": "Self-hosted",
+					"detail": "Docker o Helm"
+				},
+				"languages": {
+					"title": "20 lingue",
+					"detail": "Interfaccia tradotta"
+				},
+				"api": {
+					"title": "API e MCP",
+					"detail": "REST con OpenAPI"
+				}
+			},
+			"views": {
+				"eyebrow": "Viste",
+				"title": "Un progetto, cinque modi di guardarlo.",
+				"description": "Board, elenco, foglio di calcolo, calendario e Gantt condividono le stesse attività: cambiare vista non significa mai copiare lavoro.",
+				"tabsLabel": "Layout del progetto",
+				"tabs": {
 					"board": "Board",
-					"calendar": "Calendario",
-					"capture": "Aggiungi un'attività nella board o nell'elenco",
-					"createProject": "Crea un progetto",
-					"createTask": "Crea un'attività",
-					"dueDate": "Cambia la scadenza",
-					"gantt": "Gantt",
-					"help": "Mostra tutte le scorciatoie",
-					"home": "Vai alla Home",
-					"inbox": "Apri la posta in arrivo",
-					"labels": "Cambia le etichette",
 					"list": "Elenco",
-					"myWork": "Vai a Il tuo lavoro",
-					"next": "Attività successiva",
-					"open": "Apri l'attività selezionata",
-					"palette": "Apri la barra dei comandi",
-					"panel": "Mostra o nascondi il pannello laterale",
-					"people": "Trova una persona",
-					"places": "Vai a un luogo",
-					"previous": "Attività precedente",
-					"priority": "Cambia la priorità",
-					"search": "Cerca",
-					"select": "Seleziona l'attività evidenziata",
 					"spreadsheet": "Foglio di calcolo",
-					"status": "Cambia lo stato",
-					"tasks": "Trova un'attività per chiave o titolo",
-					"ask": "Apri Chiedi all'IA"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "Scorciatoie da tastiera",
-				"then": "poi"
+					"calendar": "Calendario",
+					"gantt": "Gantt"
+				}
 			},
-			"nav": {
-				"closeMenu": "Chiudi menu",
-				"docs": "Documentazione",
-				"features": "Funzionalità",
-				"getStarted": "Inizia",
-				"github": "GitHub",
-				"home": "Home di Margaya",
+			"plan": {
+				"eyebrow": "Pianifica",
+				"title": "Cicli, moduli e stime, quando ti servono.",
+				"description": "Raggruppa il lavoro in finestre temporali e temi, e segui i progressi in tempo reale. Le attività di routine restano leggere come prima."
+			},
+			"ai": {
+				"eyebrow": "IA",
+				"title": "Chiedi. Lascia che crei. Tu confermi.",
+				"description": "Chiedi all'IA risponde partendo dalle tue attività in tempo reale, con grafici e le attività che ha usato. La modalità Crea trasforma una richiesta in modifiche che rivedi e confermi, e gli agenti prendono in carico le attività come colleghi."
+			},
+			"ownIt": {
+				"eyebrow": "Tutto tuo",
+				"title": "Il tuo server, i tuoi dati, le tue regole.",
+				"description": "Margaya gira come un unico container applicativo accanto a PostgreSQL. Parti da una sola macchina e cresci quando serve, con ogni funzionalità nella versione open source.",
+				"terminalLabel": "Avvio di Margaya con Docker Compose",
+				"terminalReady": "Margaya è pronto",
 				"items": {
-					"automate": {
-						"description": "Integrazioni, API REST, MCP e importazione da Jira",
-						"title": "Automazione"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "Un container applicativo e PostgreSQL. Per iniziare basta un piccolo server con 2 GB di memoria."
 					},
-					"docs": {
-						"description": "Pagine scritte insieme, accanto al lavoro",
-						"title": "Documenti"
+					"helm": {
+						"title": "Chart Helm",
+						"body": "Distribuisci su Kubernetes con il chart ufficiale quando una macchina non basta più."
 					},
-					"plan": {
-						"description": "Cicli, moduli, stime e richieste",
-						"title": "Pianificazione"
+					"redis": {
+						"title": "Redis è facoltativo",
+						"body": "Aggiungilo solo se esegui più istanze dell'API e vuoi che gli aggiornamenti in tempo reale arrivino a tutte."
 					},
+					"trash": {
+						"title": "Cestino e ripristino",
+						"body": "Le attività e i progetti eliminati restano nel cestino per 30 giorni, così una svista non è mai definitiva."
+					},
+					"audit": {
+						"title": "Registro di audit",
+						"body": "Scopri chi ha modificato membri, ruoli, chiavi API e impostazioni, poi filtra la cronologia o esportala in CSV."
+					},
+					"license": {
+						"title": "Licenza AGPL-3.0",
+						"body": "Ogni funzionalità, single sign-on compreso, è open source con licenza GNU AGPL-3.0. È disponibile una licenza commerciale se devi usare Margaya senza le condizioni dell'AGPL."
+					},
+					"data": {
+						"title": "I tuoi dati restano tuoi",
+						"body": "Esporta le attività in CSV, Excel o JSON in qualsiasi momento. Un'istanza self-hosted non ci invia nulla."
+					}
+				},
+				"cta": "Leggi la guida all'installazione"
+			},
+			"faq": {
+				"eyebrow": "Domande frequenti",
+				"title": "Domande, risposte chiare",
+				"items": {
 					"selfHost": {
-						"description": "Docker, Helm e un database sotto il tuo controllo",
-						"title": "Self-hosting"
+						"question": "Posso ospitare Margaya da solo?",
+						"answer": "Sì. Eseguilo con Docker Compose su un singolo server o su Kubernetes con il chart Helm ufficiale. Ti servono un container applicativo e un database PostgreSQL. La guida all'installazione copre variabili d'ambiente, storage e reverse proxy."
+					},
+					"data": {
+						"question": "Di chi sono i miei dati?",
+						"answer": "Tuoi. Margaya gira solo sul tuo server, quindi nulla esce dalla tua infrastruttura e noi non riceviamo alcun dato. Puoi esportare le attività in CSV, Excel o JSON in qualsiasi momento."
+					},
+					"cost": {
+						"question": "Quanto costa?",
+						"answer": "Il self-hosting di Margaya con licenza AGPL-3.0 è gratuito, con tutte le funzionalità incluse. Le aziende che devono usarlo senza le condizioni dell'AGPL, ad esempio per mantenere private le proprie modifiche, possono acquistare una licenza commerciale."
+					},
+					"jira": {
+						"question": "Posso portare il mio lavoro da Jira?",
+						"answer": "Sì. Importa il file CSV esportato da Jira, poi mappa stati, priorità e persone sul tuo progetto. Margaya non si collega mai al tuo sito Jira, quindi non serve alcun token Jira. Per altri strumenti c'è un'importazione CSV generica."
+					},
+					"ai": {
+						"question": "Margaya ha l'IA, ed è attiva di default?",
+						"answer": "Sì, e no. Chiedi all'IA, la modalità Crea, l'aiuto alla scrittura, i suggerimenti di smistamento e gli agenti IA sono integrati, ma restano disattivati finché un amministratore dell'istanza non collega un modello e un workspace non attiva l'IA. Ogni modifica proposta dall'IA ti viene mostrata prima e si può annullare."
 					},
 					"manufacturing": {
-						"title": "Produzione",
-						"description": "Magazzino, produzione, qualità, macchine e vendite"
+						"question": "Posso gestire una fabbrica con Margaya?",
+						"answer": "Sì. Un workspace può attivare app per articoli, magazzino, acquisti, produzione, qualità, manutenzione, vendite e assistenza, una alla volta. Condividono le stesse attività, pagine, accessi e autorizzazioni. Un team che non produce nulla non le vede mai."
+					}
+				}
+			},
+			"finalCta": {
+				"title": "Dedica il tuo tempo al lavoro, non allo strumento.",
+				"description": "Esegui Margaya sul tuo server oggi stesso, gratuito e open source con licenza AGPL-3.0.",
+				"primary": "Installalo tu",
+				"secondary": "Leggi la documentazione",
+				"note": "È disponibile una licenza commerciale se devi usare Margaya senza le condizioni dell'AGPL."
+			},
+			"placeholder": "Questa sezione è in arrivo.",
+			"prefs": {
+				"label": "Preferenze",
+				"language": "Lingua",
+				"languageCurrent": "Lingua: {{language}}",
+				"theme": "Tema",
+				"themeCurrent": "Tema: {{theme}}",
+				"light": "Chiaro",
+				"dark": "Scuro",
+				"system": "Sistema"
+			},
+			"nav": {
+				"label": "Principale",
+				"home": "Home di Margaya",
+				"features": "Funzionalità",
+				"docs": "Documentazione",
+				"github": "GitHub",
+				"signIn": "Accedi",
+				"getStarted": "Inizia",
+				"openMenu": "Apri menu",
+				"closeMenu": "Chiudi menu",
+				"menu": "Menu",
+				"items": {
+					"plan": {
+						"title": "Pianificazione",
+						"description": "Cicli, moduli, stime e richieste"
 					},
 					"views": {
-						"description": "Board, elenco, foglio di calcolo, calendario e Gantt",
-						"title": "Viste"
+						"title": "Viste",
+						"description": "Board, elenco, foglio di calcolo, calendario e Gantt"
+					},
+					"docs": {
+						"title": "Documenti",
+						"description": "Pagine scritte insieme, accanto al lavoro"
+					},
+					"automate": {
+						"title": "Automazione",
+						"description": "Integrazioni, API REST, MCP e importazione da Jira"
 					},
 					"ai": {
 						"title": "IA",
 						"description": "Chiedi all'IA, modalità Crea, aiuto alla scrittura e agenti"
+					},
+					"selfHost": {
+						"title": "Self-hosting",
+						"description": "Docker, Helm e un database sotto il tuo controllo"
+					},
+					"manufacturing": {
+						"title": "Produzione",
+						"description": "Magazzino, produzione, qualità, macchine e vendite"
 					}
 				},
-				"label": "Principale",
-				"menu": "Menu",
-				"openMenu": "Apri menu",
-				"signIn": "Accedi",
 				"explore": "Esplora",
 				"featuresIntro": "Sette brevi tour di Margaya. Ognuno ha una demo dal vivo che puoi usare in prima persona.",
 				"newTab": "(si apre in una nuova scheda)",
 				"download": "Scarica"
 			},
-			"ownIt": {
-				"cta": "Leggi la guida all'installazione",
-				"description": "Margaya gira come un unico container applicativo accanto a PostgreSQL. Parti da una sola macchina e cresci quando serve, con ogni funzionalità nella versione open source.",
-				"eyebrow": "Tutto tuo",
-				"items": {
-					"audit": {
-						"body": "Scopri chi ha modificato membri, ruoli, chiavi API e impostazioni, poi filtra la cronologia o esportala in CSV.",
-						"title": "Registro di audit"
-					},
-					"data": {
-						"body": "Esporta le attività in CSV, Excel o JSON in qualsiasi momento. Un'istanza self-hosted non ci invia nulla.",
-						"title": "I tuoi dati restano tuoi"
-					},
-					"docker": {
-						"body": "Un container applicativo e PostgreSQL. Per iniziare basta un piccolo server con 2 GB di memoria.",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "Distribuisci su Kubernetes con il chart ufficiale quando una macchina non basta più.",
-						"title": "Chart Helm"
-					},
-					"license": {
-						"body": "Ogni funzionalità, single sign-on compreso, è open source con licenza GNU AGPL-3.0. È disponibile una licenza commerciale se devi usare Margaya senza le condizioni dell'AGPL.",
-						"title": "Licenza AGPL-3.0"
-					},
-					"redis": {
-						"body": "Aggiungilo solo se esegui più istanze dell'API e vuoi che gli aggiornamenti in tempo reale arrivino a tutte.",
-						"title": "Redis è facoltativo"
-					},
-					"trash": {
-						"body": "Le attività e i progetti eliminati restano nel cestino per 30 giorni, così una svista non è mai definitiva.",
-						"title": "Cestino e ripristino"
-					}
-				},
-				"terminalLabel": "Avvio di Margaya con Docker Compose",
-				"terminalReady": "Margaya è pronto",
-				"title": "Il tuo server, i tuoi dati, le tue regole."
-			},
-			"placeholder": "Questa sezione è in arrivo.",
-			"plan": {
-				"description": "Raggruppa il lavoro in finestre temporali e temi, e segui i progressi in tempo reale. Le attività di routine restano leggere come prima.",
-				"eyebrow": "Pianifica",
-				"title": "Cicli, moduli e stime, quando ti servono.",
-				"estimates": {
-					"description": "Punti, taglie o tempo. Attivale per progetto e cicli e moduli le sommano per te.",
-					"title": "Stime, se il tuo team le usa"
-				}
-			},
-			"publicBoards": {
-				"description": "Condividi una board pubblicamente e raccogli richieste e voti senza distribuire account.",
-				"eyebrow": "Board pubbliche",
-				"title": "Lascia che siano le persone a votare cosa viene dopo."
-			},
-			"triage": {
-				"description": "Accetta, rifiuta o posticipa richieste e notifiche senza uscire dalla posta in arrivo.",
-				"eyebrow": "Smistamento",
-				"title": "Svuota le richieste dalla tastiera.",
-				"keys": {
-					"accept": "Accetta in una colonna",
-					"decline": "Rifiuta, con un motivo",
-					"description": "La coda delle richieste funziona da tastiera, con le stesse finestre dei pulsanti.",
-					"duplicate": "Segna come duplicato",
-					"move": "Richiesta successiva e precedente",
-					"open": "Apri l'attività",
-					"snooze": "Posticipa a dopo",
-					"title": "Un tasto per ogni decisione"
-				}
-			},
-			"views": {
-				"description": "Board, elenco, foglio di calcolo, calendario e Gantt condividono le stesse attività: cambiare vista non significa mai copiare lavoro.",
-				"eyebrow": "Viste",
-				"title": "Un progetto, cinque modi di guardarlo.",
-				"tabs": {
-					"board": "Board",
-					"calendar": "Calendario",
-					"gantt": "Gantt",
-					"list": "Elenco",
-					"spreadsheet": "Foglio di calcolo"
-				},
-				"tabsLabel": "Layout del progetto"
-			},
-			"yourDay": {
-				"description": "Widget della Home, note adesive, Il tuo lavoro e un riepilogo giornaliero tengono sempre in vista la tua coda.",
-				"eyebrow": "La tua giornata",
-				"title": "Parti da ciò che è tuo.",
-				"digest": {
-					"description": "Scegli un'email giornaliera o settimanale con ciò che è in scadenza e le novità, oppure nessuna.",
-					"title": "Un riepilogo, non una valanga"
-				}
-			},
-			"prefs": {
-				"dark": "Scuro",
-				"label": "Preferenze",
-				"language": "Lingua",
-				"languageCurrent": "Lingua: {{language}}",
-				"light": "Chiaro",
-				"system": "Sistema",
-				"theme": "Tema",
-				"themeCurrent": "Tema: {{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "Licenza AGPL-3.0",
-					"commercial": "Licenza commerciale",
-					"privacy": "Privacy",
-					"terms": "Termini",
-					"freeForever": "Gratis per sempre",
-					"title": "Azienda"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "Piè di pagina",
 				"mission": "Pianifica il lavoro, rilascialo e possiedi lo strumento con cui lo fai.",
 				"missionNote": "Margaya è open source con licenza GNU AGPL-3.0. Eseguilo sul tuo server, con tutte le funzionalità incluse.",
 				"product": {
+					"title": "Prodotto",
 					"changelog": "Registro delle modifiche",
 					"roadmap": "Roadmap",
-					"download": "App desktop",
-					"title": "Prodotto"
+					"download": "App desktop"
 				},
 				"resources": {
-					"api": "Riferimento API",
+					"title": "Risorse",
 					"docs": "Documentazione",
+					"api": "Riferimento API",
 					"guides": "Guide",
-					"press": "Cartella stampa",
-					"title": "Risorse"
+					"press": "Cartella stampa"
 				},
+				"company": {
+					"title": "Azienda",
+					"privacy": "Privacy",
+					"terms": "Termini",
+					"freeForever": "Gratis per sempre",
+					"licence": "Licenza AGPL-3.0",
+					"commercial": "Licenza commerciale",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Fatto per il self-hosting"
-			},
-			"ai": {
-				"eyebrow": "IA",
-				"title": "Chiedi. Lascia che crei. Tu confermi.",
-				"description": "Chiedi all'IA risponde partendo dalle tue attività in tempo reale, con grafici e le attività che ha usato. La modalità Crea trasforma una richiesta in modifiche che rivedi e confermi, e gli agenti prendono in carico le attività come colleghi.",
-				"agents": {
-					"title": "Agenti che lavorano come colleghi",
-					"description": "Assegna un'attività a un agente e seguila nel Pannello agenti. Quando è bloccato chiede a una persona, attende l'approvazione prima di scrivere e può essere eseguito secondo una pianificazione."
-				},
-				"privacy": {
-					"title": "Privato per impostazione predefinita",
-					"description": "L'IA resta disattivata finché un amministratore non la attiva, e sei tu a decidere dove viene eseguita.",
-					"items": {
-						"model": "Claude, oppure il tuo modello tramite Ollama o vLLM",
-						"local": "L'instradamento solo locale mantiene i dati nella tua rete",
-						"stored": "Nessun prompt o risposta salvati, a meno che tu non scelga la cronologia sul server",
-						"budget": "Budget mensili e giornalieri, con un registro dei consumi",
-						"undo": "Ogni modifica della modalità Crea si può annullare per un'ora"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "Leggi il riferimento API o collega la tua prima integrazione in pochi minuti.",
-					"title": "Rendi Margaya parte del tuo stack."
-				},
-				"description": "Integrazioni, una API documentata e un endpoint MCP integrato, tutto incluso nella versione open source.",
-				"eyebrow": "Automazione",
-				"metaDescription": "Collega Margaya a GitHub, Gitea, Slack, Discord, Telegram, Mattermost e webhook, automatizzalo con una API REST documentata, lascia lavorare gli agenti IA tramite MCP e importa da Jira.",
-				"metaTitle": "Integrazioni, API REST, MCP e importazione da Jira",
-				"sections": {
-					"api": {
-						"body": "Tutto ciò che fa l'app passa dalla stessa API documentata. Crea chiavi API e automatizzala da qualsiasi linguaggio.",
-						"title": "Una API REST con OpenAPI"
-					},
-					"cleanup": {
-						"body": "Imposta regole Quando, Se, Allora per il lavoro di routine, come assegnare o etichettare le nuove attività, e archivia o chiudi le attività ferme secondo una pianificazione, con un'anteprima di ciò che ogni regola toccherà.",
-						"title": "Regole di automazione"
-					},
-					"integrations": {
-						"body": "Collega le pull request di GitHub o Gitea, invia aggiornamenti a Slack, Discord, Telegram o Mattermost e pubblica eventi su qualsiasi URL con i webhook in uscita.",
-						"title": "Integrazioni e webhook"
-					},
-					"jira": {
-						"body": "Carica l'esportazione CSV di Jira, mappa stati, priorità e persone, e porta con te sotto-attività, collegamenti e commenti.",
-						"title": "Importa da Jira"
-					},
-					"mcp": {
-						"body": "Ogni istanza espone un endpoint MCP. Gli agenti chiedono prima la tua approvazione, poi creano e aggiornano le attività per tuo conto.",
-						"title": "MCP per agenti IA"
-					}
-				},
-				"title": "Collega gli strumenti che usi già."
-			},
 			"common": {
 				"getStarted": "Inizia",
-				"moreFeatures": "Altre funzionalità",
-				"previewLabel": "Anteprima del prodotto",
+				"selfHost": "Ospita Margaya tu",
 				"readDocs": "Leggi la documentazione",
-				"selfHost": "Ospita Margaya tu"
-			},
-			"docs": {
-				"cta": {
-					"description": "Le pagine sono attive di default in ogni progetto.",
-					"title": "Tieni il perché accanto al cosa."
-				},
-				"description": "Ogni progetto ha il suo albero di pagine. Scrivi insieme agli altri, collega le attività che menzioni e conserva la cronologia di ogni modifica.",
-				"eyebrow": "Documenti",
-				"metaDescription": "Scrivi specifiche e note nelle pagine di progetto, modificale insieme in tempo reale, menziona le attività nel testo e conserva la cronologia delle versioni e le bozze private.",
-				"metaTitle": "Pagine: documenti scritti insieme, accanto alle attività",
-				"sections": {
-					"history": {
-						"body": "Ripristina le versioni precedenti, blocca le pagine finite e tieni pagine private che vedi solo tu.",
-						"title": "Cronologia, blocchi e bozze private"
-					},
-					"slash": {
-						"body": "Digita una barra per aggiungere titoli, elenchi di cose da fare, riquadri, tabelle, blocchi di codice o diagrammi Mermaid senza staccare le mani dalla tastiera.",
-						"title": "Un menu con la barra per dare struttura"
-					},
-					"tasks": {
-						"body": "Menziona un'attività in una pagina e l'attività elenca la pagina in Menzionata nelle pagine, così la specifica è a un clic di distanza.",
-						"title": "Pagine e attività, collegate in entrambi i sensi"
-					},
-					"together": {
-						"body": "Più persone possono modificare la stessa pagina contemporaneamente e vedere i cursori degli altri.",
-						"title": "Modifica insieme, in tempo reale"
-					}
-				},
-				"title": "Le specifiche vivono accanto al lavoro che descrivono."
+				"previewLabel": "Anteprima del prodotto",
+				"moreFeatures": "Altre funzionalità"
 			},
 			"plan": {
-				"cta": {
-					"description": "Ogni funzionalità di pianificazione resta spenta finché un progetto non la richiede.",
-					"title": "Attiva solo ciò che aiuta."
-				},
-				"description": "Cicli, moduli, stime e richieste si attivano per progetto. I team che li vogliono ottengono una vera pianificazione; quelli che non li vogliono non li vedono mai.",
-				"eyebrow": "Pianificazione",
-				"metaDescription": "Pianifica in cicli a tempo, raggruppa le funzionalità in moduli, dimensiona il lavoro con le stime ed esamina le richieste in arrivo. Ogni strumento di pianificazione è facoltativo per progetto.",
 				"metaTitle": "Pianifica il lavoro con cicli, moduli e stime",
+				"metaDescription": "Pianifica in cicli a tempo, raggruppa le funzionalità in moduli, dimensiona il lavoro con le stime ed esamina le richieste in arrivo. Ogni strumento di pianificazione è facoltativo per progetto.",
+				"eyebrow": "Pianificazione",
+				"title": "Pianifica quanto serve, e non di più.",
+				"description": "Cicli, moduli, stime e richieste si attivano per progetto. I team che li vogliono ottengono una vera pianificazione; quelli che non li vogliono non li vedono mai.",
 				"sections": {
 					"cycles": {
-						"body": "Lo stato di un ciclo deriva dalle sue date, quindi nessuno deve aggiornarlo a mano. Segui il burn-down mentre il lavoro si chiude e sposta le attività non finite nel ciclo successivo in un solo passaggio.",
-						"title": "Cicli che aggiornano da soli il proprio stato"
-					},
-					"estimates": {
-						"body": "Scegli punti Fibonacci, taglie T-shirt o ore. I totali si sommano sulla board e nei report di cicli e moduli.",
-						"title": "Stime in punti, taglie o tempo"
-					},
-					"intake": {
-						"body": "Le richieste attendono in una coda di revisione. Accettale, rifiutale, posticipale o segnale come duplicati da tastiera prima che qualcosa arrivi sulla board.",
-						"title": "Le richieste tengono pulita la board"
+						"title": "Cicli che aggiornano da soli il proprio stato",
+						"body": "Lo stato di un ciclo deriva dalle sue date, quindi nessuno deve aggiornarlo a mano. Segui il burn-down mentre il lavoro si chiude e sposta le attività non finite nel ciclo successivo in un solo passaggio."
 					},
 					"modules": {
-						"body": "Raggruppa le attività di una funzionalità in un modulo con responsabile, membri, data obiettivo e link. L'avanzamento viene tracciato tra colonne e cicli.",
-						"title": "Moduli per i lavori più grandi"
+						"title": "Moduli per i lavori più grandi",
+						"body": "Raggruppa le attività di una funzionalità in un modulo con responsabile, membri, data obiettivo e link. L'avanzamento viene tracciato tra colonne e cicli."
+					},
+					"estimates": {
+						"title": "Stime in punti, taglie o tempo",
+						"body": "Scegli punti Fibonacci, taglie T-shirt o ore. I totali si sommano sulla board e nei report di cicli e moduli."
+					},
+					"intake": {
+						"title": "Le richieste tengono pulita la board",
+						"body": "Le richieste attendono in una coda di revisione. Accettale, rifiutale, posticipale o segnale come duplicati da tastiera prima che qualcosa arrivi sulla board."
+					},
+					"publicBoards": {
+						"title": "Lascia che siano le persone a votare cosa viene dopo.",
+						"body": "Condividi una board pubblicamente e raccogli richieste e voti senza distribuire account."
 					}
 				},
-				"title": "Pianifica quanto serve, e non di più."
+				"cta": {
+					"title": "Attiva solo ciò che aiuta.",
+					"description": "Ogni funzionalità di pianificazione resta spenta finché un progetto non la richiede."
+				},
+				"intakeKeys": {
+					"title": "Un tasto per ogni decisione",
+					"description": "La coda delle richieste funziona da tastiera, con le stesse finestre dei pulsanti.",
+					"move": "Richiesta successiva e precedente",
+					"accept": "Accetta in una colonna",
+					"decline": "Rifiuta, con un motivo",
+					"snooze": "Posticipa a dopo",
+					"duplicate": "Segna come duplicato",
+					"open": "Apri l'attività"
+				}
+			},
+			"views": {
+				"metaTitle": "Viste board, elenco, foglio di calcolo, calendario e Gantt",
+				"metaDescription": "Guarda le stesse attività come board, elenco, foglio di calcolo, calendario o diagramma di Gantt. Filtra, raggruppa e salva viste per te o condividile con il team.",
+				"eyebrow": "Viste",
+				"title": "Un solo insieme di attività, in ogni forma che ti serve.",
+				"description": "Cambia layout senza copiare dati. Ogni vista mantiene i suoi filtri, raggruppamenti e proprietà visibili.",
+				"sections": {
+					"board": {
+						"title": "Board ed elenco per il lavoro di ogni giorno",
+						"body": "Trascina le schede tra le colonne o scorri un elenco compatto raggruppato per stato, assegnatario o priorità. Entrambi restano aggiornati mentre i colleghi apportano modifiche."
+					},
+					"spreadsheet": {
+						"title": "Foglio di calcolo per le modifiche in blocco",
+						"body": "Modifica le proprietà in linea, riga dopo riga, senza aprire ogni attività."
+					},
+					"timeline": {
+						"title": "Calendario e Gantt per le date",
+						"body": "Trascina un'attività su un altro giorno per ripianificarla nel calendario. Nel diagramma di Gantt, passa dalle settimane ai trimestri e segui le linee tra attività dipendenti."
+					},
+					"saved": {
+						"title": "Viste salvate per gli elenchi che controlli ogni giorno",
+						"body": "Filtra per qualsiasi proprietà, comprese date relative come questa settimana o in ritardo. Salva il risultato in privato o condividilo; «Me» indica sempre chi lo apre."
+					},
+					"home": {
+						"title": "Parti da ciò che è tuo.",
+						"body": "Widget della Home, note adesive, Il tuo lavoro e un riepilogo giornaliero tengono sempre in vista la tua coda."
+					},
+					"digest": {
+						"title": "Un riepilogo, non una valanga",
+						"body": "Scegli un'email giornaliera o settimanale con ciò che è in scadenza e le novità, oppure nessuna."
+					},
+					"keyboard": {
+						"title": "Tutto a portata di scorciatoia.",
+						"body": "Premi Ctrl K per cercare, spostarti ed eseguire comandi. Per il resto basta un tasto."
+					}
+				},
+				"cta": {
+					"title": "Scegli il layout giusto per la domanda.",
+					"description": "Tutte le viste sono incluse nella versione open source."
+				},
+				"shortcuts": {
+					"label": "Scorciatoie da tastiera",
+					"modifier": "Ctrl",
+					"then": "poi",
+					"groups": {
+						"general": "Generale",
+						"commandBar": "Nella barra dei comandi",
+						"create": "Crea",
+						"views": "Cambia layout",
+						"navigate": "Spostati",
+						"task": "L'attività aperta"
+					},
+					"items": {
+						"palette": "Apri la barra dei comandi",
+						"search": "Cerca",
+						"panel": "Mostra o nascondi il pannello laterale",
+						"inbox": "Apri la posta in arrivo",
+						"help": "Mostra tutte le scorciatoie",
+						"ask": "Apri Chiedi all'IA",
+						"actions": "Esegui un'azione",
+						"tasks": "Trova un'attività per chiave o titolo",
+						"people": "Trova una persona",
+						"places": "Vai a un luogo",
+						"capture": "Aggiungi un'attività nella board o nell'elenco",
+						"createTask": "Crea un'attività",
+						"createProject": "Crea un progetto",
+						"board": "Board",
+						"list": "Elenco",
+						"spreadsheet": "Foglio di calcolo",
+						"calendar": "Calendario",
+						"gantt": "Gantt",
+						"next": "Attività successiva",
+						"previous": "Attività precedente",
+						"open": "Apri l'attività selezionata",
+						"select": "Seleziona l'attività evidenziata",
+						"home": "Vai alla Home",
+						"myWork": "Vai a Il tuo lavoro",
+						"status": "Cambia lo stato",
+						"priority": "Cambia la priorità",
+						"assignees": "Cambia gli assegnatari",
+						"labels": "Cambia le etichette",
+						"dueDate": "Cambia la scadenza",
+						"assignSelf": "Assegnati o rimuovi l'assegnazione"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "Pagine: documenti scritti insieme, accanto alle attività",
+				"metaDescription": "Scrivi specifiche e note nelle pagine di progetto, modificale insieme in tempo reale, menziona le attività nel testo e conserva la cronologia delle versioni e le bozze private.",
+				"eyebrow": "Documenti",
+				"title": "Le specifiche vivono accanto al lavoro che descrivono.",
+				"description": "Ogni progetto ha il suo albero di pagine. Scrivi insieme agli altri, collega le attività che menzioni e conserva la cronologia di ogni modifica.",
+				"sections": {
+					"together": {
+						"title": "Modifica insieme, in tempo reale",
+						"body": "Più persone possono modificare la stessa pagina contemporaneamente e vedere i cursori degli altri."
+					},
+					"slash": {
+						"title": "Un menu con la barra per dare struttura",
+						"body": "Digita una barra per aggiungere titoli, elenchi di cose da fare, riquadri, tabelle, blocchi di codice o diagrammi Mermaid senza staccare le mani dalla tastiera."
+					},
+					"tasks": {
+						"title": "Pagine e attività, collegate in entrambi i sensi",
+						"body": "Menziona un'attività in una pagina e l'attività elenca la pagina in Menzionata nelle pagine, così la specifica è a un clic di distanza."
+					},
+					"history": {
+						"title": "Cronologia, blocchi e bozze private",
+						"body": "Ripristina le versioni precedenti, blocca le pagine finite e tieni pagine private che vedi solo tu."
+					}
+				},
+				"cta": {
+					"title": "Tieni il perché accanto al cosa.",
+					"description": "Le pagine sono attive di default in ogni progetto."
+				}
+			},
+			"automate": {
+				"metaTitle": "Integrazioni, API REST, MCP e importazione da Jira",
+				"metaDescription": "Collega Margaya a GitHub, Gitea, Slack, Discord, Telegram, Mattermost e webhook, automatizzalo con una API REST documentata, lascia lavorare gli agenti IA tramite MCP e importa da Jira.",
+				"eyebrow": "Automazione",
+				"title": "Collega gli strumenti che usi già.",
+				"description": "Integrazioni, una API documentata e un endpoint MCP integrato, tutto incluso nella versione open source.",
+				"sections": {
+					"integrations": {
+						"title": "Integrazioni e webhook",
+						"body": "Collega le pull request di GitHub o Gitea, invia aggiornamenti a Slack, Discord, Telegram o Mattermost e pubblica eventi su qualsiasi URL con i webhook in uscita."
+					},
+					"api": {
+						"title": "Una API REST con OpenAPI",
+						"body": "Tutto ciò che fa l'app passa dalla stessa API documentata. Crea chiavi API e automatizzala da qualsiasi linguaggio."
+					},
+					"mcp": {
+						"title": "MCP per agenti IA",
+						"body": "Ogni istanza espone un endpoint MCP. Gli agenti chiedono prima la tua approvazione, poi creano e aggiornano le attività per tuo conto."
+					},
+					"jira": {
+						"title": "Importa da Jira",
+						"body": "Carica l'esportazione CSV di Jira, mappa stati, priorità e persone, e porta con te sotto-attività, collegamenti e commenti."
+					},
+					"cleanup": {
+						"title": "Regole di automazione",
+						"body": "Imposta regole Quando, Se, Allora per il lavoro di routine, come assegnare o etichettare le nuove attività, e archivia o chiudi le attività ferme secondo una pianificazione, con un'anteprima di ciò che ogni regola toccherà."
+					}
+				},
+				"cta": {
+					"title": "Rendi Margaya parte del tuo stack.",
+					"description": "Leggi il riferimento API o collega la tua prima integrazione in pochi minuti."
+				}
+			},
+			"ai": {
+				"metaTitle": "Assistente IA, modalità Crea e agenti",
+				"metaDescription": "Fai domande sul tuo lavoro e ottieni risposte dai dati in tempo reale, lascia che la modalità Crea proponga modifiche da confermare, scrivi con l'aiuto dell'IA e assegna attività ad agenti IA, con il tuo modello e l'IA disattivata di default.",
+				"eyebrow": "IA",
+				"title": "Un assistente che conosce il lavoro.",
+				"description": "Chiedi all'IA, modalità Crea, aiuto alla scrittura e agenti, tutti nella versione open source, sul modello che scegli tu.",
+				"sections": {
+					"ask": {
+						"title": "Chiedi all'IA",
+						"body": "Chiedi con parole semplici e ottieni risposte dalle attività in tempo reale, con conteggi, grafici e link alle attività e alle pagine usate. Menziona un'attività, una pagina o una persona con @, allega un file o parla invece di scrivere."
+					},
+					"build": {
+						"title": "Modalità Crea",
+						"body": "Descrivi una modifica, come un progetto con tre attività o un'attività per Mia. Vedi cosa ha letto e come ha ragionato, correggi le modifiche proposte, le confermi e puoi annullarne qualsiasi per un'ora."
+					},
+					"writing": {
+						"title": "Aiuto alla scrittura",
+						"body": "Migliora, accorcia, traduci o cambia il tono di una descrizione o di un commento, ottieni un titolo suggerito, riassumi un'attività o aggiungi un blocco IA a una pagina."
+					},
+					"triage": {
+						"title": "Smistamento e report",
+						"body": "Ricevi suggerimenti di etichetta e priorità per il nuovo lavoro, individua i duplicati, filtra una board descrivendo ciò che vuoi e ottieni un riepilogo della posta in arrivo non letta o un report su un ciclo."
+					},
+					"agents": {
+						"title": "Agenti IA",
+						"body": "Gli agenti sono membri a cui puoi assegnare attività. Chiedono a una persona quando sono bloccati, attendono l'approvazione prima di scrivere, vengono eseguiti secondo una pianificazione e possono usare gli strumenti di altri server MCP che colleghi."
+					},
+					"privacy": {
+						"title": "Il tuo modello, le tue regole",
+						"body": "L'IA è disattivata finché un amministratore non la attiva. Usa Claude o un modello locale, mantieni i dati nella tua rete, imposta dei budget e non conservare prompt né risposte, a meno che tu non lo scelga."
+					}
+				},
+				"cta": {
+					"title": "Attiva l'IA quando ti serve.",
+					"description": "Leggi la guida alla configurazione dell'IA, oppure prova Chiedi all'IA in un tuo workspace."
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "Segui la guida all'installazione ed esegui Margaya sul tuo server.",
-					"title": "Operativo in pochi minuti."
-				},
-				"description": "Un container applicativo e PostgreSQL. Tutte le funzionalità incluse, nessuna funzionalità bloccata e nulla inviato a noi.",
-				"eyebrow": "Self-hosting",
-				"metaDescription": "Esegui Margaya sul tuo server con Docker Compose o su Kubernetes con Helm. Solo PostgreSQL, Redis facoltativo, licenza AGPL-3.0, con cestino, registro di audit ed esportazioni complete.",
 				"metaTitle": "Ospita Margaya da solo con Docker o Helm",
+				"metaDescription": "Esegui Margaya sul tuo server con Docker Compose o su Kubernetes con Helm. Solo PostgreSQL, Redis facoltativo, licenza AGPL-3.0, con cestino, registro di audit ed esportazioni complete.",
+				"eyebrow": "Self-hosting",
+				"title": "Gestiscilo tu, tieni tutto.",
+				"description": "Un container applicativo e PostgreSQL. Tutte le funzionalità incluse, nessuna funzionalità bloccata e nulla inviato a noi.",
 				"sections": {
 					"deploy": {
-						"body": "Inizia con Docker Compose su un singolo server o distribuisci il chart Helm ufficiale su Kubernetes.",
-						"title": "Docker Compose o Helm"
-					},
-					"ownership": {
-						"body": "Esporta le attività in CSV, Excel o JSON, accedi con il tuo provider OIDC e conserva i backup dove preferisci.",
-						"title": "I tuoi dati, in formati aperti"
-					},
-					"safety": {
-						"body": "Il lavoro eliminato resta nel cestino per 30 giorni e il registro di audit annota chi ha modificato membri, ruoli, chiavi e impostazioni.",
-						"title": "Cestino e registro di audit"
+						"title": "Docker Compose o Helm",
+						"body": "Inizia con Docker Compose su un singolo server o distribuisci il chart Helm ufficiale su Kubernetes."
 					},
 					"scale": {
-						"body": "Un'istanza ha bisogno solo di PostgreSQL. Aggiungi Redis solo quando più istanze dell'API devono condividere gli aggiornamenti in tempo reale.",
-						"title": "Prima un server, Redis quando cresci"
+						"title": "Prima un server, Redis quando cresci",
+						"body": "Un'istanza ha bisogno solo di PostgreSQL. Aggiungi Redis solo quando più istanze dell'API devono condividere gli aggiornamenti in tempo reale."
+					},
+					"safety": {
+						"title": "Cestino e registro di audit",
+						"body": "Il lavoro eliminato resta nel cestino per 30 giorni e il registro di audit annota chi ha modificato membri, ruoli, chiavi e impostazioni."
+					},
+					"ownership": {
+						"title": "I tuoi dati, in formati aperti",
+						"body": "Esporta le attività in CSV, Excel o JSON, accedi con il tuo provider OIDC e conserva i backup dove preferisci."
 					}
 				},
-				"title": "Gestiscilo tu, tieni tutto."
+				"cta": {
+					"title": "Operativo in pochi minuti.",
+					"description": "Segui la guida all'installazione ed esegui Margaya sul tuo server."
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "Produzione: fabbricazione, magazzino, qualità e manutenzione",
@@ -10970,186 +11033,6 @@
 					"title": "Provalo con uno stabilimento di esempio.",
 					"description": "Crea un workspace di produzione, riempilo con dati di esempio e dai un'occhiata prima di aggiungere i tuoi."
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "Tutte le viste sono incluse nella versione open source.",
-					"title": "Scegli il layout giusto per la domanda."
-				},
-				"description": "Cambia layout senza copiare dati. Ogni vista mantiene i suoi filtri, raggruppamenti e proprietà visibili.",
-				"eyebrow": "Viste",
-				"metaDescription": "Guarda le stesse attività come board, elenco, foglio di calcolo, calendario o diagramma di Gantt. Filtra, raggruppa e salva viste per te o condividile con il team.",
-				"metaTitle": "Viste board, elenco, foglio di calcolo, calendario e Gantt",
-				"sections": {
-					"board": {
-						"body": "Trascina le schede tra le colonne o scorri un elenco compatto raggruppato per stato, assegnatario o priorità. Entrambi restano aggiornati mentre i colleghi apportano modifiche.",
-						"title": "Board ed elenco per il lavoro di ogni giorno"
-					},
-					"saved": {
-						"body": "Filtra per qualsiasi proprietà, comprese date relative come questa settimana o in ritardo. Salva il risultato in privato o condividilo; «Me» indica sempre chi lo apre.",
-						"title": "Viste salvate per gli elenchi che controlli ogni giorno"
-					},
-					"spreadsheet": {
-						"body": "Modifica le proprietà in linea, riga dopo riga, senza aprire ogni attività.",
-						"title": "Foglio di calcolo per le modifiche in blocco"
-					},
-					"timeline": {
-						"body": "Trascina un'attività su un altro giorno per ripianificarla nel calendario. Nel diagramma di Gantt, passa dalle settimane ai trimestri e segui le linee tra attività dipendenti.",
-						"title": "Calendario e Gantt per le date"
-					}
-				},
-				"title": "Un solo insieme di attività, in ogni forma che ti serve."
-			},
-			"ai": {
-				"metaTitle": "Assistente IA, modalità Crea e agenti",
-				"metaDescription": "Fai domande sul tuo lavoro e ottieni risposte dai dati in tempo reale, lascia che la modalità Crea proponga modifiche da confermare, scrivi con l'aiuto dell'IA e assegna attività ad agenti IA, con il tuo modello e l'IA disattivata di default.",
-				"eyebrow": "IA",
-				"title": "Un assistente che conosce il lavoro.",
-				"description": "Chiedi all'IA, modalità Crea, aiuto alla scrittura e agenti, tutti nella versione open source, sul modello che scegli tu.",
-				"sections": {
-					"ask": {
-						"title": "Chiedi all'IA",
-						"body": "Chiedi con parole semplici e ottieni risposte dalle attività in tempo reale, con conteggi, grafici e link alle attività e alle pagine usate. Menziona un'attività, una pagina o una persona con @, allega un file o parla invece di scrivere."
-					},
-					"build": {
-						"title": "Modalità Crea",
-						"body": "Descrivi una modifica, come un progetto con tre attività o un'attività per Mia. Vedi cosa ha letto e come ha ragionato, correggi le modifiche proposte, le confermi e puoi annullarne qualsiasi per un'ora."
-					},
-					"writing": {
-						"title": "Aiuto alla scrittura",
-						"body": "Migliora, accorcia, traduci o cambia il tono di una descrizione o di un commento, ottieni un titolo suggerito, riassumi un'attività o aggiungi un blocco IA a una pagina."
-					},
-					"triage": {
-						"title": "Smistamento e report",
-						"body": "Ricevi suggerimenti di etichetta e priorità per il nuovo lavoro, individua i duplicati, filtra una board descrivendo ciò che vuoi e ottieni un riepilogo della posta in arrivo non letta o un report su un ciclo."
-					},
-					"agents": {
-						"title": "Agenti IA",
-						"body": "Gli agenti sono membri a cui puoi assegnare attività. Chiedono a una persona quando sono bloccati, attendono l'approvazione prima di scrivere, vengono eseguiti secondo una pianificazione e possono usare gli strumenti di altri server MCP che colleghi."
-					},
-					"privacy": {
-						"title": "Il tuo modello, le tue regole",
-						"body": "L'IA è disattivata finché un amministratore non la attiva. Usa Claude o un modello locale, mantieni i dati nella tua rete, imposta dei budget e non conservare prompt né risposte, a meno che tu non lo scelga."
-					}
-				},
-				"cta": {
-					"title": "Attiva l'IA quando ti serve.",
-					"description": "Leggi la guida alla configurazione dell'IA, oppure prova Chiedi all'IA in un tuo workspace."
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "Scrivi un'attività con @persona, !priorità e #etichetta, e Margaya li trasforma in proprietà.",
-				"description": "Demo: un cursore scrive «Correggere il redirect del login @adam !high #bug» nella barra di inserimento di Da fare. Compaiono i chip per Adam Reyes, la priorità Alta e l'etichetta bug. Invio aggiunge l'attività a Da fare. L'attività viene trascinata in In corso e un clic apre la sua scheda con stato, priorità, assegnatario ed etichetta."
-			},
-			"analytics": {
-				"caption": "Raggruppa le attività per stato, priorità, assegnatario o etichetta, e il grafico si ricostruisce.",
-				"description": "Demo: in Analisi, un grafico personalizzato mostra le attività per priorità. Il cursore apre il menu dell'asse X e sceglie Stato. Le barre si ridisegnano mostrando i conteggi di Backlog, Da fare, In corso, In revisione e Fatto."
-			},
-			"api": {
-				"caption": "Ogni azione nell'app è una chiamata REST documentata, descritta con OpenAPI.",
-				"description": "Un comando curl che crea un'attività: POST a /api/task/ seguito dall'id del progetto, con una chiave API come token Bearer e un corpo JSON con titolo, descrizione, priorità e stato. La risposta restituisce l'attività creata."
-			},
-			"auditLog": {
-				"caption": "Ogni modifica a membri, ruoli, chiavi, webhook e integrazioni resta registrata.",
-				"description": "Demo: il registro di audit del workspace elenca ora, autore, azione e oggetto. Nuove voci arrivano in cima: una chiave API creata, Slack collegato, un webhook modificato da una chiave API."
-			},
-			"cycles": {
-				"caption": "I cicli mostrano i progressi in tempo reale: completa un'attività e il burn-down si aggiorna.",
-				"description": "Demo: la pagina del Ciclo 12 del progetto Sito web. Le attività sono elencate per stato accanto alla barra laterale del ciclo, che mostra il 55% di avanzamento, 16 punti su 30 e un grafico burn-down che si disegna rispetto alla linea ideale. Il cursore apre lo stato di «Mettere in cache le immagini degli avatar» e sceglie Fatto. L'attività passa nel gruppo Fatto, l'avanzamento sale al 64% e il grafico scende a 4 attività rimanenti."
-			},
-			"digest": {
-				"caption": "Il riepilogo giornaliero, via email.",
-				"description": "L'anteprima di un'email intitolata «Il tuo riepilogo giornaliero»: per il workspace Studio North, due attività in scadenza e una in ritardo, due nuove menzioni e quattro notifiche non lette, con un pulsante Apri posta in arrivo."
-			},
-			"docs": {
-				"caption": "Scrivi in team, inserisci un riquadro con una barra e incolla il link di un'attività per avere un chip sempre aggiornato.",
-				"description": "Demo: è aperta la pagina Piano di lancio, con l'albero delle pagine del progetto a sinistra e un indicatore Live che mostra Mira Okafor. Adam scrive in un paragrafo mentre il cursore di Mira, con il suo nome, scrive in un altro. Adam digita una barra, filtra il menu fino a Riquadro e inserisce un riquadro informativo. Poi incolla il link di un'attività, che diventa un chip con la chiave e il titolo dell'attività."
-			},
-			"docsSlash": {
-				"caption": "Digita una barra per inserire titoli, elenchi, tabelle, codice o un riquadro.",
-				"description": "Demo: Adam digita una barra su una riga vuota. Si apre il menu dei blocchi con i gruppi Testo, Elenchi e Inserisci. Lo filtra fino a Riquadro, preme Invio e compare un riquadro informativo pronto per la scrittura."
-			},
-			"docsTasks": {
-				"caption": "Incolla il link di un'attività e diventa un chip con chiave, titolo e stato.",
-				"description": "Demo: Adam incolla il link di un'attività alla fine di una frase. Diventa un chip che mostra WEB-31 e il suo titolo. Passando il puntatore sul chip compare un'anteprima con assegnatario, stato e priorità."
-			},
-			"docsTogether": {
-				"caption": "Due persone, una pagina, nessun conflitto: ogni modifica compare mentre viene scritta.",
-				"description": "Demo: nella pagina Piano di lancio, Adam scrive in un paragrafo mentre il cursore di Mira Okafor, con il suo nome, scrive in un altro nello stesso momento. L'indicatore Live nella barra superiore mostra chi è sulla pagina."
-			},
-			"estimates": {
-				"caption": "Le stime compaiono come chip sulle attività e si sommano in cicli e moduli.",
-				"description": "Un sistema di stima a punti con i valori 1, 2, 3, 5, 8 e 13, e quattro attività con i chip dei punti. Un riepilogo mostra 13 punti completati su 26."
-			},
-			"home": {
-				"caption": "Home apre la tua giornata con link rapidi, visite recenti e note adesive private.",
-				"description": "Demo: la pagina Home saluta Adam Reyes e mostra scorciatoie per la posta in arrivo, Il tuo lavoro e le note adesive, seguite da link rapidi e visite recenti. Il cursore scorre fino a Note adesive, ne aggiunge una e ci scrive un appunto."
-			},
-			"inbox": {
-				"caption": "La posta in arrivo raccoglie le notifiche in un unico posto: posticipa ciò che può aspettare e segna il resto come letto.",
-				"description": "Demo: la posta in arrivo con cinque notifiche, tre non lette. Il cursore posticipa a domani l'assegnazione di Jonas Berg, che sparisce dall'elenco. Poi segna come letta la menzione di Mira Okafor e il contatore dei non letti scende."
-			},
-			"intake": {
-				"caption": "Smista le richieste da tastiera: J e K per muoverti, A per accettare, D per rifiutare.",
-				"description": "Demo: la coda Richieste del progetto Sito web con quattro richieste. J e K spostano la selezione. A apre la finestra di accettazione e «Esportare le fatture in PDF» viene accettata in Da fare. J passa alla successiva, D apre la finestra di rifiuto, si scrive un motivo e «Lanciare coriandoli quando un'attività è fatta» viene rifiutata con quel motivo."
-			},
-			"integrations": {
-				"caption": "Hosting Git, chat, notifiche push, webhook, una API REST e MCP.",
-				"description": "Demo: una griglia di integrazioni con GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook, l'API REST e MCP, ognuna con il proprio stato. Il cursore collega Slack al canale #launch."
-			},
-			"jira": {
-				"caption": "Arrivi da Jira? Carica l'esportazione CSV, mappa gli stati e importa.",
-				"description": "Demo: un'esportazione CSV di Jira viene rilasciata nella finestra di importazione, che legge 42 issue. Nel passaggio di mappatura, Code Review viene associato alla colonna In revisione. L'importazione parte e riporta 42 attività importate."
-			},
-			"mcp": {
-				"caption": "Collega un agente IA tramite MCP e lavorerà sulle tue stesse attività.",
-				"description": "Demo: in una chat con un agente collegato a Margaya tramite MCP, qualcuno chiede di creare tre attività per la checklist del lancio. L'agente chiama create_task tre volte e le attività compaiono in Da fare sulla board con un badge via MCP."
-			},
-			"modules": {
-				"caption": "I moduli raggruppano i lavori più grandi, ciascuno con responsabile, date e avanzamento.",
-				"description": "Demo: la pagina Moduli elenca sei moduli con anelli di avanzamento, chip di stato e avatar dei responsabili. Il cursore passa alla vista galleria, dove ogni modulo ha una barra di avanzamento, poi sposta Onboarding mobile da Pianificato a In corso."
-			},
-			"palette": {
-				"caption": "Ctrl K esegue qualsiasi comando. Qui cambia lo stato dell'attività aperta senza usare il mouse.",
-				"description": "Demo: con un'attività aperta nel pannello laterale, Ctrl K apre la barra dei comandi. Digitando «> status» si filtrano le azioni e compare «Cambia stato…» per questa attività. Invio apre il selettore di stato, la freccia giù passa a In corso e Invio lo applica. Una notifica conferma «Stato cambiato»."
-			},
-			"publicBoard": {
-				"caption": "I visitatori votano ciò che conta e inviano richieste che il tuo team esamina per primo.",
-				"description": "Demo: una board pubblica della roadmap con le colonne Pianificato, In corso e Rilasciato. I voti salgono man mano che i visitatori votano. Il cursore apre un'attività e la vota, poi invia una richiesta, Esportare una board in PDF, e compare il messaggio Richiesta inviata."
-			},
-			"trash": {
-				"caption": "Eliminata per sbaglio? Ripristina l'attività, con le sue sotto-attività, in un clic.",
-				"description": "Demo: la pagina Eliminati di recente di un progetto mostra un'attività eliminata, chi l'ha eliminata e quando. Il cursore fa clic su Ripristina, compare il messaggio Attività ripristinata e, tornati sulla board, l'attività è di nuovo in Da fare."
-			},
-			"viewBoard": {
-				"caption": "Trascina una scheda in un'altra colonna e lo stato la segue.",
-				"description": "Demo: nella board Sito web, la scheda «Ruotare i token API» viene trascinata da In corso a In revisione."
-			},
-			"viewCalendar": {
-				"caption": "Trascina un'attività su un altro giorno per ripianificarla, poi ingrandisci la settimana.",
-				"description": "Demo: nel calendario di ottobre, «Correggere l'ordine del focus nelle finestre di dialogo» viene trascinata dal 14 al 16 ottobre. Poi il calendario passa da Mese a Settimana e mostra la settimana del 12 ottobre con gli assegnatari di ogni attività."
-			},
-			"viewGantt": {
-				"caption": "Allarga la vista, segui le dipendenze e allunga una barra per cambiarne le date.",
-				"description": "Demo: il diagramma di Gantt passa da Settimana a Mese. Compare una linea da «Ruotare i token API» a «Scrivere le note di rilascio della 2.4», l'attività che blocca. La fine della prima barra viene spostata di due giorni, così ora termina dopo l'inizio dell'attività bloccata: la linea diventa rossa e l'elenco delle attività segnala il conflitto."
-			},
-			"viewList": {
-				"caption": "Raggruppa per stato, comprimi ciò che è fatto e seleziona più attività per modificarle insieme.",
-				"description": "Demo: nella vista elenco, raggruppata per stato, il gruppo Fatto è compresso. Due attività in corso vengono selezionate con le loro caselle e una barra degli strumenti offre azioni per entrambe. Poi il gruppo Fatto si riapre."
-			},
-			"viewSpreadsheet": {
-				"caption": "Ogni proprietà è una cella da modificare sul posto.",
-				"description": "Demo: nella vista foglio di calcolo, un clic sulla cella Priorità di «Ridurre i tempi di caricamento della dashboard» apre il selettore di priorità, e Urgente prende il posto di Media."
-			},
-			"yourWork": {
-				"caption": "Il tuo lavoro raccoglie ciò che ti è assegnato, ciò che hai creato e ciò che segui.",
-				"description": "Demo: la pagina Il tuo lavoro. Il cursore scorre le schede Assegnate, Create e Seguite, e ognuna elenca le proprie attività di tutti i progetti con stato, priorità e scadenze."
-			},
-			"ask": {
-				"caption": "Fai una domanda sul lavoro, poi lascia che Crea apporti la modifica. Tu la confermi.",
-				"description": "Demo: la board Sito web con la chat Chiedi all'IA aperta. Qualcuno chiede cosa sta bloccando il ciclo corrente. L'assistente elenca ciò che ha letto, ragiona per due secondi e risponde: WEB-5 e WEB-6 sono bloccate, e WEB-5 non ha un assegnatario. Passati a Crea, chiedono di assegnare WEB-5 a Mira. L'assistente propone la modifica, la confermano, la scheda mostra Fatto con Annulla modifica e l'avatar di Mira compare su WEB-5."
 			}
 		}
 	},

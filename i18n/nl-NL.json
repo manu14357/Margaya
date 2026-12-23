@@ -9168,547 +9168,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@persoon, #label en !prioriteit worden chips. Enter maakt aan.",
-				"placeholder": "Taak toevoegen…",
-				"preview": "Wordt aangemaakt in {{column}} met"
+		"scenes": {
+			"hero": {
+				"caption": "Typ een taak met @persoon, !prioriteit en #label, en Margaya maakt er eigenschappen van.",
+				"description": "Demo: een cursor typt ‘Login-doorverwijzing repareren @adam !high #bug’ in de invoerbalk van Te doen. Chips voor Adam Reyes, prioriteit Hoog en het label bug verschijnen. Enter zet de taak in Te doen. De taak wordt naar In behandeling gesleept en een klik opent het taakpaneel met status, prioriteit, toegewezen persoon en label."
 			},
+			"viewBoard": {
+				"caption": "Sleep een kaart naar een andere kolom en de status gaat mee.",
+				"description": "Demo: op het bord Website wordt de kaart ‘API-tokens roteren’ van In behandeling naar Ter beoordeling gesleept."
+			},
+			"viewList": {
+				"caption": "Groepeer op status, klap in wat klaar is en selecteer taken om ze samen aan te passen.",
+				"description": "Demo: in de lijstweergave, gegroepeerd op status, is de groep Gereed ingeklapt. Twee taken in behandeling worden via hun selectievakjes geselecteerd en een werkbalk biedt acties voor beide tegelijk. Daarna klapt de groep Gereed weer open."
+			},
+			"viewSpreadsheet": {
+				"caption": "Elke eigenschap is een cel die je ter plekke bewerkt.",
+				"description": "Demo: in de spreadsheetweergave opent een klik op de prioriteitscel van ‘Laadtijd van het dashboard verkorten’ de prioriteitkiezer, en Urgent vervangt Gemiddeld."
+			},
+			"viewCalendar": {
+				"caption": "Sleep een taak naar een andere dag om hem te verzetten en zoom daarna in op de week.",
+				"description": "Demo: in de oktoberkalender wordt ‘Focusvolgorde in dialogen corrigeren’ van 14 naar 16 oktober gesleept. Daarna schakelt de kalender van Maand naar Week en toont de week van 12 oktober met de toegewezen personen per taak."
+			},
+			"viewGantt": {
+				"caption": "Zoom uit, volg de afhankelijkheden en rek een balk op om de datums te wijzigen.",
+				"description": "Demo: de Gantt-grafiek zoomt van Week naar Maand. Er verschijnt een lijn van ‘API-tokens roteren’ naar ‘Release notes voor 2.4 schrijven’, de taak die erdoor geblokkeerd wordt. Het einde van de eerste balk wordt twee dagen later gesleept, zodat die nu pas eindigt nadat de geblokkeerde taak begint: de lijn wordt rood en de takenlijst markeert het conflict."
+			},
+			"palette": {
+				"caption": "Ctrl K voert elke opdracht uit. Hier wijzigt het de status van de open taak, zonder muis.",
+				"description": "Demo: met een taak open in het zijpaneel opent Ctrl K de opdrachtbalk. Typen van ‘> status’ beperkt de lijst tot acties en toont ‘Status wijzigen…’ voor deze taak. Enter opent de statuskiezer, de pijl omlaag gaat naar In behandeling en Enter past het toe. Een melding bevestigt ‘Status gewijzigd’."
+			},
+			"cycles": {
+				"caption": "Cyclussen tonen de voortgang live: rond een taak af en de burndown beweegt mee.",
+				"description": "Demo: de pagina van Cyclus 12 in het project Website. De taken staan per status naast de cyclus-zijbalk, die 55% voortgang, 16 van 30 punten en een burndowngrafiek toont die zich langs de ideale lijn tekent. De cursor opent de status van ‘Avatarafbeeldingen cachen’ en kiest Gereed. De taak schuift naar de groep Gereed, de voortgang stijgt naar 64% en de grafiek zakt naar 4 resterende taken."
+			},
+			"modules": {
+				"caption": "Modules bundelen de grotere klussen, elk met een verantwoordelijke, datums en voortgang.",
+				"description": "Demo: de pagina Modules toont zes modules met voortgangsringen, statuschips en avatars van de verantwoordelijken. De cursor schakelt naar de galerijweergave, waar elke module een voortgangsbalk toont, en zet Mobiele onboarding van Gepland op In behandeling."
+			},
+			"estimates": {
+				"caption": "Inschattingen verschijnen als chips op taken en tellen op in cyclussen en modules.",
+				"description": "Een inschattingssysteem in punten met de waarden 1, 2, 3, 5, 8 en 13, en vier taken met puntenchips. Een overzicht toont 13 van 26 punten klaar."
+			},
+			"intake": {
+				"caption": "Beoordeel verzoeken met het toetsenbord: J en K navigeren, A accepteert, D wijst af.",
+				"description": "Demo: de intakewachtrij van het project Website met vier verzoeken. J en K verplaatsen de selectie. A opent het acceptatievenster en ‘Facturen exporteren als PDF’ wordt geaccepteerd in Te doen. J gaat verder, D opent het afwijzingsvenster, er wordt een reden getypt en ‘Confetti tonen als een taak klaar is’ wordt met die reden afgewezen."
+			},
+			"inbox": {
+				"caption": "De inbox houdt al je meldingen bij elkaar: stel uit wat kan wachten, markeer de rest als gelezen.",
+				"description": "Demo: de inbox met vijf meldingen, waarvan drie ongelezen. De cursor stelt de toewijzing van Jonas Berg uit tot morgen en die verdwijnt uit de lijst. Daarna markeert hij de vermelding van Mira Okafor als gelezen en daalt het aantal ongelezen."
+			},
+			"home": {
+				"caption": "Home start je dag met snelkoppelingen, recente bezoeken en privé-plaknotities.",
+				"description": "Demo: de Home-pagina begroet Adam Reyes en toont directe knoppen naar de inbox, Jouw werk en plaknotities, gevolgd door snelkoppelingen en recente bezoeken. De cursor scrollt naar Plaknotities, voegt er een toe en typt een notitie."
+			},
+			"yourWork": {
+				"caption": "Jouw werk verzamelt wat aan jou is toegewezen, wat je hebt aangemaakt en wat je volgt.",
+				"description": "Demo: de pagina Jouw werk. De cursor gaat langs de tabbladen Toegewezen, Aangemaakt en Gevolgd, en elk toont de eigen taken uit alle projecten met status, prioriteit en einddatum."
+			},
+			"digest": {
+				"caption": "Het dagelijkse overzicht, per e-mail.",
+				"description": "Een e-mailvoorbeeld met de titel ‘Je dagelijkse overzicht’: voor de werkruimte Studio North twee taken die binnenkort vervallen en één achterstallige, twee nieuwe vermeldingen en vier ongelezen meldingen, met een knop Inbox openen."
+			},
+			"docs": {
+				"caption": "Schrijf samen, voeg met een slash een callout in en plak een taaklink voor een live chip.",
+				"description": "Demo: de pagina Lanceringsplan is open, met links de paginaboom van het project en een Live-balk met Mira Okafor. Adam typt in de ene alinea terwijl Mira's cursor, met naamlabel, in een andere typt. Adam typt een slash, beperkt het menu tot Callout en voegt een info-callout in. Daarna plakt hij een taaklink, die een chip wordt met de taaksleutel en titel."
+			},
+			"docsTogether": {
+				"caption": "Twee mensen, één pagina, geen conflicten: elke wijziging verschijnt terwijl er getypt wordt.",
+				"description": "Demo: op de pagina Lanceringsplan typt Adam in de ene alinea terwijl de cursor van Mira Okafor, met naamlabel, tegelijk in een andere typt. De Live-balk bovenin toont wie er op de pagina is."
+			},
+			"docsSlash": {
+				"caption": "Typ een slash voor koppen, lijsten, tabellen, code of een callout.",
+				"description": "Demo: Adam typt een slash op een lege regel. Het blokmenu opent met de groepen Tekst, Lijsten en Invoegen. Hij beperkt het tot Callout en drukt op Enter, en er verschijnt een info-callout om in te typen."
+			},
+			"docsTasks": {
+				"caption": "Plak een taaklink en hij wordt een chip met de sleutel, titel en status van de taak.",
+				"description": "Demo: Adam plakt een taaklink aan het eind van een zin. Die verandert in een chip met WEB-31 en de titel. Wijs je de chip aan, dan toont een voorbeeld de toegewezen persoon, status en prioriteit."
+			},
+			"analytics": {
+				"caption": "Groepeer taken op status, prioriteit, toegewezen persoon of label, en de grafiek bouwt zich opnieuw op.",
+				"description": "Demo: in Analyse toont een aangepaste grafiek taken per prioriteit. De cursor opent het menu van de X-as en kiest Status. De balken groeien opnieuw en tonen de aantallen voor Backlog, Te doen, In behandeling, Ter beoordeling en Gereed."
+			},
+			"auditLog": {
+				"caption": "Elke wijziging aan leden, rollen, sleutels, webhooks en integraties wordt vastgelegd.",
+				"description": "Demo: het auditlog van de werkruimte toont tijd, uitvoerder, actie en doel. Bovenaan komen nieuwe regels binnen: een API-sleutel aangemaakt, Slack gekoppeld, een webhook gewijzigd door een API-sleutel."
+			},
+			"trash": {
+				"caption": "Per ongeluk verwijderd? Herstel de taak, met subtaken, in één klik.",
+				"description": "Demo: de pagina Recent verwijderd van een project toont een verwijderde taak, met wie hem verwijderde en wanneer. De cursor klikt op Herstellen, de melding Taak hersteld verschijnt en terug op het bord staat de taak weer in Te doen."
+			},
+			"integrations": {
+				"caption": "Git-hosting, chat, pushmeldingen, webhooks, een REST API en MCP.",
+				"description": "Demo: een raster met integraties voor GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhooks, de REST API en MCP, elk met een status. De cursor koppelt Slack aan het kanaal #launch."
+			},
+			"api": {
+				"caption": "Elke actie in de app is een gedocumenteerde REST-aanroep, beschreven met OpenAPI.",
+				"description": "Een curl-opdracht die een taak aanmaakt: POST naar /api/task/ gevolgd door de project-id, met een API-sleutel als Bearer-token en een JSON-body met titel, beschrijving, prioriteit en status. Het antwoord geeft de aangemaakte taak terug."
+			},
+			"mcp": {
+				"caption": "Koppel een AI-agent via MCP en hij werkt met dezelfde taken als jij.",
+				"description": "Demo: in een agentchat die via MCP met Margaya verbonden is, vraagt iemand om drie taken voor de lanceringschecklist. De agent roept drie keer create_task aan en de taken verschijnen in Te doen op het bord met een badge via MCP."
+			},
+			"jira": {
+				"caption": "Overstappen van Jira? Upload de CSV-export, koppel de statussen en importeer.",
+				"description": "Demo: een CSV-export uit Jira wordt in het importvenster gesleept, dat 42 issues inleest. Bij de koppelstap wordt Codereview gekoppeld aan de kolom Ter beoordeling. De import loopt en meldt 42 geïmporteerde taken."
+			},
+			"publicBoard": {
+				"caption": "Bezoekers stemmen op wat telt en sturen verzoeken die je team eerst beoordeelt.",
+				"description": "Demo: een openbaar roadmapbord met de kolommen Gepland, In behandeling en Uitgebracht. De stemmen lopen op terwijl bezoekers stemmen. De cursor opent een taak en stemt erop, dient daarna het verzoek Een bord als PDF exporteren in, en de melding Verzoek verzonden verschijnt."
+			},
+			"ask": {
+				"caption": "Vraag iets over het werk en laat Bouwen de wijziging maken. Jij bevestigt.",
+				"description": "Demo: het bord Website met de chat Vraag het AI open. Iemand vraagt wat de huidige cyclus blokkeert. De assistent toont wat het las, denkt twee seconden na en antwoordt: WEB-5 en WEB-6 zijn geblokkeerd, en WEB-5 heeft nog geen toegewezen persoon. Na de overstap naar Bouwen vragen ze WEB-5 aan Mira toe te wijzen. De assistent stelt de wijziging voor, zij bevestigen, de kaart toont Klaar met Ongedaan maken, en Mira's avatar verschijnt op WEB-5."
+			},
+			"plant": {
+				"caption": "De werkvloer, live: meld stuks en ze staan op voorraad. Een machine stopt en er gaat een onderhoudsorder open.",
+				"description": "Een werkvloerscherm voor fabriek 1. Een operator meldt 10 goede stuks op werkorder WO-00042, die daarna 42 van 50 goed toont, en de voorraad gaat van 120 naar 130. Dan stopt machine CNC 2 vanzelf, de status wordt Stilstand en onderhoudsorder MO-00017 verschijnt."
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "Demo pauzeren",
 				"play": "Demo afspelen",
+				"pause": "Demo pauzeren",
 				"replay": "Demo opnieuw afspelen",
 				"yourTurn": "Jouw beurt: klik maar rond."
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes heeft de taak aangemaakt",
-				"cycle": "Cyclus 12",
-				"dueDate": "24 okt",
-				"estimate": "3 punten",
-				"newTaskDescription": "Na het inloggen komen mensen op het dashboard terecht in plaats van op de pagina die ze wilden. Stuur ze terug naar waar ze begonnen.",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "Projectlijsten op de server cachen",
-					"contrast": "Kleurcontrast in instellingen controleren",
-					"darkMode": "Donkere modus voor de docs uitbrengen",
-					"export": "CSV-export toevoegen aan rapporten",
-					"onboarding": "Onboardingchecklist schrijven"
-				},
-				"typed": "Login-doorverwijzing repareren @adam !high #bug"
-			},
-			"labels": {
-				"bug": "bug",
-				"design": "ontwerp",
-				"docs": "docs",
-				"feature": "feature"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "Hoog",
-				"low": "Laag",
-				"medium": "Gemiddeld",
-				"none": "Geen prioriteit",
-				"urgent": "Urgent"
-			},
-			"projects": {
-				"handbook": "Teamhandboek",
-				"mobile": "Mobiele app",
-				"platform": "Platform-API",
-				"website": "Website"
-			},
-			"sheet": {
-				"activity": "Activiteit",
-				"assignees": "Toegewezen personen",
-				"close": "Sluiten",
-				"cycle": "Cyclus",
-				"description": "Beschrijving",
-				"dueDate": "Einddatum",
-				"empty": "Geen",
-				"estimate": "Inschatting",
-				"labels": "Labels",
-				"priority": "Prioriteit",
-				"properties": "Eigenschappen",
-				"startDate": "Startdatum",
-				"status": "Status"
-			},
 			"shell": {
-				"commandField": "Zoeken of springen naar…",
-				"commandShortcut": "Ctrl K",
-				"display": "Weergave",
-				"filter": "Filteren",
-				"newTask": "Nieuwe taak",
-				"panel": {
-					"favorites": "Favorieten",
-					"projects": "Projecten",
-					"recent": "Recent"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "Analyse",
 					"home": "Home",
 					"inbox": "Inbox",
 					"myWork": "Jouw werk",
-					"pages": "Pagina's",
 					"projects": "Projecten",
+					"pages": "Pagina's",
+					"analytics": "Analyse",
 					"settings": "Instellingen"
 				},
-				"share": "Delen",
+				"panel": {
+					"projects": "Projecten",
+					"favorites": "Favorieten",
+					"recent": "Recent"
+				},
+				"commandField": "Zoeken of springen naar…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "Nieuwe taak",
 				"views": {
 					"backlog": "Backlog",
 					"board": "Bord",
+					"spreadsheet": "Spreadsheet",
 					"calendar": "Kalender",
-					"gantt": "Gantt",
-					"spreadsheet": "Spreadsheet"
+					"gantt": "Gantt"
 				},
-				"workspace": "Studio North"
+				"filter": "Filteren",
+				"display": "Weergave",
+				"share": "Delen"
+			},
+			"projects": {
+				"website": "Website",
+				"mobile": "Mobiele app",
+				"platform": "Platform-API",
+				"handbook": "Teamhandboek"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "Backlog",
-				"done": "Gereed",
+				"todo": "Te doen",
 				"inProgress": "In behandeling",
 				"inReview": "Ter beoordeling",
-				"todo": "Te doen"
+				"done": "Gereed"
 			},
-			"analytics": {
-				"allProjects": "Alle projecten",
-				"chart": "Grafiek",
-				"chartSubtitle": "Kies wat je wilt vergelijken. De filters hierboven gelden hier ook.",
-				"chartTitle": "Aangepaste grafiek",
-				"dimensions": {
-					"assignee": "Toegewezen persoon",
-					"label": "Label",
-					"priority": "Prioriteit",
-					"status": "Status"
-				},
-				"kpis": {
-					"completed": "Voltooid",
-					"open": "Open taken",
-					"overdue": "Achterstallig"
-				},
-				"metric": "Meetwaarde",
-				"none": "Geen",
-				"period": "Afgelopen 30 dagen",
-				"segment": "Segment",
-				"summary": "{{count}} taken per {{dimension}}",
-				"table": "Tabel",
-				"tabs": {
-					"cycles": "Cyclussen",
-					"intake": "Intake",
-					"modules": "Modules",
-					"overview": "Overzicht",
-					"tasks": "Taken"
-				},
-				"tasks": "Taken",
-				"title": "Analyse",
-				"workspaceAnalytics": "Werkruimte-analyse",
-				"xAxis": "X-as"
+			"priorities": {
+				"none": "Geen prioriteit",
+				"low": "Laag",
+				"medium": "Gemiddeld",
+				"high": "Hoog",
+				"urgent": "Urgent"
 			},
-			"api": {
-				"copied": "Gekopieerd",
-				"copy": "Kopiëren",
-				"host": "https://margaya.example.com",
-				"reference": "API-referentie openen",
-				"response": "200 OK · geeft de aangemaakte taak terug",
-				"taskTitle": "Lanceringschecklist publiceren",
-				"title": "Een taak aanmaken"
+			"labels": {
+				"bug": "bug",
+				"feature": "feature",
+				"design": "ontwerp",
+				"docs": "docs"
 			},
-			"auditLog": {
-				"apiKey": "API-sleutel",
-				"areas": {
-					"account": "Account",
-					"members": "Leden",
-					"projects": "Projecten",
-					"workspace": "Werkruimte"
+			"sheet": {
+				"properties": "Eigenschappen",
+				"status": "Status",
+				"priority": "Prioriteit",
+				"assignees": "Toegewezen personen",
+				"labels": "Labels",
+				"startDate": "Startdatum",
+				"dueDate": "Einddatum",
+				"cycle": "Cyclus",
+				"estimate": "Inschatting",
+				"description": "Beschrijving",
+				"activity": "Activiteit",
+				"close": "Sluiten",
+				"empty": "Geen"
+			},
+			"capture": {
+				"placeholder": "Taak toevoegen…",
+				"preview": "Wordt aangemaakt in {{column}} met",
+				"hint": "@persoon, #label en !prioriteit worden chips. Enter maakt aan."
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "Login-doorverwijzing repareren @adam !high #bug",
+				"newTaskDescription": "Na het inloggen komen mensen op het dashboard terecht in plaats van op de pagina die ze wilden. Stuur ze terug naar waar ze begonnen.",
+				"createdActivity": "Adam Reyes heeft de taak aangemaakt",
+				"dueDate": "24 okt",
+				"cycle": "Cyclus 12",
+				"estimate": "3 punten",
+				"tasks": {
+					"onboarding": "Onboardingchecklist schrijven",
+					"contrast": "Kleurcontrast in instellingen controleren",
+					"export": "CSV-export toevoegen aan rapporten",
+					"cache": "Projectlijsten op de server cachen",
+					"darkMode": "Donkere modus voor de docs uitbrengen"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "Cyclus 14",
+				"date": "{{day}} {{month}}",
+				"months": {
+					"sep": "sep",
+					"oct": "okt",
+					"nov": "nov"
 				},
+				"layout": {
+					"label": "Indeling",
+					"board": "Bord",
+					"list": "Lijst"
+				},
+				"tasks": {
+					"search": "Zoekfunctie toevoegen aan het helpcentrum",
+					"invoices": "Facturen exporteren als CSV",
+					"avatars": "Profielfoto's uploaden",
+					"tokens": "API-tokens roteren",
+					"latency": "Laadtijd van het dashboard verkorten",
+					"release": "Release notes voor 2.4 schrijven",
+					"a11y": "Focusvolgorde in dialogen corrigeren",
+					"sitemap": "Sitemap genereren",
+					"onboarding": "Onboardingchecklist bijschaven"
+				}
+			},
+			"viewList": {
+				"selected": "{{number}} geselecteerd",
+				"select": "{{key}} selecteren",
+				"moveToBacklog": "Naar backlog verplaatsen",
+				"setDueDate": "Einddatum instellen",
+				"actions": "Acties",
+				"clearSelection": "Selectie wissen"
+			},
+			"viewSpreadsheet": {
+				"task": "Taak",
+				"select": "{{key}} selecteren",
+				"priorityPicker": "Prioriteit wijzigen…",
 				"columns": {
-					"action": "Actie",
-					"actor": "Uitvoerder",
-					"target": "Doel",
-					"time": "Tijd"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "Heeft een API-sleutel aangemaakt",
-						"target": "CI-deploy",
-						"time": "Zojuist",
-						"type": "API-sleutel"
-					},
-					"import": {
-						"action": "Heeft taken geïmporteerd",
-						"target": "Platform-API",
-						"time": "3 dagen geleden",
-						"type": "Project"
-					},
-					"integration": {
-						"action": "Heeft een integratie gekoppeld",
-						"target": "Slack · #launch",
-						"time": "4 min geleden",
-						"type": "Integratie"
-					},
-					"publicBoard": {
-						"action": "Heeft een openbaar bord gepubliceerd",
-						"target": "Website",
-						"time": "Gisteren",
-						"type": "Project"
-					},
-					"purge": {
-						"action": "Heeft taken definitief uit de prullenbak verwijderd",
-						"target": "Mobiele app",
-						"time": "2 dagen geleden",
-						"type": "Project"
-					},
-					"role": {
-						"action": "Heeft de rol van een lid gewijzigd",
-						"target": "Priya Nair",
-						"time": "3 uur geleden",
-						"type": "Lid"
-					},
-					"webhook": {
-						"action": "Heeft een webhook gewijzigd",
-						"target": "Deploymelding",
-						"time": "12 min geleden",
-						"type": "Webhook"
-					}
-				},
-				"export": "CSV exporteren",
-				"filters": {
-					"allActions": "Alle acties",
-					"anyone": "Iedereen",
-					"anyTime": "Altijd"
-				},
-				"keyActor": "Releasebot",
-				"nav": {
-					"auditLog": "Auditlog",
-					"exports": "Exports",
-					"general": "Algemeen",
+					"status": "Status",
+					"priority": "Prioriteit",
+					"assignees": "Toegewezen personen",
 					"labels": "Labels",
-					"roles": "Rollen",
-					"trash": "Recent verwijderd",
-					"webhooks": "Webhooks"
+					"cycle": "Cyclus",
+					"dueDate": "Einddatum"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "Kalendermodus",
+				"month": "Maand",
+				"week": "Week",
+				"weekends": "Weekenden tonen",
+				"today": "Vandaag",
+				"previous": "Vorige",
+				"next": "Volgende",
+				"monthLabel": "Oktober 2026",
+				"weekLabel": "12 – 18 okt 2026",
+				"weekdays": {
+					"mon": "ma",
+					"tue": "di",
+					"wed": "wo",
+					"thu": "do",
+					"fri": "vr",
+					"sat": "za",
+					"sun": "zo"
+				}
+			},
+			"viewGantt": {
+				"search": "Taken zoeken…",
+				"zoomLabel": "Zoom",
+				"week": "Week",
+				"month": "Maand",
+				"quarter": "Kwartaal",
+				"taskHeader": "Taak",
+				"periodStart": "12 okt 2026",
+				"periodEndWeek": "– 8 nov 2026",
+				"periodEndMonth": "– 10 jan 2027",
+				"periodEndQuarter": "– 11 apr 2027",
+				"today": "Vandaag",
+				"range": "{{start}} – {{end}}",
+				"conflict": "Afhankelijkheidsconflict"
+			},
+			"palette": {
+				"placeholder": "Zoeken of springen naar…",
+				"placeholderActions": "Actie uitvoeren…",
+				"typed": "> status",
+				"empty": "Geen resultaten gevonden.",
+				"groups": {
+					"thisTask": "Deze taak",
+					"suggestions": "Suggesties",
+					"commands": "Opdrachten"
 				},
-				"settingsTitle": "Instellingen",
-				"subtitle": "Wie in deze werkruimte leden, rollen, API-sleutels, webhooks, integraties, instellingen en projecten heeft gewijzigd.",
-				"system": "Systeem",
-				"title": "Auditlog"
+				"items": {
+					"status": "Status wijzigen…",
+					"priority": "Prioriteit wijzigen…",
+					"assignees": "Toegewezen personen wijzigen…",
+					"labels": "Labels wijzigen…",
+					"home": "Home",
+					"inbox": "Naar inbox",
+					"myWork": "Jouw werk",
+					"createTask": "Taak aanmaken",
+					"newSticky": "Nieuwe plaknotitie",
+					"darkTheme": "Donker thema",
+					"shortcuts": "Sneltoetsen"
+				},
+				"footer": {
+					"navigate": "Navigeren",
+					"open": "Openen"
+				},
+				"prefixes": {
+					"actions": "Acties",
+					"tasks": "Taken",
+					"people": "Personen",
+					"places": "Plekken"
+				},
+				"statusPicker": "Status wijzigen…",
+				"toast": "Status gewijzigd",
+				"taskDescription": "Bezoekers moeten antwoorden vinden zonder het helpcentrum te verlaten. Indexeer de artikelen en toon de beste resultaten al tijdens het typen."
+			},
+			"planning": {
+				"sections": {
+					"tasks": "Taken",
+					"cycles": "Cyclussen",
+					"modules": "Modules",
+					"intake": "Intake"
+				},
+				"groups": {
+					"completed": "Voltooid",
+					"started": "Gestart",
+					"unstarted": "Niet gestart",
+					"backlog": "Backlog"
+				},
+				"doneOfScope": "{{done}}/{{scope}} klaar",
+				"points": "{{value}} pt",
+				"pointsTotal": "{{completed}} / {{total}} pt",
+				"estimate": "Inschatting"
 			},
 			"cycles": {
-				"addTasks": "Taken toevoegen",
-				"badge": "Nog 5 dagen",
-				"burndown": "Burndown",
-				"burnup": "Burnup",
-				"dates": "Datums",
-				"end": "19 okt",
-				"ideal": "Ideaal",
 				"name": "Cyclus 12",
-				"owner": "Eigenaar",
-				"pending": "Resterende taken",
-				"progress": "Voortgang",
 				"range": "6 – 19 okt",
 				"start": "6 okt",
+				"end": "19 okt",
+				"badge": "Nog 5 dagen",
+				"addTasks": "Taken toevoegen",
+				"progress": "Voortgang",
+				"burndown": "Burndown",
+				"burnup": "Burnup",
+				"pending": "Resterende taken",
+				"ideal": "Ideaal",
+				"tasksLeft": "Nog {{count}} taken",
+				"dates": "Datums",
+				"owner": "Eigenaar",
 				"tasks": {
 					"avatars": "Avatarafbeeldingen cachen",
-					"export": "CSV-export toevoegen aan rapporten",
-					"invite": "Tekst van de uitnodigingsmail nalopen",
-					"redirect": "Login-doorverwijzing repareren",
+					"webhooks": "Mislukte webhooks opnieuw versturen",
 					"search": "Zoeken in reacties",
 					"timezone": "Einddatums in de tijdzone van de kijker tonen",
-					"webhooks": "Mislukte webhooks opnieuw versturen"
-				},
-				"tasksLeft": "Nog {{count}} taken"
+					"invite": "Tekst van de uitnodigingsmail nalopen",
+					"export": "CSV-export toevoegen aan rapporten",
+					"redirect": "Login-doorverwijzing repareren"
+				}
 			},
-			"digest": {
-				"due": "Vervalt",
-				"dueHeading": "Binnenkort en achterstallig",
-				"footer": "Je hebt ervoor gekozen dit overzicht te ontvangen.",
-				"from": "Margaya",
-				"manage": "Meldingsinstellingen beheren",
-				"mentions": {
-					"mira": "Mira Okafor heeft je vermeld",
-					"sam": "Sam Torres heeft je vermeld"
+			"modules": {
+				"newModule": "Nieuwe module",
+				"list": "Lijst",
+				"gallery": "Galerij",
+				"statuses": {
+					"backlog": "Backlog",
+					"planned": "Gepland",
+					"in-progress": "In behandeling",
+					"paused": "Gepauzeerd",
+					"completed": "Voltooid",
+					"cancelled": "Geannuleerd"
 				},
-				"mentionsHeading": "2 nieuwe vermeldingen",
-				"openInbox": "Inbox openen",
-				"overdue": "Achterstallig",
-				"subject": "Je dagelijkse overzicht",
-				"subtitle": "Je open taken die achterstallig zijn of binnen 7 dagen vervallen, en wat er nieuw is in je inbox.",
-				"tasks": {
-					"redirect": {
-						"due": "12 okt",
-						"project": "Website",
-						"title": "Login-doorverwijzing repareren"
+				"items": {
+					"billing": {
+						"name": "Facturatie vernieuwen",
+						"dates": "22 sep – 14 nov"
 					},
-					"release": {
-						"due": "17 okt",
-						"project": "Teamhandboek",
-						"title": "Release notes van oktober opstellen"
+					"api": {
+						"name": "Publieke API v2",
+						"dates": "1 okt – 12 dec"
 					},
-					"webhooks": {
-						"due": "15 okt",
-						"project": "Platform-API",
-						"title": "Mislukte webhooks opnieuw versturen"
+					"onboarding": {
+						"name": "Mobiele onboarding",
+						"dates": "Start 20 okt"
+					},
+					"search": {
+						"name": "Zoeken",
+						"dates": "4 aug – 31 okt"
+					},
+					"docs": {
+						"name": "Documentatiesite",
+						"dates": "7 jul – 26 sep"
+					},
+					"roles": {
+						"name": "Aangepaste rollen",
+						"dates": "Geen datums"
 					}
-				},
-				"title": "Je dagelijkse overzicht",
-				"unread": "4 ongelezen meldingen in je inbox"
-			},
-			"docs": {
-				"access": "Werkruimte",
-				"callout": "Vanaf 22 oktober geen wijzigingen meer aan de prijspagina.",
-				"collab": "Mira maakt de screenshots en de perskit uiterlijk donderdag klaar.",
-				"dependsHeading": "Hangt af van",
-				"dependsLead": "Niets gaat live vóór",
-				"edited": "Zojuist bewerkt",
-				"introLead": "We lanceren de nieuwe website op 24 oktober. Vragen kunnen naar",
-				"live": "Live",
-				"mine": "Adam schrijft de aankondiging en stemt de formulering af met juridische zaken.",
-				"newPage": "Nieuwe pagina",
-				"ownersHeading": "Wie doet wat",
-				"presence": "Op deze pagina: {{names}}",
-				"projectKey": "WEB",
-				"saved": "Opgeslagen",
-				"slashCommands": {
-					"bulletList": "Opsommingslijst",
-					"callout": "Callout",
-					"codeBlock": "Codeblok",
-					"divider": "Scheidingslijn",
-					"heading1": "Kop 1",
-					"heading2": "Kop 2",
-					"paragraph": "Tekst",
-					"quote": "Citaat",
-					"taskList": "Takenlijst"
-				},
-				"slashEmpty": "Geen opdrachten",
-				"slashGroups": {
-					"insert": "Invoegen",
-					"lists": "Lijsten",
-					"text": "Tekst"
-				},
-				"slashQuery": "call",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "Release notes publiceren"
-				},
-				"title": "Lanceringsplan",
-				"tree": {
-					"launchPlan": "Lanceringsplan",
-					"pressKit": "Perskit",
-					"principles": "Ontwerpprincipes",
-					"releaseNotes": "Release notes",
-					"runbook": "Draaiboek voor de lanceringsdag"
-				},
-				"treeTitle": "Pagina's"
+				}
 			},
 			"estimates": {
-				"active": "Actief",
 				"system": "Punten",
 				"systemHint": "Waarden in Fibonacci-stijl",
+				"active": "Actief",
+				"values": "Waarden",
 				"tasks": {
-					"export": "CSV-export toevoegen aan rapporten",
-					"invite": "Tekst van de uitnodigingsmail nalopen",
 					"redirect": "Login-doorverwijzing repareren",
-					"webhooks": "Mislukte webhooks opnieuw versturen"
-				},
-				"values": "Waarden"
-			},
-			"home": {
-				"addLink": "Link toevoegen",
-				"addSticky": "Plaknotitie toevoegen",
-				"date": "Dinsdag 14 oktober · 9:41",
-				"focus": {
-					"inbox": "Inbox",
-					"myWork": "Jouw werk",
-					"open": "5 open",
-					"overdue": "1 achterstallig",
-					"stickies": "Plaknotities",
-					"stickiesHint": "Privénotities, alleen voor jou",
-					"unread": "3 ongelezen"
-				},
-				"greeting": "Goedemorgen, {{name}}",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "Releasechecklist"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "Staging"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "Statuspagina"
-					}
-				},
-				"manageWidgets": "Widgets beheren",
-				"notes": {
-					"reading": "De cache-RFC lezen voor donderdag.",
-					"standup": "Stand-up om 10 uur: de nieuwe intake-sneltoetsen demonstreren."
-				},
-				"placeholder": "Schrijf een notitie of druk op / voor opdrachten",
-				"quickLinks": "Snelkoppelingen",
-				"recentItems": {
-					"page": "Lanceringsplan",
-					"project": "Website",
-					"task": "Login-doorverwijzing repareren"
-				},
-				"recents": "Recent",
-				"recentTabs": {
-					"all": "Alles",
-					"pages": "Pagina's",
-					"projects": "Projecten",
-					"tasks": "Taken"
-				},
-				"recentTimes": {
-					"page": "1h",
-					"project": "2h",
-					"task": "10m"
-				},
-				"saving": "Opslaan…",
-				"stickies": "Plaknotities",
-				"typed": "Mira vragen naar de lanceringstekst en daarna de release notes versturen."
-			},
-			"inbox": {
-				"all": "Alles",
-				"archive": "Archiveren",
-				"custom": "Aangepast…",
-				"items": {
-					"assigned": {
-						"task": "Mislukte webhooks opnieuw versturen",
-						"time": "1h"
-					},
-					"commented": {
-						"preview": "De uitgeschakelde knoppen slagen nu.",
-						"task": "Kleurcontrast in instellingen controleren",
-						"time": "1d"
-					},
-					"due": {
-						"task": "Login-doorverwijzing repareren",
-						"time": "2h"
-					},
-					"mention": {
-						"preview": "@adam kun je de totaalregel voor vrijdag nakijken?",
-						"task": "CSV-export toevoegen aan rapporten",
-						"time": "5m"
-					},
-					"moved": {
-						"task": "Projectlijsten op de server cachen",
-						"time": "3h"
-					}
-				},
-				"markAllRead": "Alles als gelezen markeren",
-				"markRead": "Als gelezen markeren",
-				"mentions": "Vermeldingen",
-				"presets": {
-					"oneDay": "1 dag",
-					"oneWeek": "1 week",
-					"threeDays": "3 dagen",
-					"twoWeeks": "2 weken"
-				},
-				"refresh": "Vernieuwen",
-				"snooze": "Uitstellen",
-				"snoozedToast": "Uitgesteld tot morgen, 9:00",
-				"targets": {
-					"oneDay": "Morgen, 9:00",
-					"oneWeek": "21 okt, 9:00",
-					"threeDays": "vr, 9:00",
-					"twoWeeks": "28 okt, 9:00"
-				},
-				"verbs": {
-					"assigned": "heeft je toegewezen",
-					"commented": "heeft gereageerd",
-					"due": "Vervalt over 1 dag",
-					"mention": "heeft je vermeld in een reactie",
-					"moved": "heeft hem van In behandeling naar Ter beoordeling verplaatst"
+					"export": "CSV-export toevoegen aan rapporten",
+					"webhooks": "Mislukte webhooks opnieuw versturen",
+					"invite": "Tekst van de uitnodigingsmail nalopen"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "Kolom",
-					"description": "Zet dit verzoek als taak op het bord.",
-					"title": "{{key}} accepteren"
-				},
-				"acceptedBanner": "Zojuist door {{name}} geaccepteerd in {{column}}",
-				"acceptedInto": "In {{column}}",
-				"actions": {
-					"accept": "Accepteren",
-					"cancel": "Annuleren",
-					"decline": "Afwijzen",
-					"openTask": "Taak openen",
-					"reopen": "Heropenen",
-					"snooze": "Uitstellen"
-				},
-				"closed": "Gesloten",
-				"decline": {
-					"description": "Het verzoek wordt gesloten en blijft van het bord. Je kunt het later heropenen.",
-					"placeholder": "Waarom gaat dit niet door?",
-					"reasonHint": "De aanvrager ziet dit in de melding.",
-					"reasonLabel": "Reden (optioneel)",
-					"title": "{{key}} afwijzen?",
-					"typed": "Valt dit kwartaal buiten de scope: we willen minder afleiding, niet meer."
-				},
-				"declinedBanner": "Zojuist afgewezen door {{name}}",
-				"hints": {
-					"accept": "Accepteren",
-					"decline": "Afwijzen",
-					"move": "Navigeren",
-					"snooze": "Uitstellen"
-				},
-				"labels": "Labels",
 				"newRequest": "Nieuw verzoek",
 				"open": "Open",
-				"priority": "Prioriteit",
-				"properties": "Eigenschappen",
-				"reason": "Reden: {{note}}",
-				"requests": {
-					"guests": {
-						"body": "Klanten bekijken ons openbare bord, maar moeten hun opmerkingen mailen. Een reactieveld voor gasten houdt alles op één plek.",
-						"source": "Openbaar bord",
-						"time": "3 uur geleden",
-						"title": "Gasten laten reageren op gedeelde borden"
-					},
-					"invoices": {
-						"body": "Finance downloadt elke maand facturen en plakt ze in een document. Een PDF-export op de factuurpagina scheelt een hele middag.",
-						"source": "Formulier",
-						"time": "1 uur geleden",
-						"title": "Facturen exporteren als PDF"
-					},
-					"theme": {
-						"body": "Een klein feestje zou het afronden van taken leuker maken.",
-						"source": "E-mail",
-						"time": "20 minuten geleden",
-						"title": "Confetti tonen als een taak klaar is"
-					},
-					"weeks": {
-						"body": "Wij werken in kalenderweken. Nummers in de kalenderweergave zouden helpen.",
-						"source": "In de app",
-						"time": "gisteren",
-						"title": "Weeknummers tonen in de kalender"
-					}
+				"closed": "Gesloten",
+				"hints": {
+					"move": "Navigeren",
+					"accept": "Accepteren",
+					"decline": "Afwijzen",
+					"snooze": "Uitstellen"
+				},
+				"actions": {
+					"accept": "Accepteren",
+					"decline": "Afwijzen",
+					"snooze": "Uitstellen",
+					"openTask": "Taak openen",
+					"cancel": "Annuleren",
+					"reopen": "Heropenen"
 				},
 				"status": {
 					"accepted": "Geaccepteerd",
@@ -9716,402 +9644,512 @@
 					"pending": "In afwachting"
 				},
 				"submittedBy": "Ingediend door {{name}} {{time}}",
+				"via": "via {{source}}",
+				"acceptedInto": "In {{column}}",
+				"acceptedBanner": "Zojuist door {{name}} geaccepteerd in {{column}}",
+				"declinedBanner": "Zojuist afgewezen door {{name}}",
+				"reason": "Reden: {{note}}",
 				"toast": "{{key}} geaccepteerd in {{column}}",
-				"via": "via {{source}}"
+				"properties": "Eigenschappen",
+				"priority": "Prioriteit",
+				"labels": "Labels",
+				"accept": {
+					"title": "{{key}} accepteren",
+					"description": "Zet dit verzoek als taak op het bord.",
+					"column": "Kolom"
+				},
+				"decline": {
+					"title": "{{key}} afwijzen?",
+					"description": "Het verzoek wordt gesloten en blijft van het bord. Je kunt het later heropenen.",
+					"reasonLabel": "Reden (optioneel)",
+					"reasonHint": "De aanvrager ziet dit in de melding.",
+					"placeholder": "Waarom gaat dit niet door?",
+					"typed": "Valt dit kwartaal buiten de scope: we willen minder afleiding, niet meer."
+				},
+				"requests": {
+					"guests": {
+						"title": "Gasten laten reageren op gedeelde borden",
+						"body": "Klanten bekijken ons openbare bord, maar moeten hun opmerkingen mailen. Een reactieveld voor gasten houdt alles op één plek.",
+						"time": "3 uur geleden",
+						"source": "Openbaar bord"
+					},
+					"invoices": {
+						"title": "Facturen exporteren als PDF",
+						"body": "Finance downloadt elke maand facturen en plakt ze in een document. Een PDF-export op de factuurpagina scheelt een hele middag.",
+						"time": "1 uur geleden",
+						"source": "Formulier"
+					},
+					"theme": {
+						"title": "Confetti tonen als een taak klaar is",
+						"body": "Een klein feestje zou het afronden van taken leuker maken.",
+						"time": "20 minuten geleden",
+						"source": "E-mail"
+					},
+					"weeks": {
+						"title": "Weeknummers tonen in de kalender",
+						"body": "Wij werken in kalenderweken. Nummers in de kalenderweergave zouden helpen.",
+						"time": "gisteren",
+						"source": "In de app"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "Ingebouwd",
-				"channel": "#launch",
-				"connect": "Verbinden",
-				"connected": "Verbonden",
+			"inbox": {
+				"all": "Alles",
+				"mentions": "Vermeldingen",
+				"markAllRead": "Alles als gelezen markeren",
+				"markRead": "Als gelezen markeren",
+				"archive": "Archiveren",
+				"snooze": "Uitstellen",
+				"custom": "Aangepast…",
+				"presets": {
+					"oneDay": "1 dag",
+					"threeDays": "3 dagen",
+					"oneWeek": "1 week",
+					"twoWeeks": "2 weken"
+				},
+				"targets": {
+					"oneDay": "Morgen, 9:00",
+					"threeDays": "vr, 9:00",
+					"oneWeek": "21 okt, 9:00",
+					"twoWeeks": "28 okt, 9:00"
+				},
+				"snoozedToast": "Uitgesteld tot morgen, 9:00",
+				"verbs": {
+					"mention": "heeft je vermeld in een reactie",
+					"assigned": "heeft je toegewezen",
+					"due": "Vervalt over 1 dag",
+					"moved": "heeft hem van In behandeling naar Ter beoordeling verplaatst",
+					"commented": "heeft gereageerd"
+				},
 				"items": {
-					"api": {
-						"detail": "Beschreven met OpenAPI",
-						"name": "REST API"
+					"mention": {
+						"task": "CSV-export toevoegen aan rapporten",
+						"preview": "@adam kun je de totaalregel voor vrijdag nakijken?",
+						"time": "5m"
 					},
-					"discord": {
-						"detail": "Taakupdates in een kanaal",
-						"name": "Discord"
+					"assigned": {
+						"task": "Mislukte webhooks opnieuw versturen",
+						"time": "1h"
 					},
-					"gitea": {
-						"detail": "Issues, pull requests, webhooks",
-						"name": "Gitea"
+					"due": {
+						"task": "Login-doorverwijzing repareren",
+						"time": "2h"
 					},
-					"github": {
-						"detail": "Issues in twee richtingen synchroniseren",
-						"name": "GitHub"
+					"moved": {
+						"task": "Projectlijsten op de server cachen",
+						"time": "3h"
 					},
-					"gotify": {
-						"detail": "Je meldingen als push",
-						"name": "Gotify"
+					"commented": {
+						"task": "Kleurcontrast in instellingen controleren",
+						"preview": "De uitgeschakelde knoppen slagen nu.",
+						"time": "1d"
+					}
+				},
+				"refresh": "Vernieuwen"
+			},
+			"home": {
+				"manageWidgets": "Widgets beheren",
+				"greeting": "Goedemorgen, {{name}}",
+				"date": "Dinsdag 14 oktober · 9:41",
+				"focus": {
+					"inbox": "Inbox",
+					"unread": "3 ongelezen",
+					"myWork": "Jouw werk",
+					"open": "5 open",
+					"overdue": "1 achterstallig",
+					"stickies": "Plaknotities",
+					"stickiesHint": "Privénotities, alleen voor jou"
+				},
+				"quickLinks": "Snelkoppelingen",
+				"addLink": "Link toevoegen",
+				"links": {
+					"release": {
+						"label": "Releasechecklist",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "Taakupdates in een kanaal",
-						"name": "Mattermost"
+					"status": {
+						"label": "Statuspagina",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "Tools voor AI-agents",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "Je meldingen als push",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "Taakupdates in een kanaal",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "Updates in een chat of topic",
-						"name": "Telegram"
+					"staging": {
+						"label": "Staging",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "Recent",
+				"recentTabs": {
+					"all": "Alles",
+					"tasks": "Taken",
+					"projects": "Projecten",
+					"pages": "Pagina's"
+				},
+				"recentItems": {
+					"task": "Login-doorverwijzing repareren",
+					"page": "Lanceringsplan",
+					"project": "Website"
+				},
+				"recentTimes": {
+					"task": "10m",
+					"page": "1h",
+					"project": "2h"
+				},
+				"stickies": "Plaknotities",
+				"addSticky": "Plaknotitie toevoegen",
+				"placeholder": "Schrijf een notitie of druk op / voor opdrachten",
+				"saving": "Opslaan…",
+				"notes": {
+					"standup": "Stand-up om 10 uur: de nieuwe intake-sneltoetsen demonstreren.",
+					"reading": "De cache-RFC lezen voor donderdag."
+				},
+				"typed": "Mira vragen naar de lanceringstekst en daarna de release notes versturen."
+			},
+			"yourWork": {
+				"title": "Jouw werk",
+				"tabs": {
+					"summary": "Overzicht",
+					"assigned": "Toegewezen",
+					"created": "Aangemaakt",
+					"subscribed": "Gevolgd"
+				},
+				"due": {
+					"today": "Vandaag",
+					"tomorrow": "Morgen",
+					"overdue": "12 okt",
+					"later": "24 okt"
+				},
+				"tasks": {
+					"redirect": "Login-doorverwijzing repareren",
+					"webhooks": "Mislukte webhooks opnieuw versturen",
+					"export": "CSV-export toevoegen aan rapporten",
+					"onboarding": "Onboardingchecklist schrijven",
+					"invoices": "Facturen exporteren als PDF",
+					"weeks": "Weeknummers tonen in de kalender",
+					"release": "Release notes van oktober opstellen",
+					"contrast": "Kleurcontrast in instellingen controleren",
+					"cache": "Projectlijsten op de server cachen",
+					"roles": "Aangepaste rollen: rechtenmatrix",
+					"demo": "De cyclusdemo voorbereiden",
+					"shortcuts": "De triage-sneltoetsen documenteren",
+					"retention": "Bewaartermijn van het auditlog instellen"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "Je dagelijkse overzicht",
+				"title": "Je dagelijkse overzicht",
+				"subtitle": "Je open taken die achterstallig zijn of binnen 7 dagen vervallen, en wat er nieuw is in je inbox.",
+				"dueHeading": "Binnenkort en achterstallig",
+				"overdue": "Achterstallig",
+				"due": "Vervalt",
+				"mentionsHeading": "2 nieuwe vermeldingen",
+				"unread": "4 ongelezen meldingen in je inbox",
+				"openInbox": "Inbox openen",
+				"manage": "Meldingsinstellingen beheren",
+				"footer": "Je hebt ervoor gekozen dit overzicht te ontvangen.",
+				"tasks": {
+					"redirect": {
+						"title": "Login-doorverwijzing repareren",
+						"due": "12 okt",
+						"project": "Website"
 					},
 					"webhooks": {
-						"detail": "Ondertekende JSON naar elk endpoint",
-						"name": "Webhooks"
+						"title": "Mislukte webhooks opnieuw versturen",
+						"due": "15 okt",
+						"project": "Platform-API"
+					},
+					"release": {
+						"title": "Release notes van oktober opstellen",
+						"due": "17 okt",
+						"project": "Teamhandboek"
 					}
 				},
-				"subtitle": "Koppel Margaya aan de tools die je team al gebruikt.",
-				"title": "Integraties"
+				"mentions": {
+					"mira": "Mira Okafor heeft je vermeld",
+					"sam": "Sam Torres heeft je vermeld"
+				}
 			},
-			"jira": {
-				"back": "Terug",
-				"cancel": "Annuleren",
-				"column": "Kolom",
-				"contents": "18 reacties, 6 subtaken, 4 issuekoppelingen",
-				"done": "Klaar",
-				"dropHint": "Sleep de CSV-export van Jira hierheen",
-				"extras": "18 reacties, 6 subtaken en 4 issuekoppelingen zijn meegekomen.",
-				"fileName": "jira-export.csv",
-				"importAction": "42 issues importeren",
-				"importing": "42 issues importeren…",
-				"issueCount": "42 issues",
-				"jiraStatus": "Jira-status",
-				"limits": "Maximaal 5 MB en 5.000 issues per bestand.",
-				"next": "Volgende",
-				"result": "42 taken geïmporteerd",
-				"selectFile": "Bestand kiezen",
-				"source": "Jira (CSV-export)",
-				"statuses": {
-					"done": {
-						"meta": "14 issues",
-						"name": "Klaar"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "Pagina's",
+				"tree": {
+					"launchPlan": "Lanceringsplan",
+					"pressKit": "Perskit",
+					"runbook": "Draaiboek voor de lanceringsdag",
+					"releaseNotes": "Release notes",
+					"principles": "Ontwerpprincipes"
+				},
+				"newPage": "Nieuwe pagina",
+				"live": "Live",
+				"saved": "Opgeslagen",
+				"access": "Werkruimte",
+				"edited": "Zojuist bewerkt",
+				"presence": "Op deze pagina: {{names}}",
+				"title": "Lanceringsplan",
+				"introLead": "We lanceren de nieuwe website op 24 oktober. Vragen kunnen naar",
+				"ownersHeading": "Wie doet wat",
+				"mine": "Adam schrijft de aankondiging en stemt de formulering af met juridische zaken.",
+				"collab": "Mira maakt de screenshots en de perskit uiterlijk donderdag klaar.",
+				"slashQuery": "call",
+				"slashGroups": {
+					"text": "Tekst",
+					"lists": "Lijsten",
+					"insert": "Invoegen"
+				},
+				"slashCommands": {
+					"paragraph": "Tekst",
+					"heading1": "Kop 1",
+					"heading2": "Kop 2",
+					"bulletList": "Opsommingslijst",
+					"taskList": "Takenlijst",
+					"quote": "Citaat",
+					"callout": "Callout",
+					"codeBlock": "Codeblok",
+					"divider": "Scheidingslijn"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "Geen opdrachten",
+				"callout": "Vanaf 22 oktober geen wijzigingen meer aan de prijspagina.",
+				"dependsHeading": "Hangt af van",
+				"dependsLead": "Niets gaat live vóór",
+				"task": {
+					"key": "WEB-31",
+					"title": "Release notes publiceren"
+				}
+			},
+			"analytics": {
+				"title": "Analyse",
+				"workspaceAnalytics": "Werkruimte-analyse",
+				"tabs": {
+					"overview": "Overzicht",
+					"tasks": "Taken",
+					"cycles": "Cyclussen",
+					"modules": "Modules",
+					"intake": "Intake"
+				},
+				"allProjects": "Alle projecten",
+				"period": "Afgelopen 30 dagen",
+				"kpis": {
+					"open": "Open taken",
+					"completed": "Voltooid",
+					"overdue": "Achterstallig"
+				},
+				"chartTitle": "Aangepaste grafiek",
+				"chartSubtitle": "Kies wat je wilt vergelijken. De filters hierboven gelden hier ook.",
+				"xAxis": "X-as",
+				"metric": "Meetwaarde",
+				"tasks": "Taken",
+				"segment": "Segment",
+				"none": "Geen",
+				"chart": "Grafiek",
+				"table": "Tabel",
+				"dimensions": {
+					"status": "Status",
+					"priority": "Prioriteit",
+					"assignee": "Toegewezen persoon",
+					"label": "Label"
+				},
+				"summary": "{{count}} taken per {{dimension}}"
+			},
+			"auditLog": {
+				"settingsTitle": "Instellingen",
+				"areas": {
+					"account": "Account",
+					"workspace": "Werkruimte",
+					"members": "Leden",
+					"projects": "Projecten"
+				},
+				"nav": {
+					"general": "Algemeen",
+					"labels": "Labels",
+					"roles": "Rollen",
+					"webhooks": "Webhooks",
+					"auditLog": "Auditlog",
+					"exports": "Exports",
+					"trash": "Recent verwijderd"
+				},
+				"title": "Auditlog",
+				"subtitle": "Wie in deze werkruimte leden, rollen, API-sleutels, webhooks, integraties, instellingen en projecten heeft gewijzigd.",
+				"filters": {
+					"anyone": "Iedereen",
+					"allActions": "Alle acties",
+					"anyTime": "Altijd"
+				},
+				"export": "CSV exporteren",
+				"columns": {
+					"time": "Tijd",
+					"actor": "Uitvoerder",
+					"action": "Actie",
+					"target": "Doel"
+				},
+				"apiKey": "API-sleutel",
+				"system": "Systeem",
+				"entries": {
+					"apiKey": {
+						"time": "Zojuist",
+						"action": "Heeft een API-sleutel aangemaakt",
+						"target": "CI-deploy",
+						"type": "API-sleutel"
 					},
-					"inProgress": {
-						"meta": "9 issues",
-						"name": "Bezig"
+					"integration": {
+						"time": "4 min geleden",
+						"action": "Heeft een integratie gekoppeld",
+						"target": "Slack · #launch",
+						"type": "Integratie"
 					},
-					"open": {
-						"meta": "14 issues",
-						"name": "Open"
+					"webhook": {
+						"time": "12 min geleden",
+						"action": "Heeft een webhook gewijzigd",
+						"target": "Deploymelding",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 issues",
-						"name": "Codereview"
+					"role": {
+						"time": "3 uur geleden",
+						"action": "Heeft de rol van een lid gewijzigd",
+						"target": "Priya Nair",
+						"type": "Lid"
+					},
+					"publicBoard": {
+						"time": "Gisteren",
+						"action": "Heeft een openbaar bord gepubliceerd",
+						"target": "Website",
+						"type": "Project"
+					},
+					"purge": {
+						"time": "2 dagen geleden",
+						"action": "Heeft taken definitief uit de prullenbak verwijderd",
+						"target": "Mobiele app",
+						"type": "Project"
+					},
+					"import": {
+						"time": "3 dagen geleden",
+						"action": "Heeft taken geïmporteerd",
+						"target": "Platform-API",
+						"type": "Project"
 					}
 				},
-				"statusesTitle": "Statussen",
-				"steps": {
-					"import": "Importeren",
-					"map": "Koppelen",
-					"upload": "Uploaden"
+				"keyActor": "Releasebot"
+			},
+			"trash": {
+				"settings": "Instellingen",
+				"nav": {
+					"general": "Algemeen",
+					"workflow": "Workflow",
+					"features": "Functies",
+					"integrations": "Integraties",
+					"visibility": "Zichtbaarheid",
+					"trash": "Recent verwijderd"
 				},
-				"title": "Importeren uit Jira"
+				"title": "Recent verwijderd",
+				"subtitle": "Verwijderde taken blijven hier tot ze definitief worden verwijderd. Herstel je een taak, dan komen ook de subtaken terug die ermee verwijderd zijn.",
+				"search": "Verwijderde taken zoeken",
+				"emptyTrash": "Prullenbak legen",
+				"restore": "Herstellen",
+				"deletedBy": "Verwijderd door {{name}} {{time}}",
+				"purgeOn": "Wordt op {{date}} definitief verwijderd",
+				"empty": "Geen verwijderde taken",
+				"restored": "Taak hersteld",
+				"items": {
+					"pricing": {
+						"title": "Prijstabel bijwerken",
+						"detail": "met 2 subtaken",
+						"time": "2 minuten geleden",
+						"purge": "13 nov"
+					},
+					"banner": {
+						"title": "Oude cookiebanner verwijderen",
+						"time": "gisteren",
+						"purge": "12 nov"
+					},
+					"legacy": {
+						"title": "Oud blogthema uitfaseren",
+						"time": "6 dagen geleden",
+						"purge": "7 nov"
+					}
+				}
+			},
+			"integrations": {
+				"title": "Integraties",
+				"subtitle": "Koppel Margaya aan de tools die je team al gebruikt.",
+				"connect": "Verbinden",
+				"connected": "Verbonden",
+				"builtIn": "Ingebouwd",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "Issues in twee richtingen synchroniseren"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issues, pull requests, webhooks"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "Taakupdates in een kanaal"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "Taakupdates in een kanaal"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "Updates in een chat of topic"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "Taakupdates in een kanaal"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "Je meldingen als push"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "Je meldingen als push"
+					},
+					"webhooks": {
+						"name": "Webhooks",
+						"detail": "Ondertekende JSON naar elk endpoint"
+					},
+					"api": {
+						"name": "REST API",
+						"detail": "Beschreven met OpenAPI"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "Tools voor AI-agents"
+					}
+				}
+			},
+			"api": {
+				"title": "Een taak aanmaken",
+				"host": "https://margaya.example.com",
+				"taskTitle": "Lanceringschecklist publiceren",
+				"response": "200 OK · geeft de aangemaakte taak terug",
+				"copy": "Kopiëren",
+				"copied": "Gekopieerd",
+				"reference": "API-referentie openen"
 			},
 			"mcp": {
 				"agent": "Agent",
 				"connected": "Via MCP verbonden met Margaya",
 				"placeholder": "Vraag het de agent…",
-				"prompt": "Maak drie taken aan voor de lanceringschecklist",
-				"reply": "Klaar. Er staan drie taken in Website, onder Te doen.",
 				"send": "Versturen",
-				"tasks": {
-					"announcement": "Lanceringsaankondiging schrijven",
-					"monitoring": "Monitoring voor de statuspagina instellen",
-					"pressKit": "Perskit voorbereiden"
-				},
+				"prompt": "Maak drie taken aan voor de lanceringschecklist",
 				"tool": "create_task",
 				"toolDone": "Klaar",
-				"via": "via MCP"
-			},
-			"modules": {
-				"gallery": "Galerij",
-				"items": {
-					"api": {
-						"dates": "1 okt – 12 dec",
-						"name": "Publieke API v2"
-					},
-					"billing": {
-						"dates": "22 sep – 14 nov",
-						"name": "Facturatie vernieuwen"
-					},
-					"docs": {
-						"dates": "7 jul – 26 sep",
-						"name": "Documentatiesite"
-					},
-					"onboarding": {
-						"dates": "Start 20 okt",
-						"name": "Mobiele onboarding"
-					},
-					"roles": {
-						"dates": "Geen datums",
-						"name": "Aangepaste rollen"
-					},
-					"search": {
-						"dates": "4 aug – 31 okt",
-						"name": "Zoeken"
-					}
-				},
-				"list": "Lijst",
-				"newModule": "Nieuwe module",
-				"statuses": {
-					"backlog": "Backlog",
-					"cancelled": "Geannuleerd",
-					"completed": "Voltooid",
-					"in-progress": "In behandeling",
-					"paused": "Gepauzeerd",
-					"planned": "Gepland"
-				}
-			},
-			"palette": {
-				"empty": "Geen resultaten gevonden.",
-				"footer": {
-					"navigate": "Navigeren",
-					"open": "Openen"
-				},
-				"groups": {
-					"commands": "Opdrachten",
-					"suggestions": "Suggesties",
-					"thisTask": "Deze taak"
-				},
-				"items": {
-					"assignees": "Toegewezen personen wijzigen…",
-					"createTask": "Taak aanmaken",
-					"darkTheme": "Donker thema",
-					"home": "Home",
-					"inbox": "Naar inbox",
-					"labels": "Labels wijzigen…",
-					"myWork": "Jouw werk",
-					"newSticky": "Nieuwe plaknotitie",
-					"priority": "Prioriteit wijzigen…",
-					"shortcuts": "Sneltoetsen",
-					"status": "Status wijzigen…"
-				},
-				"placeholder": "Zoeken of springen naar…",
-				"placeholderActions": "Actie uitvoeren…",
-				"prefixes": {
-					"actions": "Acties",
-					"people": "Personen",
-					"places": "Plekken",
-					"tasks": "Taken"
-				},
-				"statusPicker": "Status wijzigen…",
-				"taskDescription": "Bezoekers moeten antwoorden vinden zonder het helpcentrum te verlaten. Indexeer de artikelen en toon de beste resultaten al tijdens het typen.",
-				"toast": "Status gewijzigd",
-				"typed": "> status"
-			},
-			"planning": {
-				"doneOfScope": "{{done}}/{{scope}} klaar",
-				"estimate": "Inschatting",
-				"groups": {
-					"backlog": "Backlog",
-					"completed": "Voltooid",
-					"started": "Gestart",
-					"unstarted": "Niet gestart"
-				},
-				"points": "{{value}} pt",
-				"pointsTotal": "{{completed}} / {{total}} pt",
-				"sections": {
-					"cycles": "Cyclussen",
-					"intake": "Intake",
-					"modules": "Modules",
-					"tasks": "Taken"
-				}
-			},
-			"publicBoard": {
-				"badge": "Openbaar",
-				"cancel": "Annuleren",
-				"close": "Sluiten",
-				"columns": {
-					"inProgress": "In behandeling",
-					"planned": "Gepland",
-					"shipped": "Uitgebracht"
-				},
-				"description": "Waar we hierna aan werken. Stem op wat jij belangrijk vindt.",
-				"detailsLabel": "Details",
-				"detailsPlaceholder": "Voeg context, stappen of voorbeelden toe (optioneel)",
-				"dialogTitle": "Verzoek sturen naar {{project}}",
-				"downvote": "Stem tegen ({{count}})",
-				"myRequests": "Mijn verzoeken",
-				"note": "Het team beoordeelt verzoeken voordat ze op het bord komen.",
-				"poweredBy": "Mogelijk gemaakt door Margaya",
-				"search": "Taken zoeken",
-				"send": "Verzoek versturen",
-				"sent": "Verzoek verzonden",
-				"submit": "Verzoek indienen",
+				"reply": "Klaar. Er staan drie taken in Website, onder Te doen.",
+				"via": "via MCP",
 				"tasks": {
-					"commentHooks": "Webhooks voor nieuwe reacties",
-					"darkMode": "Donkere modus voor de docs",
-					"export": "CSV-export voor rapporten",
-					"offline": "Offlinemodus in de mobiele app",
-					"search": "Sneller zoeken in alle projecten",
-					"sso": "Inloggen met single sign-on"
-				},
-				"title": "Roadmap website",
-				"titleLabel": "Titel",
-				"titlePlaceholder": "Wat moet het team weten?",
-				"typed": "Een bord als PDF exporteren",
-				"upvote": "Stem voor ({{count}})",
-				"votes": "Stemmen"
-			},
-			"trash": {
-				"deletedBy": "Verwijderd door {{name}} {{time}}",
-				"empty": "Geen verwijderde taken",
-				"emptyTrash": "Prullenbak legen",
-				"items": {
-					"banner": {
-						"purge": "12 nov",
-						"time": "gisteren",
-						"title": "Oude cookiebanner verwijderen"
-					},
-					"legacy": {
-						"purge": "7 nov",
-						"time": "6 dagen geleden",
-						"title": "Oud blogthema uitfaseren"
-					},
-					"pricing": {
-						"detail": "met 2 subtaken",
-						"purge": "13 nov",
-						"time": "2 minuten geleden",
-						"title": "Prijstabel bijwerken"
-					}
-				},
-				"nav": {
-					"features": "Functies",
-					"general": "Algemeen",
-					"integrations": "Integraties",
-					"trash": "Recent verwijderd",
-					"visibility": "Zichtbaarheid",
-					"workflow": "Workflow"
-				},
-				"purgeOn": "Wordt op {{date}} definitief verwijderd",
-				"restore": "Herstellen",
-				"restored": "Taak hersteld",
-				"search": "Verwijderde taken zoeken",
-				"settings": "Instellingen",
-				"subtitle": "Verwijderde taken blijven hier tot ze definitief worden verwijderd. Herstel je een taak, dan komen ook de subtaken terug die ermee verwijderd zijn.",
-				"title": "Recent verwijderd"
-			},
-			"viewCalendar": {
-				"modeLabel": "Kalendermodus",
-				"month": "Maand",
-				"monthLabel": "Oktober 2026",
-				"next": "Volgende",
-				"previous": "Vorige",
-				"today": "Vandaag",
-				"week": "Week",
-				"weekdays": {
-					"fri": "vr",
-					"mon": "ma",
-					"sat": "za",
-					"sun": "zo",
-					"thu": "do",
-					"tue": "di",
-					"wed": "wo"
-				},
-				"weekends": "Weekenden tonen",
-				"weekLabel": "12 – 18 okt 2026"
-			},
-			"viewGantt": {
-				"conflict": "Afhankelijkheidsconflict",
-				"month": "Maand",
-				"periodEndMonth": "– 10 jan 2027",
-				"periodEndQuarter": "– 11 apr 2027",
-				"periodEndWeek": "– 8 nov 2026",
-				"periodStart": "12 okt 2026",
-				"quarter": "Kwartaal",
-				"range": "{{start}} – {{end}}",
-				"search": "Taken zoeken…",
-				"taskHeader": "Taak",
-				"today": "Vandaag",
-				"week": "Week",
-				"zoomLabel": "Zoom"
-			},
-			"viewList": {
-				"actions": "Acties",
-				"clearSelection": "Selectie wissen",
-				"moveToBacklog": "Naar backlog verplaatsen",
-				"select": "{{key}} selecteren",
-				"selected": "{{number}} geselecteerd",
-				"setDueDate": "Einddatum instellen"
-			},
-			"views": {
-				"cycle": "Cyclus 14",
-				"date": "{{day}} {{month}}",
-				"layout": {
-					"board": "Bord",
-					"label": "Indeling",
-					"list": "Lijst"
-				},
-				"months": {
-					"nov": "nov",
-					"oct": "okt",
-					"sep": "sep"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "Focusvolgorde in dialogen corrigeren",
-					"avatars": "Profielfoto's uploaden",
-					"invoices": "Facturen exporteren als CSV",
-					"latency": "Laadtijd van het dashboard verkorten",
-					"onboarding": "Onboardingchecklist bijschaven",
-					"release": "Release notes voor 2.4 schrijven",
-					"search": "Zoekfunctie toevoegen aan het helpcentrum",
-					"sitemap": "Sitemap genereren",
-					"tokens": "API-tokens roteren"
+					"announcement": "Lanceringsaankondiging schrijven",
+					"pressKit": "Perskit voorbereiden",
+					"monitoring": "Monitoring voor de statuspagina instellen"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "Toegewezen personen",
-					"cycle": "Cyclus",
-					"dueDate": "Einddatum",
-					"labels": "Labels",
-					"priority": "Prioriteit",
-					"status": "Status"
-				},
-				"priorityPicker": "Prioriteit wijzigen…",
-				"select": "{{key}} selecteren",
-				"task": "Taak"
-			},
-			"yourWork": {
-				"due": {
-					"later": "24 okt",
-					"overdue": "12 okt",
-					"today": "Vandaag",
-					"tomorrow": "Morgen"
-				},
-				"tabs": {
-					"assigned": "Toegewezen",
-					"created": "Aangemaakt",
-					"subscribed": "Gevolgd",
-					"summary": "Overzicht"
-				},
-				"tasks": {
-					"cache": "Projectlijsten op de server cachen",
-					"contrast": "Kleurcontrast in instellingen controleren",
-					"export": "CSV-export toevoegen aan rapporten",
-					"invoices": "Facturen exporteren als PDF",
-					"onboarding": "Onboardingchecklist schrijven",
-					"redirect": "Login-doorverwijzing repareren",
-					"release": "Release notes van oktober opstellen",
-					"roles": "Aangepaste rollen: rechtenmatrix",
-					"webhooks": "Mislukte webhooks opnieuw versturen",
-					"weeks": "Weeknummers tonen in de kalender",
-					"demo": "De cyclusdemo voorbereiden",
-					"retention": "Bewaartermijn van het auditlog instellen",
-					"shortcuts": "De triage-sneltoetsen documenteren"
-				},
-				"title": "Jouw werk"
 			},
 			"ask": {
 				"title": "Vraag het AI",
@@ -10157,210 +10195,143 @@
 					"pricing": "Prijspagina bijwerken",
 					"mobileMenu": "Mobiel menu repareren"
 				}
+			},
+			"jira": {
+				"title": "Importeren uit Jira",
+				"source": "Jira (CSV-export)",
+				"steps": {
+					"upload": "Uploaden",
+					"map": "Koppelen",
+					"import": "Importeren"
+				},
+				"dropHint": "Sleep de CSV-export van Jira hierheen",
+				"selectFile": "Bestand kiezen",
+				"limits": "Maximaal 5 MB en 5.000 issues per bestand.",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 issues",
+				"contents": "18 reacties, 6 subtaken, 4 issuekoppelingen",
+				"statusesTitle": "Statussen",
+				"jiraStatus": "Jira-status",
+				"column": "Kolom",
+				"statuses": {
+					"open": {
+						"name": "Open",
+						"meta": "14 issues"
+					},
+					"inProgress": {
+						"name": "Bezig",
+						"meta": "9 issues"
+					},
+					"review": {
+						"name": "Codereview",
+						"meta": "5 issues"
+					},
+					"done": {
+						"name": "Klaar",
+						"meta": "14 issues"
+					}
+				},
+				"next": "Volgende",
+				"back": "Terug",
+				"cancel": "Annuleren",
+				"importAction": "42 issues importeren",
+				"importing": "42 issues importeren…",
+				"result": "42 taken geïmporteerd",
+				"extras": "18 reacties, 6 subtaken en 4 issuekoppelingen zijn meegekomen.",
+				"done": "Klaar"
+			},
+			"publicBoard": {
+				"title": "Roadmap website",
+				"badge": "Openbaar",
+				"description": "Waar we hierna aan werken. Stem op wat jij belangrijk vindt.",
+				"search": "Taken zoeken",
+				"submit": "Verzoek indienen",
+				"poweredBy": "Mogelijk gemaakt door Margaya",
+				"columns": {
+					"planned": "Gepland",
+					"inProgress": "In behandeling",
+					"shipped": "Uitgebracht"
+				},
+				"tasks": {
+					"sso": "Inloggen met single sign-on",
+					"offline": "Offlinemodus in de mobiele app",
+					"export": "CSV-export voor rapporten",
+					"commentHooks": "Webhooks voor nieuwe reacties",
+					"darkMode": "Donkere modus voor de docs",
+					"search": "Sneller zoeken in alle projecten"
+				},
+				"votes": "Stemmen",
+				"upvote": "Stem voor ({{count}})",
+				"downvote": "Stem tegen ({{count}})",
+				"close": "Sluiten",
+				"dialogTitle": "Verzoek sturen naar {{project}}",
+				"titleLabel": "Titel",
+				"titlePlaceholder": "Wat moet het team weten?",
+				"detailsLabel": "Details",
+				"detailsPlaceholder": "Voeg context, stappen of voorbeelden toe (optioneel)",
+				"note": "Het team beoordeelt verzoeken voordat ze op het bord komen.",
+				"cancel": "Annuleren",
+				"send": "Verzoek versturen",
+				"sent": "Verzoek verzonden",
+				"typed": "Een bord als PDF exporteren",
+				"myRequests": "Mijn verzoeken"
+			},
+			"plant": {
+				"place": "Werkvloer",
+				"site": "Fabriek 1",
+				"live": "Live",
+				"order": {
+					"number": "WO-00042",
+					"due": "Uiterlijk vrijdag",
+					"item": "Beugel, staal",
+					"operation": "Lassen · Lascel 2",
+					"progress": "{{done}} van {{total}} goed",
+					"report": "10 goed melden",
+					"pause": "Pauzeren"
+				},
+				"stock": {
+					"title": "Voorraad",
+					"lot": "Partij L-2412-07 · Rek B-03",
+					"inStock": "{{count}} op voorraad"
+				},
+				"centers": {
+					"title": "Werkplekken",
+					"names": {
+						"press": "Pers 4",
+						"weld": "Lascel 2",
+						"paint": "Spuitlijn",
+						"cnc": "CNC 2"
+					},
+					"states": {
+						"running": "Draait",
+						"idle": "Wachtend",
+						"down": "Stilstand"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2: spindel gestopt",
+					"by": "Zojuist geopend vanuit het machinesignaal"
+				},
+				"toast": "10 goede stuks gemeld en op voorraad gezet",
+				"queue": {
+					"title": "Hierna op Lascel 2",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "Achterframe",
+							"start": "Start om 13:30"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "Scharnierplaat",
+							"start": "Start om 15:10"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "Chat- en Git-integraties, webhooks, een gedocumenteerde REST API, MCP voor agents en import uit Jira.",
-				"eyebrow": "Automatiseren en koppelen",
-				"title": "Koppel Margaya aan de tools die je al gebruikt."
-			},
-			"docs": {
-				"description": "Schrijf samen in realtime, voeg blokken in met een slash en vermeld taken gewoon in de tekst.",
-				"eyebrow": "Docs",
-				"title": "Pagina's direct naast het werk."
-			},
-			"facts": {
-				"api": {
-					"detail": "REST met OpenAPI",
-					"title": "API en MCP"
-				},
-				"label": "Margaya in het kort",
-				"languages": {
-					"detail": "Vertaalde interface",
-					"title": "20 talen"
-				},
-				"openSource": {
-					"detail": "AGPL-3.0-licentie",
-					"title": "Open source"
-				},
-				"selfHosted": {
-					"detail": "Docker of Helm",
-					"title": "Zelf gehost"
-				},
-				"singleServer": {
-					"detail": "Redis is optioneel",
-					"title": "Eén server is genoeg"
-				},
-				"ai": {
-					"title": "AI op jouw voorwaarden",
-					"detail": "Standaard uit, met je eigen model"
-				}
-			},
-			"faq": {
-				"eyebrow": "FAQ",
-				"items": {
-					"api": {
-						"answer": "Elke instantie heeft een REST API, beschreven met OpenAPI, plus API-sleutels en uitgaande webhooks. Via een ingebouwd MCP-endpoint kunnen AI-agents taken lezen en bijwerken namens de persoon die ze toestemming heeft gegeven.",
-						"question": "Is er een API, en werkt die met AI-agents?"
-					},
-					"cost": {
-						"answer": "Margaya zelf hosten onder de AGPL-3.0 is gratis, met elke functie inbegrepen. Bedrijven die het zonder de voorwaarden van de AGPL moeten gebruiken, bijvoorbeeld om hun wijzigingen privé te houden, kunnen een commerciële licentie kopen.",
-						"question": "Wat kost het?"
-					},
-					"data": {
-						"answer": "Van jou. Margaya draait alleen op je eigen server, dus niets verlaat je infrastructuur en wij ontvangen er geen data van. Je kunt taken op elk moment exporteren naar CSV, Excel of JSON.",
-						"question": "Van wie is mijn data?"
-					},
-					"jira": {
-						"answer": "Ja. Importeer het CSV-bestand dat Jira exporteert en koppel de statussen, prioriteiten en personen aan je project. Margaya maakt nooit verbinding met je Jira-site, dus een Jira-token is niet nodig. Een algemene CSV-import dekt andere tools.",
-						"question": "Kan ik mijn werk uit Jira overzetten?"
-					},
-					"languages": {
-						"answer": "De interface is beschikbaar in 20 talen en iedereen kan een eigen taal kiezen.",
-						"question": "Welke talen ondersteunt de app?"
-					},
-					"license": {
-						"answer": "De GNU AGPL-3.0. Je mag Margaya gratis gebruiken, aanpassen en hosten. Pas je het aan en laat je anderen het via een netwerk gebruiken, dan publiceer je je wijzigingen onder dezelfde licentie. Wil je Margaya zonder die voorwaarden gebruiken, bijvoorbeeld om je wijzigingen privé te houden of het in een gesloten product in te bouwen, dan kun je een commerciële licentie nemen. Single sign-on, het auditlog, de API en MCP zitten allemaal in de opensourceversie.",
-						"question": "Onder welke licentie valt Margaya?"
-					},
-					"redis": {
-						"answer": "Nee. Eén server werkt zonder Redis. Redis is optioneel en alleen nodig als je meerdere API-instanties draait en realtime updates elk daarvan moeten bereiken.",
-						"question": "Heb ik Redis of andere extra diensten nodig?"
-					},
-					"selfHost": {
-						"answer": "Ja. Draai het met Docker Compose op één server, of op Kubernetes met de officiële Helm-chart. Je hebt één app-container en een PostgreSQL-database nodig. De installatiegids behandelt omgevingsvariabelen, opslag en reverse proxy's.",
-						"question": "Kan ik Margaya zelf hosten?"
-					},
-					"ai": {
-						"question": "Heeft Margaya AI, en staat het standaard aan?",
-						"answer": "Ja, en nee. Vraag het AI, de modus Bouwen, schrijfhulp, triagesuggesties en AI-agents zijn ingebouwd, maar blijven uit tot een instantiebeheerder een model koppelt en een werkruimte AI inschakelt. Elke wijziging die de AI voorstelt, zie je eerst en kun je ongedaan maken."
-					},
-					"aiData": {
-						"question": "Welke AI-modellen kan ik gebruiken, en waar gaat mijn data naartoe?",
-						"answer": "Gebruik Claude, of elk OpenAI-compatibel model dat je zelf draait, zoals Ollama of vLLM. Met alleen-lokale routering verlaat niets je netwerk. Margaya stuurt alleen wat de vragensteller al kan zien, bewaart geen prompts of antwoorden tenzij je geschiedenis op de server inschakelt, en registreert gebruiksaantallen voor budgetten."
-					},
-					"manufacturing": {
-						"question": "Kan ik een fabriek runnen met Margaya?",
-						"answer": "Ja. Een werkruimte kan apps inschakelen voor artikelen, voorraad, inkoop, productie, kwaliteit, onderhoud, verkoop en service, één voor één. Ze delen dezelfde taken, pagina's, aanmelding en rechten. Een team dat niets maakt, ziet ze nooit."
-					}
-				},
-				"title": "Vragen, helder beantwoord"
-			},
-			"finalCta": {
-				"description": "Draai Margaya vandaag nog op je eigen server, gratis en open source onder de AGPL-3.0.",
-				"note": "Er is een commerciële licentie beschikbaar als je Margaya zonder de voorwaarden van de AGPL moet gebruiken.",
-				"primary": "Zelf installeren",
-				"secondary": "Lees de documentatie",
-				"title": "Besteed je tijd aan het werk, niet aan de tool."
-			},
-			"manufacturing": {
-				"eyebrow": "Margaya voor de maakindustrie",
-				"title": "Stuur de fabriek aan vanuit dezelfde plek.",
-				"description": "Zet de fabrieksapps aan wanneer je ze nodig hebt. Plan de orders, maak ze op de werkvloer, volg voorraad en partijen, houd kwaliteit en machines in de gaten, en verkoop en onderhoud wat je maakt. Alles op je eigen server.",
-				"cta": "Lees de productiegids",
-				"items": {
-					"plan": {
-						"title": "Plannen",
-						"body": "Artikelen met hun onderdelen en stappen worden werkorders, gepland op de echte uren van elke werkplek."
-					},
-					"make": {
-						"title": "Maken",
-						"body": "Operators starten, melden en ronden werk af op een telefoon, een tablet of een gedeeld scherm, met stapsgewijze instructies."
-					},
-					"stock": {
-						"title": "Voorraad en partijen",
-						"body": "Ontvang, verplaats en tel voorraad, en traceer elke partij en elk serienummer van leverancier tot klant."
-					},
-					"quality": {
-						"title": "Kwaliteit",
-						"body": "Leg vast wat er misging, blokkeer het materiaal dat erbij betrokken was en houd je meetmiddelen gekalibreerd."
-					},
-					"maintenance": {
-						"title": "Onderhoud",
-						"body": "Los storingen snel op, plan preventief onderhoud en zie welke machines op dit moment stilstaan."
-					},
-					"sell": {
-						"title": "Verkoop en service",
-						"body": "Maak offertes, neem orders aan, verzend en factureer, en repareer en onderhoud daarna wat je klanten hebben."
-					},
-					"live": {
-						"title": "Live schermen op de werkvloer",
-						"body": "Borden, dashboards en wandschermen veranderen zodra iemand werk meldt of een machine stopt."
-					},
-					"models": {
-						"title": "3D-modellen",
-						"body": "Open STEP- en andere CAD-bestanden in de browser, controleer gewicht en afmetingen en maak een stuklijst van de onderdelen."
-					},
-					"ai": {
-						"title": "Optionele AI",
-						"body": "Uit tot je het voor een app aanzet. Het maakt concepten van je documenten en planningen, en een mens keurt elke wijziging goed."
-					},
-					"server": {
-						"title": "Op je eigen server",
-						"body": "Tekeningen, prijzen en productiegegevens blijven bij jou. Kosten zijn alleen zichtbaar voor mensen die ze mogen zien."
-					}
-				},
-				"scene": {
-					"caption": "De werkvloer, live: meld stuks en ze staan op voorraad. Een machine stopt en er gaat een onderhoudsorder open.",
-					"description": "Een werkvloerscherm voor fabriek 1. Een operator meldt 10 goede stuks op werkorder WO-00042, die daarna 42 van 50 goed toont, en de voorraad gaat van 120 naar 130. Dan stopt machine CNC 2 vanzelf, de status wordt Stilstand en onderhoudsorder MO-00017 verschijnt."
-				},
-				"demo": {
-					"place": "Werkvloer",
-					"site": "Fabriek 1",
-					"live": "Live",
-					"order": {
-						"number": "WO-00042",
-						"due": "Uiterlijk vrijdag",
-						"item": "Beugel, staal",
-						"operation": "Lassen · Lascel 2",
-						"progress": "{{done}} van {{total}} goed",
-						"report": "10 goed melden",
-						"pause": "Pauzeren"
-					},
-					"stock": {
-						"title": "Voorraad",
-						"lot": "Partij L-2412-07 · Rek B-03",
-						"inStock": "{{count}} op voorraad"
-					},
-					"centers": {
-						"title": "Werkplekken",
-						"names": {
-							"press": "Pers 4",
-							"weld": "Lascel 2",
-							"paint": "Spuitlijn",
-							"cnc": "CNC 2"
-						},
-						"states": {
-							"running": "Draait",
-							"idle": "Wachtend",
-							"down": "Stilstand"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2: spindel gestopt",
-						"by": "Zojuist geopend vanuit het machinesignaal"
-					},
-					"toast": "10 goede stuks gemeld en op voorraad gezet",
-					"queue": {
-						"title": "Hierna op Lascel 2",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "Achterframe",
-								"start": "Start om 13:30"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "Scharnierplaat",
-								"start": "Start om 15:10"
-							}
-						}
-					}
-				},
-				"tour": "Bekijk wat erbij zit"
-			},
 			"hero": {
 				"title": "Plan het werk.",
 				"titleAccent": "Schrap het gedoe.",
@@ -10368,382 +10339,474 @@
 				"primaryCta": "Aan de slag",
 				"secondaryCta": "Zelf hosten"
 			},
-			"insight": {
-				"description": "Bouw grafieken van je taken, volg het auditlog en herstel alles uit de prullenbak.",
-				"eyebrow": "Inzicht en vertrouwen",
-				"title": "Zie wat er veranderd is, en draai terug wat niet had gemoeten."
-			},
-			"keyboard": {
-				"description": "Druk op Ctrl K om te zoeken, te springen en opdrachten uit te voeren. Losse toetsen doen de rest.",
-				"eyebrow": "Toetsenbord eerst",
-				"title": "Alles zit onder een sneltoets.",
-				"groups": {
-					"commandBar": "In de opdrachtbalk",
-					"create": "Aanmaken",
-					"general": "Algemeen",
-					"navigate": "Navigeren",
-					"task": "De open taak",
-					"views": "Indeling wisselen"
+			"facts": {
+				"label": "Margaya in het kort",
+				"openSource": {
+					"title": "Open source",
+					"detail": "AGPL-3.0-licentie"
 				},
-				"items": {
-					"actions": "Actie uitvoeren",
-					"assignees": "Toegewezen personen wijzigen",
-					"assignSelf": "Jezelf toewijzen of verwijderen",
+				"selfHosted": {
+					"title": "Zelf gehost",
+					"detail": "Docker of Helm"
+				},
+				"languages": {
+					"title": "20 talen",
+					"detail": "Vertaalde interface"
+				},
+				"api": {
+					"title": "API en MCP",
+					"detail": "REST met OpenAPI"
+				}
+			},
+			"views": {
+				"eyebrow": "Weergaven",
+				"title": "Eén project, vijf manieren om ernaar te kijken.",
+				"description": "Bord, lijst, spreadsheet, kalender en Gantt delen dezelfde taken. Wisselen van weergave betekent nooit werk kopiëren.",
+				"tabsLabel": "Projectindelingen",
+				"tabs": {
 					"board": "Bord",
-					"calendar": "Kalender",
-					"capture": "Taak toevoegen op het bord of de lijst",
-					"createProject": "Project aanmaken",
-					"createTask": "Taak aanmaken",
-					"dueDate": "Einddatum wijzigen",
-					"gantt": "Gantt",
-					"help": "Alle sneltoetsen tonen",
-					"home": "Naar Home",
-					"inbox": "Inbox openen",
-					"labels": "Labels wijzigen",
 					"list": "Lijst",
-					"myWork": "Naar Jouw werk",
-					"next": "Volgende taak",
-					"open": "Taak met focus openen",
-					"palette": "Opdrachtbalk openen",
-					"panel": "Zijpaneel tonen of verbergen",
-					"people": "Persoon zoeken",
-					"places": "Naar een plek springen",
-					"previous": "Vorige taak",
-					"priority": "Prioriteit wijzigen",
-					"search": "Zoeken",
-					"select": "Taak met focus selecteren",
 					"spreadsheet": "Spreadsheet",
-					"status": "Status wijzigen",
-					"tasks": "Taak zoeken op sleutel of titel",
-					"ask": "Vraag het AI openen"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "Sneltoetsen",
-				"then": "dan"
+					"calendar": "Kalender",
+					"gantt": "Gantt"
+				}
 			},
-			"nav": {
-				"closeMenu": "Menu sluiten",
-				"docs": "Docs",
-				"features": "Functies",
-				"getStarted": "Aan de slag",
-				"github": "GitHub",
-				"home": "Margaya-home",
+			"plan": {
+				"eyebrow": "Plannen",
+				"title": "Cyclussen, modules en inschattingen, als je ze wilt.",
+				"description": "Deel werk in tijdvakken en thema's in en zie de voortgang live. Dagelijkse taken blijven net zo licht als voorheen."
+			},
+			"ai": {
+				"eyebrow": "AI",
+				"title": "Vraag het. Laat het bouwen. Jij bevestigt.",
+				"description": "Vraag het AI antwoordt op basis van je actuele taken, met grafieken en de taken die het gebruikte. De modus Bouwen zet een verzoek om in wijzigingen die je controleert en bevestigt, en agents pakken taken op zoals teamgenoten."
+			},
+			"ownIt": {
+				"eyebrow": "In eigen hand",
+				"title": "Jouw server, jouw data, jouw regels.",
+				"description": "Margaya draait als één app-container naast PostgreSQL. Begin op één machine en groei wanneer het nodig is, met elke functie in de opensourceversie.",
+				"terminalLabel": "Margaya starten met Docker Compose",
+				"terminalReady": "Margaya is klaar",
 				"items": {
-					"automate": {
-						"description": "Integraties, REST API, MCP en Jira-import",
-						"title": "Automatiseren"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "Eén app-container en PostgreSQL. Een kleine server met 2 GB geheugen is genoeg om te beginnen."
 					},
-					"docs": {
-						"description": "Pagina's die je samen schrijft, naast het werk",
-						"title": "Docs"
+					"helm": {
+						"title": "Helm-chart",
+						"body": "Deploy naar Kubernetes met de officiële chart zodra één machine niet meer volstaat."
 					},
-					"plan": {
-						"description": "Cyclussen, modules, inschattingen en intake",
-						"title": "Plannen"
+					"redis": {
+						"title": "Redis is optioneel",
+						"body": "Voeg het alleen toe als je meerdere API-instanties draait en realtime updates ze allemaal moeten bereiken."
 					},
+					"trash": {
+						"title": "Prullenbak en herstel",
+						"body": "Verwijderde taken en projecten wachten 30 dagen in de prullenbak, dus een misser is nooit definitief."
+					},
+					"audit": {
+						"title": "Auditlog",
+						"body": "Zie wie leden, rollen, API-sleutels en instellingen heeft gewijzigd, en filter de geschiedenis of exporteer die als CSV."
+					},
+					"license": {
+						"title": "AGPL-3.0-licentie",
+						"body": "Elke functie, inclusief single sign-on, is open source onder de GNU AGPL-3.0. Er is een commerciële licentie beschikbaar als je Margaya zonder de voorwaarden van de AGPL moet gebruiken."
+					},
+					"data": {
+						"title": "Jouw data blijft van jou",
+						"body": "Exporteer taken op elk moment naar CSV, Excel of JSON. Een zelf gehoste instantie stuurt niets naar ons terug."
+					}
+				},
+				"cta": "Lees de installatiegids"
+			},
+			"faq": {
+				"eyebrow": "FAQ",
+				"title": "Vragen, helder beantwoord",
+				"items": {
 					"selfHost": {
-						"description": "Docker, Helm en een database die je zelf beheert",
-						"title": "Zelf hosten"
+						"question": "Kan ik Margaya zelf hosten?",
+						"answer": "Ja. Draai het met Docker Compose op één server, of op Kubernetes met de officiële Helm-chart. Je hebt één app-container en een PostgreSQL-database nodig. De installatiegids behandelt omgevingsvariabelen, opslag en reverse proxy's."
+					},
+					"data": {
+						"question": "Van wie is mijn data?",
+						"answer": "Van jou. Margaya draait alleen op je eigen server, dus niets verlaat je infrastructuur en wij ontvangen er geen data van. Je kunt taken op elk moment exporteren naar CSV, Excel of JSON."
+					},
+					"cost": {
+						"question": "Wat kost het?",
+						"answer": "Margaya zelf hosten onder de AGPL-3.0 is gratis, met elke functie inbegrepen. Bedrijven die het zonder de voorwaarden van de AGPL moeten gebruiken, bijvoorbeeld om hun wijzigingen privé te houden, kunnen een commerciële licentie kopen."
+					},
+					"jira": {
+						"question": "Kan ik mijn werk uit Jira overzetten?",
+						"answer": "Ja. Importeer het CSV-bestand dat Jira exporteert en koppel de statussen, prioriteiten en personen aan je project. Margaya maakt nooit verbinding met je Jira-site, dus een Jira-token is niet nodig. Een algemene CSV-import dekt andere tools."
+					},
+					"ai": {
+						"question": "Heeft Margaya AI, en staat het standaard aan?",
+						"answer": "Ja, en nee. Vraag het AI, de modus Bouwen, schrijfhulp, triagesuggesties en AI-agents zijn ingebouwd, maar blijven uit tot een instantiebeheerder een model koppelt en een werkruimte AI inschakelt. Elke wijziging die de AI voorstelt, zie je eerst en kun je ongedaan maken."
 					},
 					"manufacturing": {
-						"title": "Maakindustrie",
-						"description": "Voorraad, productie, kwaliteit, machines en verkoop"
+						"question": "Kan ik een fabriek runnen met Margaya?",
+						"answer": "Ja. Een werkruimte kan apps inschakelen voor artikelen, voorraad, inkoop, productie, kwaliteit, onderhoud, verkoop en service, één voor één. Ze delen dezelfde taken, pagina's, aanmelding en rechten. Een team dat niets maakt, ziet ze nooit."
+					}
+				}
+			},
+			"finalCta": {
+				"title": "Besteed je tijd aan het werk, niet aan de tool.",
+				"description": "Draai Margaya vandaag nog op je eigen server, gratis en open source onder de AGPL-3.0.",
+				"primary": "Zelf installeren",
+				"secondary": "Lees de documentatie",
+				"note": "Er is een commerciële licentie beschikbaar als je Margaya zonder de voorwaarden van de AGPL moet gebruiken."
+			},
+			"placeholder": "Deze sectie komt eraan.",
+			"prefs": {
+				"label": "Voorkeuren",
+				"language": "Taal",
+				"languageCurrent": "Taal: {{language}}",
+				"theme": "Thema",
+				"themeCurrent": "Thema: {{theme}}",
+				"light": "Licht",
+				"dark": "Donker",
+				"system": "Systeem"
+			},
+			"nav": {
+				"label": "Hoofdmenu",
+				"home": "Margaya-home",
+				"features": "Functies",
+				"docs": "Docs",
+				"github": "GitHub",
+				"signIn": "Inloggen",
+				"getStarted": "Aan de slag",
+				"openMenu": "Menu openen",
+				"closeMenu": "Menu sluiten",
+				"menu": "Menu",
+				"items": {
+					"plan": {
+						"title": "Plannen",
+						"description": "Cyclussen, modules, inschattingen en intake"
 					},
 					"views": {
-						"description": "Bord, lijst, spreadsheet, kalender en Gantt",
-						"title": "Weergaven"
+						"title": "Weergaven",
+						"description": "Bord, lijst, spreadsheet, kalender en Gantt"
+					},
+					"docs": {
+						"title": "Docs",
+						"description": "Pagina's die je samen schrijft, naast het werk"
+					},
+					"automate": {
+						"title": "Automatiseren",
+						"description": "Integraties, REST API, MCP en Jira-import"
 					},
 					"ai": {
 						"title": "AI",
 						"description": "Vraag het AI, de modus Bouwen, schrijfhulp en agents"
+					},
+					"selfHost": {
+						"title": "Zelf hosten",
+						"description": "Docker, Helm en een database die je zelf beheert"
+					},
+					"manufacturing": {
+						"title": "Maakindustrie",
+						"description": "Voorraad, productie, kwaliteit, machines en verkoop"
 					}
 				},
-				"label": "Hoofdmenu",
-				"menu": "Menu",
-				"openMenu": "Menu openen",
-				"signIn": "Inloggen",
 				"explore": "Ontdekken",
 				"featuresIntro": "Zeven korte rondleidingen door Margaya. Elk heeft een live demo die je zelf kunt overnemen.",
 				"newTab": "(opent in een nieuw tabblad)",
 				"download": "Downloaden"
 			},
-			"ownIt": {
-				"cta": "Lees de installatiegids",
-				"description": "Margaya draait als één app-container naast PostgreSQL. Begin op één machine en groei wanneer het nodig is, met elke functie in de opensourceversie.",
-				"eyebrow": "In eigen hand",
-				"items": {
-					"audit": {
-						"body": "Zie wie leden, rollen, API-sleutels en instellingen heeft gewijzigd, en filter de geschiedenis of exporteer die als CSV.",
-						"title": "Auditlog"
-					},
-					"data": {
-						"body": "Exporteer taken op elk moment naar CSV, Excel of JSON. Een zelf gehoste instantie stuurt niets naar ons terug.",
-						"title": "Jouw data blijft van jou"
-					},
-					"docker": {
-						"body": "Eén app-container en PostgreSQL. Een kleine server met 2 GB geheugen is genoeg om te beginnen.",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "Deploy naar Kubernetes met de officiële chart zodra één machine niet meer volstaat.",
-						"title": "Helm-chart"
-					},
-					"license": {
-						"body": "Elke functie, inclusief single sign-on, is open source onder de GNU AGPL-3.0. Er is een commerciële licentie beschikbaar als je Margaya zonder de voorwaarden van de AGPL moet gebruiken.",
-						"title": "AGPL-3.0-licentie"
-					},
-					"redis": {
-						"body": "Voeg het alleen toe als je meerdere API-instanties draait en realtime updates ze allemaal moeten bereiken.",
-						"title": "Redis is optioneel"
-					},
-					"trash": {
-						"body": "Verwijderde taken en projecten wachten 30 dagen in de prullenbak, dus een misser is nooit definitief.",
-						"title": "Prullenbak en herstel"
-					}
-				},
-				"terminalLabel": "Margaya starten met Docker Compose",
-				"terminalReady": "Margaya is klaar",
-				"title": "Jouw server, jouw data, jouw regels."
-			},
-			"placeholder": "Deze sectie komt eraan.",
-			"plan": {
-				"description": "Deel werk in tijdvakken en thema's in en zie de voortgang live. Dagelijkse taken blijven net zo licht als voorheen.",
-				"eyebrow": "Plannen",
-				"title": "Cyclussen, modules en inschattingen, als je ze wilt.",
-				"estimates": {
-					"description": "Punten, maten of tijd. Zet ze per project aan en cyclussen en modules tellen ze voor je op.",
-					"title": "Inschattingen, als je team ze gebruikt"
-				}
-			},
-			"publicBoards": {
-				"description": "Deel een bord openbaar en verzamel verzoeken en stemmen zonder accounts uit te delen.",
-				"eyebrow": "Openbare borden",
-				"title": "Laat mensen stemmen op wat hierna komt."
-			},
-			"triage": {
-				"description": "Accepteer, wijs af of stel verzoeken en meldingen uit zonder de inbox te verlaten.",
-				"eyebrow": "Triage",
-				"title": "Werk de intake weg met het toetsenbord.",
-				"keys": {
-					"accept": "Accepteren in een kolom",
-					"decline": "Afwijzen, met een reden",
-					"description": "De intakewachtrij werkt met het toetsenbord, met dezelfde vensters als de knoppen.",
-					"duplicate": "Als duplicaat markeren",
-					"move": "Volgend en vorig verzoek",
-					"open": "De taak openen",
-					"snooze": "Uitstellen tot later",
-					"title": "Eén toets per beslissing"
-				}
-			},
-			"views": {
-				"description": "Bord, lijst, spreadsheet, kalender en Gantt delen dezelfde taken. Wisselen van weergave betekent nooit werk kopiëren.",
-				"eyebrow": "Weergaven",
-				"title": "Eén project, vijf manieren om ernaar te kijken.",
-				"tabs": {
-					"board": "Bord",
-					"calendar": "Kalender",
-					"gantt": "Gantt",
-					"list": "Lijst",
-					"spreadsheet": "Spreadsheet"
-				},
-				"tabsLabel": "Projectindelingen"
-			},
-			"yourDay": {
-				"description": "Home-widgets, plaknotities, Jouw werk en een dagelijks overzicht houden je eigen werkvoorraad in beeld.",
-				"eyebrow": "Jouw dag",
-				"title": "Begin bij wat van jou is.",
-				"digest": {
-					"description": "Kies een dagelijkse of wekelijkse e-mail met wat er vervalt en wat er nieuw is, of helemaal geen.",
-					"title": "Eén overzicht in plaats van een stortvloed"
-				}
-			},
-			"prefs": {
-				"dark": "Donker",
-				"label": "Voorkeuren",
-				"language": "Taal",
-				"languageCurrent": "Taal: {{language}}",
-				"light": "Licht",
-				"system": "Systeem",
-				"theme": "Thema",
-				"themeCurrent": "Thema: {{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "AGPL-3.0-licentie",
-					"commercial": "Commerciële licentie",
-					"privacy": "Privacy",
-					"terms": "Voorwaarden",
-					"freeForever": "Voor altijd gratis",
-					"title": "Bedrijf"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "Voettekst",
 				"mission": "Plan het werk, lever het op en wees eigenaar van de tool waarin je het doet.",
 				"missionNote": "Margaya is open source onder de GNU AGPL-3.0. Draai het op je eigen server, met elke functie inbegrepen.",
 				"product": {
+					"title": "Product",
 					"changelog": "Wijzigingslog",
 					"roadmap": "Roadmap",
-					"download": "Desktop-app",
-					"title": "Product"
+					"download": "Desktop-app"
 				},
 				"resources": {
-					"api": "API-referentie",
+					"title": "Bronnen",
 					"docs": "Documentatie",
+					"api": "API-referentie",
 					"guides": "Handleidingen",
-					"press": "Perskit",
-					"title": "Bronnen"
+					"press": "Perskit"
 				},
+				"company": {
+					"title": "Bedrijf",
+					"privacy": "Privacy",
+					"terms": "Voorwaarden",
+					"freeForever": "Voor altijd gratis",
+					"licence": "AGPL-3.0-licentie",
+					"commercial": "Commerciële licentie",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Gemaakt om zelf te hosten"
-			},
-			"ai": {
-				"eyebrow": "AI",
-				"title": "Vraag het. Laat het bouwen. Jij bevestigt.",
-				"description": "Vraag het AI antwoordt op basis van je actuele taken, met grafieken en de taken die het gebruikte. De modus Bouwen zet een verzoek om in wijzigingen die je controleert en bevestigt, en agents pakken taken op zoals teamgenoten.",
-				"agents": {
-					"title": "Agents die werken als teamgenoten",
-					"description": "Wijs een taak toe aan een agent en volg hem in de Agentendesk. Loopt hij vast, dan vraagt hij het aan een mens, hij wacht op goedkeuring voordat hij iets schrijft en kan volgens een schema draaien."
-				},
-				"privacy": {
-					"title": "Standaard privé",
-					"description": "AI blijft uit tot een beheerder het inschakelt, en jij bepaalt waar het draait.",
-					"items": {
-						"model": "Claude, of je eigen model via Ollama of vLLM",
-						"local": "Alleen-lokale routering houdt data binnen je netwerk",
-						"stored": "Geen prompts of antwoorden opgeslagen, tenzij je kiest voor geschiedenis op de server",
-						"budget": "Maand- en dagbudgetten, met een overzicht van het gebruik",
-						"undo": "Elke wijziging uit de modus Bouwen kun je een uur lang ongedaan maken"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "Lees de API-referentie of koppel binnen enkele minuten je eerste integratie.",
-					"title": "Maak Margaya onderdeel van je stack."
-				},
-				"description": "Integraties, een gedocumenteerde API en een ingebouwd MCP-endpoint, allemaal inbegrepen in de opensourceversie.",
-				"eyebrow": "Automatiseren",
-				"metaDescription": "Koppel Margaya aan GitHub, Gitea, Slack, Discord, Telegram, Mattermost en webhooks, script het met een gedocumenteerde REST API, laat AI-agents werken via MCP en importeer uit Jira.",
-				"metaTitle": "Integraties, REST API, MCP en Jira-import",
-				"sections": {
-					"api": {
-						"body": "Alles wat de app doet, loopt via dezelfde gedocumenteerde API. Maak API-sleutels aan en script het vanuit elke taal.",
-						"title": "Een REST API met OpenAPI"
-					},
-					"cleanup": {
-						"body": "Stel Wanneer-, Als-, Dan-regels in voor routinewerk, zoals nieuwe taken toewijzen of labelen, en archiveer of sluit verouderde taken volgens een schema, met een voorbeeld van wat elke regel raakt.",
-						"title": "Automatiseringsregels"
-					},
-					"integrations": {
-						"body": "Koppel pull requests uit GitHub of Gitea, stuur updates naar Slack, Discord, Telegram of Mattermost en post events naar elke URL met uitgaande webhooks.",
-						"title": "Integraties en webhooks"
-					},
-					"jira": {
-						"body": "Upload de CSV-export van Jira, koppel statussen, prioriteiten en personen, en neem subtaken, koppelingen en reacties mee.",
-						"title": "Importeren uit Jira"
-					},
-					"mcp": {
-						"body": "Elke instantie biedt een MCP-endpoint. Agents vragen eerst om je toestemming en maken daarna namens jou taken aan en werken ze bij.",
-						"title": "MCP voor AI-agents"
-					}
-				},
-				"title": "Koppel de tools die je al gebruikt."
-			},
 			"common": {
 				"getStarted": "Aan de slag",
-				"moreFeatures": "Meer functies",
-				"previewLabel": "Productvoorbeeld",
+				"selfHost": "Margaya zelf hosten",
 				"readDocs": "Lees de documentatie",
-				"selfHost": "Margaya zelf hosten"
-			},
-			"docs": {
-				"cta": {
-					"description": "Pagina's staan standaard aan in elk project.",
-					"title": "Houd het waarom naast het wat."
-				},
-				"description": "Elk project heeft een eigen paginaboom. Schrijf samen, koppel de taken die je noemt en bewaar de geschiedenis van elke wijziging.",
-				"eyebrow": "Docs",
-				"metaDescription": "Schrijf specs en notities in projectpagina's, bewerk ze live samen, vermeld taken in de tekst en houd versiegeschiedenis en privéconcepten bij.",
-				"metaTitle": "Pagina's: samen geschreven docs, naast de taken",
-				"sections": {
-					"history": {
-						"body": "Herstel eerdere versies, vergrendel afgeronde pagina's en houd privépagina's bij die alleen jij ziet.",
-						"title": "Geschiedenis, vergrendeling en privéconcepten"
-					},
-					"slash": {
-						"body": "Typ een slash om koppen, takenlijsten, callouts, tabellen, codeblokken of Mermaid-diagrammen toe te voegen zonder het toetsenbord los te laten.",
-						"title": "Een slash-menu voor structuur"
-					},
-					"tasks": {
-						"body": "Vermeld een taak op een pagina en de taak toont die pagina onder Genoemd in pagina's, zodat de spec één klik verwijderd is.",
-						"title": "Pagina's en taken, in twee richtingen gekoppeld"
-					},
-					"together": {
-						"body": "Meerdere mensen kunnen tegelijk dezelfde pagina bewerken en elkaars cursors zien.",
-						"title": "Samen bewerken, live"
-					}
-				},
-				"title": "Specs staan naast het werk dat ze beschrijven."
+				"previewLabel": "Productvoorbeeld",
+				"moreFeatures": "Meer functies"
 			},
 			"plan": {
-				"cta": {
-					"description": "Elke planningsfunctie staat uit tot een project erom vraagt.",
-					"title": "Zet alleen aan wat helpt."
-				},
-				"description": "Cyclussen, modules, inschattingen en intake zet je per project aan. Teams die ze willen, krijgen echte planning; teams die ze niet willen, zien ze nooit.",
-				"eyebrow": "Plannen",
-				"metaDescription": "Plan in afgebakende cyclussen, bundel features in modules, schat werk in en beoordeel binnenkomende verzoeken in de intake. Elk planningsonderdeel is per project optioneel.",
 				"metaTitle": "Werk plannen met cyclussen, modules en inschattingen",
+				"metaDescription": "Plan in afgebakende cyclussen, bundel features in modules, schat werk in en beoordeel binnenkomende verzoeken in de intake. Elk planningsonderdeel is per project optioneel.",
+				"eyebrow": "Plannen",
+				"title": "Plan zoveel als nodig is, en niet meer.",
+				"description": "Cyclussen, modules, inschattingen en intake zet je per project aan. Teams die ze willen, krijgen echte planning; teams die ze niet willen, zien ze nooit.",
 				"sections": {
 					"cycles": {
-						"body": "De status van een cyclus volgt uit de datums, dus niemand hoeft hem bij te werken. Volg de burndown terwijl werk wordt afgerond en zet onafgemaakte taken in één stap door naar de volgende cyclus.",
-						"title": "Cyclussen die hun eigen status bijhouden"
-					},
-					"estimates": {
-						"body": "Kies Fibonacci-punten, T-shirtmaten of uren. Totalen tellen op op het bord en in de rapporten van cyclussen en modules.",
-						"title": "Inschattingen in punten, maten of tijd"
-					},
-					"intake": {
-						"body": "Verzoeken wachten in een beoordelingswachtrij. Accepteer, wijs af, stel uit of markeer als duplicaat met het toetsenbord, voordat er iets op het bord komt.",
-						"title": "Intake houdt het bord schoon"
+						"title": "Cyclussen die hun eigen status bijhouden",
+						"body": "De status van een cyclus volgt uit de datums, dus niemand hoeft hem bij te werken. Volg de burndown terwijl werk wordt afgerond en zet onafgemaakte taken in één stap door naar de volgende cyclus."
 					},
 					"modules": {
-						"body": "Bundel de taken achter één feature in een module met een verantwoordelijke, leden, streefdatum en links. De voortgang wordt gevolgd over kolommen en cyclussen heen.",
-						"title": "Modules voor de grotere klussen"
+						"title": "Modules voor de grotere klussen",
+						"body": "Bundel de taken achter één feature in een module met een verantwoordelijke, leden, streefdatum en links. De voortgang wordt gevolgd over kolommen en cyclussen heen."
+					},
+					"estimates": {
+						"title": "Inschattingen in punten, maten of tijd",
+						"body": "Kies Fibonacci-punten, T-shirtmaten of uren. Totalen tellen op op het bord en in de rapporten van cyclussen en modules."
+					},
+					"intake": {
+						"title": "Intake houdt het bord schoon",
+						"body": "Verzoeken wachten in een beoordelingswachtrij. Accepteer, wijs af, stel uit of markeer als duplicaat met het toetsenbord, voordat er iets op het bord komt."
+					},
+					"publicBoards": {
+						"title": "Laat mensen stemmen op wat hierna komt.",
+						"body": "Deel een bord openbaar en verzamel verzoeken en stemmen zonder accounts uit te delen."
 					}
 				},
-				"title": "Plan zoveel als nodig is, en niet meer."
+				"cta": {
+					"title": "Zet alleen aan wat helpt.",
+					"description": "Elke planningsfunctie staat uit tot een project erom vraagt."
+				},
+				"intakeKeys": {
+					"title": "Eén toets per beslissing",
+					"description": "De intakewachtrij werkt met het toetsenbord, met dezelfde vensters als de knoppen.",
+					"move": "Volgend en vorig verzoek",
+					"accept": "Accepteren in een kolom",
+					"decline": "Afwijzen, met een reden",
+					"snooze": "Uitstellen tot later",
+					"duplicate": "Als duplicaat markeren",
+					"open": "De taak openen"
+				}
+			},
+			"views": {
+				"metaTitle": "Bord-, lijst-, spreadsheet-, kalender- en Gantt-weergaven",
+				"metaDescription": "Bekijk dezelfde taken als bord, lijst, spreadsheet, kalender of Gantt-grafiek. Filter, groepeer en bewaar weergaven voor jezelf of deel ze met het team.",
+				"eyebrow": "Weergaven",
+				"title": "Eén set taken, op elke manier die je nodig hebt.",
+				"description": "Wissel van indeling zonder data te kopiëren. Elke weergave behoudt haar filters, groepering en zichtbare eigenschappen.",
+				"sections": {
+					"board": {
+						"title": "Bord en lijst voor het dagelijkse werk",
+						"body": "Sleep kaarten tussen kolommen of scan een compacte lijst, gegroepeerd op status, toegewezen persoon of prioriteit. Beide blijven actueel terwijl teamgenoten wijzigingen maken."
+					},
+					"spreadsheet": {
+						"title": "Spreadsheet voor bulkwijzigingen",
+						"body": "Bewerk eigenschappen direct, rij na rij, zonder elke taak te openen."
+					},
+					"timeline": {
+						"title": "Kalender en Gantt voor datums",
+						"body": "Sleep een taak in de kalender naar een andere dag om hem te verzetten. In de Gantt-grafiek zoom je van weken naar kwartalen en volg je de lijnen tussen afhankelijke taken."
+					},
+					"saved": {
+						"title": "Opgeslagen weergaven voor de lijsten die je dagelijks checkt",
+						"body": "Filter op elke eigenschap, ook op relatieve datums zoals deze week of achterstallig. Bewaar het resultaat privé of deel het; ‘Ik’ betekent altijd degene die het opent."
+					},
+					"home": {
+						"title": "Begin bij wat van jou is.",
+						"body": "Home-widgets, plaknotities, Jouw werk en een dagelijks overzicht houden je eigen werkvoorraad in beeld."
+					},
+					"digest": {
+						"title": "Eén overzicht in plaats van een stortvloed",
+						"body": "Kies een dagelijkse of wekelijkse e-mail met wat er vervalt en wat er nieuw is, of helemaal geen."
+					},
+					"keyboard": {
+						"title": "Alles zit onder een sneltoets.",
+						"body": "Druk op Ctrl K om te zoeken, te springen en opdrachten uit te voeren. Losse toetsen doen de rest."
+					}
+				},
+				"cta": {
+					"title": "Kies de indeling die bij de vraag past.",
+					"description": "Elke weergave zit in de opensourceversie."
+				},
+				"shortcuts": {
+					"label": "Sneltoetsen",
+					"modifier": "Ctrl",
+					"then": "dan",
+					"groups": {
+						"general": "Algemeen",
+						"commandBar": "In de opdrachtbalk",
+						"create": "Aanmaken",
+						"views": "Indeling wisselen",
+						"navigate": "Navigeren",
+						"task": "De open taak"
+					},
+					"items": {
+						"palette": "Opdrachtbalk openen",
+						"search": "Zoeken",
+						"panel": "Zijpaneel tonen of verbergen",
+						"inbox": "Inbox openen",
+						"help": "Alle sneltoetsen tonen",
+						"ask": "Vraag het AI openen",
+						"actions": "Actie uitvoeren",
+						"tasks": "Taak zoeken op sleutel of titel",
+						"people": "Persoon zoeken",
+						"places": "Naar een plek springen",
+						"capture": "Taak toevoegen op het bord of de lijst",
+						"createTask": "Taak aanmaken",
+						"createProject": "Project aanmaken",
+						"board": "Bord",
+						"list": "Lijst",
+						"spreadsheet": "Spreadsheet",
+						"calendar": "Kalender",
+						"gantt": "Gantt",
+						"next": "Volgende taak",
+						"previous": "Vorige taak",
+						"open": "Taak met focus openen",
+						"select": "Taak met focus selecteren",
+						"home": "Naar Home",
+						"myWork": "Naar Jouw werk",
+						"status": "Status wijzigen",
+						"priority": "Prioriteit wijzigen",
+						"assignees": "Toegewezen personen wijzigen",
+						"labels": "Labels wijzigen",
+						"dueDate": "Einddatum wijzigen",
+						"assignSelf": "Jezelf toewijzen of verwijderen"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "Pagina's: samen geschreven docs, naast de taken",
+				"metaDescription": "Schrijf specs en notities in projectpagina's, bewerk ze live samen, vermeld taken in de tekst en houd versiegeschiedenis en privéconcepten bij.",
+				"eyebrow": "Docs",
+				"title": "Specs staan naast het werk dat ze beschrijven.",
+				"description": "Elk project heeft een eigen paginaboom. Schrijf samen, koppel de taken die je noemt en bewaar de geschiedenis van elke wijziging.",
+				"sections": {
+					"together": {
+						"title": "Samen bewerken, live",
+						"body": "Meerdere mensen kunnen tegelijk dezelfde pagina bewerken en elkaars cursors zien."
+					},
+					"slash": {
+						"title": "Een slash-menu voor structuur",
+						"body": "Typ een slash om koppen, takenlijsten, callouts, tabellen, codeblokken of Mermaid-diagrammen toe te voegen zonder het toetsenbord los te laten."
+					},
+					"tasks": {
+						"title": "Pagina's en taken, in twee richtingen gekoppeld",
+						"body": "Vermeld een taak op een pagina en de taak toont die pagina onder Genoemd in pagina's, zodat de spec één klik verwijderd is."
+					},
+					"history": {
+						"title": "Geschiedenis, vergrendeling en privéconcepten",
+						"body": "Herstel eerdere versies, vergrendel afgeronde pagina's en houd privépagina's bij die alleen jij ziet."
+					}
+				},
+				"cta": {
+					"title": "Houd het waarom naast het wat.",
+					"description": "Pagina's staan standaard aan in elk project."
+				}
+			},
+			"automate": {
+				"metaTitle": "Integraties, REST API, MCP en Jira-import",
+				"metaDescription": "Koppel Margaya aan GitHub, Gitea, Slack, Discord, Telegram, Mattermost en webhooks, script het met een gedocumenteerde REST API, laat AI-agents werken via MCP en importeer uit Jira.",
+				"eyebrow": "Automatiseren",
+				"title": "Koppel de tools die je al gebruikt.",
+				"description": "Integraties, een gedocumenteerde API en een ingebouwd MCP-endpoint, allemaal inbegrepen in de opensourceversie.",
+				"sections": {
+					"integrations": {
+						"title": "Integraties en webhooks",
+						"body": "Koppel pull requests uit GitHub of Gitea, stuur updates naar Slack, Discord, Telegram of Mattermost en post events naar elke URL met uitgaande webhooks."
+					},
+					"api": {
+						"title": "Een REST API met OpenAPI",
+						"body": "Alles wat de app doet, loopt via dezelfde gedocumenteerde API. Maak API-sleutels aan en script het vanuit elke taal."
+					},
+					"mcp": {
+						"title": "MCP voor AI-agents",
+						"body": "Elke instantie biedt een MCP-endpoint. Agents vragen eerst om je toestemming en maken daarna namens jou taken aan en werken ze bij."
+					},
+					"jira": {
+						"title": "Importeren uit Jira",
+						"body": "Upload de CSV-export van Jira, koppel statussen, prioriteiten en personen, en neem subtaken, koppelingen en reacties mee."
+					},
+					"cleanup": {
+						"title": "Automatiseringsregels",
+						"body": "Stel Wanneer-, Als-, Dan-regels in voor routinewerk, zoals nieuwe taken toewijzen of labelen, en archiveer of sluit verouderde taken volgens een schema, met een voorbeeld van wat elke regel raakt."
+					}
+				},
+				"cta": {
+					"title": "Maak Margaya onderdeel van je stack.",
+					"description": "Lees de API-referentie of koppel binnen enkele minuten je eerste integratie."
+				}
+			},
+			"ai": {
+				"metaTitle": "AI-assistent, modus Bouwen en agents",
+				"metaDescription": "Stel vragen over je werk en krijg antwoorden uit actuele data, laat de modus Bouwen wijzigingen voorstellen die jij bevestigt, schrijf met hulp van AI en wijs taken toe aan AI-agents, met je eigen model en AI standaard uit.",
+				"eyebrow": "AI",
+				"title": "Een assistent die het werk kent.",
+				"description": "Vraag het AI, de modus Bouwen, schrijfhulp en agents, allemaal in de opensourceversie, op het model dat jij kiest.",
+				"sections": {
+					"ask": {
+						"title": "Vraag het AI",
+						"body": "Vraag het in gewone woorden en krijg antwoorden uit actuele taken, met aantallen, grafieken en links naar de taken en pagina's die het gebruikte. Noem een taak, pagina of persoon met @, voeg een bestand toe, of spreek in plaats van te typen."
+					},
+					"build": {
+						"title": "Modus Bouwen",
+						"body": "Beschrijf een wijziging, zoals een project met drie taken of een taak voor Mia. Je ziet wat het las en hoe het redeneerde, past de voorgestelde wijzigingen aan, bevestigt ze en kunt elk ervan een uur lang ongedaan maken."
+					},
+					"writing": {
+						"title": "Schrijfhulp",
+						"body": "Verbeter, verkort, vertaal of verander de toon van een beschrijving of opmerking, krijg een titelsuggestie, vat een taak samen of voeg een AI-blok toe aan een pagina."
+					},
+					"triage": {
+						"title": "Triage en samenvattingen",
+						"body": "Krijg label- en prioriteitssuggesties voor nieuw werk, vind duplicaten, filter een bord door te beschrijven wat je zoekt, en krijg een samenvatting van je ongelezen inbox of een statusupdate voor een cyclus."
+					},
+					"agents": {
+						"title": "AI-agents",
+						"body": "Agents zijn leden aan wie je taken kunt toewijzen. Ze vragen het aan een mens als ze vastlopen, wachten op goedkeuring voordat ze schrijven, draaien volgens een schema en kunnen tools gebruiken van andere MCP-servers die je koppelt."
+					},
+					"privacy": {
+						"title": "Jouw model, jouw regels",
+						"body": "AI staat uit tot een beheerder het inschakelt. Gebruik Claude of een lokaal model, houd data binnen je netwerk, stel budgetten in en bewaar geen prompts of antwoorden, tenzij je daarvoor kiest."
+					}
+				},
+				"cta": {
+					"title": "Schakel AI in wanneer je er klaar voor bent.",
+					"description": "Lees de handleiding voor het instellen van AI, of probeer Vraag het AI in een eigen werkruimte."
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "Volg de installatiegids en draai Margaya op je eigen server.",
-					"title": "Binnen enkele minuten in de lucht."
-				},
-				"description": "Eén app-container en PostgreSQL. Elke functie inbegrepen, geen afgeschermde functies en niets dat naar ons teruggaat.",
-				"eyebrow": "Zelf hosten",
-				"metaDescription": "Draai Margaya op je eigen server met Docker Compose of op Kubernetes met Helm. Alleen PostgreSQL, Redis optioneel, AGPL-3.0-licentie, met prullenbak, auditlog en volledige exports.",
 				"metaTitle": "Margaya zelf hosten met Docker of Helm",
+				"metaDescription": "Draai Margaya op je eigen server met Docker Compose of op Kubernetes met Helm. Alleen PostgreSQL, Redis optioneel, AGPL-3.0-licentie, met prullenbak, auditlog en volledige exports.",
+				"eyebrow": "Zelf hosten",
+				"title": "Draai het zelf, houd alles.",
+				"description": "Eén app-container en PostgreSQL. Elke functie inbegrepen, geen afgeschermde functies en niets dat naar ons teruggaat.",
 				"sections": {
 					"deploy": {
-						"body": "Begin met Docker Compose op één server, of deploy de officiële Helm-chart naar Kubernetes.",
-						"title": "Docker Compose of Helm"
-					},
-					"ownership": {
-						"body": "Exporteer taken naar CSV, Excel of JSON, log in via je eigen OIDC-provider en bewaar back-ups waar je maar wilt.",
-						"title": "Jouw data, in open formaten"
-					},
-					"safety": {
-						"body": "Verwijderd werk wacht 30 dagen in de prullenbak en het auditlog legt vast wie leden, rollen, sleutels en instellingen heeft gewijzigd.",
-						"title": "Prullenbak en auditlog"
+						"title": "Docker Compose of Helm",
+						"body": "Begin met Docker Compose op één server, of deploy de officiële Helm-chart naar Kubernetes."
 					},
 					"scale": {
-						"body": "Eén instantie heeft alleen PostgreSQL nodig. Voeg Redis pas toe als meerdere API-instanties realtime updates moeten delen.",
-						"title": "Eerst één server, Redis als je opschaalt"
+						"title": "Eerst één server, Redis als je opschaalt",
+						"body": "Eén instantie heeft alleen PostgreSQL nodig. Voeg Redis pas toe als meerdere API-instanties realtime updates moeten delen."
+					},
+					"safety": {
+						"title": "Prullenbak en auditlog",
+						"body": "Verwijderd werk wacht 30 dagen in de prullenbak en het auditlog legt vast wie leden, rollen, sleutels en instellingen heeft gewijzigd."
+					},
+					"ownership": {
+						"title": "Jouw data, in open formaten",
+						"body": "Exporteer taken naar CSV, Excel of JSON, log in via je eigen OIDC-provider en bewaar back-ups waar je maar wilt."
 					}
 				},
-				"title": "Draai het zelf, houd alles."
+				"cta": {
+					"title": "Binnen enkele minuten in de lucht.",
+					"description": "Volg de installatiegids en draai Margaya op je eigen server."
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "Maakindustrie: productie, voorraad, kwaliteit en onderhoud",
@@ -10797,186 +10860,6 @@
 					"title": "Probeer het met een voorbeeldfabriek.",
 					"description": "Maak een productiewerkruimte aan, vul die met voorbeeldgegevens en kijk rond voordat je je eigen gegevens toevoegt."
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "Elke weergave zit in de opensourceversie.",
-					"title": "Kies de indeling die bij de vraag past."
-				},
-				"description": "Wissel van indeling zonder data te kopiëren. Elke weergave behoudt haar filters, groepering en zichtbare eigenschappen.",
-				"eyebrow": "Weergaven",
-				"metaDescription": "Bekijk dezelfde taken als bord, lijst, spreadsheet, kalender of Gantt-grafiek. Filter, groepeer en bewaar weergaven voor jezelf of deel ze met het team.",
-				"metaTitle": "Bord-, lijst-, spreadsheet-, kalender- en Gantt-weergaven",
-				"sections": {
-					"board": {
-						"body": "Sleep kaarten tussen kolommen of scan een compacte lijst, gegroepeerd op status, toegewezen persoon of prioriteit. Beide blijven actueel terwijl teamgenoten wijzigingen maken.",
-						"title": "Bord en lijst voor het dagelijkse werk"
-					},
-					"saved": {
-						"body": "Filter op elke eigenschap, ook op relatieve datums zoals deze week of achterstallig. Bewaar het resultaat privé of deel het; ‘Ik’ betekent altijd degene die het opent.",
-						"title": "Opgeslagen weergaven voor de lijsten die je dagelijks checkt"
-					},
-					"spreadsheet": {
-						"body": "Bewerk eigenschappen direct, rij na rij, zonder elke taak te openen.",
-						"title": "Spreadsheet voor bulkwijzigingen"
-					},
-					"timeline": {
-						"body": "Sleep een taak in de kalender naar een andere dag om hem te verzetten. In de Gantt-grafiek zoom je van weken naar kwartalen en volg je de lijnen tussen afhankelijke taken.",
-						"title": "Kalender en Gantt voor datums"
-					}
-				},
-				"title": "Eén set taken, op elke manier die je nodig hebt."
-			},
-			"ai": {
-				"metaTitle": "AI-assistent, modus Bouwen en agents",
-				"metaDescription": "Stel vragen over je werk en krijg antwoorden uit actuele data, laat de modus Bouwen wijzigingen voorstellen die jij bevestigt, schrijf met hulp van AI en wijs taken toe aan AI-agents, met je eigen model en AI standaard uit.",
-				"eyebrow": "AI",
-				"title": "Een assistent die het werk kent.",
-				"description": "Vraag het AI, de modus Bouwen, schrijfhulp en agents, allemaal in de opensourceversie, op het model dat jij kiest.",
-				"sections": {
-					"ask": {
-						"title": "Vraag het AI",
-						"body": "Vraag het in gewone woorden en krijg antwoorden uit actuele taken, met aantallen, grafieken en links naar de taken en pagina's die het gebruikte. Noem een taak, pagina of persoon met @, voeg een bestand toe, of spreek in plaats van te typen."
-					},
-					"build": {
-						"title": "Modus Bouwen",
-						"body": "Beschrijf een wijziging, zoals een project met drie taken of een taak voor Mia. Je ziet wat het las en hoe het redeneerde, past de voorgestelde wijzigingen aan, bevestigt ze en kunt elk ervan een uur lang ongedaan maken."
-					},
-					"writing": {
-						"title": "Schrijfhulp",
-						"body": "Verbeter, verkort, vertaal of verander de toon van een beschrijving of opmerking, krijg een titelsuggestie, vat een taak samen of voeg een AI-blok toe aan een pagina."
-					},
-					"triage": {
-						"title": "Triage en samenvattingen",
-						"body": "Krijg label- en prioriteitssuggesties voor nieuw werk, vind duplicaten, filter een bord door te beschrijven wat je zoekt, en krijg een samenvatting van je ongelezen inbox of een statusupdate voor een cyclus."
-					},
-					"agents": {
-						"title": "AI-agents",
-						"body": "Agents zijn leden aan wie je taken kunt toewijzen. Ze vragen het aan een mens als ze vastlopen, wachten op goedkeuring voordat ze schrijven, draaien volgens een schema en kunnen tools gebruiken van andere MCP-servers die je koppelt."
-					},
-					"privacy": {
-						"title": "Jouw model, jouw regels",
-						"body": "AI staat uit tot een beheerder het inschakelt. Gebruik Claude of een lokaal model, houd data binnen je netwerk, stel budgetten in en bewaar geen prompts of antwoorden, tenzij je daarvoor kiest."
-					}
-				},
-				"cta": {
-					"title": "Schakel AI in wanneer je er klaar voor bent.",
-					"description": "Lees de handleiding voor het instellen van AI, of probeer Vraag het AI in een eigen werkruimte."
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "Typ een taak met @persoon, !prioriteit en #label, en Margaya maakt er eigenschappen van.",
-				"description": "Demo: een cursor typt ‘Login-doorverwijzing repareren @adam !high #bug’ in de invoerbalk van Te doen. Chips voor Adam Reyes, prioriteit Hoog en het label bug verschijnen. Enter zet de taak in Te doen. De taak wordt naar In behandeling gesleept en een klik opent het taakpaneel met status, prioriteit, toegewezen persoon en label."
-			},
-			"analytics": {
-				"caption": "Groepeer taken op status, prioriteit, toegewezen persoon of label, en de grafiek bouwt zich opnieuw op.",
-				"description": "Demo: in Analyse toont een aangepaste grafiek taken per prioriteit. De cursor opent het menu van de X-as en kiest Status. De balken groeien opnieuw en tonen de aantallen voor Backlog, Te doen, In behandeling, Ter beoordeling en Gereed."
-			},
-			"api": {
-				"caption": "Elke actie in de app is een gedocumenteerde REST-aanroep, beschreven met OpenAPI.",
-				"description": "Een curl-opdracht die een taak aanmaakt: POST naar /api/task/ gevolgd door de project-id, met een API-sleutel als Bearer-token en een JSON-body met titel, beschrijving, prioriteit en status. Het antwoord geeft de aangemaakte taak terug."
-			},
-			"auditLog": {
-				"caption": "Elke wijziging aan leden, rollen, sleutels, webhooks en integraties wordt vastgelegd.",
-				"description": "Demo: het auditlog van de werkruimte toont tijd, uitvoerder, actie en doel. Bovenaan komen nieuwe regels binnen: een API-sleutel aangemaakt, Slack gekoppeld, een webhook gewijzigd door een API-sleutel."
-			},
-			"cycles": {
-				"caption": "Cyclussen tonen de voortgang live: rond een taak af en de burndown beweegt mee.",
-				"description": "Demo: de pagina van Cyclus 12 in het project Website. De taken staan per status naast de cyclus-zijbalk, die 55% voortgang, 16 van 30 punten en een burndowngrafiek toont die zich langs de ideale lijn tekent. De cursor opent de status van ‘Avatarafbeeldingen cachen’ en kiest Gereed. De taak schuift naar de groep Gereed, de voortgang stijgt naar 64% en de grafiek zakt naar 4 resterende taken."
-			},
-			"digest": {
-				"caption": "Het dagelijkse overzicht, per e-mail.",
-				"description": "Een e-mailvoorbeeld met de titel ‘Je dagelijkse overzicht’: voor de werkruimte Studio North twee taken die binnenkort vervallen en één achterstallige, twee nieuwe vermeldingen en vier ongelezen meldingen, met een knop Inbox openen."
-			},
-			"docs": {
-				"caption": "Schrijf samen, voeg met een slash een callout in en plak een taaklink voor een live chip.",
-				"description": "Demo: de pagina Lanceringsplan is open, met links de paginaboom van het project en een Live-balk met Mira Okafor. Adam typt in de ene alinea terwijl Mira's cursor, met naamlabel, in een andere typt. Adam typt een slash, beperkt het menu tot Callout en voegt een info-callout in. Daarna plakt hij een taaklink, die een chip wordt met de taaksleutel en titel."
-			},
-			"docsSlash": {
-				"caption": "Typ een slash voor koppen, lijsten, tabellen, code of een callout.",
-				"description": "Demo: Adam typt een slash op een lege regel. Het blokmenu opent met de groepen Tekst, Lijsten en Invoegen. Hij beperkt het tot Callout en drukt op Enter, en er verschijnt een info-callout om in te typen."
-			},
-			"docsTasks": {
-				"caption": "Plak een taaklink en hij wordt een chip met de sleutel, titel en status van de taak.",
-				"description": "Demo: Adam plakt een taaklink aan het eind van een zin. Die verandert in een chip met WEB-31 en de titel. Wijs je de chip aan, dan toont een voorbeeld de toegewezen persoon, status en prioriteit."
-			},
-			"docsTogether": {
-				"caption": "Twee mensen, één pagina, geen conflicten: elke wijziging verschijnt terwijl er getypt wordt.",
-				"description": "Demo: op de pagina Lanceringsplan typt Adam in de ene alinea terwijl de cursor van Mira Okafor, met naamlabel, tegelijk in een andere typt. De Live-balk bovenin toont wie er op de pagina is."
-			},
-			"estimates": {
-				"caption": "Inschattingen verschijnen als chips op taken en tellen op in cyclussen en modules.",
-				"description": "Een inschattingssysteem in punten met de waarden 1, 2, 3, 5, 8 en 13, en vier taken met puntenchips. Een overzicht toont 13 van 26 punten klaar."
-			},
-			"home": {
-				"caption": "Home start je dag met snelkoppelingen, recente bezoeken en privé-plaknotities.",
-				"description": "Demo: de Home-pagina begroet Adam Reyes en toont directe knoppen naar de inbox, Jouw werk en plaknotities, gevolgd door snelkoppelingen en recente bezoeken. De cursor scrollt naar Plaknotities, voegt er een toe en typt een notitie."
-			},
-			"inbox": {
-				"caption": "De inbox houdt al je meldingen bij elkaar: stel uit wat kan wachten, markeer de rest als gelezen.",
-				"description": "Demo: de inbox met vijf meldingen, waarvan drie ongelezen. De cursor stelt de toewijzing van Jonas Berg uit tot morgen en die verdwijnt uit de lijst. Daarna markeert hij de vermelding van Mira Okafor als gelezen en daalt het aantal ongelezen."
-			},
-			"intake": {
-				"caption": "Beoordeel verzoeken met het toetsenbord: J en K navigeren, A accepteert, D wijst af.",
-				"description": "Demo: de intakewachtrij van het project Website met vier verzoeken. J en K verplaatsen de selectie. A opent het acceptatievenster en ‘Facturen exporteren als PDF’ wordt geaccepteerd in Te doen. J gaat verder, D opent het afwijzingsvenster, er wordt een reden getypt en ‘Confetti tonen als een taak klaar is’ wordt met die reden afgewezen."
-			},
-			"integrations": {
-				"caption": "Git-hosting, chat, pushmeldingen, webhooks, een REST API en MCP.",
-				"description": "Demo: een raster met integraties voor GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhooks, de REST API en MCP, elk met een status. De cursor koppelt Slack aan het kanaal #launch."
-			},
-			"jira": {
-				"caption": "Overstappen van Jira? Upload de CSV-export, koppel de statussen en importeer.",
-				"description": "Demo: een CSV-export uit Jira wordt in het importvenster gesleept, dat 42 issues inleest. Bij de koppelstap wordt Codereview gekoppeld aan de kolom Ter beoordeling. De import loopt en meldt 42 geïmporteerde taken."
-			},
-			"mcp": {
-				"caption": "Koppel een AI-agent via MCP en hij werkt met dezelfde taken als jij.",
-				"description": "Demo: in een agentchat die via MCP met Margaya verbonden is, vraagt iemand om drie taken voor de lanceringschecklist. De agent roept drie keer create_task aan en de taken verschijnen in Te doen op het bord met een badge via MCP."
-			},
-			"modules": {
-				"caption": "Modules bundelen de grotere klussen, elk met een verantwoordelijke, datums en voortgang.",
-				"description": "Demo: de pagina Modules toont zes modules met voortgangsringen, statuschips en avatars van de verantwoordelijken. De cursor schakelt naar de galerijweergave, waar elke module een voortgangsbalk toont, en zet Mobiele onboarding van Gepland op In behandeling."
-			},
-			"palette": {
-				"caption": "Ctrl K voert elke opdracht uit. Hier wijzigt het de status van de open taak, zonder muis.",
-				"description": "Demo: met een taak open in het zijpaneel opent Ctrl K de opdrachtbalk. Typen van ‘> status’ beperkt de lijst tot acties en toont ‘Status wijzigen…’ voor deze taak. Enter opent de statuskiezer, de pijl omlaag gaat naar In behandeling en Enter past het toe. Een melding bevestigt ‘Status gewijzigd’."
-			},
-			"publicBoard": {
-				"caption": "Bezoekers stemmen op wat telt en sturen verzoeken die je team eerst beoordeelt.",
-				"description": "Demo: een openbaar roadmapbord met de kolommen Gepland, In behandeling en Uitgebracht. De stemmen lopen op terwijl bezoekers stemmen. De cursor opent een taak en stemt erop, dient daarna het verzoek Een bord als PDF exporteren in, en de melding Verzoek verzonden verschijnt."
-			},
-			"trash": {
-				"caption": "Per ongeluk verwijderd? Herstel de taak, met subtaken, in één klik.",
-				"description": "Demo: de pagina Recent verwijderd van een project toont een verwijderde taak, met wie hem verwijderde en wanneer. De cursor klikt op Herstellen, de melding Taak hersteld verschijnt en terug op het bord staat de taak weer in Te doen."
-			},
-			"viewBoard": {
-				"caption": "Sleep een kaart naar een andere kolom en de status gaat mee.",
-				"description": "Demo: op het bord Website wordt de kaart ‘API-tokens roteren’ van In behandeling naar Ter beoordeling gesleept."
-			},
-			"viewCalendar": {
-				"caption": "Sleep een taak naar een andere dag om hem te verzetten en zoom daarna in op de week.",
-				"description": "Demo: in de oktoberkalender wordt ‘Focusvolgorde in dialogen corrigeren’ van 14 naar 16 oktober gesleept. Daarna schakelt de kalender van Maand naar Week en toont de week van 12 oktober met de toegewezen personen per taak."
-			},
-			"viewGantt": {
-				"caption": "Zoom uit, volg de afhankelijkheden en rek een balk op om de datums te wijzigen.",
-				"description": "Demo: de Gantt-grafiek zoomt van Week naar Maand. Er verschijnt een lijn van ‘API-tokens roteren’ naar ‘Release notes voor 2.4 schrijven’, de taak die erdoor geblokkeerd wordt. Het einde van de eerste balk wordt twee dagen later gesleept, zodat die nu pas eindigt nadat de geblokkeerde taak begint: de lijn wordt rood en de takenlijst markeert het conflict."
-			},
-			"viewList": {
-				"caption": "Groepeer op status, klap in wat klaar is en selecteer taken om ze samen aan te passen.",
-				"description": "Demo: in de lijstweergave, gegroepeerd op status, is de groep Gereed ingeklapt. Twee taken in behandeling worden via hun selectievakjes geselecteerd en een werkbalk biedt acties voor beide tegelijk. Daarna klapt de groep Gereed weer open."
-			},
-			"viewSpreadsheet": {
-				"caption": "Elke eigenschap is een cel die je ter plekke bewerkt.",
-				"description": "Demo: in de spreadsheetweergave opent een klik op de prioriteitscel van ‘Laadtijd van het dashboard verkorten’ de prioriteitkiezer, en Urgent vervangt Gemiddeld."
-			},
-			"yourWork": {
-				"caption": "Jouw werk verzamelt wat aan jou is toegewezen, wat je hebt aangemaakt en wat je volgt.",
-				"description": "Demo: de pagina Jouw werk. De cursor gaat langs de tabbladen Toegewezen, Aangemaakt en Gevolgd, en elk toont de eigen taken uit alle projecten met status, prioriteit en einddatum."
-			},
-			"ask": {
-				"caption": "Vraag iets over het werk en laat Bouwen de wijziging maken. Jij bevestigt.",
-				"description": "Demo: het bord Website met de chat Vraag het AI open. Iemand vraagt wat de huidige cyclus blokkeert. De assistent toont wat het las, denkt twee seconden na en antwoordt: WEB-5 en WEB-6 zijn geblokkeerd, en WEB-5 heeft nog geen toegewezen persoon. Na de overstap naar Bouwen vragen ze WEB-5 aan Mira toe te wijzen. De assistent stelt de wijziging voor, zij bevestigen, de kaart toont Klaar met Ongedaan maken, en Mira's avatar verschijnt op WEB-5."
 			}
 		}
 	},

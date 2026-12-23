@@ -8997,547 +8997,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@担当者、#ラベル、!優先度 はチップになります。Enter で作成。",
-				"placeholder": "タスクを追加…",
-				"preview": "{{column}} に作成:"
+		"scenes": {
+			"hero": {
+				"caption": "@担当者、!優先度、#ラベル を添えてタスクを入力するだけ。Margaya がそれぞれをプロパティに変換します。",
+				"description": "デモ: カーソルが To Do の入力バーに「ログイン後のリダイレクトを修正 @adam !high #bug」と入力します。Adam Reyes、優先度「高」、bug ラベルのチップが表示され、Enter でタスクが To Do に追加されます。タスクを「進行中」へドラッグし、クリックするとステータス、優先度、担当者、ラベルを備えたタスクシートが開きます。"
 			},
+			"viewBoard": {
+				"caption": "カードを別のカラムへドラッグすれば、ステータスも自動で切り替わります。",
+				"description": "デモ: Web サイトのボードで、カード「API トークンをローテーション」を「進行中」から「確認中」へドラッグします。"
+			},
+			"viewList": {
+				"caption": "ステータスでグループ化し、完了分は折りたたみ、複数のタスクを選んでまとめて変更できます。",
+				"description": "デモ: ステータスでグループ化したリストレイアウトで、「完了」グループは折りたたまれています。進行中のタスク 2 件をチェックボックスで選択すると、両方にまとめて操作できるツールバーが表示されます。その後「完了」グループが再び開きます。"
+			},
+			"viewSpreadsheet": {
+				"caption": "すべてのプロパティが、その場で編集できるセルになります。",
+				"description": "デモ: スプレッドシートレイアウトで「ダッシュボードの読み込み時間を短縮」の優先度セルをクリックすると優先度ピッカーが開き、「中」が「緊急」に変わります。"
+			},
+			"viewCalendar": {
+				"caption": "タスクを別の日へドラッグして日程を変更し、週表示で詳しく確認できます。",
+				"description": "デモ: 10 月のカレンダーで「ダイアログのフォーカス順を修正」を 10 月 14 日から 10 月 16 日へドラッグします。続いてカレンダーが月表示から週表示に切り替わり、10 月 12 日の週を各タスクの担当者とともに表示します。"
+			},
+			"viewGantt": {
+				"caption": "ズームアウトして依存関係をたどり、バーを伸ばすだけで日程を変更できます。",
+				"description": "デモ: ガントチャートが週表示から月表示へズームします。「API トークンをローテーション」から、それがブロックしているタスク「2.4 のリリースノートを書く」へ線が引かれます。最初のバーの終端を 2 日後ろへドラッグすると、ブロック先のタスクの開始日より後に終わることになり、線が赤く変わってタスク一覧に競合が表示されます。"
+			},
+			"palette": {
+				"caption": "Ctrl K であらゆるコマンドを実行。ここではマウスを使わずに、開いているタスクのステータスを変更しています。",
+				"description": "デモ: サイドシートでタスクを開いた状態で Ctrl K を押すとコマンドバーが開きます。「> status」と入力するとアクションに絞り込まれ、このタスクの「ステータスを変更…」が表示されます。Enter でステータスピッカーが開き、下矢印で「進行中」へ移動して Enter で適用。「ステータスを変更しました」というトーストが表示されます。"
+			},
+			"cycles": {
+				"caption": "サイクルは進捗をリアルタイムに表示。タスクを完了すれば、バーンダウンもすぐに動きます。",
+				"description": "デモ: Web サイトプロジェクトのサイクル 12 のページです。タスクはステータス別に並び、横のサイクルサイドバーには進捗 55%、30 ポイント中 16 ポイント、理想線に沿って描かれるバーンダウンチャートが表示されています。カーソルが「アバター画像をキャッシュ」のステータスを開いて「完了」を選ぶと、タスクは「完了」グループに移り、進捗は 64% に上がり、チャートは残り 4 タスクまで下がります。"
+			},
+			"modules": {
+				"caption": "モジュールは大きな作業のまとまり。それぞれにリード、期間、進捗があります。",
+				"description": "デモ: モジュールページに、進捗リング、ステータスチップ、リードのアバター付きで 6 つのモジュールが並んでいます。カーソルがギャラリーレイアウトに切り替えると各モジュールに進捗バーが表示され、続いて「モバイルのオンボーディング」を「計画中」から「進行中」に変更します。"
+			},
+			"estimates": {
+				"caption": "見積もりはタスク上のチップとして表示され、サイクルやモジュールで自動的に合計されます。",
+				"description": "1、2、3、5、8、13 の値を持つポイント制の見積もりと、ポイントチップ付きの 4 つのタスク。サマリーには 26 ポイント中 13 ポイント完了と表示されています。"
+			},
+			"intake": {
+				"caption": "リクエストの仕分けはキーボードで。J と K で移動、A で承認、D で却下。",
+				"description": "デモ: Web サイトプロジェクトの受付キューに 4 件のリクエストがあります。J と K で選択を移動し、A で承認ダイアログを開いて「請求書を PDF でエクスポート」を To Do に承認します。J で次へ進み、D で却下ダイアログを開いて理由を入力し、「タスク完了時に紙吹雪を表示」をその理由とともに却下します。"
+			},
+			"inbox": {
+				"caption": "通知は受信トレイにひとまとめ。後回しにできるものはスヌーズし、残りは既読に。",
+				"description": "デモ: 5 件の通知があり、そのうち 3 件が未読の受信トレイです。カーソルが Jonas Berg による割り当ての通知を明日までスヌーズすると、一覧から消えます。続いて Mira Okafor のメンションを既読にすると、未読数が減ります。"
+			},
+			"home": {
+				"caption": "ホームでは、クイックリンク、最近の閲覧、自分だけの付箋から一日を始められます。",
+				"description": "デモ: ホームページが Adam Reyes にあいさつし、受信トレイ、自分の作業、付箋へのショートカット、さらにクイックリンクと最近の閲覧を表示します。カーソルが付箋までスクロールし、新しい付箋を追加してメモを入力します。"
+			},
+			"yourWork": {
+				"caption": "「自分の作業」には、担当中のもの、作成したもの、フォローしているものが集まります。",
+				"description": "デモ: 「自分の作業」ページです。カーソルが「担当」「作成」「サブスクライブ中」のタブを順に切り替えると、それぞれにプロジェクト横断のタスクがステータス、優先度、期限とともに表示されます。"
+			},
+			"digest": {
+				"caption": "毎日のダイジェストをメールで。",
+				"description": "「デイリーダイジェスト」という件名のメールのプレビュー: Studio North ワークスペースについて、期限が近いタスク 2 件と期限超過 1 件、新しいメンション 2 件、未読通知 4 件が表示され、「受信トレイを開く」ボタンが付いています。"
+			},
+			"docs": {
+				"caption": "一緒に書いて、スラッシュでコールアウトを挿入し、タスクのリンクを貼ればライブチップに。",
+				"description": "デモ: 左にプロジェクトのページツリー、上部のライブ表示に Mira Okafor がいる状態で「ローンチ計画」ページが開いています。Adam がある段落を入力する間、名前タグ付きの Mira のカーソルが別の段落を入力しています。Adam はスラッシュを入力してメニューを「コールアウト」に絞り込み、情報コールアウトを挿入します。続いてタスクのリンクを貼り付けると、タスクキーとタイトルを表示するチップに変わります。"
+			},
+			"docsTogether": {
+				"caption": "2 人で 1 ページ、競合なし。すべての編集が入力したそばから表示されます。",
+				"description": "デモ: 「ローンチ計画」ページで、Adam がある段落を入力するのと同時に、名前タグ付きの Mira Okafor のカーソルが別の段落を入力しています。上部バーのライブ表示で、誰がページを見ているかがわかります。"
+			},
+			"docsSlash": {
+				"caption": "スラッシュを入力して、見出し、リスト、表、コード、コールアウトを挿入できます。",
+				"description": "デモ: Adam が空の行でスラッシュを入力すると、「テキスト」「リスト」「挿入」のグループを持つブロックメニューが開きます。「コールアウト」に絞り込んで Enter を押すと、情報コールアウトが現れ、そのまま入力できます。"
+			},
+			"docsTasks": {
+				"caption": "タスクのリンクを貼ると、キー、タイトル、ステータスを表示するチップに変わります。",
+				"description": "デモ: Adam が文の最後にタスクのリンクを貼り付けると、WEB-31 とそのタイトルを表示するチップに変わります。チップにポインターを合わせると、担当者、ステータス、優先度のプレビューが表示されます。"
+			},
+			"analytics": {
+				"caption": "タスクをステータス、優先度、担当者、ラベルでグループ化すると、グラフがすぐに描き直されます。",
+				"description": "デモ: アナリティクスで、カスタムグラフが優先度別のタスクを表示しています。カーソルが X 軸メニューを開いて「ステータス」を選ぶと、バーが描き直され、バックログ、To Do、進行中、確認中、完了の件数が表示されます。"
+			},
+			"auditLog": {
+				"caption": "メンバー、ロール、キー、Webhook、連携に関するすべての変更が記録に残ります。",
+				"description": "デモ: ワークスペースの監査ログに日時、実行者、操作、対象が並んでいます。新しいエントリが上に追加されていきます: API キーの作成、Slack の接続、API キーによる Webhook の変更。"
+			},
+			"trash": {
+				"caption": "うっかり削除しても大丈夫。サブタスクごと、ワンクリックで復元できます。",
+				"description": "デモ: プロジェクトの「最近削除した項目」ページに、削除したユーザーと日時付きで削除済みタスクが表示されています。カーソルが「復元」をクリックすると「タスクを復元しました」というメッセージが表示され、ボードに戻るとタスクは再び To Do にあります。"
+			},
+			"integrations": {
+				"caption": "Git ホスティング、チャット、プッシュ通知、Webhook、REST API、そして MCP。",
+				"description": "デモ: GitHub、Gitea、Slack、Discord、Telegram、Mattermost、ntfy、Gotify、Webhook、REST API、MCP が、それぞれの状態とともに並ぶ連携一覧です。カーソルが Slack を #launch チャンネルに接続します。"
+			},
+			"api": {
+				"caption": "アプリのすべての操作が、OpenAPI で記述されたドキュメント付きの REST 呼び出しです。",
+				"description": "タスクを作成する curl コマンド: /api/task/ にプロジェクト ID を付けて POST し、API キーを Bearer トークンとして渡し、タイトル、説明、優先度、ステータスを含む JSON ボディを送ります。レスポンスとして作成されたタスクが返ります。"
+			},
+			"mcp": {
+				"caption": "AI エージェントを MCP で接続すれば、あなたと同じタスクを扱えます。",
+				"description": "デモ: MCP で Margaya に接続したエージェントのチャットで、ローンチチェックリスト用のタスクを 3 件作るよう依頼します。エージェントは create_task を 3 回呼び出し、タスクが「via MCP」バッジ付きでボードの To Do に表示されます。"
+			},
+			"jira": {
+				"caption": "Jira から移行しますか？ CSV エクスポートをアップロードし、ステータスを対応付けてインポートするだけです。",
+				"description": "デモ: Jira の CSV エクスポートをインポートダイアログにドロップすると、42 件の課題が読み込まれます。対応付けのステップで Code Review を「確認中」カラムに割り当てます。インポートが実行され、42 件のタスクをインポートしたと報告されます。"
+			},
+			"publicBoard": {
+				"caption": "訪問者が大事なものに投票し、リクエストを送信。チームが最初に確認します。",
+				"description": "デモ: 「計画中」「進行中」「リリース済み」のカラムを持つ公開ロードマップボードです。訪問者が投票するたびに票数が増えていきます。カーソルがタスクを開いて賛成票を入れ、続いて「ボードを PDF でエクスポート」というリクエストを送信すると、「リクエストを送信しました」というメッセージが表示されます。"
+			},
+			"ask": {
+				"caption": "仕事について質問し、変更は作成モードに任せます。確定するのはあなたです。",
+				"description": "デモ: Web サイトのボードで「AI に質問」のチャットを開いています。現在のサイクルを妨げているものを尋ねると、アシスタントは参照した内容を示し、2 秒考えてから「WEB-5 と WEB-6 がブロックされていて、WEB-5 には担当者がいない」と答えます。作成に切り替えて WEB-5 を Mira に割り当てるよう頼むと、変更が提案されます。確定するとカードに「完了」と「元に戻す」が表示され、WEB-5 に Mira のアバターが付きます。"
+			},
+			"plant": {
+				"caption": "リアルタイムの現場：実績を報告すればすぐ在庫に。設備が止まれば保全オーダーが起票されます。",
+				"description": "第 1 工場の現場画面。作業者が製造オーダー WO-00042 で良品 10 個を報告すると、良品 42/50 と表示され、在庫が 120 から 130 に増えます。続いて CNC 2 号機が自動で停止し、ステータスが停止中に変わり、保全オーダー MO-00017 が表示されます。"
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "デモを一時停止",
 				"play": "デモを再生",
+				"pause": "デモを一時停止",
 				"replay": "デモをもう一度再生",
 				"yourTurn": "今度はあなたの番です。自由にクリックしてみてください。"
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes がタスクを作成しました",
-				"cycle": "サイクル 12",
-				"dueDate": "10月24日",
-				"estimate": "3 ポイント",
-				"newTaskDescription": "サインイン後、目的のページではなくダッシュボードに移動してしまいます。元のページに戻れるようにしてください。",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "プロジェクト一覧をサーバー側でキャッシュ",
-					"contrast": "設定画面の色のコントラストを確認",
-					"darkMode": "ドキュメントのダークモードをリリース",
-					"export": "レポートに CSV エクスポートを追加",
-					"onboarding": "オンボーディングのチェックリストを作成"
-				},
-				"typed": "ログイン後のリダイレクトを修正 @adam !high #bug"
-			},
-			"labels": {
-				"bug": "bug",
-				"design": "design",
-				"docs": "docs",
-				"feature": "feature"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "高",
-				"low": "低",
-				"medium": "中",
-				"none": "優先度なし",
-				"urgent": "緊急"
-			},
-			"projects": {
-				"handbook": "チームハンドブック",
-				"mobile": "モバイルアプリ",
-				"platform": "プラットフォーム API",
-				"website": "Web サイト"
-			},
-			"sheet": {
-				"activity": "アクティビティ",
-				"assignees": "担当者",
-				"close": "閉じる",
-				"cycle": "サイクル",
-				"description": "説明",
-				"dueDate": "期限",
-				"empty": "なし",
-				"estimate": "見積もり",
-				"labels": "ラベル",
-				"priority": "優先度",
-				"properties": "プロパティ",
-				"startDate": "開始日",
-				"status": "ステータス"
-			},
 			"shell": {
-				"commandField": "検索またはジャンプ…",
-				"commandShortcut": "Ctrl K",
-				"display": "表示",
-				"filter": "フィルター",
-				"newTask": "新しいタスク",
-				"panel": {
-					"favorites": "お気に入り",
-					"projects": "プロジェクト",
-					"recent": "最近"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "アナリティクス",
 					"home": "ホーム",
 					"inbox": "受信トレイ",
 					"myWork": "自分の作業",
-					"pages": "ページ",
 					"projects": "プロジェクト",
+					"pages": "ページ",
+					"analytics": "アナリティクス",
 					"settings": "設定"
 				},
-				"share": "共有",
+				"panel": {
+					"projects": "プロジェクト",
+					"favorites": "お気に入り",
+					"recent": "最近"
+				},
+				"commandField": "検索またはジャンプ…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "新しいタスク",
 				"views": {
 					"backlog": "バックログ",
 					"board": "ボード",
+					"spreadsheet": "スプレッドシート",
 					"calendar": "カレンダー",
-					"gantt": "ガント",
-					"spreadsheet": "スプレッドシート"
+					"gantt": "ガント"
 				},
-				"workspace": "Studio North"
+				"filter": "フィルター",
+				"display": "表示",
+				"share": "共有"
+			},
+			"projects": {
+				"website": "Web サイト",
+				"mobile": "モバイルアプリ",
+				"platform": "プラットフォーム API",
+				"handbook": "チームハンドブック"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "バックログ",
-				"done": "完了",
+				"todo": "未着手",
 				"inProgress": "進行中",
 				"inReview": "確認中",
-				"todo": "未着手"
+				"done": "完了"
 			},
-			"analytics": {
-				"allProjects": "すべてのプロジェクト",
-				"chart": "グラフ",
-				"chartSubtitle": "比較する項目を選んでください。上のフィルターもここに適用されます。",
-				"chartTitle": "カスタムグラフ",
-				"dimensions": {
-					"assignee": "担当者",
-					"label": "ラベル",
-					"priority": "優先度",
-					"status": "ステータス"
-				},
-				"kpis": {
-					"completed": "完了",
-					"open": "未完了のタスク",
-					"overdue": "期限超過"
-				},
-				"metric": "指標",
-				"none": "なし",
-				"period": "過去 30 日間",
-				"segment": "セグメント",
-				"summary": "{{dimension}}別のタスク {{count}} 件",
-				"table": "表",
-				"tabs": {
-					"cycles": "サイクル",
-					"intake": "受付",
-					"modules": "モジュール",
-					"overview": "概要",
-					"tasks": "タスク"
-				},
-				"tasks": "タスク",
-				"title": "アナリティクス",
-				"workspaceAnalytics": "ワークスペースのアナリティクス",
-				"xAxis": "X軸"
+			"priorities": {
+				"none": "優先度なし",
+				"low": "低",
+				"medium": "中",
+				"high": "高",
+				"urgent": "緊急"
 			},
-			"api": {
-				"copied": "コピーしました",
-				"copy": "コピー",
-				"host": "https://margaya.example.com",
-				"reference": "API リファレンスを開く",
-				"response": "200 OK · 作成されたタスクを返します",
-				"taskTitle": "ローンチチェックリストを公開",
-				"title": "タスクを作成"
+			"labels": {
+				"bug": "bug",
+				"feature": "feature",
+				"design": "design",
+				"docs": "docs"
 			},
-			"auditLog": {
-				"apiKey": "API キー",
-				"areas": {
-					"account": "アカウント",
-					"members": "メンバー",
-					"projects": "プロジェクト",
-					"workspace": "ワークスペース"
+			"sheet": {
+				"properties": "プロパティ",
+				"status": "ステータス",
+				"priority": "優先度",
+				"assignees": "担当者",
+				"labels": "ラベル",
+				"startDate": "開始日",
+				"dueDate": "期限",
+				"cycle": "サイクル",
+				"estimate": "見積もり",
+				"description": "説明",
+				"activity": "アクティビティ",
+				"close": "閉じる",
+				"empty": "なし"
+			},
+			"capture": {
+				"placeholder": "タスクを追加…",
+				"preview": "{{column}} に作成:",
+				"hint": "@担当者、#ラベル、!優先度 はチップになります。Enter で作成。"
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "ログイン後のリダイレクトを修正 @adam !high #bug",
+				"newTaskDescription": "サインイン後、目的のページではなくダッシュボードに移動してしまいます。元のページに戻れるようにしてください。",
+				"createdActivity": "Adam Reyes がタスクを作成しました",
+				"dueDate": "10月24日",
+				"cycle": "サイクル 12",
+				"estimate": "3 ポイント",
+				"tasks": {
+					"onboarding": "オンボーディングのチェックリストを作成",
+					"contrast": "設定画面の色のコントラストを確認",
+					"export": "レポートに CSV エクスポートを追加",
+					"cache": "プロジェクト一覧をサーバー側でキャッシュ",
+					"darkMode": "ドキュメントのダークモードをリリース"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "サイクル 14",
+				"date": "{{month}}{{day}}日",
+				"months": {
+					"sep": "9月",
+					"oct": "10月",
+					"nov": "11月"
 				},
+				"layout": {
+					"label": "レイアウト",
+					"board": "ボード",
+					"list": "リスト"
+				},
+				"tasks": {
+					"search": "ヘルプセンターに検索を追加",
+					"invoices": "請求書を CSV でエクスポート",
+					"avatars": "プロフィール画像をアップロード",
+					"tokens": "API トークンをローテーション",
+					"latency": "ダッシュボードの読み込み時間を短縮",
+					"release": "2.4 のリリースノートを書く",
+					"a11y": "ダイアログのフォーカス順を修正",
+					"sitemap": "サイトマップを生成",
+					"onboarding": "オンボーディングのチェックリストを仕上げる"
+				}
+			},
+			"viewList": {
+				"selected": "{{number}} 件選択中",
+				"select": "{{key}} を選択",
+				"moveToBacklog": "バックログへ移動",
+				"setDueDate": "期限を設定",
+				"actions": "操作",
+				"clearSelection": "選択を解除"
+			},
+			"viewSpreadsheet": {
+				"task": "タスク",
+				"select": "{{key}} を選択",
+				"priorityPicker": "優先度を変更…",
 				"columns": {
-					"action": "操作",
-					"actor": "実行者",
-					"target": "対象",
-					"time": "日時"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "API キーを作成",
-						"target": "CI デプロイ",
-						"time": "たった今",
-						"type": "API キー"
-					},
-					"import": {
-						"action": "タスクをインポート",
-						"target": "プラットフォーム API",
-						"time": "3 日前",
-						"type": "プロジェクト"
-					},
-					"integration": {
-						"action": "連携を接続",
-						"target": "Slack · #launch",
-						"time": "4 分前",
-						"type": "連携"
-					},
-					"publicBoard": {
-						"action": "公開ボードを公開",
-						"target": "Web サイト",
-						"time": "昨日",
-						"type": "プロジェクト"
-					},
-					"purge": {
-						"action": "ゴミ箱のタスクを完全に削除",
-						"target": "モバイルアプリ",
-						"time": "2 日前",
-						"type": "プロジェクト"
-					},
-					"role": {
-						"action": "メンバーのロールを変更",
-						"target": "Priya Nair",
-						"time": "3 時間前",
-						"type": "メンバー"
-					},
-					"webhook": {
-						"action": "Webhook を変更",
-						"target": "デプロイ通知",
-						"time": "12 分前",
-						"type": "Webhook"
-					}
-				},
-				"export": "CSV をエクスポート",
-				"filters": {
-					"allActions": "すべての操作",
-					"anyone": "すべてのユーザー",
-					"anyTime": "全期間"
-				},
-				"keyActor": "リリースボット",
-				"nav": {
-					"auditLog": "監査ログ",
-					"exports": "エクスポート",
-					"general": "一般",
+					"status": "ステータス",
+					"priority": "優先度",
+					"assignees": "担当者",
 					"labels": "ラベル",
-					"roles": "ロール",
-					"trash": "最近削除した項目",
-					"webhooks": "Webhook"
+					"cycle": "サイクル",
+					"dueDate": "期限"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "カレンダー表示",
+				"month": "月",
+				"week": "週",
+				"weekends": "週末を表示",
+				"today": "今日",
+				"previous": "前へ",
+				"next": "次へ",
+				"monthLabel": "2026年10月",
+				"weekLabel": "2026年10月12日～10月18日",
+				"weekdays": {
+					"mon": "月",
+					"tue": "火",
+					"wed": "水",
+					"thu": "木",
+					"fri": "金",
+					"sat": "土",
+					"sun": "日"
+				}
+			},
+			"viewGantt": {
+				"search": "タスクを検索…",
+				"zoomLabel": "ズーム",
+				"week": "週",
+				"month": "月",
+				"quarter": "四半期",
+				"taskHeader": "タスク",
+				"periodStart": "2026年10月12日",
+				"periodEndWeek": "～ 2026年11月8日",
+				"periodEndMonth": "～ 2027年1月10日",
+				"periodEndQuarter": "～ 2027年4月11日",
+				"today": "今日",
+				"range": "{{start}}～{{end}}",
+				"conflict": "依存関係の競合"
+			},
+			"palette": {
+				"placeholder": "検索またはジャンプ…",
+				"placeholderActions": "アクションを実行…",
+				"typed": "> ステータス",
+				"empty": "結果が見つかりません。",
+				"groups": {
+					"thisTask": "このタスク",
+					"suggestions": "候補",
+					"commands": "コマンド"
 				},
-				"settingsTitle": "設定",
-				"subtitle": "このワークスペースで、誰がメンバー、ロール、API キー、Webhook、連携、設定、プロジェクトを変更したかを確認できます。",
-				"system": "システム",
-				"title": "監査ログ"
+				"items": {
+					"status": "ステータスを変更…",
+					"priority": "優先度を変更…",
+					"assignees": "担当者を変更…",
+					"labels": "ラベルを変更…",
+					"home": "ホーム",
+					"inbox": "受信トレイへ移動",
+					"myWork": "自分の作業",
+					"createTask": "タスクを作成",
+					"newSticky": "新しい付箋",
+					"darkTheme": "ダークテーマ",
+					"shortcuts": "キーボードショートカット"
+				},
+				"footer": {
+					"navigate": "移動",
+					"open": "開く"
+				},
+				"prefixes": {
+					"actions": "アクション",
+					"tasks": "タスク",
+					"people": "ユーザー",
+					"places": "場所"
+				},
+				"statusPicker": "ステータスを変更…",
+				"toast": "ステータスを変更しました",
+				"taskDescription": "訪問者がヘルプセンターを離れずに答えを見つけられるようにします。記事をインデックス化し、入力に合わせて最適な結果を表示します。"
+			},
+			"planning": {
+				"sections": {
+					"tasks": "タスク",
+					"cycles": "サイクル",
+					"modules": "モジュール",
+					"intake": "受付"
+				},
+				"groups": {
+					"completed": "完了",
+					"started": "着手中",
+					"unstarted": "未着手",
+					"backlog": "バックログ"
+				},
+				"doneOfScope": "{{done}}/{{scope}} 完了",
+				"points": "{{value}} pt",
+				"pointsTotal": "{{completed}} / {{total}} pt",
+				"estimate": "見積もり"
 			},
 			"cycles": {
-				"addTasks": "タスクを追加",
-				"badge": "残り 5 日",
-				"burndown": "バーンダウン",
-				"burnup": "バーンアップ",
-				"dates": "期間",
-				"end": "10月19日",
-				"ideal": "理想",
 				"name": "サイクル 12",
-				"owner": "オーナー",
-				"pending": "残りのタスク",
-				"progress": "進捗",
 				"range": "10月6日～10月19日",
 				"start": "10月6日",
+				"end": "10月19日",
+				"badge": "残り 5 日",
+				"addTasks": "タスクを追加",
+				"progress": "進捗",
+				"burndown": "バーンダウン",
+				"burnup": "バーンアップ",
+				"pending": "残りのタスク",
+				"ideal": "理想",
+				"tasksLeft": "残り {{count}} タスク",
+				"dates": "期間",
+				"owner": "オーナー",
 				"tasks": {
 					"avatars": "アバター画像をキャッシュ",
-					"export": "レポートに CSV エクスポートを追加",
-					"invite": "招待メールの文面を見直す",
-					"redirect": "ログイン後のリダイレクトを修正",
+					"webhooks": "失敗した Webhook を再試行",
 					"search": "コメント内を検索できるようにする",
 					"timezone": "期限を閲覧者のタイムゾーンで表示",
-					"webhooks": "失敗した Webhook を再試行"
-				},
-				"tasksLeft": "残り {{count}} タスク"
+					"invite": "招待メールの文面を見直す",
+					"export": "レポートに CSV エクスポートを追加",
+					"redirect": "ログイン後のリダイレクトを修正"
+				}
 			},
-			"digest": {
-				"due": "期限",
-				"dueHeading": "期限間近・期限超過",
-				"footer": "このダイジェストは、あなたの設定に基づいて送信されています。",
-				"from": "Margaya",
-				"manage": "通知設定を管理",
-				"mentions": {
-					"mira": "Mira Okafor があなたをメンションしました",
-					"sam": "Sam Torres があなたをメンションしました"
+			"modules": {
+				"newModule": "新しいモジュール",
+				"list": "リスト",
+				"gallery": "ギャラリー",
+				"statuses": {
+					"backlog": "バックログ",
+					"planned": "計画中",
+					"in-progress": "進行中",
+					"paused": "一時停止中",
+					"completed": "完了",
+					"cancelled": "キャンセル済み"
 				},
-				"mentionsHeading": "新しいメンション 2 件",
-				"openInbox": "受信トレイを開く",
-				"overdue": "期限超過",
-				"subject": "デイリーダイジェスト",
-				"subtitle": "期限超過または 7 日以内に期限を迎える未完了のタスクと、受信トレイの新着です。",
-				"tasks": {
-					"redirect": {
-						"due": "10月12日",
-						"project": "Web サイト",
-						"title": "ログイン後のリダイレクトを修正"
+				"items": {
+					"billing": {
+						"name": "請求機能の刷新",
+						"dates": "9月22日～11月14日"
 					},
-					"release": {
-						"due": "10月17日",
-						"project": "チームハンドブック",
-						"title": "10 月のリリースノートの下書き"
+					"api": {
+						"name": "公開 API v2",
+						"dates": "10月1日～12月12日"
 					},
-					"webhooks": {
-						"due": "10月15日",
-						"project": "プラットフォーム API",
-						"title": "失敗した Webhook を再試行"
+					"onboarding": {
+						"name": "モバイルのオンボーディング",
+						"dates": "10月20日開始"
+					},
+					"search": {
+						"name": "検索",
+						"dates": "8月4日～10月31日"
+					},
+					"docs": {
+						"name": "ドキュメントサイト",
+						"dates": "7月7日～9月26日"
+					},
+					"roles": {
+						"name": "カスタムロール",
+						"dates": "期間未設定"
 					}
-				},
-				"title": "デイリーダイジェスト",
-				"unread": "受信トレイに未読の通知が 4 件あります"
-			},
-			"docs": {
-				"access": "ワークスペース",
-				"callout": "10 月 22 日以降、料金ページの変更は凍結します。",
-				"collab": "Mira が木曜までにスクリーンショットとプレスキットを準備します。",
-				"dependsHeading": "依存関係",
-				"dependsLead": "以下が完了するまでは何もリリースしません:",
-				"edited": "たった今編集",
-				"introLead": "新しい Web サイトは 10 月 24 日に公開します。質問はこちらまで:",
-				"live": "ライブ",
-				"mine": "Adam が告知文の下書きを作成し、法務と表現を確認します。",
-				"newPage": "新しいページ",
-				"ownersHeading": "役割分担",
-				"presence": "このページを見ている人: {{names}}",
-				"projectKey": "WEB",
-				"saved": "保存済み",
-				"slashCommands": {
-					"bulletList": "箇条書きリスト",
-					"callout": "コールアウト",
-					"codeBlock": "コードブロック",
-					"divider": "区切り線",
-					"heading1": "見出し1",
-					"heading2": "見出し2",
-					"paragraph": "テキスト",
-					"quote": "引用",
-					"taskList": "To-Do リスト"
-				},
-				"slashEmpty": "コマンドがありません",
-				"slashGroups": {
-					"insert": "挿入",
-					"lists": "リスト",
-					"text": "テキスト"
-				},
-				"slashQuery": "コール",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "リリースノートを公開"
-				},
-				"title": "ローンチ計画",
-				"tree": {
-					"launchPlan": "ローンチ計画",
-					"pressKit": "プレスキット",
-					"principles": "デザイン原則",
-					"releaseNotes": "リリースノート",
-					"runbook": "ローンチ当日のランブック"
-				},
-				"treeTitle": "ページ"
+				}
 			},
 			"estimates": {
-				"active": "有効",
 				"system": "ポイント",
 				"systemHint": "フィボナッチ風の値",
+				"active": "有効",
+				"values": "値",
 				"tasks": {
-					"export": "レポートに CSV エクスポートを追加",
-					"invite": "招待メールの文面を見直す",
 					"redirect": "ログイン後のリダイレクトを修正",
-					"webhooks": "失敗した Webhook を再試行"
-				},
-				"values": "値"
-			},
-			"home": {
-				"addLink": "リンクを追加",
-				"addSticky": "付箋を追加",
-				"date": "10月14日（火）· 9:41",
-				"focus": {
-					"inbox": "受信トレイ",
-					"myWork": "自分の作業",
-					"open": "未完了 5 件",
-					"overdue": "期限超過 1 件",
-					"stickies": "付箋",
-					"stickiesHint": "自分だけが見られるメモ",
-					"unread": "未読 3 件"
-				},
-				"greeting": "おはようございます、{{name}} さん",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "リリースチェックリスト"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "ステージング"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "ステータスページ"
-					}
-				},
-				"manageWidgets": "ウィジェットを管理",
-				"notes": {
-					"reading": "木曜までにキャッシュの RFC を読む。",
-					"standup": "10 時のスタンドアップ: 新しい受付のショートカットをデモする。"
-				},
-				"placeholder": "メモを書くか、/ でコマンドを呼び出します",
-				"quickLinks": "クイックリンク",
-				"recentItems": {
-					"page": "ローンチ計画",
-					"project": "Web サイト",
-					"task": "ログイン後のリダイレクトを修正"
-				},
-				"recents": "最近使用",
-				"recentTabs": {
-					"all": "すべて",
-					"pages": "ページ",
-					"projects": "プロジェクト",
-					"tasks": "タスク"
-				},
-				"recentTimes": {
-					"page": "1h",
-					"project": "2h",
-					"task": "10m"
-				},
-				"saving": "保存中…",
-				"stickies": "付箋",
-				"typed": "ローンチ用の文面を Mira に確認してから、リリースノートを送る。"
-			},
-			"inbox": {
-				"all": "すべて",
-				"archive": "アーカイブ",
-				"custom": "カスタム…",
-				"items": {
-					"assigned": {
-						"task": "失敗した Webhook を再試行",
-						"time": "1h"
-					},
-					"commented": {
-						"preview": "無効状態のボタンも基準を満たすようになりました。",
-						"task": "設定画面の色のコントラストを確認",
-						"time": "1d"
-					},
-					"due": {
-						"task": "ログイン後のリダイレクトを修正",
-						"time": "2h"
-					},
-					"mention": {
-						"preview": "@adam 金曜までに合計行を確認してもらえますか？",
-						"task": "レポートに CSV エクスポートを追加",
-						"time": "5m"
-					},
-					"moved": {
-						"task": "プロジェクト一覧をサーバー側でキャッシュ",
-						"time": "3h"
-					}
-				},
-				"markAllRead": "すべて既読にする",
-				"markRead": "既読にする",
-				"mentions": "メンション",
-				"presets": {
-					"oneDay": "1 日",
-					"oneWeek": "1 週間",
-					"threeDays": "3 日",
-					"twoWeeks": "2 週間"
-				},
-				"refresh": "更新",
-				"snooze": "スヌーズ",
-				"snoozedToast": "明日 9:00 までスヌーズしました",
-				"targets": {
-					"oneDay": "明日 9:00",
-					"oneWeek": "10月21日 9:00",
-					"threeDays": "金曜 9:00",
-					"twoWeeks": "10月28日 9:00"
-				},
-				"verbs": {
-					"assigned": "があなたを担当者に割り当てました",
-					"commented": "がコメントしました",
-					"due": "期限まであと 1 日",
-					"mention": "がコメントであなたをメンションしました",
-					"moved": "が「進行中」から「確認中」に移動しました"
+					"export": "レポートに CSV エクスポートを追加",
+					"webhooks": "失敗した Webhook を再試行",
+					"invite": "招待メールの文面を見直す"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "カラム",
-					"description": "このリクエストをタスクとしてボードに移動します。",
-					"title": "{{key}} を承認"
-				},
-				"acceptedBanner": "たった今 {{name}} が {{column}} に承認しました",
-				"acceptedInto": "{{column}} に追加",
-				"actions": {
-					"accept": "承認",
-					"cancel": "キャンセル",
-					"decline": "却下",
-					"openTask": "タスクを開く",
-					"reopen": "再オープン",
-					"snooze": "スヌーズ"
-				},
-				"closed": "クローズ",
-				"decline": {
-					"description": "リクエストはクローズされ、ボードには追加されません。後から再オープンすることもできます。",
-					"placeholder": "見送る理由は何ですか？",
-					"reasonHint": "リクエストした人の通知に表示されます。",
-					"reasonLabel": "理由（任意）",
-					"title": "{{key}} を却下しますか？",
-					"typed": "今四半期は対象外です。気が散る要素を増やすのではなく、減らしたいと考えています。"
-				},
-				"declinedBanner": "たった今 {{name}} が却下しました",
-				"hints": {
-					"accept": "承認",
-					"decline": "却下",
-					"move": "移動",
-					"snooze": "スヌーズ"
-				},
-				"labels": "ラベル",
 				"newRequest": "新しいリクエスト",
 				"open": "オープン",
-				"priority": "優先度",
-				"properties": "プロパティ",
-				"reason": "理由: {{note}}",
-				"requests": {
-					"guests": {
-						"body": "クライアントは公開ボードを見ていますが、意見はメールで送ってもらうしかありません。ゲスト用のコメント欄があれば、やり取りを一か所にまとめられます。",
-						"source": "公開ボード",
-						"time": "3 時間前",
-						"title": "共有ボードでゲストがコメントできるようにする"
-					},
-					"invoices": {
-						"body": "経理チームは毎月請求書をダウンロードして、ドキュメントに貼り付けています。請求ページから PDF でエクスポートできれば、半日分の作業が浮きます。",
-						"source": "フォーム",
-						"time": "1 時間前",
-						"title": "請求書を PDF でエクスポート"
-					},
-					"theme": {
-						"body": "ちょっとしたお祝いがあれば、タスクを完了するのがもっと楽しくなります。",
-						"source": "メール",
-						"time": "20 分前",
-						"title": "タスク完了時に紙吹雪を表示"
-					},
-					"weeks": {
-						"body": "私たちは暦週単位で計画しています。カレンダービューに週番号があると助かります。",
-						"source": "アプリ内",
-						"time": "昨日",
-						"title": "カレンダーに週番号を表示"
-					}
+				"closed": "クローズ",
+				"hints": {
+					"move": "移動",
+					"accept": "承認",
+					"decline": "却下",
+					"snooze": "スヌーズ"
+				},
+				"actions": {
+					"accept": "承認",
+					"decline": "却下",
+					"snooze": "スヌーズ",
+					"openTask": "タスクを開く",
+					"cancel": "キャンセル",
+					"reopen": "再オープン"
 				},
 				"status": {
 					"accepted": "承認済み",
@@ -9545,402 +9473,512 @@
 					"pending": "保留中"
 				},
 				"submittedBy": "{{name}} が {{time}} に送信",
+				"via": "{{source}} 経由",
+				"acceptedInto": "{{column}} に追加",
+				"acceptedBanner": "たった今 {{name}} が {{column}} に承認しました",
+				"declinedBanner": "たった今 {{name}} が却下しました",
+				"reason": "理由: {{note}}",
 				"toast": "{{key}} を {{column}} に承認しました",
-				"via": "{{source}} 経由"
+				"properties": "プロパティ",
+				"priority": "優先度",
+				"labels": "ラベル",
+				"accept": {
+					"title": "{{key}} を承認",
+					"description": "このリクエストをタスクとしてボードに移動します。",
+					"column": "カラム"
+				},
+				"decline": {
+					"title": "{{key}} を却下しますか？",
+					"description": "リクエストはクローズされ、ボードには追加されません。後から再オープンすることもできます。",
+					"reasonLabel": "理由（任意）",
+					"reasonHint": "リクエストした人の通知に表示されます。",
+					"placeholder": "見送る理由は何ですか？",
+					"typed": "今四半期は対象外です。気が散る要素を増やすのではなく、減らしたいと考えています。"
+				},
+				"requests": {
+					"guests": {
+						"title": "共有ボードでゲストがコメントできるようにする",
+						"body": "クライアントは公開ボードを見ていますが、意見はメールで送ってもらうしかありません。ゲスト用のコメント欄があれば、やり取りを一か所にまとめられます。",
+						"time": "3 時間前",
+						"source": "公開ボード"
+					},
+					"invoices": {
+						"title": "請求書を PDF でエクスポート",
+						"body": "経理チームは毎月請求書をダウンロードして、ドキュメントに貼り付けています。請求ページから PDF でエクスポートできれば、半日分の作業が浮きます。",
+						"time": "1 時間前",
+						"source": "フォーム"
+					},
+					"theme": {
+						"title": "タスク完了時に紙吹雪を表示",
+						"body": "ちょっとしたお祝いがあれば、タスクを完了するのがもっと楽しくなります。",
+						"time": "20 分前",
+						"source": "メール"
+					},
+					"weeks": {
+						"title": "カレンダーに週番号を表示",
+						"body": "私たちは暦週単位で計画しています。カレンダービューに週番号があると助かります。",
+						"time": "昨日",
+						"source": "アプリ内"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "標準搭載",
-				"channel": "#launch",
-				"connect": "接続",
-				"connected": "接続済み",
+			"inbox": {
+				"all": "すべて",
+				"mentions": "メンション",
+				"markAllRead": "すべて既読にする",
+				"markRead": "既読にする",
+				"archive": "アーカイブ",
+				"snooze": "スヌーズ",
+				"custom": "カスタム…",
+				"presets": {
+					"oneDay": "1 日",
+					"threeDays": "3 日",
+					"oneWeek": "1 週間",
+					"twoWeeks": "2 週間"
+				},
+				"targets": {
+					"oneDay": "明日 9:00",
+					"threeDays": "金曜 9:00",
+					"oneWeek": "10月21日 9:00",
+					"twoWeeks": "10月28日 9:00"
+				},
+				"snoozedToast": "明日 9:00 までスヌーズしました",
+				"verbs": {
+					"mention": "がコメントであなたをメンションしました",
+					"assigned": "があなたを担当者に割り当てました",
+					"due": "期限まであと 1 日",
+					"moved": "が「進行中」から「確認中」に移動しました",
+					"commented": "がコメントしました"
+				},
 				"items": {
-					"api": {
-						"detail": "OpenAPI で記述",
-						"name": "REST API"
+					"mention": {
+						"task": "レポートに CSV エクスポートを追加",
+						"preview": "@adam 金曜までに合計行を確認してもらえますか？",
+						"time": "5m"
 					},
-					"discord": {
-						"detail": "タスクの更新をチャンネルに通知",
-						"name": "Discord"
+					"assigned": {
+						"task": "失敗した Webhook を再試行",
+						"time": "1h"
 					},
-					"gitea": {
-						"detail": "Issue、プルリクエスト、Webhook",
-						"name": "Gitea"
+					"due": {
+						"task": "ログイン後のリダイレクトを修正",
+						"time": "2h"
 					},
-					"github": {
-						"detail": "Issue の双方向同期",
-						"name": "GitHub"
+					"moved": {
+						"task": "プロジェクト一覧をサーバー側でキャッシュ",
+						"time": "3h"
 					},
-					"gotify": {
-						"detail": "通知をプッシュで受け取る",
-						"name": "Gotify"
+					"commented": {
+						"task": "設定画面の色のコントラストを確認",
+						"preview": "無効状態のボタンも基準を満たすようになりました。",
+						"time": "1d"
+					}
+				},
+				"refresh": "更新"
+			},
+			"home": {
+				"manageWidgets": "ウィジェットを管理",
+				"greeting": "おはようございます、{{name}} さん",
+				"date": "10月14日（火）· 9:41",
+				"focus": {
+					"inbox": "受信トレイ",
+					"unread": "未読 3 件",
+					"myWork": "自分の作業",
+					"open": "未完了 5 件",
+					"overdue": "期限超過 1 件",
+					"stickies": "付箋",
+					"stickiesHint": "自分だけが見られるメモ"
+				},
+				"quickLinks": "クイックリンク",
+				"addLink": "リンクを追加",
+				"links": {
+					"release": {
+						"label": "リリースチェックリスト",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "タスクの更新をチャンネルに通知",
-						"name": "Mattermost"
+					"status": {
+						"label": "ステータスページ",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "AI エージェント向けツール",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "通知をプッシュで受け取る",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "タスクの更新をチャンネルに通知",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "チャットやトピックに更新を通知",
-						"name": "Telegram"
+					"staging": {
+						"label": "ステージング",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "最近使用",
+				"recentTabs": {
+					"all": "すべて",
+					"tasks": "タスク",
+					"projects": "プロジェクト",
+					"pages": "ページ"
+				},
+				"recentItems": {
+					"task": "ログイン後のリダイレクトを修正",
+					"page": "ローンチ計画",
+					"project": "Web サイト"
+				},
+				"recentTimes": {
+					"task": "10m",
+					"page": "1h",
+					"project": "2h"
+				},
+				"stickies": "付箋",
+				"addSticky": "付箋を追加",
+				"placeholder": "メモを書くか、/ でコマンドを呼び出します",
+				"saving": "保存中…",
+				"notes": {
+					"standup": "10 時のスタンドアップ: 新しい受付のショートカットをデモする。",
+					"reading": "木曜までにキャッシュの RFC を読む。"
+				},
+				"typed": "ローンチ用の文面を Mira に確認してから、リリースノートを送る。"
+			},
+			"yourWork": {
+				"title": "自分の作業",
+				"tabs": {
+					"summary": "概要",
+					"assigned": "担当",
+					"created": "作成",
+					"subscribed": "サブスクライブ中"
+				},
+				"due": {
+					"today": "今日",
+					"tomorrow": "明日",
+					"overdue": "10月12日",
+					"later": "10月24日"
+				},
+				"tasks": {
+					"redirect": "ログイン後のリダイレクトを修正",
+					"webhooks": "失敗した Webhook を再試行",
+					"export": "レポートに CSV エクスポートを追加",
+					"onboarding": "オンボーディングのチェックリストを作成",
+					"invoices": "請求書を PDF でエクスポート",
+					"weeks": "カレンダーに週番号を表示",
+					"release": "10 月のリリースノートの下書き",
+					"contrast": "設定画面の色のコントラストを確認",
+					"cache": "プロジェクト一覧をサーバー側でキャッシュ",
+					"roles": "カスタムロール: 権限マトリクス",
+					"demo": "サイクルのデモを準備",
+					"shortcuts": "仕分け用ショートカットをドキュメント化",
+					"retention": "監査ログの保持期間を設定"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "デイリーダイジェスト",
+				"title": "デイリーダイジェスト",
+				"subtitle": "期限超過または 7 日以内に期限を迎える未完了のタスクと、受信トレイの新着です。",
+				"dueHeading": "期限間近・期限超過",
+				"overdue": "期限超過",
+				"due": "期限",
+				"mentionsHeading": "新しいメンション 2 件",
+				"unread": "受信トレイに未読の通知が 4 件あります",
+				"openInbox": "受信トレイを開く",
+				"manage": "通知設定を管理",
+				"footer": "このダイジェストは、あなたの設定に基づいて送信されています。",
+				"tasks": {
+					"redirect": {
+						"title": "ログイン後のリダイレクトを修正",
+						"due": "10月12日",
+						"project": "Web サイト"
 					},
 					"webhooks": {
-						"detail": "署名付き JSON を任意のエンドポイントへ",
-						"name": "Webhook"
+						"title": "失敗した Webhook を再試行",
+						"due": "10月15日",
+						"project": "プラットフォーム API"
+					},
+					"release": {
+						"title": "10 月のリリースノートの下書き",
+						"due": "10月17日",
+						"project": "チームハンドブック"
 					}
 				},
-				"subtitle": "チームがすでに使っているツールと Margaya をつなぎましょう。",
-				"title": "連携"
+				"mentions": {
+					"mira": "Mira Okafor があなたをメンションしました",
+					"sam": "Sam Torres があなたをメンションしました"
+				}
 			},
-			"jira": {
-				"back": "戻る",
-				"cancel": "キャンセル",
-				"column": "カラム",
-				"contents": "コメント 18 件、サブタスク 6 件、課題リンク 4 件",
-				"done": "完了",
-				"dropHint": "Jira の CSV エクスポートをここにドラッグ＆ドロップ",
-				"extras": "コメント 18 件、サブタスク 6 件、課題リンク 4 件も一緒に移行されました。",
-				"fileName": "jira-export.csv",
-				"importAction": "42 件の課題をインポート",
-				"importing": "42 件の課題をインポート中…",
-				"issueCount": "42 件の課題",
-				"jiraStatus": "Jira のステータス",
-				"limits": "1 ファイルあたり最大 5 MB、5,000 件の課題まで。",
-				"next": "次へ",
-				"result": "42 件のタスクをインポートしました",
-				"selectFile": "ファイルを選択",
-				"source": "Jira（CSV エクスポート）",
-				"statuses": {
-					"done": {
-						"meta": "14 件の課題",
-						"name": "完了"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "ページ",
+				"tree": {
+					"launchPlan": "ローンチ計画",
+					"pressKit": "プレスキット",
+					"runbook": "ローンチ当日のランブック",
+					"releaseNotes": "リリースノート",
+					"principles": "デザイン原則"
+				},
+				"newPage": "新しいページ",
+				"live": "ライブ",
+				"saved": "保存済み",
+				"access": "ワークスペース",
+				"edited": "たった今編集",
+				"presence": "このページを見ている人: {{names}}",
+				"title": "ローンチ計画",
+				"introLead": "新しい Web サイトは 10 月 24 日に公開します。質問はこちらまで:",
+				"ownersHeading": "役割分担",
+				"mine": "Adam が告知文の下書きを作成し、法務と表現を確認します。",
+				"collab": "Mira が木曜までにスクリーンショットとプレスキットを準備します。",
+				"slashQuery": "コール",
+				"slashGroups": {
+					"text": "テキスト",
+					"lists": "リスト",
+					"insert": "挿入"
+				},
+				"slashCommands": {
+					"paragraph": "テキスト",
+					"heading1": "見出し1",
+					"heading2": "見出し2",
+					"bulletList": "箇条書きリスト",
+					"taskList": "To-Do リスト",
+					"quote": "引用",
+					"callout": "コールアウト",
+					"codeBlock": "コードブロック",
+					"divider": "区切り線"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "コマンドがありません",
+				"callout": "10 月 22 日以降、料金ページの変更は凍結します。",
+				"dependsHeading": "依存関係",
+				"dependsLead": "以下が完了するまでは何もリリースしません:",
+				"task": {
+					"key": "WEB-31",
+					"title": "リリースノートを公開"
+				}
+			},
+			"analytics": {
+				"title": "アナリティクス",
+				"workspaceAnalytics": "ワークスペースのアナリティクス",
+				"tabs": {
+					"overview": "概要",
+					"tasks": "タスク",
+					"cycles": "サイクル",
+					"modules": "モジュール",
+					"intake": "受付"
+				},
+				"allProjects": "すべてのプロジェクト",
+				"period": "過去 30 日間",
+				"kpis": {
+					"open": "未完了のタスク",
+					"completed": "完了",
+					"overdue": "期限超過"
+				},
+				"chartTitle": "カスタムグラフ",
+				"chartSubtitle": "比較する項目を選んでください。上のフィルターもここに適用されます。",
+				"xAxis": "X軸",
+				"metric": "指標",
+				"tasks": "タスク",
+				"segment": "セグメント",
+				"none": "なし",
+				"chart": "グラフ",
+				"table": "表",
+				"dimensions": {
+					"status": "ステータス",
+					"priority": "優先度",
+					"assignee": "担当者",
+					"label": "ラベル"
+				},
+				"summary": "{{dimension}}別のタスク {{count}} 件"
+			},
+			"auditLog": {
+				"settingsTitle": "設定",
+				"areas": {
+					"account": "アカウント",
+					"workspace": "ワークスペース",
+					"members": "メンバー",
+					"projects": "プロジェクト"
+				},
+				"nav": {
+					"general": "一般",
+					"labels": "ラベル",
+					"roles": "ロール",
+					"webhooks": "Webhook",
+					"auditLog": "監査ログ",
+					"exports": "エクスポート",
+					"trash": "最近削除した項目"
+				},
+				"title": "監査ログ",
+				"subtitle": "このワークスペースで、誰がメンバー、ロール、API キー、Webhook、連携、設定、プロジェクトを変更したかを確認できます。",
+				"filters": {
+					"anyone": "すべてのユーザー",
+					"allActions": "すべての操作",
+					"anyTime": "全期間"
+				},
+				"export": "CSV をエクスポート",
+				"columns": {
+					"time": "日時",
+					"actor": "実行者",
+					"action": "操作",
+					"target": "対象"
+				},
+				"apiKey": "API キー",
+				"system": "システム",
+				"entries": {
+					"apiKey": {
+						"time": "たった今",
+						"action": "API キーを作成",
+						"target": "CI デプロイ",
+						"type": "API キー"
 					},
-					"inProgress": {
-						"meta": "9 件の課題",
-						"name": "進行中"
+					"integration": {
+						"time": "4 分前",
+						"action": "連携を接続",
+						"target": "Slack · #launch",
+						"type": "連携"
 					},
-					"open": {
-						"meta": "14 件の課題",
-						"name": "オープン"
+					"webhook": {
+						"time": "12 分前",
+						"action": "Webhook を変更",
+						"target": "デプロイ通知",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 件の課題",
-						"name": "コードレビュー"
+					"role": {
+						"time": "3 時間前",
+						"action": "メンバーのロールを変更",
+						"target": "Priya Nair",
+						"type": "メンバー"
+					},
+					"publicBoard": {
+						"time": "昨日",
+						"action": "公開ボードを公開",
+						"target": "Web サイト",
+						"type": "プロジェクト"
+					},
+					"purge": {
+						"time": "2 日前",
+						"action": "ゴミ箱のタスクを完全に削除",
+						"target": "モバイルアプリ",
+						"type": "プロジェクト"
+					},
+					"import": {
+						"time": "3 日前",
+						"action": "タスクをインポート",
+						"target": "プラットフォーム API",
+						"type": "プロジェクト"
 					}
 				},
-				"statusesTitle": "ステータス",
-				"steps": {
-					"import": "インポート",
-					"map": "対応付け",
-					"upload": "アップロード"
+				"keyActor": "リリースボット"
+			},
+			"trash": {
+				"settings": "設定",
+				"nav": {
+					"general": "一般",
+					"workflow": "ワークフロー",
+					"features": "機能",
+					"integrations": "連携",
+					"visibility": "公開設定",
+					"trash": "最近削除した項目"
 				},
-				"title": "Jira からインポート"
+				"title": "最近削除した項目",
+				"subtitle": "削除したタスクは、完全に削除されるまでここに残ります。タスクを復元すると、一緒に削除されたサブタスクも元に戻ります。",
+				"search": "削除したタスクを検索",
+				"emptyTrash": "ゴミ箱を空にする",
+				"restore": "復元",
+				"deletedBy": "{{name}} が {{time}} に削除",
+				"purgeOn": "{{date}} に完全に削除されます",
+				"empty": "削除したタスクはありません",
+				"restored": "タスクを復元しました",
+				"items": {
+					"pricing": {
+						"title": "料金表を更新",
+						"detail": "サブタスク 2 件を含む",
+						"time": "2 分前",
+						"purge": "11月13日"
+					},
+					"banner": {
+						"title": "古い Cookie バナーを削除",
+						"time": "昨日",
+						"purge": "11月12日"
+					},
+					"legacy": {
+						"title": "旧ブログテーマを廃止",
+						"time": "6 日前",
+						"purge": "11月7日"
+					}
+				}
+			},
+			"integrations": {
+				"title": "連携",
+				"subtitle": "チームがすでに使っているツールと Margaya をつなぎましょう。",
+				"connect": "接続",
+				"connected": "接続済み",
+				"builtIn": "標準搭載",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "Issue の双方向同期"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issue、プルリクエスト、Webhook"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "タスクの更新をチャンネルに通知"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "タスクの更新をチャンネルに通知"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "チャットやトピックに更新を通知"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "タスクの更新をチャンネルに通知"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "通知をプッシュで受け取る"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "通知をプッシュで受け取る"
+					},
+					"webhooks": {
+						"name": "Webhook",
+						"detail": "署名付き JSON を任意のエンドポイントへ"
+					},
+					"api": {
+						"name": "REST API",
+						"detail": "OpenAPI で記述"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "AI エージェント向けツール"
+					}
+				}
+			},
+			"api": {
+				"title": "タスクを作成",
+				"host": "https://margaya.example.com",
+				"taskTitle": "ローンチチェックリストを公開",
+				"response": "200 OK · 作成されたタスクを返します",
+				"copy": "コピー",
+				"copied": "コピーしました",
+				"reference": "API リファレンスを開く"
 			},
 			"mcp": {
 				"agent": "エージェント",
 				"connected": "MCP で Margaya に接続中",
 				"placeholder": "エージェントに質問…",
-				"prompt": "ローンチチェックリスト用のタスクを 3 件作成して",
-				"reply": "完了しました。Web サイトの To Do に 3 件のタスクを追加しました。",
 				"send": "送信",
-				"tasks": {
-					"announcement": "ローンチの告知文を書く",
-					"monitoring": "ステータスページの監視を設定",
-					"pressKit": "プレスキットを準備"
-				},
+				"prompt": "ローンチチェックリスト用のタスクを 3 件作成して",
 				"tool": "create_task",
 				"toolDone": "完了",
-				"via": "MCP 経由"
-			},
-			"modules": {
-				"gallery": "ギャラリー",
-				"items": {
-					"api": {
-						"dates": "10月1日～12月12日",
-						"name": "公開 API v2"
-					},
-					"billing": {
-						"dates": "9月22日～11月14日",
-						"name": "請求機能の刷新"
-					},
-					"docs": {
-						"dates": "7月7日～9月26日",
-						"name": "ドキュメントサイト"
-					},
-					"onboarding": {
-						"dates": "10月20日開始",
-						"name": "モバイルのオンボーディング"
-					},
-					"roles": {
-						"dates": "期間未設定",
-						"name": "カスタムロール"
-					},
-					"search": {
-						"dates": "8月4日～10月31日",
-						"name": "検索"
-					}
-				},
-				"list": "リスト",
-				"newModule": "新しいモジュール",
-				"statuses": {
-					"backlog": "バックログ",
-					"cancelled": "キャンセル済み",
-					"completed": "完了",
-					"in-progress": "進行中",
-					"paused": "一時停止中",
-					"planned": "計画中"
-				}
-			},
-			"palette": {
-				"empty": "結果が見つかりません。",
-				"footer": {
-					"navigate": "移動",
-					"open": "開く"
-				},
-				"groups": {
-					"commands": "コマンド",
-					"suggestions": "候補",
-					"thisTask": "このタスク"
-				},
-				"items": {
-					"assignees": "担当者を変更…",
-					"createTask": "タスクを作成",
-					"darkTheme": "ダークテーマ",
-					"home": "ホーム",
-					"inbox": "受信トレイへ移動",
-					"labels": "ラベルを変更…",
-					"myWork": "自分の作業",
-					"newSticky": "新しい付箋",
-					"priority": "優先度を変更…",
-					"shortcuts": "キーボードショートカット",
-					"status": "ステータスを変更…"
-				},
-				"placeholder": "検索またはジャンプ…",
-				"placeholderActions": "アクションを実行…",
-				"prefixes": {
-					"actions": "アクション",
-					"people": "ユーザー",
-					"places": "場所",
-					"tasks": "タスク"
-				},
-				"statusPicker": "ステータスを変更…",
-				"taskDescription": "訪問者がヘルプセンターを離れずに答えを見つけられるようにします。記事をインデックス化し、入力に合わせて最適な結果を表示します。",
-				"toast": "ステータスを変更しました",
-				"typed": "> ステータス"
-			},
-			"planning": {
-				"doneOfScope": "{{done}}/{{scope}} 完了",
-				"estimate": "見積もり",
-				"groups": {
-					"backlog": "バックログ",
-					"completed": "完了",
-					"started": "着手中",
-					"unstarted": "未着手"
-				},
-				"points": "{{value}} pt",
-				"pointsTotal": "{{completed}} / {{total}} pt",
-				"sections": {
-					"cycles": "サイクル",
-					"intake": "受付",
-					"modules": "モジュール",
-					"tasks": "タスク"
-				}
-			},
-			"publicBoard": {
-				"badge": "公開",
-				"cancel": "キャンセル",
-				"close": "閉じる",
-				"columns": {
-					"inProgress": "進行中",
-					"planned": "計画中",
-					"shipped": "リリース済み"
-				},
-				"description": "これから作るものをご紹介します。大事だと思うものに投票してください。",
-				"detailsLabel": "詳細",
-				"detailsPlaceholder": "背景、手順、例などを追加（任意）",
-				"dialogTitle": "{{project}} にリクエストを送信",
-				"downvote": "反対票（{{count}}）",
-				"myRequests": "自分のリクエスト",
-				"note": "リクエストはチームが確認してからボードに追加されます。",
-				"poweredBy": "Margaya で作成",
-				"search": "タスクを検索",
-				"send": "リクエストを送信",
-				"sent": "リクエストを送信しました",
-				"submit": "リクエストを送信",
+				"reply": "完了しました。Web サイトの To Do に 3 件のタスクを追加しました。",
+				"via": "MCP 経由",
 				"tasks": {
-					"commentHooks": "新しいコメントの Webhook",
-					"darkMode": "ドキュメントのダークモード",
-					"export": "レポートの CSV エクスポート",
-					"offline": "モバイルアプリのオフラインモード",
-					"search": "プロジェクト横断検索の高速化",
-					"sso": "シングルサインオンでのサインイン"
-				},
-				"title": "Web サイトのロードマップ",
-				"titleLabel": "タイトル",
-				"titlePlaceholder": "チームに伝えたいことは何ですか？",
-				"typed": "ボードを PDF でエクスポート",
-				"upvote": "賛成票（{{count}}）",
-				"votes": "投票"
-			},
-			"trash": {
-				"deletedBy": "{{name}} が {{time}} に削除",
-				"empty": "削除したタスクはありません",
-				"emptyTrash": "ゴミ箱を空にする",
-				"items": {
-					"banner": {
-						"purge": "11月12日",
-						"time": "昨日",
-						"title": "古い Cookie バナーを削除"
-					},
-					"legacy": {
-						"purge": "11月7日",
-						"time": "6 日前",
-						"title": "旧ブログテーマを廃止"
-					},
-					"pricing": {
-						"detail": "サブタスク 2 件を含む",
-						"purge": "11月13日",
-						"time": "2 分前",
-						"title": "料金表を更新"
-					}
-				},
-				"nav": {
-					"features": "機能",
-					"general": "一般",
-					"integrations": "連携",
-					"trash": "最近削除した項目",
-					"visibility": "公開設定",
-					"workflow": "ワークフロー"
-				},
-				"purgeOn": "{{date}} に完全に削除されます",
-				"restore": "復元",
-				"restored": "タスクを復元しました",
-				"search": "削除したタスクを検索",
-				"settings": "設定",
-				"subtitle": "削除したタスクは、完全に削除されるまでここに残ります。タスクを復元すると、一緒に削除されたサブタスクも元に戻ります。",
-				"title": "最近削除した項目"
-			},
-			"viewCalendar": {
-				"modeLabel": "カレンダー表示",
-				"month": "月",
-				"monthLabel": "2026年10月",
-				"next": "次へ",
-				"previous": "前へ",
-				"today": "今日",
-				"week": "週",
-				"weekdays": {
-					"fri": "金",
-					"mon": "月",
-					"sat": "土",
-					"sun": "日",
-					"thu": "木",
-					"tue": "火",
-					"wed": "水"
-				},
-				"weekends": "週末を表示",
-				"weekLabel": "2026年10月12日～10月18日"
-			},
-			"viewGantt": {
-				"conflict": "依存関係の競合",
-				"month": "月",
-				"periodEndMonth": "～ 2027年1月10日",
-				"periodEndQuarter": "～ 2027年4月11日",
-				"periodEndWeek": "～ 2026年11月8日",
-				"periodStart": "2026年10月12日",
-				"quarter": "四半期",
-				"range": "{{start}}～{{end}}",
-				"search": "タスクを検索…",
-				"taskHeader": "タスク",
-				"today": "今日",
-				"week": "週",
-				"zoomLabel": "ズーム"
-			},
-			"viewList": {
-				"actions": "操作",
-				"clearSelection": "選択を解除",
-				"moveToBacklog": "バックログへ移動",
-				"select": "{{key}} を選択",
-				"selected": "{{number}} 件選択中",
-				"setDueDate": "期限を設定"
-			},
-			"views": {
-				"cycle": "サイクル 14",
-				"date": "{{month}}{{day}}日",
-				"layout": {
-					"board": "ボード",
-					"label": "レイアウト",
-					"list": "リスト"
-				},
-				"months": {
-					"nov": "11月",
-					"oct": "10月",
-					"sep": "9月"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "ダイアログのフォーカス順を修正",
-					"avatars": "プロフィール画像をアップロード",
-					"invoices": "請求書を CSV でエクスポート",
-					"latency": "ダッシュボードの読み込み時間を短縮",
-					"onboarding": "オンボーディングのチェックリストを仕上げる",
-					"release": "2.4 のリリースノートを書く",
-					"search": "ヘルプセンターに検索を追加",
-					"sitemap": "サイトマップを生成",
-					"tokens": "API トークンをローテーション"
+					"announcement": "ローンチの告知文を書く",
+					"pressKit": "プレスキットを準備",
+					"monitoring": "ステータスページの監視を設定"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "担当者",
-					"cycle": "サイクル",
-					"dueDate": "期限",
-					"labels": "ラベル",
-					"priority": "優先度",
-					"status": "ステータス"
-				},
-				"priorityPicker": "優先度を変更…",
-				"select": "{{key}} を選択",
-				"task": "タスク"
-			},
-			"yourWork": {
-				"due": {
-					"later": "10月24日",
-					"overdue": "10月12日",
-					"today": "今日",
-					"tomorrow": "明日"
-				},
-				"tabs": {
-					"assigned": "担当",
-					"created": "作成",
-					"subscribed": "サブスクライブ中",
-					"summary": "概要"
-				},
-				"tasks": {
-					"cache": "プロジェクト一覧をサーバー側でキャッシュ",
-					"contrast": "設定画面の色のコントラストを確認",
-					"export": "レポートに CSV エクスポートを追加",
-					"invoices": "請求書を PDF でエクスポート",
-					"onboarding": "オンボーディングのチェックリストを作成",
-					"redirect": "ログイン後のリダイレクトを修正",
-					"release": "10 月のリリースノートの下書き",
-					"roles": "カスタムロール: 権限マトリクス",
-					"webhooks": "失敗した Webhook を再試行",
-					"weeks": "カレンダーに週番号を表示",
-					"demo": "サイクルのデモを準備",
-					"retention": "監査ログの保持期間を設定",
-					"shortcuts": "仕分け用ショートカットをドキュメント化"
-				},
-				"title": "自分の作業"
 			},
 			"ask": {
 				"title": "AI に質問",
@@ -9986,210 +10024,143 @@
 					"pricing": "料金ページを更新",
 					"mobileMenu": "モバイルメニューを修正"
 				}
+			},
+			"jira": {
+				"title": "Jira からインポート",
+				"source": "Jira（CSV エクスポート）",
+				"steps": {
+					"upload": "アップロード",
+					"map": "対応付け",
+					"import": "インポート"
+				},
+				"dropHint": "Jira の CSV エクスポートをここにドラッグ＆ドロップ",
+				"selectFile": "ファイルを選択",
+				"limits": "1 ファイルあたり最大 5 MB、5,000 件の課題まで。",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 件の課題",
+				"contents": "コメント 18 件、サブタスク 6 件、課題リンク 4 件",
+				"statusesTitle": "ステータス",
+				"jiraStatus": "Jira のステータス",
+				"column": "カラム",
+				"statuses": {
+					"open": {
+						"name": "オープン",
+						"meta": "14 件の課題"
+					},
+					"inProgress": {
+						"name": "進行中",
+						"meta": "9 件の課題"
+					},
+					"review": {
+						"name": "コードレビュー",
+						"meta": "5 件の課題"
+					},
+					"done": {
+						"name": "完了",
+						"meta": "14 件の課題"
+					}
+				},
+				"next": "次へ",
+				"back": "戻る",
+				"cancel": "キャンセル",
+				"importAction": "42 件の課題をインポート",
+				"importing": "42 件の課題をインポート中…",
+				"result": "42 件のタスクをインポートしました",
+				"extras": "コメント 18 件、サブタスク 6 件、課題リンク 4 件も一緒に移行されました。",
+				"done": "完了"
+			},
+			"publicBoard": {
+				"title": "Web サイトのロードマップ",
+				"badge": "公開",
+				"description": "これから作るものをご紹介します。大事だと思うものに投票してください。",
+				"search": "タスクを検索",
+				"submit": "リクエストを送信",
+				"poweredBy": "Margaya で作成",
+				"columns": {
+					"planned": "計画中",
+					"inProgress": "進行中",
+					"shipped": "リリース済み"
+				},
+				"tasks": {
+					"sso": "シングルサインオンでのサインイン",
+					"offline": "モバイルアプリのオフラインモード",
+					"export": "レポートの CSV エクスポート",
+					"commentHooks": "新しいコメントの Webhook",
+					"darkMode": "ドキュメントのダークモード",
+					"search": "プロジェクト横断検索の高速化"
+				},
+				"votes": "投票",
+				"upvote": "賛成票（{{count}}）",
+				"downvote": "反対票（{{count}}）",
+				"close": "閉じる",
+				"dialogTitle": "{{project}} にリクエストを送信",
+				"titleLabel": "タイトル",
+				"titlePlaceholder": "チームに伝えたいことは何ですか？",
+				"detailsLabel": "詳細",
+				"detailsPlaceholder": "背景、手順、例などを追加（任意）",
+				"note": "リクエストはチームが確認してからボードに追加されます。",
+				"cancel": "キャンセル",
+				"send": "リクエストを送信",
+				"sent": "リクエストを送信しました",
+				"typed": "ボードを PDF でエクスポート",
+				"myRequests": "自分のリクエスト"
+			},
+			"plant": {
+				"place": "現場",
+				"site": "第 1 工場",
+				"live": "ライブ",
+				"order": {
+					"number": "WO-00042",
+					"due": "金曜期限",
+					"item": "ブラケット（鋼）",
+					"operation": "溶接 · 溶接セル 2",
+					"progress": "良品 {{done}}/{{total}}",
+					"report": "良品 10 個を報告",
+					"pause": "一時停止"
+				},
+				"stock": {
+					"title": "在庫",
+					"lot": "ロット L-2412-07 · ラック B-03",
+					"inStock": "在庫 {{count}}"
+				},
+				"centers": {
+					"title": "作業区",
+					"names": {
+						"press": "プレス 4 号機",
+						"weld": "溶接セル 2",
+						"paint": "塗装ライン",
+						"cnc": "CNC 2 号機"
+					},
+					"states": {
+						"running": "稼働中",
+						"idle": "待機中",
+						"down": "停止中"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2 号機：主軸停止",
+					"by": "設備の信号から自動起票（たった今）"
+				},
+				"toast": "良品 10 個を報告し、在庫に計上しました",
+				"queue": {
+					"title": "溶接セル 2 の次の作業",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "フレーム（リア）",
+							"start": "13:30 開始"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "ヒンジプレート",
+							"start": "15:10 開始"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "チャットや Git との連携、Webhook、ドキュメント完備の REST API、エージェント向けの MCP、そして Jira からのインポート。",
-				"eyebrow": "自動化と連携",
-				"title": "いつものツールに Margaya をつなごう。"
-			},
-			"docs": {
-				"description": "リアルタイムで共同編集し、スラッシュでブロックを挿入し、本文の中で直接タスクをメンションできます。",
-				"eyebrow": "ドキュメント",
-				"title": "仕事のすぐ隣にあるページ。"
-			},
-			"facts": {
-				"api": {
-					"detail": "OpenAPI 対応の REST",
-					"title": "API と MCP"
-				},
-				"label": "Margaya の概要",
-				"languages": {
-					"detail": "翻訳済みのインターフェース",
-					"title": "20 言語"
-				},
-				"openSource": {
-					"detail": "AGPL-3.0 ライセンス",
-					"title": "オープンソース"
-				},
-				"selfHosted": {
-					"detail": "Docker または Helm",
-					"title": "セルフホスト"
-				},
-				"singleServer": {
-					"detail": "Redis は任意",
-					"title": "サーバー 1 台で十分"
-				},
-				"ai": {
-					"title": "AI は自分の条件で",
-					"detail": "初期設定はオフ、モデルは自前で"
-				}
-			},
-			"faq": {
-				"eyebrow": "よくある質問",
-				"items": {
-					"api": {
-						"answer": "すべてのインスタンスに OpenAPI で記述された REST API があり、API キーと送信 Webhook も備えています。標準搭載の MCP エンドポイントを使えば、AI エージェントは承認したユーザーとしてタスクを読み取り、更新できます。",
-						"question": "API はありますか？ AI エージェントでも使えますか？"
-					},
-					"cost": {
-						"answer": "AGPL-3.0 のもとでの Margaya のセルフホストは無料で、すべての機能が含まれます。変更を非公開にしたいなど、AGPL の条件なしで使う必要がある企業は、商用ライセンスを購入できます。",
-						"question": "費用はいくらですか？"
-					},
-					"data": {
-						"answer": "あなたです。Margaya は自分のサーバーでのみ動作するため、データがインフラの外に出ることはなく、私たちが受け取ることもありません。タスクはいつでも CSV・Excel・JSON にエクスポートできます。",
-						"question": "データの所有者は誰ですか？"
-					},
-					"jira": {
-						"answer": "はい。Jira がエクスポートした CSV ファイルをインポートし、ステータス、優先度、ユーザーをプロジェクトに対応付けるだけです。Margaya が Jira サイトに接続することはないため、Jira のトークンは不要です。その他のツールには汎用の CSV インポートをご利用いただけます。",
-						"question": "Jira から作業を移行できますか？"
-					},
-					"languages": {
-						"answer": "インターフェースは 20 言語で利用でき、ユーザーごとに好きな言語を選べます。",
-						"question": "アプリはどの言語に対応していますか？"
-					},
-					"license": {
-						"answer": "GNU AGPL-3.0 です。Margaya は無料で使用、改変、ホストできます。改変したものをネットワーク経由で他の人に使わせる場合は、その変更を同じライセンスで公開します。変更を非公開にしたい、クローズドな製品に組み込みたいなど、これらの条件なしで Margaya を使いたい場合は、商用ライセンスを取得できます。シングルサインオン、監査ログ、API、MCP はすべてオープンソース版に含まれています。",
-						"question": "Margaya のライセンスは何ですか？"
-					},
-					"redis": {
-						"answer": "いいえ。サーバー 1 台なら Redis なしで動作します。Redis は任意で、複数の API インスタンスを動かし、そのすべてにリアルタイム更新を届けたい場合にだけ必要です。",
-						"question": "Redis などの追加サービスは必要ですか？"
-					},
-					"selfHost": {
-						"answer": "はい。1 台のサーバーで Docker Compose を使うか、公式 Helm チャートで Kubernetes 上に構築できます。必要なのはアプリコンテナ 1 つと PostgreSQL データベースだけです。環境変数、ストレージ、リバースプロキシについてはインストールガイドで説明しています。",
-						"question": "Margaya を自分でホストできますか？"
-					},
-					"ai": {
-						"question": "Margaya に AI はありますか？初期設定で有効ですか？",
-						"answer": "AI はありますが、初期設定では無効です。AI に質問、作成モード、文章作成の支援、トリアージの提案、AI エージェントが組み込まれていますが、インスタンス管理者がモデルを接続し、ワークスペースで AI を有効にするまではオフのままです。AI が提案する変更はすべて事前に表示され、元に戻すこともできます。"
-					},
-					"aiData": {
-						"question": "どの AI モデルを使えますか？データはどこに送られますか？",
-						"answer": "Claude のほか、Ollama や vLLM など、自分で運用する OpenAI 互換のモデルを使えます。ローカル専用のルーティングなら、データがネットワークの外に出ることはありません。Margaya が送るのは質問した本人がすでに閲覧できる情報だけで、サーバー履歴を有効にしない限りプロンプトも回答も保存せず、予算のために利用回数だけを記録します。"
-					},
-					"manufacturing": {
-						"question": "Margaya で工場を運営できますか？",
-						"answer": "はい。ワークスペースでは、品目、在庫、購買、生産、品質、保全、販売、サービスのアプリを 1 つずつオンにできます。どれも同じタスク、ページ、サインイン、権限を共有します。ものづくりをしないチームには表示されません。"
-					}
-				},
-				"title": "よくある質問に、率直にお答えします"
-			},
-			"finalCta": {
-				"description": "今日から自分のサーバーで Margaya を動かしましょう。AGPL-3.0 の無料オープンソースです。",
-				"note": "AGPL の条件に縛られずに Margaya を使う必要がある場合は、商用ライセンスもご用意しています。",
-				"primary": "自分でインストール",
-				"secondary": "ドキュメントを読む",
-				"title": "ツールではなく、仕事そのものに時間を使おう。"
-			},
-			"manufacturing": {
-				"eyebrow": "製造業のための Margaya",
-				"title": "工場の運営も、同じ場所で。",
-				"description": "工場向けアプリは必要になったときにオンにできます。作業を計画し、現場で製造し、在庫とロットを追跡し、品質と設備を管理し、つくった製品の販売とサービスまで行えます。すべて自社のサーバー上で。",
-				"cta": "製造ガイドを読む",
-				"items": {
-					"plan": {
-						"title": "計画",
-						"body": "部品と工程を持つ品目が製造オーダーになり、各作業区の実際の稼働時間に基づいて計画されます。"
-					},
-					"make": {
-						"title": "製造",
-						"body": "作業者はスマートフォン、タブレット、共有画面から、手順ごとの作業指示を見ながら作業の開始、実績報告、完了を行えます。"
-					},
-					"stock": {
-						"title": "在庫とロット",
-						"body": "在庫の入庫、移動、棚卸しを行い、すべてのロットとシリアル番号を仕入先から顧客まで追跡できます。"
-					},
-					"quality": {
-						"title": "品質",
-						"body": "不具合を記録し、影響を受けた材料を保留にして、計測器の校正状態を保てます。"
-					},
-					"maintenance": {
-						"title": "保全",
-						"body": "故障にすばやく対応し、予防保全を計画し、いま停止している設備をひと目で確認できます。"
-					},
-					"sell": {
-						"title": "販売とサービス",
-						"body": "見積もり、受注、出荷、請求を行い、その後は顧客が持つ製品の修理とサービスまで対応できます。"
-					},
-					"live": {
-						"title": "リアルタイムの現場画面",
-						"body": "誰かが実績を報告したり設備が止まったりした瞬間に、ボード、ダッシュボード、壁面ディスプレイが更新されます。"
-					},
-					"models": {
-						"title": "3D モデル",
-						"body": "STEP などの CAD ファイルをブラウザで開き、重量とサイズを確認して、部品から部品表をつくれます。"
-					},
-					"ai": {
-						"title": "必要なときだけ AI",
-						"body": "アプリごとにオンにするまではオフのままです。書類や計画から下書きを作成し、変更はすべて人が承認します。"
-					},
-					"server": {
-						"title": "自社のサーバーで",
-						"body": "図面、価格、生産データは手元に残ります。原価は閲覧を許可された人にだけ表示されます。"
-					}
-				},
-				"scene": {
-					"caption": "リアルタイムの現場：実績を報告すればすぐ在庫に。設備が止まれば保全オーダーが起票されます。",
-					"description": "第 1 工場の現場画面。作業者が製造オーダー WO-00042 で良品 10 個を報告すると、良品 42/50 と表示され、在庫が 120 から 130 に増えます。続いて CNC 2 号機が自動で停止し、ステータスが停止中に変わり、保全オーダー MO-00017 が表示されます。"
-				},
-				"demo": {
-					"place": "現場",
-					"site": "第 1 工場",
-					"live": "ライブ",
-					"order": {
-						"number": "WO-00042",
-						"due": "金曜期限",
-						"item": "ブラケット（鋼）",
-						"operation": "溶接 · 溶接セル 2",
-						"progress": "良品 {{done}}/{{total}}",
-						"report": "良品 10 個を報告",
-						"pause": "一時停止"
-					},
-					"stock": {
-						"title": "在庫",
-						"lot": "ロット L-2412-07 · ラック B-03",
-						"inStock": "在庫 {{count}}"
-					},
-					"centers": {
-						"title": "作業区",
-						"names": {
-							"press": "プレス 4 号機",
-							"weld": "溶接セル 2",
-							"paint": "塗装ライン",
-							"cnc": "CNC 2 号機"
-						},
-						"states": {
-							"running": "稼働中",
-							"idle": "待機中",
-							"down": "停止中"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2 号機：主軸停止",
-						"by": "設備の信号から自動起票（たった今）"
-					},
-					"toast": "良品 10 個を報告し、在庫に計上しました",
-					"queue": {
-						"title": "溶接セル 2 の次の作業",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "フレーム（リア）",
-								"start": "13:30 開始"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "ヒンジプレート",
-								"start": "15:10 開始"
-							}
-						}
-					}
-				},
-				"tour": "含まれる機能を見る"
-			},
 			"hero": {
 				"title": "仕事を計画しよう。",
 				"titleAccent": "雑務はもう要らない。",
@@ -10197,382 +10168,474 @@
 				"primaryCta": "今すぐ始める",
 				"secondaryCta": "セルフホスト"
 			},
-			"insight": {
-				"description": "タスクからグラフを作成し、監査ログを追い、ゴミ箱から何でも復元できます。",
-				"eyebrow": "可視化と信頼性",
-				"title": "何が変わったかを把握し、間違いは元に戻す。"
-			},
-			"keyboard": {
-				"description": "Ctrl K で検索、ジャンプ、コマンド実行。それ以外はシングルキーで操作できます。",
-				"eyebrow": "キーボードファースト",
-				"title": "すべてがショートカットひとつで。",
-				"groups": {
-					"commandBar": "コマンドバー内",
-					"create": "作成",
-					"general": "一般",
-					"navigate": "移動",
-					"task": "開いているタスク",
-					"views": "レイアウトの切り替え"
+			"facts": {
+				"label": "Margaya の概要",
+				"openSource": {
+					"title": "オープンソース",
+					"detail": "AGPL-3.0 ライセンス"
 				},
-				"items": {
-					"actions": "アクションを実行",
-					"assignees": "担当者を変更",
-					"assignSelf": "自分を担当者に追加・解除",
+				"selfHosted": {
+					"title": "セルフホスト",
+					"detail": "Docker または Helm"
+				},
+				"languages": {
+					"title": "20 言語",
+					"detail": "翻訳済みのインターフェース"
+				},
+				"api": {
+					"title": "API と MCP",
+					"detail": "OpenAPI 対応の REST"
+				}
+			},
+			"views": {
+				"eyebrow": "ビュー",
+				"title": "ひとつのプロジェクトを、5 つの視点で。",
+				"description": "ボード、リスト、スプレッドシート、カレンダー、ガントはすべて同じタスクを共有しています。ビューを切り替えても、作業を写し直す必要はありません。",
+				"tabsLabel": "プロジェクトのレイアウト",
+				"tabs": {
 					"board": "ボード",
-					"calendar": "カレンダー",
-					"capture": "ボードやリストにタスクを追加",
-					"createProject": "プロジェクトを作成",
-					"createTask": "タスクを作成",
-					"dueDate": "期限を変更",
-					"gantt": "ガント",
-					"help": "すべてのショートカットを表示",
-					"home": "ホームへ移動",
-					"inbox": "受信トレイを開く",
-					"labels": "ラベルを変更",
 					"list": "リスト",
-					"myWork": "自分の作業へ移動",
-					"next": "次のタスク",
-					"open": "フォーカス中のタスクを開く",
-					"palette": "コマンドバーを開く",
-					"panel": "サイドパネルの表示・非表示",
-					"people": "ユーザーを検索",
-					"places": "場所へジャンプ",
-					"previous": "前のタスク",
-					"priority": "優先度を変更",
-					"search": "検索",
-					"select": "フォーカス中のタスクを選択",
 					"spreadsheet": "スプレッドシート",
-					"status": "ステータスを変更",
-					"tasks": "キーまたはタイトルでタスクを検索",
-					"ask": "AI に質問を開く"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "キーボードショートカット",
-				"then": "続けて"
+					"calendar": "カレンダー",
+					"gantt": "ガント"
+				}
 			},
-			"nav": {
-				"closeMenu": "メニューを閉じる",
-				"docs": "ドキュメント",
-				"features": "機能",
-				"getStarted": "今すぐ始める",
-				"github": "GitHub",
-				"home": "Margaya ホーム",
+			"plan": {
+				"eyebrow": "計画",
+				"title": "サイクル、モジュール、見積もりは、必要なときだけ。",
+				"description": "作業を期間やテーマでまとめ、進捗をリアルタイムに把握できます。日々のタスクはこれまでどおり軽快なままです。"
+			},
+			"ai": {
+				"eyebrow": "AI",
+				"title": "質問して、作成を任せて、最後は自分で確定。",
+				"description": "AI に質問すると、最新のタスクをもとに、グラフと参照したタスク付きで回答します。作成モードは依頼を変更案に変え、あなたが確認して確定します。エージェントはチームメイトのようにタスクを引き受けます。"
+			},
+			"ownIt": {
+				"eyebrow": "すべてを手元に",
+				"title": "自分のサーバー、自分のデータ、自分のルール。",
+				"description": "Margaya は PostgreSQL と並ぶ 1 つのアプリコンテナとして動作します。まずは 1 台のマシンで始め、必要になったら拡張できます。すべての機能がオープンソース版に含まれています。",
+				"terminalLabel": "Docker Compose で Margaya を起動",
+				"terminalReady": "Margaya の準備ができました",
 				"items": {
-					"automate": {
-						"description": "連携、REST API、MCP、Jira インポート",
-						"title": "自動化"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "アプリコンテナ 1 つと PostgreSQL だけ。メモリ 2 GB の小さなサーバーで始められます。"
 					},
-					"docs": {
-						"description": "仕事のすぐ隣で、一緒に書くページ",
-						"title": "ドキュメント"
+					"helm": {
+						"title": "Helm チャート",
+						"body": "1 台では足りなくなったら、公式チャートで Kubernetes にデプロイできます。"
 					},
-					"plan": {
-						"description": "サイクル、モジュール、見積もり、受付",
-						"title": "計画"
+					"redis": {
+						"title": "Redis は任意",
+						"body": "複数の API インスタンスを動かし、すべてにリアルタイム更新を届けたい場合にだけ追加してください。"
 					},
+					"trash": {
+						"title": "ゴミ箱と復元",
+						"body": "削除したタスクやプロジェクトは 30 日間ゴミ箱に残るので、うっかりミスも取り返せます。"
+					},
+					"audit": {
+						"title": "監査ログ",
+						"body": "誰がメンバー、ロール、API キー、設定を変更したかを確認し、履歴を絞り込んだり CSV でエクスポートしたりできます。"
+					},
+					"license": {
+						"title": "AGPL-3.0 ライセンス",
+						"body": "シングルサインオンを含むすべての機能が、GNU AGPL-3.0 のオープンソースです。AGPL の条件に縛られずに Margaya を使う必要がある場合は、商用ライセンスもご用意しています。"
+					},
+					"data": {
+						"title": "データはずっとあなたのもの",
+						"body": "タスクはいつでも CSV、Excel、JSON でエクスポートできます。セルフホストのインスタンスから私たちにデータが送られることはありません。"
+					}
+				},
+				"cta": "インストールガイドを読む"
+			},
+			"faq": {
+				"eyebrow": "よくある質問",
+				"title": "よくある質問に、率直にお答えします",
+				"items": {
 					"selfHost": {
-						"description": "Docker、Helm、そして自分で管理するデータベース",
-						"title": "セルフホスト"
+						"question": "Margaya を自分でホストできますか？",
+						"answer": "はい。1 台のサーバーで Docker Compose を使うか、公式 Helm チャートで Kubernetes 上に構築できます。必要なのはアプリコンテナ 1 つと PostgreSQL データベースだけです。環境変数、ストレージ、リバースプロキシについてはインストールガイドで説明しています。"
+					},
+					"data": {
+						"question": "データの所有者は誰ですか？",
+						"answer": "あなたです。Margaya は自分のサーバーでのみ動作するため、データがインフラの外に出ることはなく、私たちが受け取ることもありません。タスクはいつでも CSV・Excel・JSON にエクスポートできます。"
+					},
+					"cost": {
+						"question": "費用はいくらですか？",
+						"answer": "AGPL-3.0 のもとでの Margaya のセルフホストは無料で、すべての機能が含まれます。変更を非公開にしたいなど、AGPL の条件なしで使う必要がある企業は、商用ライセンスを購入できます。"
+					},
+					"jira": {
+						"question": "Jira から作業を移行できますか？",
+						"answer": "はい。Jira がエクスポートした CSV ファイルをインポートし、ステータス、優先度、ユーザーをプロジェクトに対応付けるだけです。Margaya が Jira サイトに接続することはないため、Jira のトークンは不要です。その他のツールには汎用の CSV インポートをご利用いただけます。"
+					},
+					"ai": {
+						"question": "Margaya に AI はありますか？初期設定で有効ですか？",
+						"answer": "AI はありますが、初期設定では無効です。AI に質問、作成モード、文章作成の支援、トリアージの提案、AI エージェントが組み込まれていますが、インスタンス管理者がモデルを接続し、ワークスペースで AI を有効にするまではオフのままです。AI が提案する変更はすべて事前に表示され、元に戻すこともできます。"
 					},
 					"manufacturing": {
-						"title": "製造",
-						"description": "在庫、生産、品質、設備、販売"
+						"question": "Margaya で工場を運営できますか？",
+						"answer": "はい。ワークスペースでは、品目、在庫、購買、生産、品質、保全、販売、サービスのアプリを 1 つずつオンにできます。どれも同じタスク、ページ、サインイン、権限を共有します。ものづくりをしないチームには表示されません。"
+					}
+				}
+			},
+			"finalCta": {
+				"title": "ツールではなく、仕事そのものに時間を使おう。",
+				"description": "今日から自分のサーバーで Margaya を動かしましょう。AGPL-3.0 の無料オープンソースです。",
+				"primary": "自分でインストール",
+				"secondary": "ドキュメントを読む",
+				"note": "AGPL の条件に縛られずに Margaya を使う必要がある場合は、商用ライセンスもご用意しています。"
+			},
+			"placeholder": "このセクションは準備中です。",
+			"prefs": {
+				"label": "環境設定",
+				"language": "言語",
+				"languageCurrent": "言語：{{language}}",
+				"theme": "テーマ",
+				"themeCurrent": "テーマ：{{theme}}",
+				"light": "ライト",
+				"dark": "ダーク",
+				"system": "システム"
+			},
+			"nav": {
+				"label": "メイン",
+				"home": "Margaya ホーム",
+				"features": "機能",
+				"docs": "ドキュメント",
+				"github": "GitHub",
+				"signIn": "サインイン",
+				"getStarted": "今すぐ始める",
+				"openMenu": "メニューを開く",
+				"closeMenu": "メニューを閉じる",
+				"menu": "メニュー",
+				"items": {
+					"plan": {
+						"title": "計画",
+						"description": "サイクル、モジュール、見積もり、受付"
 					},
 					"views": {
-						"description": "ボード、リスト、スプレッドシート、カレンダー、ガント",
-						"title": "ビュー"
+						"title": "ビュー",
+						"description": "ボード、リスト、スプレッドシート、カレンダー、ガント"
+					},
+					"docs": {
+						"title": "ドキュメント",
+						"description": "仕事のすぐ隣で、一緒に書くページ"
+					},
+					"automate": {
+						"title": "自動化",
+						"description": "連携、REST API、MCP、Jira インポート"
 					},
 					"ai": {
 						"title": "AI",
 						"description": "AI に質問、作成モード、文章作成の支援、エージェント"
+					},
+					"selfHost": {
+						"title": "セルフホスト",
+						"description": "Docker、Helm、そして自分で管理するデータベース"
+					},
+					"manufacturing": {
+						"title": "製造",
+						"description": "在庫、生産、品質、設備、販売"
 					}
 				},
-				"label": "メイン",
-				"menu": "メニュー",
-				"openMenu": "メニューを開く",
-				"signIn": "サインイン",
 				"explore": "詳しく見る",
 				"featuresIntro": "Margaya を紹介する 7 つの短いツアーです。どれもライブデモを実際に操作できます。",
 				"newTab": "（新しいタブで開きます）",
 				"download": "ダウンロード"
 			},
-			"ownIt": {
-				"cta": "インストールガイドを読む",
-				"description": "Margaya は PostgreSQL と並ぶ 1 つのアプリコンテナとして動作します。まずは 1 台のマシンで始め、必要になったら拡張できます。すべての機能がオープンソース版に含まれています。",
-				"eyebrow": "すべてを手元に",
-				"items": {
-					"audit": {
-						"body": "誰がメンバー、ロール、API キー、設定を変更したかを確認し、履歴を絞り込んだり CSV でエクスポートしたりできます。",
-						"title": "監査ログ"
-					},
-					"data": {
-						"body": "タスクはいつでも CSV、Excel、JSON でエクスポートできます。セルフホストのインスタンスから私たちにデータが送られることはありません。",
-						"title": "データはずっとあなたのもの"
-					},
-					"docker": {
-						"body": "アプリコンテナ 1 つと PostgreSQL だけ。メモリ 2 GB の小さなサーバーで始められます。",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "1 台では足りなくなったら、公式チャートで Kubernetes にデプロイできます。",
-						"title": "Helm チャート"
-					},
-					"license": {
-						"body": "シングルサインオンを含むすべての機能が、GNU AGPL-3.0 のオープンソースです。AGPL の条件に縛られずに Margaya を使う必要がある場合は、商用ライセンスもご用意しています。",
-						"title": "AGPL-3.0 ライセンス"
-					},
-					"redis": {
-						"body": "複数の API インスタンスを動かし、すべてにリアルタイム更新を届けたい場合にだけ追加してください。",
-						"title": "Redis は任意"
-					},
-					"trash": {
-						"body": "削除したタスクやプロジェクトは 30 日間ゴミ箱に残るので、うっかりミスも取り返せます。",
-						"title": "ゴミ箱と復元"
-					}
-				},
-				"terminalLabel": "Docker Compose で Margaya を起動",
-				"terminalReady": "Margaya の準備ができました",
-				"title": "自分のサーバー、自分のデータ、自分のルール。"
-			},
-			"placeholder": "このセクションは準備中です。",
-			"plan": {
-				"description": "作業を期間やテーマでまとめ、進捗をリアルタイムに把握できます。日々のタスクはこれまでどおり軽快なままです。",
-				"eyebrow": "計画",
-				"title": "サイクル、モジュール、見積もりは、必要なときだけ。",
-				"estimates": {
-					"description": "ポイント、サイズ、時間から選べます。プロジェクトごとに有効にすれば、サイクルとモジュールが自動で集計します。",
-					"title": "見積もりは、チームが使うなら"
-				}
-			},
-			"publicBoards": {
-				"description": "ボードを一般公開すれば、アカウントを発行しなくてもリクエストと投票を集められます。",
-				"eyebrow": "公開ボード",
-				"title": "次に作るものを、みんなの投票で。"
-			},
-			"triage": {
-				"description": "リクエストや通知の承認、却下、スヌーズを、受信トレイから離れずに行えます。",
-				"eyebrow": "仕分け",
-				"title": "受付はキーボードだけで片付く。",
-				"keys": {
-					"accept": "カラムに承認",
-					"decline": "理由を添えて却下",
-					"description": "受付キューはキーボードで操作でき、ボタンと同じダイアログが開きます。",
-					"duplicate": "重複としてマーク",
-					"move": "次・前のリクエスト",
-					"open": "タスクを開く",
-					"snooze": "スヌーズして後回しに",
-					"title": "判断ひとつにキーひとつ"
-				}
-			},
-			"views": {
-				"description": "ボード、リスト、スプレッドシート、カレンダー、ガントはすべて同じタスクを共有しています。ビューを切り替えても、作業を写し直す必要はありません。",
-				"eyebrow": "ビュー",
-				"title": "ひとつのプロジェクトを、5 つの視点で。",
-				"tabs": {
-					"board": "ボード",
-					"calendar": "カレンダー",
-					"gantt": "ガント",
-					"list": "リスト",
-					"spreadsheet": "スプレッドシート"
-				},
-				"tabsLabel": "プロジェクトのレイアウト"
-			},
-			"yourDay": {
-				"description": "ホームのウィジェット、付箋、自分の作業、デイリーダイジェストで、自分のやるべきことをいつも見渡せます。",
-				"eyebrow": "あなたの一日",
-				"title": "自分の仕事から始めよう。",
-				"digest": {
-					"description": "期限が近いものと新着をまとめたメールを、毎日または毎週受け取れます。もちろん受け取らない選択も。",
-					"title": "通知の洪水ではなく、ダイジェストを"
-				}
-			},
-			"prefs": {
-				"dark": "ダーク",
-				"label": "環境設定",
-				"language": "言語",
-				"languageCurrent": "言語：{{language}}",
-				"light": "ライト",
-				"system": "システム",
-				"theme": "テーマ",
-				"themeCurrent": "テーマ：{{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "AGPL-3.0 ライセンス",
-					"commercial": "商用ライセンス",
-					"privacy": "プライバシー",
-					"terms": "利用規約",
-					"freeForever": "ずっと無料",
-					"title": "会社情報"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "フッター",
 				"mission": "仕事を計画し、届け、そのためのツールを自分のものに。",
 				"missionNote": "Margaya は GNU AGPL-3.0 のオープンソースです。すべての機能を、自分のサーバーで動かせます。",
 				"product": {
+					"title": "製品",
 					"changelog": "変更履歴",
 					"roadmap": "ロードマップ",
-					"download": "デスクトップアプリ",
-					"title": "製品"
+					"download": "デスクトップアプリ"
 				},
 				"resources": {
-					"api": "API リファレンス",
+					"title": "リソース",
 					"docs": "ドキュメント",
+					"api": "API リファレンス",
 					"guides": "ガイド",
-					"press": "プレスキット",
-					"title": "リソース"
+					"press": "プレスキット"
 				},
+				"company": {
+					"title": "会社情報",
+					"privacy": "プライバシー",
+					"terms": "利用規約",
+					"freeForever": "ずっと無料",
+					"licence": "AGPL-3.0 ライセンス",
+					"commercial": "商用ライセンス",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "セルフホスト前提の設計"
-			},
-			"ai": {
-				"eyebrow": "AI",
-				"title": "質問して、作成を任せて、最後は自分で確定。",
-				"description": "AI に質問すると、最新のタスクをもとに、グラフと参照したタスク付きで回答します。作成モードは依頼を変更案に変え、あなたが確認して確定します。エージェントはチームメイトのようにタスクを引き受けます。",
-				"agents": {
-					"title": "チームメイトのように働くエージェント",
-					"description": "タスクをエージェントに割り当て、エージェントデスクで進み具合を追えます。行き詰まったら人に尋ね、書き込む前には承認を待ち、スケジュールに沿って実行することもできます。"
-				},
-				"privacy": {
-					"title": "初期設定でプライベート",
-					"description": "管理者が有効にするまで AI はオフのまま。どこで実行するかもあなたが決めます。",
-					"items": {
-						"model": "Claude、または Ollama や vLLM で動かす自前のモデル",
-						"local": "ローカル専用のルーティングで、データをネットワーク内に留めます",
-						"stored": "サーバー履歴を選ばない限り、プロンプトも回答も保存しません",
-						"budget": "月次・日次の予算と、利用状況の記録",
-						"undo": "作成モードによる変更は、1 時間以内ならすべて元に戻せます"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "API リファレンスを読むか、最初の連携を数分で接続しましょう。",
-					"title": "Margaya をあなたのスタックの一部に。"
-				},
-				"description": "連携、ドキュメント完備の API、標準搭載の MCP エンドポイント。すべてオープンソース版に含まれています。",
-				"eyebrow": "自動化",
-				"metaDescription": "Margaya を GitHub、Gitea、Slack、Discord、Telegram、Mattermost、Webhook とつなぎ、ドキュメント完備の REST API でスクリプト化し、MCP で AI エージェントに作業を任せ、Jira からインポートできます。",
-				"metaTitle": "連携、REST API、MCP、Jira インポート",
-				"sections": {
-					"api": {
-						"body": "アプリのあらゆる操作が、同じドキュメント化された API を通ります。API キーを作成すれば、どの言語からでもスクリプト化できます。",
-						"title": "OpenAPI 対応の REST API"
-					},
-					"cleanup": {
-						"body": "新しいタスクの割り当てやラベル付けといった定型作業に「トリガー・条件・アクション」のルールを設定し、放置されたタスクをスケジュールに沿ってアーカイブまたはクローズできます。各ルールがどのタスクに影響するかはプレビューで確認できます。",
-						"title": "自動化ルール"
-					},
-					"integrations": {
-						"body": "GitHub や Gitea のプルリクエストをリンクし、Slack、Discord、Telegram、Mattermost に更新を送り、送信 Webhook で任意の URL にイベントを届けられます。",
-						"title": "連携と Webhook"
-					},
-					"jira": {
-						"body": "Jira の CSV エクスポートをアップロードし、ステータス、優先度、ユーザーを対応付ければ、サブタスク、リンク、コメントも一緒に移行できます。",
-						"title": "Jira からインポート"
-					},
-					"mcp": {
-						"body": "すべてのインスタンスが MCP エンドポイントを提供します。エージェントはまずあなたの承認を求め、その後あなたとしてタスクを作成・更新します。",
-						"title": "AI エージェントのための MCP"
-					}
-				},
-				"title": "いつも使っているツールとつながる。"
-			},
 			"common": {
 				"getStarted": "今すぐ始める",
-				"moreFeatures": "その他の機能",
-				"previewLabel": "製品プレビュー",
+				"selfHost": "Margaya をセルフホスト",
 				"readDocs": "ドキュメントを読む",
-				"selfHost": "Margaya をセルフホスト"
-			},
-			"docs": {
-				"cta": {
-					"description": "ページはすべてのプロジェクトでデフォルトで有効です。",
-					"title": "「なぜ」を「何を」のすぐ隣に。"
-				},
-				"description": "プロジェクトごとに専用のページツリーがあります。一緒に書き、言及したタスクをリンクし、すべての変更履歴を残せます。",
-				"eyebrow": "ドキュメント",
-				"metaDescription": "プロジェクトのページで仕様やメモを書き、リアルタイムで共同編集し、本文中でタスクをメンションし、バージョン履歴と非公開の下書きを残せます。",
-				"metaTitle": "ページ: タスクのすぐ隣で、一緒に書くドキュメント",
-				"sections": {
-					"history": {
-						"body": "以前のバージョンを復元したり、完成したページをロックしたり、自分だけが見られる非公開ページを残したりできます。",
-						"title": "履歴、ロック、非公開の下書き"
-					},
-					"slash": {
-						"body": "スラッシュを入力すれば、見出し、To-Do リスト、コールアウト、表、コードブロック、Mermaid 図をキーボードから手を離さずに追加できます。",
-						"title": "構成を整えるスラッシュメニュー"
-					},
-					"tasks": {
-						"body": "ページでタスクをメンションすると、タスク側の「メンションされたページ」にそのページが表示されます。仕様書までワンクリックです。",
-						"title": "ページとタスクを双方向にリンク"
-					},
-					"together": {
-						"body": "複数のユーザーが同じページを同時に編集し、お互いのカーソルを確認できます。",
-						"title": "リアルタイムで共同編集"
-					}
-				},
-				"title": "仕様書は、それが説明する仕事のすぐ隣に。"
+				"previewLabel": "製品プレビュー",
+				"moreFeatures": "その他の機能"
 			},
 			"plan": {
-				"cta": {
-					"description": "計画機能はすべて、プロジェクトが必要とするまでオフのままです。",
-					"title": "役立つものだけをオンに。"
-				},
-				"description": "サイクル、モジュール、見積もり、受付はプロジェクトごとに有効化できます。必要なチームには本格的な計画機能を、不要なチームには一切表示しません。",
-				"eyebrow": "計画",
-				"metaDescription": "期間を区切ったサイクルで計画し、機能をモジュールにまとめ、見積もりで作業量を測り、受付で届いたリクエストを確認できます。どの計画ツールもプロジェクトごとに任意で使えます。",
 				"metaTitle": "サイクル、モジュール、見積もりで作業を計画",
+				"metaDescription": "期間を区切ったサイクルで計画し、機能をモジュールにまとめ、見積もりで作業量を測り、受付で届いたリクエストを確認できます。どの計画ツールもプロジェクトごとに任意で使えます。",
+				"eyebrow": "計画",
+				"title": "計画は必要な分だけ。それ以上は要りません。",
+				"description": "サイクル、モジュール、見積もり、受付はプロジェクトごとに有効化できます。必要なチームには本格的な計画機能を、不要なチームには一切表示しません。",
 				"sections": {
 					"cycles": {
-						"body": "サイクルのステータスは日付から決まるので、手作業で更新する必要はありません。作業が片付くにつれてバーンダウンが動き、未完了のタスクはワンステップで次のサイクルへ持ち越せます。",
-						"title": "ステータスを自動で管理するサイクル"
-					},
-					"estimates": {
-						"body": "フィボナッチ数のポイント、T シャツサイズ、時間から選べます。合計はボード上にも、サイクルやモジュールのレポートにも集計されます。",
-						"title": "ポイント、サイズ、時間で見積もり"
-					},
-					"intake": {
-						"body": "リクエストはレビューキューで待機します。ボードに載せる前に、キーボードで承認、却下、スヌーズ、重複のマークができます。",
-						"title": "受付でボードをすっきりと"
+						"title": "ステータスを自動で管理するサイクル",
+						"body": "サイクルのステータスは日付から決まるので、手作業で更新する必要はありません。作業が片付くにつれてバーンダウンが動き、未完了のタスクはワンステップで次のサイクルへ持ち越せます。"
 					},
 					"modules": {
-						"body": "ひとつの機能に関わるタスクを、リード、メンバー、目標日、リンク付きのモジュールにまとめられます。進捗はカラムやサイクルをまたいで追跡されます。",
-						"title": "大きな作業にはモジュールを"
+						"title": "大きな作業にはモジュールを",
+						"body": "ひとつの機能に関わるタスクを、リード、メンバー、目標日、リンク付きのモジュールにまとめられます。進捗はカラムやサイクルをまたいで追跡されます。"
+					},
+					"estimates": {
+						"title": "ポイント、サイズ、時間で見積もり",
+						"body": "フィボナッチ数のポイント、T シャツサイズ、時間から選べます。合計はボード上にも、サイクルやモジュールのレポートにも集計されます。"
+					},
+					"intake": {
+						"title": "受付でボードをすっきりと",
+						"body": "リクエストはレビューキューで待機します。ボードに載せる前に、キーボードで承認、却下、スヌーズ、重複のマークができます。"
+					},
+					"publicBoards": {
+						"title": "次に作るものを、みんなの投票で。",
+						"body": "ボードを一般公開すれば、アカウントを発行しなくてもリクエストと投票を集められます。"
 					}
 				},
-				"title": "計画は必要な分だけ。それ以上は要りません。"
+				"cta": {
+					"title": "役立つものだけをオンに。",
+					"description": "計画機能はすべて、プロジェクトが必要とするまでオフのままです。"
+				},
+				"intakeKeys": {
+					"title": "判断ひとつにキーひとつ",
+					"description": "受付キューはキーボードで操作でき、ボタンと同じダイアログが開きます。",
+					"move": "次・前のリクエスト",
+					"accept": "カラムに承認",
+					"decline": "理由を添えて却下",
+					"snooze": "スヌーズして後回しに",
+					"duplicate": "重複としてマーク",
+					"open": "タスクを開く"
+				}
+			},
+			"views": {
+				"metaTitle": "ボード、リスト、スプレッドシート、カレンダー、ガントのビュー",
+				"metaDescription": "同じタスクをボード、リスト、スプレッドシート、カレンダー、ガントチャートで表示できます。フィルター、グループ化を行い、ビューを自分用に保存したりチームと共有したりできます。",
+				"eyebrow": "ビュー",
+				"title": "ひとつのタスクを、見たいすべての形で。",
+				"description": "データをコピーせずにレイアウトを切り替えられます。各ビューはフィルター、グループ化、表示するプロパティを記憶します。",
+				"sections": {
+					"board": {
+						"title": "日々の作業にはボードとリスト",
+						"body": "カードをカラム間でドラッグしたり、ステータス、担当者、優先度でグループ化した密度の高いリストをざっと確認したり。どちらもチームメイトの変更がすぐに反映されます。"
+					},
+					"spreadsheet": {
+						"title": "一括編集にはスプレッドシート",
+						"body": "タスクをひとつずつ開かなくても、行ごとにその場でプロパティを編集できます。"
+					},
+					"timeline": {
+						"title": "日程管理にはカレンダーとガント",
+						"body": "カレンダーではタスクを別の日にドラッグして日程を変更。ガントチャートでは週から四半期までズームし、依存するタスク同士をつなぐ線をたどれます。"
+					},
+					"saved": {
+						"title": "毎日チェックするリストは保存ビューに",
+						"body": "「今週」や「期限超過」といった相対日付を含め、あらゆるプロパティで絞り込めます。結果は自分用に保存することも、共有することもできます。「自分」は常に、それを開いた人を指します。"
+					},
+					"home": {
+						"title": "自分の仕事から始めよう。",
+						"body": "ホームのウィジェット、付箋、自分の作業、デイリーダイジェストで、自分のやるべきことをいつも見渡せます。"
+					},
+					"digest": {
+						"title": "通知の洪水ではなく、ダイジェストを",
+						"body": "期限が近いものと新着をまとめたメールを、毎日または毎週受け取れます。もちろん受け取らない選択も。"
+					},
+					"keyboard": {
+						"title": "すべてがショートカットひとつで。",
+						"body": "Ctrl K で検索、ジャンプ、コマンド実行。それ以外はシングルキーで操作できます。"
+					}
+				},
+				"cta": {
+					"title": "知りたいことに合わせてレイアウトを選ぼう。",
+					"description": "すべてのビューがオープンソース版に含まれています。"
+				},
+				"shortcuts": {
+					"label": "キーボードショートカット",
+					"modifier": "Ctrl",
+					"then": "続けて",
+					"groups": {
+						"general": "一般",
+						"commandBar": "コマンドバー内",
+						"create": "作成",
+						"views": "レイアウトの切り替え",
+						"navigate": "移動",
+						"task": "開いているタスク"
+					},
+					"items": {
+						"palette": "コマンドバーを開く",
+						"search": "検索",
+						"panel": "サイドパネルの表示・非表示",
+						"inbox": "受信トレイを開く",
+						"help": "すべてのショートカットを表示",
+						"ask": "AI に質問を開く",
+						"actions": "アクションを実行",
+						"tasks": "キーまたはタイトルでタスクを検索",
+						"people": "ユーザーを検索",
+						"places": "場所へジャンプ",
+						"capture": "ボードやリストにタスクを追加",
+						"createTask": "タスクを作成",
+						"createProject": "プロジェクトを作成",
+						"board": "ボード",
+						"list": "リスト",
+						"spreadsheet": "スプレッドシート",
+						"calendar": "カレンダー",
+						"gantt": "ガント",
+						"next": "次のタスク",
+						"previous": "前のタスク",
+						"open": "フォーカス中のタスクを開く",
+						"select": "フォーカス中のタスクを選択",
+						"home": "ホームへ移動",
+						"myWork": "自分の作業へ移動",
+						"status": "ステータスを変更",
+						"priority": "優先度を変更",
+						"assignees": "担当者を変更",
+						"labels": "ラベルを変更",
+						"dueDate": "期限を変更",
+						"assignSelf": "自分を担当者に追加・解除"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "ページ: タスクのすぐ隣で、一緒に書くドキュメント",
+				"metaDescription": "プロジェクトのページで仕様やメモを書き、リアルタイムで共同編集し、本文中でタスクをメンションし、バージョン履歴と非公開の下書きを残せます。",
+				"eyebrow": "ドキュメント",
+				"title": "仕様書は、それが説明する仕事のすぐ隣に。",
+				"description": "プロジェクトごとに専用のページツリーがあります。一緒に書き、言及したタスクをリンクし、すべての変更履歴を残せます。",
+				"sections": {
+					"together": {
+						"title": "リアルタイムで共同編集",
+						"body": "複数のユーザーが同じページを同時に編集し、お互いのカーソルを確認できます。"
+					},
+					"slash": {
+						"title": "構成を整えるスラッシュメニュー",
+						"body": "スラッシュを入力すれば、見出し、To-Do リスト、コールアウト、表、コードブロック、Mermaid 図をキーボードから手を離さずに追加できます。"
+					},
+					"tasks": {
+						"title": "ページとタスクを双方向にリンク",
+						"body": "ページでタスクをメンションすると、タスク側の「メンションされたページ」にそのページが表示されます。仕様書までワンクリックです。"
+					},
+					"history": {
+						"title": "履歴、ロック、非公開の下書き",
+						"body": "以前のバージョンを復元したり、完成したページをロックしたり、自分だけが見られる非公開ページを残したりできます。"
+					}
+				},
+				"cta": {
+					"title": "「なぜ」を「何を」のすぐ隣に。",
+					"description": "ページはすべてのプロジェクトでデフォルトで有効です。"
+				}
+			},
+			"automate": {
+				"metaTitle": "連携、REST API、MCP、Jira インポート",
+				"metaDescription": "Margaya を GitHub、Gitea、Slack、Discord、Telegram、Mattermost、Webhook とつなぎ、ドキュメント完備の REST API でスクリプト化し、MCP で AI エージェントに作業を任せ、Jira からインポートできます。",
+				"eyebrow": "自動化",
+				"title": "いつも使っているツールとつながる。",
+				"description": "連携、ドキュメント完備の API、標準搭載の MCP エンドポイント。すべてオープンソース版に含まれています。",
+				"sections": {
+					"integrations": {
+						"title": "連携と Webhook",
+						"body": "GitHub や Gitea のプルリクエストをリンクし、Slack、Discord、Telegram、Mattermost に更新を送り、送信 Webhook で任意の URL にイベントを届けられます。"
+					},
+					"api": {
+						"title": "OpenAPI 対応の REST API",
+						"body": "アプリのあらゆる操作が、同じドキュメント化された API を通ります。API キーを作成すれば、どの言語からでもスクリプト化できます。"
+					},
+					"mcp": {
+						"title": "AI エージェントのための MCP",
+						"body": "すべてのインスタンスが MCP エンドポイントを提供します。エージェントはまずあなたの承認を求め、その後あなたとしてタスクを作成・更新します。"
+					},
+					"jira": {
+						"title": "Jira からインポート",
+						"body": "Jira の CSV エクスポートをアップロードし、ステータス、優先度、ユーザーを対応付ければ、サブタスク、リンク、コメントも一緒に移行できます。"
+					},
+					"cleanup": {
+						"title": "自動化ルール",
+						"body": "新しいタスクの割り当てやラベル付けといった定型作業に「トリガー・条件・アクション」のルールを設定し、放置されたタスクをスケジュールに沿ってアーカイブまたはクローズできます。各ルールがどのタスクに影響するかはプレビューで確認できます。"
+					}
+				},
+				"cta": {
+					"title": "Margaya をあなたのスタックの一部に。",
+					"description": "API リファレンスを読むか、最初の連携を数分で接続しましょう。"
+				}
+			},
+			"ai": {
+				"metaTitle": "AI アシスタント、作成モード、エージェント",
+				"metaDescription": "仕事について質問すると最新のデータから回答が届き、作成モードが提案する変更を確定し、AI の支援で文章を書き、AI エージェントにタスクを割り当てられます。モデルは自前で選べ、AI は初期設定でオフです。",
+				"eyebrow": "AI",
+				"title": "仕事を理解しているアシスタント。",
+				"description": "AI に質問、作成モード、文章作成の支援、エージェント。すべてオープンソース版に含まれ、あなたが選んだモデルで動きます。",
+				"sections": {
+					"ask": {
+						"title": "AI に質問",
+						"body": "ふだんの言葉で質問すれば、最新のタスクから、件数やグラフ、参照したタスクやページへのリンク付きで回答します。@ でタスク、ページ、人を指定したり、ファイルを添付したり、入力の代わりに話しかけたりもできます。"
+					},
+					"build": {
+						"title": "作成モード",
+						"body": "3 つのタスクを持つプロジェクトや、Mia 向けのタスクなど、変更したい内容を説明します。何を読み、どう考えたかを確認し、提案された変更を編集して確定できます。どの変更も 1 時間以内なら元に戻せます。"
+					},
+					"writing": {
+						"title": "文章作成の支援",
+						"body": "説明やコメントを改善、短縮、翻訳したり、トーンを変えたりできます。タイトルの提案、タスクの要約、ページへの AI ブロックの追加も可能です。"
+					},
+					"triage": {
+						"title": "トリアージとブリーフ",
+						"body": "新しい作業にラベルと優先度を提案し、重複を見つけ、欲しいものを説明するだけでボードを絞り込めます。未読の受信トレイの要約や、サイクルのブリーフも作成できます。"
+					},
+					"agents": {
+						"title": "AI エージェント",
+						"body": "エージェントはタスクを割り当てられるメンバーです。行き詰まったら人に尋ね、書き込む前に承認を待ち、スケジュールに沿って実行し、接続した他の MCP サーバーのツールも使えます。"
+					},
+					"privacy": {
+						"title": "モデルもルールもあなた次第",
+						"body": "AI は管理者が有効にするまでオフです。Claude かローカルモデルを使い、データをネットワーク内に留め、予算を設定できます。あなたが選ばない限り、プロンプトも回答も保存しません。"
+					}
+				},
+				"cta": {
+					"title": "準備ができたら AI を有効に。",
+					"description": "AI のセットアップガイドを読むか、自分のワークスペースで AI に質問を試してみてください。"
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "インストールガイドに沿って、自分のサーバーで Margaya を動かしましょう。",
-					"title": "数分で稼働。"
-				},
-				"description": "アプリコンテナ 1 つと PostgreSQL だけ。すべての機能が使え、機能制限もなく、私たちにデータが送られることもありません。",
-				"eyebrow": "セルフホスト",
-				"metaDescription": "Docker Compose で自分のサーバーに、または Helm で Kubernetes 上に Margaya を構築できます。必要なのは PostgreSQL だけで Redis は任意。AGPL-3.0 ライセンスで、ゴミ箱、監査ログ、完全なエクスポートを備えています。",
 				"metaTitle": "Docker または Helm で Margaya をセルフホスト",
+				"metaDescription": "Docker Compose で自分のサーバーに、または Helm で Kubernetes 上に Margaya を構築できます。必要なのは PostgreSQL だけで Redis は任意。AGPL-3.0 ライセンスで、ゴミ箱、監査ログ、完全なエクスポートを備えています。",
+				"eyebrow": "セルフホスト",
+				"title": "自分で運用して、すべてを手元に。",
+				"description": "アプリコンテナ 1 つと PostgreSQL だけ。すべての機能が使え、機能制限もなく、私たちにデータが送られることもありません。",
 				"sections": {
 					"deploy": {
-						"body": "1 台のサーバーで Docker Compose から始めるか、公式 Helm チャートで Kubernetes にデプロイできます。",
-						"title": "Docker Compose または Helm"
-					},
-					"ownership": {
-						"body": "タスクを CSV、Excel、JSON でエクスポートし、自前の OIDC プロバイダーでサインインし、バックアップは好きな場所に保管できます。",
-						"title": "データはオープンな形式で"
-					},
-					"safety": {
-						"body": "削除した作業は 30 日間ゴミ箱に残り、監査ログには誰がメンバー、ロール、キー、設定を変更したかが記録されます。",
-						"title": "ゴミ箱と監査ログ"
+						"title": "Docker Compose または Helm",
+						"body": "1 台のサーバーで Docker Compose から始めるか、公式 Helm チャートで Kubernetes にデプロイできます。"
 					},
 					"scale": {
-						"body": "インスタンスが 1 つなら PostgreSQL 以外は不要です。複数の API インスタンスでリアルタイム更新を共有する必要が出てきたら、Redis を追加してください。",
-						"title": "まずは 1 台で、スケールするときに Redis を"
+						"title": "まずは 1 台で、スケールするときに Redis を",
+						"body": "インスタンスが 1 つなら PostgreSQL 以外は不要です。複数の API インスタンスでリアルタイム更新を共有する必要が出てきたら、Redis を追加してください。"
+					},
+					"safety": {
+						"title": "ゴミ箱と監査ログ",
+						"body": "削除した作業は 30 日間ゴミ箱に残り、監査ログには誰がメンバー、ロール、キー、設定を変更したかが記録されます。"
+					},
+					"ownership": {
+						"title": "データはオープンな形式で",
+						"body": "タスクを CSV、Excel、JSON でエクスポートし、自前の OIDC プロバイダーでサインインし、バックアップは好きな場所に保管できます。"
 					}
 				},
-				"title": "自分で運用して、すべてを手元に。"
+				"cta": {
+					"title": "数分で稼働。",
+					"description": "インストールガイドに沿って、自分のサーバーで Margaya を動かしましょう。"
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "製造：生産、在庫、品質、保全",
@@ -10626,186 +10689,6 @@
 					"title": "サンプル工場で試してみましょう。",
 					"description": "製造ワークスペースを作成し、サンプルデータを入れて、自社のデータを追加する前に見て回れます。"
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "すべてのビューがオープンソース版に含まれています。",
-					"title": "知りたいことに合わせてレイアウトを選ぼう。"
-				},
-				"description": "データをコピーせずにレイアウトを切り替えられます。各ビューはフィルター、グループ化、表示するプロパティを記憶します。",
-				"eyebrow": "ビュー",
-				"metaDescription": "同じタスクをボード、リスト、スプレッドシート、カレンダー、ガントチャートで表示できます。フィルター、グループ化を行い、ビューを自分用に保存したりチームと共有したりできます。",
-				"metaTitle": "ボード、リスト、スプレッドシート、カレンダー、ガントのビュー",
-				"sections": {
-					"board": {
-						"body": "カードをカラム間でドラッグしたり、ステータス、担当者、優先度でグループ化した密度の高いリストをざっと確認したり。どちらもチームメイトの変更がすぐに反映されます。",
-						"title": "日々の作業にはボードとリスト"
-					},
-					"saved": {
-						"body": "「今週」や「期限超過」といった相対日付を含め、あらゆるプロパティで絞り込めます。結果は自分用に保存することも、共有することもできます。「自分」は常に、それを開いた人を指します。",
-						"title": "毎日チェックするリストは保存ビューに"
-					},
-					"spreadsheet": {
-						"body": "タスクをひとつずつ開かなくても、行ごとにその場でプロパティを編集できます。",
-						"title": "一括編集にはスプレッドシート"
-					},
-					"timeline": {
-						"body": "カレンダーではタスクを別の日にドラッグして日程を変更。ガントチャートでは週から四半期までズームし、依存するタスク同士をつなぐ線をたどれます。",
-						"title": "日程管理にはカレンダーとガント"
-					}
-				},
-				"title": "ひとつのタスクを、見たいすべての形で。"
-			},
-			"ai": {
-				"metaTitle": "AI アシスタント、作成モード、エージェント",
-				"metaDescription": "仕事について質問すると最新のデータから回答が届き、作成モードが提案する変更を確定し、AI の支援で文章を書き、AI エージェントにタスクを割り当てられます。モデルは自前で選べ、AI は初期設定でオフです。",
-				"eyebrow": "AI",
-				"title": "仕事を理解しているアシスタント。",
-				"description": "AI に質問、作成モード、文章作成の支援、エージェント。すべてオープンソース版に含まれ、あなたが選んだモデルで動きます。",
-				"sections": {
-					"ask": {
-						"title": "AI に質問",
-						"body": "ふだんの言葉で質問すれば、最新のタスクから、件数やグラフ、参照したタスクやページへのリンク付きで回答します。@ でタスク、ページ、人を指定したり、ファイルを添付したり、入力の代わりに話しかけたりもできます。"
-					},
-					"build": {
-						"title": "作成モード",
-						"body": "3 つのタスクを持つプロジェクトや、Mia 向けのタスクなど、変更したい内容を説明します。何を読み、どう考えたかを確認し、提案された変更を編集して確定できます。どの変更も 1 時間以内なら元に戻せます。"
-					},
-					"writing": {
-						"title": "文章作成の支援",
-						"body": "説明やコメントを改善、短縮、翻訳したり、トーンを変えたりできます。タイトルの提案、タスクの要約、ページへの AI ブロックの追加も可能です。"
-					},
-					"triage": {
-						"title": "トリアージとブリーフ",
-						"body": "新しい作業にラベルと優先度を提案し、重複を見つけ、欲しいものを説明するだけでボードを絞り込めます。未読の受信トレイの要約や、サイクルのブリーフも作成できます。"
-					},
-					"agents": {
-						"title": "AI エージェント",
-						"body": "エージェントはタスクを割り当てられるメンバーです。行き詰まったら人に尋ね、書き込む前に承認を待ち、スケジュールに沿って実行し、接続した他の MCP サーバーのツールも使えます。"
-					},
-					"privacy": {
-						"title": "モデルもルールもあなた次第",
-						"body": "AI は管理者が有効にするまでオフです。Claude かローカルモデルを使い、データをネットワーク内に留め、予算を設定できます。あなたが選ばない限り、プロンプトも回答も保存しません。"
-					}
-				},
-				"cta": {
-					"title": "準備ができたら AI を有効に。",
-					"description": "AI のセットアップガイドを読むか、自分のワークスペースで AI に質問を試してみてください。"
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "@担当者、!優先度、#ラベル を添えてタスクを入力するだけ。Margaya がそれぞれをプロパティに変換します。",
-				"description": "デモ: カーソルが To Do の入力バーに「ログイン後のリダイレクトを修正 @adam !high #bug」と入力します。Adam Reyes、優先度「高」、bug ラベルのチップが表示され、Enter でタスクが To Do に追加されます。タスクを「進行中」へドラッグし、クリックするとステータス、優先度、担当者、ラベルを備えたタスクシートが開きます。"
-			},
-			"analytics": {
-				"caption": "タスクをステータス、優先度、担当者、ラベルでグループ化すると、グラフがすぐに描き直されます。",
-				"description": "デモ: アナリティクスで、カスタムグラフが優先度別のタスクを表示しています。カーソルが X 軸メニューを開いて「ステータス」を選ぶと、バーが描き直され、バックログ、To Do、進行中、確認中、完了の件数が表示されます。"
-			},
-			"api": {
-				"caption": "アプリのすべての操作が、OpenAPI で記述されたドキュメント付きの REST 呼び出しです。",
-				"description": "タスクを作成する curl コマンド: /api/task/ にプロジェクト ID を付けて POST し、API キーを Bearer トークンとして渡し、タイトル、説明、優先度、ステータスを含む JSON ボディを送ります。レスポンスとして作成されたタスクが返ります。"
-			},
-			"auditLog": {
-				"caption": "メンバー、ロール、キー、Webhook、連携に関するすべての変更が記録に残ります。",
-				"description": "デモ: ワークスペースの監査ログに日時、実行者、操作、対象が並んでいます。新しいエントリが上に追加されていきます: API キーの作成、Slack の接続、API キーによる Webhook の変更。"
-			},
-			"cycles": {
-				"caption": "サイクルは進捗をリアルタイムに表示。タスクを完了すれば、バーンダウンもすぐに動きます。",
-				"description": "デモ: Web サイトプロジェクトのサイクル 12 のページです。タスクはステータス別に並び、横のサイクルサイドバーには進捗 55%、30 ポイント中 16 ポイント、理想線に沿って描かれるバーンダウンチャートが表示されています。カーソルが「アバター画像をキャッシュ」のステータスを開いて「完了」を選ぶと、タスクは「完了」グループに移り、進捗は 64% に上がり、チャートは残り 4 タスクまで下がります。"
-			},
-			"digest": {
-				"caption": "毎日のダイジェストをメールで。",
-				"description": "「デイリーダイジェスト」という件名のメールのプレビュー: Studio North ワークスペースについて、期限が近いタスク 2 件と期限超過 1 件、新しいメンション 2 件、未読通知 4 件が表示され、「受信トレイを開く」ボタンが付いています。"
-			},
-			"docs": {
-				"caption": "一緒に書いて、スラッシュでコールアウトを挿入し、タスクのリンクを貼ればライブチップに。",
-				"description": "デモ: 左にプロジェクトのページツリー、上部のライブ表示に Mira Okafor がいる状態で「ローンチ計画」ページが開いています。Adam がある段落を入力する間、名前タグ付きの Mira のカーソルが別の段落を入力しています。Adam はスラッシュを入力してメニューを「コールアウト」に絞り込み、情報コールアウトを挿入します。続いてタスクのリンクを貼り付けると、タスクキーとタイトルを表示するチップに変わります。"
-			},
-			"docsSlash": {
-				"caption": "スラッシュを入力して、見出し、リスト、表、コード、コールアウトを挿入できます。",
-				"description": "デモ: Adam が空の行でスラッシュを入力すると、「テキスト」「リスト」「挿入」のグループを持つブロックメニューが開きます。「コールアウト」に絞り込んで Enter を押すと、情報コールアウトが現れ、そのまま入力できます。"
-			},
-			"docsTasks": {
-				"caption": "タスクのリンクを貼ると、キー、タイトル、ステータスを表示するチップに変わります。",
-				"description": "デモ: Adam が文の最後にタスクのリンクを貼り付けると、WEB-31 とそのタイトルを表示するチップに変わります。チップにポインターを合わせると、担当者、ステータス、優先度のプレビューが表示されます。"
-			},
-			"docsTogether": {
-				"caption": "2 人で 1 ページ、競合なし。すべての編集が入力したそばから表示されます。",
-				"description": "デモ: 「ローンチ計画」ページで、Adam がある段落を入力するのと同時に、名前タグ付きの Mira Okafor のカーソルが別の段落を入力しています。上部バーのライブ表示で、誰がページを見ているかがわかります。"
-			},
-			"estimates": {
-				"caption": "見積もりはタスク上のチップとして表示され、サイクルやモジュールで自動的に合計されます。",
-				"description": "1、2、3、5、8、13 の値を持つポイント制の見積もりと、ポイントチップ付きの 4 つのタスク。サマリーには 26 ポイント中 13 ポイント完了と表示されています。"
-			},
-			"home": {
-				"caption": "ホームでは、クイックリンク、最近の閲覧、自分だけの付箋から一日を始められます。",
-				"description": "デモ: ホームページが Adam Reyes にあいさつし、受信トレイ、自分の作業、付箋へのショートカット、さらにクイックリンクと最近の閲覧を表示します。カーソルが付箋までスクロールし、新しい付箋を追加してメモを入力します。"
-			},
-			"inbox": {
-				"caption": "通知は受信トレイにひとまとめ。後回しにできるものはスヌーズし、残りは既読に。",
-				"description": "デモ: 5 件の通知があり、そのうち 3 件が未読の受信トレイです。カーソルが Jonas Berg による割り当ての通知を明日までスヌーズすると、一覧から消えます。続いて Mira Okafor のメンションを既読にすると、未読数が減ります。"
-			},
-			"intake": {
-				"caption": "リクエストの仕分けはキーボードで。J と K で移動、A で承認、D で却下。",
-				"description": "デモ: Web サイトプロジェクトの受付キューに 4 件のリクエストがあります。J と K で選択を移動し、A で承認ダイアログを開いて「請求書を PDF でエクスポート」を To Do に承認します。J で次へ進み、D で却下ダイアログを開いて理由を入力し、「タスク完了時に紙吹雪を表示」をその理由とともに却下します。"
-			},
-			"integrations": {
-				"caption": "Git ホスティング、チャット、プッシュ通知、Webhook、REST API、そして MCP。",
-				"description": "デモ: GitHub、Gitea、Slack、Discord、Telegram、Mattermost、ntfy、Gotify、Webhook、REST API、MCP が、それぞれの状態とともに並ぶ連携一覧です。カーソルが Slack を #launch チャンネルに接続します。"
-			},
-			"jira": {
-				"caption": "Jira から移行しますか？ CSV エクスポートをアップロードし、ステータスを対応付けてインポートするだけです。",
-				"description": "デモ: Jira の CSV エクスポートをインポートダイアログにドロップすると、42 件の課題が読み込まれます。対応付けのステップで Code Review を「確認中」カラムに割り当てます。インポートが実行され、42 件のタスクをインポートしたと報告されます。"
-			},
-			"mcp": {
-				"caption": "AI エージェントを MCP で接続すれば、あなたと同じタスクを扱えます。",
-				"description": "デモ: MCP で Margaya に接続したエージェントのチャットで、ローンチチェックリスト用のタスクを 3 件作るよう依頼します。エージェントは create_task を 3 回呼び出し、タスクが「via MCP」バッジ付きでボードの To Do に表示されます。"
-			},
-			"modules": {
-				"caption": "モジュールは大きな作業のまとまり。それぞれにリード、期間、進捗があります。",
-				"description": "デモ: モジュールページに、進捗リング、ステータスチップ、リードのアバター付きで 6 つのモジュールが並んでいます。カーソルがギャラリーレイアウトに切り替えると各モジュールに進捗バーが表示され、続いて「モバイルのオンボーディング」を「計画中」から「進行中」に変更します。"
-			},
-			"palette": {
-				"caption": "Ctrl K であらゆるコマンドを実行。ここではマウスを使わずに、開いているタスクのステータスを変更しています。",
-				"description": "デモ: サイドシートでタスクを開いた状態で Ctrl K を押すとコマンドバーが開きます。「> status」と入力するとアクションに絞り込まれ、このタスクの「ステータスを変更…」が表示されます。Enter でステータスピッカーが開き、下矢印で「進行中」へ移動して Enter で適用。「ステータスを変更しました」というトーストが表示されます。"
-			},
-			"publicBoard": {
-				"caption": "訪問者が大事なものに投票し、リクエストを送信。チームが最初に確認します。",
-				"description": "デモ: 「計画中」「進行中」「リリース済み」のカラムを持つ公開ロードマップボードです。訪問者が投票するたびに票数が増えていきます。カーソルがタスクを開いて賛成票を入れ、続いて「ボードを PDF でエクスポート」というリクエストを送信すると、「リクエストを送信しました」というメッセージが表示されます。"
-			},
-			"trash": {
-				"caption": "うっかり削除しても大丈夫。サブタスクごと、ワンクリックで復元できます。",
-				"description": "デモ: プロジェクトの「最近削除した項目」ページに、削除したユーザーと日時付きで削除済みタスクが表示されています。カーソルが「復元」をクリックすると「タスクを復元しました」というメッセージが表示され、ボードに戻るとタスクは再び To Do にあります。"
-			},
-			"viewBoard": {
-				"caption": "カードを別のカラムへドラッグすれば、ステータスも自動で切り替わります。",
-				"description": "デモ: Web サイトのボードで、カード「API トークンをローテーション」を「進行中」から「確認中」へドラッグします。"
-			},
-			"viewCalendar": {
-				"caption": "タスクを別の日へドラッグして日程を変更し、週表示で詳しく確認できます。",
-				"description": "デモ: 10 月のカレンダーで「ダイアログのフォーカス順を修正」を 10 月 14 日から 10 月 16 日へドラッグします。続いてカレンダーが月表示から週表示に切り替わり、10 月 12 日の週を各タスクの担当者とともに表示します。"
-			},
-			"viewGantt": {
-				"caption": "ズームアウトして依存関係をたどり、バーを伸ばすだけで日程を変更できます。",
-				"description": "デモ: ガントチャートが週表示から月表示へズームします。「API トークンをローテーション」から、それがブロックしているタスク「2.4 のリリースノートを書く」へ線が引かれます。最初のバーの終端を 2 日後ろへドラッグすると、ブロック先のタスクの開始日より後に終わることになり、線が赤く変わってタスク一覧に競合が表示されます。"
-			},
-			"viewList": {
-				"caption": "ステータスでグループ化し、完了分は折りたたみ、複数のタスクを選んでまとめて変更できます。",
-				"description": "デモ: ステータスでグループ化したリストレイアウトで、「完了」グループは折りたたまれています。進行中のタスク 2 件をチェックボックスで選択すると、両方にまとめて操作できるツールバーが表示されます。その後「完了」グループが再び開きます。"
-			},
-			"viewSpreadsheet": {
-				"caption": "すべてのプロパティが、その場で編集できるセルになります。",
-				"description": "デモ: スプレッドシートレイアウトで「ダッシュボードの読み込み時間を短縮」の優先度セルをクリックすると優先度ピッカーが開き、「中」が「緊急」に変わります。"
-			},
-			"yourWork": {
-				"caption": "「自分の作業」には、担当中のもの、作成したもの、フォローしているものが集まります。",
-				"description": "デモ: 「自分の作業」ページです。カーソルが「担当」「作成」「サブスクライブ中」のタブを順に切り替えると、それぞれにプロジェクト横断のタスクがステータス、優先度、期限とともに表示されます。"
-			},
-			"ask": {
-				"caption": "仕事について質問し、変更は作成モードに任せます。確定するのはあなたです。",
-				"description": "デモ: Web サイトのボードで「AI に質問」のチャットを開いています。現在のサイクルを妨げているものを尋ねると、アシスタントは参照した内容を示し、2 秒考えてから「WEB-5 と WEB-6 がブロックされていて、WEB-5 には担当者がいない」と答えます。作成に切り替えて WEB-5 を Mira に割り当てるよう頼むと、変更が提案されます。確定するとカードに「完了」と「元に戻す」が表示され、WEB-5 に Mira のアバターが付きます。"
 			}
 		}
 	},

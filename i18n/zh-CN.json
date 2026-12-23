@@ -8997,547 +8997,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@成员、#标签和 !优先级会变成标记。按 Enter 创建。",
-				"placeholder": "添加任务…",
-				"preview": "将在 {{column}} 中创建，附带"
+		"scenes": {
+			"hero": {
+				"caption": "输入任务时带上 @成员、!优先级 和 #标签，Margaya 会自动把它们变成属性。",
+				"description": "演示：光标在“待办”的快速添加栏中输入“修复登录后的跳转 @adam !high #bug”。随即出现 Adam Reyes、高优先级和 bug 标签的标记。按 Enter 后任务被添加到“待办”。任务被拖到“进行中”，点击后打开任务面板，显示其状态、优先级、负责人和标签。"
 			},
+			"viewBoard": {
+				"caption": "把卡片拖到另一列，状态随之更新。",
+				"description": "演示：在“网站”看板上，卡片“轮换 API 令牌”从“进行中”被拖到“审核中”。"
+			},
+			"viewList": {
+				"caption": "按状态分组，折叠已完成的内容，选中多个任务一次性修改。",
+				"description": "演示：在按状态分组的列表布局中，“已完成”分组处于折叠状态。通过复选框选中两个进行中的任务，工具栏随即出现，可同时对两者执行操作。随后“已完成”分组重新展开。"
+			},
+			"viewSpreadsheet": {
+				"caption": "每个属性都是一个可以直接编辑的单元格。",
+				"description": "演示：在电子表格布局中，点击“缩短仪表盘加载时间”的优先级单元格，打开优先级选择器，“中”被改为“紧急”。"
+			},
+			"viewCalendar": {
+				"caption": "把任务拖到另一天即可改期，再切换到周视图细看。",
+				"description": "演示：在 10 月日历上，“修复对话框中的焦点顺序”从 10 月 14 日被拖到 10 月 16 日。随后日历从月视图切换到周视图，显示 10 月 12 日这一周以及每个任务的负责人。"
+			},
+			"viewGantt": {
+				"caption": "缩小视图、追踪依赖关系，拉伸横条即可调整日期。",
+				"description": "演示：甘特图从周视图缩放到月视图。一条连线从“轮换 API 令牌”指向被它阻塞的任务“撰写 2.4 版本发布说明”。第一个横条的末端被向后拖了两天，导致它在被阻塞任务开始之后才结束：连线变红，任务列表也标出了冲突。"
+			},
+			"palette": {
+				"caption": "Ctrl K 可以执行任何命令。这里无需鼠标就修改了当前任务的状态。",
+				"description": "演示：在侧边面板中打开一个任务后，按 Ctrl K 打开命令栏。输入“> status”将范围缩小到操作，并显示此任务的“更改状态…”。按 Enter 打开状态选择器，按下箭头移到“进行中”，再按 Enter 应用。提示框确认“状态已更改”。"
+			},
+			"cycles": {
+				"caption": "迭代实时展示进度：完成一个任务，燃尽图立刻随之变化。",
+				"description": "演示：“网站”项目的迭代 12 页面。任务按状态列出，旁边的迭代侧栏显示 55% 的进度、30 点中的 16 点，以及一条对照理想线逐步绘制的燃尽图。光标打开“缓存头像图片”的状态并选择“已完成”。任务移入“已完成”分组，进度升至 64%，图表降到剩余 4 个任务。"
+			},
+			"modules": {
+				"caption": "模块用来组织较大的工作，每个模块都有负责人、日期和进度。",
+				"description": "演示：模块页面列出六个模块，附带进度环、状态标记和负责人头像。光标切换到画廊布局，每个模块都显示进度条，随后将“移动端新手引导”从“已计划”改为“进行中”。"
+			},
+			"estimates": {
+				"caption": "预估以标记形式显示在任务上，并在迭代和模块中自动汇总。",
+				"description": "一套取值为 1、2、3、5、8 和 13 的点数预估体系，以及四个带点数标记的任务。汇总显示已完成 26 点中的 13 点。"
+			},
+			"intake": {
+				"caption": "用键盘分派请求：J 和 K 移动，A 接受，D 拒绝。",
+				"description": "演示：“网站”项目的收集箱队列中有四个请求。J 和 K 移动选中项。按 A 打开接受对话框，“将发票导出为 PDF”被接受到“待办”。按 J 继续，按 D 打开拒绝对话框，输入理由后，“任务完成时播放彩带动画”连同该理由一起被拒绝。"
+			},
+			"inbox": {
+				"caption": "收件箱集中管理所有通知：能等的稍后提醒，其余标为已读。",
+				"description": "演示：收件箱中有五条通知，其中三条未读。光标将 Jonas Berg 的指派通知设为明天再提醒，它随即从列表中消失。接着把 Mira Okafor 的提及标为已读，未读数随之减少。"
+			},
+			"home": {
+				"caption": "在主页开启新的一天：快捷链接、最近访问和只属于你的便签。",
+				"description": "演示：主页向 Adam Reyes 问好，显示收件箱、我的工作和便签的快捷入口，以及快捷链接和最近访问。光标滚动到便签区域，新建一张便签并输入一条笔记。"
+			},
+			"yourWork": {
+				"caption": "“我的工作”汇集了指派给你的、你创建的以及你关注的任务。",
+				"description": "演示：“我的工作”页面。光标依次切换“已指派”“已创建”和“已订阅”标签页，每个标签页都列出跨项目的任务及其状态、优先级和截止日期。"
+			},
+			"digest": {
+				"caption": "每日摘要，通过邮件送达。",
+				"description": "一封标题为“你的每日摘要”的邮件预览：Studio North 工作区中有两个即将到期和一个已逾期的任务、两条新提及和四条未读通知，并附有“打开收件箱”按钮。"
+			},
+			"docs": {
+				"caption": "多人协作撰写，用斜杠插入标注，粘贴任务链接即可生成实时标记。",
+				"description": "演示：“发布计划”页面已打开，左侧是项目的页面树，顶部的在线状态显示 Mira Okafor。Adam 在一个段落中输入，同时带有名字标签的 Mira 的光标在另一个段落中输入。Adam 输入斜杠，将菜单筛选到“标注”，插入一个信息标注。接着他粘贴一个任务链接，链接变成显示任务编号和标题的标记。"
+			},
+			"docsTogether": {
+				"caption": "两个人，一个页面，零冲突：每处编辑都在输入时实时呈现。",
+				"description": "演示：在“发布计划”页面上，Adam 在一个段落中输入，与此同时带有名字标签的 Mira Okafor 的光标在另一个段落中输入。顶部栏的在线状态显示谁正在浏览此页面。"
+			},
+			"docsSlash": {
+				"caption": "输入斜杠即可插入标题、列表、表格、代码或标注。",
+				"description": "演示：Adam 在空行中输入斜杠，打开包含“文本”“列表”和“插入”分组的块菜单。他将菜单筛选到“标注”并按 Enter，一个信息标注随即出现，可以直接输入内容。"
+			},
+			"docsTasks": {
+				"caption": "粘贴任务链接，即可变成显示任务编号、标题和状态的标记。",
+				"description": "演示：Adam 在句末粘贴一个任务链接，它变成显示 WEB-31 及其标题的标记。将指针悬停在标记上，会显示包含负责人、状态和优先级的预览。"
+			},
+			"analytics": {
+				"caption": "按状态、优先级、负责人或标签对任务分组，图表随即重新生成。",
+				"description": "演示：在“分析”中，一张自定义图表按优先级显示任务。光标打开 X 轴菜单并选择“状态”。柱形重新生成，显示待办池、待办、进行中、审核中和已完成的数量。"
+			},
+			"auditLog": {
+				"caption": "成员、角色、密钥、Webhook 和集成的每一次变更都有据可查。",
+				"description": "演示：工作区审计日志列出时间、操作者、操作和对象。新条目出现在最上方：创建了一个 API 密钥、连接了 Slack、一个 API 密钥修改了 Webhook。"
+			},
+			"trash": {
+				"caption": "误删了？一键恢复任务及其子任务。",
+				"description": "演示：项目的“最近删除”页面列出一个已删除的任务，以及删除者和删除时间。光标点击“恢复”，出现“任务已恢复”提示；回到看板上，任务又回到了“待办”。"
+			},
+			"integrations": {
+				"caption": "Git 托管、聊天、推送通知、Webhook、REST API 和 MCP。",
+				"description": "演示：集成网格中列出 GitHub、Gitea、Slack、Discord、Telegram、Mattermost、ntfy、Gotify、Webhook、REST API 和 MCP，以及各自的状态。光标将 Slack 连接到 #launch 频道。"
+			},
+			"api": {
+				"caption": "应用中的每个操作都是一个有文档的 REST 调用，并以 OpenAPI 描述。",
+				"description": "一条创建任务的 curl 命令：向 /api/task/ 加项目 ID 发送 POST 请求，使用 API 密钥作为 Bearer 令牌，JSON 请求体包含标题、描述、优先级和状态。响应返回创建好的任务。"
+			},
+			"mcp": {
+				"caption": "通过 MCP 连接 AI 智能体，它就能和你处理同样的任务。",
+				"description": "演示：在通过 MCP 连接到 Margaya 的智能体对话中，有人请它为发布清单创建三个任务。智能体调用了三次 create_task，这些任务带着“via MCP”徽章出现在看板的“待办”中。"
+			},
+			"jira": {
+				"caption": "从 Jira 迁移？上传它导出的 CSV，映射状态，然后导入即可。",
+				"description": "演示：将 Jira 的 CSV 导出文件拖入导入对话框，读取到 42 个问题。在映射步骤中，Code Review 被映射到“审核中”列。导入运行完成，提示已导入 42 个任务。"
+			},
+			"publicBoard": {
+				"caption": "访客为重要的事投票并提交请求，由你的团队先行审核。",
+				"description": "演示：一个公开路线图看板，包含“已计划”“进行中”和“已发布”三列。随着访客投票，票数不断增加。光标打开一个任务并投出赞成票，然后提交请求“将看板导出为 PDF”，出现“请求已发送”提示。"
+			},
+			"ask": {
+				"caption": "先就工作提问，再让构建模式完成更改。由你确认。",
+				"description": "演示：网站看板，问 AI 对话已打开。有人询问是什么阻塞了当前迭代。助手列出它读取的内容，思考两秒后回答：WEB-5 和 WEB-6 被阻塞，且 WEB-5 没有负责人。切换到构建模式后，对方让它把 WEB-5 分配给 Mira。助手提出更改，对方确认，卡片显示“完成”和“撤销”，Mira 的头像出现在 WEB-5 上。"
+			},
+			"plant": {
+				"caption": "实时车间：一报工，库存就到账。设备一停机，维护工单就自动打开。",
+				"description": "1 号工厂的车间屏幕。操作员在生产工单 WO-00042 上报工 10 件合格品，工单显示合格 42/50，库存从 120 增加到 130。随后 CNC 2 号机自行停机，状态变为停机，并出现维护工单 MO-00017。"
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "暂停演示",
 				"play": "播放演示",
+				"pause": "暂停演示",
 				"replay": "重播演示",
 				"yourTurn": "轮到你了：随便点点看。"
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes 创建了此任务",
-				"cycle": "迭代 12",
-				"dueDate": "10月24日",
-				"estimate": "3 点",
-				"newTaskDescription": "用户登录后被带到仪表盘，而不是他们原本要访问的页面。请把他们送回最初的位置。",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "在服务器端缓存项目列表",
-					"contrast": "检查设置页的颜色对比度",
-					"darkMode": "上线文档的深色模式",
-					"export": "为报表添加 CSV 导出",
-					"onboarding": "编写新手引导清单"
-				},
-				"typed": "修复登录后的跳转 @adam !high #bug"
-			},
-			"labels": {
-				"bug": "缺陷",
-				"design": "设计",
-				"docs": "文档",
-				"feature": "功能"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "高",
-				"low": "低",
-				"medium": "中",
-				"none": "无优先级",
-				"urgent": "紧急"
-			},
-			"projects": {
-				"handbook": "团队手册",
-				"mobile": "移动应用",
-				"platform": "平台 API",
-				"website": "网站"
-			},
-			"sheet": {
-				"activity": "活动",
-				"assignees": "负责人",
-				"close": "关闭",
-				"cycle": "迭代",
-				"description": "描述",
-				"dueDate": "截止日期",
-				"empty": "无",
-				"estimate": "预估",
-				"labels": "标签",
-				"priority": "优先级",
-				"properties": "属性",
-				"startDate": "开始日期",
-				"status": "状态"
-			},
 			"shell": {
-				"commandField": "搜索或跳转…",
-				"commandShortcut": "Ctrl K",
-				"display": "显示",
-				"filter": "筛选",
-				"newTask": "新建任务",
-				"panel": {
-					"favorites": "收藏",
-					"projects": "项目",
-					"recent": "最近"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "分析",
 					"home": "主页",
 					"inbox": "收件箱",
 					"myWork": "我的工作",
-					"pages": "页面",
 					"projects": "项目",
+					"pages": "页面",
+					"analytics": "分析",
 					"settings": "设置"
 				},
-				"share": "分享",
+				"panel": {
+					"projects": "项目",
+					"favorites": "收藏",
+					"recent": "最近"
+				},
+				"commandField": "搜索或跳转…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "新建任务",
 				"views": {
 					"backlog": "待办池",
 					"board": "看板",
+					"spreadsheet": "电子表格",
 					"calendar": "日历",
-					"gantt": "甘特图",
-					"spreadsheet": "电子表格"
+					"gantt": "甘特图"
 				},
-				"workspace": "Studio North"
+				"filter": "筛选",
+				"display": "显示",
+				"share": "分享"
+			},
+			"projects": {
+				"website": "网站",
+				"mobile": "移动应用",
+				"platform": "平台 API",
+				"handbook": "团队手册"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "待办池",
-				"done": "已完成",
+				"todo": "待办",
 				"inProgress": "进行中",
 				"inReview": "审核中",
-				"todo": "待办"
+				"done": "已完成"
 			},
-			"analytics": {
-				"allProjects": "所有项目",
-				"chart": "图表",
-				"chartSubtitle": "选择要比较的内容。上方的筛选条件同样适用于此处。",
-				"chartTitle": "自定义图表",
-				"dimensions": {
-					"assignee": "负责人",
-					"label": "标签",
-					"priority": "优先级",
-					"status": "状态"
-				},
-				"kpis": {
-					"completed": "已完成",
-					"open": "未完成任务",
-					"overdue": "已逾期"
-				},
-				"metric": "指标",
-				"none": "无",
-				"period": "最近 30 天",
-				"segment": "细分",
-				"summary": "按{{dimension}}统计的 {{count}} 个任务",
-				"table": "表格",
-				"tabs": {
-					"cycles": "迭代",
-					"intake": "收集箱",
-					"modules": "模块",
-					"overview": "概览",
-					"tasks": "任务"
-				},
-				"tasks": "任务",
-				"title": "分析",
-				"workspaceAnalytics": "工作区分析",
-				"xAxis": "X 轴"
+			"priorities": {
+				"none": "无优先级",
+				"low": "低",
+				"medium": "中",
+				"high": "高",
+				"urgent": "紧急"
 			},
-			"api": {
-				"copied": "已复制",
-				"copy": "复制",
-				"host": "https://margaya.example.com",
-				"reference": "打开 API 参考",
-				"response": "200 OK · 返回创建的任务",
-				"taskTitle": "发布上线检查清单",
-				"title": "创建任务"
+			"labels": {
+				"bug": "缺陷",
+				"feature": "功能",
+				"design": "设计",
+				"docs": "文档"
 			},
-			"auditLog": {
-				"apiKey": "API 密钥",
-				"areas": {
-					"account": "账户",
-					"members": "成员",
-					"projects": "项目",
-					"workspace": "工作区"
+			"sheet": {
+				"properties": "属性",
+				"status": "状态",
+				"priority": "优先级",
+				"assignees": "负责人",
+				"labels": "标签",
+				"startDate": "开始日期",
+				"dueDate": "截止日期",
+				"cycle": "迭代",
+				"estimate": "预估",
+				"description": "描述",
+				"activity": "活动",
+				"close": "关闭",
+				"empty": "无"
+			},
+			"capture": {
+				"placeholder": "添加任务…",
+				"preview": "将在 {{column}} 中创建，附带",
+				"hint": "@成员、#标签和 !优先级会变成标记。按 Enter 创建。"
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "修复登录后的跳转 @adam !high #bug",
+				"newTaskDescription": "用户登录后被带到仪表盘，而不是他们原本要访问的页面。请把他们送回最初的位置。",
+				"createdActivity": "Adam Reyes 创建了此任务",
+				"dueDate": "10月24日",
+				"cycle": "迭代 12",
+				"estimate": "3 点",
+				"tasks": {
+					"onboarding": "编写新手引导清单",
+					"contrast": "检查设置页的颜色对比度",
+					"export": "为报表添加 CSV 导出",
+					"cache": "在服务器端缓存项目列表",
+					"darkMode": "上线文档的深色模式"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "迭代 14",
+				"date": "{{month}}{{day}}日",
+				"months": {
+					"sep": "9月",
+					"oct": "10月",
+					"nov": "11月"
 				},
+				"layout": {
+					"label": "布局",
+					"board": "看板",
+					"list": "列表"
+				},
+				"tasks": {
+					"search": "为帮助中心添加搜索",
+					"invoices": "将发票导出为 CSV",
+					"avatars": "上传头像",
+					"tokens": "轮换 API 令牌",
+					"latency": "缩短仪表盘加载时间",
+					"release": "撰写 2.4 版本发布说明",
+					"a11y": "修复对话框中的焦点顺序",
+					"sitemap": "生成站点地图",
+					"onboarding": "完善新手引导清单"
+				}
+			},
+			"viewList": {
+				"selected": "已选择 {{number}} 项",
+				"select": "选择 {{key}}",
+				"moveToBacklog": "移至待办池",
+				"setDueDate": "设置截止日期",
+				"actions": "操作",
+				"clearSelection": "清除选择"
+			},
+			"viewSpreadsheet": {
+				"task": "任务",
+				"select": "选择 {{key}}",
+				"priorityPicker": "更改优先级…",
 				"columns": {
-					"action": "操作",
-					"actor": "操作者",
-					"target": "对象",
-					"time": "时间"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "创建了 API 密钥",
-						"target": "CI 部署",
-						"time": "刚刚",
-						"type": "API 密钥"
-					},
-					"import": {
-						"action": "导入了任务",
-						"target": "平台 API",
-						"time": "3 天前",
-						"type": "项目"
-					},
-					"integration": {
-						"action": "连接了集成",
-						"target": "Slack · #launch",
-						"time": "4 分钟前",
-						"type": "集成"
-					},
-					"publicBoard": {
-						"action": "发布了公开看板",
-						"target": "网站",
-						"time": "昨天",
-						"type": "项目"
-					},
-					"purge": {
-						"action": "从回收站中永久删除了任务",
-						"target": "移动应用",
-						"time": "2 天前",
-						"type": "项目"
-					},
-					"role": {
-						"action": "更改了成员的角色",
-						"target": "Priya Nair",
-						"time": "3 小时前",
-						"type": "成员"
-					},
-					"webhook": {
-						"action": "修改了 Webhook",
-						"target": "部署通知",
-						"time": "12 分钟前",
-						"type": "Webhook"
-					}
-				},
-				"export": "导出 CSV",
-				"filters": {
-					"allActions": "所有操作",
-					"anyone": "所有人",
-					"anyTime": "任意时间"
-				},
-				"keyActor": "发布机器人",
-				"nav": {
-					"auditLog": "审计日志",
-					"exports": "导出",
-					"general": "常规",
+					"status": "状态",
+					"priority": "优先级",
+					"assignees": "负责人",
 					"labels": "标签",
-					"roles": "角色",
-					"trash": "最近删除",
-					"webhooks": "Webhook"
+					"cycle": "迭代",
+					"dueDate": "截止日期"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "日历模式",
+				"month": "月",
+				"week": "周",
+				"weekends": "显示周末",
+				"today": "今天",
+				"previous": "上一个",
+				"next": "下一个",
+				"monthLabel": "2026年10月",
+				"weekLabel": "2026年10月12日 – 10月18日",
+				"weekdays": {
+					"mon": "周一",
+					"tue": "周二",
+					"wed": "周三",
+					"thu": "周四",
+					"fri": "周五",
+					"sat": "周六",
+					"sun": "周日"
+				}
+			},
+			"viewGantt": {
+				"search": "搜索任务…",
+				"zoomLabel": "缩放",
+				"week": "周",
+				"month": "月",
+				"quarter": "季度",
+				"taskHeader": "任务",
+				"periodStart": "2026年10月12日",
+				"periodEndWeek": "– 2026年11月8日",
+				"periodEndMonth": "– 2027年1月10日",
+				"periodEndQuarter": "– 2027年4月11日",
+				"today": "今天",
+				"range": "{{start}} – {{end}}",
+				"conflict": "依赖冲突"
+			},
+			"palette": {
+				"placeholder": "搜索或跳转…",
+				"placeholderActions": "执行操作…",
+				"typed": "> 状态",
+				"empty": "未找到结果。",
+				"groups": {
+					"thisTask": "此任务",
+					"suggestions": "建议",
+					"commands": "命令"
 				},
-				"settingsTitle": "设置",
-				"subtitle": "查看谁在此工作区中更改了成员、角色、API 密钥、Webhook、集成、设置和项目。",
-				"system": "系统",
-				"title": "审计日志"
+				"items": {
+					"status": "更改状态…",
+					"priority": "更改优先级…",
+					"assignees": "更改负责人…",
+					"labels": "更改标签…",
+					"home": "主页",
+					"inbox": "前往收件箱",
+					"myWork": "我的工作",
+					"createTask": "创建任务",
+					"newSticky": "新建便签",
+					"darkTheme": "深色主题",
+					"shortcuts": "键盘快捷键"
+				},
+				"footer": {
+					"navigate": "导航",
+					"open": "打开"
+				},
+				"prefixes": {
+					"actions": "操作",
+					"tasks": "任务",
+					"people": "成员",
+					"places": "位置"
+				},
+				"statusPicker": "更改状态…",
+				"toast": "状态已更改",
+				"taskDescription": "访客应能在不离开帮助中心的情况下找到答案。为文章建立索引，并在输入时显示最匹配的结果。"
+			},
+			"planning": {
+				"sections": {
+					"tasks": "任务",
+					"cycles": "迭代",
+					"modules": "模块",
+					"intake": "收集箱"
+				},
+				"groups": {
+					"completed": "已完成",
+					"started": "进行中",
+					"unstarted": "未开始",
+					"backlog": "待办池"
+				},
+				"doneOfScope": "已完成 {{done}}/{{scope}}",
+				"points": "{{value}} 点",
+				"pointsTotal": "{{completed}} / {{total}} 点",
+				"estimate": "预估"
 			},
 			"cycles": {
-				"addTasks": "添加任务",
-				"badge": "剩余 5 天",
-				"burndown": "燃尽图",
-				"burnup": "燃起图",
-				"dates": "日期",
-				"end": "10月19日",
-				"ideal": "理想值",
 				"name": "迭代 12",
-				"owner": "所有者",
-				"pending": "剩余任务",
-				"progress": "进度",
 				"range": "10月6日 – 10月19日",
 				"start": "10月6日",
+				"end": "10月19日",
+				"badge": "剩余 5 天",
+				"addTasks": "添加任务",
+				"progress": "进度",
+				"burndown": "燃尽图",
+				"burnup": "燃起图",
+				"pending": "剩余任务",
+				"ideal": "理想值",
+				"tasksLeft": "剩余 {{count}} 个任务",
+				"dates": "日期",
+				"owner": "所有者",
 				"tasks": {
 					"avatars": "缓存头像图片",
-					"export": "为报表添加 CSV 导出",
-					"invite": "审阅邀请邮件文案",
-					"redirect": "修复登录后的跳转",
+					"webhooks": "重试失败的 Webhook",
 					"search": "支持搜索评论内容",
 					"timezone": "按查看者的时区显示截止日期",
-					"webhooks": "重试失败的 Webhook"
-				},
-				"tasksLeft": "剩余 {{count}} 个任务"
+					"invite": "审阅邀请邮件文案",
+					"export": "为报表添加 CSV 导出",
+					"redirect": "修复登录后的跳转"
+				}
 			},
-			"digest": {
-				"due": "到期",
-				"dueHeading": "即将到期与已逾期",
-				"footer": "你收到这封摘要，是因为你选择了订阅。",
-				"from": "Margaya",
-				"manage": "管理通知设置",
-				"mentions": {
-					"mira": "Mira Okafor 提及了你",
-					"sam": "Sam Torres 提及了你"
+			"modules": {
+				"newModule": "新建模块",
+				"list": "列表",
+				"gallery": "画廊",
+				"statuses": {
+					"backlog": "待办池",
+					"planned": "已计划",
+					"in-progress": "进行中",
+					"paused": "已暂停",
+					"completed": "已完成",
+					"cancelled": "已取消"
 				},
-				"mentionsHeading": "2 条新提及",
-				"openInbox": "打开收件箱",
-				"overdue": "已逾期",
-				"subject": "你的每日摘要",
-				"subtitle": "你名下已逾期或将在 7 天内到期的未完成任务，以及收件箱中的新动态。",
-				"tasks": {
-					"redirect": {
-						"due": "10月12日",
-						"project": "网站",
-						"title": "修复登录后的跳转"
+				"items": {
+					"billing": {
+						"name": "计费系统改版",
+						"dates": "9月22日 – 11月14日"
 					},
-					"release": {
-						"due": "10月17日",
-						"project": "团队手册",
-						"title": "起草 10 月版本发布说明"
+					"api": {
+						"name": "公开 API v2",
+						"dates": "10月1日 – 12月12日"
 					},
-					"webhooks": {
-						"due": "10月15日",
-						"project": "平台 API",
-						"title": "重试失败的 Webhook"
+					"onboarding": {
+						"name": "移动端新手引导",
+						"dates": "10月20日开始"
+					},
+					"search": {
+						"name": "搜索",
+						"dates": "8月4日 – 10月31日"
+					},
+					"docs": {
+						"name": "文档站点",
+						"dates": "7月7日 – 9月26日"
+					},
+					"roles": {
+						"name": "自定义角色",
+						"dates": "未设日期"
 					}
-				},
-				"title": "你的每日摘要",
-				"unread": "收件箱中有 4 条未读通知"
-			},
-			"docs": {
-				"access": "工作区",
-				"callout": "自 10 月 22 日起冻结定价页面的改动。",
-				"collab": "Mira 在周四前准备好截图和媒体资料包。",
-				"dependsHeading": "依赖项",
-				"dependsLead": "以下任务完成前，一律不发布：",
-				"edited": "刚刚编辑",
-				"introLead": "新网站将于 10 月 24 日上线。如有问题，请联系",
-				"live": "在线",
-				"mine": "Adam 负责起草公告，并与法务确认措辞。",
-				"newPage": "新建页面",
-				"ownersHeading": "分工",
-				"presence": "正在浏览此页面的人：{{names}}",
-				"projectKey": "WEB",
-				"saved": "已保存",
-				"slashCommands": {
-					"bulletList": "无序列表",
-					"callout": "标注",
-					"codeBlock": "代码块",
-					"divider": "分隔线",
-					"heading1": "标题 1",
-					"heading2": "标题 2",
-					"paragraph": "文本",
-					"quote": "引用",
-					"taskList": "待办列表"
-				},
-				"slashEmpty": "没有命令",
-				"slashGroups": {
-					"insert": "插入",
-					"lists": "列表",
-					"text": "文本"
-				},
-				"slashQuery": "标注",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "发布版本发布说明"
-				},
-				"title": "发布计划",
-				"tree": {
-					"launchPlan": "发布计划",
-					"pressKit": "媒体资料包",
-					"principles": "设计原则",
-					"releaseNotes": "版本发布说明",
-					"runbook": "发布日运行手册"
-				},
-				"treeTitle": "页面"
+				}
 			},
 			"estimates": {
-				"active": "已启用",
 				"system": "点数",
 				"systemHint": "类斐波那契数值",
+				"active": "已启用",
+				"values": "取值",
 				"tasks": {
-					"export": "为报表添加 CSV 导出",
-					"invite": "审阅邀请邮件文案",
 					"redirect": "修复登录后的跳转",
-					"webhooks": "重试失败的 Webhook"
-				},
-				"values": "取值"
-			},
-			"home": {
-				"addLink": "添加链接",
-				"addSticky": "添加便签",
-				"date": "10月14日 星期二 · 9:41",
-				"focus": {
-					"inbox": "收件箱",
-					"myWork": "我的工作",
-					"open": "5 个未完成",
-					"overdue": "1 个已逾期",
-					"stickies": "便签",
-					"stickiesHint": "私人笔记，仅你可见",
-					"unread": "3 条未读"
-				},
-				"greeting": "早上好，{{name}}",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "发布检查清单"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "预发布环境"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "状态页"
-					}
-				},
-				"manageWidgets": "管理小组件",
-				"notes": {
-					"reading": "周四前读完缓存 RFC。",
-					"standup": "10 点站会：演示新的收集箱快捷键。"
-				},
-				"placeholder": "写点笔记，或按 / 使用命令",
-				"quickLinks": "快捷链接",
-				"recentItems": {
-					"page": "发布计划",
-					"project": "网站",
-					"task": "修复登录后的跳转"
-				},
-				"recents": "最近访问",
-				"recentTabs": {
-					"all": "全部",
-					"pages": "页面",
-					"projects": "项目",
-					"tasks": "任务"
-				},
-				"recentTimes": {
-					"page": "1 小时",
-					"project": "2 小时",
-					"task": "10 分钟"
-				},
-				"saving": "正在保存…",
-				"stickies": "便签",
-				"typed": "先找 Mira 确认发布文案，再发出版本发布说明。"
-			},
-			"inbox": {
-				"all": "全部",
-				"archive": "归档",
-				"custom": "自定义…",
-				"items": {
-					"assigned": {
-						"task": "重试失败的 Webhook",
-						"time": "1 小时"
-					},
-					"commented": {
-						"preview": "禁用状态的按钮现在也达标了。",
-						"task": "检查设置页的颜色对比度",
-						"time": "1 天"
-					},
-					"due": {
-						"task": "修复登录后的跳转",
-						"time": "2 小时"
-					},
-					"mention": {
-						"preview": "@adam 周五前能帮忙核对一下合计行吗？",
-						"task": "为报表添加 CSV 导出",
-						"time": "5 分钟"
-					},
-					"moved": {
-						"task": "在服务器端缓存项目列表",
-						"time": "3 小时"
-					}
-				},
-				"markAllRead": "全部标记为已读",
-				"markRead": "标记为已读",
-				"mentions": "提及",
-				"presets": {
-					"oneDay": "1 天",
-					"oneWeek": "1 周",
-					"threeDays": "3 天",
-					"twoWeeks": "2 周"
-				},
-				"refresh": "刷新",
-				"snooze": "稍后提醒",
-				"snoozedToast": "将在明天 9:00 再次提醒",
-				"targets": {
-					"oneDay": "明天 9:00",
-					"oneWeek": "10月21日 9:00",
-					"threeDays": "周五 9:00",
-					"twoWeeks": "10月28日 9:00"
-				},
-				"verbs": {
-					"assigned": "将任务指派给了你",
-					"commented": "发表了评论",
-					"due": "1 天后到期",
-					"mention": "在评论中提及了你",
-					"moved": "将其从“进行中”移到了“审核中”"
+					"export": "为报表添加 CSV 导出",
+					"webhooks": "重试失败的 Webhook",
+					"invite": "审阅邀请邮件文案"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "列",
-					"description": "将此请求作为任务移到看板上。",
-					"title": "接受 {{key}}"
-				},
-				"acceptedBanner": "{{name}} 刚刚将其接受到 {{column}}",
-				"acceptedInto": "位于 {{column}}",
-				"actions": {
-					"accept": "接受",
-					"cancel": "取消",
-					"decline": "拒绝",
-					"openTask": "打开任务",
-					"reopen": "重新打开",
-					"snooze": "稍后提醒"
-				},
-				"closed": "已关闭",
-				"decline": {
-					"description": "请求将被关闭，不会出现在看板上。之后仍可重新打开。",
-					"placeholder": "为什么不推进这项请求？",
-					"reasonHint": "请求者会在通知中看到这段内容。",
-					"reasonLabel": "理由（可选）",
-					"title": "拒绝 {{key}}？",
-					"typed": "不在本季度范围内：我们希望减少干扰，而不是增加。"
-				},
-				"declinedBanner": "{{name}} 刚刚拒绝了此请求",
-				"hints": {
-					"accept": "接受",
-					"decline": "拒绝",
-					"move": "移动",
-					"snooze": "稍后提醒"
-				},
-				"labels": "标签",
 				"newRequest": "新建请求",
 				"open": "未处理",
-				"priority": "优先级",
-				"properties": "属性",
-				"reason": "理由：{{note}}",
-				"requests": {
-					"guests": {
-						"body": "客户会查看我们的公开看板，但反馈只能通过邮件发给我们。如果有访客评论框，所有意见就能集中在一处。",
-						"source": "公开看板",
-						"time": "3 小时前",
-						"title": "允许访客在共享看板上评论"
-					},
-					"invoices": {
-						"body": "财务每个月都要下载发票再粘贴到文档里。如果能在账单页面直接导出 PDF，能省下整整一个下午。",
-						"source": "表单",
-						"time": "1 小时前",
-						"title": "将发票导出为 PDF"
-					},
-					"theme": {
-						"body": "来点小小的庆祝，完成任务会更有乐趣。",
-						"source": "邮件",
-						"time": "20 分钟前",
-						"title": "任务完成时播放彩带动画"
-					},
-					"weeks": {
-						"body": "我们按日历周来做计划。如果日历视图里能显示周数会很有帮助。",
-						"source": "应用内",
-						"time": "昨天",
-						"title": "在日历中显示周数"
-					}
+				"closed": "已关闭",
+				"hints": {
+					"move": "移动",
+					"accept": "接受",
+					"decline": "拒绝",
+					"snooze": "稍后提醒"
+				},
+				"actions": {
+					"accept": "接受",
+					"decline": "拒绝",
+					"snooze": "稍后提醒",
+					"openTask": "打开任务",
+					"cancel": "取消",
+					"reopen": "重新打开"
 				},
 				"status": {
 					"accepted": "已接受",
@@ -9545,402 +9473,512 @@
 					"pending": "待处理"
 				},
 				"submittedBy": "{{name}} 于{{time}}提交",
+				"via": "来自 {{source}}",
+				"acceptedInto": "位于 {{column}}",
+				"acceptedBanner": "{{name}} 刚刚将其接受到 {{column}}",
+				"declinedBanner": "{{name}} 刚刚拒绝了此请求",
+				"reason": "理由：{{note}}",
 				"toast": "{{key}} 已被接受到 {{column}}",
-				"via": "来自 {{source}}"
+				"properties": "属性",
+				"priority": "优先级",
+				"labels": "标签",
+				"accept": {
+					"title": "接受 {{key}}",
+					"description": "将此请求作为任务移到看板上。",
+					"column": "列"
+				},
+				"decline": {
+					"title": "拒绝 {{key}}？",
+					"description": "请求将被关闭，不会出现在看板上。之后仍可重新打开。",
+					"reasonLabel": "理由（可选）",
+					"reasonHint": "请求者会在通知中看到这段内容。",
+					"placeholder": "为什么不推进这项请求？",
+					"typed": "不在本季度范围内：我们希望减少干扰，而不是增加。"
+				},
+				"requests": {
+					"guests": {
+						"title": "允许访客在共享看板上评论",
+						"body": "客户会查看我们的公开看板，但反馈只能通过邮件发给我们。如果有访客评论框，所有意见就能集中在一处。",
+						"time": "3 小时前",
+						"source": "公开看板"
+					},
+					"invoices": {
+						"title": "将发票导出为 PDF",
+						"body": "财务每个月都要下载发票再粘贴到文档里。如果能在账单页面直接导出 PDF，能省下整整一个下午。",
+						"time": "1 小时前",
+						"source": "表单"
+					},
+					"theme": {
+						"title": "任务完成时播放彩带动画",
+						"body": "来点小小的庆祝，完成任务会更有乐趣。",
+						"time": "20 分钟前",
+						"source": "邮件"
+					},
+					"weeks": {
+						"title": "在日历中显示周数",
+						"body": "我们按日历周来做计划。如果日历视图里能显示周数会很有帮助。",
+						"time": "昨天",
+						"source": "应用内"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "内置",
-				"channel": "#launch",
-				"connect": "连接",
-				"connected": "已连接",
+			"inbox": {
+				"all": "全部",
+				"mentions": "提及",
+				"markAllRead": "全部标记为已读",
+				"markRead": "标记为已读",
+				"archive": "归档",
+				"snooze": "稍后提醒",
+				"custom": "自定义…",
+				"presets": {
+					"oneDay": "1 天",
+					"threeDays": "3 天",
+					"oneWeek": "1 周",
+					"twoWeeks": "2 周"
+				},
+				"targets": {
+					"oneDay": "明天 9:00",
+					"threeDays": "周五 9:00",
+					"oneWeek": "10月21日 9:00",
+					"twoWeeks": "10月28日 9:00"
+				},
+				"snoozedToast": "将在明天 9:00 再次提醒",
+				"verbs": {
+					"mention": "在评论中提及了你",
+					"assigned": "将任务指派给了你",
+					"due": "1 天后到期",
+					"moved": "将其从“进行中”移到了“审核中”",
+					"commented": "发表了评论"
+				},
 				"items": {
-					"api": {
-						"detail": "以 OpenAPI 描述",
-						"name": "REST API"
+					"mention": {
+						"task": "为报表添加 CSV 导出",
+						"preview": "@adam 周五前能帮忙核对一下合计行吗？",
+						"time": "5 分钟"
 					},
-					"discord": {
-						"detail": "在频道中推送任务动态",
-						"name": "Discord"
+					"assigned": {
+						"task": "重试失败的 Webhook",
+						"time": "1 小时"
 					},
-					"gitea": {
-						"detail": "Issue、拉取请求、Webhook",
-						"name": "Gitea"
+					"due": {
+						"task": "修复登录后的跳转",
+						"time": "2 小时"
 					},
-					"github": {
-						"detail": "Issue 双向同步",
-						"name": "GitHub"
+					"moved": {
+						"task": "在服务器端缓存项目列表",
+						"time": "3 小时"
 					},
-					"gotify": {
-						"detail": "以推送方式接收通知",
-						"name": "Gotify"
+					"commented": {
+						"task": "检查设置页的颜色对比度",
+						"preview": "禁用状态的按钮现在也达标了。",
+						"time": "1 天"
+					}
+				},
+				"refresh": "刷新"
+			},
+			"home": {
+				"manageWidgets": "管理小组件",
+				"greeting": "早上好，{{name}}",
+				"date": "10月14日 星期二 · 9:41",
+				"focus": {
+					"inbox": "收件箱",
+					"unread": "3 条未读",
+					"myWork": "我的工作",
+					"open": "5 个未完成",
+					"overdue": "1 个已逾期",
+					"stickies": "便签",
+					"stickiesHint": "私人笔记，仅你可见"
+				},
+				"quickLinks": "快捷链接",
+				"addLink": "添加链接",
+				"links": {
+					"release": {
+						"label": "发布检查清单",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "在频道中推送任务动态",
-						"name": "Mattermost"
+					"status": {
+						"label": "状态页",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "面向 AI 智能体的工具",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "以推送方式接收通知",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "在频道中推送任务动态",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "在聊天或话题中推送动态",
-						"name": "Telegram"
+					"staging": {
+						"label": "预发布环境",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "最近访问",
+				"recentTabs": {
+					"all": "全部",
+					"tasks": "任务",
+					"projects": "项目",
+					"pages": "页面"
+				},
+				"recentItems": {
+					"task": "修复登录后的跳转",
+					"page": "发布计划",
+					"project": "网站"
+				},
+				"recentTimes": {
+					"task": "10 分钟",
+					"page": "1 小时",
+					"project": "2 小时"
+				},
+				"stickies": "便签",
+				"addSticky": "添加便签",
+				"placeholder": "写点笔记，或按 / 使用命令",
+				"saving": "正在保存…",
+				"notes": {
+					"standup": "10 点站会：演示新的收集箱快捷键。",
+					"reading": "周四前读完缓存 RFC。"
+				},
+				"typed": "先找 Mira 确认发布文案，再发出版本发布说明。"
+			},
+			"yourWork": {
+				"title": "我的工作",
+				"tabs": {
+					"summary": "概览",
+					"assigned": "已指派",
+					"created": "已创建",
+					"subscribed": "已订阅"
+				},
+				"due": {
+					"today": "今天",
+					"tomorrow": "明天",
+					"overdue": "10月12日",
+					"later": "10月24日"
+				},
+				"tasks": {
+					"redirect": "修复登录后的跳转",
+					"webhooks": "重试失败的 Webhook",
+					"export": "为报表添加 CSV 导出",
+					"onboarding": "编写新手引导清单",
+					"invoices": "将发票导出为 PDF",
+					"weeks": "在日历中显示周数",
+					"release": "起草 10 月版本发布说明",
+					"contrast": "检查设置页的颜色对比度",
+					"cache": "在服务器端缓存项目列表",
+					"roles": "自定义角色：权限矩阵",
+					"demo": "准备迭代演示",
+					"shortcuts": "为分派快捷键编写文档",
+					"retention": "设置审计日志保留期限"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "你的每日摘要",
+				"title": "你的每日摘要",
+				"subtitle": "你名下已逾期或将在 7 天内到期的未完成任务，以及收件箱中的新动态。",
+				"dueHeading": "即将到期与已逾期",
+				"overdue": "已逾期",
+				"due": "到期",
+				"mentionsHeading": "2 条新提及",
+				"unread": "收件箱中有 4 条未读通知",
+				"openInbox": "打开收件箱",
+				"manage": "管理通知设置",
+				"footer": "你收到这封摘要，是因为你选择了订阅。",
+				"tasks": {
+					"redirect": {
+						"title": "修复登录后的跳转",
+						"due": "10月12日",
+						"project": "网站"
 					},
 					"webhooks": {
-						"detail": "向任意端点发送签名 JSON",
-						"name": "Webhook"
+						"title": "重试失败的 Webhook",
+						"due": "10月15日",
+						"project": "平台 API"
+					},
+					"release": {
+						"title": "起草 10 月版本发布说明",
+						"due": "10月17日",
+						"project": "团队手册"
 					}
 				},
-				"subtitle": "将 Margaya 与团队正在使用的工具连接起来。",
-				"title": "集成"
+				"mentions": {
+					"mira": "Mira Okafor 提及了你",
+					"sam": "Sam Torres 提及了你"
+				}
 			},
-			"jira": {
-				"back": "上一步",
-				"cancel": "取消",
-				"column": "列",
-				"contents": "18 条评论、6 个子任务、4 个问题链接",
-				"done": "完成",
-				"dropHint": "将 Jira 导出的 CSV 文件拖放到此处",
-				"extras": "18 条评论、6 个子任务和 4 个问题链接也一并迁移了过来。",
-				"fileName": "jira-export.csv",
-				"importAction": "导入 42 个问题",
-				"importing": "正在导入 42 个问题…",
-				"issueCount": "42 个问题",
-				"jiraStatus": "Jira 状态",
-				"limits": "每个文件最多 5 MB、5,000 个问题。",
-				"next": "下一步",
-				"result": "已导入 42 个任务",
-				"selectFile": "选择文件",
-				"source": "Jira（CSV 导出）",
-				"statuses": {
-					"done": {
-						"meta": "14 个问题",
-						"name": "已完成"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "页面",
+				"tree": {
+					"launchPlan": "发布计划",
+					"pressKit": "媒体资料包",
+					"runbook": "发布日运行手册",
+					"releaseNotes": "版本发布说明",
+					"principles": "设计原则"
+				},
+				"newPage": "新建页面",
+				"live": "在线",
+				"saved": "已保存",
+				"access": "工作区",
+				"edited": "刚刚编辑",
+				"presence": "正在浏览此页面的人：{{names}}",
+				"title": "发布计划",
+				"introLead": "新网站将于 10 月 24 日上线。如有问题，请联系",
+				"ownersHeading": "分工",
+				"mine": "Adam 负责起草公告，并与法务确认措辞。",
+				"collab": "Mira 在周四前准备好截图和媒体资料包。",
+				"slashQuery": "标注",
+				"slashGroups": {
+					"text": "文本",
+					"lists": "列表",
+					"insert": "插入"
+				},
+				"slashCommands": {
+					"paragraph": "文本",
+					"heading1": "标题 1",
+					"heading2": "标题 2",
+					"bulletList": "无序列表",
+					"taskList": "待办列表",
+					"quote": "引用",
+					"callout": "标注",
+					"codeBlock": "代码块",
+					"divider": "分隔线"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "没有命令",
+				"callout": "自 10 月 22 日起冻结定价页面的改动。",
+				"dependsHeading": "依赖项",
+				"dependsLead": "以下任务完成前，一律不发布：",
+				"task": {
+					"key": "WEB-31",
+					"title": "发布版本发布说明"
+				}
+			},
+			"analytics": {
+				"title": "分析",
+				"workspaceAnalytics": "工作区分析",
+				"tabs": {
+					"overview": "概览",
+					"tasks": "任务",
+					"cycles": "迭代",
+					"modules": "模块",
+					"intake": "收集箱"
+				},
+				"allProjects": "所有项目",
+				"period": "最近 30 天",
+				"kpis": {
+					"open": "未完成任务",
+					"completed": "已完成",
+					"overdue": "已逾期"
+				},
+				"chartTitle": "自定义图表",
+				"chartSubtitle": "选择要比较的内容。上方的筛选条件同样适用于此处。",
+				"xAxis": "X 轴",
+				"metric": "指标",
+				"tasks": "任务",
+				"segment": "细分",
+				"none": "无",
+				"chart": "图表",
+				"table": "表格",
+				"dimensions": {
+					"status": "状态",
+					"priority": "优先级",
+					"assignee": "负责人",
+					"label": "标签"
+				},
+				"summary": "按{{dimension}}统计的 {{count}} 个任务"
+			},
+			"auditLog": {
+				"settingsTitle": "设置",
+				"areas": {
+					"account": "账户",
+					"workspace": "工作区",
+					"members": "成员",
+					"projects": "项目"
+				},
+				"nav": {
+					"general": "常规",
+					"labels": "标签",
+					"roles": "角色",
+					"webhooks": "Webhook",
+					"auditLog": "审计日志",
+					"exports": "导出",
+					"trash": "最近删除"
+				},
+				"title": "审计日志",
+				"subtitle": "查看谁在此工作区中更改了成员、角色、API 密钥、Webhook、集成、设置和项目。",
+				"filters": {
+					"anyone": "所有人",
+					"allActions": "所有操作",
+					"anyTime": "任意时间"
+				},
+				"export": "导出 CSV",
+				"columns": {
+					"time": "时间",
+					"actor": "操作者",
+					"action": "操作",
+					"target": "对象"
+				},
+				"apiKey": "API 密钥",
+				"system": "系统",
+				"entries": {
+					"apiKey": {
+						"time": "刚刚",
+						"action": "创建了 API 密钥",
+						"target": "CI 部署",
+						"type": "API 密钥"
 					},
-					"inProgress": {
-						"meta": "9 个问题",
-						"name": "进行中"
+					"integration": {
+						"time": "4 分钟前",
+						"action": "连接了集成",
+						"target": "Slack · #launch",
+						"type": "集成"
 					},
-					"open": {
-						"meta": "14 个问题",
-						"name": "待处理"
+					"webhook": {
+						"time": "12 分钟前",
+						"action": "修改了 Webhook",
+						"target": "部署通知",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 个问题",
-						"name": "代码审查"
+					"role": {
+						"time": "3 小时前",
+						"action": "更改了成员的角色",
+						"target": "Priya Nair",
+						"type": "成员"
+					},
+					"publicBoard": {
+						"time": "昨天",
+						"action": "发布了公开看板",
+						"target": "网站",
+						"type": "项目"
+					},
+					"purge": {
+						"time": "2 天前",
+						"action": "从回收站中永久删除了任务",
+						"target": "移动应用",
+						"type": "项目"
+					},
+					"import": {
+						"time": "3 天前",
+						"action": "导入了任务",
+						"target": "平台 API",
+						"type": "项目"
 					}
 				},
-				"statusesTitle": "状态",
-				"steps": {
-					"import": "导入",
-					"map": "映射",
-					"upload": "上传"
+				"keyActor": "发布机器人"
+			},
+			"trash": {
+				"settings": "设置",
+				"nav": {
+					"general": "常规",
+					"workflow": "工作流",
+					"features": "功能",
+					"integrations": "集成",
+					"visibility": "可见性",
+					"trash": "最近删除"
 				},
-				"title": "从 Jira 导入"
+				"title": "最近删除",
+				"subtitle": "已删除的任务会保留在这里，直到被永久删除。恢复任务时，与它一起删除的子任务也会一并恢复。",
+				"search": "搜索已删除的任务",
+				"emptyTrash": "清空回收站",
+				"restore": "恢复",
+				"deletedBy": "{{name}} 于{{time}}删除",
+				"purgeOn": "将于 {{date}} 永久删除",
+				"empty": "没有已删除的任务",
+				"restored": "任务已恢复",
+				"items": {
+					"pricing": {
+						"title": "更新价格表",
+						"detail": "含 2 个子任务",
+						"time": "2 分钟前",
+						"purge": "11月13日"
+					},
+					"banner": {
+						"title": "移除旧的 Cookie 横幅",
+						"time": "昨天",
+						"purge": "11月12日"
+					},
+					"legacy": {
+						"title": "停用旧版博客主题",
+						"time": "6 天前",
+						"purge": "11月7日"
+					}
+				}
+			},
+			"integrations": {
+				"title": "集成",
+				"subtitle": "将 Margaya 与团队正在使用的工具连接起来。",
+				"connect": "连接",
+				"connected": "已连接",
+				"builtIn": "内置",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "Issue 双向同步"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issue、拉取请求、Webhook"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "在频道中推送任务动态"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "在频道中推送任务动态"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "在聊天或话题中推送动态"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "在频道中推送任务动态"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "以推送方式接收通知"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "以推送方式接收通知"
+					},
+					"webhooks": {
+						"name": "Webhook",
+						"detail": "向任意端点发送签名 JSON"
+					},
+					"api": {
+						"name": "REST API",
+						"detail": "以 OpenAPI 描述"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "面向 AI 智能体的工具"
+					}
+				}
+			},
+			"api": {
+				"title": "创建任务",
+				"host": "https://margaya.example.com",
+				"taskTitle": "发布上线检查清单",
+				"response": "200 OK · 返回创建的任务",
+				"copy": "复制",
+				"copied": "已复制",
+				"reference": "打开 API 参考"
 			},
 			"mcp": {
 				"agent": "智能体",
 				"connected": "已通过 MCP 连接到 Margaya",
 				"placeholder": "向智能体提问…",
-				"prompt": "为上线检查清单创建三个任务",
-				"reply": "已完成。三个任务已添加到“网站”项目的“待办”中。",
 				"send": "发送",
-				"tasks": {
-					"announcement": "撰写上线公告",
-					"monitoring": "设置状态页监控",
-					"pressKit": "准备媒体资料包"
-				},
+				"prompt": "为上线检查清单创建三个任务",
 				"tool": "create_task",
 				"toolDone": "完成",
-				"via": "通过 MCP"
-			},
-			"modules": {
-				"gallery": "画廊",
-				"items": {
-					"api": {
-						"dates": "10月1日 – 12月12日",
-						"name": "公开 API v2"
-					},
-					"billing": {
-						"dates": "9月22日 – 11月14日",
-						"name": "计费系统改版"
-					},
-					"docs": {
-						"dates": "7月7日 – 9月26日",
-						"name": "文档站点"
-					},
-					"onboarding": {
-						"dates": "10月20日开始",
-						"name": "移动端新手引导"
-					},
-					"roles": {
-						"dates": "未设日期",
-						"name": "自定义角色"
-					},
-					"search": {
-						"dates": "8月4日 – 10月31日",
-						"name": "搜索"
-					}
-				},
-				"list": "列表",
-				"newModule": "新建模块",
-				"statuses": {
-					"backlog": "待办池",
-					"cancelled": "已取消",
-					"completed": "已完成",
-					"in-progress": "进行中",
-					"paused": "已暂停",
-					"planned": "已计划"
-				}
-			},
-			"palette": {
-				"empty": "未找到结果。",
-				"footer": {
-					"navigate": "导航",
-					"open": "打开"
-				},
-				"groups": {
-					"commands": "命令",
-					"suggestions": "建议",
-					"thisTask": "此任务"
-				},
-				"items": {
-					"assignees": "更改负责人…",
-					"createTask": "创建任务",
-					"darkTheme": "深色主题",
-					"home": "主页",
-					"inbox": "前往收件箱",
-					"labels": "更改标签…",
-					"myWork": "我的工作",
-					"newSticky": "新建便签",
-					"priority": "更改优先级…",
-					"shortcuts": "键盘快捷键",
-					"status": "更改状态…"
-				},
-				"placeholder": "搜索或跳转…",
-				"placeholderActions": "执行操作…",
-				"prefixes": {
-					"actions": "操作",
-					"people": "成员",
-					"places": "位置",
-					"tasks": "任务"
-				},
-				"statusPicker": "更改状态…",
-				"taskDescription": "访客应能在不离开帮助中心的情况下找到答案。为文章建立索引，并在输入时显示最匹配的结果。",
-				"toast": "状态已更改",
-				"typed": "> 状态"
-			},
-			"planning": {
-				"doneOfScope": "已完成 {{done}}/{{scope}}",
-				"estimate": "预估",
-				"groups": {
-					"backlog": "待办池",
-					"completed": "已完成",
-					"started": "进行中",
-					"unstarted": "未开始"
-				},
-				"points": "{{value}} 点",
-				"pointsTotal": "{{completed}} / {{total}} 点",
-				"sections": {
-					"cycles": "迭代",
-					"intake": "收集箱",
-					"modules": "模块",
-					"tasks": "任务"
-				}
-			},
-			"publicBoard": {
-				"badge": "公开",
-				"cancel": "取消",
-				"close": "关闭",
-				"columns": {
-					"inProgress": "进行中",
-					"planned": "已计划",
-					"shipped": "已发布"
-				},
-				"description": "这是我们接下来要做的事。为你在意的功能投上一票。",
-				"detailsLabel": "详情",
-				"detailsPlaceholder": "补充背景、步骤或示例（可选）",
-				"dialogTitle": "向 {{project}} 发送请求",
-				"downvote": "反对（{{count}}）",
-				"myRequests": "我的请求",
-				"note": "请求经团队审核后才会出现在看板上。",
-				"poweredBy": "由 Margaya 提供支持",
-				"search": "搜索任务",
-				"send": "发送请求",
-				"sent": "请求已发送",
-				"submit": "提交请求",
+				"reply": "已完成。三个任务已添加到“网站”项目的“待办”中。",
+				"via": "通过 MCP",
 				"tasks": {
-					"commentHooks": "新评论 Webhook",
-					"darkMode": "文档深色模式",
-					"export": "报表 CSV 导出",
-					"offline": "移动应用离线模式",
-					"search": "更快的跨项目搜索",
-					"sso": "使用单点登录"
-				},
-				"title": "网站路线图",
-				"titleLabel": "标题",
-				"titlePlaceholder": "你想让团队了解什么？",
-				"typed": "将看板导出为 PDF",
-				"upvote": "赞成（{{count}}）",
-				"votes": "投票"
-			},
-			"trash": {
-				"deletedBy": "{{name}} 于{{time}}删除",
-				"empty": "没有已删除的任务",
-				"emptyTrash": "清空回收站",
-				"items": {
-					"banner": {
-						"purge": "11月12日",
-						"time": "昨天",
-						"title": "移除旧的 Cookie 横幅"
-					},
-					"legacy": {
-						"purge": "11月7日",
-						"time": "6 天前",
-						"title": "停用旧版博客主题"
-					},
-					"pricing": {
-						"detail": "含 2 个子任务",
-						"purge": "11月13日",
-						"time": "2 分钟前",
-						"title": "更新价格表"
-					}
-				},
-				"nav": {
-					"features": "功能",
-					"general": "常规",
-					"integrations": "集成",
-					"trash": "最近删除",
-					"visibility": "可见性",
-					"workflow": "工作流"
-				},
-				"purgeOn": "将于 {{date}} 永久删除",
-				"restore": "恢复",
-				"restored": "任务已恢复",
-				"search": "搜索已删除的任务",
-				"settings": "设置",
-				"subtitle": "已删除的任务会保留在这里，直到被永久删除。恢复任务时，与它一起删除的子任务也会一并恢复。",
-				"title": "最近删除"
-			},
-			"viewCalendar": {
-				"modeLabel": "日历模式",
-				"month": "月",
-				"monthLabel": "2026年10月",
-				"next": "下一个",
-				"previous": "上一个",
-				"today": "今天",
-				"week": "周",
-				"weekdays": {
-					"fri": "周五",
-					"mon": "周一",
-					"sat": "周六",
-					"sun": "周日",
-					"thu": "周四",
-					"tue": "周二",
-					"wed": "周三"
-				},
-				"weekends": "显示周末",
-				"weekLabel": "2026年10月12日 – 10月18日"
-			},
-			"viewGantt": {
-				"conflict": "依赖冲突",
-				"month": "月",
-				"periodEndMonth": "– 2027年1月10日",
-				"periodEndQuarter": "– 2027年4月11日",
-				"periodEndWeek": "– 2026年11月8日",
-				"periodStart": "2026年10月12日",
-				"quarter": "季度",
-				"range": "{{start}} – {{end}}",
-				"search": "搜索任务…",
-				"taskHeader": "任务",
-				"today": "今天",
-				"week": "周",
-				"zoomLabel": "缩放"
-			},
-			"viewList": {
-				"actions": "操作",
-				"clearSelection": "清除选择",
-				"moveToBacklog": "移至待办池",
-				"select": "选择 {{key}}",
-				"selected": "已选择 {{number}} 项",
-				"setDueDate": "设置截止日期"
-			},
-			"views": {
-				"cycle": "迭代 14",
-				"date": "{{month}}{{day}}日",
-				"layout": {
-					"board": "看板",
-					"label": "布局",
-					"list": "列表"
-				},
-				"months": {
-					"nov": "11月",
-					"oct": "10月",
-					"sep": "9月"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "修复对话框中的焦点顺序",
-					"avatars": "上传头像",
-					"invoices": "将发票导出为 CSV",
-					"latency": "缩短仪表盘加载时间",
-					"onboarding": "完善新手引导清单",
-					"release": "撰写 2.4 版本发布说明",
-					"search": "为帮助中心添加搜索",
-					"sitemap": "生成站点地图",
-					"tokens": "轮换 API 令牌"
+					"announcement": "撰写上线公告",
+					"pressKit": "准备媒体资料包",
+					"monitoring": "设置状态页监控"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "负责人",
-					"cycle": "迭代",
-					"dueDate": "截止日期",
-					"labels": "标签",
-					"priority": "优先级",
-					"status": "状态"
-				},
-				"priorityPicker": "更改优先级…",
-				"select": "选择 {{key}}",
-				"task": "任务"
-			},
-			"yourWork": {
-				"due": {
-					"later": "10月24日",
-					"overdue": "10月12日",
-					"today": "今天",
-					"tomorrow": "明天"
-				},
-				"tabs": {
-					"assigned": "已指派",
-					"created": "已创建",
-					"subscribed": "已订阅",
-					"summary": "概览"
-				},
-				"tasks": {
-					"cache": "在服务器端缓存项目列表",
-					"contrast": "检查设置页的颜色对比度",
-					"export": "为报表添加 CSV 导出",
-					"invoices": "将发票导出为 PDF",
-					"onboarding": "编写新手引导清单",
-					"redirect": "修复登录后的跳转",
-					"release": "起草 10 月版本发布说明",
-					"roles": "自定义角色：权限矩阵",
-					"webhooks": "重试失败的 Webhook",
-					"weeks": "在日历中显示周数",
-					"demo": "准备迭代演示",
-					"retention": "设置审计日志保留期限",
-					"shortcuts": "为分派快捷键编写文档"
-				},
-				"title": "我的工作"
 			},
 			"ask": {
 				"title": "问 AI",
@@ -9986,210 +10024,143 @@
 					"pricing": "更新定价页面",
 					"mobileMenu": "修复移动端菜单"
 				}
+			},
+			"jira": {
+				"title": "从 Jira 导入",
+				"source": "Jira（CSV 导出）",
+				"steps": {
+					"upload": "上传",
+					"map": "映射",
+					"import": "导入"
+				},
+				"dropHint": "将 Jira 导出的 CSV 文件拖放到此处",
+				"selectFile": "选择文件",
+				"limits": "每个文件最多 5 MB、5,000 个问题。",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 个问题",
+				"contents": "18 条评论、6 个子任务、4 个问题链接",
+				"statusesTitle": "状态",
+				"jiraStatus": "Jira 状态",
+				"column": "列",
+				"statuses": {
+					"open": {
+						"name": "待处理",
+						"meta": "14 个问题"
+					},
+					"inProgress": {
+						"name": "进行中",
+						"meta": "9 个问题"
+					},
+					"review": {
+						"name": "代码审查",
+						"meta": "5 个问题"
+					},
+					"done": {
+						"name": "已完成",
+						"meta": "14 个问题"
+					}
+				},
+				"next": "下一步",
+				"back": "上一步",
+				"cancel": "取消",
+				"importAction": "导入 42 个问题",
+				"importing": "正在导入 42 个问题…",
+				"result": "已导入 42 个任务",
+				"extras": "18 条评论、6 个子任务和 4 个问题链接也一并迁移了过来。",
+				"done": "完成"
+			},
+			"publicBoard": {
+				"title": "网站路线图",
+				"badge": "公开",
+				"description": "这是我们接下来要做的事。为你在意的功能投上一票。",
+				"search": "搜索任务",
+				"submit": "提交请求",
+				"poweredBy": "由 Margaya 提供支持",
+				"columns": {
+					"planned": "已计划",
+					"inProgress": "进行中",
+					"shipped": "已发布"
+				},
+				"tasks": {
+					"sso": "使用单点登录",
+					"offline": "移动应用离线模式",
+					"export": "报表 CSV 导出",
+					"commentHooks": "新评论 Webhook",
+					"darkMode": "文档深色模式",
+					"search": "更快的跨项目搜索"
+				},
+				"votes": "投票",
+				"upvote": "赞成（{{count}}）",
+				"downvote": "反对（{{count}}）",
+				"close": "关闭",
+				"dialogTitle": "向 {{project}} 发送请求",
+				"titleLabel": "标题",
+				"titlePlaceholder": "你想让团队了解什么？",
+				"detailsLabel": "详情",
+				"detailsPlaceholder": "补充背景、步骤或示例（可选）",
+				"note": "请求经团队审核后才会出现在看板上。",
+				"cancel": "取消",
+				"send": "发送请求",
+				"sent": "请求已发送",
+				"typed": "将看板导出为 PDF",
+				"myRequests": "我的请求"
+			},
+			"plant": {
+				"place": "车间",
+				"site": "1 号工厂",
+				"live": "实时",
+				"order": {
+					"number": "WO-00042",
+					"due": "周五到期",
+					"item": "支架，钢制",
+					"operation": "焊接 · 2 号焊接单元",
+					"progress": "合格 {{done}}/{{total}}",
+					"report": "报工 10 件合格",
+					"pause": "暂停"
+				},
+				"stock": {
+					"title": "库存",
+					"lot": "批次 L-2412-07 · 货架 B-03",
+					"inStock": "库存 {{count}}"
+				},
+				"centers": {
+					"title": "工作中心",
+					"names": {
+						"press": "4 号冲压机",
+						"weld": "2 号焊接单元",
+						"paint": "喷涂线",
+						"cnc": "CNC 2 号机"
+					},
+					"states": {
+						"running": "运行中",
+						"idle": "空闲",
+						"down": "停机"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2 号机：主轴停止",
+					"by": "刚刚由设备信号自动创建"
+				},
+				"toast": "已报工 10 件合格品并入库",
+				"queue": {
+					"title": "2 号焊接单元的后续任务",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "车架，后部",
+							"start": "13:30 开始"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "铰链板",
+							"start": "15:10 开始"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "聊天与 Git 集成、Webhook、文档完善的 REST API、面向智能体的 MCP，以及从 Jira 导入。",
-				"eyebrow": "自动化与连接",
-				"title": "将 Margaya 接入你已在使用的工具。"
-			},
-			"docs": {
-				"description": "实时协作撰写，用斜杠插入内容块，直接在正文中提及任务。",
-				"eyebrow": "文档",
-				"title": "页面就在工作旁边。"
-			},
-			"facts": {
-				"api": {
-					"detail": "基于 OpenAPI 的 REST",
-					"title": "API 与 MCP"
-				},
-				"label": "Margaya 一览",
-				"languages": {
-					"detail": "界面已翻译",
-					"title": "20 种语言"
-				},
-				"openSource": {
-					"detail": "AGPL-3.0 许可",
-					"title": "开源"
-				},
-				"selfHosted": {
-					"detail": "Docker 或 Helm",
-					"title": "自托管"
-				},
-				"singleServer": {
-					"detail": "Redis 可选",
-					"title": "一台服务器就够"
-				},
-				"ai": {
-					"title": "AI 由你做主",
-					"detail": "默认关闭，使用你自己的模型"
-				}
-			},
-			"faq": {
-				"eyebrow": "常见问题",
-				"items": {
-					"api": {
-						"answer": "每个实例都提供以 OpenAPI 描述的 REST API，以及 API 密钥和出站 Webhook。内置的 MCP 端点让 AI 智能体能以授权用户的身份读取和更新任务。",
-						"question": "有 API 吗？能与 AI 智能体配合使用吗？"
-					},
-					"cost": {
-						"answer": "依据 AGPL-3.0 自托管 Margaya 是免费的，包含全部功能。需要在不受 AGPL 条款约束的情况下使用它的企业（例如希望不公开自己的修改），可以购买商业许可。",
-						"question": "费用是多少？"
-					},
-					"data": {
-						"answer": "归你所有。Margaya 只运行在你自己的服务器上，数据不会离开你的基础设施，我们也不会收到任何数据。你可以随时将任务导出为 CSV、Excel 或 JSON。",
-						"question": "我的数据归谁所有？"
-					},
-					"jira": {
-						"answer": "可以。导入 Jira 导出的 CSV 文件，然后将其中的状态、优先级和人员映射到你的项目。Margaya 从不连接你的 Jira 站点，因此无需 Jira 令牌。其他工具可使用通用 CSV 导入。",
-						"question": "我能把工作从 Jira 迁移过来吗？"
-					},
-					"languages": {
-						"answer": "界面提供 20 种语言，每个人都可以选择自己的语言。",
-						"question": "应用支持哪些语言？"
-					},
-					"license": {
-						"answer": "GNU AGPL-3.0。你可以免费使用、修改和托管 Margaya。如果你修改了它并让他人通过网络使用，就需要以同一许可证公开你的修改。如果想在不受这些条款约束的情况下使用 Margaya，例如不公开你的修改或将其集成到闭源产品中，可以获取商业许可。单点登录、审计日志、API 和 MCP 都包含在开源版本中。",
-						"question": "Margaya 采用什么许可证？"
-					},
-					"redis": {
-						"answer": "不需要。单台服务器无需 Redis 即可运行。Redis 是可选的，只有在运行多个 API 实例、并希望实时更新送达每一个实例时才需要。",
-						"question": "我需要 Redis 或其他额外服务吗？"
-					},
-					"selfHost": {
-						"answer": "可以。在单台服务器上用 Docker Compose 运行，或使用官方 Helm Chart 部署到 Kubernetes。你只需要一个应用容器和一个 PostgreSQL 数据库。安装指南涵盖了环境变量、存储和反向代理的配置。",
-						"question": "我可以自己托管 Margaya 吗？"
-					},
-					"ai": {
-						"question": "Margaya 有 AI 吗？默认开启吗？",
-						"answer": "有，但默认不开启。问 AI、构建模式、写作辅助、分拣建议和 AI 智能体都已内置，但在实例管理员连接模型、且工作区开启 AI 之前，它们都处于关闭状态。AI 提出的每项更改都会先展示给你，并且可以撤销。"
-					},
-					"aiData": {
-						"question": "我可以使用哪些 AI 模型？我的数据会去哪里？",
-						"answer": "可以使用 Claude，或任何你自行运行的 OpenAI 兼容模型，例如 Ollama 或 vLLM。在仅本地模式下，任何数据都不会离开你的网络。Margaya 只发送提问者本来就能看到的内容；除非你开启服务器历史，否则不保留任何提示词或回答；并会记录用量以便核算预算。"
-					},
-					"manufacturing": {
-						"question": "我能用 Margaya 管理工厂吗？",
-						"answer": "可以。工作区可以逐个开启物料、库存、采购、生产、质量、维护、销售和服务等应用。它们共享同样的任务、页面、登录和权限。不做生产的团队完全看不到它们。"
-					}
-				},
-				"title": "常见问题，坦诚作答"
-			},
-			"finalCta": {
-				"description": "今天就在你自己的服务器上运行 Margaya，依据 AGPL-3.0 免费开源。",
-				"note": "如果你需要在不受 AGPL 条款约束的情况下使用 Margaya，可以获取商业许可。",
-				"primary": "自行安装",
-				"secondary": "阅读文档",
-				"title": "把时间花在工作上，而不是工具上。"
-			},
-			"manufacturing": {
-				"eyebrow": "面向制造业的 Margaya",
-				"title": "在同一个地方管好整个工厂。",
-				"description": "需要时再开启工厂应用。计划生产任务，在车间完成制造，跟踪库存和批次，把控质量与设备，还能销售并服务你生产的产品。一切都在你自己的服务器上。",
-				"cta": "阅读制造指南",
-				"items": {
-					"plan": {
-						"title": "计划",
-						"body": "带有零部件和工序的物料会生成生产工单，并按每个工作中心的实际工时排产。"
-					},
-					"make": {
-						"title": "制造",
-						"body": "操作员可在手机、平板或共享屏幕上按分步作业指导开始、报工和完成工作。"
-					},
-					"stock": {
-						"title": "库存与批次",
-						"body": "收货、移库和盘点库存，并从供应商到客户追溯每个批次和序列号。"
-					},
-					"quality": {
-						"title": "质量",
-						"body": "记录出现的问题，冻结受影响的物料，并让量具始终保持校准。"
-					},
-					"maintenance": {
-						"title": "设备维护",
-						"body": "快速排除故障，计划预防性维护，随时查看哪些设备正在停机。"
-					},
-					"sell": {
-						"title": "销售与服务",
-						"body": "报价、接单、发货和开票，然后为客户手中的产品提供维修和服务。"
-					},
-					"live": {
-						"title": "实时车间屏幕",
-						"body": "只要有人报工或设备停机，看板、仪表盘和大屏就会立即更新。"
-					},
-					"models": {
-						"title": "3D 模型",
-						"body": "在浏览器中打开 STEP 等 CAD 文件，查看重量和尺寸，并根据零件起草物料清单。"
-					},
-					"ai": {
-						"title": "可选 AI",
-						"body": "在你为某个应用开启之前一直关闭。它根据你的文件和计划起草内容，每项更改都由人审批。"
-					},
-					"server": {
-						"title": "部署在你自己的服务器上",
-						"body": "图纸、价格和生产数据都留在你手中。成本只对有权查看的人显示。"
-					}
-				},
-				"scene": {
-					"caption": "实时车间：一报工，库存就到账。设备一停机，维护工单就自动打开。",
-					"description": "1 号工厂的车间屏幕。操作员在生产工单 WO-00042 上报工 10 件合格品，工单显示合格 42/50，库存从 120 增加到 130。随后 CNC 2 号机自行停机，状态变为停机，并出现维护工单 MO-00017。"
-				},
-				"demo": {
-					"place": "车间",
-					"site": "1 号工厂",
-					"live": "实时",
-					"order": {
-						"number": "WO-00042",
-						"due": "周五到期",
-						"item": "支架，钢制",
-						"operation": "焊接 · 2 号焊接单元",
-						"progress": "合格 {{done}}/{{total}}",
-						"report": "报工 10 件合格",
-						"pause": "暂停"
-					},
-					"stock": {
-						"title": "库存",
-						"lot": "批次 L-2412-07 · 货架 B-03",
-						"inStock": "库存 {{count}}"
-					},
-					"centers": {
-						"title": "工作中心",
-						"names": {
-							"press": "4 号冲压机",
-							"weld": "2 号焊接单元",
-							"paint": "喷涂线",
-							"cnc": "CNC 2 号机"
-						},
-						"states": {
-							"running": "运行中",
-							"idle": "空闲",
-							"down": "停机"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2 号机：主轴停止",
-						"by": "刚刚由设备信号自动创建"
-					},
-					"toast": "已报工 10 件合格品并入库",
-					"queue": {
-						"title": "2 号焊接单元的后续任务",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "车架，后部",
-								"start": "13:30 开始"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "铰链板",
-								"start": "15:10 开始"
-							}
-						}
-					}
-				},
-				"tour": "看看包含哪些功能"
-			},
 			"hero": {
 				"title": "专注规划工作，",
 				"titleAccent": "告别琐碎杂务。",
@@ -10197,382 +10168,474 @@
 				"primaryCta": "立即开始",
 				"secondaryCta": "自托管"
 			},
-			"insight": {
-				"description": "用任务数据生成图表，追踪审计日志，并从回收站恢复任何内容。",
-				"eyebrow": "洞察与信任",
-				"title": "看清发生了什么变化，撤销不该发生的改动。"
-			},
-			"keyboard": {
-				"description": "按 Ctrl K 搜索、跳转和执行命令，其余操作用单个按键即可完成。",
-				"eyebrow": "键盘优先",
-				"title": "一切操作，一键即达。",
-				"groups": {
-					"commandBar": "在命令栏中",
-					"create": "创建",
-					"general": "通用",
-					"navigate": "导航",
-					"task": "当前打开的任务",
-					"views": "切换布局"
+			"facts": {
+				"label": "Margaya 一览",
+				"openSource": {
+					"title": "开源",
+					"detail": "AGPL-3.0 许可"
 				},
-				"items": {
-					"actions": "执行操作",
-					"assignees": "更改负责人",
-					"assignSelf": "将自己设为或取消负责人",
+				"selfHosted": {
+					"title": "自托管",
+					"detail": "Docker 或 Helm"
+				},
+				"languages": {
+					"title": "20 种语言",
+					"detail": "界面已翻译"
+				},
+				"api": {
+					"title": "API 与 MCP",
+					"detail": "基于 OpenAPI 的 REST"
+				}
+			},
+			"views": {
+				"eyebrow": "视图",
+				"title": "一个项目，五种视角。",
+				"description": "看板、列表、电子表格、日历和甘特图共享同一组任务，切换视图从不需要复制工作。",
+				"tabsLabel": "项目布局",
+				"tabs": {
 					"board": "看板",
-					"calendar": "日历",
-					"capture": "在看板或列表中添加任务",
-					"createProject": "创建项目",
-					"createTask": "创建任务",
-					"dueDate": "更改截止日期",
-					"gantt": "甘特图",
-					"help": "显示所有快捷键",
-					"home": "前往主页",
-					"inbox": "打开收件箱",
-					"labels": "更改标签",
 					"list": "列表",
-					"myWork": "前往我的工作",
-					"next": "下一个任务",
-					"open": "打开当前聚焦的任务",
-					"palette": "打开命令栏",
-					"panel": "显示或隐藏侧边面板",
-					"people": "查找成员",
-					"places": "跳转到某个位置",
-					"previous": "上一个任务",
-					"priority": "更改优先级",
-					"search": "搜索",
-					"select": "选择当前聚焦的任务",
 					"spreadsheet": "电子表格",
-					"status": "更改状态",
-					"tasks": "按编号或标题查找任务",
-					"ask": "打开问 AI"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "键盘快捷键",
-				"then": "然后"
+					"calendar": "日历",
+					"gantt": "甘特图"
+				}
 			},
-			"nav": {
-				"closeMenu": "关闭菜单",
-				"docs": "文档",
-				"features": "功能",
-				"getStarted": "立即开始",
-				"github": "GitHub",
-				"home": "Margaya 首页",
+			"plan": {
+				"eyebrow": "规划",
+				"title": "迭代、模块和预估，需要时再用。",
+				"description": "按时间段和主题组织工作，实时查看进度。日常任务依旧轻快如初。"
+			},
+			"ai": {
+				"eyebrow": "AI",
+				"title": "提问。让它构建。由你确认。",
+				"description": "问 AI 根据实时任务作答，附带图表和它引用的任务。构建模式把请求变成更改，由你审阅并确认；智能体则像队友一样承接任务。"
+			},
+			"ownIt": {
+				"eyebrow": "完全掌控",
+				"title": "你的服务器，你的数据，你的规则。",
+				"description": "Margaya 以单个应用容器搭配 PostgreSQL 运行。从一台机器起步，需要时再扩展，所有功能都包含在开源版本中。",
+				"terminalLabel": "使用 Docker Compose 启动 Margaya",
+				"terminalReady": "Margaya 已就绪",
 				"items": {
-					"automate": {
-						"description": "集成、REST API、MCP 和 Jira 导入",
-						"title": "自动化"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "一个应用容器加 PostgreSQL。一台 2 GB 内存的小型服务器就足以起步。"
 					},
-					"docs": {
-						"description": "在工作旁边协作撰写的页面",
-						"title": "文档"
+					"helm": {
+						"title": "Helm Chart",
+						"body": "当一台机器不够用时，使用官方 Chart 部署到 Kubernetes。"
 					},
-					"plan": {
-						"description": "迭代、模块、预估和收集箱",
-						"title": "规划"
+					"redis": {
+						"title": "Redis 可选",
+						"body": "只有在运行多个 API 实例、并希望实时更新送达所有实例时，才需要添加它。"
 					},
+					"trash": {
+						"title": "回收站与恢复",
+						"body": "已删除的任务和项目会在回收站中保留 30 天，一时失手也不会无法挽回。"
+					},
+					"audit": {
+						"title": "审计日志",
+						"body": "查看谁更改了成员、角色、API 密钥和设置，并可筛选历史记录或导出为 CSV。"
+					},
+					"license": {
+						"title": "AGPL-3.0 许可",
+						"body": "包括单点登录在内的所有功能均以 GNU AGPL-3.0 开源。如果你需要在不受 AGPL 条款约束的情况下使用 Margaya，可以获取商业许可。"
+					},
+					"data": {
+						"title": "数据始终属于你",
+						"body": "随时将任务导出为 CSV、Excel 或 JSON。自托管实例不会向我们回传任何数据。"
+					}
+				},
+				"cta": "阅读安装指南"
+			},
+			"faq": {
+				"eyebrow": "常见问题",
+				"title": "常见问题，坦诚作答",
+				"items": {
 					"selfHost": {
-						"description": "Docker、Helm，以及由你掌控的数据库",
-						"title": "自托管"
+						"question": "我可以自己托管 Margaya 吗？",
+						"answer": "可以。在单台服务器上用 Docker Compose 运行，或使用官方 Helm Chart 部署到 Kubernetes。你只需要一个应用容器和一个 PostgreSQL 数据库。安装指南涵盖了环境变量、存储和反向代理的配置。"
+					},
+					"data": {
+						"question": "我的数据归谁所有？",
+						"answer": "归你所有。Margaya 只运行在你自己的服务器上，数据不会离开你的基础设施，我们也不会收到任何数据。你可以随时将任务导出为 CSV、Excel 或 JSON。"
+					},
+					"cost": {
+						"question": "费用是多少？",
+						"answer": "依据 AGPL-3.0 自托管 Margaya 是免费的，包含全部功能。需要在不受 AGPL 条款约束的情况下使用它的企业（例如希望不公开自己的修改），可以购买商业许可。"
+					},
+					"jira": {
+						"question": "我能把工作从 Jira 迁移过来吗？",
+						"answer": "可以。导入 Jira 导出的 CSV 文件，然后将其中的状态、优先级和人员映射到你的项目。Margaya 从不连接你的 Jira 站点，因此无需 Jira 令牌。其他工具可使用通用 CSV 导入。"
+					},
+					"ai": {
+						"question": "Margaya 有 AI 吗？默认开启吗？",
+						"answer": "有，但默认不开启。问 AI、构建模式、写作辅助、分拣建议和 AI 智能体都已内置，但在实例管理员连接模型、且工作区开启 AI 之前，它们都处于关闭状态。AI 提出的每项更改都会先展示给你，并且可以撤销。"
 					},
 					"manufacturing": {
-						"title": "制造",
-						"description": "库存、生产、质量、设备和销售"
+						"question": "我能用 Margaya 管理工厂吗？",
+						"answer": "可以。工作区可以逐个开启物料、库存、采购、生产、质量、维护、销售和服务等应用。它们共享同样的任务、页面、登录和权限。不做生产的团队完全看不到它们。"
+					}
+				}
+			},
+			"finalCta": {
+				"title": "把时间花在工作上，而不是工具上。",
+				"description": "今天就在你自己的服务器上运行 Margaya，依据 AGPL-3.0 免费开源。",
+				"primary": "自行安装",
+				"secondary": "阅读文档",
+				"note": "如果你需要在不受 AGPL 条款约束的情况下使用 Margaya，可以获取商业许可。"
+			},
+			"placeholder": "此部分即将推出。",
+			"prefs": {
+				"label": "偏好设置",
+				"language": "语言",
+				"languageCurrent": "语言：{{language}}",
+				"theme": "主题",
+				"themeCurrent": "主题：{{theme}}",
+				"light": "浅色",
+				"dark": "深色",
+				"system": "跟随系统"
+			},
+			"nav": {
+				"label": "主导航",
+				"home": "Margaya 首页",
+				"features": "功能",
+				"docs": "文档",
+				"github": "GitHub",
+				"signIn": "登录",
+				"getStarted": "立即开始",
+				"openMenu": "打开菜单",
+				"closeMenu": "关闭菜单",
+				"menu": "菜单",
+				"items": {
+					"plan": {
+						"title": "规划",
+						"description": "迭代、模块、预估和收集箱"
 					},
 					"views": {
-						"description": "看板、列表、电子表格、日历和甘特图",
-						"title": "视图"
+						"title": "视图",
+						"description": "看板、列表、电子表格、日历和甘特图"
+					},
+					"docs": {
+						"title": "文档",
+						"description": "在工作旁边协作撰写的页面"
+					},
+					"automate": {
+						"title": "自动化",
+						"description": "集成、REST API、MCP 和 Jira 导入"
 					},
 					"ai": {
 						"title": "AI",
 						"description": "问 AI、构建模式、写作辅助和智能体"
+					},
+					"selfHost": {
+						"title": "自托管",
+						"description": "Docker、Helm，以及由你掌控的数据库"
+					},
+					"manufacturing": {
+						"title": "制造",
+						"description": "库存、生产、质量、设备和销售"
 					}
 				},
-				"label": "主导航",
-				"menu": "菜单",
-				"openMenu": "打开菜单",
-				"signIn": "登录",
 				"explore": "探索",
 				"featuresIntro": "七段简短的 Margaya 导览。每段都有可以亲自上手操作的在线演示。",
 				"newTab": "（在新标签页中打开）",
 				"download": "下载"
 			},
-			"ownIt": {
-				"cta": "阅读安装指南",
-				"description": "Margaya 以单个应用容器搭配 PostgreSQL 运行。从一台机器起步，需要时再扩展，所有功能都包含在开源版本中。",
-				"eyebrow": "完全掌控",
-				"items": {
-					"audit": {
-						"body": "查看谁更改了成员、角色、API 密钥和设置，并可筛选历史记录或导出为 CSV。",
-						"title": "审计日志"
-					},
-					"data": {
-						"body": "随时将任务导出为 CSV、Excel 或 JSON。自托管实例不会向我们回传任何数据。",
-						"title": "数据始终属于你"
-					},
-					"docker": {
-						"body": "一个应用容器加 PostgreSQL。一台 2 GB 内存的小型服务器就足以起步。",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "当一台机器不够用时，使用官方 Chart 部署到 Kubernetes。",
-						"title": "Helm Chart"
-					},
-					"license": {
-						"body": "包括单点登录在内的所有功能均以 GNU AGPL-3.0 开源。如果你需要在不受 AGPL 条款约束的情况下使用 Margaya，可以获取商业许可。",
-						"title": "AGPL-3.0 许可"
-					},
-					"redis": {
-						"body": "只有在运行多个 API 实例、并希望实时更新送达所有实例时，才需要添加它。",
-						"title": "Redis 可选"
-					},
-					"trash": {
-						"body": "已删除的任务和项目会在回收站中保留 30 天，一时失手也不会无法挽回。",
-						"title": "回收站与恢复"
-					}
-				},
-				"terminalLabel": "使用 Docker Compose 启动 Margaya",
-				"terminalReady": "Margaya 已就绪",
-				"title": "你的服务器，你的数据，你的规则。"
-			},
-			"placeholder": "此部分即将推出。",
-			"plan": {
-				"description": "按时间段和主题组织工作，实时查看进度。日常任务依旧轻快如初。",
-				"eyebrow": "规划",
-				"title": "迭代、模块和预估，需要时再用。",
-				"estimates": {
-					"description": "点数、尺码或工时任选。按项目启用后，迭代和模块会自动为你汇总。",
-					"title": "预估，团队用得上就开"
-				}
-			},
-			"publicBoards": {
-				"description": "公开分享看板，无需发放账户即可收集请求和投票。",
-				"eyebrow": "公开看板",
-				"title": "让大家投票决定下一步做什么。"
-			},
-			"triage": {
-				"description": "无需离开收件箱，即可接受、拒绝请求和通知，或设置稍后提醒。",
-				"eyebrow": "分派",
-				"title": "用键盘清空收集箱。",
-				"keys": {
-					"accept": "接受到某一列",
-					"decline": "拒绝并附上理由",
-					"description": "收集箱队列完全支持键盘操作，弹出的对话框与按钮操作一致。",
-					"duplicate": "标记为重复项",
-					"move": "下一个和上一个请求",
-					"open": "打开任务",
-					"snooze": "稍后再提醒",
-					"title": "一个决定，一个按键"
-				}
-			},
-			"views": {
-				"description": "看板、列表、电子表格、日历和甘特图共享同一组任务，切换视图从不需要复制工作。",
-				"eyebrow": "视图",
-				"title": "一个项目，五种视角。",
-				"tabs": {
-					"board": "看板",
-					"calendar": "日历",
-					"gantt": "甘特图",
-					"list": "列表",
-					"spreadsheet": "电子表格"
-				},
-				"tabsLabel": "项目布局"
-			},
-			"yourDay": {
-				"description": "主页小组件、便签、我的工作和每日摘要，让你的待办事项始终一目了然。",
-				"eyebrow": "你的一天",
-				"title": "从属于你的事开始。",
-				"digest": {
-					"description": "选择每天或每周接收一封邮件，汇总即将到期和新增的内容，也可以完全不收。",
-					"title": "用摘要代替信息轰炸"
-				}
-			},
-			"prefs": {
-				"dark": "深色",
-				"label": "偏好设置",
-				"language": "语言",
-				"languageCurrent": "语言：{{language}}",
-				"light": "浅色",
-				"system": "跟随系统",
-				"theme": "主题",
-				"themeCurrent": "主题：{{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "AGPL-3.0 许可",
-					"commercial": "商业许可",
-					"privacy": "隐私",
-					"terms": "条款",
-					"freeForever": "永久免费",
-					"title": "公司"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "页脚",
 				"mission": "规划工作，交付成果，并真正拥有你用来完成工作的工具。",
 				"missionNote": "Margaya 是基于 GNU AGPL-3.0 的开源软件。可部署在你自己的服务器上，包含全部功能。",
 				"product": {
+					"title": "产品",
 					"changelog": "更新日志",
 					"roadmap": "路线图",
-					"download": "桌面应用",
-					"title": "产品"
+					"download": "桌面应用"
 				},
 				"resources": {
-					"api": "API 参考",
+					"title": "资源",
 					"docs": "文档",
+					"api": "API 参考",
 					"guides": "指南",
-					"press": "媒体资料包",
-					"title": "资源"
+					"press": "媒体资料包"
 				},
+				"company": {
+					"title": "公司",
+					"privacy": "隐私",
+					"terms": "条款",
+					"freeForever": "永久免费",
+					"licence": "AGPL-3.0 许可",
+					"commercial": "商业许可",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "专为自托管打造"
-			},
-			"ai": {
-				"eyebrow": "AI",
-				"title": "提问。让它构建。由你确认。",
-				"description": "问 AI 根据实时任务作答，附带图表和它引用的任务。构建模式把请求变成更改，由你审阅并确认；智能体则像队友一样承接任务。",
-				"agents": {
-					"title": "像队友一样工作的智能体",
-					"description": "把任务分配给智能体，并在智能体工作台中跟进。遇到卡点时它会询问真人，写入前会等待批准，还可以按计划运行。"
-				},
-				"privacy": {
-					"title": "默认私密",
-					"description": "在管理员开启之前，AI 始终处于关闭状态，并且由你决定它在哪里运行。",
-					"items": {
-						"model": "Claude，或通过 Ollama、vLLM 运行你自己的模型",
-						"local": "仅本地模式让数据留在你的网络内",
-						"stored": "除非你选择在服务器上保存历史，否则不会存储任何提示词或回答",
-						"budget": "按月和按日设置预算，并附用量台账",
-						"undo": "构建模式做出的每项更改都可以在一小时内撤销"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "阅读 API 参考，或在几分钟内连接你的第一个集成。",
-					"title": "让 Margaya 成为你技术栈的一部分。"
-				},
-				"description": "集成、文档完善的 API 和内置 MCP 端点，全部包含在开源版本中。",
-				"eyebrow": "自动化",
-				"metaDescription": "将 Margaya 连接到 GitHub、Gitea、Slack、Discord、Telegram、Mattermost 和 Webhook，借助文档完善的 REST API 编写脚本，让 AI 智能体通过 MCP 协同工作，并从 Jira 导入。",
-				"metaTitle": "集成、REST API、MCP 和 Jira 导入",
-				"sections": {
-					"api": {
-						"body": "应用中的一切操作都通过同一套有文档的 API 完成。创建 API 密钥，用任何语言编写脚本。",
-						"title": "基于 OpenAPI 的 REST API"
-					},
-					"cleanup": {
-						"body": "为日常工作设置“当、如果、则”规则，例如为新任务分配负责人或添加标签，并按计划归档或关闭长期无进展的任务，还可预览每条规则将影响哪些任务。",
-						"title": "自动化规则"
-					},
-					"integrations": {
-						"body": "关联 GitHub 或 Gitea 的拉取请求，向 Slack、Discord、Telegram 或 Mattermost 发送动态，并通过出站 Webhook 将事件推送到任意 URL。",
-						"title": "集成与 Webhook"
-					},
-					"jira": {
-						"body": "上传 Jira 导出的 CSV，映射状态、优先级和人员，并将子任务、链接和评论一并迁移过来。",
-						"title": "从 Jira 导入"
-					},
-					"mcp": {
-						"body": "每个实例都提供 MCP 端点。智能体会先请求你的授权，然后以你的身份创建和更新任务。",
-						"title": "面向 AI 智能体的 MCP"
-					}
-				},
-				"title": "连接你已在使用的工具。"
-			},
 			"common": {
 				"getStarted": "立即开始",
-				"moreFeatures": "更多功能",
-				"previewLabel": "产品预览",
+				"selfHost": "自托管 Margaya",
 				"readDocs": "阅读文档",
-				"selfHost": "自托管 Margaya"
-			},
-			"docs": {
-				"cta": {
-					"description": "页面功能在每个项目中默认开启。",
-					"title": "让“为什么”紧挨着“做什么”。"
-				},
-				"description": "每个项目都有自己的页面树。协作撰写，关联你提及的任务，并保留每一次更改的历史。",
-				"eyebrow": "文档",
-				"metaDescription": "在项目页面中撰写规格和笔记，实时协作编辑，在正文中提及任务，并保留版本历史和私人草稿。",
-				"metaTitle": "页面：就在任务旁边协作撰写的文档",
-				"sections": {
-					"history": {
-						"body": "恢复早期版本，锁定已完成的页面，并保留只有你能看到的私人页面。",
-						"title": "历史记录、锁定和私人草稿"
-					},
-					"slash": {
-						"body": "输入斜杠即可添加标题、待办列表、标注、表格、代码块或 Mermaid 图表，手不离键盘。",
-						"title": "用斜杠菜单搭建结构"
-					},
-					"tasks": {
-						"body": "在页面中提及某个任务后，该任务会在“提及此任务的页面”中列出这个页面，规格文档一键可达。",
-						"title": "页面与任务双向关联"
-					},
-					"together": {
-						"body": "多人可以同时编辑同一页面，并看到彼此的光标。",
-						"title": "实时协作编辑"
-					}
-				},
-				"title": "规格文档就在它所描述的工作旁边。"
+				"previewLabel": "产品预览",
+				"moreFeatures": "更多功能"
 			},
 			"plan": {
-				"cta": {
-					"description": "所有规划功能默认关闭，直到项目需要时再开启。",
-					"title": "只开启真正有用的功能。"
-				},
-				"description": "迭代、模块、预估和收集箱均按项目启用。需要的团队获得真正的规划能力，不需要的团队则完全看不到它们。",
-				"eyebrow": "规划",
-				"metaDescription": "以限时迭代做规划，用模块组织功能，通过预估衡量工作量，并在收集箱中审核新请求。每个规划工具都可按项目选择启用。",
 				"metaTitle": "用迭代、模块和预估规划工作",
+				"metaDescription": "以限时迭代做规划，用模块组织功能，通过预估衡量工作量，并在收集箱中审核新请求。每个规划工具都可按项目选择启用。",
+				"eyebrow": "规划",
+				"title": "按需规划，恰到好处。",
+				"description": "迭代、模块、预估和收集箱均按项目启用。需要的团队获得真正的规划能力，不需要的团队则完全看不到它们。",
 				"sections": {
 					"cycles": {
-						"body": "迭代的状态由日期决定，无需任何人手动更新。随着工作完成观察燃尽图变化，并一步将未完成的任务带入下一个迭代。",
-						"title": "自动维护状态的迭代"
-					},
-					"estimates": {
-						"body": "可选斐波那契点数、T 恤尺码或小时数。总量会汇总显示在看板上，以及迭代和模块报告中。",
-						"title": "以点数、尺码或工时预估"
-					},
-					"intake": {
-						"body": "请求先在审核队列中等待。在进入看板之前，可以用键盘接受、拒绝、稍后提醒或标记为重复。",
-						"title": "收集箱让看板保持整洁"
+						"title": "自动维护状态的迭代",
+						"body": "迭代的状态由日期决定，无需任何人手动更新。随着工作完成观察燃尽图变化，并一步将未完成的任务带入下一个迭代。"
 					},
 					"modules": {
-						"body": "将同一功能背后的任务归入一个模块，并设置负责人、成员、目标日期和链接。进度会跨列和跨迭代追踪。",
-						"title": "用模块承载更大的工作"
+						"title": "用模块承载更大的工作",
+						"body": "将同一功能背后的任务归入一个模块，并设置负责人、成员、目标日期和链接。进度会跨列和跨迭代追踪。"
+					},
+					"estimates": {
+						"title": "以点数、尺码或工时预估",
+						"body": "可选斐波那契点数、T 恤尺码或小时数。总量会汇总显示在看板上，以及迭代和模块报告中。"
+					},
+					"intake": {
+						"title": "收集箱让看板保持整洁",
+						"body": "请求先在审核队列中等待。在进入看板之前，可以用键盘接受、拒绝、稍后提醒或标记为重复。"
+					},
+					"publicBoards": {
+						"title": "让大家投票决定下一步做什么。",
+						"body": "公开分享看板，无需发放账户即可收集请求和投票。"
 					}
 				},
-				"title": "按需规划，恰到好处。"
+				"cta": {
+					"title": "只开启真正有用的功能。",
+					"description": "所有规划功能默认关闭，直到项目需要时再开启。"
+				},
+				"intakeKeys": {
+					"title": "一个决定，一个按键",
+					"description": "收集箱队列完全支持键盘操作，弹出的对话框与按钮操作一致。",
+					"move": "下一个和上一个请求",
+					"accept": "接受到某一列",
+					"decline": "拒绝并附上理由",
+					"snooze": "稍后再提醒",
+					"duplicate": "标记为重复项",
+					"open": "打开任务"
+				}
+			},
+			"views": {
+				"metaTitle": "看板、列表、电子表格、日历和甘特图视图",
+				"metaDescription": "以看板、列表、电子表格、日历或甘特图查看同一组任务。筛选、分组，并将视图保存给自己或与团队共享。",
+				"eyebrow": "视图",
+				"title": "一组任务，任你选择查看方式。",
+				"description": "无需复制数据即可切换布局。每个视图都会保留自己的筛选、分组和可见属性。",
+				"sections": {
+					"board": {
+						"title": "日常工作用看板和列表",
+						"body": "在列之间拖动卡片，或浏览按状态、负责人或优先级分组的紧凑列表。队友做出更改时，两者都会实时更新。"
+					},
+					"spreadsheet": {
+						"title": "批量编辑用电子表格",
+						"body": "逐行直接编辑属性，无需逐个打开任务。"
+					},
+					"timeline": {
+						"title": "管理日期用日历和甘特图",
+						"body": "在日历上把任务拖到另一天即可改期。在甘特图上，可以从周缩放到季度，并顺着连线追踪相互依赖的任务。"
+					},
+					"saved": {
+						"title": "每天查看的列表，保存为视图",
+						"body": "可按任意属性筛选，包括“本周”或“已逾期”等相对日期。结果可私下保存或共享；“我”始终指打开视图的那个人。"
+					},
+					"home": {
+						"title": "从属于你的事开始。",
+						"body": "主页小组件、便签、我的工作和每日摘要，让你的待办事项始终一目了然。"
+					},
+					"digest": {
+						"title": "用摘要代替信息轰炸",
+						"body": "选择每天或每周接收一封邮件，汇总即将到期和新增的内容，也可以完全不收。"
+					},
+					"keyboard": {
+						"title": "一切操作，一键即达。",
+						"body": "按 Ctrl K 搜索、跳转和执行命令，其余操作用单个按键即可完成。"
+					}
+				},
+				"cta": {
+					"title": "根据问题选择合适的布局。",
+					"description": "所有视图都包含在开源版本中。"
+				},
+				"shortcuts": {
+					"label": "键盘快捷键",
+					"modifier": "Ctrl",
+					"then": "然后",
+					"groups": {
+						"general": "通用",
+						"commandBar": "在命令栏中",
+						"create": "创建",
+						"views": "切换布局",
+						"navigate": "导航",
+						"task": "当前打开的任务"
+					},
+					"items": {
+						"palette": "打开命令栏",
+						"search": "搜索",
+						"panel": "显示或隐藏侧边面板",
+						"inbox": "打开收件箱",
+						"help": "显示所有快捷键",
+						"ask": "打开问 AI",
+						"actions": "执行操作",
+						"tasks": "按编号或标题查找任务",
+						"people": "查找成员",
+						"places": "跳转到某个位置",
+						"capture": "在看板或列表中添加任务",
+						"createTask": "创建任务",
+						"createProject": "创建项目",
+						"board": "看板",
+						"list": "列表",
+						"spreadsheet": "电子表格",
+						"calendar": "日历",
+						"gantt": "甘特图",
+						"next": "下一个任务",
+						"previous": "上一个任务",
+						"open": "打开当前聚焦的任务",
+						"select": "选择当前聚焦的任务",
+						"home": "前往主页",
+						"myWork": "前往我的工作",
+						"status": "更改状态",
+						"priority": "更改优先级",
+						"assignees": "更改负责人",
+						"labels": "更改标签",
+						"dueDate": "更改截止日期",
+						"assignSelf": "将自己设为或取消负责人"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "页面：就在任务旁边协作撰写的文档",
+				"metaDescription": "在项目页面中撰写规格和笔记，实时协作编辑，在正文中提及任务，并保留版本历史和私人草稿。",
+				"eyebrow": "文档",
+				"title": "规格文档就在它所描述的工作旁边。",
+				"description": "每个项目都有自己的页面树。协作撰写，关联你提及的任务，并保留每一次更改的历史。",
+				"sections": {
+					"together": {
+						"title": "实时协作编辑",
+						"body": "多人可以同时编辑同一页面，并看到彼此的光标。"
+					},
+					"slash": {
+						"title": "用斜杠菜单搭建结构",
+						"body": "输入斜杠即可添加标题、待办列表、标注、表格、代码块或 Mermaid 图表，手不离键盘。"
+					},
+					"tasks": {
+						"title": "页面与任务双向关联",
+						"body": "在页面中提及某个任务后，该任务会在“提及此任务的页面”中列出这个页面，规格文档一键可达。"
+					},
+					"history": {
+						"title": "历史记录、锁定和私人草稿",
+						"body": "恢复早期版本，锁定已完成的页面，并保留只有你能看到的私人页面。"
+					}
+				},
+				"cta": {
+					"title": "让“为什么”紧挨着“做什么”。",
+					"description": "页面功能在每个项目中默认开启。"
+				}
+			},
+			"automate": {
+				"metaTitle": "集成、REST API、MCP 和 Jira 导入",
+				"metaDescription": "将 Margaya 连接到 GitHub、Gitea、Slack、Discord、Telegram、Mattermost 和 Webhook，借助文档完善的 REST API 编写脚本，让 AI 智能体通过 MCP 协同工作，并从 Jira 导入。",
+				"eyebrow": "自动化",
+				"title": "连接你已在使用的工具。",
+				"description": "集成、文档完善的 API 和内置 MCP 端点，全部包含在开源版本中。",
+				"sections": {
+					"integrations": {
+						"title": "集成与 Webhook",
+						"body": "关联 GitHub 或 Gitea 的拉取请求，向 Slack、Discord、Telegram 或 Mattermost 发送动态，并通过出站 Webhook 将事件推送到任意 URL。"
+					},
+					"api": {
+						"title": "基于 OpenAPI 的 REST API",
+						"body": "应用中的一切操作都通过同一套有文档的 API 完成。创建 API 密钥，用任何语言编写脚本。"
+					},
+					"mcp": {
+						"title": "面向 AI 智能体的 MCP",
+						"body": "每个实例都提供 MCP 端点。智能体会先请求你的授权，然后以你的身份创建和更新任务。"
+					},
+					"jira": {
+						"title": "从 Jira 导入",
+						"body": "上传 Jira 导出的 CSV，映射状态、优先级和人员，并将子任务、链接和评论一并迁移过来。"
+					},
+					"cleanup": {
+						"title": "自动化规则",
+						"body": "为日常工作设置“当、如果、则”规则，例如为新任务分配负责人或添加标签，并按计划归档或关闭长期无进展的任务，还可预览每条规则将影响哪些任务。"
+					}
+				},
+				"cta": {
+					"title": "让 Margaya 成为你技术栈的一部分。",
+					"description": "阅读 API 参考，或在几分钟内连接你的第一个集成。"
+				}
+			},
+			"ai": {
+				"metaTitle": "AI 助手、构建模式和智能体",
+				"metaDescription": "就你的工作提问并从实时数据中获得答案，让构建模式提出由你确认的更改，借助 AI 写作，并把任务分配给 AI 智能体——使用你自己的模型，AI 默认关闭。",
+				"eyebrow": "AI",
+				"title": "一个懂你工作的助手。",
+				"description": "问 AI、构建模式、写作辅助和智能体，全部包含在开源版本中，运行在你选择的模型上。",
+				"sections": {
+					"ask": {
+						"title": "问 AI",
+						"body": "用日常语言提问，从实时任务中获得答案，并附带数量统计、图表，以及它引用的任务和页面链接。用 @ 提及任务、页面或成员，附加文件，或直接语音输入。"
+					},
+					"build": {
+						"title": "构建模式",
+						"body": "描述一项更改，比如一个包含三个任务的项目，或一个分配给 Mia 的任务。你可以看到它读取了什么、如何推理，编辑拟议的更改并确认，且可在一小时内撤销其中任意一项。"
+					},
+					"writing": {
+						"title": "写作辅助",
+						"body": "改进、缩短、翻译描述或评论，或调整其语气；获取标题建议、总结任务，或在页面中添加 AI 块。"
+					},
+					"triage": {
+						"title": "分拣与简报",
+						"body": "为新工作获取标签和优先级建议，发现重复项，用描述的方式筛选看板，并获取未读收件箱的摘要或某个迭代的简报。"
+					},
+					"agents": {
+						"title": "AI 智能体",
+						"body": "智能体是可以分配任务的成员。遇到卡点时会询问真人，写入前等待批准，可按计划运行，还能使用你连接的其他 MCP 服务器中的工具。"
+					},
+					"privacy": {
+						"title": "你的模型，你的规则",
+						"body": "在管理员开启之前，AI 一直处于关闭状态。使用 Claude 或本地模型，让数据留在你的网络内，设置预算；除非你愿意，否则不保留任何提示词或回答。"
+					}
+				},
+				"cta": {
+					"title": "准备好了再开启 AI。",
+					"description": "阅读 AI 设置指南，或在你自己的工作区中试用问 AI。"
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "按照安装指南操作，在你自己的服务器上运行 Margaya。",
-					"title": "几分钟即可运行起来。"
-				},
-				"description": "一个应用容器加 PostgreSQL。包含全部功能，没有功能限制，也不会向我们回传任何数据。",
-				"eyebrow": "自托管",
-				"metaDescription": "使用 Docker Compose 在你自己的服务器上运行 Margaya，或通过 Helm 部署到 Kubernetes。只需 PostgreSQL，Redis 可选，采用 AGPL-3.0 许可，并提供回收站、审计日志和完整导出。",
 				"metaTitle": "使用 Docker 或 Helm 自托管 Margaya",
+				"metaDescription": "使用 Docker Compose 在你自己的服务器上运行 Margaya，或通过 Helm 部署到 Kubernetes。只需 PostgreSQL，Redis 可选，采用 AGPL-3.0 许可，并提供回收站、审计日志和完整导出。",
+				"eyebrow": "自托管",
+				"title": "自己运行，一切尽在掌握。",
+				"description": "一个应用容器加 PostgreSQL。包含全部功能，没有功能限制，也不会向我们回传任何数据。",
 				"sections": {
 					"deploy": {
-						"body": "从单台服务器上的 Docker Compose 起步，或将官方 Helm Chart 部署到 Kubernetes。",
-						"title": "Docker Compose 或 Helm"
-					},
-					"ownership": {
-						"body": "将任务导出为 CSV、Excel 或 JSON，使用你自己的 OIDC 提供商登录，并把备份存放在任何你喜欢的地方。",
-						"title": "数据采用开放格式"
-					},
-					"safety": {
-						"body": "已删除的工作会在回收站中保留 30 天，审计日志则记录谁更改了成员、角色、密钥和设置。",
-						"title": "回收站与审计日志"
+						"title": "Docker Compose 或 Helm",
+						"body": "从单台服务器上的 Docker Compose 起步，或将官方 Helm Chart 部署到 Kubernetes。"
 					},
 					"scale": {
-						"body": "单个实例只需要 PostgreSQL。只有当多个 API 实例需要共享实时更新时，才需要添加 Redis。",
-						"title": "先用单台服务器，扩展时再加 Redis"
+						"title": "先用单台服务器，扩展时再加 Redis",
+						"body": "单个实例只需要 PostgreSQL。只有当多个 API 实例需要共享实时更新时，才需要添加 Redis。"
+					},
+					"safety": {
+						"title": "回收站与审计日志",
+						"body": "已删除的工作会在回收站中保留 30 天，审计日志则记录谁更改了成员、角色、密钥和设置。"
+					},
+					"ownership": {
+						"title": "数据采用开放格式",
+						"body": "将任务导出为 CSV、Excel 或 JSON，使用你自己的 OIDC 提供商登录，并把备份存放在任何你喜欢的地方。"
 					}
 				},
-				"title": "自己运行，一切尽在掌握。"
+				"cta": {
+					"title": "几分钟即可运行起来。",
+					"description": "按照安装指南操作，在你自己的服务器上运行 Margaya。"
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "制造：生产、库存、质量与维护",
@@ -10626,186 +10689,6 @@
 					"title": "用示例工厂试一试。",
 					"description": "创建一个制造工作区，填入示例数据，在添加你自己的数据之前先四处看看。"
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "所有视图都包含在开源版本中。",
-					"title": "根据问题选择合适的布局。"
-				},
-				"description": "无需复制数据即可切换布局。每个视图都会保留自己的筛选、分组和可见属性。",
-				"eyebrow": "视图",
-				"metaDescription": "以看板、列表、电子表格、日历或甘特图查看同一组任务。筛选、分组，并将视图保存给自己或与团队共享。",
-				"metaTitle": "看板、列表、电子表格、日历和甘特图视图",
-				"sections": {
-					"board": {
-						"body": "在列之间拖动卡片，或浏览按状态、负责人或优先级分组的紧凑列表。队友做出更改时，两者都会实时更新。",
-						"title": "日常工作用看板和列表"
-					},
-					"saved": {
-						"body": "可按任意属性筛选，包括“本周”或“已逾期”等相对日期。结果可私下保存或共享；“我”始终指打开视图的那个人。",
-						"title": "每天查看的列表，保存为视图"
-					},
-					"spreadsheet": {
-						"body": "逐行直接编辑属性，无需逐个打开任务。",
-						"title": "批量编辑用电子表格"
-					},
-					"timeline": {
-						"body": "在日历上把任务拖到另一天即可改期。在甘特图上，可以从周缩放到季度，并顺着连线追踪相互依赖的任务。",
-						"title": "管理日期用日历和甘特图"
-					}
-				},
-				"title": "一组任务，任你选择查看方式。"
-			},
-			"ai": {
-				"metaTitle": "AI 助手、构建模式和智能体",
-				"metaDescription": "就你的工作提问并从实时数据中获得答案，让构建模式提出由你确认的更改，借助 AI 写作，并把任务分配给 AI 智能体——使用你自己的模型，AI 默认关闭。",
-				"eyebrow": "AI",
-				"title": "一个懂你工作的助手。",
-				"description": "问 AI、构建模式、写作辅助和智能体，全部包含在开源版本中，运行在你选择的模型上。",
-				"sections": {
-					"ask": {
-						"title": "问 AI",
-						"body": "用日常语言提问，从实时任务中获得答案，并附带数量统计、图表，以及它引用的任务和页面链接。用 @ 提及任务、页面或成员，附加文件，或直接语音输入。"
-					},
-					"build": {
-						"title": "构建模式",
-						"body": "描述一项更改，比如一个包含三个任务的项目，或一个分配给 Mia 的任务。你可以看到它读取了什么、如何推理，编辑拟议的更改并确认，且可在一小时内撤销其中任意一项。"
-					},
-					"writing": {
-						"title": "写作辅助",
-						"body": "改进、缩短、翻译描述或评论，或调整其语气；获取标题建议、总结任务，或在页面中添加 AI 块。"
-					},
-					"triage": {
-						"title": "分拣与简报",
-						"body": "为新工作获取标签和优先级建议，发现重复项，用描述的方式筛选看板，并获取未读收件箱的摘要或某个迭代的简报。"
-					},
-					"agents": {
-						"title": "AI 智能体",
-						"body": "智能体是可以分配任务的成员。遇到卡点时会询问真人，写入前等待批准，可按计划运行，还能使用你连接的其他 MCP 服务器中的工具。"
-					},
-					"privacy": {
-						"title": "你的模型，你的规则",
-						"body": "在管理员开启之前，AI 一直处于关闭状态。使用 Claude 或本地模型，让数据留在你的网络内，设置预算；除非你愿意，否则不保留任何提示词或回答。"
-					}
-				},
-				"cta": {
-					"title": "准备好了再开启 AI。",
-					"description": "阅读 AI 设置指南，或在你自己的工作区中试用问 AI。"
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "输入任务时带上 @成员、!优先级 和 #标签，Margaya 会自动把它们变成属性。",
-				"description": "演示：光标在“待办”的快速添加栏中输入“修复登录后的跳转 @adam !high #bug”。随即出现 Adam Reyes、高优先级和 bug 标签的标记。按 Enter 后任务被添加到“待办”。任务被拖到“进行中”，点击后打开任务面板，显示其状态、优先级、负责人和标签。"
-			},
-			"analytics": {
-				"caption": "按状态、优先级、负责人或标签对任务分组，图表随即重新生成。",
-				"description": "演示：在“分析”中，一张自定义图表按优先级显示任务。光标打开 X 轴菜单并选择“状态”。柱形重新生成，显示待办池、待办、进行中、审核中和已完成的数量。"
-			},
-			"api": {
-				"caption": "应用中的每个操作都是一个有文档的 REST 调用，并以 OpenAPI 描述。",
-				"description": "一条创建任务的 curl 命令：向 /api/task/ 加项目 ID 发送 POST 请求，使用 API 密钥作为 Bearer 令牌，JSON 请求体包含标题、描述、优先级和状态。响应返回创建好的任务。"
-			},
-			"auditLog": {
-				"caption": "成员、角色、密钥、Webhook 和集成的每一次变更都有据可查。",
-				"description": "演示：工作区审计日志列出时间、操作者、操作和对象。新条目出现在最上方：创建了一个 API 密钥、连接了 Slack、一个 API 密钥修改了 Webhook。"
-			},
-			"cycles": {
-				"caption": "迭代实时展示进度：完成一个任务，燃尽图立刻随之变化。",
-				"description": "演示：“网站”项目的迭代 12 页面。任务按状态列出，旁边的迭代侧栏显示 55% 的进度、30 点中的 16 点，以及一条对照理想线逐步绘制的燃尽图。光标打开“缓存头像图片”的状态并选择“已完成”。任务移入“已完成”分组，进度升至 64%，图表降到剩余 4 个任务。"
-			},
-			"digest": {
-				"caption": "每日摘要，通过邮件送达。",
-				"description": "一封标题为“你的每日摘要”的邮件预览：Studio North 工作区中有两个即将到期和一个已逾期的任务、两条新提及和四条未读通知，并附有“打开收件箱”按钮。"
-			},
-			"docs": {
-				"caption": "多人协作撰写，用斜杠插入标注，粘贴任务链接即可生成实时标记。",
-				"description": "演示：“发布计划”页面已打开，左侧是项目的页面树，顶部的在线状态显示 Mira Okafor。Adam 在一个段落中输入，同时带有名字标签的 Mira 的光标在另一个段落中输入。Adam 输入斜杠，将菜单筛选到“标注”，插入一个信息标注。接着他粘贴一个任务链接，链接变成显示任务编号和标题的标记。"
-			},
-			"docsSlash": {
-				"caption": "输入斜杠即可插入标题、列表、表格、代码或标注。",
-				"description": "演示：Adam 在空行中输入斜杠，打开包含“文本”“列表”和“插入”分组的块菜单。他将菜单筛选到“标注”并按 Enter，一个信息标注随即出现，可以直接输入内容。"
-			},
-			"docsTasks": {
-				"caption": "粘贴任务链接，即可变成显示任务编号、标题和状态的标记。",
-				"description": "演示：Adam 在句末粘贴一个任务链接，它变成显示 WEB-31 及其标题的标记。将指针悬停在标记上，会显示包含负责人、状态和优先级的预览。"
-			},
-			"docsTogether": {
-				"caption": "两个人，一个页面，零冲突：每处编辑都在输入时实时呈现。",
-				"description": "演示：在“发布计划”页面上，Adam 在一个段落中输入，与此同时带有名字标签的 Mira Okafor 的光标在另一个段落中输入。顶部栏的在线状态显示谁正在浏览此页面。"
-			},
-			"estimates": {
-				"caption": "预估以标记形式显示在任务上，并在迭代和模块中自动汇总。",
-				"description": "一套取值为 1、2、3、5、8 和 13 的点数预估体系，以及四个带点数标记的任务。汇总显示已完成 26 点中的 13 点。"
-			},
-			"home": {
-				"caption": "在主页开启新的一天：快捷链接、最近访问和只属于你的便签。",
-				"description": "演示：主页向 Adam Reyes 问好，显示收件箱、我的工作和便签的快捷入口，以及快捷链接和最近访问。光标滚动到便签区域，新建一张便签并输入一条笔记。"
-			},
-			"inbox": {
-				"caption": "收件箱集中管理所有通知：能等的稍后提醒，其余标为已读。",
-				"description": "演示：收件箱中有五条通知，其中三条未读。光标将 Jonas Berg 的指派通知设为明天再提醒，它随即从列表中消失。接着把 Mira Okafor 的提及标为已读，未读数随之减少。"
-			},
-			"intake": {
-				"caption": "用键盘分派请求：J 和 K 移动，A 接受，D 拒绝。",
-				"description": "演示：“网站”项目的收集箱队列中有四个请求。J 和 K 移动选中项。按 A 打开接受对话框，“将发票导出为 PDF”被接受到“待办”。按 J 继续，按 D 打开拒绝对话框，输入理由后，“任务完成时播放彩带动画”连同该理由一起被拒绝。"
-			},
-			"integrations": {
-				"caption": "Git 托管、聊天、推送通知、Webhook、REST API 和 MCP。",
-				"description": "演示：集成网格中列出 GitHub、Gitea、Slack、Discord、Telegram、Mattermost、ntfy、Gotify、Webhook、REST API 和 MCP，以及各自的状态。光标将 Slack 连接到 #launch 频道。"
-			},
-			"jira": {
-				"caption": "从 Jira 迁移？上传它导出的 CSV，映射状态，然后导入即可。",
-				"description": "演示：将 Jira 的 CSV 导出文件拖入导入对话框，读取到 42 个问题。在映射步骤中，Code Review 被映射到“审核中”列。导入运行完成，提示已导入 42 个任务。"
-			},
-			"mcp": {
-				"caption": "通过 MCP 连接 AI 智能体，它就能和你处理同样的任务。",
-				"description": "演示：在通过 MCP 连接到 Margaya 的智能体对话中，有人请它为发布清单创建三个任务。智能体调用了三次 create_task，这些任务带着“via MCP”徽章出现在看板的“待办”中。"
-			},
-			"modules": {
-				"caption": "模块用来组织较大的工作，每个模块都有负责人、日期和进度。",
-				"description": "演示：模块页面列出六个模块，附带进度环、状态标记和负责人头像。光标切换到画廊布局，每个模块都显示进度条，随后将“移动端新手引导”从“已计划”改为“进行中”。"
-			},
-			"palette": {
-				"caption": "Ctrl K 可以执行任何命令。这里无需鼠标就修改了当前任务的状态。",
-				"description": "演示：在侧边面板中打开一个任务后，按 Ctrl K 打开命令栏。输入“> status”将范围缩小到操作，并显示此任务的“更改状态…”。按 Enter 打开状态选择器，按下箭头移到“进行中”，再按 Enter 应用。提示框确认“状态已更改”。"
-			},
-			"publicBoard": {
-				"caption": "访客为重要的事投票并提交请求，由你的团队先行审核。",
-				"description": "演示：一个公开路线图看板，包含“已计划”“进行中”和“已发布”三列。随着访客投票，票数不断增加。光标打开一个任务并投出赞成票，然后提交请求“将看板导出为 PDF”，出现“请求已发送”提示。"
-			},
-			"trash": {
-				"caption": "误删了？一键恢复任务及其子任务。",
-				"description": "演示：项目的“最近删除”页面列出一个已删除的任务，以及删除者和删除时间。光标点击“恢复”，出现“任务已恢复”提示；回到看板上，任务又回到了“待办”。"
-			},
-			"viewBoard": {
-				"caption": "把卡片拖到另一列，状态随之更新。",
-				"description": "演示：在“网站”看板上，卡片“轮换 API 令牌”从“进行中”被拖到“审核中”。"
-			},
-			"viewCalendar": {
-				"caption": "把任务拖到另一天即可改期，再切换到周视图细看。",
-				"description": "演示：在 10 月日历上，“修复对话框中的焦点顺序”从 10 月 14 日被拖到 10 月 16 日。随后日历从月视图切换到周视图，显示 10 月 12 日这一周以及每个任务的负责人。"
-			},
-			"viewGantt": {
-				"caption": "缩小视图、追踪依赖关系，拉伸横条即可调整日期。",
-				"description": "演示：甘特图从周视图缩放到月视图。一条连线从“轮换 API 令牌”指向被它阻塞的任务“撰写 2.4 版本发布说明”。第一个横条的末端被向后拖了两天，导致它在被阻塞任务开始之后才结束：连线变红，任务列表也标出了冲突。"
-			},
-			"viewList": {
-				"caption": "按状态分组，折叠已完成的内容，选中多个任务一次性修改。",
-				"description": "演示：在按状态分组的列表布局中，“已完成”分组处于折叠状态。通过复选框选中两个进行中的任务，工具栏随即出现，可同时对两者执行操作。随后“已完成”分组重新展开。"
-			},
-			"viewSpreadsheet": {
-				"caption": "每个属性都是一个可以直接编辑的单元格。",
-				"description": "演示：在电子表格布局中，点击“缩短仪表盘加载时间”的优先级单元格，打开优先级选择器，“中”被改为“紧急”。"
-			},
-			"yourWork": {
-				"caption": "“我的工作”汇集了指派给你的、你创建的以及你关注的任务。",
-				"description": "演示：“我的工作”页面。光标依次切换“已指派”“已创建”和“已订阅”标签页，每个标签页都列出跨项目的任务及其状态、优先级和截止日期。"
-			},
-			"ask": {
-				"caption": "先就工作提问，再让构建模式完成更改。由你确认。",
-				"description": "演示：网站看板，问 AI 对话已打开。有人询问是什么阻塞了当前迭代。助手列出它读取的内容，思考两秒后回答：WEB-5 和 WEB-6 被阻塞，且 WEB-5 没有负责人。切换到构建模式后，对方让它把 WEB-5 分配给 Mira。助手提出更改，对方确认，卡片显示“完成”和“撤销”，Mira 的头像出现在 WEB-5 上。"
 			}
 		}
 	},

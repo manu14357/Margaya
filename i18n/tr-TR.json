@@ -9168,547 +9168,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@kişi, #etiket ve !öncelik çipe dönüşür. Oluşturmak için Enter.",
-				"placeholder": "Görev ekle…",
-				"preview": "{{column}} içinde şunlarla oluşturulur:"
+		"scenes": {
+			"hero": {
+				"caption": "Görevi @kişi, !öncelik ve #etiket ile yazın, Margaya bunları özelliklere dönüştürsün.",
+				"description": "Demo: imleç Yapılacak sütununun hızlı ekleme çubuğuna “Giriş yönlendirmesini düzelt @adam !high #bug” yazıyor. Adam Reyes, Yüksek öncelik ve bug etiketi için çipler beliriyor. Enter görevi Yapılacak'a ekliyor. Görev Devam ediyor sütununa sürükleniyor ve bir tıklama; durumu, önceliği, atananı ve etiketiyle görev panelini açıyor."
 			},
+			"viewBoard": {
+				"caption": "Kartı başka bir sütuna sürükleyin, durumu da onunla birlikte değişsin.",
+				"description": "Demo: Website panosunda “API token'larını yenile” kartı Devam ediyor sütunundan İncelemede sütununa sürükleniyor."
+			},
+			"viewList": {
+				"caption": "Duruma göre gruplayın, bitenleri katlayın ve görevleri seçip hepsini birlikte değiştirin.",
+				"description": "Demo: duruma göre gruplanmış liste düzeninde Bitti grubu katlanmış. Devam eden iki görev onay kutularıyla seçiliyor ve bir araç çubuğu ikisi için aynı anda işlemler sunuyor. Ardından Bitti grubu yeniden açılıyor."
+			},
+			"viewSpreadsheet": {
+				"caption": "Her özellik, yerinde düzenleyebileceğiniz bir hücre.",
+				"description": "Demo: tablo düzeninde “Dashboard yükleme süresini kısalt” görevinin Öncelik hücresine tıklamak öncelik seçicisini açıyor ve Orta'nın yerini Acil alıyor."
+			},
+			"viewCalendar": {
+				"caption": "Görevi başka bir güne sürükleyerek yeniden planlayın, sonra haftaya yakınlaşın.",
+				"description": "Demo: Ekim takviminde “İletişim kutularında odak sırasını düzelt” 14 Ekim'den 16 Ekim'e sürükleniyor. Ardından takvim Ay görünümünden Hafta görünümüne geçiyor ve 12 Ekim haftasını her görevin atananlarıyla birlikte gösteriyor."
+			},
+			"viewGantt": {
+				"caption": "Uzaklaşın, bağımlılıkları takip edin ve tarihleri değiştirmek için çubuğu uzatın.",
+				"description": "Demo: Gantt şeması Hafta'dan Ay'a uzaklaşıyor. “API token'larını yenile” görevinden engellediği görev olan “2.4 sürüm notlarını yaz” görevine bir çizgi çiziliyor. İlk çubuğun sonu iki gün ileri sürükleniyor; artık engellenen görev başladıktan sonra bittiği için çizgi kırmızıya dönüyor ve görev listesi çakışmayı işaretliyor."
+			},
+			"palette": {
+				"caption": "Ctrl K her komutu çalıştırır. Burada açık görevin durumunu fareye dokunmadan değiştiriyor.",
+				"description": "Demo: yan panelde bir görev açıkken Ctrl K komut çubuğunu açıyor. “> durum” yazmak listeyi işlemlere daraltıyor ve bu görev için “Durumu değiştir…” seçeneğini gösteriyor. Enter durum seçicisini açıyor, aşağı ok Devam ediyor'a geçiyor ve Enter bunu uyguluyor. Bir bildirim “Durum değiştirildi” diyerek onaylıyor."
+			},
+			"cycles": {
+				"caption": "Döngüler ilerlemeyi anında gösterir: bir görevi bitirin, burn-down grafiği hemen güncellensin.",
+				"description": "Demo: Website projesinin Döngü 12 sayfası. Görevler, %55 ilerleme, 30 puanın 16'sı ve ideal çizgiye karşı kendini çizen bir burn-down grafiği gösteren döngü kenar çubuğunun yanında duruma göre listeleniyor. İmleç “Avatar görsellerini önbelleğe al” görevinin durumunu açıp Bitti'yi seçiyor. Görev Bitti grubuna katılıyor, ilerleme %64'e çıkıyor ve grafik 4 kalan göreve düşüyor."
+			},
+			"modules": {
+				"caption": "Modüller büyük iş parçalarını bir araya getirir; her birinin bir sorumlusu, tarihleri ve ilerlemesi vardır.",
+				"description": "Demo: Modüller sayfası altı modülü ilerleme halkaları, durum çipleri ve sorumlu avatarlarıyla listeliyor. İmleç, her modülün bir ilerleme çubuğu gösterdiği galeri düzenine geçiyor, ardından Mobil onboarding'i Planlandı'dan Devam ediyor'a alıyor."
+			},
+			"estimates": {
+				"caption": "Tahminler görevlerde çip olarak görünür ve döngülerle modüllerde toplanır.",
+				"description": "1, 2, 3, 5, 8 ve 13 değerlerine sahip bir puan tahmin sistemi ve puan çipli dört görev. Özet, 26 puanın 13'ünün tamamlandığını gösteriyor."
+			},
+			"intake": {
+				"caption": "İstekleri klavyeden ayıklayın: J ve K ile gezinin, A ile kabul edin, D ile reddedin.",
+				"description": "Demo: Website projesinin dört istek içeren İstekler kuyruğu. J ve K seçimi taşıyor. A kabul iletişim kutusunu açıyor ve “Faturaları PDF olarak dışa aktar” Yapılacak'a kabul ediliyor. J bir sonrakine geçiyor, D reddetme iletişim kutusunu açıyor, bir gerekçe yazılıyor ve “Görev bitince konfeti patlat” bu gerekçeyle reddediliyor."
+			},
+			"inbox": {
+				"caption": "Gelen kutusu bildirimleri tek bir yerde toplar: bekleyebilecekleri erteleyin, gerisini okundu olarak işaretleyin.",
+				"description": "Demo: üçü okunmamış beş bildirim içeren gelen kutusu. İmleç Jonas Berg'in atamasını yarına erteliyor ve bildirim listeden çıkıyor. Ardından Mira Okafor'un bahsetmesini okundu olarak işaretliyor ve okunmamış sayısı düşüyor."
+			},
+			"home": {
+				"caption": "Ana sayfa güne hızlı bağlantılar, son ziyaretler ve size özel yapışkan notlarla başlar.",
+				"description": "Demo: Ana sayfa Adam Reyes'i karşılıyor ve gelen kutusu, Çalışmanız ve yapışkan notlar için kısayollar, ardından hızlı bağlantılar ve son ziyaretleri gösteriyor. İmleç Yapışkan notlar bölümüne kayıyor, bir not ekliyor ve içine yazıyor."
+			},
+			"yourWork": {
+				"caption": "Çalışmanız size atananları, sizin oluşturduklarınızı ve takip ettiklerinizi bir araya getirir.",
+				"description": "Demo: Çalışmanız sayfası. İmleç Atananlar, Oluşturulanlar ve Takip edilenler sekmeleri arasında geziniyor; her biri projeler genelindeki kendi görevlerini durum, öncelik ve bitiş tarihleriyle listeliyor."
+			},
+			"digest": {
+				"caption": "Günlük özet, e-postanızda.",
+				"description": "“Günlük özetiniz” başlıklı bir e-posta önizlemesi: Studio North çalışma alanı için bitişi yaklaşan iki görev ve bir gecikmiş görev, iki yeni bahsetme ve dört okunmamış bildirim, bir de Gelen kutusunu aç düğmesi."
+			},
+			"docs": {
+				"caption": "Birlikte yazın, eğik çizgiyle bilgi kutusu ekleyin ve canlı bir çip için görev bağlantısı yapıştırın.",
+				"description": "Demo: Lansman planı sayfası açık; solda projenin sayfa ağacı, Canlı yığınında ise Mira Okafor görünüyor. Adam bir paragrafa yazarken Mira'nın isim etiketli imleci başka bir paragrafa yazıyor. Adam eğik çizgi yazıyor, menüyü Bilgi kutusu'na daraltıyor ve bir bilgi kutusu ekliyor. Ardından bir görev bağlantısı yapıştırıyor; bağlantı görev anahtarı ve başlığını içeren bir çipe dönüşüyor."
+			},
+			"docsTogether": {
+				"caption": "İki kişi, tek sayfa, sıfır çakışma: her düzenleme yazıldığı anda görünür.",
+				"description": "Demo: Lansman planı sayfasında Adam bir paragrafa yazarken Mira Okafor'un isim etiketli imleci aynı anda başka bir paragrafa yazıyor. Üst çubuktaki Canlı yığını sayfada kimlerin olduğunu gösteriyor."
+			},
+			"docsSlash": {
+				"caption": "Başlık, liste, tablo, kod veya bilgi kutusu eklemek için eğik çizgi yazın.",
+				"description": "Demo: Adam boş bir satıra eğik çizgi yazıyor. Blok menüsü Metin, Listeler ve Ekle gruplarıyla açılıyor. Menüyü Bilgi kutusu'na daraltıp Enter'a basıyor ve içine yazabileceği bir bilgi kutusu beliriyor."
+			},
+			"docsTasks": {
+				"caption": "Bir görev bağlantısı yapıştırın; görevin anahtarı, başlığı ve durumuyla bir çipe dönüşsün.",
+				"description": "Demo: Adam bir cümlenin sonuna görev bağlantısı yapıştırıyor. Bağlantı, WEB-31 ve başlığını gösteren bir çipe dönüşüyor. İmleci çipin üzerine getirmek atananı, durumu ve önceliği içeren bir önizleme gösteriyor."
+			},
+			"analytics": {
+				"caption": "Görevleri duruma, önceliğe, atanana veya etikete göre gruplayın; grafik yeniden oluşsun.",
+				"description": "Demo: Analitik bölümünde özel bir grafik görevleri önceliğe göre gösteriyor. İmleç X ekseni menüsünü açıp Durum'u seçiyor. Çubuklar yeniden büyüyerek Backlog, Yapılacak, Devam ediyor, İncelemede ve Bitti sayılarını gösteriyor."
+			},
+			"auditLog": {
+				"caption": "Üyelerde, rollerde, anahtarlarda, webhook'larda ve entegrasyonlarda yapılan her değişiklik kayıt altında.",
+				"description": "Demo: çalışma alanının denetim günlüğü zamanı, işlemi yapanı, eylemi ve hedefi listeliyor. Yeni kayıtlar en üstte beliriyor: bir API anahtarı oluşturuldu, Slack bağlandı, bir webhook bir API anahtarı tarafından değiştirildi."
+			},
+			"trash": {
+				"caption": "Yanlışlıkla mı sildiniz? Görevi alt görevleriyle birlikte tek tıkla geri yükleyin.",
+				"description": "Demo: bir projenin Son silinenler sayfası silinmiş bir görevi, kimin ve ne zaman sildiği bilgisiyle listeliyor. İmleç Geri yükle'ye tıklıyor, Görev geri yüklendi mesajı beliriyor ve panoda görev yeniden Yapılacak sütununda duruyor."
+			},
+			"integrations": {
+				"caption": "Git barındırma, sohbet, anlık bildirimler, webhook'lar, REST API ve MCP.",
+				"description": "Demo: GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook'lar, REST API ve MCP'yi durumlarıyla birlikte gösteren bir entegrasyon ızgarası. İmleç Slack'i #launch kanalına bağlıyor."
+			},
+			"api": {
+				"caption": "Uygulamadaki her işlem, OpenAPI ile tanımlanmış belgeli bir REST çağrısıdır.",
+				"description": "Görev oluşturan bir curl komutu: /api/task/ ve ardından proje id'sine POST, Bearer token olarak bir API anahtarı ve başlık, açıklama, öncelik ve durum içeren bir JSON gövdesi. Yanıt oluşturulan görevi döndürüyor."
+			},
+			"mcp": {
+				"caption": "Bir yapay zekâ ajanını MCP üzerinden bağlayın, sizinle aynı görevler üzerinde çalışsın.",
+				"description": "Demo: Margaya'ya MCP üzerinden bağlı bir ajan sohbetinde biri, lansman kontrol listesi için üç görev oluşturmasını istiyor. Ajan create_task'ı üç kez çağırıyor ve görevler panoda Yapılacak sütununda via MCP rozetiyle beliriyor."
+			},
+			"jira": {
+				"caption": "Jira'dan mı geçiyorsunuz? CSV dışa aktarımını yükleyin, durumları eşleyin ve içe aktarın.",
+				"description": "Demo: bir Jira CSV dışa aktarımı içe aktarma penceresine bırakılıyor ve 42 issue okunuyor. Eşleme adımında Code Review, İncelemede sütunuyla eşleniyor. İçe aktarma çalışıyor ve 42 görevin içe aktarıldığını bildiriyor."
+			},
+			"publicBoard": {
+				"caption": "Ziyaretçiler önemli olana oy verir ve ekibinizin ilk önce incelediği istekler gönderir.",
+				"description": "Demo: Planlandı, Devam ediyor ve Yayınlandı sütunlarına sahip herkese açık bir yol haritası panosu. Ziyaretçiler oy verdikçe oy sayıları artıyor. İmleç bir görevi açıp ona oy veriyor, ardından “Panoyu PDF olarak dışa aktar” isteğini gönderiyor ve İstek gönderildi mesajı beliriyor."
+			},
+			"ask": {
+				"caption": "İş hakkında sorun, sonra değişikliği Oluştur modu yapsın. Onayı siz verirsiniz.",
+				"description": "Demo: YZ'ye sor sohbeti açık olan Website panosu. Biri geçerli döngüyü neyin engellediğini sorar. Asistan neleri okuduğunu listeler, iki saniye düşünür ve yanıt verir: WEB-5 ve WEB-6 engellenmiş, WEB-5'in de atanan kişisi yok. Oluştur moduna geçip WEB-5'i Mira'ya atamasını isterler. Asistan değişikliği önerir, onaylarlar, kartta Geri al düğmesiyle birlikte Tamam görünür ve WEB-5'te Mira'nın avatarı belirir."
+			},
+			"plant": {
+				"caption": "Canlı atölye: parçaları bildirin, hemen stoğa girsin. Bir makine durur ve bir bakım emri açılır.",
+				"description": "Fabrika 1 için bir atölye ekranı. Bir operatör WO-00042 numaralı üretim emrinde 10 sağlam parça bildirir; emir 50 parçadan 42'sini sağlam gösterir ve stok 120'den 130'a çıkar. Ardından CNC 2 makinesi kendiliğinden durur, durumu Durdu olarak değişir ve MO-00017 numaralı bakım emri görünür."
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "Demoyu duraklat",
 				"play": "Demoyu oynat",
+				"pause": "Demoyu duraklat",
 				"replay": "Demoyu yeniden oynat",
 				"yourTurn": "Sıra sizde: tıklayıp keşfedin."
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes görevi oluşturdu",
-				"cycle": "Döngü 12",
-				"dueDate": "24 Eki",
-				"estimate": "3 puan",
-				"newTaskDescription": "Giriş yaptıktan sonra kullanıcılar istedikleri sayfa yerine dashboard'a düşüyor. Onları başladıkları yere geri gönderin.",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "Proje listelerini sunucuda önbelleğe al",
-					"contrast": "Ayarlardaki renk kontrastını kontrol et",
-					"darkMode": "Belgeler için karanlık modu yayınla",
-					"export": "Raporlara CSV dışa aktarımı ekle",
-					"onboarding": "Onboarding kontrol listesini yaz"
-				},
-				"typed": "Giriş yönlendirmesini düzelt @adam !high #bug"
-			},
-			"labels": {
-				"bug": "hata",
-				"design": "tasarım",
-				"docs": "belgeler",
-				"feature": "özellik"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "Yüksek",
-				"low": "Düşük",
-				"medium": "Orta",
-				"none": "Öncelik yok",
-				"urgent": "Acil"
-			},
-			"projects": {
-				"handbook": "Ekip el kitabı",
-				"mobile": "Mobil uygulama",
-				"platform": "Platform API",
-				"website": "Web sitesi"
-			},
-			"sheet": {
-				"activity": "Aktivite",
-				"assignees": "Atananlar",
-				"close": "Kapat",
-				"cycle": "Döngü",
-				"description": "Açıklama",
-				"dueDate": "Bitiş tarihi",
-				"empty": "Yok",
-				"estimate": "Tahmin",
-				"labels": "Etiketler",
-				"priority": "Öncelik",
-				"properties": "Özellikler",
-				"startDate": "Başlangıç tarihi",
-				"status": "Durum"
-			},
 			"shell": {
-				"commandField": "Ara veya git…",
-				"commandShortcut": "Ctrl K",
-				"display": "Görünüm",
-				"filter": "Filtre",
-				"newTask": "Yeni görev",
-				"panel": {
-					"favorites": "Favoriler",
-					"projects": "Projeler",
-					"recent": "Son kullanılanlar"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "Analitik",
 					"home": "Ana sayfa",
 					"inbox": "Gelen kutusu",
 					"myWork": "Çalışmanız",
-					"pages": "Sayfalar",
 					"projects": "Projeler",
+					"pages": "Sayfalar",
+					"analytics": "Analitik",
 					"settings": "Ayarlar"
 				},
-				"share": "Paylaş",
+				"panel": {
+					"projects": "Projeler",
+					"favorites": "Favoriler",
+					"recent": "Son kullanılanlar"
+				},
+				"commandField": "Ara veya git…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "Yeni görev",
 				"views": {
 					"backlog": "Backlog",
 					"board": "Pano",
+					"spreadsheet": "Tablo",
 					"calendar": "Takvim",
-					"gantt": "Gantt",
-					"spreadsheet": "Tablo"
+					"gantt": "Gantt"
 				},
-				"workspace": "Studio North"
+				"filter": "Filtre",
+				"display": "Görünüm",
+				"share": "Paylaş"
+			},
+			"projects": {
+				"website": "Web sitesi",
+				"mobile": "Mobil uygulama",
+				"platform": "Platform API",
+				"handbook": "Ekip el kitabı"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "Backlog",
-				"done": "Bitti",
+				"todo": "Yapılacak",
 				"inProgress": "Devam ediyor",
 				"inReview": "İncelemede",
-				"todo": "Yapılacak"
+				"done": "Bitti"
 			},
-			"analytics": {
-				"allProjects": "Tüm projeler",
-				"chart": "Grafik",
-				"chartSubtitle": "Neyi karşılaştıracağınızı seçin. Yukarıdaki filtreler burada da geçerli.",
-				"chartTitle": "Özel grafik",
-				"dimensions": {
-					"assignee": "Atanan",
-					"label": "Etiket",
-					"priority": "Öncelik",
-					"status": "Durum"
-				},
-				"kpis": {
-					"completed": "Tamamlanan",
-					"open": "Açık görevler",
-					"overdue": "Gecikmiş"
-				},
-				"metric": "Metrik",
-				"none": "Yok",
-				"period": "Son 30 gün",
-				"segment": "Segment",
-				"summary": "{{dimension}} bazında {{count}} görev",
-				"table": "Tablo",
-				"tabs": {
-					"cycles": "Döngüler",
-					"intake": "İstekler",
-					"modules": "Modüller",
-					"overview": "Genel bakış",
-					"tasks": "Görevler"
-				},
-				"tasks": "Görevler",
-				"title": "Analitik",
-				"workspaceAnalytics": "Çalışma alanı analitiği",
-				"xAxis": "X ekseni"
+			"priorities": {
+				"none": "Öncelik yok",
+				"low": "Düşük",
+				"medium": "Orta",
+				"high": "Yüksek",
+				"urgent": "Acil"
 			},
-			"api": {
-				"copied": "Kopyalandı",
-				"copy": "Kopyala",
-				"host": "https://margaya.example.com",
-				"reference": "API başvurusunu aç",
-				"response": "200 OK · oluşturulan görevi döndürür",
-				"taskTitle": "Lansman kontrol listesini yayınla",
-				"title": "Görev oluştur"
+			"labels": {
+				"bug": "hata",
+				"feature": "özellik",
+				"design": "tasarım",
+				"docs": "belgeler"
 			},
-			"auditLog": {
-				"apiKey": "API anahtarı",
-				"areas": {
-					"account": "Hesap",
-					"members": "Üyeler",
-					"projects": "Projeler",
-					"workspace": "Çalışma alanı"
+			"sheet": {
+				"properties": "Özellikler",
+				"status": "Durum",
+				"priority": "Öncelik",
+				"assignees": "Atananlar",
+				"labels": "Etiketler",
+				"startDate": "Başlangıç tarihi",
+				"dueDate": "Bitiş tarihi",
+				"cycle": "Döngü",
+				"estimate": "Tahmin",
+				"description": "Açıklama",
+				"activity": "Aktivite",
+				"close": "Kapat",
+				"empty": "Yok"
+			},
+			"capture": {
+				"placeholder": "Görev ekle…",
+				"preview": "{{column}} içinde şunlarla oluşturulur:",
+				"hint": "@kişi, #etiket ve !öncelik çipe dönüşür. Oluşturmak için Enter."
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "Giriş yönlendirmesini düzelt @adam !high #bug",
+				"newTaskDescription": "Giriş yaptıktan sonra kullanıcılar istedikleri sayfa yerine dashboard'a düşüyor. Onları başladıkları yere geri gönderin.",
+				"createdActivity": "Adam Reyes görevi oluşturdu",
+				"dueDate": "24 Eki",
+				"cycle": "Döngü 12",
+				"estimate": "3 puan",
+				"tasks": {
+					"onboarding": "Onboarding kontrol listesini yaz",
+					"contrast": "Ayarlardaki renk kontrastını kontrol et",
+					"export": "Raporlara CSV dışa aktarımı ekle",
+					"cache": "Proje listelerini sunucuda önbelleğe al",
+					"darkMode": "Belgeler için karanlık modu yayınla"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "Döngü 14",
+				"date": "{{day}} {{month}}",
+				"months": {
+					"sep": "Eyl",
+					"oct": "Eki",
+					"nov": "Kas"
 				},
+				"layout": {
+					"label": "Düzen",
+					"board": "Pano",
+					"list": "Liste"
+				},
+				"tasks": {
+					"search": "Yardım merkezine arama ekle",
+					"invoices": "Faturaları CSV olarak dışa aktar",
+					"avatars": "Profil fotoğraflarını yükle",
+					"tokens": "API token'larını yenile",
+					"latency": "Dashboard yükleme süresini kısalt",
+					"release": "2.4 sürüm notlarını yaz",
+					"a11y": "İletişim kutularında odak sırasını düzelt",
+					"sitemap": "Site haritasını oluştur",
+					"onboarding": "Onboarding kontrol listesini cilala"
+				}
+			},
+			"viewList": {
+				"selected": "{{number}} seçildi",
+				"select": "{{key}} seç",
+				"moveToBacklog": "Backlog'a taşı",
+				"setDueDate": "Bitiş tarihi belirle",
+				"actions": "İşlemler",
+				"clearSelection": "Seçimi temizle"
+			},
+			"viewSpreadsheet": {
+				"task": "Görev",
+				"select": "{{key}} seç",
+				"priorityPicker": "Önceliği değiştir…",
 				"columns": {
-					"action": "Eylem",
-					"actor": "İşlemi yapan",
-					"target": "Hedef",
-					"time": "Zaman"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "Bir API anahtarı oluşturdu",
-						"target": "CI dağıtımı",
-						"time": "Az önce",
-						"type": "API anahtarı"
-					},
-					"import": {
-						"action": "Görevleri içe aktardı",
-						"target": "Platform API",
-						"time": "3 gün önce",
-						"type": "Proje"
-					},
-					"integration": {
-						"action": "Bir entegrasyon bağladı",
-						"target": "Slack · #launch",
-						"time": "4 dk önce",
-						"type": "Entegrasyon"
-					},
-					"publicBoard": {
-						"action": "Herkese açık bir pano yayımladı",
-						"target": "Web sitesi",
-						"time": "Dün",
-						"type": "Proje"
-					},
-					"purge": {
-						"action": "Çöp kutusundaki görevleri kalıcı olarak sildi",
-						"target": "Mobil uygulama",
-						"time": "2 gün önce",
-						"type": "Proje"
-					},
-					"role": {
-						"action": "Bir üyenin rolünü değiştirdi",
-						"target": "Priya Nair",
-						"time": "3 saat önce",
-						"type": "Üye"
-					},
-					"webhook": {
-						"action": "Bir webhook'u değiştirdi",
-						"target": "Dağıtım bildirici",
-						"time": "12 dk önce",
-						"type": "Webhook"
-					}
-				},
-				"export": "CSV dışa aktar",
-				"filters": {
-					"allActions": "Tüm eylemler",
-					"anyone": "Herkes",
-					"anyTime": "Her zaman"
-				},
-				"keyActor": "Sürüm botu",
-				"nav": {
-					"auditLog": "Denetim günlüğü",
-					"exports": "Dışa aktarımlar",
-					"general": "Genel",
+					"status": "Durum",
+					"priority": "Öncelik",
+					"assignees": "Atananlar",
 					"labels": "Etiketler",
-					"roles": "Roller",
-					"trash": "Son silinenler",
-					"webhooks": "Webhook'lar"
+					"cycle": "Döngü",
+					"dueDate": "Bitiş tarihi"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "Takvim modu",
+				"month": "Ay",
+				"week": "Hafta",
+				"weekends": "Hafta sonlarını göster",
+				"today": "Bugün",
+				"previous": "Önceki",
+				"next": "Sonraki",
+				"monthLabel": "Ekim 2026",
+				"weekLabel": "12 Eki – 18 Eki 2026",
+				"weekdays": {
+					"mon": "Pzt",
+					"tue": "Sal",
+					"wed": "Çar",
+					"thu": "Per",
+					"fri": "Cum",
+					"sat": "Cmt",
+					"sun": "Paz"
+				}
+			},
+			"viewGantt": {
+				"search": "Görevlerde ara…",
+				"zoomLabel": "Yakınlaştırma",
+				"week": "Hafta",
+				"month": "Ay",
+				"quarter": "Çeyrek",
+				"taskHeader": "Görev",
+				"periodStart": "12 Eki 2026",
+				"periodEndWeek": "– 8 Kas 2026",
+				"periodEndMonth": "– 10 Oca 2027",
+				"periodEndQuarter": "– 11 Nis 2027",
+				"today": "Bugün",
+				"range": "{{start}} – {{end}}",
+				"conflict": "Bağımlılık çakışması"
+			},
+			"palette": {
+				"placeholder": "Ara veya git…",
+				"placeholderActions": "Bir işlem çalıştır…",
+				"typed": "> durum",
+				"empty": "Sonuç bulunamadı.",
+				"groups": {
+					"thisTask": "Bu görev",
+					"suggestions": "Öneriler",
+					"commands": "Komutlar"
 				},
-				"settingsTitle": "Ayarlar",
-				"subtitle": "Bu çalışma alanında üyeleri, rolleri, API anahtarlarını, webhook'ları, entegrasyonları, ayarları ve projeleri kimin değiştirdiği.",
-				"system": "Sistem",
-				"title": "Denetim günlüğü"
+				"items": {
+					"status": "Durumu değiştir…",
+					"priority": "Önceliği değiştir…",
+					"assignees": "Atananları değiştir…",
+					"labels": "Etiketleri değiştir…",
+					"home": "Ana sayfa",
+					"inbox": "Gelen kutusuna git",
+					"myWork": "Çalışmanız",
+					"createTask": "Görev oluştur",
+					"newSticky": "Yeni yapışkan not",
+					"darkTheme": "Koyu tema",
+					"shortcuts": "Klavye kısayolları"
+				},
+				"footer": {
+					"navigate": "Gezin",
+					"open": "Aç"
+				},
+				"prefixes": {
+					"actions": "İşlemler",
+					"tasks": "Görevler",
+					"people": "Kişiler",
+					"places": "Yerler"
+				},
+				"statusPicker": "Durumu değiştir…",
+				"toast": "Durum değiştirildi",
+				"taskDescription": "Ziyaretçiler yardım merkezinden ayrılmadan yanıt bulabilmeli. Makaleleri dizinleyin ve yazdıkça en iyi eşleşmeleri gösterin."
+			},
+			"planning": {
+				"sections": {
+					"tasks": "Görevler",
+					"cycles": "Döngüler",
+					"modules": "Modüller",
+					"intake": "İstekler"
+				},
+				"groups": {
+					"completed": "Tamamlanan",
+					"started": "Başlayan",
+					"unstarted": "Başlamayan",
+					"backlog": "Backlog"
+				},
+				"doneOfScope": "{{done}}/{{scope}} bitti",
+				"points": "{{value}} puan",
+				"pointsTotal": "{{completed}} / {{total}} puan",
+				"estimate": "Tahmin"
 			},
 			"cycles": {
-				"addTasks": "Görev ekle",
-				"badge": "5 gün kaldı",
-				"burndown": "Burn-down",
-				"burnup": "Burn-up",
-				"dates": "Tarihler",
-				"end": "19 Eki",
-				"ideal": "İdeal",
 				"name": "Döngü 12",
-				"owner": "Sahip",
-				"pending": "Kalan görevler",
-				"progress": "İlerleme",
 				"range": "6 Eki – 19 Eki",
 				"start": "6 Eki",
+				"end": "19 Eki",
+				"badge": "5 gün kaldı",
+				"addTasks": "Görev ekle",
+				"progress": "İlerleme",
+				"burndown": "Burn-down",
+				"burnup": "Burn-up",
+				"pending": "Kalan görevler",
+				"ideal": "İdeal",
+				"tasksLeft": "{{count}} görev kaldı",
+				"dates": "Tarihler",
+				"owner": "Sahip",
 				"tasks": {
 					"avatars": "Avatar görsellerini önbelleğe al",
-					"export": "Raporlara CSV dışa aktarımı ekle",
-					"invite": "Davet e-postası metnini gözden geçir",
-					"redirect": "Giriş yönlendirmesini düzelt",
+					"webhooks": "Başarısız webhook'ları yeniden dene",
 					"search": "Yorumlarda arama",
 					"timezone": "Bitiş tarihlerini görüntüleyenin saat diliminde göster",
-					"webhooks": "Başarısız webhook'ları yeniden dene"
-				},
-				"tasksLeft": "{{count}} görev kaldı"
+					"invite": "Davet e-postası metnini gözden geçir",
+					"export": "Raporlara CSV dışa aktarımı ekle",
+					"redirect": "Giriş yönlendirmesini düzelt"
+				}
 			},
-			"digest": {
-				"due": "Bitiş",
-				"dueHeading": "Bitişi yaklaşanlar ve gecikenler",
-				"footer": "Bu özeti almayı siz seçtiniz.",
-				"from": "Margaya",
-				"manage": "Bildirim ayarlarını yönet",
-				"mentions": {
-					"mira": "Mira Okafor sizden bahsetti",
-					"sam": "Sam Torres sizden bahsetti"
+			"modules": {
+				"newModule": "Yeni modül",
+				"list": "Liste",
+				"gallery": "Galeri",
+				"statuses": {
+					"backlog": "Backlog",
+					"planned": "Planlandı",
+					"in-progress": "Devam ediyor",
+					"paused": "Duraklatıldı",
+					"completed": "Tamamlandı",
+					"cancelled": "İptal edildi"
 				},
-				"mentionsHeading": "2 yeni bahsetme",
-				"openInbox": "Gelen kutusunu aç",
-				"overdue": "Gecikmiş",
-				"subject": "Günlük özetiniz",
-				"subtitle": "Gecikmiş veya 7 gün içinde bitecek açık görevleriniz ve gelen kutunuzdaki yenilikler.",
-				"tasks": {
-					"redirect": {
-						"due": "12 Eki",
-						"project": "Web sitesi",
-						"title": "Giriş yönlendirmesini düzelt"
+				"items": {
+					"billing": {
+						"name": "Faturalandırma yenilemesi",
+						"dates": "22 Eyl – 14 Kas"
 					},
-					"release": {
-						"due": "17 Eki",
-						"project": "Ekip el kitabı",
-						"title": "Ekim sürüm notlarının taslağını hazırla"
+					"api": {
+						"name": "Herkese açık API v2",
+						"dates": "1 Eki – 12 Ara"
 					},
-					"webhooks": {
-						"due": "15 Eki",
-						"project": "Platform API",
-						"title": "Başarısız webhook'ları yeniden dene"
+					"onboarding": {
+						"name": "Mobil onboarding",
+						"dates": "20 Eki'de başlıyor"
+					},
+					"search": {
+						"name": "Arama",
+						"dates": "4 Ağu – 31 Eki"
+					},
+					"docs": {
+						"name": "Belge sitesi",
+						"dates": "7 Tem – 26 Eyl"
+					},
+					"roles": {
+						"name": "Özel roller",
+						"dates": "Tarih yok"
 					}
-				},
-				"title": "Günlük özetiniz",
-				"unread": "Gelen kutunuzda 4 okunmamış bildirim"
-			},
-			"docs": {
-				"access": "Çalışma alanı",
-				"callout": "22 Ekim'den itibaren fiyatlandırma sayfasındaki değişiklikleri dondurun.",
-				"collab": "Mira ekran görüntülerini ve basın kitini perşembeye kadar hazırlıyor.",
-				"dependsHeading": "Bağımlılıklar",
-				"dependsLead": "Şu tamamlanmadan hiçbir şey yayınlanmaz:",
-				"edited": "Az önce düzenlendi",
-				"introLead": "Yeni web sitesini 24 Ekim'de yayına alıyoruz. Sorularınız için:",
-				"live": "Canlı",
-				"mine": "Adam duyurunun taslağını yazıyor ve ifadeleri hukuk ekibiyle kontrol ediyor.",
-				"newPage": "Yeni sayfa",
-				"ownersHeading": "Kim ne yapıyor",
-				"presence": "Bu sayfadakiler: {{names}}",
-				"projectKey": "WEB",
-				"saved": "Kaydedildi",
-				"slashCommands": {
-					"bulletList": "Madde işaretli liste",
-					"callout": "Bilgi kutusu",
-					"codeBlock": "Kod bloğu",
-					"divider": "Ayırıcı",
-					"heading1": "Başlık 1",
-					"heading2": "Başlık 2",
-					"paragraph": "Metin",
-					"quote": "Alıntı",
-					"taskList": "Yapılacaklar listesi"
-				},
-				"slashEmpty": "Komut yok",
-				"slashGroups": {
-					"insert": "Ekle",
-					"lists": "Listeler",
-					"text": "Metin"
-				},
-				"slashQuery": "bilgi",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "Sürüm notlarını yayınla"
-				},
-				"title": "Lansman planı",
-				"tree": {
-					"launchPlan": "Lansman planı",
-					"pressKit": "Basın kiti",
-					"principles": "Tasarım ilkeleri",
-					"releaseNotes": "Sürüm notları",
-					"runbook": "Lansman günü runbook'u"
-				},
-				"treeTitle": "Sayfalar"
+				}
 			},
 			"estimates": {
-				"active": "Etkin",
 				"system": "Puanlar",
 				"systemHint": "Fibonacci tarzı değerler",
+				"active": "Etkin",
+				"values": "Değerler",
 				"tasks": {
-					"export": "Raporlara CSV dışa aktarımı ekle",
-					"invite": "Davet e-postası metnini gözden geçir",
 					"redirect": "Giriş yönlendirmesini düzelt",
-					"webhooks": "Başarısız webhook'ları yeniden dene"
-				},
-				"values": "Değerler"
-			},
-			"home": {
-				"addLink": "Bağlantı ekle",
-				"addSticky": "Not ekle",
-				"date": "14 Ekim Salı · 09:41",
-				"focus": {
-					"inbox": "Gelen kutusu",
-					"myWork": "Çalışmanız",
-					"open": "5 açık",
-					"overdue": "1 gecikmiş",
-					"stickies": "Yapışkan notlar",
-					"stickiesHint": "Yalnızca size özel notlar",
-					"unread": "3 okunmamış"
-				},
-				"greeting": "Günaydın, {{name}}",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "Sürüm kontrol listesi"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "Staging"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "Durum sayfası"
-					}
-				},
-				"manageWidgets": "Bileşenleri yönet",
-				"notes": {
-					"reading": "Perşembeden önce önbellek RFC'sini oku.",
-					"standup": "10'da stand-up: yeni istek kısayollarının demosunu yap."
-				},
-				"placeholder": "Bir not yazın veya komutlar için / tuşuna basın",
-				"quickLinks": "Hızlı bağlantılar",
-				"recentItems": {
-					"page": "Lansman planı",
-					"project": "Web sitesi",
-					"task": "Giriş yönlendirmesini düzelt"
-				},
-				"recents": "Son kullanılanlar",
-				"recentTabs": {
-					"all": "Tümü",
-					"pages": "Sayfalar",
-					"projects": "Projeler",
-					"tasks": "Görevler"
-				},
-				"recentTimes": {
-					"page": "1 sa",
-					"project": "2 sa",
-					"task": "10 dk"
-				},
-				"saving": "Kaydediliyor…",
-				"stickies": "Yapışkan notlar",
-				"typed": "Lansman metnini Mira'ya sor, sonra sürüm notlarını gönder."
-			},
-			"inbox": {
-				"all": "Tümü",
-				"archive": "Arşivle",
-				"custom": "Özel…",
-				"items": {
-					"assigned": {
-						"task": "Başarısız webhook'ları yeniden dene",
-						"time": "1 sa"
-					},
-					"commented": {
-						"preview": "Devre dışı düğmeler artık testi geçiyor.",
-						"task": "Ayarlardaki renk kontrastını kontrol et",
-						"time": "1 g"
-					},
-					"due": {
-						"task": "Giriş yönlendirmesini düzelt",
-						"time": "2 sa"
-					},
-					"mention": {
-						"preview": "@adam toplam satırını cumadan önce kontrol edebilir misin?",
-						"task": "Raporlara CSV dışa aktarımı ekle",
-						"time": "5 dk"
-					},
-					"moved": {
-						"task": "Proje listelerini sunucuda önbelleğe al",
-						"time": "3 sa"
-					}
-				},
-				"markAllRead": "Tümünü okundu olarak işaretle",
-				"markRead": "Okundu olarak işaretle",
-				"mentions": "Bahsetmeler",
-				"presets": {
-					"oneDay": "1 gün",
-					"oneWeek": "1 hafta",
-					"threeDays": "3 gün",
-					"twoWeeks": "2 hafta"
-				},
-				"refresh": "Yenile",
-				"snooze": "Ertele",
-				"snoozedToast": "Yarın 09:00'a kadar ertelendi",
-				"targets": {
-					"oneDay": "Yarın, 09:00",
-					"oneWeek": "21 Eki, 09:00",
-					"threeDays": "Cum, 09:00",
-					"twoWeeks": "28 Eki, 09:00"
-				},
-				"verbs": {
-					"assigned": "size atadı",
-					"commented": "yorum yaptı",
-					"due": "1 gün içinde bitiyor",
-					"mention": "bir yorumda sizden bahsetti",
-					"moved": "Devam ediyor'dan İncelemede'ye taşıdı"
+					"export": "Raporlara CSV dışa aktarımı ekle",
+					"webhooks": "Başarısız webhook'ları yeniden dene",
+					"invite": "Davet e-postası metnini gözden geçir"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "Sütun",
-					"description": "Bu isteği panoya görev olarak taşıyın.",
-					"title": "{{key}} isteğini kabul et"
-				},
-				"acceptedBanner": "{{name}} az önce {{column}} sütununa kabul etti",
-				"acceptedInto": "{{column}} içinde",
-				"actions": {
-					"accept": "Kabul et",
-					"cancel": "İptal",
-					"decline": "Reddet",
-					"openTask": "Görevi aç",
-					"reopen": "Yeniden aç",
-					"snooze": "Ertele"
-				},
-				"closed": "Kapalı",
-				"decline": {
-					"description": "İstek kapatılır ve panoya eklenmez. Daha sonra yeniden açabilirsiniz.",
-					"placeholder": "Bu neden ilerlemiyor?",
-					"reasonHint": "İsteği gönderen kişi bunu bildiriminde görür.",
-					"reasonLabel": "Gerekçe (isteğe bağlı)",
-					"title": "{{key}} reddedilsin mi?",
-					"typed": "Bu çeyreğin kapsamı dışında: dikkat dağıtan şeyleri artırmak değil, azaltmak istiyoruz."
-				},
-				"declinedBanner": "{{name}} az önce reddetti",
-				"hints": {
-					"accept": "Kabul et",
-					"decline": "Reddet",
-					"move": "Gezin",
-					"snooze": "Ertele"
-				},
-				"labels": "Etiketler",
 				"newRequest": "Yeni istek",
 				"open": "Açık",
-				"priority": "Öncelik",
-				"properties": "Özellikler",
-				"reason": "Gerekçe: {{note}}",
-				"requests": {
-					"guests": {
-						"body": "Müşteriler herkese açık panomuza bakıyor ama notlarını bize e-postayla göndermek zorunda kalıyor. Misafirler için bir yorum kutusu her şeyi tek yerde toplar.",
-						"source": "Herkese açık pano",
-						"time": "3 saat önce",
-						"title": "Misafirler paylaşılan panolara yorum yapabilsin"
-					},
-					"invoices": {
-						"body": "Finans ekibi her ay faturaları indirip bir belgeye yapıştırıyor. Faturalandırma sayfasından PDF dışa aktarımı koca bir öğleden sonra kazandırır.",
-						"source": "Form",
-						"time": "1 saat önce",
-						"title": "Faturaları PDF olarak dışa aktar"
-					},
-					"theme": {
-						"body": "Küçük bir kutlama görev kapatmayı daha eğlenceli hâle getirirdi.",
-						"source": "E-posta",
-						"time": "20 dakika önce",
-						"title": "Görev bitince konfeti patlat"
-					},
-					"weeks": {
-						"body": "Takvim haftalarıyla planlama yapıyoruz. Takvim görünümünde hafta numaraları işimize yarardı.",
-						"source": "Uygulama içi",
-						"time": "dün",
-						"title": "Takvimde hafta numaralarını göster"
-					}
+				"closed": "Kapalı",
+				"hints": {
+					"move": "Gezin",
+					"accept": "Kabul et",
+					"decline": "Reddet",
+					"snooze": "Ertele"
+				},
+				"actions": {
+					"accept": "Kabul et",
+					"decline": "Reddet",
+					"snooze": "Ertele",
+					"openTask": "Görevi aç",
+					"cancel": "İptal",
+					"reopen": "Yeniden aç"
 				},
 				"status": {
 					"accepted": "Kabul edildi",
@@ -9716,402 +9644,512 @@
 					"pending": "Beklemede"
 				},
 				"submittedBy": "{{name}} gönderdi, {{time}}",
+				"via": "{{source}} üzerinden",
+				"acceptedInto": "{{column}} içinde",
+				"acceptedBanner": "{{name}} az önce {{column}} sütununa kabul etti",
+				"declinedBanner": "{{name}} az önce reddetti",
+				"reason": "Gerekçe: {{note}}",
 				"toast": "{{key}}, {{column}} sütununa kabul edildi",
-				"via": "{{source}} üzerinden"
+				"properties": "Özellikler",
+				"priority": "Öncelik",
+				"labels": "Etiketler",
+				"accept": {
+					"title": "{{key}} isteğini kabul et",
+					"description": "Bu isteği panoya görev olarak taşıyın.",
+					"column": "Sütun"
+				},
+				"decline": {
+					"title": "{{key}} reddedilsin mi?",
+					"description": "İstek kapatılır ve panoya eklenmez. Daha sonra yeniden açabilirsiniz.",
+					"reasonLabel": "Gerekçe (isteğe bağlı)",
+					"reasonHint": "İsteği gönderen kişi bunu bildiriminde görür.",
+					"placeholder": "Bu neden ilerlemiyor?",
+					"typed": "Bu çeyreğin kapsamı dışında: dikkat dağıtan şeyleri artırmak değil, azaltmak istiyoruz."
+				},
+				"requests": {
+					"guests": {
+						"title": "Misafirler paylaşılan panolara yorum yapabilsin",
+						"body": "Müşteriler herkese açık panomuza bakıyor ama notlarını bize e-postayla göndermek zorunda kalıyor. Misafirler için bir yorum kutusu her şeyi tek yerde toplar.",
+						"time": "3 saat önce",
+						"source": "Herkese açık pano"
+					},
+					"invoices": {
+						"title": "Faturaları PDF olarak dışa aktar",
+						"body": "Finans ekibi her ay faturaları indirip bir belgeye yapıştırıyor. Faturalandırma sayfasından PDF dışa aktarımı koca bir öğleden sonra kazandırır.",
+						"time": "1 saat önce",
+						"source": "Form"
+					},
+					"theme": {
+						"title": "Görev bitince konfeti patlat",
+						"body": "Küçük bir kutlama görev kapatmayı daha eğlenceli hâle getirirdi.",
+						"time": "20 dakika önce",
+						"source": "E-posta"
+					},
+					"weeks": {
+						"title": "Takvimde hafta numaralarını göster",
+						"body": "Takvim haftalarıyla planlama yapıyoruz. Takvim görünümünde hafta numaraları işimize yarardı.",
+						"time": "dün",
+						"source": "Uygulama içi"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "Yerleşik",
-				"channel": "#launch",
-				"connect": "Bağla",
-				"connected": "Bağlandı",
+			"inbox": {
+				"all": "Tümü",
+				"mentions": "Bahsetmeler",
+				"markAllRead": "Tümünü okundu olarak işaretle",
+				"markRead": "Okundu olarak işaretle",
+				"archive": "Arşivle",
+				"snooze": "Ertele",
+				"custom": "Özel…",
+				"presets": {
+					"oneDay": "1 gün",
+					"threeDays": "3 gün",
+					"oneWeek": "1 hafta",
+					"twoWeeks": "2 hafta"
+				},
+				"targets": {
+					"oneDay": "Yarın, 09:00",
+					"threeDays": "Cum, 09:00",
+					"oneWeek": "21 Eki, 09:00",
+					"twoWeeks": "28 Eki, 09:00"
+				},
+				"snoozedToast": "Yarın 09:00'a kadar ertelendi",
+				"verbs": {
+					"mention": "bir yorumda sizden bahsetti",
+					"assigned": "size atadı",
+					"due": "1 gün içinde bitiyor",
+					"moved": "Devam ediyor'dan İncelemede'ye taşıdı",
+					"commented": "yorum yaptı"
+				},
 				"items": {
-					"api": {
-						"detail": "OpenAPI ile tanımlı",
-						"name": "REST API"
+					"mention": {
+						"task": "Raporlara CSV dışa aktarımı ekle",
+						"preview": "@adam toplam satırını cumadan önce kontrol edebilir misin?",
+						"time": "5 dk"
 					},
-					"discord": {
-						"detail": "Kanalda görev güncellemeleri",
-						"name": "Discord"
+					"assigned": {
+						"task": "Başarısız webhook'ları yeniden dene",
+						"time": "1 sa"
 					},
-					"gitea": {
-						"detail": "Issue'lar, pull request'ler, webhook'lar",
-						"name": "Gitea"
+					"due": {
+						"task": "Giriş yönlendirmesini düzelt",
+						"time": "2 sa"
 					},
-					"github": {
-						"detail": "Çift yönlü issue senkronizasyonu",
-						"name": "GitHub"
+					"moved": {
+						"task": "Proje listelerini sunucuda önbelleğe al",
+						"time": "3 sa"
 					},
-					"gotify": {
-						"detail": "Bildirimleriniz anlık bildirim olarak",
-						"name": "Gotify"
+					"commented": {
+						"task": "Ayarlardaki renk kontrastını kontrol et",
+						"preview": "Devre dışı düğmeler artık testi geçiyor.",
+						"time": "1 g"
+					}
+				},
+				"refresh": "Yenile"
+			},
+			"home": {
+				"manageWidgets": "Bileşenleri yönet",
+				"greeting": "Günaydın, {{name}}",
+				"date": "14 Ekim Salı · 09:41",
+				"focus": {
+					"inbox": "Gelen kutusu",
+					"unread": "3 okunmamış",
+					"myWork": "Çalışmanız",
+					"open": "5 açık",
+					"overdue": "1 gecikmiş",
+					"stickies": "Yapışkan notlar",
+					"stickiesHint": "Yalnızca size özel notlar"
+				},
+				"quickLinks": "Hızlı bağlantılar",
+				"addLink": "Bağlantı ekle",
+				"links": {
+					"release": {
+						"label": "Sürüm kontrol listesi",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "Kanalda görev güncellemeleri",
-						"name": "Mattermost"
+					"status": {
+						"label": "Durum sayfası",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "Yapay zekâ ajanları için araçlar",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "Bildirimleriniz anlık bildirim olarak",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "Kanalda görev güncellemeleri",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "Sohbette veya konuda güncellemeler",
-						"name": "Telegram"
+					"staging": {
+						"label": "Staging",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "Son kullanılanlar",
+				"recentTabs": {
+					"all": "Tümü",
+					"tasks": "Görevler",
+					"projects": "Projeler",
+					"pages": "Sayfalar"
+				},
+				"recentItems": {
+					"task": "Giriş yönlendirmesini düzelt",
+					"page": "Lansman planı",
+					"project": "Web sitesi"
+				},
+				"recentTimes": {
+					"task": "10 dk",
+					"page": "1 sa",
+					"project": "2 sa"
+				},
+				"stickies": "Yapışkan notlar",
+				"addSticky": "Not ekle",
+				"placeholder": "Bir not yazın veya komutlar için / tuşuna basın",
+				"saving": "Kaydediliyor…",
+				"notes": {
+					"standup": "10'da stand-up: yeni istek kısayollarının demosunu yap.",
+					"reading": "Perşembeden önce önbellek RFC'sini oku."
+				},
+				"typed": "Lansman metnini Mira'ya sor, sonra sürüm notlarını gönder."
+			},
+			"yourWork": {
+				"title": "Çalışmanız",
+				"tabs": {
+					"summary": "Özet",
+					"assigned": "Atananlar",
+					"created": "Oluşturulanlar",
+					"subscribed": "Takip edilenler"
+				},
+				"due": {
+					"today": "Bugün",
+					"tomorrow": "Yarın",
+					"overdue": "12 Eki",
+					"later": "24 Eki"
+				},
+				"tasks": {
+					"redirect": "Giriş yönlendirmesini düzelt",
+					"webhooks": "Başarısız webhook'ları yeniden dene",
+					"export": "Raporlara CSV dışa aktarımı ekle",
+					"onboarding": "Onboarding kontrol listesini yaz",
+					"invoices": "Faturaları PDF olarak dışa aktar",
+					"weeks": "Takvimde hafta numaralarını göster",
+					"release": "Ekim sürüm notlarının taslağını hazırla",
+					"contrast": "Ayarlardaki renk kontrastını kontrol et",
+					"cache": "Proje listelerini sunucuda önbelleğe al",
+					"roles": "Özel roller: izin matrisi",
+					"demo": "Döngü demosunu hazırla",
+					"shortcuts": "Ayıklama kısayollarını belgele",
+					"retention": "Denetim günlüğü saklama süresini ayarla"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "Günlük özetiniz",
+				"title": "Günlük özetiniz",
+				"subtitle": "Gecikmiş veya 7 gün içinde bitecek açık görevleriniz ve gelen kutunuzdaki yenilikler.",
+				"dueHeading": "Bitişi yaklaşanlar ve gecikenler",
+				"overdue": "Gecikmiş",
+				"due": "Bitiş",
+				"mentionsHeading": "2 yeni bahsetme",
+				"unread": "Gelen kutunuzda 4 okunmamış bildirim",
+				"openInbox": "Gelen kutusunu aç",
+				"manage": "Bildirim ayarlarını yönet",
+				"footer": "Bu özeti almayı siz seçtiniz.",
+				"tasks": {
+					"redirect": {
+						"title": "Giriş yönlendirmesini düzelt",
+						"due": "12 Eki",
+						"project": "Web sitesi"
 					},
 					"webhooks": {
-						"detail": "Her endpoint'e imzalı JSON",
-						"name": "Webhook'lar"
+						"title": "Başarısız webhook'ları yeniden dene",
+						"due": "15 Eki",
+						"project": "Platform API"
+					},
+					"release": {
+						"title": "Ekim sürüm notlarının taslağını hazırla",
+						"due": "17 Eki",
+						"project": "Ekip el kitabı"
 					}
 				},
-				"subtitle": "Margaya'yı ekibinizin zaten kullandığı araçlarla bağlayın.",
-				"title": "Entegrasyonlar"
+				"mentions": {
+					"mira": "Mira Okafor sizden bahsetti",
+					"sam": "Sam Torres sizden bahsetti"
+				}
 			},
-			"jira": {
-				"back": "Geri",
-				"cancel": "İptal",
-				"column": "Sütun",
-				"contents": "18 yorum, 6 alt görev, 4 issue bağlantısı",
-				"done": "Bitti",
-				"dropHint": "Jira'nın CSV dışa aktarımını buraya sürükleyip bırakın",
-				"extras": "18 yorum, 6 alt görev ve 4 issue bağlantısı da birlikte geldi.",
-				"fileName": "jira-export.csv",
-				"importAction": "42 issue'yu içe aktar",
-				"importing": "42 issue içe aktarılıyor…",
-				"issueCount": "42 issue",
-				"jiraStatus": "Jira durumu",
-				"limits": "Dosya başına en fazla 5 MB ve 5.000 issue.",
-				"next": "İleri",
-				"result": "42 görev içe aktarıldı",
-				"selectFile": "Dosya seç",
-				"source": "Jira (CSV dışa aktarımı)",
-				"statuses": {
-					"done": {
-						"meta": "14 issue",
-						"name": "Tamamlandı"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "Sayfalar",
+				"tree": {
+					"launchPlan": "Lansman planı",
+					"pressKit": "Basın kiti",
+					"runbook": "Lansman günü runbook'u",
+					"releaseNotes": "Sürüm notları",
+					"principles": "Tasarım ilkeleri"
+				},
+				"newPage": "Yeni sayfa",
+				"live": "Canlı",
+				"saved": "Kaydedildi",
+				"access": "Çalışma alanı",
+				"edited": "Az önce düzenlendi",
+				"presence": "Bu sayfadakiler: {{names}}",
+				"title": "Lansman planı",
+				"introLead": "Yeni web sitesini 24 Ekim'de yayına alıyoruz. Sorularınız için:",
+				"ownersHeading": "Kim ne yapıyor",
+				"mine": "Adam duyurunun taslağını yazıyor ve ifadeleri hukuk ekibiyle kontrol ediyor.",
+				"collab": "Mira ekran görüntülerini ve basın kitini perşembeye kadar hazırlıyor.",
+				"slashQuery": "bilgi",
+				"slashGroups": {
+					"text": "Metin",
+					"lists": "Listeler",
+					"insert": "Ekle"
+				},
+				"slashCommands": {
+					"paragraph": "Metin",
+					"heading1": "Başlık 1",
+					"heading2": "Başlık 2",
+					"bulletList": "Madde işaretli liste",
+					"taskList": "Yapılacaklar listesi",
+					"quote": "Alıntı",
+					"callout": "Bilgi kutusu",
+					"codeBlock": "Kod bloğu",
+					"divider": "Ayırıcı"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "Komut yok",
+				"callout": "22 Ekim'den itibaren fiyatlandırma sayfasındaki değişiklikleri dondurun.",
+				"dependsHeading": "Bağımlılıklar",
+				"dependsLead": "Şu tamamlanmadan hiçbir şey yayınlanmaz:",
+				"task": {
+					"key": "WEB-31",
+					"title": "Sürüm notlarını yayınla"
+				}
+			},
+			"analytics": {
+				"title": "Analitik",
+				"workspaceAnalytics": "Çalışma alanı analitiği",
+				"tabs": {
+					"overview": "Genel bakış",
+					"tasks": "Görevler",
+					"cycles": "Döngüler",
+					"modules": "Modüller",
+					"intake": "İstekler"
+				},
+				"allProjects": "Tüm projeler",
+				"period": "Son 30 gün",
+				"kpis": {
+					"open": "Açık görevler",
+					"completed": "Tamamlanan",
+					"overdue": "Gecikmiş"
+				},
+				"chartTitle": "Özel grafik",
+				"chartSubtitle": "Neyi karşılaştıracağınızı seçin. Yukarıdaki filtreler burada da geçerli.",
+				"xAxis": "X ekseni",
+				"metric": "Metrik",
+				"tasks": "Görevler",
+				"segment": "Segment",
+				"none": "Yok",
+				"chart": "Grafik",
+				"table": "Tablo",
+				"dimensions": {
+					"status": "Durum",
+					"priority": "Öncelik",
+					"assignee": "Atanan",
+					"label": "Etiket"
+				},
+				"summary": "{{dimension}} bazında {{count}} görev"
+			},
+			"auditLog": {
+				"settingsTitle": "Ayarlar",
+				"areas": {
+					"account": "Hesap",
+					"workspace": "Çalışma alanı",
+					"members": "Üyeler",
+					"projects": "Projeler"
+				},
+				"nav": {
+					"general": "Genel",
+					"labels": "Etiketler",
+					"roles": "Roller",
+					"webhooks": "Webhook'lar",
+					"auditLog": "Denetim günlüğü",
+					"exports": "Dışa aktarımlar",
+					"trash": "Son silinenler"
+				},
+				"title": "Denetim günlüğü",
+				"subtitle": "Bu çalışma alanında üyeleri, rolleri, API anahtarlarını, webhook'ları, entegrasyonları, ayarları ve projeleri kimin değiştirdiği.",
+				"filters": {
+					"anyone": "Herkes",
+					"allActions": "Tüm eylemler",
+					"anyTime": "Her zaman"
+				},
+				"export": "CSV dışa aktar",
+				"columns": {
+					"time": "Zaman",
+					"actor": "İşlemi yapan",
+					"action": "Eylem",
+					"target": "Hedef"
+				},
+				"apiKey": "API anahtarı",
+				"system": "Sistem",
+				"entries": {
+					"apiKey": {
+						"time": "Az önce",
+						"action": "Bir API anahtarı oluşturdu",
+						"target": "CI dağıtımı",
+						"type": "API anahtarı"
 					},
-					"inProgress": {
-						"meta": "9 issue",
-						"name": "Devam ediyor"
+					"integration": {
+						"time": "4 dk önce",
+						"action": "Bir entegrasyon bağladı",
+						"target": "Slack · #launch",
+						"type": "Entegrasyon"
 					},
-					"open": {
-						"meta": "14 issue",
-						"name": "Açık"
+					"webhook": {
+						"time": "12 dk önce",
+						"action": "Bir webhook'u değiştirdi",
+						"target": "Dağıtım bildirici",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 issue",
-						"name": "Kod incelemesi"
+					"role": {
+						"time": "3 saat önce",
+						"action": "Bir üyenin rolünü değiştirdi",
+						"target": "Priya Nair",
+						"type": "Üye"
+					},
+					"publicBoard": {
+						"time": "Dün",
+						"action": "Herkese açık bir pano yayımladı",
+						"target": "Web sitesi",
+						"type": "Proje"
+					},
+					"purge": {
+						"time": "2 gün önce",
+						"action": "Çöp kutusundaki görevleri kalıcı olarak sildi",
+						"target": "Mobil uygulama",
+						"type": "Proje"
+					},
+					"import": {
+						"time": "3 gün önce",
+						"action": "Görevleri içe aktardı",
+						"target": "Platform API",
+						"type": "Proje"
 					}
 				},
-				"statusesTitle": "Durumlar",
-				"steps": {
-					"import": "İçe aktar",
-					"map": "Eşle",
-					"upload": "Yükle"
+				"keyActor": "Sürüm botu"
+			},
+			"trash": {
+				"settings": "Ayarlar",
+				"nav": {
+					"general": "Genel",
+					"workflow": "İş akışı",
+					"features": "Özellikler",
+					"integrations": "Entegrasyonlar",
+					"visibility": "Görünürlük",
+					"trash": "Son silinenler"
 				},
-				"title": "Jira'dan içe aktar"
+				"title": "Son silinenler",
+				"subtitle": "Silinen görevler kalıcı olarak silinene kadar burada kalır. Bir görevi geri yüklemek, onunla birlikte silinen alt görevleri de geri getirir.",
+				"search": "Silinen görevlerde ara",
+				"emptyTrash": "Çöp kutusunu boşalt",
+				"restore": "Geri yükle",
+				"deletedBy": "{{name}} sildi, {{time}}",
+				"purgeOn": "{{date}} tarihinde kalıcı olarak silinecek",
+				"empty": "Silinen görev yok",
+				"restored": "Görev geri yüklendi",
+				"items": {
+					"pricing": {
+						"title": "Fiyat tablosunu güncelle",
+						"detail": "2 alt görevle birlikte",
+						"time": "2 dakika önce",
+						"purge": "13 Kas"
+					},
+					"banner": {
+						"title": "Eski çerez bannerını kaldır",
+						"time": "dün",
+						"purge": "12 Kas"
+					},
+					"legacy": {
+						"title": "Eski blog temasını emekliye ayır",
+						"time": "6 gün önce",
+						"purge": "7 Kas"
+					}
+				}
+			},
+			"integrations": {
+				"title": "Entegrasyonlar",
+				"subtitle": "Margaya'yı ekibinizin zaten kullandığı araçlarla bağlayın.",
+				"connect": "Bağla",
+				"connected": "Bağlandı",
+				"builtIn": "Yerleşik",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "Çift yönlü issue senkronizasyonu"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issue'lar, pull request'ler, webhook'lar"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "Kanalda görev güncellemeleri"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "Kanalda görev güncellemeleri"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "Sohbette veya konuda güncellemeler"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "Kanalda görev güncellemeleri"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "Bildirimleriniz anlık bildirim olarak"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "Bildirimleriniz anlık bildirim olarak"
+					},
+					"webhooks": {
+						"name": "Webhook'lar",
+						"detail": "Her endpoint'e imzalı JSON"
+					},
+					"api": {
+						"name": "REST API",
+						"detail": "OpenAPI ile tanımlı"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "Yapay zekâ ajanları için araçlar"
+					}
+				}
+			},
+			"api": {
+				"title": "Görev oluştur",
+				"host": "https://margaya.example.com",
+				"taskTitle": "Lansman kontrol listesini yayınla",
+				"response": "200 OK · oluşturulan görevi döndürür",
+				"copy": "Kopyala",
+				"copied": "Kopyalandı",
+				"reference": "API başvurusunu aç"
 			},
 			"mcp": {
 				"agent": "Ajan",
 				"connected": "MCP üzerinden Margaya'ya bağlı",
 				"placeholder": "Ajana sorun…",
-				"prompt": "Lansman kontrol listesi için üç görev oluştur",
-				"reply": "Tamam. Üç görev Website projesinde, Yapılacak altında.",
 				"send": "Gönder",
-				"tasks": {
-					"announcement": "Lansman duyurusunu yaz",
-					"monitoring": "Durum sayfası izlemesini kur",
-					"pressKit": "Basın kitini hazırla"
-				},
+				"prompt": "Lansman kontrol listesi için üç görev oluştur",
 				"tool": "create_task",
 				"toolDone": "Bitti",
-				"via": "MCP üzerinden"
-			},
-			"modules": {
-				"gallery": "Galeri",
-				"items": {
-					"api": {
-						"dates": "1 Eki – 12 Ara",
-						"name": "Herkese açık API v2"
-					},
-					"billing": {
-						"dates": "22 Eyl – 14 Kas",
-						"name": "Faturalandırma yenilemesi"
-					},
-					"docs": {
-						"dates": "7 Tem – 26 Eyl",
-						"name": "Belge sitesi"
-					},
-					"onboarding": {
-						"dates": "20 Eki'de başlıyor",
-						"name": "Mobil onboarding"
-					},
-					"roles": {
-						"dates": "Tarih yok",
-						"name": "Özel roller"
-					},
-					"search": {
-						"dates": "4 Ağu – 31 Eki",
-						"name": "Arama"
-					}
-				},
-				"list": "Liste",
-				"newModule": "Yeni modül",
-				"statuses": {
-					"backlog": "Backlog",
-					"cancelled": "İptal edildi",
-					"completed": "Tamamlandı",
-					"in-progress": "Devam ediyor",
-					"paused": "Duraklatıldı",
-					"planned": "Planlandı"
-				}
-			},
-			"palette": {
-				"empty": "Sonuç bulunamadı.",
-				"footer": {
-					"navigate": "Gezin",
-					"open": "Aç"
-				},
-				"groups": {
-					"commands": "Komutlar",
-					"suggestions": "Öneriler",
-					"thisTask": "Bu görev"
-				},
-				"items": {
-					"assignees": "Atananları değiştir…",
-					"createTask": "Görev oluştur",
-					"darkTheme": "Koyu tema",
-					"home": "Ana sayfa",
-					"inbox": "Gelen kutusuna git",
-					"labels": "Etiketleri değiştir…",
-					"myWork": "Çalışmanız",
-					"newSticky": "Yeni yapışkan not",
-					"priority": "Önceliği değiştir…",
-					"shortcuts": "Klavye kısayolları",
-					"status": "Durumu değiştir…"
-				},
-				"placeholder": "Ara veya git…",
-				"placeholderActions": "Bir işlem çalıştır…",
-				"prefixes": {
-					"actions": "İşlemler",
-					"people": "Kişiler",
-					"places": "Yerler",
-					"tasks": "Görevler"
-				},
-				"statusPicker": "Durumu değiştir…",
-				"taskDescription": "Ziyaretçiler yardım merkezinden ayrılmadan yanıt bulabilmeli. Makaleleri dizinleyin ve yazdıkça en iyi eşleşmeleri gösterin.",
-				"toast": "Durum değiştirildi",
-				"typed": "> durum"
-			},
-			"planning": {
-				"doneOfScope": "{{done}}/{{scope}} bitti",
-				"estimate": "Tahmin",
-				"groups": {
-					"backlog": "Backlog",
-					"completed": "Tamamlanan",
-					"started": "Başlayan",
-					"unstarted": "Başlamayan"
-				},
-				"points": "{{value}} puan",
-				"pointsTotal": "{{completed}} / {{total}} puan",
-				"sections": {
-					"cycles": "Döngüler",
-					"intake": "İstekler",
-					"modules": "Modüller",
-					"tasks": "Görevler"
-				}
-			},
-			"publicBoard": {
-				"badge": "Herkese açık",
-				"cancel": "İptal",
-				"close": "Kapat",
-				"columns": {
-					"inProgress": "Devam ediyor",
-					"planned": "Planlandı",
-					"shipped": "Yayınlandı"
-				},
-				"description": "Sırada ne inşa ettiğimizi görün. Sizin için önemli olana oy verin.",
-				"detailsLabel": "Ayrıntılar",
-				"detailsPlaceholder": "Bağlam, adımlar veya örnekler ekleyin (isteğe bağlı)",
-				"dialogTitle": "{{project}} projesine istek gönder",
-				"downvote": "Olumsuz oy ({{count}})",
-				"myRequests": "İsteklerim",
-				"note": "Ekip, istekleri panoya ulaşmadan önce inceler.",
-				"poweredBy": "Margaya ile güçlendirilmiştir",
-				"search": "Görevlerde ara",
-				"send": "İsteği gönder",
-				"sent": "İstek gönderildi",
-				"submit": "İstek gönder",
+				"reply": "Tamam. Üç görev Website projesinde, Yapılacak altında.",
+				"via": "MCP üzerinden",
 				"tasks": {
-					"commentHooks": "Yeni yorumlar için webhook'lar",
-					"darkMode": "Belgeler için karanlık mod",
-					"export": "Raporlar için CSV dışa aktarımı",
-					"offline": "Mobil uygulamada çevrimdışı mod",
-					"search": "Projeler genelinde daha hızlı arama",
-					"sso": "Çoklu oturum açma (SSO) ile giriş"
-				},
-				"title": "Website yol haritası",
-				"titleLabel": "Başlık",
-				"titlePlaceholder": "Ekip neyi bilmeli?",
-				"typed": "Panoyu PDF olarak dışa aktar",
-				"upvote": "Olumlu oy ({{count}})",
-				"votes": "Oylar"
-			},
-			"trash": {
-				"deletedBy": "{{name}} sildi, {{time}}",
-				"empty": "Silinen görev yok",
-				"emptyTrash": "Çöp kutusunu boşalt",
-				"items": {
-					"banner": {
-						"purge": "12 Kas",
-						"time": "dün",
-						"title": "Eski çerez bannerını kaldır"
-					},
-					"legacy": {
-						"purge": "7 Kas",
-						"time": "6 gün önce",
-						"title": "Eski blog temasını emekliye ayır"
-					},
-					"pricing": {
-						"detail": "2 alt görevle birlikte",
-						"purge": "13 Kas",
-						"time": "2 dakika önce",
-						"title": "Fiyat tablosunu güncelle"
-					}
-				},
-				"nav": {
-					"features": "Özellikler",
-					"general": "Genel",
-					"integrations": "Entegrasyonlar",
-					"trash": "Son silinenler",
-					"visibility": "Görünürlük",
-					"workflow": "İş akışı"
-				},
-				"purgeOn": "{{date}} tarihinde kalıcı olarak silinecek",
-				"restore": "Geri yükle",
-				"restored": "Görev geri yüklendi",
-				"search": "Silinen görevlerde ara",
-				"settings": "Ayarlar",
-				"subtitle": "Silinen görevler kalıcı olarak silinene kadar burada kalır. Bir görevi geri yüklemek, onunla birlikte silinen alt görevleri de geri getirir.",
-				"title": "Son silinenler"
-			},
-			"viewCalendar": {
-				"modeLabel": "Takvim modu",
-				"month": "Ay",
-				"monthLabel": "Ekim 2026",
-				"next": "Sonraki",
-				"previous": "Önceki",
-				"today": "Bugün",
-				"week": "Hafta",
-				"weekdays": {
-					"fri": "Cum",
-					"mon": "Pzt",
-					"sat": "Cmt",
-					"sun": "Paz",
-					"thu": "Per",
-					"tue": "Sal",
-					"wed": "Çar"
-				},
-				"weekends": "Hafta sonlarını göster",
-				"weekLabel": "12 Eki – 18 Eki 2026"
-			},
-			"viewGantt": {
-				"conflict": "Bağımlılık çakışması",
-				"month": "Ay",
-				"periodEndMonth": "– 10 Oca 2027",
-				"periodEndQuarter": "– 11 Nis 2027",
-				"periodEndWeek": "– 8 Kas 2026",
-				"periodStart": "12 Eki 2026",
-				"quarter": "Çeyrek",
-				"range": "{{start}} – {{end}}",
-				"search": "Görevlerde ara…",
-				"taskHeader": "Görev",
-				"today": "Bugün",
-				"week": "Hafta",
-				"zoomLabel": "Yakınlaştırma"
-			},
-			"viewList": {
-				"actions": "İşlemler",
-				"clearSelection": "Seçimi temizle",
-				"moveToBacklog": "Backlog'a taşı",
-				"select": "{{key}} seç",
-				"selected": "{{number}} seçildi",
-				"setDueDate": "Bitiş tarihi belirle"
-			},
-			"views": {
-				"cycle": "Döngü 14",
-				"date": "{{day}} {{month}}",
-				"layout": {
-					"board": "Pano",
-					"label": "Düzen",
-					"list": "Liste"
-				},
-				"months": {
-					"nov": "Kas",
-					"oct": "Eki",
-					"sep": "Eyl"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "İletişim kutularında odak sırasını düzelt",
-					"avatars": "Profil fotoğraflarını yükle",
-					"invoices": "Faturaları CSV olarak dışa aktar",
-					"latency": "Dashboard yükleme süresini kısalt",
-					"onboarding": "Onboarding kontrol listesini cilala",
-					"release": "2.4 sürüm notlarını yaz",
-					"search": "Yardım merkezine arama ekle",
-					"sitemap": "Site haritasını oluştur",
-					"tokens": "API token'larını yenile"
+					"announcement": "Lansman duyurusunu yaz",
+					"pressKit": "Basın kitini hazırla",
+					"monitoring": "Durum sayfası izlemesini kur"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "Atananlar",
-					"cycle": "Döngü",
-					"dueDate": "Bitiş tarihi",
-					"labels": "Etiketler",
-					"priority": "Öncelik",
-					"status": "Durum"
-				},
-				"priorityPicker": "Önceliği değiştir…",
-				"select": "{{key}} seç",
-				"task": "Görev"
-			},
-			"yourWork": {
-				"due": {
-					"later": "24 Eki",
-					"overdue": "12 Eki",
-					"today": "Bugün",
-					"tomorrow": "Yarın"
-				},
-				"tabs": {
-					"assigned": "Atananlar",
-					"created": "Oluşturulanlar",
-					"subscribed": "Takip edilenler",
-					"summary": "Özet"
-				},
-				"tasks": {
-					"cache": "Proje listelerini sunucuda önbelleğe al",
-					"contrast": "Ayarlardaki renk kontrastını kontrol et",
-					"export": "Raporlara CSV dışa aktarımı ekle",
-					"invoices": "Faturaları PDF olarak dışa aktar",
-					"onboarding": "Onboarding kontrol listesini yaz",
-					"redirect": "Giriş yönlendirmesini düzelt",
-					"release": "Ekim sürüm notlarının taslağını hazırla",
-					"roles": "Özel roller: izin matrisi",
-					"webhooks": "Başarısız webhook'ları yeniden dene",
-					"weeks": "Takvimde hafta numaralarını göster",
-					"demo": "Döngü demosunu hazırla",
-					"retention": "Denetim günlüğü saklama süresini ayarla",
-					"shortcuts": "Ayıklama kısayollarını belgele"
-				},
-				"title": "Çalışmanız"
 			},
 			"ask": {
 				"title": "YZ'ye sor",
@@ -10157,210 +10195,143 @@
 					"pricing": "Fiyatlandırma sayfasını güncelle",
 					"mobileMenu": "Mobil menüyü düzelt"
 				}
+			},
+			"jira": {
+				"title": "Jira'dan içe aktar",
+				"source": "Jira (CSV dışa aktarımı)",
+				"steps": {
+					"upload": "Yükle",
+					"map": "Eşle",
+					"import": "İçe aktar"
+				},
+				"dropHint": "Jira'nın CSV dışa aktarımını buraya sürükleyip bırakın",
+				"selectFile": "Dosya seç",
+				"limits": "Dosya başına en fazla 5 MB ve 5.000 issue.",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 issue",
+				"contents": "18 yorum, 6 alt görev, 4 issue bağlantısı",
+				"statusesTitle": "Durumlar",
+				"jiraStatus": "Jira durumu",
+				"column": "Sütun",
+				"statuses": {
+					"open": {
+						"name": "Açık",
+						"meta": "14 issue"
+					},
+					"inProgress": {
+						"name": "Devam ediyor",
+						"meta": "9 issue"
+					},
+					"review": {
+						"name": "Kod incelemesi",
+						"meta": "5 issue"
+					},
+					"done": {
+						"name": "Tamamlandı",
+						"meta": "14 issue"
+					}
+				},
+				"next": "İleri",
+				"back": "Geri",
+				"cancel": "İptal",
+				"importAction": "42 issue'yu içe aktar",
+				"importing": "42 issue içe aktarılıyor…",
+				"result": "42 görev içe aktarıldı",
+				"extras": "18 yorum, 6 alt görev ve 4 issue bağlantısı da birlikte geldi.",
+				"done": "Bitti"
+			},
+			"publicBoard": {
+				"title": "Website yol haritası",
+				"badge": "Herkese açık",
+				"description": "Sırada ne inşa ettiğimizi görün. Sizin için önemli olana oy verin.",
+				"search": "Görevlerde ara",
+				"submit": "İstek gönder",
+				"poweredBy": "Margaya ile güçlendirilmiştir",
+				"columns": {
+					"planned": "Planlandı",
+					"inProgress": "Devam ediyor",
+					"shipped": "Yayınlandı"
+				},
+				"tasks": {
+					"sso": "Çoklu oturum açma (SSO) ile giriş",
+					"offline": "Mobil uygulamada çevrimdışı mod",
+					"export": "Raporlar için CSV dışa aktarımı",
+					"commentHooks": "Yeni yorumlar için webhook'lar",
+					"darkMode": "Belgeler için karanlık mod",
+					"search": "Projeler genelinde daha hızlı arama"
+				},
+				"votes": "Oylar",
+				"upvote": "Olumlu oy ({{count}})",
+				"downvote": "Olumsuz oy ({{count}})",
+				"close": "Kapat",
+				"dialogTitle": "{{project}} projesine istek gönder",
+				"titleLabel": "Başlık",
+				"titlePlaceholder": "Ekip neyi bilmeli?",
+				"detailsLabel": "Ayrıntılar",
+				"detailsPlaceholder": "Bağlam, adımlar veya örnekler ekleyin (isteğe bağlı)",
+				"note": "Ekip, istekleri panoya ulaşmadan önce inceler.",
+				"cancel": "İptal",
+				"send": "İsteği gönder",
+				"sent": "İstek gönderildi",
+				"typed": "Panoyu PDF olarak dışa aktar",
+				"myRequests": "İsteklerim"
+			},
+			"plant": {
+				"place": "Atölye",
+				"site": "Fabrika 1",
+				"live": "Canlı",
+				"order": {
+					"number": "WO-00042",
+					"due": "Cuma teslim",
+					"item": "Braket, çelik",
+					"operation": "Kaynak · Kaynak hücresi 2",
+					"progress": "{{done}} / {{total}} sağlam",
+					"report": "10 sağlam bildir",
+					"pause": "Duraklat"
+				},
+				"stock": {
+					"title": "Stok",
+					"lot": "Parti L-2412-07 · Raf B-03",
+					"inStock": "{{count}} stokta"
+				},
+				"centers": {
+					"title": "İş merkezleri",
+					"names": {
+						"press": "Pres 4",
+						"weld": "Kaynak hücresi 2",
+						"paint": "Boya hattı",
+						"cnc": "CNC 2"
+					},
+					"states": {
+						"running": "Çalışıyor",
+						"idle": "Boşta",
+						"down": "Durdu"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2: iş mili durdu",
+					"by": "Makinenin sinyalinden az önce açıldı"
+				},
+				"toast": "10 sağlam parça bildirildi ve stoğa alındı",
+				"queue": {
+					"title": "Kaynak hücresi 2'de sıradakiler",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "Çerçeve, arka",
+							"start": "Başlangıç 13:30"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "Menteşe plakası",
+							"start": "Başlangıç 15:10"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "Sohbet ve Git entegrasyonları, webhook'lar, belgeli bir REST API, ajanlar için MCP ve Jira'dan içe aktarma.",
-				"eyebrow": "Otomatikleştirin ve bağlayın",
-				"title": "Margaya'yı zaten kullandığınız araçlara bağlayın."
-			},
-			"docs": {
-				"description": "Gerçek zamanlı olarak birlikte yazın, eğik çizgiyle blok ekleyin ve görevlerden doğrudan metin içinde bahsedin.",
-				"eyebrow": "Belgeler",
-				"title": "İşin hemen yanında duran sayfalar."
-			},
-			"facts": {
-				"api": {
-					"detail": "OpenAPI ile REST",
-					"title": "API ve MCP"
-				},
-				"label": "Bir bakışta Margaya",
-				"languages": {
-					"detail": "Çevrilmiş arayüz",
-					"title": "20 dil"
-				},
-				"openSource": {
-					"detail": "AGPL-3.0 lisansı",
-					"title": "Açık kaynak"
-				},
-				"selfHosted": {
-					"detail": "Docker veya Helm",
-					"title": "Kendi sunucunuzda"
-				},
-				"singleServer": {
-					"detail": "Redis isteğe bağlı",
-					"title": "Tek sunucu yeterli"
-				},
-				"ai": {
-					"title": "Kuralları sizin koyduğunuz YZ",
-					"detail": "Varsayılan olarak kapalı, kendi modeliniz"
-				}
-			},
-			"faq": {
-				"eyebrow": "SSS",
-				"items": {
-					"api": {
-						"answer": "Her kurulumda OpenAPI ile tanımlanmış bir REST API, API anahtarları ve giden webhook'lar bulunur. Yerleşik bir MCP endpoint'i, yapay zekâ ajanlarının görevleri onları onaylayan kişi adına okuyup güncellemesini sağlar.",
-						"question": "Bir API var mı, yapay zekâ ajanlarıyla çalışıyor mu?"
-					},
-					"cost": {
-						"answer": "Margaya'yı AGPL-3.0 altında kendi sunucunuzda barındırmak ücretsizdir ve her özellik dahildir. Onu AGPL koşulları olmadan kullanması gereken işletmeler, örneğin değişikliklerini gizli tutmak için, ticari lisans satın alabilir.",
-						"question": "Ücreti ne kadar?"
-					},
-					"data": {
-						"answer": "Siz. Margaya yalnızca kendi sunucunuzda çalışır; bu yüzden hiçbir şey altyapınızın dışına çıkmaz ve oradan hiçbir veri almayız. Görevleri istediğiniz zaman CSV, Excel veya JSON olarak dışa aktarabilirsiniz.",
-						"question": "Verilerimin sahibi kim?"
-					},
-					"jira": {
-						"answer": "Evet. Jira'nın dışa aktardığı CSV dosyasını içe aktarın, ardından durumlarını, önceliklerini ve kişilerini projenizle eşleyin. Margaya Jira sitenize asla bağlanmaz, bu yüzden Jira token'ı gerekmez. Diğer araçlar için genel bir CSV içe aktarma da var.",
-						"question": "İşlerimi Jira'dan taşıyabilir miyim?"
-					},
-					"languages": {
-						"answer": "Arayüz 20 dilde kullanılabilir ve herkes kendi dilini seçebilir.",
-						"question": "Uygulama hangi dilleri destekliyor?"
-					},
-					"license": {
-						"answer": "GNU AGPL-3.0. Margaya'yı ücretsiz olarak kullanabilir, değiştirebilir ve barındırabilirsiniz. Onu değiştirip başkalarının ağ üzerinden kullanmasına izin verirseniz, değişikliklerinizi aynı lisansla yayımlarsınız. Margaya'yı bu koşullar olmadan kullanmak için, örneğin değişikliklerinizi gizli tutmak ya da onu kapalı bir ürüne yerleştirmek için ticari lisans alabilirsiniz. Çoklu oturum açma, denetim günlüğü, API ve MCP'nin hepsi açık kaynak sürümde.",
-						"question": "Margaya hangi lisansla sunuluyor?"
-					},
-					"redis": {
-						"answer": "Hayır. Tek sunucu Redis olmadan çalışır. Redis isteğe bağlıdır ve yalnızca birden fazla API örneği çalıştırıp gerçek zamanlı güncellemelerin her birine ulaşmasını istediğinizde gerekir.",
-						"question": "Redis'e veya başka ek hizmetlere ihtiyacım var mı?"
-					},
-					"selfHost": {
-						"answer": "Evet. Tek bir sunucuda Docker Compose ile ya da resmi Helm chart ile Kubernetes üzerinde çalıştırın. Bir uygulama konteynerine ve bir PostgreSQL veritabanına ihtiyacınız var. Kurulum kılavuzu ortam değişkenlerini, depolamayı ve ters proxy'leri kapsar.",
-						"question": "Margaya'yı kendim barındırabilir miyim?"
-					},
-					"ai": {
-						"question": "Margaya'da YZ var mı, varsayılan olarak açık mı?",
-						"answer": "Evet ve hayır. YZ'ye sor, Oluştur modu, yazma yardımı, önceliklendirme önerileri ve YZ ajanları yerleşik olarak gelir, ancak bir örnek yöneticisi bir model bağlayıp çalışma alanı YZ'yi açana kadar kapalı kalır. YZ'nin önerdiği her değişiklik önce size gösterilir ve geri alınabilir."
-					},
-					"aiData": {
-						"question": "Hangi YZ modellerini kullanabilirim, verilerim nereye gider?",
-						"answer": "Claude'u ya da Ollama veya vLLM gibi kendi çalıştırdığınız OpenAI uyumlu herhangi bir modeli kullanın. Yalnızca yerel modda hiçbir şey ağınızın dışına çıkmaz. Margaya yalnızca soran kişinin zaten görebildiklerini gönderir, sunucu geçmişini açmadığınız sürece istem veya yanıt saklamaz ve bütçeler için kullanım sayılarını kaydeder."
-					},
-					"manufacturing": {
-						"question": "Margaya ile bir fabrika yönetebilir miyim?",
-						"answer": "Evet. Bir çalışma alanı malzemeler, stok, satın alma, üretim, kalite, bakım, satış ve servis uygulamalarını tek tek açabilir. Hepsi aynı görevleri, sayfaları, oturum açmayı ve izinleri paylaşır. Üretim yapmayan bir ekip bunları hiç görmez."
-					}
-				},
-				"title": "Sorular ve açık yanıtlar"
-			},
-			"finalCta": {
-				"description": "Margaya'yı bugün kendi sunucunuzda çalıştırın; AGPL-3.0 altında ücretsiz ve açık kaynak.",
-				"note": "Margaya'yı AGPL koşulları olmadan kullanmanız gerekiyorsa ticari lisans mevcuttur.",
-				"primary": "Kendiniz kurun",
-				"secondary": "Belgeleri okuyun",
-				"title": "Zamanınızı araca değil, işe harcayın."
-			},
-			"manufacturing": {
-				"eyebrow": "Üretim için Margaya",
-				"title": "Fabrikayı aynı yerden yönetin.",
-				"description": "Fabrika uygulamalarını ihtiyaç duyduğunuzda açın. İşleri planlayın, atölyede üretin, stoku ve partileri takip edin, kaliteyi ve makineleri kontrol altında tutun, ürettiklerinizi satın ve servisini verin. Hepsi kendi sunucunuzda.",
-				"cta": "Üretim kılavuzunu okuyun",
-				"items": {
-					"plan": {
-						"title": "Planlama",
-						"body": "Parçaları ve adımlarıyla birlikte ürünler, her iş merkezinin gerçek çalışma saatlerine göre planlanan üretim emirlerine dönüşür."
-					},
-					"make": {
-						"title": "Üretim",
-						"body": "Operatörler işi telefondan, tabletten veya ortak bir ekrandan, adım adım talimatlarla başlatır, bildirir ve bitirir."
-					},
-					"stock": {
-						"title": "Stok ve partiler",
-						"body": "Stoku teslim alın, taşıyın ve sayın; her partiyi ve seri numarasını tedarikçiden müşteriye kadar izleyin."
-					},
-					"quality": {
-						"title": "Kalite",
-						"body": "Neyin ters gittiğini kaydedin, etkilenen malzemeyi bekletmeye alın ve ölçüm aletlerinizi kalibre tutun."
-					},
-					"maintenance": {
-						"title": "Bakım",
-						"body": "Arızaları hızla giderin, önleyici bakımı planlayın ve şu anda hangi makinelerin durduğunu görün."
-					},
-					"sell": {
-						"title": "Satış ve servis",
-						"body": "Teklif verin, sipariş alın, sevk edip faturalayın; ardından müşterilerinizin elindekileri onarın ve servis edin."
-					},
-					"live": {
-						"title": "Canlı atölye ekranları",
-						"body": "Panolar, gösterge panelleri ve duvar ekranları, biri iş bildirdiği ya da bir makine durduğu anda güncellenir."
-					},
-					"models": {
-						"title": "3D modeller",
-						"body": "STEP ve diğer CAD dosyalarını tarayıcıda açın, ağırlığı ve boyutu kontrol edin ve parçalardan bir ürün ağacı oluşturun."
-					},
-					"ai": {
-						"title": "İsteğe bağlı YZ",
-						"body": "Bir uygulama için açana kadar kapalıdır. Belgelerinizden ve planlarınızdan taslak hazırlar, her değişikliği bir kişi onaylar."
-					},
-					"server": {
-						"title": "Kendi sunucunuzda",
-						"body": "Çizimler, fiyatlar ve üretim verileri sizde kalır. Maliyetleri yalnızca görmeye yetkili kişiler görür."
-					}
-				},
-				"scene": {
-					"caption": "Canlı atölye: parçaları bildirin, hemen stoğa girsin. Bir makine durur ve bir bakım emri açılır.",
-					"description": "Fabrika 1 için bir atölye ekranı. Bir operatör WO-00042 numaralı üretim emrinde 10 sağlam parça bildirir; emir 50 parçadan 42'sini sağlam gösterir ve stok 120'den 130'a çıkar. Ardından CNC 2 makinesi kendiliğinden durur, durumu Durdu olarak değişir ve MO-00017 numaralı bakım emri görünür."
-				},
-				"demo": {
-					"place": "Atölye",
-					"site": "Fabrika 1",
-					"live": "Canlı",
-					"order": {
-						"number": "WO-00042",
-						"due": "Cuma teslim",
-						"item": "Braket, çelik",
-						"operation": "Kaynak · Kaynak hücresi 2",
-						"progress": "{{done}} / {{total}} sağlam",
-						"report": "10 sağlam bildir",
-						"pause": "Duraklat"
-					},
-					"stock": {
-						"title": "Stok",
-						"lot": "Parti L-2412-07 · Raf B-03",
-						"inStock": "{{count}} stokta"
-					},
-					"centers": {
-						"title": "İş merkezleri",
-						"names": {
-							"press": "Pres 4",
-							"weld": "Kaynak hücresi 2",
-							"paint": "Boya hattı",
-							"cnc": "CNC 2"
-						},
-						"states": {
-							"running": "Çalışıyor",
-							"idle": "Boşta",
-							"down": "Durdu"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2: iş mili durdu",
-						"by": "Makinenin sinyalinden az önce açıldı"
-					},
-					"toast": "10 sağlam parça bildirildi ve stoğa alındı",
-					"queue": {
-						"title": "Kaynak hücresi 2'de sıradakiler",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "Çerçeve, arka",
-								"start": "Başlangıç 13:30"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "Menteşe plakası",
-								"start": "Başlangıç 15:10"
-							}
-						}
-					}
-				},
-				"tour": "Neler dahil, görün"
-			},
 			"hero": {
 				"title": "İşi planlayın.",
 				"titleAccent": "Angaryayı geride bırakın.",
@@ -10368,382 +10339,474 @@
 				"primaryCta": "Başlayın",
 				"secondaryCta": "Kendiniz barındırın"
 			},
-			"insight": {
-				"description": "Görevlerinizden grafikler oluşturun, denetim günlüğünü takip edin ve her şeyi çöp kutusundan geri yükleyin.",
-				"eyebrow": "Görünürlük ve güven",
-				"title": "Neyin değiştiğini görün, olmaması gerekeni geri alın."
-			},
-			"keyboard": {
-				"description": "Aramak, bir yere gitmek ve komut çalıştırmak için Ctrl K'ye basın. Gerisini tek tuşlar halleder.",
-				"eyebrow": "Önce klavye",
-				"title": "Her şey bir kısayol uzağınızda.",
-				"groups": {
-					"commandBar": "Komut çubuğunda",
-					"create": "Oluştur",
-					"general": "Genel",
-					"navigate": "Gezinme",
-					"task": "Açık görev",
-					"views": "Düzen değiştir"
+			"facts": {
+				"label": "Bir bakışta Margaya",
+				"openSource": {
+					"title": "Açık kaynak",
+					"detail": "AGPL-3.0 lisansı"
 				},
-				"items": {
-					"actions": "Bir işlem çalıştır",
-					"assignees": "Atananları değiştir",
-					"assignSelf": "Kendini ata veya atamayı kaldır",
+				"selfHosted": {
+					"title": "Kendi sunucunuzda",
+					"detail": "Docker veya Helm"
+				},
+				"languages": {
+					"title": "20 dil",
+					"detail": "Çevrilmiş arayüz"
+				},
+				"api": {
+					"title": "API ve MCP",
+					"detail": "OpenAPI ile REST"
+				}
+			},
+			"views": {
+				"eyebrow": "Görünümler",
+				"title": "Tek proje, beş farklı bakış.",
+				"description": "Pano, liste, tablo, takvim ve Gantt aynı görevleri paylaşır; görünüm değiştirmek asla işi kopyalamak anlamına gelmez.",
+				"tabsLabel": "Proje düzenleri",
+				"tabs": {
 					"board": "Pano",
-					"calendar": "Takvim",
-					"capture": "Panoya veya listeye görev ekle",
-					"createProject": "Proje oluştur",
-					"createTask": "Görev oluştur",
-					"dueDate": "Bitiş tarihini değiştir",
-					"gantt": "Gantt",
-					"help": "Tüm kısayolları göster",
-					"home": "Ana sayfaya git",
-					"inbox": "Gelen kutusunu aç",
-					"labels": "Etiketleri değiştir",
 					"list": "Liste",
-					"myWork": "Çalışmanız'a git",
-					"next": "Sonraki görev",
-					"open": "Odaktaki görevi aç",
-					"palette": "Komut çubuğunu aç",
-					"panel": "Yan paneli göster veya gizle",
-					"people": "Bir kişi bul",
-					"places": "Bir yere git",
-					"previous": "Önceki görev",
-					"priority": "Önceliği değiştir",
-					"search": "Ara",
-					"select": "Odaktaki görevi seç",
 					"spreadsheet": "Tablo",
-					"status": "Durumu değiştir",
-					"tasks": "Anahtar veya başlıkla görev bul",
-					"ask": "YZ'ye sor panelini aç"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "Klavye kısayolları",
-				"then": "ardından"
+					"calendar": "Takvim",
+					"gantt": "Gantt"
+				}
 			},
-			"nav": {
-				"closeMenu": "Menüyü kapat",
-				"docs": "Belgeler",
-				"features": "Özellikler",
-				"getStarted": "Başlayın",
-				"github": "GitHub",
-				"home": "Margaya ana sayfası",
+			"plan": {
+				"eyebrow": "Planlama",
+				"title": "Döngüler, modüller ve tahminler; ne zaman isterseniz.",
+				"description": "İşi zaman dilimlerine ve temalara ayırın, ilerlemeyi anında görün. Rutin görevler eskisi kadar hafif kalır."
+			},
+			"ai": {
+				"eyebrow": "YZ",
+				"title": "Sorun. Oluştursun. Siz onaylayın.",
+				"description": "YZ'ye sor, güncel görevlerinizden yanıt verir; grafikleri ve kullandığı görevleri de gösterir. Oluştur modu bir isteği gözden geçirip onayladığınız değişikliklere dönüştürür, ajanlar da görevleri bir ekip arkadaşı gibi üstlenir."
+			},
+			"ownIt": {
+				"eyebrow": "Sahibi siz olun",
+				"title": "Sizin sunucunuz, sizin verileriniz, sizin kurallarınız.",
+				"description": "Margaya, PostgreSQL'in yanında tek bir uygulama konteyneri olarak çalışır. Tek bir makinede başlayın, gerektiğinde büyüyün; her özellik açık kaynak sürümde.",
+				"terminalLabel": "Margaya Docker Compose ile başlatılıyor",
+				"terminalReady": "Margaya hazır",
 				"items": {
-					"automate": {
-						"description": "Entegrasyonlar, REST API, MCP ve Jira içe aktarma",
-						"title": "Otomasyon"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "Bir uygulama konteyneri ve PostgreSQL. Başlamak için 2 GB belleğe sahip küçük bir sunucu yeterli."
 					},
-					"docs": {
-						"description": "İşin hemen yanında, birlikte yazdığınız sayfalar",
-						"title": "Belgeler"
+					"helm": {
+						"title": "Helm chart",
+						"body": "Tek makine yetmediğinde resmi chart ile Kubernetes'e dağıtın."
 					},
-					"plan": {
-						"description": "Döngüler, modüller, tahminler ve istekler",
-						"title": "Planlama"
+					"redis": {
+						"title": "Redis isteğe bağlı",
+						"body": "Yalnızca birden fazla API örneği çalıştırıyor ve gerçek zamanlı güncellemelerin hepsine ulaşmasını istiyorsanız ekleyin."
 					},
+					"trash": {
+						"title": "Çöp kutusu ve geri yükleme",
+						"body": "Silinen görevler ve projeler 30 gün boyunca çöp kutusunda bekler; bir hata asla kalıcı olmaz."
+					},
+					"audit": {
+						"title": "Denetim günlüğü",
+						"body": "Üyeleri, rolleri, API anahtarlarını ve ayarları kimin değiştirdiğini görün, ardından geçmişi filtreleyin veya CSV olarak dışa aktarın."
+					},
+					"license": {
+						"title": "AGPL-3.0 lisansı",
+						"body": "Çoklu oturum açma dahil her özellik GNU AGPL-3.0 altında açık kaynaktır. Margaya'yı AGPL koşulları olmadan kullanmanız gerekiyorsa ticari lisans mevcuttur."
+					},
+					"data": {
+						"title": "Verileriniz sizde kalır",
+						"body": "Görevleri dilediğiniz zaman CSV, Excel veya JSON olarak dışa aktarın. Kendi sunucunuzdaki bir kurulum bize hiçbir şey göndermez."
+					}
+				},
+				"cta": "Kurulum kılavuzunu okuyun"
+			},
+			"faq": {
+				"eyebrow": "SSS",
+				"title": "Sorular ve açık yanıtlar",
+				"items": {
 					"selfHost": {
-						"description": "Docker, Helm ve kontrolü sizde olan bir veritabanı",
-						"title": "Kendi sunucunuzda"
+						"question": "Margaya'yı kendim barındırabilir miyim?",
+						"answer": "Evet. Tek bir sunucuda Docker Compose ile ya da resmi Helm chart ile Kubernetes üzerinde çalıştırın. Bir uygulama konteynerine ve bir PostgreSQL veritabanına ihtiyacınız var. Kurulum kılavuzu ortam değişkenlerini, depolamayı ve ters proxy'leri kapsar."
+					},
+					"data": {
+						"question": "Verilerimin sahibi kim?",
+						"answer": "Siz. Margaya yalnızca kendi sunucunuzda çalışır; bu yüzden hiçbir şey altyapınızın dışına çıkmaz ve oradan hiçbir veri almayız. Görevleri istediğiniz zaman CSV, Excel veya JSON olarak dışa aktarabilirsiniz."
+					},
+					"cost": {
+						"question": "Ücreti ne kadar?",
+						"answer": "Margaya'yı AGPL-3.0 altında kendi sunucunuzda barındırmak ücretsizdir ve her özellik dahildir. Onu AGPL koşulları olmadan kullanması gereken işletmeler, örneğin değişikliklerini gizli tutmak için, ticari lisans satın alabilir."
+					},
+					"jira": {
+						"question": "İşlerimi Jira'dan taşıyabilir miyim?",
+						"answer": "Evet. Jira'nın dışa aktardığı CSV dosyasını içe aktarın, ardından durumlarını, önceliklerini ve kişilerini projenizle eşleyin. Margaya Jira sitenize asla bağlanmaz, bu yüzden Jira token'ı gerekmez. Diğer araçlar için genel bir CSV içe aktarma da var."
+					},
+					"ai": {
+						"question": "Margaya'da YZ var mı, varsayılan olarak açık mı?",
+						"answer": "Evet ve hayır. YZ'ye sor, Oluştur modu, yazma yardımı, önceliklendirme önerileri ve YZ ajanları yerleşik olarak gelir, ancak bir örnek yöneticisi bir model bağlayıp çalışma alanı YZ'yi açana kadar kapalı kalır. YZ'nin önerdiği her değişiklik önce size gösterilir ve geri alınabilir."
 					},
 					"manufacturing": {
-						"title": "Üretim",
-						"description": "Stok, üretim, kalite, makineler ve satış"
+						"question": "Margaya ile bir fabrika yönetebilir miyim?",
+						"answer": "Evet. Bir çalışma alanı malzemeler, stok, satın alma, üretim, kalite, bakım, satış ve servis uygulamalarını tek tek açabilir. Hepsi aynı görevleri, sayfaları, oturum açmayı ve izinleri paylaşır. Üretim yapmayan bir ekip bunları hiç görmez."
+					}
+				}
+			},
+			"finalCta": {
+				"title": "Zamanınızı araca değil, işe harcayın.",
+				"description": "Margaya'yı bugün kendi sunucunuzda çalıştırın; AGPL-3.0 altında ücretsiz ve açık kaynak.",
+				"primary": "Kendiniz kurun",
+				"secondary": "Belgeleri okuyun",
+				"note": "Margaya'yı AGPL koşulları olmadan kullanmanız gerekiyorsa ticari lisans mevcuttur."
+			},
+			"placeholder": "Bu bölüm yolda.",
+			"prefs": {
+				"label": "Tercihler",
+				"language": "Dil",
+				"languageCurrent": "Dil: {{language}}",
+				"theme": "Tema",
+				"themeCurrent": "Tema: {{theme}}",
+				"light": "Açık",
+				"dark": "Koyu",
+				"system": "Sistem"
+			},
+			"nav": {
+				"label": "Ana menü",
+				"home": "Margaya ana sayfası",
+				"features": "Özellikler",
+				"docs": "Belgeler",
+				"github": "GitHub",
+				"signIn": "Giriş yap",
+				"getStarted": "Başlayın",
+				"openMenu": "Menüyü aç",
+				"closeMenu": "Menüyü kapat",
+				"menu": "Menü",
+				"items": {
+					"plan": {
+						"title": "Planlama",
+						"description": "Döngüler, modüller, tahminler ve istekler"
 					},
 					"views": {
-						"description": "Pano, liste, tablo, takvim ve Gantt",
-						"title": "Görünümler"
+						"title": "Görünümler",
+						"description": "Pano, liste, tablo, takvim ve Gantt"
+					},
+					"docs": {
+						"title": "Belgeler",
+						"description": "İşin hemen yanında, birlikte yazdığınız sayfalar"
+					},
+					"automate": {
+						"title": "Otomasyon",
+						"description": "Entegrasyonlar, REST API, MCP ve Jira içe aktarma"
 					},
 					"ai": {
 						"title": "YZ",
 						"description": "YZ'ye sor, Oluştur modu, yazma yardımı ve ajanlar"
+					},
+					"selfHost": {
+						"title": "Kendi sunucunuzda",
+						"description": "Docker, Helm ve kontrolü sizde olan bir veritabanı"
+					},
+					"manufacturing": {
+						"title": "Üretim",
+						"description": "Stok, üretim, kalite, makineler ve satış"
 					}
 				},
-				"label": "Ana menü",
-				"menu": "Menü",
-				"openMenu": "Menüyü aç",
-				"signIn": "Giriş yap",
 				"explore": "Keşfet",
 				"featuresIntro": "Margaya'da yedi kısa tur. Her birinde kontrolü devralabileceğiniz canlı bir demo var.",
 				"newTab": "(yeni sekmede açılır)",
 				"download": "İndir"
 			},
-			"ownIt": {
-				"cta": "Kurulum kılavuzunu okuyun",
-				"description": "Margaya, PostgreSQL'in yanında tek bir uygulama konteyneri olarak çalışır. Tek bir makinede başlayın, gerektiğinde büyüyün; her özellik açık kaynak sürümde.",
-				"eyebrow": "Sahibi siz olun",
-				"items": {
-					"audit": {
-						"body": "Üyeleri, rolleri, API anahtarlarını ve ayarları kimin değiştirdiğini görün, ardından geçmişi filtreleyin veya CSV olarak dışa aktarın.",
-						"title": "Denetim günlüğü"
-					},
-					"data": {
-						"body": "Görevleri dilediğiniz zaman CSV, Excel veya JSON olarak dışa aktarın. Kendi sunucunuzdaki bir kurulum bize hiçbir şey göndermez.",
-						"title": "Verileriniz sizde kalır"
-					},
-					"docker": {
-						"body": "Bir uygulama konteyneri ve PostgreSQL. Başlamak için 2 GB belleğe sahip küçük bir sunucu yeterli.",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "Tek makine yetmediğinde resmi chart ile Kubernetes'e dağıtın.",
-						"title": "Helm chart"
-					},
-					"license": {
-						"body": "Çoklu oturum açma dahil her özellik GNU AGPL-3.0 altında açık kaynaktır. Margaya'yı AGPL koşulları olmadan kullanmanız gerekiyorsa ticari lisans mevcuttur.",
-						"title": "AGPL-3.0 lisansı"
-					},
-					"redis": {
-						"body": "Yalnızca birden fazla API örneği çalıştırıyor ve gerçek zamanlı güncellemelerin hepsine ulaşmasını istiyorsanız ekleyin.",
-						"title": "Redis isteğe bağlı"
-					},
-					"trash": {
-						"body": "Silinen görevler ve projeler 30 gün boyunca çöp kutusunda bekler; bir hata asla kalıcı olmaz.",
-						"title": "Çöp kutusu ve geri yükleme"
-					}
-				},
-				"terminalLabel": "Margaya Docker Compose ile başlatılıyor",
-				"terminalReady": "Margaya hazır",
-				"title": "Sizin sunucunuz, sizin verileriniz, sizin kurallarınız."
-			},
-			"placeholder": "Bu bölüm yolda.",
-			"plan": {
-				"description": "İşi zaman dilimlerine ve temalara ayırın, ilerlemeyi anında görün. Rutin görevler eskisi kadar hafif kalır.",
-				"eyebrow": "Planlama",
-				"title": "Döngüler, modüller ve tahminler; ne zaman isterseniz.",
-				"estimates": {
-					"description": "Puan, boyut veya süre. Proje bazında açın; döngüler ve modüller bunları sizin yerinize toplasın.",
-					"title": "Ekibiniz kullanıyorsa tahminler"
-				}
-			},
-			"publicBoards": {
-				"description": "Bir panoyu herkese açık paylaşın; kimseye hesap açmadan istek ve oy toplayın.",
-				"eyebrow": "Herkese açık panolar",
-				"title": "Sırada ne olacağına insanlar oy versin."
-			},
-			"triage": {
-				"description": "İstekleri ve bildirimleri gelen kutusundan çıkmadan kabul edin, reddedin veya erteleyin.",
-				"eyebrow": "Ayıklama",
-				"title": "Gelen istekleri klavyeden temizleyin.",
-				"keys": {
-					"accept": "Bir sütuna kabul et",
-					"decline": "Gerekçeyle reddet",
-					"description": "İstek kuyruğu klavyeyle çalışır ve düğmelerle aynı iletişim kutularını açar.",
-					"duplicate": "Yinelenen olarak işaretle",
-					"move": "Sonraki ve önceki istek",
-					"open": "Görevi aç",
-					"snooze": "Sonraya ertele",
-					"title": "Her karar için bir tuş"
-				}
-			},
-			"views": {
-				"description": "Pano, liste, tablo, takvim ve Gantt aynı görevleri paylaşır; görünüm değiştirmek asla işi kopyalamak anlamına gelmez.",
-				"eyebrow": "Görünümler",
-				"title": "Tek proje, beş farklı bakış.",
-				"tabs": {
-					"board": "Pano",
-					"calendar": "Takvim",
-					"gantt": "Gantt",
-					"list": "Liste",
-					"spreadsheet": "Tablo"
-				},
-				"tabsLabel": "Proje düzenleri"
-			},
-			"yourDay": {
-				"description": "Ana sayfa bileşenleri, yapışkan notlar, Çalışmanız ve günlük özet kendi iş kuyruğunuzu hep göz önünde tutar.",
-				"eyebrow": "Gününüz",
-				"title": "Size ait olandan başlayın.",
-				"digest": {
-					"description": "Bitişi yaklaşanlar ve yeniliklerle günlük ya da haftalık bir e-posta seçin, isterseniz hiç almayın.",
-					"title": "Bildirim seli yerine bir özet"
-				}
-			},
-			"prefs": {
-				"dark": "Koyu",
-				"label": "Tercihler",
-				"language": "Dil",
-				"languageCurrent": "Dil: {{language}}",
-				"light": "Açık",
-				"system": "Sistem",
-				"theme": "Tema",
-				"themeCurrent": "Tema: {{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "AGPL-3.0 lisansı",
-					"commercial": "Ticari lisans",
-					"privacy": "Gizlilik",
-					"terms": "Koşullar",
-					"freeForever": "Sonsuza dek ücretsiz",
-					"title": "Şirket"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "Alt bilgi",
 				"mission": "İşi planlayın, teslim edin ve bunu yaptığınız aracın sahibi olun.",
 				"missionNote": "Margaya, GNU AGPL-3.0 altında açık kaynaktır. Her özelliğiyle kendi sunucunuzda çalıştırın.",
 				"product": {
+					"title": "Ürün",
 					"changelog": "Değişiklik günlüğü",
 					"roadmap": "Yol haritası",
-					"download": "Masaüstü uygulaması",
-					"title": "Ürün"
+					"download": "Masaüstü uygulaması"
 				},
 				"resources": {
-					"api": "API başvurusu",
+					"title": "Kaynaklar",
 					"docs": "Belgeler",
+					"api": "API başvurusu",
 					"guides": "Kılavuzlar",
-					"press": "Basın kiti",
-					"title": "Kaynaklar"
+					"press": "Basın kiti"
 				},
+				"company": {
+					"title": "Şirket",
+					"privacy": "Gizlilik",
+					"terms": "Koşullar",
+					"freeForever": "Sonsuza dek ücretsiz",
+					"licence": "AGPL-3.0 lisansı",
+					"commercial": "Ticari lisans",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Kendi sunucunuzda barındırmak için tasarlandı"
-			},
-			"ai": {
-				"eyebrow": "YZ",
-				"title": "Sorun. Oluştursun. Siz onaylayın.",
-				"description": "YZ'ye sor, güncel görevlerinizden yanıt verir; grafikleri ve kullandığı görevleri de gösterir. Oluştur modu bir isteği gözden geçirip onayladığınız değişikliklere dönüştürür, ajanlar da görevleri bir ekip arkadaşı gibi üstlenir.",
-				"agents": {
-					"title": "Ekip arkadaşı gibi çalışan ajanlar",
-					"description": "Bir görevi bir ajana atayın ve Ajan Masası'ndan takip edin. Takıldığında bir kişiye sorar, bir şey yazmadan önce onay bekler ve bir zamanlamaya göre çalışabilir."
-				},
-				"privacy": {
-					"title": "Varsayılan olarak gizli",
-					"description": "Bir yönetici açana kadar YZ kapalı kalır; nerede çalışacağına siz karar verirsiniz.",
-					"items": {
-						"model": "Claude veya Ollama ya da vLLM üzerinden kendi modeliniz",
-						"local": "Yalnızca yerel mod verileri ağınızda tutar",
-						"stored": "Sunucu geçmişini seçmediğiniz sürece hiçbir istem veya yanıt saklanmaz",
-						"budget": "Kullanım kaydıyla birlikte aylık ve günlük bütçeler",
-						"undo": "Oluştur modundan gelen her değişiklik bir saat boyunca geri alınabilir"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "API başvurusunu okuyun ya da ilk entegrasyonunuzu dakikalar içinde bağlayın.",
-					"title": "Margaya'yı altyapınızın bir parçası yapın."
-				},
-				"description": "Entegrasyonlar, belgeli bir API ve yerleşik bir MCP endpoint'i; hepsi açık kaynak sürüme dahil.",
-				"eyebrow": "Otomasyon",
-				"metaDescription": "Margaya'yı GitHub, Gitea, Slack, Discord, Telegram, Mattermost ve webhook'lara bağlayın, belgeli bir REST API ile betikleyin, yapay zekâ ajanlarının MCP üzerinden çalışmasına izin verin ve Jira'dan içe aktarın.",
-				"metaTitle": "Entegrasyonlar, REST API, MCP ve Jira içe aktarma",
-				"sections": {
-					"api": {
-						"body": "Uygulamanın yaptığı her şey aynı belgeli API'den geçer. API anahtarları oluşturun ve istediğiniz dilde betik yazın.",
-						"title": "OpenAPI ile REST API"
-					},
-					"cleanup": {
-						"body": "Yeni görevleri atamak veya etiketlemek gibi rutin işler için Ne zaman, Eğer, O zaman kuralları kurun; bayatlamış görevleri bir zamanlamayla arşivleyin veya kapatın ve her kuralın neyi etkileyeceğini önceden görün.",
-						"title": "Otomasyon kuralları"
-					},
-					"integrations": {
-						"body": "GitHub veya Gitea'dan pull request'leri bağlayın, Slack, Discord, Telegram veya Mattermost'a güncelleme gönderin ve giden webhook'larla olayları herhangi bir URL'ye iletin.",
-						"title": "Entegrasyonlar ve webhook'lar"
-					},
-					"jira": {
-						"body": "Jira'nın CSV dışa aktarımını yükleyin, durumları, öncelikleri ve kişileri eşleyin; alt görevleri, bağlantıları ve yorumları da taşıyın.",
-						"title": "Jira'dan içe aktarın"
-					},
-					"mcp": {
-						"body": "Her kurulum bir MCP endpoint'i sunar. Ajanlar önce onayınızı ister, ardından sizin adınıza görev oluşturup günceller.",
-						"title": "Yapay zekâ ajanları için MCP"
-					}
-				},
-				"title": "Zaten kullandığınız araçları bağlayın."
-			},
 			"common": {
 				"getStarted": "Başlayın",
-				"moreFeatures": "Diğer özellikler",
-				"previewLabel": "Ürün önizlemesi",
+				"selfHost": "Margaya'yı kendiniz barındırın",
 				"readDocs": "Belgeleri okuyun",
-				"selfHost": "Margaya'yı kendiniz barındırın"
-			},
-			"docs": {
-				"cta": {
-					"description": "Sayfalar her projede varsayılan olarak açıktır.",
-					"title": "Nedeni, neyin yanında tutun."
-				},
-				"description": "Her projenin kendi sayfa ağacı vardır. Birlikte yazın, bahsettiğiniz görevleri bağlayın ve her değişikliğin geçmişini saklayın.",
-				"eyebrow": "Belgeler",
-				"metaDescription": "Proje sayfalarında şartname ve not yazın, canlı olarak birlikte düzenleyin, görevlerden metin içinde bahsedin, sürüm geçmişini ve özel taslakları saklayın.",
-				"metaTitle": "Sayfalar: görevlerin yanında, birlikte yazılan belgeler",
-				"sections": {
-					"history": {
-						"body": "Önceki sürümleri geri yükleyin, tamamlanan sayfaları kilitleyin ve yalnızca sizin görebileceğiniz özel sayfalar tutun.",
-						"title": "Geçmiş, kilitler ve özel taslaklar"
-					},
-					"slash": {
-						"body": "Klavyeden ayrılmadan başlık, yapılacaklar listesi, bilgi kutusu, tablo, kod bloğu veya Mermaid diyagramı eklemek için eğik çizgi yazın.",
-						"title": "Yapı için eğik çizgi menüsü"
-					},
-					"tasks": {
-						"body": "Bir sayfada bir görevden bahsedin; görev de o sayfayı Bahsedilen sayfalar altında listeler, böylece şartname bir tık uzağınızda olur.",
-						"title": "Sayfalar ve görevler, iki yönlü bağlı"
-					},
-					"together": {
-						"body": "Birden fazla kişi aynı sayfayı aynı anda düzenleyebilir ve birbirlerinin imleçlerini görebilir.",
-						"title": "Canlı olarak birlikte düzenleyin"
-					}
-				},
-				"title": "Şartnameler, tanımladıkları işin hemen yanında durur."
+				"previewLabel": "Ürün önizlemesi",
+				"moreFeatures": "Diğer özellikler"
 			},
 			"plan": {
-				"cta": {
-					"description": "Her planlama özelliği, bir proje ihtiyaç duyana kadar kapalıdır.",
-					"title": "Yalnızca işe yarayanı açın."
-				},
-				"description": "Döngüler, modüller, tahminler ve istekler proje bazında açılır. İsteyen ekipler gerçek bir planlama elde eder; istemeyenler bunları hiç görmez.",
-				"eyebrow": "Planlama",
-				"metaDescription": "Zaman kutulu döngülerle planlayın, özellikleri modüllerde gruplayın, işi tahminlerle boyutlandırın ve gelen istekleri İstekler bölümünde inceleyin. Her planlama aracı proje bazında isteğe bağlıdır.",
 				"metaTitle": "Döngüler, modüller ve tahminlerle işi planlayın",
+				"metaDescription": "Zaman kutulu döngülerle planlayın, özellikleri modüllerde gruplayın, işi tahminlerle boyutlandırın ve gelen istekleri İstekler bölümünde inceleyin. Her planlama aracı proje bazında isteğe bağlıdır.",
+				"eyebrow": "Planlama",
+				"title": "Ne kadar gerekiyorsa o kadar planlayın, fazlasını değil.",
+				"description": "Döngüler, modüller, tahminler ve istekler proje bazında açılır. İsteyen ekipler gerçek bir planlama elde eder; istemeyenler bunları hiç görmez.",
 				"sections": {
 					"cycles": {
-						"body": "Döngünün durumu tarihlerinden belirlenir, kimsenin elle güncellemesi gerekmez. İş kapandıkça burndown grafiğini izleyin ve bitmemiş görevleri tek adımda bir sonraki döngüye taşıyın.",
-						"title": "Durumunu kendisi yöneten döngüler"
-					},
-					"estimates": {
-						"body": "Fibonacci puanları, tişört bedenleri veya saat seçin. Toplamlar panoda ve döngü ile modül raporlarında birikir.",
-						"title": "Puan, boyut veya süre olarak tahminler"
-					},
-					"intake": {
-						"body": "İstekler bir inceleme kuyruğunda bekler. Panoya bir şey ulaşmadan önce klavyeden kabul edin, reddedin, erteleyin veya yinelenen olarak işaretleyin.",
-						"title": "İstekler panoyu temiz tutar"
+						"title": "Durumunu kendisi yöneten döngüler",
+						"body": "Döngünün durumu tarihlerinden belirlenir, kimsenin elle güncellemesi gerekmez. İş kapandıkça burndown grafiğini izleyin ve bitmemiş görevleri tek adımda bir sonraki döngüye taşıyın."
 					},
 					"modules": {
-						"body": "Bir özelliğin arkasındaki görevleri sorumlusu, üyeleri, hedef tarihi ve bağlantıları olan bir modülde toplayın. İlerleme sütunlar ve döngüler genelinde takip edilir.",
-						"title": "Büyük parçalar için modüller"
+						"title": "Büyük parçalar için modüller",
+						"body": "Bir özelliğin arkasındaki görevleri sorumlusu, üyeleri, hedef tarihi ve bağlantıları olan bir modülde toplayın. İlerleme sütunlar ve döngüler genelinde takip edilir."
+					},
+					"estimates": {
+						"title": "Puan, boyut veya süre olarak tahminler",
+						"body": "Fibonacci puanları, tişört bedenleri veya saat seçin. Toplamlar panoda ve döngü ile modül raporlarında birikir."
+					},
+					"intake": {
+						"title": "İstekler panoyu temiz tutar",
+						"body": "İstekler bir inceleme kuyruğunda bekler. Panoya bir şey ulaşmadan önce klavyeden kabul edin, reddedin, erteleyin veya yinelenen olarak işaretleyin."
+					},
+					"publicBoards": {
+						"title": "Sırada ne olacağına insanlar oy versin.",
+						"body": "Bir panoyu herkese açık paylaşın; kimseye hesap açmadan istek ve oy toplayın."
 					}
 				},
-				"title": "Ne kadar gerekiyorsa o kadar planlayın, fazlasını değil."
+				"cta": {
+					"title": "Yalnızca işe yarayanı açın.",
+					"description": "Her planlama özelliği, bir proje ihtiyaç duyana kadar kapalıdır."
+				},
+				"intakeKeys": {
+					"title": "Her karar için bir tuş",
+					"description": "İstek kuyruğu klavyeyle çalışır ve düğmelerle aynı iletişim kutularını açar.",
+					"move": "Sonraki ve önceki istek",
+					"accept": "Bir sütuna kabul et",
+					"decline": "Gerekçeyle reddet",
+					"snooze": "Sonraya ertele",
+					"duplicate": "Yinelenen olarak işaretle",
+					"open": "Görevi aç"
+				}
+			},
+			"views": {
+				"metaTitle": "Pano, liste, tablo, takvim ve Gantt görünümleri",
+				"metaDescription": "Aynı görevleri pano, liste, tablo, takvim veya Gantt şeması olarak görün. Görünümleri filtreleyin, gruplayın ve kendiniz için kaydedin ya da ekiple paylaşın.",
+				"eyebrow": "Görünümler",
+				"title": "Tek görev kümesi, görmeniz gereken her biçimde.",
+				"description": "Veri kopyalamadan düzen değiştirin. Her görünüm kendi filtrelerini, gruplamasını ve görünen özelliklerini korur.",
+				"sections": {
+					"board": {
+						"title": "Günlük iş için pano ve liste",
+						"body": "Kartları sütunlar arasında sürükleyin ya da duruma, atanana veya önceliğe göre gruplanmış yoğun bir listeye göz atın. Ekip arkadaşlarınız değişiklik yaptıkça ikisi de güncel kalır."
+					},
+					"spreadsheet": {
+						"title": "Toplu düzenleme için tablo",
+						"body": "Her görevi tek tek açmadan, satır satır özellikleri yerinde düzenleyin."
+					},
+					"timeline": {
+						"title": "Tarihler için takvim ve Gantt",
+						"body": "Takvimde bir görevi başka bir güne sürükleyerek yeniden planlayın. Gantt şemasında haftalardan çeyreklere uzaklaşın ve bağımlı görevler arasındaki çizgileri takip edin."
+					},
+					"saved": {
+						"title": "Her gün baktığınız listeler için kayıtlı görünümler",
+						"body": "Bu hafta veya gecikmiş gibi göreli tarihler dahil herhangi bir özelliğe göre filtreleyin. Sonucu kendinize özel kaydedin ya da paylaşın; \"Ben\" her zaman onu açan kişi anlamına gelir."
+					},
+					"home": {
+						"title": "Size ait olandan başlayın.",
+						"body": "Ana sayfa bileşenleri, yapışkan notlar, Çalışmanız ve günlük özet kendi iş kuyruğunuzu hep göz önünde tutar."
+					},
+					"digest": {
+						"title": "Bildirim seli yerine bir özet",
+						"body": "Bitişi yaklaşanlar ve yeniliklerle günlük ya da haftalık bir e-posta seçin, isterseniz hiç almayın."
+					},
+					"keyboard": {
+						"title": "Her şey bir kısayol uzağınızda.",
+						"body": "Aramak, bir yere gitmek ve komut çalıştırmak için Ctrl K'ye basın. Gerisini tek tuşlar halleder."
+					}
+				},
+				"cta": {
+					"title": "Soruya uyan düzeni seçin.",
+					"description": "Tüm görünümler açık kaynak sürüme dahildir."
+				},
+				"shortcuts": {
+					"label": "Klavye kısayolları",
+					"modifier": "Ctrl",
+					"then": "ardından",
+					"groups": {
+						"general": "Genel",
+						"commandBar": "Komut çubuğunda",
+						"create": "Oluştur",
+						"views": "Düzen değiştir",
+						"navigate": "Gezinme",
+						"task": "Açık görev"
+					},
+					"items": {
+						"palette": "Komut çubuğunu aç",
+						"search": "Ara",
+						"panel": "Yan paneli göster veya gizle",
+						"inbox": "Gelen kutusunu aç",
+						"help": "Tüm kısayolları göster",
+						"ask": "YZ'ye sor panelini aç",
+						"actions": "Bir işlem çalıştır",
+						"tasks": "Anahtar veya başlıkla görev bul",
+						"people": "Bir kişi bul",
+						"places": "Bir yere git",
+						"capture": "Panoya veya listeye görev ekle",
+						"createTask": "Görev oluştur",
+						"createProject": "Proje oluştur",
+						"board": "Pano",
+						"list": "Liste",
+						"spreadsheet": "Tablo",
+						"calendar": "Takvim",
+						"gantt": "Gantt",
+						"next": "Sonraki görev",
+						"previous": "Önceki görev",
+						"open": "Odaktaki görevi aç",
+						"select": "Odaktaki görevi seç",
+						"home": "Ana sayfaya git",
+						"myWork": "Çalışmanız'a git",
+						"status": "Durumu değiştir",
+						"priority": "Önceliği değiştir",
+						"assignees": "Atananları değiştir",
+						"labels": "Etiketleri değiştir",
+						"dueDate": "Bitiş tarihini değiştir",
+						"assignSelf": "Kendini ata veya atamayı kaldır"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "Sayfalar: görevlerin yanında, birlikte yazılan belgeler",
+				"metaDescription": "Proje sayfalarında şartname ve not yazın, canlı olarak birlikte düzenleyin, görevlerden metin içinde bahsedin, sürüm geçmişini ve özel taslakları saklayın.",
+				"eyebrow": "Belgeler",
+				"title": "Şartnameler, tanımladıkları işin hemen yanında durur.",
+				"description": "Her projenin kendi sayfa ağacı vardır. Birlikte yazın, bahsettiğiniz görevleri bağlayın ve her değişikliğin geçmişini saklayın.",
+				"sections": {
+					"together": {
+						"title": "Canlı olarak birlikte düzenleyin",
+						"body": "Birden fazla kişi aynı sayfayı aynı anda düzenleyebilir ve birbirlerinin imleçlerini görebilir."
+					},
+					"slash": {
+						"title": "Yapı için eğik çizgi menüsü",
+						"body": "Klavyeden ayrılmadan başlık, yapılacaklar listesi, bilgi kutusu, tablo, kod bloğu veya Mermaid diyagramı eklemek için eğik çizgi yazın."
+					},
+					"tasks": {
+						"title": "Sayfalar ve görevler, iki yönlü bağlı",
+						"body": "Bir sayfada bir görevden bahsedin; görev de o sayfayı Bahsedilen sayfalar altında listeler, böylece şartname bir tık uzağınızda olur."
+					},
+					"history": {
+						"title": "Geçmiş, kilitler ve özel taslaklar",
+						"body": "Önceki sürümleri geri yükleyin, tamamlanan sayfaları kilitleyin ve yalnızca sizin görebileceğiniz özel sayfalar tutun."
+					}
+				},
+				"cta": {
+					"title": "Nedeni, neyin yanında tutun.",
+					"description": "Sayfalar her projede varsayılan olarak açıktır."
+				}
+			},
+			"automate": {
+				"metaTitle": "Entegrasyonlar, REST API, MCP ve Jira içe aktarma",
+				"metaDescription": "Margaya'yı GitHub, Gitea, Slack, Discord, Telegram, Mattermost ve webhook'lara bağlayın, belgeli bir REST API ile betikleyin, yapay zekâ ajanlarının MCP üzerinden çalışmasına izin verin ve Jira'dan içe aktarın.",
+				"eyebrow": "Otomasyon",
+				"title": "Zaten kullandığınız araçları bağlayın.",
+				"description": "Entegrasyonlar, belgeli bir API ve yerleşik bir MCP endpoint'i; hepsi açık kaynak sürüme dahil.",
+				"sections": {
+					"integrations": {
+						"title": "Entegrasyonlar ve webhook'lar",
+						"body": "GitHub veya Gitea'dan pull request'leri bağlayın, Slack, Discord, Telegram veya Mattermost'a güncelleme gönderin ve giden webhook'larla olayları herhangi bir URL'ye iletin."
+					},
+					"api": {
+						"title": "OpenAPI ile REST API",
+						"body": "Uygulamanın yaptığı her şey aynı belgeli API'den geçer. API anahtarları oluşturun ve istediğiniz dilde betik yazın."
+					},
+					"mcp": {
+						"title": "Yapay zekâ ajanları için MCP",
+						"body": "Her kurulum bir MCP endpoint'i sunar. Ajanlar önce onayınızı ister, ardından sizin adınıza görev oluşturup günceller."
+					},
+					"jira": {
+						"title": "Jira'dan içe aktarın",
+						"body": "Jira'nın CSV dışa aktarımını yükleyin, durumları, öncelikleri ve kişileri eşleyin; alt görevleri, bağlantıları ve yorumları da taşıyın."
+					},
+					"cleanup": {
+						"title": "Otomasyon kuralları",
+						"body": "Yeni görevleri atamak veya etiketlemek gibi rutin işler için Ne zaman, Eğer, O zaman kuralları kurun; bayatlamış görevleri bir zamanlamayla arşivleyin veya kapatın ve her kuralın neyi etkileyeceğini önceden görün."
+					}
+				},
+				"cta": {
+					"title": "Margaya'yı altyapınızın bir parçası yapın.",
+					"description": "API başvurusunu okuyun ya da ilk entegrasyonunuzu dakikalar içinde bağlayın."
+				}
+			},
+			"ai": {
+				"metaTitle": "YZ asistanı, Oluştur modu ve ajanlar",
+				"metaDescription": "İşinizle ilgili sorular sorun ve güncel verilerden yanıt alın, Oluştur modunun onaylayacağınız değişiklikler önermesine izin verin, YZ yardımıyla yazın ve görevleri YZ ajanlarına atayın; kendi modelinizle ve YZ varsayılan olarak kapalıyken.",
+				"eyebrow": "YZ",
+				"title": "İşi bilen bir asistan.",
+				"description": "YZ'ye sor, Oluştur modu, yazma yardımı ve ajanlar; hepsi açık kaynak sürümde, seçtiğiniz model üzerinde çalışır.",
+				"sections": {
+					"ask": {
+						"title": "YZ'ye sor",
+						"body": "Sade bir dille sorun ve güncel görevlerden yanıt alın; sayılar, grafikler ve kullandığı görev ve sayfalara bağlantılarla birlikte. @ ile bir görevden, sayfadan veya kişiden bahsedin, dosya ekleyin ya da yazmak yerine konuşun."
+					},
+					"build": {
+						"title": "Oluştur modu",
+						"body": "Üç görevli bir proje ya da Mia için bir görev gibi bir değişikliği anlatın. Neyi okuduğunu ve nasıl akıl yürüttüğünü görür, önerilen değişiklikleri düzenler ve onaylarsınız; herhangi birini bir saat boyunca geri alabilirsiniz."
+					},
+					"writing": {
+						"title": "Yazma yardımı",
+						"body": "Bir açıklamayı veya yorumu iyileştirin, kısaltın, çevirin ya da tonunu değiştirin, başlık önerisi alın, bir görevi özetleyin veya bir sayfaya yapay zekâ bloğu ekleyin."
+					},
+					"triage": {
+						"title": "Ayıklama ve özetler",
+						"body": "Yeni işler için etiket ve öncelik önerileri alın, kopyaları yakalayın, ne istediğinizi anlatarak bir panoyu filtreleyin ve okunmamış gelen kutunuzun özetini ya da bir döngünün kısa değerlendirmesini alın."
+					},
+					"agents": {
+						"title": "YZ ajanları",
+						"body": "Ajanlar, görev atayabileceğiniz üyelerdir. Takıldıklarında bir kişiye sorar, yazmadan önce onay bekler, bir zamanlamaya göre çalışır ve bağladığınız diğer MCP sunucularındaki araçları kullanabilirler."
+					},
+					"privacy": {
+						"title": "Sizin modeliniz, sizin kurallarınız",
+						"body": "Bir yönetici açana kadar YZ kapalıdır. Claude'u ya da yerel bir modeli kullanın, verileri ağınızda tutun, bütçe belirleyin; siz istemedikçe hiçbir istem veya yanıt saklanmaz."
+					}
+				},
+				"cta": {
+					"title": "Hazır olduğunuzda YZ'yi açın.",
+					"description": "YZ kurulum kılavuzunu okuyun ya da YZ'ye sor özelliğini kendi çalışma alanınızda deneyin."
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "Kurulum kılavuzunu izleyin ve Margaya'yı kendi sunucunuzda çalıştırın.",
-					"title": "Dakikalar içinde çalışır hâle getirin."
-				},
-				"description": "Bir uygulama konteyneri ve PostgreSQL. Her özellik dahil, özellik kısıtlaması yok ve bize hiçbir şey geri gönderilmiyor.",
-				"eyebrow": "Kendi sunucunuzda",
-				"metaDescription": "Margaya'yı kendi sunucunuzda Docker Compose ile ya da Kubernetes'te Helm ile çalıştırın. Yalnızca PostgreSQL, Redis isteğe bağlı, AGPL-3.0 lisanslı; çöp kutusu, denetim günlüğü ve eksiksiz dışa aktarma dahil.",
 				"metaTitle": "Margaya'yı Docker veya Helm ile kendiniz barındırın",
+				"metaDescription": "Margaya'yı kendi sunucunuzda Docker Compose ile ya da Kubernetes'te Helm ile çalıştırın. Yalnızca PostgreSQL, Redis isteğe bağlı, AGPL-3.0 lisanslı; çöp kutusu, denetim günlüğü ve eksiksiz dışa aktarma dahil.",
+				"eyebrow": "Kendi sunucunuzda",
+				"title": "Kendiniz çalıştırın, her şey sizde kalsın.",
+				"description": "Bir uygulama konteyneri ve PostgreSQL. Her özellik dahil, özellik kısıtlaması yok ve bize hiçbir şey geri gönderilmiyor.",
 				"sections": {
 					"deploy": {
-						"body": "Tek bir sunucuda Docker Compose ile başlayın ya da resmi Helm chart'ı Kubernetes'e dağıtın.",
-						"title": "Docker Compose veya Helm"
-					},
-					"ownership": {
-						"body": "Görevleri CSV, Excel veya JSON olarak dışa aktarın, kendi OIDC sağlayıcınızla giriş yapın ve yedeklerinizi istediğiniz yerde saklayın.",
-						"title": "Verileriniz, açık formatlarda"
-					},
-					"safety": {
-						"body": "Silinen işler 30 gün boyunca çöp kutusunda bekler; denetim günlüğü de üyeleri, rolleri, anahtarları ve ayarları kimin değiştirdiğini kaydeder.",
-						"title": "Çöp kutusu ve denetim günlüğü"
+						"title": "Docker Compose veya Helm",
+						"body": "Tek bir sunucuda Docker Compose ile başlayın ya da resmi Helm chart'ı Kubernetes'e dağıtın."
 					},
 					"scale": {
-						"body": "Tek bir kurulumun PostgreSQL dışında hiçbir şeye ihtiyacı yoktur. Redis'i yalnızca birden fazla API örneğinin gerçek zamanlı güncellemeleri paylaşması gerektiğinde ekleyin.",
-						"title": "Önce tek sunucu, büyürken Redis"
+						"title": "Önce tek sunucu, büyürken Redis",
+						"body": "Tek bir kurulumun PostgreSQL dışında hiçbir şeye ihtiyacı yoktur. Redis'i yalnızca birden fazla API örneğinin gerçek zamanlı güncellemeleri paylaşması gerektiğinde ekleyin."
+					},
+					"safety": {
+						"title": "Çöp kutusu ve denetim günlüğü",
+						"body": "Silinen işler 30 gün boyunca çöp kutusunda bekler; denetim günlüğü de üyeleri, rolleri, anahtarları ve ayarları kimin değiştirdiğini kaydeder."
+					},
+					"ownership": {
+						"title": "Verileriniz, açık formatlarda",
+						"body": "Görevleri CSV, Excel veya JSON olarak dışa aktarın, kendi OIDC sağlayıcınızla giriş yapın ve yedeklerinizi istediğiniz yerde saklayın."
 					}
 				},
-				"title": "Kendiniz çalıştırın, her şey sizde kalsın."
+				"cta": {
+					"title": "Dakikalar içinde çalışır hâle getirin.",
+					"description": "Kurulum kılavuzunu izleyin ve Margaya'yı kendi sunucunuzda çalıştırın."
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "Üretim: üretim planlama, stok, kalite ve bakım",
@@ -10797,186 +10860,6 @@
 					"title": "Örnek bir fabrikayla deneyin.",
 					"description": "Bir üretim çalışma alanı oluşturun, örnek verilerle doldurun ve kendi verilerinizi eklemeden önce etrafa göz atın."
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "Tüm görünümler açık kaynak sürüme dahildir.",
-					"title": "Soruya uyan düzeni seçin."
-				},
-				"description": "Veri kopyalamadan düzen değiştirin. Her görünüm kendi filtrelerini, gruplamasını ve görünen özelliklerini korur.",
-				"eyebrow": "Görünümler",
-				"metaDescription": "Aynı görevleri pano, liste, tablo, takvim veya Gantt şeması olarak görün. Görünümleri filtreleyin, gruplayın ve kendiniz için kaydedin ya da ekiple paylaşın.",
-				"metaTitle": "Pano, liste, tablo, takvim ve Gantt görünümleri",
-				"sections": {
-					"board": {
-						"body": "Kartları sütunlar arasında sürükleyin ya da duruma, atanana veya önceliğe göre gruplanmış yoğun bir listeye göz atın. Ekip arkadaşlarınız değişiklik yaptıkça ikisi de güncel kalır.",
-						"title": "Günlük iş için pano ve liste"
-					},
-					"saved": {
-						"body": "Bu hafta veya gecikmiş gibi göreli tarihler dahil herhangi bir özelliğe göre filtreleyin. Sonucu kendinize özel kaydedin ya da paylaşın; \"Ben\" her zaman onu açan kişi anlamına gelir.",
-						"title": "Her gün baktığınız listeler için kayıtlı görünümler"
-					},
-					"spreadsheet": {
-						"body": "Her görevi tek tek açmadan, satır satır özellikleri yerinde düzenleyin.",
-						"title": "Toplu düzenleme için tablo"
-					},
-					"timeline": {
-						"body": "Takvimde bir görevi başka bir güne sürükleyerek yeniden planlayın. Gantt şemasında haftalardan çeyreklere uzaklaşın ve bağımlı görevler arasındaki çizgileri takip edin.",
-						"title": "Tarihler için takvim ve Gantt"
-					}
-				},
-				"title": "Tek görev kümesi, görmeniz gereken her biçimde."
-			},
-			"ai": {
-				"metaTitle": "YZ asistanı, Oluştur modu ve ajanlar",
-				"metaDescription": "İşinizle ilgili sorular sorun ve güncel verilerden yanıt alın, Oluştur modunun onaylayacağınız değişiklikler önermesine izin verin, YZ yardımıyla yazın ve görevleri YZ ajanlarına atayın; kendi modelinizle ve YZ varsayılan olarak kapalıyken.",
-				"eyebrow": "YZ",
-				"title": "İşi bilen bir asistan.",
-				"description": "YZ'ye sor, Oluştur modu, yazma yardımı ve ajanlar; hepsi açık kaynak sürümde, seçtiğiniz model üzerinde çalışır.",
-				"sections": {
-					"ask": {
-						"title": "YZ'ye sor",
-						"body": "Sade bir dille sorun ve güncel görevlerden yanıt alın; sayılar, grafikler ve kullandığı görev ve sayfalara bağlantılarla birlikte. @ ile bir görevden, sayfadan veya kişiden bahsedin, dosya ekleyin ya da yazmak yerine konuşun."
-					},
-					"build": {
-						"title": "Oluştur modu",
-						"body": "Üç görevli bir proje ya da Mia için bir görev gibi bir değişikliği anlatın. Neyi okuduğunu ve nasıl akıl yürüttüğünü görür, önerilen değişiklikleri düzenler ve onaylarsınız; herhangi birini bir saat boyunca geri alabilirsiniz."
-					},
-					"writing": {
-						"title": "Yazma yardımı",
-						"body": "Bir açıklamayı veya yorumu iyileştirin, kısaltın, çevirin ya da tonunu değiştirin, başlık önerisi alın, bir görevi özetleyin veya bir sayfaya yapay zekâ bloğu ekleyin."
-					},
-					"triage": {
-						"title": "Ayıklama ve özetler",
-						"body": "Yeni işler için etiket ve öncelik önerileri alın, kopyaları yakalayın, ne istediğinizi anlatarak bir panoyu filtreleyin ve okunmamış gelen kutunuzun özetini ya da bir döngünün kısa değerlendirmesini alın."
-					},
-					"agents": {
-						"title": "YZ ajanları",
-						"body": "Ajanlar, görev atayabileceğiniz üyelerdir. Takıldıklarında bir kişiye sorar, yazmadan önce onay bekler, bir zamanlamaya göre çalışır ve bağladığınız diğer MCP sunucularındaki araçları kullanabilirler."
-					},
-					"privacy": {
-						"title": "Sizin modeliniz, sizin kurallarınız",
-						"body": "Bir yönetici açana kadar YZ kapalıdır. Claude'u ya da yerel bir modeli kullanın, verileri ağınızda tutun, bütçe belirleyin; siz istemedikçe hiçbir istem veya yanıt saklanmaz."
-					}
-				},
-				"cta": {
-					"title": "Hazır olduğunuzda YZ'yi açın.",
-					"description": "YZ kurulum kılavuzunu okuyun ya da YZ'ye sor özelliğini kendi çalışma alanınızda deneyin."
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "Görevi @kişi, !öncelik ve #etiket ile yazın, Margaya bunları özelliklere dönüştürsün.",
-				"description": "Demo: imleç Yapılacak sütununun hızlı ekleme çubuğuna “Giriş yönlendirmesini düzelt @adam !high #bug” yazıyor. Adam Reyes, Yüksek öncelik ve bug etiketi için çipler beliriyor. Enter görevi Yapılacak'a ekliyor. Görev Devam ediyor sütununa sürükleniyor ve bir tıklama; durumu, önceliği, atananı ve etiketiyle görev panelini açıyor."
-			},
-			"analytics": {
-				"caption": "Görevleri duruma, önceliğe, atanana veya etikete göre gruplayın; grafik yeniden oluşsun.",
-				"description": "Demo: Analitik bölümünde özel bir grafik görevleri önceliğe göre gösteriyor. İmleç X ekseni menüsünü açıp Durum'u seçiyor. Çubuklar yeniden büyüyerek Backlog, Yapılacak, Devam ediyor, İncelemede ve Bitti sayılarını gösteriyor."
-			},
-			"api": {
-				"caption": "Uygulamadaki her işlem, OpenAPI ile tanımlanmış belgeli bir REST çağrısıdır.",
-				"description": "Görev oluşturan bir curl komutu: /api/task/ ve ardından proje id'sine POST, Bearer token olarak bir API anahtarı ve başlık, açıklama, öncelik ve durum içeren bir JSON gövdesi. Yanıt oluşturulan görevi döndürüyor."
-			},
-			"auditLog": {
-				"caption": "Üyelerde, rollerde, anahtarlarda, webhook'larda ve entegrasyonlarda yapılan her değişiklik kayıt altında.",
-				"description": "Demo: çalışma alanının denetim günlüğü zamanı, işlemi yapanı, eylemi ve hedefi listeliyor. Yeni kayıtlar en üstte beliriyor: bir API anahtarı oluşturuldu, Slack bağlandı, bir webhook bir API anahtarı tarafından değiştirildi."
-			},
-			"cycles": {
-				"caption": "Döngüler ilerlemeyi anında gösterir: bir görevi bitirin, burn-down grafiği hemen güncellensin.",
-				"description": "Demo: Website projesinin Döngü 12 sayfası. Görevler, %55 ilerleme, 30 puanın 16'sı ve ideal çizgiye karşı kendini çizen bir burn-down grafiği gösteren döngü kenar çubuğunun yanında duruma göre listeleniyor. İmleç “Avatar görsellerini önbelleğe al” görevinin durumunu açıp Bitti'yi seçiyor. Görev Bitti grubuna katılıyor, ilerleme %64'e çıkıyor ve grafik 4 kalan göreve düşüyor."
-			},
-			"digest": {
-				"caption": "Günlük özet, e-postanızda.",
-				"description": "“Günlük özetiniz” başlıklı bir e-posta önizlemesi: Studio North çalışma alanı için bitişi yaklaşan iki görev ve bir gecikmiş görev, iki yeni bahsetme ve dört okunmamış bildirim, bir de Gelen kutusunu aç düğmesi."
-			},
-			"docs": {
-				"caption": "Birlikte yazın, eğik çizgiyle bilgi kutusu ekleyin ve canlı bir çip için görev bağlantısı yapıştırın.",
-				"description": "Demo: Lansman planı sayfası açık; solda projenin sayfa ağacı, Canlı yığınında ise Mira Okafor görünüyor. Adam bir paragrafa yazarken Mira'nın isim etiketli imleci başka bir paragrafa yazıyor. Adam eğik çizgi yazıyor, menüyü Bilgi kutusu'na daraltıyor ve bir bilgi kutusu ekliyor. Ardından bir görev bağlantısı yapıştırıyor; bağlantı görev anahtarı ve başlığını içeren bir çipe dönüşüyor."
-			},
-			"docsSlash": {
-				"caption": "Başlık, liste, tablo, kod veya bilgi kutusu eklemek için eğik çizgi yazın.",
-				"description": "Demo: Adam boş bir satıra eğik çizgi yazıyor. Blok menüsü Metin, Listeler ve Ekle gruplarıyla açılıyor. Menüyü Bilgi kutusu'na daraltıp Enter'a basıyor ve içine yazabileceği bir bilgi kutusu beliriyor."
-			},
-			"docsTasks": {
-				"caption": "Bir görev bağlantısı yapıştırın; görevin anahtarı, başlığı ve durumuyla bir çipe dönüşsün.",
-				"description": "Demo: Adam bir cümlenin sonuna görev bağlantısı yapıştırıyor. Bağlantı, WEB-31 ve başlığını gösteren bir çipe dönüşüyor. İmleci çipin üzerine getirmek atananı, durumu ve önceliği içeren bir önizleme gösteriyor."
-			},
-			"docsTogether": {
-				"caption": "İki kişi, tek sayfa, sıfır çakışma: her düzenleme yazıldığı anda görünür.",
-				"description": "Demo: Lansman planı sayfasında Adam bir paragrafa yazarken Mira Okafor'un isim etiketli imleci aynı anda başka bir paragrafa yazıyor. Üst çubuktaki Canlı yığını sayfada kimlerin olduğunu gösteriyor."
-			},
-			"estimates": {
-				"caption": "Tahminler görevlerde çip olarak görünür ve döngülerle modüllerde toplanır.",
-				"description": "1, 2, 3, 5, 8 ve 13 değerlerine sahip bir puan tahmin sistemi ve puan çipli dört görev. Özet, 26 puanın 13'ünün tamamlandığını gösteriyor."
-			},
-			"home": {
-				"caption": "Ana sayfa güne hızlı bağlantılar, son ziyaretler ve size özel yapışkan notlarla başlar.",
-				"description": "Demo: Ana sayfa Adam Reyes'i karşılıyor ve gelen kutusu, Çalışmanız ve yapışkan notlar için kısayollar, ardından hızlı bağlantılar ve son ziyaretleri gösteriyor. İmleç Yapışkan notlar bölümüne kayıyor, bir not ekliyor ve içine yazıyor."
-			},
-			"inbox": {
-				"caption": "Gelen kutusu bildirimleri tek bir yerde toplar: bekleyebilecekleri erteleyin, gerisini okundu olarak işaretleyin.",
-				"description": "Demo: üçü okunmamış beş bildirim içeren gelen kutusu. İmleç Jonas Berg'in atamasını yarına erteliyor ve bildirim listeden çıkıyor. Ardından Mira Okafor'un bahsetmesini okundu olarak işaretliyor ve okunmamış sayısı düşüyor."
-			},
-			"intake": {
-				"caption": "İstekleri klavyeden ayıklayın: J ve K ile gezinin, A ile kabul edin, D ile reddedin.",
-				"description": "Demo: Website projesinin dört istek içeren İstekler kuyruğu. J ve K seçimi taşıyor. A kabul iletişim kutusunu açıyor ve “Faturaları PDF olarak dışa aktar” Yapılacak'a kabul ediliyor. J bir sonrakine geçiyor, D reddetme iletişim kutusunu açıyor, bir gerekçe yazılıyor ve “Görev bitince konfeti patlat” bu gerekçeyle reddediliyor."
-			},
-			"integrations": {
-				"caption": "Git barındırma, sohbet, anlık bildirimler, webhook'lar, REST API ve MCP.",
-				"description": "Demo: GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook'lar, REST API ve MCP'yi durumlarıyla birlikte gösteren bir entegrasyon ızgarası. İmleç Slack'i #launch kanalına bağlıyor."
-			},
-			"jira": {
-				"caption": "Jira'dan mı geçiyorsunuz? CSV dışa aktarımını yükleyin, durumları eşleyin ve içe aktarın.",
-				"description": "Demo: bir Jira CSV dışa aktarımı içe aktarma penceresine bırakılıyor ve 42 issue okunuyor. Eşleme adımında Code Review, İncelemede sütunuyla eşleniyor. İçe aktarma çalışıyor ve 42 görevin içe aktarıldığını bildiriyor."
-			},
-			"mcp": {
-				"caption": "Bir yapay zekâ ajanını MCP üzerinden bağlayın, sizinle aynı görevler üzerinde çalışsın.",
-				"description": "Demo: Margaya'ya MCP üzerinden bağlı bir ajan sohbetinde biri, lansman kontrol listesi için üç görev oluşturmasını istiyor. Ajan create_task'ı üç kez çağırıyor ve görevler panoda Yapılacak sütununda via MCP rozetiyle beliriyor."
-			},
-			"modules": {
-				"caption": "Modüller büyük iş parçalarını bir araya getirir; her birinin bir sorumlusu, tarihleri ve ilerlemesi vardır.",
-				"description": "Demo: Modüller sayfası altı modülü ilerleme halkaları, durum çipleri ve sorumlu avatarlarıyla listeliyor. İmleç, her modülün bir ilerleme çubuğu gösterdiği galeri düzenine geçiyor, ardından Mobil onboarding'i Planlandı'dan Devam ediyor'a alıyor."
-			},
-			"palette": {
-				"caption": "Ctrl K her komutu çalıştırır. Burada açık görevin durumunu fareye dokunmadan değiştiriyor.",
-				"description": "Demo: yan panelde bir görev açıkken Ctrl K komut çubuğunu açıyor. “> durum” yazmak listeyi işlemlere daraltıyor ve bu görev için “Durumu değiştir…” seçeneğini gösteriyor. Enter durum seçicisini açıyor, aşağı ok Devam ediyor'a geçiyor ve Enter bunu uyguluyor. Bir bildirim “Durum değiştirildi” diyerek onaylıyor."
-			},
-			"publicBoard": {
-				"caption": "Ziyaretçiler önemli olana oy verir ve ekibinizin ilk önce incelediği istekler gönderir.",
-				"description": "Demo: Planlandı, Devam ediyor ve Yayınlandı sütunlarına sahip herkese açık bir yol haritası panosu. Ziyaretçiler oy verdikçe oy sayıları artıyor. İmleç bir görevi açıp ona oy veriyor, ardından “Panoyu PDF olarak dışa aktar” isteğini gönderiyor ve İstek gönderildi mesajı beliriyor."
-			},
-			"trash": {
-				"caption": "Yanlışlıkla mı sildiniz? Görevi alt görevleriyle birlikte tek tıkla geri yükleyin.",
-				"description": "Demo: bir projenin Son silinenler sayfası silinmiş bir görevi, kimin ve ne zaman sildiği bilgisiyle listeliyor. İmleç Geri yükle'ye tıklıyor, Görev geri yüklendi mesajı beliriyor ve panoda görev yeniden Yapılacak sütununda duruyor."
-			},
-			"viewBoard": {
-				"caption": "Kartı başka bir sütuna sürükleyin, durumu da onunla birlikte değişsin.",
-				"description": "Demo: Website panosunda “API token'larını yenile” kartı Devam ediyor sütunundan İncelemede sütununa sürükleniyor."
-			},
-			"viewCalendar": {
-				"caption": "Görevi başka bir güne sürükleyerek yeniden planlayın, sonra haftaya yakınlaşın.",
-				"description": "Demo: Ekim takviminde “İletişim kutularında odak sırasını düzelt” 14 Ekim'den 16 Ekim'e sürükleniyor. Ardından takvim Ay görünümünden Hafta görünümüne geçiyor ve 12 Ekim haftasını her görevin atananlarıyla birlikte gösteriyor."
-			},
-			"viewGantt": {
-				"caption": "Uzaklaşın, bağımlılıkları takip edin ve tarihleri değiştirmek için çubuğu uzatın.",
-				"description": "Demo: Gantt şeması Hafta'dan Ay'a uzaklaşıyor. “API token'larını yenile” görevinden engellediği görev olan “2.4 sürüm notlarını yaz” görevine bir çizgi çiziliyor. İlk çubuğun sonu iki gün ileri sürükleniyor; artık engellenen görev başladıktan sonra bittiği için çizgi kırmızıya dönüyor ve görev listesi çakışmayı işaretliyor."
-			},
-			"viewList": {
-				"caption": "Duruma göre gruplayın, bitenleri katlayın ve görevleri seçip hepsini birlikte değiştirin.",
-				"description": "Demo: duruma göre gruplanmış liste düzeninde Bitti grubu katlanmış. Devam eden iki görev onay kutularıyla seçiliyor ve bir araç çubuğu ikisi için aynı anda işlemler sunuyor. Ardından Bitti grubu yeniden açılıyor."
-			},
-			"viewSpreadsheet": {
-				"caption": "Her özellik, yerinde düzenleyebileceğiniz bir hücre.",
-				"description": "Demo: tablo düzeninde “Dashboard yükleme süresini kısalt” görevinin Öncelik hücresine tıklamak öncelik seçicisini açıyor ve Orta'nın yerini Acil alıyor."
-			},
-			"yourWork": {
-				"caption": "Çalışmanız size atananları, sizin oluşturduklarınızı ve takip ettiklerinizi bir araya getirir.",
-				"description": "Demo: Çalışmanız sayfası. İmleç Atananlar, Oluşturulanlar ve Takip edilenler sekmeleri arasında geziniyor; her biri projeler genelindeki kendi görevlerini durum, öncelik ve bitiş tarihleriyle listeliyor."
-			},
-			"ask": {
-				"caption": "İş hakkında sorun, sonra değişikliği Oluştur modu yapsın. Onayı siz verirsiniz.",
-				"description": "Demo: YZ'ye sor sohbeti açık olan Website panosu. Biri geçerli döngüyü neyin engellediğini sorar. Asistan neleri okuduğunu listeler, iki saniye düşünür ve yanıt verir: WEB-5 ve WEB-6 engellenmiş, WEB-5'in de atanan kişisi yok. Oluştur moduna geçip WEB-5'i Mira'ya atamasını isterler. Asistan değişikliği önerir, onaylarlar, kartta Geri al düğmesiyle birlikte Tamam görünür ve WEB-5'te Mira'nın avatarı belirir."
 			}
 		}
 	},

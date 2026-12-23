@@ -8997,547 +8997,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@orang, #label, dan !prioritas menjadi chip. Enter untuk membuat.",
-				"placeholder": "Tambah tugas…",
-				"preview": "Dibuat di {{column}} dengan"
+		"scenes": {
+			"hero": {
+				"caption": "Ketik tugas dengan @orang, !prioritas, dan #label, lalu Margaya mengubahnya menjadi properti.",
+				"description": "Demo: kursor mengetik “Perbaiki pengalihan login @adam !high #bug” di bilah input cepat Perlu Dikerjakan. Chip untuk Adam Reyes, prioritas Tinggi, dan label bug muncul. Enter menambahkan tugas ke Perlu Dikerjakan. Tugas diseret ke Sedang berjalan, lalu satu klik membuka panel tugas berisi status, prioritas, penanggung jawab, dan labelnya."
 			},
+			"viewBoard": {
+				"caption": "Seret kartu ke kolom lain, statusnya ikut berubah.",
+				"description": "Demo: di papan Website, kartu “Rotasi token API” diseret dari Sedang berjalan ke Sedang ditinjau."
+			},
+			"viewList": {
+				"caption": "Kelompokkan menurut status, lipat yang sudah selesai, dan pilih beberapa tugas untuk diubah sekaligus.",
+				"description": "Demo: di tata letak daftar yang dikelompokkan menurut status, grup Selesai dilipat. Dua tugas yang sedang berjalan dipilih lewat kotak centang, dan bilah alat menawarkan tindakan untuk keduanya sekaligus. Lalu grup Selesai dibuka kembali."
+			},
+			"viewSpreadsheet": {
+				"caption": "Setiap properti adalah sel yang bisa Anda edit langsung di tempat.",
+				"description": "Demo: di tata letak spreadsheet, klik pada sel Prioritas milik “Percepat waktu muat dasbor” membuka pemilih prioritas, dan Mendesak menggantikan Sedang."
+			},
+			"viewCalendar": {
+				"caption": "Seret tugas ke hari lain untuk menjadwalkan ulang, lalu perbesar ke tampilan minggu.",
+				"description": "Demo: di kalender Oktober, “Perbaiki urutan fokus di dialog” diseret dari 14 Oktober ke 16 Oktober. Kalender lalu beralih dari Bulan ke Minggu dan menampilkan minggu 12 Oktober beserta penanggung jawab setiap tugas."
+			},
+			"viewGantt": {
+				"caption": "Perkecil tampilan, ikuti dependensinya, dan tarik batang untuk mengubah tanggal.",
+				"description": "Demo: diagram Gantt diperkecil dari Minggu ke Bulan. Sebuah garis muncul dari “Rotasi token API” ke “Tulis catatan rilis 2.4”, tugas yang diblokirnya. Ujung batang pertama ditarik mundur dua hari, sehingga kini berakhir setelah tugas yang diblokir dimulai: garis berubah merah dan daftar tugas menandai konfliknya."
+			},
+			"palette": {
+				"caption": "Ctrl K menjalankan perintah apa pun. Di sini, ia mengubah status tugas yang terbuka tanpa mouse.",
+				"description": "Demo: dengan tugas terbuka di panel samping, Ctrl K membuka bilah perintah. Mengetik “> status” mempersempitnya ke tindakan dan menampilkan “Ubah status…” untuk tugas ini. Enter membuka pemilih status, panah bawah pindah ke Sedang berjalan, dan Enter menerapkannya. Notifikasi singkat mengonfirmasi “Status diubah”."
+			},
+			"cycles": {
+				"caption": "Siklus menampilkan progres secara langsung: selesaikan tugas dan grafik burn-down ikut bergerak.",
+				"description": "Demo: halaman Siklus 12 di proyek Website. Tugas-tugasnya tercantum menurut status di samping sidebar siklus, yang menunjukkan progres 55%, 16 dari 30 poin, dan grafik burn-down yang tergambar sendiri terhadap garis ideal. Kursor membuka status “Cache gambar avatar” dan memilih Selesai. Tugas masuk ke grup Selesai, progres naik ke 64%, dan grafik turun menjadi 4 tugas tersisa."
+			},
+			"modules": {
+				"caption": "Modul mengelompokkan pekerjaan yang lebih besar, masing-masing dengan pemimpin, tanggal, dan progres.",
+				"description": "Demo: halaman Modul menampilkan enam modul dengan cincin progres, chip status, dan avatar pemimpin. Kursor beralih ke tata letak galeri, tempat setiap modul menampilkan bilah progres, lalu mengubah Onboarding seluler dari Direncanakan ke Sedang berjalan."
+			},
+			"estimates": {
+				"caption": "Estimasi tampil sebagai chip di tugas dan dijumlahkan di siklus dan modul.",
+				"description": "Sistem estimasi poin dengan nilai 1, 2, 3, 5, 8, dan 13, serta empat tugas dengan chip poin. Ringkasan menunjukkan 13 dari 26 poin selesai."
+			},
+			"intake": {
+				"caption": "Triase permintaan dari keyboard: J dan K untuk berpindah, A untuk menerima, D untuk menolak.",
+				"description": "Demo: antrean Intake proyek Website dengan empat permintaan. J dan K memindahkan pilihan. A membuka dialog terima dan “Ekspor faktur sebagai PDF” diterima ke Perlu Dikerjakan. J pindah ke berikutnya, D membuka dialog tolak, alasan diketik, dan “Tampilkan konfeti saat tugas selesai” ditolak dengan alasan tersebut."
+			},
+			"inbox": {
+				"caption": "Kotak masuk menyatukan semua notifikasi: tunda yang bisa menunggu, tandai sisanya sudah dibaca.",
+				"description": "Demo: kotak masuk dengan lima notifikasi, tiga di antaranya belum dibaca. Kursor menunda penugasan dari Jonas Berg hingga besok, dan notifikasi itu hilang dari daftar. Lalu kursor menandai sebutan dari Mira Okafor sebagai sudah dibaca, dan jumlah yang belum dibaca berkurang."
+			},
+			"home": {
+				"caption": "Beranda memulai hari Anda dengan tautan cepat, kunjungan terbaru, dan catatan tempel pribadi.",
+				"description": "Demo: Beranda menyapa Adam Reyes dan menampilkan pintasan ke kotak masuk, Pekerjaan Anda, dan catatan tempel, lalu tautan cepat dan kunjungan terbaru. Kursor bergulir ke Catatan tempel, menambahkan satu catatan, dan mengetik isinya."
+			},
+			"yourWork": {
+				"caption": "Pekerjaan Anda mengumpulkan yang ditugaskan kepada Anda, yang Anda buat, dan yang Anda ikuti.",
+				"description": "Demo: halaman Pekerjaan Anda. Kursor berpindah ke tab Ditugaskan, Dibuat, dan Dilanggani, masing-masing menampilkan tugasnya sendiri dari berbagai proyek beserta status, prioritas, dan tenggat."
+			},
+			"digest": {
+				"caption": "Ringkasan harian, langsung ke email Anda.",
+				"description": "Pratinjau email berjudul “Ringkasan harian Anda”: untuk ruang kerja Studio North, dua tugas segera jatuh tempo dan satu terlambat, dua sebutan baru, dan empat notifikasi belum dibaca, dengan tombol Buka kotak masuk."
+			},
+			"docs": {
+				"caption": "Menulis bersama, sisipkan callout dengan garis miring, dan tempel tautan tugas untuk mendapatkan chip langsung.",
+				"description": "Demo: halaman Rencana peluncuran terbuka, dengan pohon halaman proyek di kiri dan tumpukan Langsung yang menampilkan Mira Okafor. Adam mengetik di satu paragraf sementara kursor Mira, dengan label namanya, mengetik di paragraf lain. Adam mengetik garis miring, mempersempit menu ke Callout, dan menyisipkan callout info. Lalu ia menempelkan tautan tugas, yang berubah menjadi chip berisi kunci dan judul tugas."
+			},
+			"docsTogether": {
+				"caption": "Dua orang, satu halaman, tanpa konflik: setiap suntingan muncul saat diketik.",
+				"description": "Demo: di halaman Rencana peluncuran, Adam mengetik di satu paragraf sementara kursor Mira Okafor, dengan label namanya, mengetik di paragraf lain pada saat yang sama. Tumpukan Langsung di bilah atas menunjukkan siapa saja yang ada di halaman."
+			},
+			"docsSlash": {
+				"caption": "Ketik garis miring untuk menyisipkan judul, daftar, tabel, kode, atau callout.",
+				"description": "Demo: Adam mengetik garis miring di baris kosong. Menu blok terbuka dengan grup Teks, Daftar, dan Sisipkan. Ia mempersempitnya ke Callout dan menekan Enter, lalu callout info muncul untuk diisi."
+			},
+			"docsTasks": {
+				"caption": "Tempel tautan tugas dan tautan itu menjadi chip berisi kunci, judul, dan status tugas.",
+				"description": "Demo: Adam menempelkan tautan tugas di akhir kalimat. Tautan itu berubah menjadi chip yang menampilkan WEB-31 dan judulnya. Mengarahkan kursor ke chip menampilkan pratinjau berisi penanggung jawab, status, dan prioritas."
+			},
+			"analytics": {
+				"caption": "Kelompokkan tugas menurut status, prioritas, penanggung jawab, atau label, dan grafik langsung tersusun ulang.",
+				"description": "Demo: di Analitik, grafik kustom menampilkan tugas menurut prioritas. Kursor membuka menu sumbu X dan memilih Status. Batang-batangnya tumbuh ulang untuk menampilkan jumlah Backlog, Perlu Dikerjakan, Sedang berjalan, Sedang ditinjau, dan Selesai."
+			},
+			"auditLog": {
+				"caption": "Setiap perubahan pada anggota, peran, kunci, webhook, dan integrasi tercatat.",
+				"description": "Demo: log audit ruang kerja menampilkan waktu, pelaku, tindakan, dan target. Entri baru muncul di atas: kunci API dibuat, Slack terhubung, webhook diubah oleh kunci API."
+			},
+			"trash": {
+				"caption": "Terhapus tanpa sengaja? Pulihkan tugas beserta subtugasnya dengan satu klik.",
+				"description": "Demo: halaman Baru dihapus milik sebuah proyek menampilkan tugas yang dihapus, siapa yang menghapusnya, dan kapan. Kursor mengeklik Pulihkan, pesan Tugas dipulihkan muncul, dan di papan tugas itu kembali berada di Perlu Dikerjakan."
+			},
+			"integrations": {
+				"caption": "Hosting Git, chat, notifikasi push, webhook, REST API, dan MCP.",
+				"description": "Demo: grid integrasi berisi GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook, REST API, dan MCP, masing-masing dengan statusnya. Kursor menghubungkan Slack ke kanal #launch."
+			},
+			"api": {
+				"caption": "Setiap tindakan di aplikasi adalah panggilan REST yang terdokumentasi dan dijelaskan dengan OpenAPI.",
+				"description": "Perintah curl yang membuat tugas: POST ke /api/task/ diikuti id proyek, dengan kunci API sebagai Bearer token dan body JSON berisi judul, deskripsi, prioritas, dan status. Respons mengembalikan tugas yang dibuat."
+			},
+			"mcp": {
+				"caption": "Hubungkan agen AI lewat MCP dan ia bekerja dengan tugas yang sama seperti Anda.",
+				"description": "Demo: di obrolan agen yang terhubung ke Margaya lewat MCP, seseorang memintanya membuat tiga tugas untuk daftar periksa peluncuran. Agen memanggil create_task tiga kali, dan tugas-tugas itu muncul di Perlu Dikerjakan pada papan dengan lencana via MCP."
+			},
+			"jira": {
+				"caption": "Pindah dari Jira? Unggah ekspor CSV-nya, petakan statusnya, lalu impor.",
+				"description": "Demo: ekspor CSV Jira dijatuhkan ke dialog impor, yang membaca 42 issue. Di langkah pemetaan, Code Review dipetakan ke kolom Sedang ditinjau. Impor berjalan dan melaporkan 42 tugas berhasil diimpor."
+			},
+			"publicBoard": {
+				"caption": "Pengunjung memberi suara pada hal yang penting dan mengirim permintaan yang ditinjau tim Anda lebih dulu.",
+				"description": "Demo: papan roadmap publik dengan kolom Direncanakan, Sedang berjalan, dan Dirilis. Jumlah suara bertambah saat pengunjung memberi suara. Kursor membuka sebuah tugas dan memberinya suara, lalu mengirim permintaan “Ekspor papan sebagai PDF”, dan pesan Permintaan terkirim muncul."
+			},
+			"ask": {
+				"caption": "Tanyakan tentang pekerjaan, lalu biarkan Bangun membuat perubahannya. Anda yang mengonfirmasi.",
+				"description": "Demo: papan Website dengan obrolan Tanya AI terbuka. Seseorang menanyakan apa yang menghambat siklus saat ini. Asisten mencantumkan apa yang dibacanya, berpikir selama dua detik, lalu menjawab: WEB-5 dan WEB-6 terblokir, dan WEB-5 belum punya penanggung jawab. Setelah beralih ke Bangun, mereka memintanya menugaskan WEB-5 ke Mira. Asisten mengusulkan perubahan, mereka mengonfirmasi, kartu menampilkan Selesai dengan Urungkan, dan avatar Mira muncul di WEB-5."
+			},
+			"plant": {
+				"caption": "Lantai produksi secara langsung: laporkan unit dan langsung masuk stok. Mesin berhenti dan perintah pemeliharaan terbuka.",
+				"description": "Layar lantai produksi untuk Pabrik 1. Seorang operator melaporkan 10 unit baik pada perintah kerja WO-00042, sehingga tampil 42 dari 50 baik dan stok naik dari 120 menjadi 130. Lalu mesin CNC 2 berhenti dengan sendirinya, statusnya berubah menjadi Berhenti, dan perintah pemeliharaan MO-00017 muncul."
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "Jeda demo",
 				"play": "Putar demo",
+				"pause": "Jeda demo",
 				"replay": "Putar ulang demo",
 				"yourTurn": "Giliran Anda: silakan coba klik."
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes membuat tugas ini",
-				"cycle": "Siklus 12",
-				"dueDate": "24 Okt",
-				"estimate": "3 poin",
-				"newTaskDescription": "Setelah masuk, pengguna malah diarahkan ke dasbor, bukan ke halaman yang mereka minta. Kembalikan mereka ke tempat awal.",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "Cache daftar proyek di server",
-					"contrast": "Periksa kontras warna di pengaturan",
-					"darkMode": "Rilis mode gelap untuk dokumentasi",
-					"export": "Tambahkan ekspor CSV ke laporan",
-					"onboarding": "Tulis daftar periksa onboarding"
-				},
-				"typed": "Perbaiki pengalihan login @adam !high #bug"
-			},
-			"labels": {
-				"bug": "bug",
-				"design": "desain",
-				"docs": "dokumentasi",
-				"feature": "fitur"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "Tinggi",
-				"low": "Rendah",
-				"medium": "Sedang",
-				"none": "Tanpa prioritas",
-				"urgent": "Mendesak"
-			},
-			"projects": {
-				"handbook": "Buku panduan tim",
-				"mobile": "Aplikasi seluler",
-				"platform": "API Platform",
-				"website": "Website"
-			},
-			"sheet": {
-				"activity": "Aktivitas",
-				"assignees": "Penanggung jawab",
-				"close": "Tutup",
-				"cycle": "Siklus",
-				"description": "Deskripsi",
-				"dueDate": "Tenggat",
-				"empty": "Tidak ada",
-				"estimate": "Estimasi",
-				"labels": "Label",
-				"priority": "Prioritas",
-				"properties": "Properti",
-				"startDate": "Tanggal mulai",
-				"status": "Status"
-			},
 			"shell": {
-				"commandField": "Cari atau lompat ke…",
-				"commandShortcut": "Ctrl K",
-				"display": "Tampilan",
-				"filter": "Filter",
-				"newTask": "Tugas baru",
-				"panel": {
-					"favorites": "Favorit",
-					"projects": "Proyek",
-					"recent": "Terbaru"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "Analitik",
 					"home": "Beranda",
 					"inbox": "Kotak masuk",
 					"myWork": "Pekerjaan Anda",
-					"pages": "Halaman",
 					"projects": "Proyek",
+					"pages": "Halaman",
+					"analytics": "Analitik",
 					"settings": "Pengaturan"
 				},
-				"share": "Bagikan",
+				"panel": {
+					"projects": "Proyek",
+					"favorites": "Favorit",
+					"recent": "Terbaru"
+				},
+				"commandField": "Cari atau lompat ke…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "Tugas baru",
 				"views": {
 					"backlog": "Backlog",
 					"board": "Papan",
+					"spreadsheet": "Spreadsheet",
 					"calendar": "Kalender",
-					"gantt": "Gantt",
-					"spreadsheet": "Spreadsheet"
+					"gantt": "Gantt"
 				},
-				"workspace": "Studio North"
+				"filter": "Filter",
+				"display": "Tampilan",
+				"share": "Bagikan"
+			},
+			"projects": {
+				"website": "Website",
+				"mobile": "Aplikasi seluler",
+				"platform": "API Platform",
+				"handbook": "Buku panduan tim"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "Backlog",
-				"done": "Selesai",
+				"todo": "Perlu dikerjakan",
 				"inProgress": "Sedang berjalan",
 				"inReview": "Sedang ditinjau",
-				"todo": "Perlu dikerjakan"
+				"done": "Selesai"
 			},
-			"analytics": {
-				"allProjects": "Semua proyek",
-				"chart": "Grafik",
-				"chartSubtitle": "Pilih apa yang ingin dibandingkan. Filter di atas juga berlaku di sini.",
-				"chartTitle": "Grafik kustom",
-				"dimensions": {
-					"assignee": "Penanggung jawab",
-					"label": "Label",
-					"priority": "Prioritas",
-					"status": "Status"
-				},
-				"kpis": {
-					"completed": "Selesai",
-					"open": "Tugas terbuka",
-					"overdue": "Terlambat"
-				},
-				"metric": "Metrik",
-				"none": "Tidak ada",
-				"period": "30 hari terakhir",
-				"segment": "Segmen",
-				"summary": "{{count}} tugas menurut {{dimension}}",
-				"table": "Tabel",
-				"tabs": {
-					"cycles": "Siklus",
-					"intake": "Intake",
-					"modules": "Modul",
-					"overview": "Ikhtisar",
-					"tasks": "Tugas"
-				},
-				"tasks": "Tugas",
-				"title": "Analitik",
-				"workspaceAnalytics": "Analitik ruang kerja",
-				"xAxis": "Sumbu X"
+			"priorities": {
+				"none": "Tanpa prioritas",
+				"low": "Rendah",
+				"medium": "Sedang",
+				"high": "Tinggi",
+				"urgent": "Mendesak"
 			},
-			"api": {
-				"copied": "Disalin",
-				"copy": "Salin",
-				"host": "https://margaya.example.com",
-				"reference": "Buka referensi API",
-				"response": "200 OK · mengembalikan tugas yang dibuat",
-				"taskTitle": "Terbitkan daftar periksa peluncuran",
-				"title": "Buat tugas"
+			"labels": {
+				"bug": "bug",
+				"feature": "fitur",
+				"design": "desain",
+				"docs": "dokumentasi"
 			},
-			"auditLog": {
-				"apiKey": "Kunci API",
-				"areas": {
-					"account": "Akun",
-					"members": "Anggota",
-					"projects": "Proyek",
-					"workspace": "Ruang kerja"
+			"sheet": {
+				"properties": "Properti",
+				"status": "Status",
+				"priority": "Prioritas",
+				"assignees": "Penanggung jawab",
+				"labels": "Label",
+				"startDate": "Tanggal mulai",
+				"dueDate": "Tenggat",
+				"cycle": "Siklus",
+				"estimate": "Estimasi",
+				"description": "Deskripsi",
+				"activity": "Aktivitas",
+				"close": "Tutup",
+				"empty": "Tidak ada"
+			},
+			"capture": {
+				"placeholder": "Tambah tugas…",
+				"preview": "Dibuat di {{column}} dengan",
+				"hint": "@orang, #label, dan !prioritas menjadi chip. Enter untuk membuat."
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "Perbaiki pengalihan login @adam !high #bug",
+				"newTaskDescription": "Setelah masuk, pengguna malah diarahkan ke dasbor, bukan ke halaman yang mereka minta. Kembalikan mereka ke tempat awal.",
+				"createdActivity": "Adam Reyes membuat tugas ini",
+				"dueDate": "24 Okt",
+				"cycle": "Siklus 12",
+				"estimate": "3 poin",
+				"tasks": {
+					"onboarding": "Tulis daftar periksa onboarding",
+					"contrast": "Periksa kontras warna di pengaturan",
+					"export": "Tambahkan ekspor CSV ke laporan",
+					"cache": "Cache daftar proyek di server",
+					"darkMode": "Rilis mode gelap untuk dokumentasi"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "Siklus 14",
+				"date": "{{day}} {{month}}",
+				"months": {
+					"sep": "Sep",
+					"oct": "Okt",
+					"nov": "Nov"
 				},
+				"layout": {
+					"label": "Tata letak",
+					"board": "Papan",
+					"list": "Daftar"
+				},
+				"tasks": {
+					"search": "Tambahkan pencarian ke pusat bantuan",
+					"invoices": "Ekspor faktur sebagai CSV",
+					"avatars": "Unggah foto profil",
+					"tokens": "Rotasi token API",
+					"latency": "Percepat waktu muat dasbor",
+					"release": "Tulis catatan rilis 2.4",
+					"a11y": "Perbaiki urutan fokus di dialog",
+					"sitemap": "Buat sitemap",
+					"onboarding": "Rapikan daftar periksa onboarding"
+				}
+			},
+			"viewList": {
+				"selected": "{{number}} dipilih",
+				"select": "Pilih {{key}}",
+				"moveToBacklog": "Pindahkan ke backlog",
+				"setDueDate": "Atur tenggat",
+				"actions": "Tindakan",
+				"clearSelection": "Hapus pilihan"
+			},
+			"viewSpreadsheet": {
+				"task": "Tugas",
+				"select": "Pilih {{key}}",
+				"priorityPicker": "Ubah prioritas…",
 				"columns": {
-					"action": "Tindakan",
-					"actor": "Pelaku",
-					"target": "Target",
-					"time": "Waktu"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "Membuat kunci API",
-						"target": "Deploy CI",
-						"time": "Baru saja",
-						"type": "Kunci API"
-					},
-					"import": {
-						"action": "Mengimpor tugas",
-						"target": "API Platform",
-						"time": "3 hari lalu",
-						"type": "Proyek"
-					},
-					"integration": {
-						"action": "Menghubungkan integrasi",
-						"target": "Slack · #launch",
-						"time": "4 menit lalu",
-						"type": "Integrasi"
-					},
-					"publicBoard": {
-						"action": "Menerbitkan papan publik",
-						"target": "Website",
-						"time": "Kemarin",
-						"type": "Proyek"
-					},
-					"purge": {
-						"action": "Menghapus permanen tugas dari sampah",
-						"target": "Aplikasi seluler",
-						"time": "2 hari lalu",
-						"type": "Proyek"
-					},
-					"role": {
-						"action": "Mengubah peran anggota",
-						"target": "Priya Nair",
-						"time": "3 jam lalu",
-						"type": "Anggota"
-					},
-					"webhook": {
-						"action": "Mengubah webhook",
-						"target": "Notifikasi deploy",
-						"time": "12 menit lalu",
-						"type": "Webhook"
-					}
-				},
-				"export": "Ekspor CSV",
-				"filters": {
-					"allActions": "Semua tindakan",
-					"anyone": "Siapa saja",
-					"anyTime": "Kapan saja"
-				},
-				"keyActor": "Bot rilis",
-				"nav": {
-					"auditLog": "Log audit",
-					"exports": "Ekspor",
-					"general": "Umum",
+					"status": "Status",
+					"priority": "Prioritas",
+					"assignees": "Penanggung jawab",
 					"labels": "Label",
-					"roles": "Peran",
-					"trash": "Baru dihapus",
-					"webhooks": "Webhook"
+					"cycle": "Siklus",
+					"dueDate": "Tenggat"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "Mode kalender",
+				"month": "Bulan",
+				"week": "Minggu",
+				"weekends": "Tampilkan akhir pekan",
+				"today": "Hari ini",
+				"previous": "Sebelumnya",
+				"next": "Berikutnya",
+				"monthLabel": "Oktober 2026",
+				"weekLabel": "12 Okt – 18 Okt 2026",
+				"weekdays": {
+					"mon": "Sen",
+					"tue": "Sel",
+					"wed": "Rab",
+					"thu": "Kam",
+					"fri": "Jum",
+					"sat": "Sab",
+					"sun": "Min"
+				}
+			},
+			"viewGantt": {
+				"search": "Cari tugas…",
+				"zoomLabel": "Zoom",
+				"week": "Minggu",
+				"month": "Bulan",
+				"quarter": "Kuartal",
+				"taskHeader": "Tugas",
+				"periodStart": "12 Okt 2026",
+				"periodEndWeek": "– 8 Nov 2026",
+				"periodEndMonth": "– 10 Jan 2027",
+				"periodEndQuarter": "– 11 Apr 2027",
+				"today": "Hari ini",
+				"range": "{{start}} – {{end}}",
+				"conflict": "Konflik dependensi"
+			},
+			"palette": {
+				"placeholder": "Cari atau lompat ke…",
+				"placeholderActions": "Jalankan tindakan…",
+				"typed": "> status",
+				"empty": "Tidak ada hasil.",
+				"groups": {
+					"thisTask": "Tugas ini",
+					"suggestions": "Saran",
+					"commands": "Perintah"
 				},
-				"settingsTitle": "Pengaturan",
-				"subtitle": "Siapa yang mengubah anggota, peran, kunci API, webhook, integrasi, pengaturan, dan proyek di ruang kerja ini.",
-				"system": "Sistem",
-				"title": "Log audit"
+				"items": {
+					"status": "Ubah status…",
+					"priority": "Ubah prioritas…",
+					"assignees": "Ubah penanggung jawab…",
+					"labels": "Ubah label…",
+					"home": "Beranda",
+					"inbox": "Buka Kotak masuk",
+					"myWork": "Pekerjaan Anda",
+					"createTask": "Buat tugas",
+					"newSticky": "Catatan tempel baru",
+					"darkTheme": "Tema gelap",
+					"shortcuts": "Pintasan keyboard"
+				},
+				"footer": {
+					"navigate": "Navigasi",
+					"open": "Buka"
+				},
+				"prefixes": {
+					"actions": "Tindakan",
+					"tasks": "Tugas",
+					"people": "Orang",
+					"places": "Tempat"
+				},
+				"statusPicker": "Ubah status…",
+				"toast": "Status diubah",
+				"taskDescription": "Pengunjung seharusnya bisa menemukan jawaban tanpa meninggalkan pusat bantuan. Indeks artikelnya dan tampilkan hasil yang paling cocok saat mereka mengetik."
+			},
+			"planning": {
+				"sections": {
+					"tasks": "Tugas",
+					"cycles": "Siklus",
+					"modules": "Modul",
+					"intake": "Intake"
+				},
+				"groups": {
+					"completed": "Selesai",
+					"started": "Dimulai",
+					"unstarted": "Belum dimulai",
+					"backlog": "Backlog"
+				},
+				"doneOfScope": "{{done}}/{{scope}} selesai",
+				"points": "{{value}} poin",
+				"pointsTotal": "{{completed}} / {{total}} poin",
+				"estimate": "Estimasi"
 			},
 			"cycles": {
-				"addTasks": "Tambah tugas",
-				"badge": "Sisa 5 hari",
-				"burndown": "Burn-down",
-				"burnup": "Burn-up",
-				"dates": "Tanggal",
-				"end": "19 Okt",
-				"ideal": "Ideal",
 				"name": "Siklus 12",
-				"owner": "Pemilik",
-				"pending": "Tugas tersisa",
-				"progress": "Progres",
 				"range": "6 Okt – 19 Okt",
 				"start": "6 Okt",
+				"end": "19 Okt",
+				"badge": "Sisa 5 hari",
+				"addTasks": "Tambah tugas",
+				"progress": "Progres",
+				"burndown": "Burn-down",
+				"burnup": "Burn-up",
+				"pending": "Tugas tersisa",
+				"ideal": "Ideal",
+				"tasksLeft": "{{count}} tugas tersisa",
+				"dates": "Tanggal",
+				"owner": "Pemilik",
 				"tasks": {
 					"avatars": "Cache gambar avatar",
-					"export": "Tambahkan ekspor CSV ke laporan",
-					"invite": "Tinjau teks email undangan",
-					"redirect": "Perbaiki pengalihan login",
+					"webhooks": "Coba ulang webhook yang gagal",
 					"search": "Pencarian di dalam komentar",
 					"timezone": "Tampilkan tenggat dalam zona waktu pengguna",
-					"webhooks": "Coba ulang webhook yang gagal"
-				},
-				"tasksLeft": "{{count}} tugas tersisa"
+					"invite": "Tinjau teks email undangan",
+					"export": "Tambahkan ekspor CSV ke laporan",
+					"redirect": "Perbaiki pengalihan login"
+				}
 			},
-			"digest": {
-				"due": "Jatuh tempo",
-				"dueHeading": "Segera jatuh tempo dan terlambat",
-				"footer": "Anda memilih untuk menerima ringkasan ini.",
-				"from": "Margaya",
-				"manage": "Kelola pengaturan notifikasi",
-				"mentions": {
-					"mira": "Mira Okafor menyebut Anda",
-					"sam": "Sam Torres menyebut Anda"
+			"modules": {
+				"newModule": "Modul baru",
+				"list": "Daftar",
+				"gallery": "Galeri",
+				"statuses": {
+					"backlog": "Backlog",
+					"planned": "Direncanakan",
+					"in-progress": "Sedang berjalan",
+					"paused": "Dijeda",
+					"completed": "Selesai",
+					"cancelled": "Dibatalkan"
 				},
-				"mentionsHeading": "2 sebutan baru",
-				"openInbox": "Buka kotak masuk",
-				"overdue": "Terlambat",
-				"subject": "Ringkasan harian Anda",
-				"subtitle": "Tugas terbuka Anda yang terlambat atau jatuh tempo dalam 7 hari, serta yang baru di kotak masuk Anda.",
-				"tasks": {
-					"redirect": {
-						"due": "12 Okt",
-						"project": "Website",
-						"title": "Perbaiki pengalihan login"
+				"items": {
+					"billing": {
+						"name": "Pembaruan sistem tagihan",
+						"dates": "22 Sep – 14 Nov"
 					},
-					"release": {
-						"due": "17 Okt",
-						"project": "Buku panduan tim",
-						"title": "Susun draf catatan rilis Oktober"
+					"api": {
+						"name": "API Publik v2",
+						"dates": "1 Okt – 12 Des"
 					},
-					"webhooks": {
-						"due": "15 Okt",
-						"project": "API Platform",
-						"title": "Coba ulang webhook yang gagal"
+					"onboarding": {
+						"name": "Onboarding seluler",
+						"dates": "Mulai 20 Okt"
+					},
+					"search": {
+						"name": "Pencarian",
+						"dates": "4 Agu – 31 Okt"
+					},
+					"docs": {
+						"name": "Situs dokumentasi",
+						"dates": "7 Jul – 26 Sep"
+					},
+					"roles": {
+						"name": "Peran kustom",
+						"dates": "Tanpa tanggal"
 					}
-				},
-				"title": "Ringkasan harian Anda",
-				"unread": "4 notifikasi belum dibaca di kotak masuk Anda"
-			},
-			"docs": {
-				"access": "Ruang kerja",
-				"callout": "Bekukan perubahan pada halaman harga mulai 22 Oktober.",
-				"collab": "Mira menyiapkan tangkapan layar dan press kit paling lambat Kamis.",
-				"dependsHeading": "Bergantung pada",
-				"dependsLead": "Tidak ada yang dirilis sebelum",
-				"edited": "Baru saja diedit",
-				"introLead": "Kita meluncurkan website baru pada 24 Oktober. Pertanyaan bisa diajukan ke",
-				"live": "Langsung",
-				"mine": "Adam menyusun draf pengumuman dan memeriksa redaksinya bersama tim legal.",
-				"newPage": "Halaman baru",
-				"ownersHeading": "Siapa mengerjakan apa",
-				"presence": "Orang di halaman ini: {{names}}",
-				"projectKey": "WEB",
-				"saved": "Tersimpan",
-				"slashCommands": {
-					"bulletList": "Daftar berpoin",
-					"callout": "Callout",
-					"codeBlock": "Blok kode",
-					"divider": "Pembatas",
-					"heading1": "Judul 1",
-					"heading2": "Judul 2",
-					"paragraph": "Teks",
-					"quote": "Kutipan",
-					"taskList": "Daftar tugas"
-				},
-				"slashEmpty": "Tidak ada perintah",
-				"slashGroups": {
-					"insert": "Sisipkan",
-					"lists": "Daftar",
-					"text": "Teks"
-				},
-				"slashQuery": "call",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "Terbitkan catatan rilis"
-				},
-				"title": "Rencana peluncuran",
-				"tree": {
-					"launchPlan": "Rencana peluncuran",
-					"pressKit": "Kit pers",
-					"principles": "Prinsip desain",
-					"releaseNotes": "Catatan rilis",
-					"runbook": "Runbook hari peluncuran"
-				},
-				"treeTitle": "Halaman"
+				}
 			},
 			"estimates": {
-				"active": "Aktif",
 				"system": "Poin",
 				"systemHint": "Nilai ala Fibonacci",
+				"active": "Aktif",
+				"values": "Nilai",
 				"tasks": {
-					"export": "Tambahkan ekspor CSV ke laporan",
-					"invite": "Tinjau teks email undangan",
 					"redirect": "Perbaiki pengalihan login",
-					"webhooks": "Coba ulang webhook yang gagal"
-				},
-				"values": "Nilai"
-			},
-			"home": {
-				"addLink": "Tambah tautan",
-				"addSticky": "Tambah catatan",
-				"date": "Selasa, 14 Oktober · 09.41",
-				"focus": {
-					"inbox": "Kotak masuk",
-					"myWork": "Pekerjaan Anda",
-					"open": "5 terbuka",
-					"overdue": "1 terlambat",
-					"stickies": "Catatan tempel",
-					"stickiesHint": "Catatan pribadi, hanya untuk Anda",
-					"unread": "3 belum dibaca"
-				},
-				"greeting": "Selamat pagi, {{name}}",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "Daftar periksa rilis"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "Staging"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "Halaman status"
-					}
-				},
-				"manageWidgets": "Kelola widget",
-				"notes": {
-					"reading": "Baca RFC cache sebelum Kamis.",
-					"standup": "Stand-up jam 10: demo tombol pintasan intake yang baru."
-				},
-				"placeholder": "Tulis catatan, atau tekan / untuk perintah",
-				"quickLinks": "Tautan cepat",
-				"recentItems": {
-					"page": "Rencana peluncuran",
-					"project": "Website",
-					"task": "Perbaiki pengalihan login"
-				},
-				"recents": "Terbaru",
-				"recentTabs": {
-					"all": "Semua",
-					"pages": "Halaman",
-					"projects": "Proyek",
-					"tasks": "Tugas"
-				},
-				"recentTimes": {
-					"page": "1h",
-					"project": "2h",
-					"task": "10m"
-				},
-				"saving": "Menyimpan…",
-				"stickies": "Catatan tempel",
-				"typed": "Tanyakan teks peluncuran ke Mira, lalu kirim catatan rilis."
-			},
-			"inbox": {
-				"all": "Semua",
-				"archive": "Arsipkan",
-				"custom": "Kustom…",
-				"items": {
-					"assigned": {
-						"task": "Coba ulang webhook yang gagal",
-						"time": "1h"
-					},
-					"commented": {
-						"preview": "Tombol nonaktif sekarang sudah lolos.",
-						"task": "Periksa kontras warna di pengaturan",
-						"time": "1d"
-					},
-					"due": {
-						"task": "Perbaiki pengalihan login",
-						"time": "2h"
-					},
-					"mention": {
-						"preview": "@adam bisa tolong cek baris total sebelum Jumat?",
-						"task": "Tambahkan ekspor CSV ke laporan",
-						"time": "5m"
-					},
-					"moved": {
-						"task": "Cache daftar proyek di server",
-						"time": "3h"
-					}
-				},
-				"markAllRead": "Tandai semua sudah dibaca",
-				"markRead": "Tandai sudah dibaca",
-				"mentions": "Sebutan",
-				"presets": {
-					"oneDay": "1 hari",
-					"oneWeek": "1 minggu",
-					"threeDays": "3 hari",
-					"twoWeeks": "2 minggu"
-				},
-				"refresh": "Muat ulang",
-				"snooze": "Tunda",
-				"snoozedToast": "Ditunda hingga besok, 09.00",
-				"targets": {
-					"oneDay": "Besok, 09.00",
-					"oneWeek": "21 Okt, 09.00",
-					"threeDays": "Jum, 09.00",
-					"twoWeeks": "28 Okt, 09.00"
-				},
-				"verbs": {
-					"assigned": "menugaskan Anda",
-					"commented": "berkomentar",
-					"due": "Jatuh tempo dalam 1 hari",
-					"mention": "menyebut Anda dalam komentar",
-					"moved": "memindahkannya dari Sedang berjalan ke Sedang ditinjau"
+					"export": "Tambahkan ekspor CSV ke laporan",
+					"webhooks": "Coba ulang webhook yang gagal",
+					"invite": "Tinjau teks email undangan"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "Kolom",
-					"description": "Pindahkan permintaan ini ke papan sebagai tugas.",
-					"title": "Terima {{key}}"
-				},
-				"acceptedBanner": "Baru saja diterima ke {{column}} oleh {{name}}",
-				"acceptedInto": "Di {{column}}",
-				"actions": {
-					"accept": "Terima",
-					"cancel": "Batal",
-					"decline": "Tolak",
-					"openTask": "Buka tugas",
-					"reopen": "Buka kembali",
-					"snooze": "Tunda"
-				},
-				"closed": "Ditutup",
-				"decline": {
-					"description": "Permintaan ditutup dan tidak masuk ke papan. Anda bisa membukanya kembali nanti.",
-					"placeholder": "Mengapa ini tidak dilanjutkan?",
-					"reasonHint": "Pengaju akan melihat ini di notifikasinya.",
-					"reasonLabel": "Alasan (opsional)",
-					"title": "Tolak {{key}}?",
-					"typed": "Di luar cakupan kuartal ini: kami ingin lebih sedikit distraksi, bukan lebih banyak."
-				},
-				"declinedBanner": "Baru saja ditolak oleh {{name}}",
-				"hints": {
-					"accept": "Terima",
-					"decline": "Tolak",
-					"move": "Pindah",
-					"snooze": "Tunda"
-				},
-				"labels": "Label",
 				"newRequest": "Permintaan baru",
 				"open": "Terbuka",
-				"priority": "Prioritas",
-				"properties": "Properti",
-				"reason": "Alasan: {{note}}",
-				"requests": {
-					"guests": {
-						"body": "Klien melihat papan publik kami tetapi harus mengirim catatan lewat email. Kotak komentar untuk tamu akan menyatukan semuanya di satu tempat.",
-						"source": "Papan publik",
-						"time": "3 jam lalu",
-						"title": "Izinkan tamu berkomentar di papan yang dibagikan"
-					},
-					"invoices": {
-						"body": "Tim keuangan mengunduh faktur setiap bulan lalu menempelkannya ke dokumen. Ekspor PDF dari halaman tagihan akan menghemat waktu satu sore.",
-						"source": "Formulir",
-						"time": "1 jam lalu",
-						"title": "Ekspor faktur sebagai PDF"
-					},
-					"theme": {
-						"body": "Sedikit perayaan akan membuat menutup tugas jadi lebih seru.",
-						"source": "Email",
-						"time": "20 menit lalu",
-						"title": "Tampilkan konfeti saat tugas selesai"
-					},
-					"weeks": {
-						"body": "Kami merencanakan per minggu kalender. Nomor minggu di tampilan kalender akan sangat membantu.",
-						"source": "Dalam aplikasi",
-						"time": "kemarin",
-						"title": "Tampilkan nomor minggu di kalender"
-					}
+				"closed": "Ditutup",
+				"hints": {
+					"move": "Pindah",
+					"accept": "Terima",
+					"decline": "Tolak",
+					"snooze": "Tunda"
+				},
+				"actions": {
+					"accept": "Terima",
+					"decline": "Tolak",
+					"snooze": "Tunda",
+					"openTask": "Buka tugas",
+					"cancel": "Batal",
+					"reopen": "Buka kembali"
 				},
 				"status": {
 					"accepted": "Diterima",
@@ -9545,402 +9473,512 @@
 					"pending": "Menunggu"
 				},
 				"submittedBy": "Dikirim oleh {{name}} {{time}}",
+				"via": "via {{source}}",
+				"acceptedInto": "Di {{column}}",
+				"acceptedBanner": "Baru saja diterima ke {{column}} oleh {{name}}",
+				"declinedBanner": "Baru saja ditolak oleh {{name}}",
+				"reason": "Alasan: {{note}}",
 				"toast": "{{key}} diterima ke {{column}}",
-				"via": "via {{source}}"
+				"properties": "Properti",
+				"priority": "Prioritas",
+				"labels": "Label",
+				"accept": {
+					"title": "Terima {{key}}",
+					"description": "Pindahkan permintaan ini ke papan sebagai tugas.",
+					"column": "Kolom"
+				},
+				"decline": {
+					"title": "Tolak {{key}}?",
+					"description": "Permintaan ditutup dan tidak masuk ke papan. Anda bisa membukanya kembali nanti.",
+					"reasonLabel": "Alasan (opsional)",
+					"reasonHint": "Pengaju akan melihat ini di notifikasinya.",
+					"placeholder": "Mengapa ini tidak dilanjutkan?",
+					"typed": "Di luar cakupan kuartal ini: kami ingin lebih sedikit distraksi, bukan lebih banyak."
+				},
+				"requests": {
+					"guests": {
+						"title": "Izinkan tamu berkomentar di papan yang dibagikan",
+						"body": "Klien melihat papan publik kami tetapi harus mengirim catatan lewat email. Kotak komentar untuk tamu akan menyatukan semuanya di satu tempat.",
+						"time": "3 jam lalu",
+						"source": "Papan publik"
+					},
+					"invoices": {
+						"title": "Ekspor faktur sebagai PDF",
+						"body": "Tim keuangan mengunduh faktur setiap bulan lalu menempelkannya ke dokumen. Ekspor PDF dari halaman tagihan akan menghemat waktu satu sore.",
+						"time": "1 jam lalu",
+						"source": "Formulir"
+					},
+					"theme": {
+						"title": "Tampilkan konfeti saat tugas selesai",
+						"body": "Sedikit perayaan akan membuat menutup tugas jadi lebih seru.",
+						"time": "20 menit lalu",
+						"source": "Email"
+					},
+					"weeks": {
+						"title": "Tampilkan nomor minggu di kalender",
+						"body": "Kami merencanakan per minggu kalender. Nomor minggu di tampilan kalender akan sangat membantu.",
+						"time": "kemarin",
+						"source": "Dalam aplikasi"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "Bawaan",
-				"channel": "#launch",
-				"connect": "Hubungkan",
-				"connected": "Terhubung",
+			"inbox": {
+				"all": "Semua",
+				"mentions": "Sebutan",
+				"markAllRead": "Tandai semua sudah dibaca",
+				"markRead": "Tandai sudah dibaca",
+				"archive": "Arsipkan",
+				"snooze": "Tunda",
+				"custom": "Kustom…",
+				"presets": {
+					"oneDay": "1 hari",
+					"threeDays": "3 hari",
+					"oneWeek": "1 minggu",
+					"twoWeeks": "2 minggu"
+				},
+				"targets": {
+					"oneDay": "Besok, 09.00",
+					"threeDays": "Jum, 09.00",
+					"oneWeek": "21 Okt, 09.00",
+					"twoWeeks": "28 Okt, 09.00"
+				},
+				"snoozedToast": "Ditunda hingga besok, 09.00",
+				"verbs": {
+					"mention": "menyebut Anda dalam komentar",
+					"assigned": "menugaskan Anda",
+					"due": "Jatuh tempo dalam 1 hari",
+					"moved": "memindahkannya dari Sedang berjalan ke Sedang ditinjau",
+					"commented": "berkomentar"
+				},
 				"items": {
-					"api": {
-						"detail": "Dijelaskan dengan OpenAPI",
-						"name": "REST API"
+					"mention": {
+						"task": "Tambahkan ekspor CSV ke laporan",
+						"preview": "@adam bisa tolong cek baris total sebelum Jumat?",
+						"time": "5m"
 					},
-					"discord": {
-						"detail": "Pembaruan tugas di kanal",
-						"name": "Discord"
+					"assigned": {
+						"task": "Coba ulang webhook yang gagal",
+						"time": "1h"
 					},
-					"gitea": {
-						"detail": "Issue, pull request, webhook",
-						"name": "Gitea"
+					"due": {
+						"task": "Perbaiki pengalihan login",
+						"time": "2h"
 					},
-					"github": {
-						"detail": "Sinkronisasi issue dua arah",
-						"name": "GitHub"
+					"moved": {
+						"task": "Cache daftar proyek di server",
+						"time": "3h"
 					},
-					"gotify": {
-						"detail": "Notifikasi Anda sebagai push",
-						"name": "Gotify"
+					"commented": {
+						"task": "Periksa kontras warna di pengaturan",
+						"preview": "Tombol nonaktif sekarang sudah lolos.",
+						"time": "1d"
+					}
+				},
+				"refresh": "Muat ulang"
+			},
+			"home": {
+				"manageWidgets": "Kelola widget",
+				"greeting": "Selamat pagi, {{name}}",
+				"date": "Selasa, 14 Oktober · 09.41",
+				"focus": {
+					"inbox": "Kotak masuk",
+					"unread": "3 belum dibaca",
+					"myWork": "Pekerjaan Anda",
+					"open": "5 terbuka",
+					"overdue": "1 terlambat",
+					"stickies": "Catatan tempel",
+					"stickiesHint": "Catatan pribadi, hanya untuk Anda"
+				},
+				"quickLinks": "Tautan cepat",
+				"addLink": "Tambah tautan",
+				"links": {
+					"release": {
+						"label": "Daftar periksa rilis",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "Pembaruan tugas di kanal",
-						"name": "Mattermost"
+					"status": {
+						"label": "Halaman status",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "Alat untuk agen AI",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "Notifikasi Anda sebagai push",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "Pembaruan tugas di kanal",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "Pembaruan di obrolan atau topik",
-						"name": "Telegram"
+					"staging": {
+						"label": "Staging",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "Terbaru",
+				"recentTabs": {
+					"all": "Semua",
+					"tasks": "Tugas",
+					"projects": "Proyek",
+					"pages": "Halaman"
+				},
+				"recentItems": {
+					"task": "Perbaiki pengalihan login",
+					"page": "Rencana peluncuran",
+					"project": "Website"
+				},
+				"recentTimes": {
+					"task": "10m",
+					"page": "1h",
+					"project": "2h"
+				},
+				"stickies": "Catatan tempel",
+				"addSticky": "Tambah catatan",
+				"placeholder": "Tulis catatan, atau tekan / untuk perintah",
+				"saving": "Menyimpan…",
+				"notes": {
+					"standup": "Stand-up jam 10: demo tombol pintasan intake yang baru.",
+					"reading": "Baca RFC cache sebelum Kamis."
+				},
+				"typed": "Tanyakan teks peluncuran ke Mira, lalu kirim catatan rilis."
+			},
+			"yourWork": {
+				"title": "Pekerjaan Anda",
+				"tabs": {
+					"summary": "Ringkasan",
+					"assigned": "Ditugaskan",
+					"created": "Dibuat",
+					"subscribed": "Dilanggani"
+				},
+				"due": {
+					"today": "Hari ini",
+					"tomorrow": "Besok",
+					"overdue": "12 Okt",
+					"later": "24 Okt"
+				},
+				"tasks": {
+					"redirect": "Perbaiki pengalihan login",
+					"webhooks": "Coba ulang webhook yang gagal",
+					"export": "Tambahkan ekspor CSV ke laporan",
+					"onboarding": "Tulis daftar periksa onboarding",
+					"invoices": "Ekspor faktur sebagai PDF",
+					"weeks": "Tampilkan nomor minggu di kalender",
+					"release": "Susun draf catatan rilis Oktober",
+					"contrast": "Periksa kontras warna di pengaturan",
+					"cache": "Cache daftar proyek di server",
+					"roles": "Peran kustom: matriks izin",
+					"demo": "Siapkan demo siklus",
+					"shortcuts": "Dokumentasikan pintasan triase",
+					"retention": "Atur masa retensi log audit"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "Ringkasan harian Anda",
+				"title": "Ringkasan harian Anda",
+				"subtitle": "Tugas terbuka Anda yang terlambat atau jatuh tempo dalam 7 hari, serta yang baru di kotak masuk Anda.",
+				"dueHeading": "Segera jatuh tempo dan terlambat",
+				"overdue": "Terlambat",
+				"due": "Jatuh tempo",
+				"mentionsHeading": "2 sebutan baru",
+				"unread": "4 notifikasi belum dibaca di kotak masuk Anda",
+				"openInbox": "Buka kotak masuk",
+				"manage": "Kelola pengaturan notifikasi",
+				"footer": "Anda memilih untuk menerima ringkasan ini.",
+				"tasks": {
+					"redirect": {
+						"title": "Perbaiki pengalihan login",
+						"due": "12 Okt",
+						"project": "Website"
 					},
 					"webhooks": {
-						"detail": "JSON bertanda tangan ke endpoint mana pun",
-						"name": "Webhook"
+						"title": "Coba ulang webhook yang gagal",
+						"due": "15 Okt",
+						"project": "API Platform"
+					},
+					"release": {
+						"title": "Susun draf catatan rilis Oktober",
+						"due": "17 Okt",
+						"project": "Buku panduan tim"
 					}
 				},
-				"subtitle": "Hubungkan Margaya dengan alat yang sudah dipakai tim Anda.",
-				"title": "Integrasi"
+				"mentions": {
+					"mira": "Mira Okafor menyebut Anda",
+					"sam": "Sam Torres menyebut Anda"
+				}
 			},
-			"jira": {
-				"back": "Kembali",
-				"cancel": "Batal",
-				"column": "Kolom",
-				"contents": "18 komentar, 6 subtugas, 4 tautan issue",
-				"done": "Selesai",
-				"dropHint": "Seret dan lepas ekspor CSV Jira di sini",
-				"extras": "18 komentar, 6 subtugas, dan 4 tautan issue ikut terbawa.",
-				"fileName": "jira-export.csv",
-				"importAction": "Impor 42 issue",
-				"importing": "Mengimpor 42 issue…",
-				"issueCount": "42 issue",
-				"jiraStatus": "Status Jira",
-				"limits": "Maksimal 5 MB dan 5.000 issue per file.",
-				"next": "Berikutnya",
-				"result": "42 tugas diimpor",
-				"selectFile": "Pilih file",
-				"source": "Jira (ekspor CSV)",
-				"statuses": {
-					"done": {
-						"meta": "14 issue",
-						"name": "Selesai"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "Halaman",
+				"tree": {
+					"launchPlan": "Rencana peluncuran",
+					"pressKit": "Kit pers",
+					"runbook": "Runbook hari peluncuran",
+					"releaseNotes": "Catatan rilis",
+					"principles": "Prinsip desain"
+				},
+				"newPage": "Halaman baru",
+				"live": "Langsung",
+				"saved": "Tersimpan",
+				"access": "Ruang kerja",
+				"edited": "Baru saja diedit",
+				"presence": "Orang di halaman ini: {{names}}",
+				"title": "Rencana peluncuran",
+				"introLead": "Kita meluncurkan website baru pada 24 Oktober. Pertanyaan bisa diajukan ke",
+				"ownersHeading": "Siapa mengerjakan apa",
+				"mine": "Adam menyusun draf pengumuman dan memeriksa redaksinya bersama tim legal.",
+				"collab": "Mira menyiapkan tangkapan layar dan press kit paling lambat Kamis.",
+				"slashQuery": "call",
+				"slashGroups": {
+					"text": "Teks",
+					"lists": "Daftar",
+					"insert": "Sisipkan"
+				},
+				"slashCommands": {
+					"paragraph": "Teks",
+					"heading1": "Judul 1",
+					"heading2": "Judul 2",
+					"bulletList": "Daftar berpoin",
+					"taskList": "Daftar tugas",
+					"quote": "Kutipan",
+					"callout": "Callout",
+					"codeBlock": "Blok kode",
+					"divider": "Pembatas"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "Tidak ada perintah",
+				"callout": "Bekukan perubahan pada halaman harga mulai 22 Oktober.",
+				"dependsHeading": "Bergantung pada",
+				"dependsLead": "Tidak ada yang dirilis sebelum",
+				"task": {
+					"key": "WEB-31",
+					"title": "Terbitkan catatan rilis"
+				}
+			},
+			"analytics": {
+				"title": "Analitik",
+				"workspaceAnalytics": "Analitik ruang kerja",
+				"tabs": {
+					"overview": "Ikhtisar",
+					"tasks": "Tugas",
+					"cycles": "Siklus",
+					"modules": "Modul",
+					"intake": "Intake"
+				},
+				"allProjects": "Semua proyek",
+				"period": "30 hari terakhir",
+				"kpis": {
+					"open": "Tugas terbuka",
+					"completed": "Selesai",
+					"overdue": "Terlambat"
+				},
+				"chartTitle": "Grafik kustom",
+				"chartSubtitle": "Pilih apa yang ingin dibandingkan. Filter di atas juga berlaku di sini.",
+				"xAxis": "Sumbu X",
+				"metric": "Metrik",
+				"tasks": "Tugas",
+				"segment": "Segmen",
+				"none": "Tidak ada",
+				"chart": "Grafik",
+				"table": "Tabel",
+				"dimensions": {
+					"status": "Status",
+					"priority": "Prioritas",
+					"assignee": "Penanggung jawab",
+					"label": "Label"
+				},
+				"summary": "{{count}} tugas menurut {{dimension}}"
+			},
+			"auditLog": {
+				"settingsTitle": "Pengaturan",
+				"areas": {
+					"account": "Akun",
+					"workspace": "Ruang kerja",
+					"members": "Anggota",
+					"projects": "Proyek"
+				},
+				"nav": {
+					"general": "Umum",
+					"labels": "Label",
+					"roles": "Peran",
+					"webhooks": "Webhook",
+					"auditLog": "Log audit",
+					"exports": "Ekspor",
+					"trash": "Baru dihapus"
+				},
+				"title": "Log audit",
+				"subtitle": "Siapa yang mengubah anggota, peran, kunci API, webhook, integrasi, pengaturan, dan proyek di ruang kerja ini.",
+				"filters": {
+					"anyone": "Siapa saja",
+					"allActions": "Semua tindakan",
+					"anyTime": "Kapan saja"
+				},
+				"export": "Ekspor CSV",
+				"columns": {
+					"time": "Waktu",
+					"actor": "Pelaku",
+					"action": "Tindakan",
+					"target": "Target"
+				},
+				"apiKey": "Kunci API",
+				"system": "Sistem",
+				"entries": {
+					"apiKey": {
+						"time": "Baru saja",
+						"action": "Membuat kunci API",
+						"target": "Deploy CI",
+						"type": "Kunci API"
 					},
-					"inProgress": {
-						"meta": "9 issue",
-						"name": "Sedang Berjalan"
+					"integration": {
+						"time": "4 menit lalu",
+						"action": "Menghubungkan integrasi",
+						"target": "Slack · #launch",
+						"type": "Integrasi"
 					},
-					"open": {
-						"meta": "14 issue",
-						"name": "Terbuka"
+					"webhook": {
+						"time": "12 menit lalu",
+						"action": "Mengubah webhook",
+						"target": "Notifikasi deploy",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 issue",
-						"name": "Tinjauan Kode"
+					"role": {
+						"time": "3 jam lalu",
+						"action": "Mengubah peran anggota",
+						"target": "Priya Nair",
+						"type": "Anggota"
+					},
+					"publicBoard": {
+						"time": "Kemarin",
+						"action": "Menerbitkan papan publik",
+						"target": "Website",
+						"type": "Proyek"
+					},
+					"purge": {
+						"time": "2 hari lalu",
+						"action": "Menghapus permanen tugas dari sampah",
+						"target": "Aplikasi seluler",
+						"type": "Proyek"
+					},
+					"import": {
+						"time": "3 hari lalu",
+						"action": "Mengimpor tugas",
+						"target": "API Platform",
+						"type": "Proyek"
 					}
 				},
-				"statusesTitle": "Status",
-				"steps": {
-					"import": "Impor",
-					"map": "Petakan",
-					"upload": "Unggah"
+				"keyActor": "Bot rilis"
+			},
+			"trash": {
+				"settings": "Pengaturan",
+				"nav": {
+					"general": "Umum",
+					"workflow": "Alur kerja",
+					"features": "Fitur",
+					"integrations": "Integrasi",
+					"visibility": "Visibilitas",
+					"trash": "Baru dihapus"
 				},
-				"title": "Impor dari Jira"
+				"title": "Baru dihapus",
+				"subtitle": "Tugas yang dihapus tetap di sini sampai dihapus permanen. Memulihkan tugas juga mengembalikan subtugas yang ikut terhapus.",
+				"search": "Cari tugas yang dihapus",
+				"emptyTrash": "Kosongkan sampah",
+				"restore": "Pulihkan",
+				"deletedBy": "Dihapus oleh {{name}} {{time}}",
+				"purgeOn": "Akan dihapus permanen pada {{date}}",
+				"empty": "Tidak ada tugas yang dihapus",
+				"restored": "Tugas dipulihkan",
+				"items": {
+					"pricing": {
+						"title": "Perbarui tabel harga",
+						"detail": "dengan 2 subtugas",
+						"time": "2 menit lalu",
+						"purge": "13 Nov"
+					},
+					"banner": {
+						"title": "Hapus banner cookie lama",
+						"time": "kemarin",
+						"purge": "12 Nov"
+					},
+					"legacy": {
+						"title": "Pensiunkan tema blog lama",
+						"time": "6 hari lalu",
+						"purge": "7 Nov"
+					}
+				}
+			},
+			"integrations": {
+				"title": "Integrasi",
+				"subtitle": "Hubungkan Margaya dengan alat yang sudah dipakai tim Anda.",
+				"connect": "Hubungkan",
+				"connected": "Terhubung",
+				"builtIn": "Bawaan",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "Sinkronisasi issue dua arah"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issue, pull request, webhook"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "Pembaruan tugas di kanal"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "Pembaruan tugas di kanal"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "Pembaruan di obrolan atau topik"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "Pembaruan tugas di kanal"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "Notifikasi Anda sebagai push"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "Notifikasi Anda sebagai push"
+					},
+					"webhooks": {
+						"name": "Webhook",
+						"detail": "JSON bertanda tangan ke endpoint mana pun"
+					},
+					"api": {
+						"name": "REST API",
+						"detail": "Dijelaskan dengan OpenAPI"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "Alat untuk agen AI"
+					}
+				}
+			},
+			"api": {
+				"title": "Buat tugas",
+				"host": "https://margaya.example.com",
+				"taskTitle": "Terbitkan daftar periksa peluncuran",
+				"response": "200 OK · mengembalikan tugas yang dibuat",
+				"copy": "Salin",
+				"copied": "Disalin",
+				"reference": "Buka referensi API"
 			},
 			"mcp": {
 				"agent": "Agen",
 				"connected": "Terhubung ke Margaya lewat MCP",
 				"placeholder": "Tanya agen…",
-				"prompt": "Buat tiga tugas untuk daftar periksa peluncuran",
-				"reply": "Selesai. Tiga tugas sudah ada di Website, di bawah Perlu Dikerjakan.",
 				"send": "Kirim",
-				"tasks": {
-					"announcement": "Tulis pengumuman peluncuran",
-					"monitoring": "Siapkan pemantauan halaman status",
-					"pressKit": "Siapkan press kit"
-				},
+				"prompt": "Buat tiga tugas untuk daftar periksa peluncuran",
 				"tool": "create_task",
 				"toolDone": "Selesai",
-				"via": "via MCP"
-			},
-			"modules": {
-				"gallery": "Galeri",
-				"items": {
-					"api": {
-						"dates": "1 Okt – 12 Des",
-						"name": "API Publik v2"
-					},
-					"billing": {
-						"dates": "22 Sep – 14 Nov",
-						"name": "Pembaruan sistem tagihan"
-					},
-					"docs": {
-						"dates": "7 Jul – 26 Sep",
-						"name": "Situs dokumentasi"
-					},
-					"onboarding": {
-						"dates": "Mulai 20 Okt",
-						"name": "Onboarding seluler"
-					},
-					"roles": {
-						"dates": "Tanpa tanggal",
-						"name": "Peran kustom"
-					},
-					"search": {
-						"dates": "4 Agu – 31 Okt",
-						"name": "Pencarian"
-					}
-				},
-				"list": "Daftar",
-				"newModule": "Modul baru",
-				"statuses": {
-					"backlog": "Backlog",
-					"cancelled": "Dibatalkan",
-					"completed": "Selesai",
-					"in-progress": "Sedang berjalan",
-					"paused": "Dijeda",
-					"planned": "Direncanakan"
-				}
-			},
-			"palette": {
-				"empty": "Tidak ada hasil.",
-				"footer": {
-					"navigate": "Navigasi",
-					"open": "Buka"
-				},
-				"groups": {
-					"commands": "Perintah",
-					"suggestions": "Saran",
-					"thisTask": "Tugas ini"
-				},
-				"items": {
-					"assignees": "Ubah penanggung jawab…",
-					"createTask": "Buat tugas",
-					"darkTheme": "Tema gelap",
-					"home": "Beranda",
-					"inbox": "Buka Kotak masuk",
-					"labels": "Ubah label…",
-					"myWork": "Pekerjaan Anda",
-					"newSticky": "Catatan tempel baru",
-					"priority": "Ubah prioritas…",
-					"shortcuts": "Pintasan keyboard",
-					"status": "Ubah status…"
-				},
-				"placeholder": "Cari atau lompat ke…",
-				"placeholderActions": "Jalankan tindakan…",
-				"prefixes": {
-					"actions": "Tindakan",
-					"people": "Orang",
-					"places": "Tempat",
-					"tasks": "Tugas"
-				},
-				"statusPicker": "Ubah status…",
-				"taskDescription": "Pengunjung seharusnya bisa menemukan jawaban tanpa meninggalkan pusat bantuan. Indeks artikelnya dan tampilkan hasil yang paling cocok saat mereka mengetik.",
-				"toast": "Status diubah",
-				"typed": "> status"
-			},
-			"planning": {
-				"doneOfScope": "{{done}}/{{scope}} selesai",
-				"estimate": "Estimasi",
-				"groups": {
-					"backlog": "Backlog",
-					"completed": "Selesai",
-					"started": "Dimulai",
-					"unstarted": "Belum dimulai"
-				},
-				"points": "{{value}} poin",
-				"pointsTotal": "{{completed}} / {{total}} poin",
-				"sections": {
-					"cycles": "Siklus",
-					"intake": "Intake",
-					"modules": "Modul",
-					"tasks": "Tugas"
-				}
-			},
-			"publicBoard": {
-				"badge": "Publik",
-				"cancel": "Batal",
-				"close": "Tutup",
-				"columns": {
-					"inProgress": "Sedang berjalan",
-					"planned": "Direncanakan",
-					"shipped": "Dirilis"
-				},
-				"description": "Apa yang akan kami bangun berikutnya. Beri suara untuk yang penting bagi Anda.",
-				"detailsLabel": "Detail",
-				"detailsPlaceholder": "Tambahkan konteks, langkah, atau contoh (opsional)",
-				"dialogTitle": "Kirim permintaan ke {{project}}",
-				"downvote": "Tidak dukung ({{count}})",
-				"myRequests": "Permintaan saya",
-				"note": "Tim meninjau permintaan sebelum masuk ke papan.",
-				"poweredBy": "Didukung oleh Margaya",
-				"search": "Cari tugas",
-				"send": "Kirim permintaan",
-				"sent": "Permintaan terkirim",
-				"submit": "Kirim permintaan",
+				"reply": "Selesai. Tiga tugas sudah ada di Website, di bawah Perlu Dikerjakan.",
+				"via": "via MCP",
 				"tasks": {
-					"commentHooks": "Webhook untuk komentar baru",
-					"darkMode": "Mode gelap untuk dokumentasi",
-					"export": "Ekspor CSV untuk laporan",
-					"offline": "Mode offline di aplikasi seluler",
-					"search": "Pencarian lebih cepat di semua proyek",
-					"sso": "Masuk dengan single sign-on"
-				},
-				"title": "Roadmap Website",
-				"titleLabel": "Judul",
-				"titlePlaceholder": "Apa yang perlu diketahui tim?",
-				"typed": "Ekspor papan sebagai PDF",
-				"upvote": "Dukung ({{count}})",
-				"votes": "Suara"
-			},
-			"trash": {
-				"deletedBy": "Dihapus oleh {{name}} {{time}}",
-				"empty": "Tidak ada tugas yang dihapus",
-				"emptyTrash": "Kosongkan sampah",
-				"items": {
-					"banner": {
-						"purge": "12 Nov",
-						"time": "kemarin",
-						"title": "Hapus banner cookie lama"
-					},
-					"legacy": {
-						"purge": "7 Nov",
-						"time": "6 hari lalu",
-						"title": "Pensiunkan tema blog lama"
-					},
-					"pricing": {
-						"detail": "dengan 2 subtugas",
-						"purge": "13 Nov",
-						"time": "2 menit lalu",
-						"title": "Perbarui tabel harga"
-					}
-				},
-				"nav": {
-					"features": "Fitur",
-					"general": "Umum",
-					"integrations": "Integrasi",
-					"trash": "Baru dihapus",
-					"visibility": "Visibilitas",
-					"workflow": "Alur kerja"
-				},
-				"purgeOn": "Akan dihapus permanen pada {{date}}",
-				"restore": "Pulihkan",
-				"restored": "Tugas dipulihkan",
-				"search": "Cari tugas yang dihapus",
-				"settings": "Pengaturan",
-				"subtitle": "Tugas yang dihapus tetap di sini sampai dihapus permanen. Memulihkan tugas juga mengembalikan subtugas yang ikut terhapus.",
-				"title": "Baru dihapus"
-			},
-			"viewCalendar": {
-				"modeLabel": "Mode kalender",
-				"month": "Bulan",
-				"monthLabel": "Oktober 2026",
-				"next": "Berikutnya",
-				"previous": "Sebelumnya",
-				"today": "Hari ini",
-				"week": "Minggu",
-				"weekdays": {
-					"fri": "Jum",
-					"mon": "Sen",
-					"sat": "Sab",
-					"sun": "Min",
-					"thu": "Kam",
-					"tue": "Sel",
-					"wed": "Rab"
-				},
-				"weekends": "Tampilkan akhir pekan",
-				"weekLabel": "12 Okt – 18 Okt 2026"
-			},
-			"viewGantt": {
-				"conflict": "Konflik dependensi",
-				"month": "Bulan",
-				"periodEndMonth": "– 10 Jan 2027",
-				"periodEndQuarter": "– 11 Apr 2027",
-				"periodEndWeek": "– 8 Nov 2026",
-				"periodStart": "12 Okt 2026",
-				"quarter": "Kuartal",
-				"range": "{{start}} – {{end}}",
-				"search": "Cari tugas…",
-				"taskHeader": "Tugas",
-				"today": "Hari ini",
-				"week": "Minggu",
-				"zoomLabel": "Zoom"
-			},
-			"viewList": {
-				"actions": "Tindakan",
-				"clearSelection": "Hapus pilihan",
-				"moveToBacklog": "Pindahkan ke backlog",
-				"select": "Pilih {{key}}",
-				"selected": "{{number}} dipilih",
-				"setDueDate": "Atur tenggat"
-			},
-			"views": {
-				"cycle": "Siklus 14",
-				"date": "{{day}} {{month}}",
-				"layout": {
-					"board": "Papan",
-					"label": "Tata letak",
-					"list": "Daftar"
-				},
-				"months": {
-					"nov": "Nov",
-					"oct": "Okt",
-					"sep": "Sep"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "Perbaiki urutan fokus di dialog",
-					"avatars": "Unggah foto profil",
-					"invoices": "Ekspor faktur sebagai CSV",
-					"latency": "Percepat waktu muat dasbor",
-					"onboarding": "Rapikan daftar periksa onboarding",
-					"release": "Tulis catatan rilis 2.4",
-					"search": "Tambahkan pencarian ke pusat bantuan",
-					"sitemap": "Buat sitemap",
-					"tokens": "Rotasi token API"
+					"announcement": "Tulis pengumuman peluncuran",
+					"pressKit": "Siapkan press kit",
+					"monitoring": "Siapkan pemantauan halaman status"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "Penanggung jawab",
-					"cycle": "Siklus",
-					"dueDate": "Tenggat",
-					"labels": "Label",
-					"priority": "Prioritas",
-					"status": "Status"
-				},
-				"priorityPicker": "Ubah prioritas…",
-				"select": "Pilih {{key}}",
-				"task": "Tugas"
-			},
-			"yourWork": {
-				"due": {
-					"later": "24 Okt",
-					"overdue": "12 Okt",
-					"today": "Hari ini",
-					"tomorrow": "Besok"
-				},
-				"tabs": {
-					"assigned": "Ditugaskan",
-					"created": "Dibuat",
-					"subscribed": "Dilanggani",
-					"summary": "Ringkasan"
-				},
-				"tasks": {
-					"cache": "Cache daftar proyek di server",
-					"contrast": "Periksa kontras warna di pengaturan",
-					"export": "Tambahkan ekspor CSV ke laporan",
-					"invoices": "Ekspor faktur sebagai PDF",
-					"onboarding": "Tulis daftar periksa onboarding",
-					"redirect": "Perbaiki pengalihan login",
-					"release": "Susun draf catatan rilis Oktober",
-					"roles": "Peran kustom: matriks izin",
-					"webhooks": "Coba ulang webhook yang gagal",
-					"weeks": "Tampilkan nomor minggu di kalender",
-					"demo": "Siapkan demo siklus",
-					"retention": "Atur masa retensi log audit",
-					"shortcuts": "Dokumentasikan pintasan triase"
-				},
-				"title": "Pekerjaan Anda"
 			},
 			"ask": {
 				"title": "Tanya AI",
@@ -9986,210 +10024,143 @@
 					"pricing": "Perbarui halaman harga",
 					"mobileMenu": "Perbaiki menu seluler"
 				}
+			},
+			"jira": {
+				"title": "Impor dari Jira",
+				"source": "Jira (ekspor CSV)",
+				"steps": {
+					"upload": "Unggah",
+					"map": "Petakan",
+					"import": "Impor"
+				},
+				"dropHint": "Seret dan lepas ekspor CSV Jira di sini",
+				"selectFile": "Pilih file",
+				"limits": "Maksimal 5 MB dan 5.000 issue per file.",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 issue",
+				"contents": "18 komentar, 6 subtugas, 4 tautan issue",
+				"statusesTitle": "Status",
+				"jiraStatus": "Status Jira",
+				"column": "Kolom",
+				"statuses": {
+					"open": {
+						"name": "Terbuka",
+						"meta": "14 issue"
+					},
+					"inProgress": {
+						"name": "Sedang Berjalan",
+						"meta": "9 issue"
+					},
+					"review": {
+						"name": "Tinjauan Kode",
+						"meta": "5 issue"
+					},
+					"done": {
+						"name": "Selesai",
+						"meta": "14 issue"
+					}
+				},
+				"next": "Berikutnya",
+				"back": "Kembali",
+				"cancel": "Batal",
+				"importAction": "Impor 42 issue",
+				"importing": "Mengimpor 42 issue…",
+				"result": "42 tugas diimpor",
+				"extras": "18 komentar, 6 subtugas, dan 4 tautan issue ikut terbawa.",
+				"done": "Selesai"
+			},
+			"publicBoard": {
+				"title": "Roadmap Website",
+				"badge": "Publik",
+				"description": "Apa yang akan kami bangun berikutnya. Beri suara untuk yang penting bagi Anda.",
+				"search": "Cari tugas",
+				"submit": "Kirim permintaan",
+				"poweredBy": "Didukung oleh Margaya",
+				"columns": {
+					"planned": "Direncanakan",
+					"inProgress": "Sedang berjalan",
+					"shipped": "Dirilis"
+				},
+				"tasks": {
+					"sso": "Masuk dengan single sign-on",
+					"offline": "Mode offline di aplikasi seluler",
+					"export": "Ekspor CSV untuk laporan",
+					"commentHooks": "Webhook untuk komentar baru",
+					"darkMode": "Mode gelap untuk dokumentasi",
+					"search": "Pencarian lebih cepat di semua proyek"
+				},
+				"votes": "Suara",
+				"upvote": "Dukung ({{count}})",
+				"downvote": "Tidak dukung ({{count}})",
+				"close": "Tutup",
+				"dialogTitle": "Kirim permintaan ke {{project}}",
+				"titleLabel": "Judul",
+				"titlePlaceholder": "Apa yang perlu diketahui tim?",
+				"detailsLabel": "Detail",
+				"detailsPlaceholder": "Tambahkan konteks, langkah, atau contoh (opsional)",
+				"note": "Tim meninjau permintaan sebelum masuk ke papan.",
+				"cancel": "Batal",
+				"send": "Kirim permintaan",
+				"sent": "Permintaan terkirim",
+				"typed": "Ekspor papan sebagai PDF",
+				"myRequests": "Permintaan saya"
+			},
+			"plant": {
+				"place": "Lantai produksi",
+				"site": "Pabrik 1",
+				"live": "Langsung",
+				"order": {
+					"number": "WO-00042",
+					"due": "Jatuh tempo Jumat",
+					"item": "Braket, baja",
+					"operation": "Las · Sel las 2",
+					"progress": "{{done}} dari {{total}} baik",
+					"report": "Laporkan 10 baik",
+					"pause": "Jeda"
+				},
+				"stock": {
+					"title": "Stok",
+					"lot": "Lot L-2412-07 · Rak B-03",
+					"inStock": "{{count}} di stok"
+				},
+				"centers": {
+					"title": "Pusat kerja",
+					"names": {
+						"press": "Mesin press 4",
+						"weld": "Sel las 2",
+						"paint": "Lini cat",
+						"cnc": "CNC 2"
+					},
+					"states": {
+						"running": "Berjalan",
+						"idle": "Menganggur",
+						"down": "Berhenti"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2: spindel berhenti",
+					"by": "Dibuka dari sinyal mesin, baru saja"
+				},
+				"toast": "10 unit baik dilaporkan dan masuk stok",
+				"queue": {
+					"title": "Berikutnya di Sel las 2",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "Rangka, belakang",
+							"start": "Mulai 13:30"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "Pelat engsel",
+							"start": "Mulai 15:10"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "Integrasi chat dan Git, webhook, REST API yang terdokumentasi, MCP untuk agen, dan impor dari Jira.",
-				"eyebrow": "Otomatisasi dan hubungkan",
-				"title": "Sambungkan Margaya ke alat yang sudah Anda pakai."
-			},
-			"docs": {
-				"description": "Menulis bersama secara real-time, sisipkan blok dengan garis miring, dan sebut tugas langsung di dalam teks.",
-				"eyebrow": "Dokumen",
-				"title": "Halaman yang berada tepat di samping pekerjaan."
-			},
-			"facts": {
-				"api": {
-					"detail": "REST dengan OpenAPI",
-					"title": "API dan MCP"
-				},
-				"label": "Sekilas tentang Margaya",
-				"languages": {
-					"detail": "Antarmuka terjemahan",
-					"title": "20 bahasa"
-				},
-				"openSource": {
-					"detail": "Lisensi AGPL-3.0",
-					"title": "Open source"
-				},
-				"selfHosted": {
-					"detail": "Docker atau Helm",
-					"title": "Di-hosting sendiri"
-				},
-				"singleServer": {
-					"detail": "Redis bersifat opsional",
-					"title": "Satu server sudah cukup"
-				},
-				"ai": {
-					"title": "AI sesuai aturan Anda",
-					"detail": "Nonaktif secara default, model Anda sendiri"
-				}
-			},
-			"faq": {
-				"eyebrow": "FAQ",
-				"items": {
-					"api": {
-						"answer": "Setiap instans memiliki REST API yang dijelaskan dengan OpenAPI, ditambah kunci API dan webhook keluar. Endpoint MCP bawaan memungkinkan agen AI membaca dan memperbarui tugas atas nama orang yang menyetujuinya.",
-						"question": "Apakah ada API, dan apakah bisa digunakan dengan agen AI?"
-					},
-					"cost": {
-						"answer": "Self-hosting Margaya di bawah AGPL-3.0 gratis, dengan semua fitur. Bisnis yang perlu menggunakannya tanpa ketentuan AGPL, misalnya untuk merahasiakan perubahan mereka, bisa membeli lisensi komersial.",
-						"question": "Berapa biayanya?"
-					},
-					"data": {
-						"answer": "Anda. Margaya hanya berjalan di server Anda sendiri, jadi tidak ada yang keluar dari infrastruktur Anda dan kami tidak menerima data apa pun darinya. Anda bisa mengekspor tugas ke CSV, Excel, atau JSON kapan saja.",
-						"question": "Siapa pemilik data saya?"
-					},
-					"jira": {
-						"answer": "Bisa. Impor file CSV hasil ekspor Jira, lalu petakan status, prioritas, dan orangnya ke proyek Anda. Margaya tidak pernah terhubung ke situs Jira Anda, jadi tidak perlu token Jira. Impor CSV umum tersedia untuk alat lain.",
-						"question": "Bisakah saya memindahkan pekerjaan dari Jira?"
-					},
-					"languages": {
-						"answer": "Antarmuka tersedia dalam 20 bahasa, dan setiap orang bisa memilih bahasanya sendiri.",
-						"question": "Bahasa apa saja yang didukung aplikasi ini?"
-					},
-					"license": {
-						"answer": "GNU AGPL-3.0. Anda bisa menggunakan, mengubah, dan meng-hosting Margaya secara gratis. Jika Anda memodifikasinya dan membiarkan orang lain menggunakannya melalui jaringan, Anda memublikasikan perubahan Anda di bawah lisensi yang sama. Untuk menggunakan Margaya tanpa ketentuan tersebut, misalnya untuk merahasiakan perubahan Anda atau menyematkannya ke dalam produk tertutup, Anda bisa mendapatkan lisensi komersial. Single sign-on, log audit, API, dan MCP semuanya ada di build open source.",
-						"question": "Margaya menggunakan lisensi apa?"
-					},
-					"redis": {
-						"answer": "Tidak. Satu server bisa berjalan tanpa Redis. Redis bersifat opsional dan hanya diperlukan jika Anda menjalankan beberapa instans API dan ingin pembaruan real-time menjangkau setiap instans.",
-						"question": "Apakah saya butuh Redis atau layanan tambahan lain?"
-					},
-					"selfHost": {
-						"answer": "Bisa. Jalankan dengan Docker Compose di satu server, atau di Kubernetes dengan Helm chart resmi. Anda butuh satu container aplikasi dan database PostgreSQL. Panduan instalasi membahas variabel lingkungan, penyimpanan, dan reverse proxy.",
-						"question": "Bisakah saya meng-hosting Margaya sendiri?"
-					},
-					"ai": {
-						"question": "Apakah Margaya punya AI, dan apakah aktif secara default?",
-						"answer": "Ya, dan tidak. Tanya AI, mode Bangun, bantuan menulis, saran triase, dan agen AI sudah tersedia, tetapi tetap nonaktif sampai admin instans menghubungkan model dan ruang kerja mengaktifkan AI. Setiap perubahan yang diusulkan AI ditampilkan kepada Anda terlebih dahulu dan bisa diurungkan."
-					},
-					"aiData": {
-						"question": "Model AI mana yang bisa saya pakai, dan ke mana data saya dikirim?",
-						"answer": "Gunakan Claude, atau model apa pun yang kompatibel dengan OpenAI yang Anda jalankan sendiri, seperti Ollama atau vLLM. Dengan perutean khusus lokal, tidak ada yang keluar dari jaringan Anda. Margaya hanya mengirim apa yang sudah bisa dilihat oleh orang yang bertanya, tidak menyimpan prompt atau jawaban kecuali Anda mengaktifkan riwayat di server, dan mencatat jumlah penggunaan untuk anggaran."
-					},
-					"manufacturing": {
-						"question": "Bisakah saya menjalankan pabrik dengan Margaya?",
-						"answer": "Bisa. Ruang kerja dapat mengaktifkan aplikasi untuk barang, stok, pembelian, produksi, kualitas, pemeliharaan, penjualan, dan layanan, satu per satu. Semuanya memakai tugas, halaman, proses masuk, dan izin yang sama. Tim yang tidak memproduksi apa pun tidak akan pernah melihatnya."
-					}
-				},
-				"title": "Pertanyaan, dijawab dengan lugas"
-			},
-			"finalCta": {
-				"description": "Jalankan Margaya di server Anda sendiri hari ini, gratis dan open source di bawah AGPL-3.0.",
-				"note": "Lisensi komersial tersedia jika Anda perlu menggunakan Margaya tanpa ketentuan AGPL.",
-				"primary": "Instal sendiri",
-				"secondary": "Baca dokumentasi",
-				"title": "Habiskan waktu untuk pekerjaan, bukan untuk alatnya."
-			},
-			"manufacturing": {
-				"eyebrow": "Margaya untuk manufaktur",
-				"title": "Jalankan pabrik dari tempat yang sama.",
-				"description": "Aktifkan aplikasi pabrik saat Anda membutuhkannya. Rencanakan pekerjaan, kerjakan di lantai produksi, lacak stok dan lot, jaga kualitas dan mesin tetap terkendali, serta jual dan layani apa yang Anda buat. Semuanya di server Anda sendiri.",
-				"cta": "Baca panduan manufaktur",
-				"items": {
-					"plan": {
-						"title": "Rencanakan",
-						"body": "Item beserta komponen dan langkahnya menjadi perintah kerja, direncanakan berdasarkan jam kerja nyata setiap pusat kerja."
-					},
-					"make": {
-						"title": "Produksi",
-						"body": "Operator memulai, melaporkan, dan menyelesaikan pekerjaan di ponsel, tablet, atau layar bersama, dengan petunjuk langkah demi langkah."
-					},
-					"stock": {
-						"title": "Stok dan lot",
-						"body": "Terima, pindahkan, dan hitung stok, serta telusuri setiap batch dan nomor seri dari pemasok hingga pelanggan."
-					},
-					"quality": {
-						"title": "Kualitas",
-						"body": "Catat apa yang salah, tahan material yang terdampak, dan pastikan alat ukur Anda tetap terkalibrasi."
-					},
-					"maintenance": {
-						"title": "Pemeliharaan",
-						"body": "Atasi kerusakan dengan cepat, rencanakan pekerjaan preventif, dan lihat mesin mana yang sedang berhenti saat ini."
-					},
-					"sell": {
-						"title": "Penjualan dan layanan",
-						"body": "Buat penawaran, terima pesanan, kirim, dan tagih, lalu perbaiki dan servis apa yang dimiliki pelanggan Anda."
-					},
-					"live": {
-						"title": "Layar lantai produksi langsung",
-						"body": "Papan, dasbor, dan layar dinding berubah saat itu juga ketika seseorang melaporkan pekerjaan atau mesin berhenti."
-					},
-					"models": {
-						"title": "Model 3D",
-						"body": "Buka file STEP dan file CAD lainnya di browser, periksa berat dan ukuran, lalu buat daftar bahan dari komponennya."
-					},
-					"ai": {
-						"title": "AI opsional",
-						"body": "Nonaktif sampai Anda mengaktifkannya untuk sebuah aplikasi. AI menyusun draf dari dokumen dan rencana Anda, dan setiap perubahan disetujui oleh seseorang."
-					},
-					"server": {
-						"title": "Di server Anda sendiri",
-						"body": "Gambar teknik, harga, dan data produksi tetap bersama Anda. Biaya hanya terlihat oleh orang yang diizinkan melihatnya."
-					}
-				},
-				"scene": {
-					"caption": "Lantai produksi secara langsung: laporkan unit dan langsung masuk stok. Mesin berhenti dan perintah pemeliharaan terbuka.",
-					"description": "Layar lantai produksi untuk Pabrik 1. Seorang operator melaporkan 10 unit baik pada perintah kerja WO-00042, sehingga tampil 42 dari 50 baik dan stok naik dari 120 menjadi 130. Lalu mesin CNC 2 berhenti dengan sendirinya, statusnya berubah menjadi Berhenti, dan perintah pemeliharaan MO-00017 muncul."
-				},
-				"demo": {
-					"place": "Lantai produksi",
-					"site": "Pabrik 1",
-					"live": "Langsung",
-					"order": {
-						"number": "WO-00042",
-						"due": "Jatuh tempo Jumat",
-						"item": "Braket, baja",
-						"operation": "Las · Sel las 2",
-						"progress": "{{done}} dari {{total}} baik",
-						"report": "Laporkan 10 baik",
-						"pause": "Jeda"
-					},
-					"stock": {
-						"title": "Stok",
-						"lot": "Lot L-2412-07 · Rak B-03",
-						"inStock": "{{count}} di stok"
-					},
-					"centers": {
-						"title": "Pusat kerja",
-						"names": {
-							"press": "Mesin press 4",
-							"weld": "Sel las 2",
-							"paint": "Lini cat",
-							"cnc": "CNC 2"
-						},
-						"states": {
-							"running": "Berjalan",
-							"idle": "Menganggur",
-							"down": "Berhenti"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2: spindel berhenti",
-						"by": "Dibuka dari sinyal mesin, baru saja"
-					},
-					"toast": "10 unit baik dilaporkan dan masuk stok",
-					"queue": {
-						"title": "Berikutnya di Sel las 2",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "Rangka, belakang",
-								"start": "Mulai 13:30"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "Pelat engsel",
-								"start": "Mulai 15:10"
-							}
-						}
-					}
-				},
-				"tour": "Lihat apa saja yang tersedia"
-			},
 			"hero": {
 				"title": "Rencanakan pekerjaan.",
 				"titleAccent": "Lewati urusan remeh.",
@@ -10197,382 +10168,474 @@
 				"primaryCta": "Mulai",
 				"secondaryCta": "Hosting sendiri"
 			},
-			"insight": {
-				"description": "Buat grafik dari tugas Anda, pantau log audit, dan pulihkan apa pun dari sampah.",
-				"eyebrow": "Wawasan dan kepercayaan",
-				"title": "Lihat apa yang berubah, dan batalkan yang seharusnya tidak terjadi."
-			},
-			"keyboard": {
-				"description": "Tekan Ctrl K untuk mencari, berpindah, dan menjalankan perintah. Sisanya cukup dengan satu tombol.",
-				"eyebrow": "Utamakan keyboard",
-				"title": "Semuanya hanya sejauh satu pintasan.",
-				"groups": {
-					"commandBar": "Di bilah perintah",
-					"create": "Buat",
-					"general": "Umum",
-					"navigate": "Berpindah",
-					"task": "Tugas yang terbuka",
-					"views": "Ganti tata letak"
+			"facts": {
+				"label": "Sekilas tentang Margaya",
+				"openSource": {
+					"title": "Open source",
+					"detail": "Lisensi AGPL-3.0"
 				},
-				"items": {
-					"actions": "Jalankan tindakan",
-					"assignees": "Ubah penanggung jawab",
-					"assignSelf": "Tugaskan atau lepaskan diri sendiri",
+				"selfHosted": {
+					"title": "Di-hosting sendiri",
+					"detail": "Docker atau Helm"
+				},
+				"languages": {
+					"title": "20 bahasa",
+					"detail": "Antarmuka terjemahan"
+				},
+				"api": {
+					"title": "API dan MCP",
+					"detail": "REST dengan OpenAPI"
+				}
+			},
+			"views": {
+				"eyebrow": "Tampilan",
+				"title": "Satu proyek, lima cara melihatnya.",
+				"description": "Papan, daftar, spreadsheet, kalender, dan Gantt berbagi tugas yang sama, jadi berganti tampilan tidak pernah berarti menyalin pekerjaan.",
+				"tabsLabel": "Tata letak proyek",
+				"tabs": {
 					"board": "Papan",
-					"calendar": "Kalender",
-					"capture": "Tambah tugas di papan atau daftar",
-					"createProject": "Buat proyek",
-					"createTask": "Buat tugas",
-					"dueDate": "Ubah tenggat",
-					"gantt": "Gantt",
-					"help": "Tampilkan semua pintasan",
-					"home": "Buka Beranda",
-					"inbox": "Buka kotak masuk",
-					"labels": "Ubah label",
 					"list": "Daftar",
-					"myWork": "Buka Pekerjaan Anda",
-					"next": "Tugas berikutnya",
-					"open": "Buka tugas yang difokuskan",
-					"palette": "Buka bilah perintah",
-					"panel": "Tampilkan atau sembunyikan panel samping",
-					"people": "Temukan seseorang",
-					"places": "Lompat ke suatu tempat",
-					"previous": "Tugas sebelumnya",
-					"priority": "Ubah prioritas",
-					"search": "Cari",
-					"select": "Pilih tugas yang difokuskan",
 					"spreadsheet": "Spreadsheet",
-					"status": "Ubah status",
-					"tasks": "Temukan tugas berdasarkan kunci atau judul",
-					"ask": "Buka Tanya AI"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "Pintasan keyboard",
-				"then": "lalu"
+					"calendar": "Kalender",
+					"gantt": "Gantt"
+				}
 			},
-			"nav": {
-				"closeMenu": "Tutup menu",
-				"docs": "Dokumentasi",
-				"features": "Fitur",
-				"getStarted": "Mulai",
-				"github": "GitHub",
-				"home": "Beranda Margaya",
+			"plan": {
+				"eyebrow": "Rencana",
+				"title": "Siklus, modul, dan estimasi saat Anda membutuhkannya.",
+				"description": "Kelompokkan pekerjaan ke dalam rentang waktu dan tema, lalu pantau progresnya secara langsung. Tugas rutin tetap seringan sebelumnya."
+			},
+			"ai": {
+				"eyebrow": "AI",
+				"title": "Tanyakan. Biarkan ia membangun. Anda yang mengonfirmasi.",
+				"description": "Tanya AI menjawab dari tugas-tugas Anda yang terkini, lengkap dengan grafik dan tugas yang dipakainya. Mode Bangun mengubah permintaan menjadi perubahan yang Anda tinjau dan konfirmasi, dan agen mengerjakan tugas layaknya rekan tim."
+			},
+			"ownIt": {
+				"eyebrow": "Miliki sepenuhnya",
+				"title": "Server Anda, data Anda, aturan Anda.",
+				"description": "Margaya berjalan sebagai satu container aplikasi di samping PostgreSQL. Mulai di satu mesin dan kembangkan saat dibutuhkan, dengan setiap fitur tersedia di build open source.",
+				"terminalLabel": "Menjalankan Margaya dengan Docker Compose",
+				"terminalReady": "Margaya siap digunakan",
 				"items": {
-					"automate": {
-						"description": "Integrasi, REST API, MCP, dan impor Jira",
-						"title": "Otomatisasi"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "Satu container aplikasi dan PostgreSQL. Server kecil dengan memori 2 GB sudah cukup untuk memulai."
 					},
-					"docs": {
-						"description": "Halaman yang ditulis bersama, di samping pekerjaan",
-						"title": "Dokumen"
+					"helm": {
+						"title": "Helm chart",
+						"body": "Deploy ke Kubernetes dengan chart resmi saat satu mesin tidak lagi cukup."
 					},
-					"plan": {
-						"description": "Siklus, modul, estimasi, dan intake",
-						"title": "Rencana"
+					"redis": {
+						"title": "Redis bersifat opsional",
+						"body": "Tambahkan hanya jika Anda menjalankan beberapa instans API dan ingin pembaruan real-time menjangkau semuanya."
 					},
+					"trash": {
+						"title": "Sampah dan pemulihan",
+						"body": "Tugas dan proyek yang dihapus menunggu di sampah selama 30 hari, jadi kesalahan kecil tidak pernah permanen."
+					},
+					"audit": {
+						"title": "Log audit",
+						"body": "Lihat siapa yang mengubah anggota, peran, kunci API, dan pengaturan, lalu filter riwayatnya atau ekspor sebagai CSV."
+					},
+					"license": {
+						"title": "Lisensi AGPL-3.0",
+						"body": "Setiap fitur, termasuk single sign-on, bersifat open source di bawah GNU AGPL-3.0. Lisensi komersial tersedia jika Anda perlu menggunakan Margaya tanpa ketentuan AGPL."
+					},
+					"data": {
+						"title": "Data Anda tetap milik Anda",
+						"body": "Ekspor tugas ke CSV, Excel, atau JSON kapan saja. Instans self-hosted tidak mengirim apa pun kembali kepada kami."
+					}
+				},
+				"cta": "Baca panduan instalasi"
+			},
+			"faq": {
+				"eyebrow": "FAQ",
+				"title": "Pertanyaan, dijawab dengan lugas",
+				"items": {
 					"selfHost": {
-						"description": "Docker, Helm, dan database yang Anda kendalikan",
-						"title": "Hosting sendiri"
+						"question": "Bisakah saya meng-hosting Margaya sendiri?",
+						"answer": "Bisa. Jalankan dengan Docker Compose di satu server, atau di Kubernetes dengan Helm chart resmi. Anda butuh satu container aplikasi dan database PostgreSQL. Panduan instalasi membahas variabel lingkungan, penyimpanan, dan reverse proxy."
+					},
+					"data": {
+						"question": "Siapa pemilik data saya?",
+						"answer": "Anda. Margaya hanya berjalan di server Anda sendiri, jadi tidak ada yang keluar dari infrastruktur Anda dan kami tidak menerima data apa pun darinya. Anda bisa mengekspor tugas ke CSV, Excel, atau JSON kapan saja."
+					},
+					"cost": {
+						"question": "Berapa biayanya?",
+						"answer": "Self-hosting Margaya di bawah AGPL-3.0 gratis, dengan semua fitur. Bisnis yang perlu menggunakannya tanpa ketentuan AGPL, misalnya untuk merahasiakan perubahan mereka, bisa membeli lisensi komersial."
+					},
+					"jira": {
+						"question": "Bisakah saya memindahkan pekerjaan dari Jira?",
+						"answer": "Bisa. Impor file CSV hasil ekspor Jira, lalu petakan status, prioritas, dan orangnya ke proyek Anda. Margaya tidak pernah terhubung ke situs Jira Anda, jadi tidak perlu token Jira. Impor CSV umum tersedia untuk alat lain."
+					},
+					"ai": {
+						"question": "Apakah Margaya punya AI, dan apakah aktif secara default?",
+						"answer": "Ya, dan tidak. Tanya AI, mode Bangun, bantuan menulis, saran triase, dan agen AI sudah tersedia, tetapi tetap nonaktif sampai admin instans menghubungkan model dan ruang kerja mengaktifkan AI. Setiap perubahan yang diusulkan AI ditampilkan kepada Anda terlebih dahulu dan bisa diurungkan."
 					},
 					"manufacturing": {
-						"title": "Manufaktur",
-						"description": "Stok, produksi, kualitas, mesin, dan penjualan"
+						"question": "Bisakah saya menjalankan pabrik dengan Margaya?",
+						"answer": "Bisa. Ruang kerja dapat mengaktifkan aplikasi untuk barang, stok, pembelian, produksi, kualitas, pemeliharaan, penjualan, dan layanan, satu per satu. Semuanya memakai tugas, halaman, proses masuk, dan izin yang sama. Tim yang tidak memproduksi apa pun tidak akan pernah melihatnya."
+					}
+				}
+			},
+			"finalCta": {
+				"title": "Habiskan waktu untuk pekerjaan, bukan untuk alatnya.",
+				"description": "Jalankan Margaya di server Anda sendiri hari ini, gratis dan open source di bawah AGPL-3.0.",
+				"primary": "Instal sendiri",
+				"secondary": "Baca dokumentasi",
+				"note": "Lisensi komersial tersedia jika Anda perlu menggunakan Margaya tanpa ketentuan AGPL."
+			},
+			"placeholder": "Bagian ini segera hadir.",
+			"prefs": {
+				"label": "Preferensi",
+				"language": "Bahasa",
+				"languageCurrent": "Bahasa: {{language}}",
+				"theme": "Tema",
+				"themeCurrent": "Tema: {{theme}}",
+				"light": "Terang",
+				"dark": "Gelap",
+				"system": "Sistem"
+			},
+			"nav": {
+				"label": "Utama",
+				"home": "Beranda Margaya",
+				"features": "Fitur",
+				"docs": "Dokumentasi",
+				"github": "GitHub",
+				"signIn": "Masuk",
+				"getStarted": "Mulai",
+				"openMenu": "Buka menu",
+				"closeMenu": "Tutup menu",
+				"menu": "Menu",
+				"items": {
+					"plan": {
+						"title": "Rencana",
+						"description": "Siklus, modul, estimasi, dan intake"
 					},
 					"views": {
-						"description": "Papan, daftar, spreadsheet, kalender, dan Gantt",
-						"title": "Tampilan"
+						"title": "Tampilan",
+						"description": "Papan, daftar, spreadsheet, kalender, dan Gantt"
+					},
+					"docs": {
+						"title": "Dokumen",
+						"description": "Halaman yang ditulis bersama, di samping pekerjaan"
+					},
+					"automate": {
+						"title": "Otomatisasi",
+						"description": "Integrasi, REST API, MCP, dan impor Jira"
 					},
 					"ai": {
 						"title": "AI",
 						"description": "Tanya AI, mode Bangun, bantuan menulis, dan agen"
+					},
+					"selfHost": {
+						"title": "Hosting sendiri",
+						"description": "Docker, Helm, dan database yang Anda kendalikan"
+					},
+					"manufacturing": {
+						"title": "Manufaktur",
+						"description": "Stok, produksi, kualitas, mesin, dan penjualan"
 					}
 				},
-				"label": "Utama",
-				"menu": "Menu",
-				"openMenu": "Buka menu",
-				"signIn": "Masuk",
 				"explore": "Jelajahi",
 				"featuresIntro": "Tujuh tur singkat tentang Margaya. Masing-masing punya demo langsung yang bisa Anda coba sendiri.",
 				"newTab": "(terbuka di tab baru)",
 				"download": "Unduh"
 			},
-			"ownIt": {
-				"cta": "Baca panduan instalasi",
-				"description": "Margaya berjalan sebagai satu container aplikasi di samping PostgreSQL. Mulai di satu mesin dan kembangkan saat dibutuhkan, dengan setiap fitur tersedia di build open source.",
-				"eyebrow": "Miliki sepenuhnya",
-				"items": {
-					"audit": {
-						"body": "Lihat siapa yang mengubah anggota, peran, kunci API, dan pengaturan, lalu filter riwayatnya atau ekspor sebagai CSV.",
-						"title": "Log audit"
-					},
-					"data": {
-						"body": "Ekspor tugas ke CSV, Excel, atau JSON kapan saja. Instans self-hosted tidak mengirim apa pun kembali kepada kami.",
-						"title": "Data Anda tetap milik Anda"
-					},
-					"docker": {
-						"body": "Satu container aplikasi dan PostgreSQL. Server kecil dengan memori 2 GB sudah cukup untuk memulai.",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "Deploy ke Kubernetes dengan chart resmi saat satu mesin tidak lagi cukup.",
-						"title": "Helm chart"
-					},
-					"license": {
-						"body": "Setiap fitur, termasuk single sign-on, bersifat open source di bawah GNU AGPL-3.0. Lisensi komersial tersedia jika Anda perlu menggunakan Margaya tanpa ketentuan AGPL.",
-						"title": "Lisensi AGPL-3.0"
-					},
-					"redis": {
-						"body": "Tambahkan hanya jika Anda menjalankan beberapa instans API dan ingin pembaruan real-time menjangkau semuanya.",
-						"title": "Redis bersifat opsional"
-					},
-					"trash": {
-						"body": "Tugas dan proyek yang dihapus menunggu di sampah selama 30 hari, jadi kesalahan kecil tidak pernah permanen.",
-						"title": "Sampah dan pemulihan"
-					}
-				},
-				"terminalLabel": "Menjalankan Margaya dengan Docker Compose",
-				"terminalReady": "Margaya siap digunakan",
-				"title": "Server Anda, data Anda, aturan Anda."
-			},
-			"placeholder": "Bagian ini segera hadir.",
-			"plan": {
-				"description": "Kelompokkan pekerjaan ke dalam rentang waktu dan tema, lalu pantau progresnya secara langsung. Tugas rutin tetap seringan sebelumnya.",
-				"eyebrow": "Rencana",
-				"title": "Siklus, modul, dan estimasi saat Anda membutuhkannya.",
-				"estimates": {
-					"description": "Poin, ukuran, atau waktu. Aktifkan per proyek, dan siklus serta modul akan menghitungnya untuk Anda.",
-					"title": "Estimasi, jika tim Anda memakainya"
-				}
-			},
-			"publicBoards": {
-				"description": "Bagikan papan secara publik dan kumpulkan permintaan serta suara tanpa perlu membagikan akun.",
-				"eyebrow": "Papan publik",
-				"title": "Biarkan orang memilih apa yang dikerjakan berikutnya."
-			},
-			"triage": {
-				"description": "Terima, tolak, atau tunda permintaan dan notifikasi tanpa meninggalkan kotak masuk.",
-				"eyebrow": "Triase",
-				"title": "Bereskan intake langsung dari keyboard.",
-				"keys": {
-					"accept": "Terima ke sebuah kolom",
-					"decline": "Tolak, dengan alasan",
-					"description": "Antrean intake bisa dikendalikan dari keyboard, dengan dialog yang sama seperti tombolnya.",
-					"duplicate": "Tandai sebagai duplikat",
-					"move": "Permintaan berikutnya dan sebelumnya",
-					"open": "Buka tugas",
-					"snooze": "Tunda untuk nanti",
-					"title": "Satu tombol untuk setiap keputusan"
-				}
-			},
-			"views": {
-				"description": "Papan, daftar, spreadsheet, kalender, dan Gantt berbagi tugas yang sama, jadi berganti tampilan tidak pernah berarti menyalin pekerjaan.",
-				"eyebrow": "Tampilan",
-				"title": "Satu proyek, lima cara melihatnya.",
-				"tabs": {
-					"board": "Papan",
-					"calendar": "Kalender",
-					"gantt": "Gantt",
-					"list": "Daftar",
-					"spreadsheet": "Spreadsheet"
-				},
-				"tabsLabel": "Tata letak proyek"
-			},
-			"yourDay": {
-				"description": "Widget Beranda, catatan tempel, Pekerjaan Anda, dan ringkasan harian membuat antrean Anda sendiri selalu terlihat.",
-				"eyebrow": "Hari Anda",
-				"title": "Mulai dari yang menjadi milik Anda.",
-				"digest": {
-					"description": "Pilih email harian atau mingguan tentang yang jatuh tempo dan yang baru, atau tidak sama sekali.",
-					"title": "Ringkasan, bukan banjir notifikasi"
-				}
-			},
-			"prefs": {
-				"dark": "Gelap",
-				"label": "Preferensi",
-				"language": "Bahasa",
-				"languageCurrent": "Bahasa: {{language}}",
-				"light": "Terang",
-				"system": "Sistem",
-				"theme": "Tema",
-				"themeCurrent": "Tema: {{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "Lisensi AGPL-3.0",
-					"commercial": "Lisensi komersial",
-					"privacy": "Privasi",
-					"terms": "Ketentuan",
-					"freeForever": "Gratis selamanya",
-					"title": "Perusahaan"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "Kaki halaman",
 				"mission": "Rencanakan pekerjaan, rilis, dan miliki alat yang Anda gunakan untuk mengerjakannya.",
 				"missionNote": "Margaya adalah open source di bawah GNU AGPL-3.0. Jalankan di server Anda sendiri, dengan semua fitur.",
 				"product": {
+					"title": "Produk",
 					"changelog": "Log perubahan",
 					"roadmap": "Peta jalan",
-					"download": "Aplikasi desktop",
-					"title": "Produk"
+					"download": "Aplikasi desktop"
 				},
 				"resources": {
-					"api": "Referensi API",
+					"title": "Sumber daya",
 					"docs": "Dokumentasi",
+					"api": "Referensi API",
 					"guides": "Panduan",
-					"press": "Kit pers",
-					"title": "Sumber daya"
+					"press": "Kit pers"
 				},
+				"company": {
+					"title": "Perusahaan",
+					"privacy": "Privasi",
+					"terms": "Ketentuan",
+					"freeForever": "Gratis selamanya",
+					"licence": "Lisensi AGPL-3.0",
+					"commercial": "Lisensi komersial",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Dibuat untuk di-host sendiri"
-			},
-			"ai": {
-				"eyebrow": "AI",
-				"title": "Tanyakan. Biarkan ia membangun. Anda yang mengonfirmasi.",
-				"description": "Tanya AI menjawab dari tugas-tugas Anda yang terkini, lengkap dengan grafik dan tugas yang dipakainya. Mode Bangun mengubah permintaan menjadi perubahan yang Anda tinjau dan konfirmasi, dan agen mengerjakan tugas layaknya rekan tim.",
-				"agents": {
-					"title": "Agen yang bekerja layaknya rekan tim",
-					"description": "Tugaskan sebuah tugas ke agen dan pantau di Meja Agen. Agen bertanya kepada seseorang saat buntu, menunggu persetujuan sebelum menulis, dan bisa berjalan sesuai jadwal."
-				},
-				"privacy": {
-					"title": "Privat secara default",
-					"description": "AI tetap nonaktif sampai admin mengaktifkannya, dan Anda yang menentukan di mana AI berjalan.",
-					"items": {
-						"model": "Claude, atau model Anda sendiri melalui Ollama atau vLLM",
-						"local": "Perutean khusus lokal menjaga data tetap di jaringan Anda",
-						"stored": "Tidak ada prompt atau jawaban yang disimpan, kecuali Anda memilih riwayat di server",
-						"budget": "Anggaran bulanan dan harian, dengan catatan penggunaan",
-						"undo": "Setiap perubahan dari mode Bangun bisa diurungkan selama satu jam"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "Baca referensi API, atau hubungkan integrasi pertama Anda dalam hitungan menit.",
-					"title": "Jadikan Margaya bagian dari stack Anda."
-				},
-				"description": "Integrasi, API yang terdokumentasi, dan endpoint MCP bawaan, semuanya sudah termasuk dalam build open source.",
-				"eyebrow": "Otomatisasi",
-				"metaDescription": "Hubungkan Margaya ke GitHub, Gitea, Slack, Discord, Telegram, Mattermost, dan webhook, buat skrip dengan REST API yang terdokumentasi, biarkan agen AI bekerja lewat MCP, dan impor dari Jira.",
-				"metaTitle": "Integrasi, REST API, MCP, dan impor Jira",
-				"sections": {
-					"api": {
-						"body": "Semua yang dilakukan aplikasi melewati API terdokumentasi yang sama. Buat kunci API dan tulis skrip dari bahasa apa pun.",
-						"title": "REST API dengan OpenAPI"
-					},
-					"cleanup": {
-						"body": "Buat aturan Saat, Jika, Maka untuk pekerjaan rutin, seperti menugaskan atau memberi label pada tugas baru, serta arsipkan atau tutup tugas yang terbengkalai sesuai jadwal, dengan pratinjau apa saja yang akan terdampak oleh setiap aturan.",
-						"title": "Aturan otomatisasi"
-					},
-					"integrations": {
-						"body": "Tautkan pull request dari GitHub atau Gitea, kirim pembaruan ke Slack, Discord, Telegram, atau Mattermost, dan kirim event ke URL mana pun dengan webhook keluar.",
-						"title": "Integrasi dan webhook"
-					},
-					"jira": {
-						"body": "Unggah ekspor CSV Jira, petakan status, prioritas, dan orang, lalu bawa serta subtugas, tautan, dan komentar.",
-						"title": "Impor dari Jira"
-					},
-					"mcp": {
-						"body": "Setiap instans menyediakan endpoint MCP. Agen meminta persetujuan Anda terlebih dahulu, lalu membuat dan memperbarui tugas atas nama Anda.",
-						"title": "MCP untuk agen AI"
-					}
-				},
-				"title": "Hubungkan alat yang sudah Anda gunakan."
-			},
 			"common": {
 				"getStarted": "Mulai",
-				"moreFeatures": "Fitur lainnya",
-				"previewLabel": "Pratinjau produk",
+				"selfHost": "Hosting Margaya sendiri",
 				"readDocs": "Baca dokumentasi",
-				"selfHost": "Hosting Margaya sendiri"
-			},
-			"docs": {
-				"cta": {
-					"description": "Halaman aktif secara default di setiap proyek.",
-					"title": "Simpan alasannya di samping apa yang dikerjakan."
-				},
-				"description": "Setiap proyek memiliki pohon halamannya sendiri. Menulis bersama, tautkan tugas yang Anda sebut, dan simpan riwayat setiap perubahan.",
-				"eyebrow": "Dokumen",
-				"metaDescription": "Tulis spesifikasi dan catatan di halaman proyek, edit bersama secara langsung, sebut tugas di dalam teks, dan simpan riwayat versi serta draf pribadi.",
-				"metaTitle": "Halaman: dokumen yang ditulis bersama, di samping tugas",
-				"sections": {
-					"history": {
-						"body": "Pulihkan versi sebelumnya, kunci halaman yang sudah final, dan simpan halaman pribadi yang hanya bisa Anda lihat.",
-						"title": "Riwayat, kunci, dan draf pribadi"
-					},
-					"slash": {
-						"body": "Ketik garis miring untuk menambahkan judul, daftar tugas, callout, tabel, blok kode, atau diagram Mermaid tanpa melepas tangan dari keyboard.",
-						"title": "Menu garis miring untuk struktur"
-					},
-					"tasks": {
-						"body": "Sebut tugas di sebuah halaman dan tugas itu mencantumkan halaman tersebut di bawah Disebut di halaman, jadi spesifikasinya hanya sejauh satu klik.",
-						"title": "Halaman dan tugas, tertaut dua arah"
-					},
-					"together": {
-						"body": "Beberapa orang bisa mengedit halaman yang sama sekaligus dan melihat kursor satu sama lain.",
-						"title": "Edit bersama, secara langsung"
-					}
-				},
-				"title": "Spesifikasi berada di samping pekerjaan yang dijelaskannya."
+				"previewLabel": "Pratinjau produk",
+				"moreFeatures": "Fitur lainnya"
 			},
 			"plan": {
-				"cta": {
-					"description": "Setiap fitur perencanaan nonaktif sampai sebuah proyek membutuhkannya.",
-					"title": "Aktifkan hanya yang membantu."
-				},
-				"description": "Siklus, modul, estimasi, dan intake diaktifkan per proyek. Tim yang menginginkannya mendapat perencanaan sungguhan; tim yang tidak, tidak akan pernah melihatnya.",
-				"eyebrow": "Rencana",
-				"metaDescription": "Rencanakan dalam siklus berjangka waktu, kelompokkan fitur ke dalam modul, ukur pekerjaan dengan estimasi, dan tinjau permintaan masuk di intake. Setiap alat perencanaan bersifat opsional per proyek.",
 				"metaTitle": "Rencanakan pekerjaan dengan siklus, modul, dan estimasi",
+				"metaDescription": "Rencanakan dalam siklus berjangka waktu, kelompokkan fitur ke dalam modul, ukur pekerjaan dengan estimasi, dan tinjau permintaan masuk di intake. Setiap alat perencanaan bersifat opsional per proyek.",
+				"eyebrow": "Rencana",
+				"title": "Rencanakan sebanyak yang Anda perlukan, tidak lebih.",
+				"description": "Siklus, modul, estimasi, dan intake diaktifkan per proyek. Tim yang menginginkannya mendapat perencanaan sungguhan; tim yang tidak, tidak akan pernah melihatnya.",
 				"sections": {
 					"cycles": {
-						"body": "Status siklus ditentukan dari tanggalnya, jadi tidak ada yang perlu memperbaruinya secara manual. Pantau burndown saat pekerjaan selesai, dan bawa tugas yang belum selesai ke siklus berikutnya dalam satu langkah.",
-						"title": "Siklus yang mengatur statusnya sendiri"
-					},
-					"estimates": {
-						"body": "Pilih poin Fibonacci, ukuran kaus, atau jam. Totalnya terakumulasi di papan serta di laporan siklus dan modul.",
-						"title": "Estimasi dalam poin, ukuran, atau waktu"
-					},
-					"intake": {
-						"body": "Permintaan menunggu di antrean tinjauan. Terima, tolak, tunda, atau tandai sebagai duplikat dari keyboard sebelum apa pun masuk ke papan.",
-						"title": "Intake menjaga papan tetap rapi"
+						"title": "Siklus yang mengatur statusnya sendiri",
+						"body": "Status siklus ditentukan dari tanggalnya, jadi tidak ada yang perlu memperbaruinya secara manual. Pantau burndown saat pekerjaan selesai, dan bawa tugas yang belum selesai ke siklus berikutnya dalam satu langkah."
 					},
 					"modules": {
-						"body": "Kelompokkan tugas di balik satu fitur ke dalam modul dengan pemimpin, anggota, tanggal target, dan tautan. Progres dilacak lintas kolom dan siklus.",
-						"title": "Modul untuk pekerjaan yang lebih besar"
+						"title": "Modul untuk pekerjaan yang lebih besar",
+						"body": "Kelompokkan tugas di balik satu fitur ke dalam modul dengan pemimpin, anggota, tanggal target, dan tautan. Progres dilacak lintas kolom dan siklus."
+					},
+					"estimates": {
+						"title": "Estimasi dalam poin, ukuran, atau waktu",
+						"body": "Pilih poin Fibonacci, ukuran kaus, atau jam. Totalnya terakumulasi di papan serta di laporan siklus dan modul."
+					},
+					"intake": {
+						"title": "Intake menjaga papan tetap rapi",
+						"body": "Permintaan menunggu di antrean tinjauan. Terima, tolak, tunda, atau tandai sebagai duplikat dari keyboard sebelum apa pun masuk ke papan."
+					},
+					"publicBoards": {
+						"title": "Biarkan orang memilih apa yang dikerjakan berikutnya.",
+						"body": "Bagikan papan secara publik dan kumpulkan permintaan serta suara tanpa perlu membagikan akun."
 					}
 				},
-				"title": "Rencanakan sebanyak yang Anda perlukan, tidak lebih."
+				"cta": {
+					"title": "Aktifkan hanya yang membantu.",
+					"description": "Setiap fitur perencanaan nonaktif sampai sebuah proyek membutuhkannya."
+				},
+				"intakeKeys": {
+					"title": "Satu tombol untuk setiap keputusan",
+					"description": "Antrean intake bisa dikendalikan dari keyboard, dengan dialog yang sama seperti tombolnya.",
+					"move": "Permintaan berikutnya dan sebelumnya",
+					"accept": "Terima ke sebuah kolom",
+					"decline": "Tolak, dengan alasan",
+					"snooze": "Tunda untuk nanti",
+					"duplicate": "Tandai sebagai duplikat",
+					"open": "Buka tugas"
+				}
+			},
+			"views": {
+				"metaTitle": "Tampilan papan, daftar, spreadsheet, kalender, dan Gantt",
+				"metaDescription": "Lihat tugas yang sama sebagai papan, daftar, spreadsheet, kalender, atau diagram Gantt. Filter, kelompokkan, dan simpan tampilan untuk diri sendiri atau bagikan dengan tim.",
+				"eyebrow": "Tampilan",
+				"title": "Satu set tugas, dengan semua cara Anda perlu melihatnya.",
+				"description": "Ganti tata letak tanpa menyalin data. Setiap tampilan menyimpan filter, pengelompokan, dan properti yang ditampilkannya.",
+				"sections": {
+					"board": {
+						"title": "Papan dan daftar untuk pekerjaan sehari-hari",
+						"body": "Seret kartu antarkolom, atau telusuri daftar padat yang dikelompokkan menurut status, penanggung jawab, atau prioritas. Keduanya selalu terkini saat rekan tim membuat perubahan."
+					},
+					"spreadsheet": {
+						"title": "Spreadsheet untuk edit massal",
+						"body": "Edit properti langsung di tempat, baris demi baris, tanpa membuka setiap tugas."
+					},
+					"timeline": {
+						"title": "Kalender dan Gantt untuk tanggal",
+						"body": "Seret tugas ke hari lain untuk menjadwalkan ulang di kalender. Di diagram Gantt, perbesar dari minggu ke kuartal dan ikuti garis antartugas yang saling bergantung."
+					},
+					"saved": {
+						"title": "Tampilan tersimpan untuk daftar yang Anda cek setiap hari",
+						"body": "Filter berdasarkan properti apa pun, termasuk tanggal relatif seperti minggu ini atau terlambat. Simpan hasilnya secara pribadi atau bagikan; \"Saya\" selalu berarti siapa pun yang membukanya."
+					},
+					"home": {
+						"title": "Mulai dari yang menjadi milik Anda.",
+						"body": "Widget Beranda, catatan tempel, Pekerjaan Anda, dan ringkasan harian membuat antrean Anda sendiri selalu terlihat."
+					},
+					"digest": {
+						"title": "Ringkasan, bukan banjir notifikasi",
+						"body": "Pilih email harian atau mingguan tentang yang jatuh tempo dan yang baru, atau tidak sama sekali."
+					},
+					"keyboard": {
+						"title": "Semuanya hanya sejauh satu pintasan.",
+						"body": "Tekan Ctrl K untuk mencari, berpindah, dan menjalankan perintah. Sisanya cukup dengan satu tombol."
+					}
+				},
+				"cta": {
+					"title": "Pilih tata letak yang sesuai dengan pertanyaannya.",
+					"description": "Semua tampilan sudah termasuk dalam build open source."
+				},
+				"shortcuts": {
+					"label": "Pintasan keyboard",
+					"modifier": "Ctrl",
+					"then": "lalu",
+					"groups": {
+						"general": "Umum",
+						"commandBar": "Di bilah perintah",
+						"create": "Buat",
+						"views": "Ganti tata letak",
+						"navigate": "Berpindah",
+						"task": "Tugas yang terbuka"
+					},
+					"items": {
+						"palette": "Buka bilah perintah",
+						"search": "Cari",
+						"panel": "Tampilkan atau sembunyikan panel samping",
+						"inbox": "Buka kotak masuk",
+						"help": "Tampilkan semua pintasan",
+						"ask": "Buka Tanya AI",
+						"actions": "Jalankan tindakan",
+						"tasks": "Temukan tugas berdasarkan kunci atau judul",
+						"people": "Temukan seseorang",
+						"places": "Lompat ke suatu tempat",
+						"capture": "Tambah tugas di papan atau daftar",
+						"createTask": "Buat tugas",
+						"createProject": "Buat proyek",
+						"board": "Papan",
+						"list": "Daftar",
+						"spreadsheet": "Spreadsheet",
+						"calendar": "Kalender",
+						"gantt": "Gantt",
+						"next": "Tugas berikutnya",
+						"previous": "Tugas sebelumnya",
+						"open": "Buka tugas yang difokuskan",
+						"select": "Pilih tugas yang difokuskan",
+						"home": "Buka Beranda",
+						"myWork": "Buka Pekerjaan Anda",
+						"status": "Ubah status",
+						"priority": "Ubah prioritas",
+						"assignees": "Ubah penanggung jawab",
+						"labels": "Ubah label",
+						"dueDate": "Ubah tenggat",
+						"assignSelf": "Tugaskan atau lepaskan diri sendiri"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "Halaman: dokumen yang ditulis bersama, di samping tugas",
+				"metaDescription": "Tulis spesifikasi dan catatan di halaman proyek, edit bersama secara langsung, sebut tugas di dalam teks, dan simpan riwayat versi serta draf pribadi.",
+				"eyebrow": "Dokumen",
+				"title": "Spesifikasi berada di samping pekerjaan yang dijelaskannya.",
+				"description": "Setiap proyek memiliki pohon halamannya sendiri. Menulis bersama, tautkan tugas yang Anda sebut, dan simpan riwayat setiap perubahan.",
+				"sections": {
+					"together": {
+						"title": "Edit bersama, secara langsung",
+						"body": "Beberapa orang bisa mengedit halaman yang sama sekaligus dan melihat kursor satu sama lain."
+					},
+					"slash": {
+						"title": "Menu garis miring untuk struktur",
+						"body": "Ketik garis miring untuk menambahkan judul, daftar tugas, callout, tabel, blok kode, atau diagram Mermaid tanpa melepas tangan dari keyboard."
+					},
+					"tasks": {
+						"title": "Halaman dan tugas, tertaut dua arah",
+						"body": "Sebut tugas di sebuah halaman dan tugas itu mencantumkan halaman tersebut di bawah Disebut di halaman, jadi spesifikasinya hanya sejauh satu klik."
+					},
+					"history": {
+						"title": "Riwayat, kunci, dan draf pribadi",
+						"body": "Pulihkan versi sebelumnya, kunci halaman yang sudah final, dan simpan halaman pribadi yang hanya bisa Anda lihat."
+					}
+				},
+				"cta": {
+					"title": "Simpan alasannya di samping apa yang dikerjakan.",
+					"description": "Halaman aktif secara default di setiap proyek."
+				}
+			},
+			"automate": {
+				"metaTitle": "Integrasi, REST API, MCP, dan impor Jira",
+				"metaDescription": "Hubungkan Margaya ke GitHub, Gitea, Slack, Discord, Telegram, Mattermost, dan webhook, buat skrip dengan REST API yang terdokumentasi, biarkan agen AI bekerja lewat MCP, dan impor dari Jira.",
+				"eyebrow": "Otomatisasi",
+				"title": "Hubungkan alat yang sudah Anda gunakan.",
+				"description": "Integrasi, API yang terdokumentasi, dan endpoint MCP bawaan, semuanya sudah termasuk dalam build open source.",
+				"sections": {
+					"integrations": {
+						"title": "Integrasi dan webhook",
+						"body": "Tautkan pull request dari GitHub atau Gitea, kirim pembaruan ke Slack, Discord, Telegram, atau Mattermost, dan kirim event ke URL mana pun dengan webhook keluar."
+					},
+					"api": {
+						"title": "REST API dengan OpenAPI",
+						"body": "Semua yang dilakukan aplikasi melewati API terdokumentasi yang sama. Buat kunci API dan tulis skrip dari bahasa apa pun."
+					},
+					"mcp": {
+						"title": "MCP untuk agen AI",
+						"body": "Setiap instans menyediakan endpoint MCP. Agen meminta persetujuan Anda terlebih dahulu, lalu membuat dan memperbarui tugas atas nama Anda."
+					},
+					"jira": {
+						"title": "Impor dari Jira",
+						"body": "Unggah ekspor CSV Jira, petakan status, prioritas, dan orang, lalu bawa serta subtugas, tautan, dan komentar."
+					},
+					"cleanup": {
+						"title": "Aturan otomatisasi",
+						"body": "Buat aturan Saat, Jika, Maka untuk pekerjaan rutin, seperti menugaskan atau memberi label pada tugas baru, serta arsipkan atau tutup tugas yang terbengkalai sesuai jadwal, dengan pratinjau apa saja yang akan terdampak oleh setiap aturan."
+					}
+				},
+				"cta": {
+					"title": "Jadikan Margaya bagian dari stack Anda.",
+					"description": "Baca referensi API, atau hubungkan integrasi pertama Anda dalam hitungan menit."
+				}
+			},
+			"ai": {
+				"metaTitle": "Asisten AI, mode Bangun, dan agen",
+				"metaDescription": "Ajukan pertanyaan tentang pekerjaan Anda dan dapatkan jawaban dari data terkini, biarkan mode Bangun mengusulkan perubahan yang Anda konfirmasi, menulis dengan bantuan AI, dan tugaskan tugas ke agen AI, dengan model Anda sendiri dan AI nonaktif secara default.",
+				"eyebrow": "AI",
+				"title": "Asisten yang memahami pekerjaan Anda.",
+				"description": "Tanya AI, mode Bangun, bantuan menulis, dan agen, semuanya ada di versi open source, berjalan di model pilihan Anda.",
+				"sections": {
+					"ask": {
+						"title": "Tanya AI",
+						"body": "Bertanyalah dengan kata-kata biasa dan dapatkan jawaban dari tugas terkini, lengkap dengan jumlah, grafik, dan tautan ke tugas serta halaman yang dipakai. Sebut tugas, halaman, atau orang dengan @, lampirkan file, atau bicara alih-alih mengetik."
+					},
+					"build": {
+						"title": "Mode Bangun",
+						"body": "Jelaskan perubahan yang diinginkan, misalnya proyek dengan tiga tugas atau tugas untuk Mia. Anda melihat apa yang dibacanya dan bagaimana ia bernalar, menyunting perubahan yang diusulkan, mengonfirmasinya, dan bisa mengurungkan yang mana pun selama satu jam."
+					},
+					"writing": {
+						"title": "Bantuan menulis",
+						"body": "Perbaiki, persingkat, terjemahkan, atau ubah nada deskripsi maupun komentar, dapatkan saran judul, ringkas tugas, atau tambahkan blok AI ke halaman."
+					},
+					"triage": {
+						"title": "Triase dan laporan",
+						"body": "Dapatkan saran label dan prioritas untuk pekerjaan baru, temukan duplikat, filter papan dengan menjelaskan apa yang Anda cari, dan dapatkan ringkasan kotak masuk yang belum dibaca atau laporan untuk sebuah siklus."
+					},
+					"agents": {
+						"title": "Agen AI",
+						"body": "Agen adalah anggota yang bisa Anda beri tugas. Mereka bertanya kepada seseorang saat buntu, menunggu persetujuan sebelum menulis, berjalan sesuai jadwal, dan bisa memakai alat dari server MCP lain yang Anda hubungkan."
+					},
+					"privacy": {
+						"title": "Model Anda, aturan Anda",
+						"body": "AI nonaktif sampai admin mengaktifkannya. Gunakan Claude atau model lokal, simpan data di jaringan Anda, atur anggaran, dan jangan simpan prompt atau jawaban kecuali Anda memilihnya."
+					}
+				},
+				"cta": {
+					"title": "Aktifkan AI saat Anda siap.",
+					"description": "Baca panduan penyiapan AI, atau coba Tanya AI di ruang kerja Anda sendiri."
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "Ikuti panduan instalasi dan jalankan Margaya di server Anda sendiri.",
-					"title": "Siap berjalan dalam hitungan menit."
-				},
-				"description": "Satu container aplikasi dan PostgreSQL. Semua fitur sudah termasuk, tanpa pembatasan fitur, dan tidak ada yang dikirim kembali kepada kami.",
-				"eyebrow": "Hosting sendiri",
-				"metaDescription": "Jalankan Margaya di server Anda sendiri dengan Docker Compose atau di Kubernetes dengan Helm. Hanya PostgreSQL, Redis opsional, berlisensi AGPL-3.0, dengan sampah, log audit, dan ekspor lengkap.",
 				"metaTitle": "Self-host Margaya dengan Docker atau Helm",
+				"metaDescription": "Jalankan Margaya di server Anda sendiri dengan Docker Compose atau di Kubernetes dengan Helm. Hanya PostgreSQL, Redis opsional, berlisensi AGPL-3.0, dengan sampah, log audit, dan ekspor lengkap.",
+				"eyebrow": "Hosting sendiri",
+				"title": "Jalankan sendiri, simpan semuanya.",
+				"description": "Satu container aplikasi dan PostgreSQL. Semua fitur sudah termasuk, tanpa pembatasan fitur, dan tidak ada yang dikirim kembali kepada kami.",
 				"sections": {
 					"deploy": {
-						"body": "Mulai dengan Docker Compose di satu server, atau deploy Helm chart resmi ke Kubernetes.",
-						"title": "Docker Compose atau Helm"
-					},
-					"ownership": {
-						"body": "Ekspor tugas ke CSV, Excel, atau JSON, masuk dengan penyedia OIDC Anda sendiri, dan simpan cadangan di mana pun Anda mau.",
-						"title": "Data Anda, dalam format terbuka"
-					},
-					"safety": {
-						"body": "Pekerjaan yang dihapus menunggu di sampah selama 30 hari, dan log audit mencatat siapa yang mengubah anggota, peran, kunci, dan pengaturan.",
-						"title": "Sampah dan log audit"
+						"title": "Docker Compose atau Helm",
+						"body": "Mulai dengan Docker Compose di satu server, atau deploy Helm chart resmi ke Kubernetes."
 					},
 					"scale": {
-						"body": "Satu instans tidak butuh apa pun selain PostgreSQL. Tambahkan Redis hanya jika beberapa instans API harus berbagi pembaruan real-time.",
-						"title": "Satu server dulu, Redis saat Anda berkembang"
+						"title": "Satu server dulu, Redis saat Anda berkembang",
+						"body": "Satu instans tidak butuh apa pun selain PostgreSQL. Tambahkan Redis hanya jika beberapa instans API harus berbagi pembaruan real-time."
+					},
+					"safety": {
+						"title": "Sampah dan log audit",
+						"body": "Pekerjaan yang dihapus menunggu di sampah selama 30 hari, dan log audit mencatat siapa yang mengubah anggota, peran, kunci, dan pengaturan."
+					},
+					"ownership": {
+						"title": "Data Anda, dalam format terbuka",
+						"body": "Ekspor tugas ke CSV, Excel, atau JSON, masuk dengan penyedia OIDC Anda sendiri, dan simpan cadangan di mana pun Anda mau."
 					}
 				},
-				"title": "Jalankan sendiri, simpan semuanya."
+				"cta": {
+					"title": "Siap berjalan dalam hitungan menit.",
+					"description": "Ikuti panduan instalasi dan jalankan Margaya di server Anda sendiri."
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "Manufaktur: produksi, stok, kualitas, dan pemeliharaan",
@@ -10626,186 +10689,6 @@
 					"title": "Coba dengan pabrik contoh.",
 					"description": "Buat ruang kerja manufaktur, isi dengan data contoh, dan lihat-lihat sebelum menambahkan data Anda sendiri."
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "Semua tampilan sudah termasuk dalam build open source.",
-					"title": "Pilih tata letak yang sesuai dengan pertanyaannya."
-				},
-				"description": "Ganti tata letak tanpa menyalin data. Setiap tampilan menyimpan filter, pengelompokan, dan properti yang ditampilkannya.",
-				"eyebrow": "Tampilan",
-				"metaDescription": "Lihat tugas yang sama sebagai papan, daftar, spreadsheet, kalender, atau diagram Gantt. Filter, kelompokkan, dan simpan tampilan untuk diri sendiri atau bagikan dengan tim.",
-				"metaTitle": "Tampilan papan, daftar, spreadsheet, kalender, dan Gantt",
-				"sections": {
-					"board": {
-						"body": "Seret kartu antarkolom, atau telusuri daftar padat yang dikelompokkan menurut status, penanggung jawab, atau prioritas. Keduanya selalu terkini saat rekan tim membuat perubahan.",
-						"title": "Papan dan daftar untuk pekerjaan sehari-hari"
-					},
-					"saved": {
-						"body": "Filter berdasarkan properti apa pun, termasuk tanggal relatif seperti minggu ini atau terlambat. Simpan hasilnya secara pribadi atau bagikan; \"Saya\" selalu berarti siapa pun yang membukanya.",
-						"title": "Tampilan tersimpan untuk daftar yang Anda cek setiap hari"
-					},
-					"spreadsheet": {
-						"body": "Edit properti langsung di tempat, baris demi baris, tanpa membuka setiap tugas.",
-						"title": "Spreadsheet untuk edit massal"
-					},
-					"timeline": {
-						"body": "Seret tugas ke hari lain untuk menjadwalkan ulang di kalender. Di diagram Gantt, perbesar dari minggu ke kuartal dan ikuti garis antartugas yang saling bergantung.",
-						"title": "Kalender dan Gantt untuk tanggal"
-					}
-				},
-				"title": "Satu set tugas, dengan semua cara Anda perlu melihatnya."
-			},
-			"ai": {
-				"metaTitle": "Asisten AI, mode Bangun, dan agen",
-				"metaDescription": "Ajukan pertanyaan tentang pekerjaan Anda dan dapatkan jawaban dari data terkini, biarkan mode Bangun mengusulkan perubahan yang Anda konfirmasi, menulis dengan bantuan AI, dan tugaskan tugas ke agen AI, dengan model Anda sendiri dan AI nonaktif secara default.",
-				"eyebrow": "AI",
-				"title": "Asisten yang memahami pekerjaan Anda.",
-				"description": "Tanya AI, mode Bangun, bantuan menulis, dan agen, semuanya ada di versi open source, berjalan di model pilihan Anda.",
-				"sections": {
-					"ask": {
-						"title": "Tanya AI",
-						"body": "Bertanyalah dengan kata-kata biasa dan dapatkan jawaban dari tugas terkini, lengkap dengan jumlah, grafik, dan tautan ke tugas serta halaman yang dipakai. Sebut tugas, halaman, atau orang dengan @, lampirkan file, atau bicara alih-alih mengetik."
-					},
-					"build": {
-						"title": "Mode Bangun",
-						"body": "Jelaskan perubahan yang diinginkan, misalnya proyek dengan tiga tugas atau tugas untuk Mia. Anda melihat apa yang dibacanya dan bagaimana ia bernalar, menyunting perubahan yang diusulkan, mengonfirmasinya, dan bisa mengurungkan yang mana pun selama satu jam."
-					},
-					"writing": {
-						"title": "Bantuan menulis",
-						"body": "Perbaiki, persingkat, terjemahkan, atau ubah nada deskripsi maupun komentar, dapatkan saran judul, ringkas tugas, atau tambahkan blok AI ke halaman."
-					},
-					"triage": {
-						"title": "Triase dan laporan",
-						"body": "Dapatkan saran label dan prioritas untuk pekerjaan baru, temukan duplikat, filter papan dengan menjelaskan apa yang Anda cari, dan dapatkan ringkasan kotak masuk yang belum dibaca atau laporan untuk sebuah siklus."
-					},
-					"agents": {
-						"title": "Agen AI",
-						"body": "Agen adalah anggota yang bisa Anda beri tugas. Mereka bertanya kepada seseorang saat buntu, menunggu persetujuan sebelum menulis, berjalan sesuai jadwal, dan bisa memakai alat dari server MCP lain yang Anda hubungkan."
-					},
-					"privacy": {
-						"title": "Model Anda, aturan Anda",
-						"body": "AI nonaktif sampai admin mengaktifkannya. Gunakan Claude atau model lokal, simpan data di jaringan Anda, atur anggaran, dan jangan simpan prompt atau jawaban kecuali Anda memilihnya."
-					}
-				},
-				"cta": {
-					"title": "Aktifkan AI saat Anda siap.",
-					"description": "Baca panduan penyiapan AI, atau coba Tanya AI di ruang kerja Anda sendiri."
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "Ketik tugas dengan @orang, !prioritas, dan #label, lalu Margaya mengubahnya menjadi properti.",
-				"description": "Demo: kursor mengetik “Perbaiki pengalihan login @adam !high #bug” di bilah input cepat Perlu Dikerjakan. Chip untuk Adam Reyes, prioritas Tinggi, dan label bug muncul. Enter menambahkan tugas ke Perlu Dikerjakan. Tugas diseret ke Sedang berjalan, lalu satu klik membuka panel tugas berisi status, prioritas, penanggung jawab, dan labelnya."
-			},
-			"analytics": {
-				"caption": "Kelompokkan tugas menurut status, prioritas, penanggung jawab, atau label, dan grafik langsung tersusun ulang.",
-				"description": "Demo: di Analitik, grafik kustom menampilkan tugas menurut prioritas. Kursor membuka menu sumbu X dan memilih Status. Batang-batangnya tumbuh ulang untuk menampilkan jumlah Backlog, Perlu Dikerjakan, Sedang berjalan, Sedang ditinjau, dan Selesai."
-			},
-			"api": {
-				"caption": "Setiap tindakan di aplikasi adalah panggilan REST yang terdokumentasi dan dijelaskan dengan OpenAPI.",
-				"description": "Perintah curl yang membuat tugas: POST ke /api/task/ diikuti id proyek, dengan kunci API sebagai Bearer token dan body JSON berisi judul, deskripsi, prioritas, dan status. Respons mengembalikan tugas yang dibuat."
-			},
-			"auditLog": {
-				"caption": "Setiap perubahan pada anggota, peran, kunci, webhook, dan integrasi tercatat.",
-				"description": "Demo: log audit ruang kerja menampilkan waktu, pelaku, tindakan, dan target. Entri baru muncul di atas: kunci API dibuat, Slack terhubung, webhook diubah oleh kunci API."
-			},
-			"cycles": {
-				"caption": "Siklus menampilkan progres secara langsung: selesaikan tugas dan grafik burn-down ikut bergerak.",
-				"description": "Demo: halaman Siklus 12 di proyek Website. Tugas-tugasnya tercantum menurut status di samping sidebar siklus, yang menunjukkan progres 55%, 16 dari 30 poin, dan grafik burn-down yang tergambar sendiri terhadap garis ideal. Kursor membuka status “Cache gambar avatar” dan memilih Selesai. Tugas masuk ke grup Selesai, progres naik ke 64%, dan grafik turun menjadi 4 tugas tersisa."
-			},
-			"digest": {
-				"caption": "Ringkasan harian, langsung ke email Anda.",
-				"description": "Pratinjau email berjudul “Ringkasan harian Anda”: untuk ruang kerja Studio North, dua tugas segera jatuh tempo dan satu terlambat, dua sebutan baru, dan empat notifikasi belum dibaca, dengan tombol Buka kotak masuk."
-			},
-			"docs": {
-				"caption": "Menulis bersama, sisipkan callout dengan garis miring, dan tempel tautan tugas untuk mendapatkan chip langsung.",
-				"description": "Demo: halaman Rencana peluncuran terbuka, dengan pohon halaman proyek di kiri dan tumpukan Langsung yang menampilkan Mira Okafor. Adam mengetik di satu paragraf sementara kursor Mira, dengan label namanya, mengetik di paragraf lain. Adam mengetik garis miring, mempersempit menu ke Callout, dan menyisipkan callout info. Lalu ia menempelkan tautan tugas, yang berubah menjadi chip berisi kunci dan judul tugas."
-			},
-			"docsSlash": {
-				"caption": "Ketik garis miring untuk menyisipkan judul, daftar, tabel, kode, atau callout.",
-				"description": "Demo: Adam mengetik garis miring di baris kosong. Menu blok terbuka dengan grup Teks, Daftar, dan Sisipkan. Ia mempersempitnya ke Callout dan menekan Enter, lalu callout info muncul untuk diisi."
-			},
-			"docsTasks": {
-				"caption": "Tempel tautan tugas dan tautan itu menjadi chip berisi kunci, judul, dan status tugas.",
-				"description": "Demo: Adam menempelkan tautan tugas di akhir kalimat. Tautan itu berubah menjadi chip yang menampilkan WEB-31 dan judulnya. Mengarahkan kursor ke chip menampilkan pratinjau berisi penanggung jawab, status, dan prioritas."
-			},
-			"docsTogether": {
-				"caption": "Dua orang, satu halaman, tanpa konflik: setiap suntingan muncul saat diketik.",
-				"description": "Demo: di halaman Rencana peluncuran, Adam mengetik di satu paragraf sementara kursor Mira Okafor, dengan label namanya, mengetik di paragraf lain pada saat yang sama. Tumpukan Langsung di bilah atas menunjukkan siapa saja yang ada di halaman."
-			},
-			"estimates": {
-				"caption": "Estimasi tampil sebagai chip di tugas dan dijumlahkan di siklus dan modul.",
-				"description": "Sistem estimasi poin dengan nilai 1, 2, 3, 5, 8, dan 13, serta empat tugas dengan chip poin. Ringkasan menunjukkan 13 dari 26 poin selesai."
-			},
-			"home": {
-				"caption": "Beranda memulai hari Anda dengan tautan cepat, kunjungan terbaru, dan catatan tempel pribadi.",
-				"description": "Demo: Beranda menyapa Adam Reyes dan menampilkan pintasan ke kotak masuk, Pekerjaan Anda, dan catatan tempel, lalu tautan cepat dan kunjungan terbaru. Kursor bergulir ke Catatan tempel, menambahkan satu catatan, dan mengetik isinya."
-			},
-			"inbox": {
-				"caption": "Kotak masuk menyatukan semua notifikasi: tunda yang bisa menunggu, tandai sisanya sudah dibaca.",
-				"description": "Demo: kotak masuk dengan lima notifikasi, tiga di antaranya belum dibaca. Kursor menunda penugasan dari Jonas Berg hingga besok, dan notifikasi itu hilang dari daftar. Lalu kursor menandai sebutan dari Mira Okafor sebagai sudah dibaca, dan jumlah yang belum dibaca berkurang."
-			},
-			"intake": {
-				"caption": "Triase permintaan dari keyboard: J dan K untuk berpindah, A untuk menerima, D untuk menolak.",
-				"description": "Demo: antrean Intake proyek Website dengan empat permintaan. J dan K memindahkan pilihan. A membuka dialog terima dan “Ekspor faktur sebagai PDF” diterima ke Perlu Dikerjakan. J pindah ke berikutnya, D membuka dialog tolak, alasan diketik, dan “Tampilkan konfeti saat tugas selesai” ditolak dengan alasan tersebut."
-			},
-			"integrations": {
-				"caption": "Hosting Git, chat, notifikasi push, webhook, REST API, dan MCP.",
-				"description": "Demo: grid integrasi berisi GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook, REST API, dan MCP, masing-masing dengan statusnya. Kursor menghubungkan Slack ke kanal #launch."
-			},
-			"jira": {
-				"caption": "Pindah dari Jira? Unggah ekspor CSV-nya, petakan statusnya, lalu impor.",
-				"description": "Demo: ekspor CSV Jira dijatuhkan ke dialog impor, yang membaca 42 issue. Di langkah pemetaan, Code Review dipetakan ke kolom Sedang ditinjau. Impor berjalan dan melaporkan 42 tugas berhasil diimpor."
-			},
-			"mcp": {
-				"caption": "Hubungkan agen AI lewat MCP dan ia bekerja dengan tugas yang sama seperti Anda.",
-				"description": "Demo: di obrolan agen yang terhubung ke Margaya lewat MCP, seseorang memintanya membuat tiga tugas untuk daftar periksa peluncuran. Agen memanggil create_task tiga kali, dan tugas-tugas itu muncul di Perlu Dikerjakan pada papan dengan lencana via MCP."
-			},
-			"modules": {
-				"caption": "Modul mengelompokkan pekerjaan yang lebih besar, masing-masing dengan pemimpin, tanggal, dan progres.",
-				"description": "Demo: halaman Modul menampilkan enam modul dengan cincin progres, chip status, dan avatar pemimpin. Kursor beralih ke tata letak galeri, tempat setiap modul menampilkan bilah progres, lalu mengubah Onboarding seluler dari Direncanakan ke Sedang berjalan."
-			},
-			"palette": {
-				"caption": "Ctrl K menjalankan perintah apa pun. Di sini, ia mengubah status tugas yang terbuka tanpa mouse.",
-				"description": "Demo: dengan tugas terbuka di panel samping, Ctrl K membuka bilah perintah. Mengetik “> status” mempersempitnya ke tindakan dan menampilkan “Ubah status…” untuk tugas ini. Enter membuka pemilih status, panah bawah pindah ke Sedang berjalan, dan Enter menerapkannya. Notifikasi singkat mengonfirmasi “Status diubah”."
-			},
-			"publicBoard": {
-				"caption": "Pengunjung memberi suara pada hal yang penting dan mengirim permintaan yang ditinjau tim Anda lebih dulu.",
-				"description": "Demo: papan roadmap publik dengan kolom Direncanakan, Sedang berjalan, dan Dirilis. Jumlah suara bertambah saat pengunjung memberi suara. Kursor membuka sebuah tugas dan memberinya suara, lalu mengirim permintaan “Ekspor papan sebagai PDF”, dan pesan Permintaan terkirim muncul."
-			},
-			"trash": {
-				"caption": "Terhapus tanpa sengaja? Pulihkan tugas beserta subtugasnya dengan satu klik.",
-				"description": "Demo: halaman Baru dihapus milik sebuah proyek menampilkan tugas yang dihapus, siapa yang menghapusnya, dan kapan. Kursor mengeklik Pulihkan, pesan Tugas dipulihkan muncul, dan di papan tugas itu kembali berada di Perlu Dikerjakan."
-			},
-			"viewBoard": {
-				"caption": "Seret kartu ke kolom lain, statusnya ikut berubah.",
-				"description": "Demo: di papan Website, kartu “Rotasi token API” diseret dari Sedang berjalan ke Sedang ditinjau."
-			},
-			"viewCalendar": {
-				"caption": "Seret tugas ke hari lain untuk menjadwalkan ulang, lalu perbesar ke tampilan minggu.",
-				"description": "Demo: di kalender Oktober, “Perbaiki urutan fokus di dialog” diseret dari 14 Oktober ke 16 Oktober. Kalender lalu beralih dari Bulan ke Minggu dan menampilkan minggu 12 Oktober beserta penanggung jawab setiap tugas."
-			},
-			"viewGantt": {
-				"caption": "Perkecil tampilan, ikuti dependensinya, dan tarik batang untuk mengubah tanggal.",
-				"description": "Demo: diagram Gantt diperkecil dari Minggu ke Bulan. Sebuah garis muncul dari “Rotasi token API” ke “Tulis catatan rilis 2.4”, tugas yang diblokirnya. Ujung batang pertama ditarik mundur dua hari, sehingga kini berakhir setelah tugas yang diblokir dimulai: garis berubah merah dan daftar tugas menandai konfliknya."
-			},
-			"viewList": {
-				"caption": "Kelompokkan menurut status, lipat yang sudah selesai, dan pilih beberapa tugas untuk diubah sekaligus.",
-				"description": "Demo: di tata letak daftar yang dikelompokkan menurut status, grup Selesai dilipat. Dua tugas yang sedang berjalan dipilih lewat kotak centang, dan bilah alat menawarkan tindakan untuk keduanya sekaligus. Lalu grup Selesai dibuka kembali."
-			},
-			"viewSpreadsheet": {
-				"caption": "Setiap properti adalah sel yang bisa Anda edit langsung di tempat.",
-				"description": "Demo: di tata letak spreadsheet, klik pada sel Prioritas milik “Percepat waktu muat dasbor” membuka pemilih prioritas, dan Mendesak menggantikan Sedang."
-			},
-			"yourWork": {
-				"caption": "Pekerjaan Anda mengumpulkan yang ditugaskan kepada Anda, yang Anda buat, dan yang Anda ikuti.",
-				"description": "Demo: halaman Pekerjaan Anda. Kursor berpindah ke tab Ditugaskan, Dibuat, dan Dilanggani, masing-masing menampilkan tugasnya sendiri dari berbagai proyek beserta status, prioritas, dan tenggat."
-			},
-			"ask": {
-				"caption": "Tanyakan tentang pekerjaan, lalu biarkan Bangun membuat perubahannya. Anda yang mengonfirmasi.",
-				"description": "Demo: papan Website dengan obrolan Tanya AI terbuka. Seseorang menanyakan apa yang menghambat siklus saat ini. Asisten mencantumkan apa yang dibacanya, berpikir selama dua detik, lalu menjawab: WEB-5 dan WEB-6 terblokir, dan WEB-5 belum punya penanggung jawab. Setelah beralih ke Bangun, mereka memintanya menugaskan WEB-5 ke Mira. Asisten mengusulkan perubahan, mereka mengonfirmasi, kartu menampilkan Selesai dengan Urungkan, dan avatar Mira muncul di WEB-5."
 			}
 		}
 	},

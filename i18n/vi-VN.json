@@ -8997,547 +8997,475 @@
 		}
 	},
 	"landing": {
-		"demo": {
-			"capture": {
-				"hint": "@người, #nhãn và !mức ưu tiên sẽ thành chip. Nhấn Enter để tạo.",
-				"placeholder": "Thêm công việc…",
-				"preview": "Tạo trong {{column}} với"
+		"scenes": {
+			"hero": {
+				"caption": "Gõ một công việc kèm @người, !mức ưu tiên và #nhãn, Margaya sẽ biến chúng thành thuộc tính.",
+				"description": "Demo: con trỏ gõ “Sửa lỗi chuyển hướng đăng nhập @adam !high #bug” vào thanh nhập nhanh của cột Cần làm. Các chip cho Adam Reyes, mức ưu tiên Cao và nhãn bug xuất hiện. Nhấn Enter để thêm công việc vào Cần làm. Công việc được kéo sang Đang thực hiện, và một cú nhấp mở bảng chi tiết với trạng thái, mức ưu tiên, người được giao và nhãn."
 			},
+			"viewBoard": {
+				"caption": "Kéo thẻ sang cột khác, trạng thái tự cập nhật theo.",
+				"description": "Demo: trên bảng Website, thẻ “Xoay vòng token API” được kéo từ Đang thực hiện sang Đang xem xét."
+			},
+			"viewList": {
+				"caption": "Nhóm theo trạng thái, thu gọn những gì đã xong và chọn nhiều công việc để sửa cùng lúc.",
+				"description": "Demo: trong bố cục danh sách, nhóm theo trạng thái, nhóm Xong được thu gọn. Hai công việc đang thực hiện được chọn bằng hộp kiểm, và thanh công cụ đưa ra các thao tác cho cả hai cùng lúc. Sau đó nhóm Xong được mở lại."
+			},
+			"viewSpreadsheet": {
+				"caption": "Mỗi thuộc tính là một ô bạn có thể sửa ngay tại chỗ.",
+				"description": "Demo: trong bố cục bảng tính, một cú nhấp vào ô Mức ưu tiên của “Giảm thời gian tải dashboard” mở bộ chọn mức ưu tiên, và Khẩn cấp thay cho Trung bình."
+			},
+			"viewCalendar": {
+				"caption": "Kéo công việc sang ngày khác để dời lịch, rồi phóng to xem theo tuần.",
+				"description": "Demo: trên lịch tháng Mười, “Sửa thứ tự focus trong hộp thoại” được kéo từ ngày 14 sang ngày 16 tháng 10. Sau đó lịch chuyển từ Tháng sang Tuần và hiển thị tuần bắt đầu ngày 12 tháng 10 cùng người được giao của từng công việc."
+			},
+			"viewGantt": {
+				"caption": "Thu nhỏ để nhìn tổng thể, lần theo các phụ thuộc và kéo giãn thanh để đổi ngày.",
+				"description": "Demo: biểu đồ Gantt chuyển từ Tuần sang Tháng. Một đường nối xuất hiện từ “Xoay vòng token API” tới “Viết ghi chú phát hành 2.4”, công việc mà nó chặn. Điểm cuối của thanh đầu tiên được kéo lùi hai ngày, nên giờ nó kết thúc sau khi công việc bị chặn đã bắt đầu: đường nối chuyển đỏ và danh sách công việc đánh dấu xung đột."
+			},
+			"palette": {
+				"caption": "Ctrl K chạy mọi lệnh. Ở đây nó đổi trạng thái của công việc đang mở mà không cần chuột.",
+				"description": "Demo: khi một công việc đang mở ở bảng bên, Ctrl K mở thanh lệnh. Gõ “> trạng thái” lọc chỉ còn các thao tác và hiện “Đổi trạng thái…” cho công việc này. Enter mở bộ chọn trạng thái, phím mũi tên xuống chuyển tới Đang thực hiện, và Enter áp dụng. Một thông báo xác nhận “Đã đổi trạng thái”."
+			},
+			"cycles": {
+				"caption": "Chu kỳ hiển thị tiến độ theo thời gian thực: xong một công việc là biểu đồ burn-down nhích ngay.",
+				"description": "Demo: trang Chu kỳ 12 của dự án Website. Các công việc được liệt kê theo trạng thái bên cạnh thanh bên của chu kỳ, hiển thị tiến độ 55%, 16 trên 30 điểm và biểu đồ burn-down tự vẽ so với đường lý tưởng. Con trỏ mở trạng thái của “Lưu cache ảnh đại diện” và chọn Xong. Công việc chuyển vào nhóm Xong, tiến độ tăng lên 64% và biểu đồ giảm xuống còn 4 công việc."
+			},
+			"modules": {
+				"caption": "Mô-đun gom những phần việc lớn hơn, mỗi phần có người phụ trách, mốc thời gian và tiến độ riêng.",
+				"description": "Demo: trang Mô-đun liệt kê sáu mô-đun với vòng tiến độ, chip trạng thái và ảnh đại diện người phụ trách. Con trỏ chuyển sang bố cục thư viện, nơi mỗi mô-đun có một thanh tiến độ, rồi đổi Onboarding trên di động từ Đã lên kế hoạch sang Đang thực hiện."
+			},
+			"estimates": {
+				"caption": "Ước tính hiện thành chip trên công việc và được cộng dồn trong chu kỳ và mô-đun.",
+				"description": "Một hệ ước tính theo điểm với các giá trị 1, 2, 3, 5, 8 và 13, cùng bốn công việc có chip điểm. Phần tóm tắt cho thấy đã xong 13 trên 26 điểm."
+			},
+			"intake": {
+				"caption": "Phân loại yêu cầu ngay trên bàn phím: J và K để di chuyển, A để chấp nhận, D để từ chối.",
+				"description": "Demo: hàng đợi Tiếp nhận của dự án Website với bốn yêu cầu. J và K di chuyển vùng chọn. A mở hộp thoại chấp nhận và “Xuất hóa đơn dạng PDF” được nhận vào Cần làm. J chuyển sang mục tiếp theo, D mở hộp thoại từ chối, một lý do được nhập, và “Bắn pháo giấy khi hoàn thành công việc” bị từ chối kèm lý do đó."
+			},
+			"inbox": {
+				"caption": "Hộp thư đến gom mọi thông báo về một chỗ: tạm hoãn việc có thể đợi, đánh dấu đã đọc phần còn lại.",
+				"description": "Demo: hộp thư đến với năm thông báo, ba cái chưa đọc. Con trỏ tạm hoãn thông báo giao việc của Jonas Berg đến ngày mai, và nó rời khỏi danh sách. Sau đó con trỏ đánh dấu lượt nhắc đến của Mira Okafor là đã đọc, và số chưa đọc giảm xuống."
+			},
+			"home": {
+				"caption": "Trang chủ mở đầu ngày làm việc với liên kết nhanh, các trang vừa xem và ghi chú nhanh riêng tư.",
+				"description": "Demo: Trang chủ chào Adam Reyes và hiển thị lối tắt tới hộp thư đến, Công việc của bạn và ghi chú nhanh, tiếp theo là liên kết nhanh và các trang vừa xem. Con trỏ cuộn tới Ghi chú nhanh, thêm một ghi chú và gõ nội dung vào đó."
+			},
+			"yourWork": {
+				"caption": "Công việc của bạn gom mọi thứ được giao cho bạn, do bạn tạo và bạn đang theo dõi.",
+				"description": "Demo: trang Công việc của bạn. Con trỏ lần lượt qua các tab Được giao, Đã tạo và Đã đăng ký, mỗi tab liệt kê công việc riêng trên nhiều dự án kèm trạng thái, mức ưu tiên và ngày đến hạn."
+			},
+			"digest": {
+				"caption": "Bản tóm tắt hằng ngày, gửi qua email.",
+				"description": "Bản xem trước email có tiêu đề “Bản tóm tắt hằng ngày của bạn”: với không gian làm việc Studio North, có hai công việc sắp đến hạn và một công việc quá hạn, hai lượt nhắc đến mới và bốn thông báo chưa đọc, kèm nút Mở hộp thư đến."
+			},
+			"docs": {
+				"caption": "Cùng nhau viết, chèn khung chú thích bằng dấu gạch chéo và dán liên kết công việc để có chip trực tiếp.",
+				"description": "Demo: trang Kế hoạch ra mắt đang mở, bên trái là cây trang của dự án và nhóm Trực tiếp hiển thị Mira Okafor. Adam gõ ở một đoạn trong khi con trỏ của Mira, kèm thẻ tên, gõ ở đoạn khác. Adam gõ dấu gạch chéo, lọc menu còn Khung chú thích và chèn một khung thông tin. Rồi anh dán một liên kết công việc, nó biến thành chip có mã và tiêu đề công việc."
+			},
+			"docsTogether": {
+				"caption": "Hai người, một trang, không xung đột: mọi chỉnh sửa hiện ra ngay khi đang gõ.",
+				"description": "Demo: trên trang Kế hoạch ra mắt, Adam gõ ở một đoạn trong khi con trỏ của Mira Okafor, kèm thẻ tên, cùng lúc gõ ở đoạn khác. Nhóm Trực tiếp ở thanh trên cùng cho biết ai đang ở trên trang."
+			},
+			"docsSlash": {
+				"caption": "Gõ dấu gạch chéo để chèn tiêu đề, danh sách, bảng, mã hoặc khung chú thích.",
+				"description": "Demo: Adam gõ dấu gạch chéo trên một dòng trống. Menu khối mở ra với các nhóm Văn bản, Danh sách và Chèn. Anh lọc còn Khung chú thích và nhấn Enter, một khung thông tin xuất hiện để anh gõ vào."
+			},
+			"docsTasks": {
+				"caption": "Dán liên kết công việc, nó sẽ thành chip có mã, tiêu đề và trạng thái của công việc.",
+				"description": "Demo: Adam dán một liên kết công việc vào cuối câu. Nó biến thành chip hiển thị WEB-31 và tiêu đề. Di chuột lên chip sẽ hiện bản xem trước với người được giao, trạng thái và mức ưu tiên."
+			},
+			"analytics": {
+				"caption": "Nhóm công việc theo trạng thái, mức ưu tiên, người được giao hoặc nhãn, biểu đồ tự dựng lại.",
+				"description": "Demo: trong Phân tích, một biểu đồ tùy chỉnh hiển thị công việc theo mức ưu tiên. Con trỏ mở menu trục X và chọn Trạng thái. Các cột mọc lại để hiển thị số lượng Backlog, Cần làm, Đang thực hiện, Đang xem xét và Xong."
+			},
+			"auditLog": {
+				"caption": "Mọi thay đổi về thành viên, vai trò, khóa, webhook và tích hợp đều được ghi lại.",
+				"description": "Demo: nhật ký kiểm tra của không gian làm việc liệt kê thời gian, người thực hiện, hành động và đối tượng. Các mục mới xuất hiện ở trên cùng: một khóa API được tạo, Slack được kết nối, một webhook bị thay đổi bởi khóa API."
+			},
+			"trash": {
+				"caption": "Lỡ tay xóa? Khôi phục công việc cùng các công việc con chỉ bằng một cú nhấp.",
+				"description": "Demo: trang Đã xóa gần đây của một dự án liệt kê một công việc đã xóa, kèm người xóa và thời điểm. Con trỏ nhấp Khôi phục, thông báo Đã khôi phục công việc xuất hiện, và trở lại bảng, công việc lại nằm trong Cần làm."
+			},
+			"integrations": {
+				"caption": "Lưu trữ Git, chat, thông báo đẩy, webhook, REST API và MCP.",
+				"description": "Demo: lưới tích hợp gồm GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook, REST API và MCP, mỗi mục kèm trạng thái. Con trỏ kết nối Slack với kênh #launch."
+			},
+			"api": {
+				"caption": "Mọi thao tác trong ứng dụng đều là một lệnh gọi REST có tài liệu, mô tả bằng OpenAPI.",
+				"description": "Một lệnh curl tạo công việc: POST tới /api/task/ kèm id dự án, dùng khóa API làm Bearer token và phần thân JSON có tiêu đề, mô tả, mức ưu tiên và trạng thái. Phản hồi trả về công việc vừa tạo."
+			},
+			"mcp": {
+				"caption": "Kết nối một AI agent qua MCP, nó sẽ làm việc trên chính những công việc của bạn.",
+				"description": "Demo: trong cuộc trò chuyện với một agent kết nối Margaya qua MCP, có người nhờ nó tạo ba công việc cho danh sách kiểm tra ra mắt. Agent gọi create_task ba lần, và các công việc xuất hiện ở Cần làm trên bảng với huy hiệu qua MCP."
+			},
+			"jira": {
+				"caption": "Chuyển từ Jira sang? Tải lên tệp CSV xuất từ Jira, ánh xạ trạng thái rồi nhập.",
+				"description": "Demo: một tệp CSV xuất từ Jira được thả vào hộp thoại nhập, hệ thống đọc được 42 issue. Ở bước ánh xạ, Code Review được ánh xạ vào cột Đang xem xét. Quá trình nhập chạy xong và báo đã nhập 42 công việc."
+			},
+			"publicBoard": {
+				"caption": "Khách truy cập bình chọn điều quan trọng và gửi yêu cầu để nhóm của bạn xem xét trước.",
+				"description": "Demo: bảng lộ trình công khai với các cột Đã lên kế hoạch, Đang thực hiện và Đã phát hành. Số lượt bình chọn tăng dần khi khách bình chọn. Con trỏ mở một công việc và bình chọn cho nó, rồi gửi yêu cầu “Xuất bảng dạng PDF”, và thông báo Đã gửi yêu cầu xuất hiện."
+			},
+			"ask": {
+				"caption": "Hỏi về công việc, rồi để chế độ Xây dựng thực hiện thay đổi. Bạn là người xác nhận.",
+				"description": "Demo: bảng Website với khung trò chuyện Hỏi AI đang mở. Một người hỏi điều gì đang chặn chu kỳ hiện tại. Trợ lý liệt kê những gì nó đã đọc, suy nghĩ hai giây rồi trả lời: WEB-5 và WEB-6 đang bị chặn, và WEB-5 chưa có người phụ trách. Chuyển sang Xây dựng, họ yêu cầu giao WEB-5 cho Mira. Trợ lý đề xuất thay đổi, họ xác nhận, thẻ hiển thị Xong kèm nút Hoàn tác, và ảnh đại diện của Mira xuất hiện trên WEB-5."
+			},
+			"plant": {
+				"caption": "Xưởng sản xuất trực tiếp: báo cáo sản phẩm là chúng vào kho ngay. Một máy dừng và một lệnh bảo trì được mở.",
+				"description": "Màn hình xưởng của Nhà máy 1. Một công nhân báo cáo 10 sản phẩm đạt trên lệnh sản xuất WO-00042, nên lệnh hiển thị 42 trên 50 đạt và tồn kho tăng từ 120 lên 130. Sau đó máy CNC 2 tự dừng, trạng thái chuyển sang Dừng máy và lệnh bảo trì MO-00017 xuất hiện."
+			}
+		},
+		"demo": {
 			"controls": {
-				"pause": "Tạm dừng demo",
 				"play": "Phát demo",
+				"pause": "Tạm dừng demo",
 				"replay": "Phát lại demo",
 				"yourTurn": "Đến lượt bạn: hãy nhấp thử."
 			},
-			"hero": {
-				"createdActivity": "Adam Reyes đã tạo công việc",
-				"cycle": "Chu kỳ 12",
-				"dueDate": "24 thg 10",
-				"estimate": "3 điểm",
-				"newTaskDescription": "Sau khi đăng nhập, người dùng bị đưa về dashboard thay vì trang họ cần. Hãy đưa họ quay lại đúng nơi họ bắt đầu.",
-				"projectKey": "WEB",
-				"tasks": {
-					"cache": "Lưu cache danh sách dự án trên máy chủ",
-					"contrast": "Kiểm tra độ tương phản màu trong cài đặt",
-					"darkMode": "Ra mắt chế độ tối cho tài liệu",
-					"export": "Thêm xuất CSV cho báo cáo",
-					"onboarding": "Viết danh sách kiểm tra onboarding"
-				},
-				"typed": "Sửa lỗi chuyển hướng đăng nhập @adam !high #bug"
-			},
-			"labels": {
-				"bug": "lỗi",
-				"design": "thiết kế",
-				"docs": "tài liệu",
-				"feature": "tính năng"
-			},
-			"people": {
-				"adam": {
-					"handle": "adam",
-					"name": "Adam Reyes"
-				},
-				"jonas": {
-					"handle": "jonas",
-					"name": "Jonas Berg"
-				},
-				"mira": {
-					"handle": "mira",
-					"name": "Mira Okafor"
-				},
-				"priya": {
-					"handle": "priya",
-					"name": "Priya Nair"
-				},
-				"sam": {
-					"handle": "sam",
-					"name": "Sam Torres"
-				}
-			},
-			"priorities": {
-				"high": "Cao",
-				"low": "Thấp",
-				"medium": "Trung bình",
-				"none": "Không ưu tiên",
-				"urgent": "Khẩn cấp"
-			},
-			"projects": {
-				"handbook": "Sổ tay nhóm",
-				"mobile": "Ứng dụng di động",
-				"platform": "API nền tảng",
-				"website": "Trang web"
-			},
-			"sheet": {
-				"activity": "Hoạt động",
-				"assignees": "Người được giao",
-				"close": "Đóng",
-				"cycle": "Chu kỳ",
-				"description": "Mô tả",
-				"dueDate": "Ngày đến hạn",
-				"empty": "Không có",
-				"estimate": "Ước tính",
-				"labels": "Nhãn",
-				"priority": "Mức ưu tiên",
-				"properties": "Thuộc tính",
-				"startDate": "Ngày bắt đầu",
-				"status": "Trạng thái"
-			},
 			"shell": {
-				"commandField": "Tìm kiếm hoặc chuyển tới…",
-				"commandShortcut": "Ctrl K",
-				"display": "Hiển thị",
-				"filter": "Lọc",
-				"newTask": "Công việc mới",
-				"panel": {
-					"favorites": "Mục yêu thích",
-					"projects": "Dự án",
-					"recent": "Gần đây"
-				},
+				"workspace": "Studio North",
 				"rail": {
-					"analytics": "Phân tích",
 					"home": "Trang chủ",
 					"inbox": "Hộp thư đến",
 					"myWork": "Công việc của bạn",
-					"pages": "Trang",
 					"projects": "Dự án",
+					"pages": "Trang",
+					"analytics": "Phân tích",
 					"settings": "Cài đặt"
 				},
-				"share": "Chia sẻ",
+				"panel": {
+					"projects": "Dự án",
+					"favorites": "Mục yêu thích",
+					"recent": "Gần đây"
+				},
+				"commandField": "Tìm kiếm hoặc chuyển tới…",
+				"commandShortcut": "Ctrl K",
+				"newTask": "Công việc mới",
 				"views": {
 					"backlog": "Backlog",
 					"board": "Bảng",
+					"spreadsheet": "Bảng tính",
 					"calendar": "Lịch",
-					"gantt": "Gantt",
-					"spreadsheet": "Bảng tính"
+					"gantt": "Gantt"
 				},
-				"workspace": "Studio North"
+				"filter": "Lọc",
+				"display": "Hiển thị",
+				"share": "Chia sẻ"
+			},
+			"projects": {
+				"website": "Trang web",
+				"mobile": "Ứng dụng di động",
+				"platform": "API nền tảng",
+				"handbook": "Sổ tay nhóm"
+			},
+			"people": {
+				"adam": {
+					"name": "Adam Reyes",
+					"handle": "adam"
+				},
+				"mira": {
+					"name": "Mira Okafor",
+					"handle": "mira"
+				},
+				"jonas": {
+					"name": "Jonas Berg",
+					"handle": "jonas"
+				},
+				"priya": {
+					"name": "Priya Nair",
+					"handle": "priya"
+				},
+				"sam": {
+					"name": "Sam Torres",
+					"handle": "sam"
+				}
 			},
 			"statuses": {
 				"backlog": "Backlog",
-				"done": "Xong",
+				"todo": "Cần làm",
 				"inProgress": "Đang thực hiện",
 				"inReview": "Đang xem xét",
-				"todo": "Cần làm"
+				"done": "Xong"
 			},
-			"analytics": {
-				"allProjects": "Tất cả dự án",
-				"chart": "Biểu đồ",
-				"chartSubtitle": "Chọn tiêu chí để so sánh. Các bộ lọc ở trên cũng áp dụng tại đây.",
-				"chartTitle": "Biểu đồ tùy chỉnh",
-				"dimensions": {
-					"assignee": "Người được giao",
-					"label": "Nhãn",
-					"priority": "Mức ưu tiên",
-					"status": "Trạng thái"
-				},
-				"kpis": {
-					"completed": "Đã hoàn thành",
-					"open": "Công việc đang mở",
-					"overdue": "Quá hạn"
-				},
-				"metric": "Chỉ số",
-				"none": "Không có",
-				"period": "30 ngày qua",
-				"segment": "Phân nhóm",
-				"summary": "{{count}} công việc theo {{dimension}}",
-				"table": "Bảng",
-				"tabs": {
-					"cycles": "Chu kỳ",
-					"intake": "Tiếp nhận",
-					"modules": "Mô-đun",
-					"overview": "Tổng quan",
-					"tasks": "Công việc"
-				},
-				"tasks": "Công việc",
-				"title": "Phân tích",
-				"workspaceAnalytics": "Phân tích không gian làm việc",
-				"xAxis": "Trục X"
+			"priorities": {
+				"none": "Không ưu tiên",
+				"low": "Thấp",
+				"medium": "Trung bình",
+				"high": "Cao",
+				"urgent": "Khẩn cấp"
 			},
-			"api": {
-				"copied": "Đã sao chép",
-				"copy": "Sao chép",
-				"host": "https://margaya.example.com",
-				"reference": "Mở tài liệu tham khảo API",
-				"response": "200 OK · trả về công việc vừa tạo",
-				"taskTitle": "Công bố danh sách kiểm tra ra mắt",
-				"title": "Tạo công việc"
+			"labels": {
+				"bug": "lỗi",
+				"feature": "tính năng",
+				"design": "thiết kế",
+				"docs": "tài liệu"
 			},
-			"auditLog": {
-				"apiKey": "Khóa API",
-				"areas": {
-					"account": "Tài khoản",
-					"members": "Thành viên",
-					"projects": "Dự án",
-					"workspace": "Không gian làm việc"
+			"sheet": {
+				"properties": "Thuộc tính",
+				"status": "Trạng thái",
+				"priority": "Mức ưu tiên",
+				"assignees": "Người được giao",
+				"labels": "Nhãn",
+				"startDate": "Ngày bắt đầu",
+				"dueDate": "Ngày đến hạn",
+				"cycle": "Chu kỳ",
+				"estimate": "Ước tính",
+				"description": "Mô tả",
+				"activity": "Hoạt động",
+				"close": "Đóng",
+				"empty": "Không có"
+			},
+			"capture": {
+				"placeholder": "Thêm công việc…",
+				"preview": "Tạo trong {{column}} với",
+				"hint": "@người, #nhãn và !mức ưu tiên sẽ thành chip. Nhấn Enter để tạo."
+			},
+			"hero": {
+				"projectKey": "WEB",
+				"typed": "Sửa lỗi chuyển hướng đăng nhập @adam !high #bug",
+				"newTaskDescription": "Sau khi đăng nhập, người dùng bị đưa về dashboard thay vì trang họ cần. Hãy đưa họ quay lại đúng nơi họ bắt đầu.",
+				"createdActivity": "Adam Reyes đã tạo công việc",
+				"dueDate": "24 thg 10",
+				"cycle": "Chu kỳ 12",
+				"estimate": "3 điểm",
+				"tasks": {
+					"onboarding": "Viết danh sách kiểm tra onboarding",
+					"contrast": "Kiểm tra độ tương phản màu trong cài đặt",
+					"export": "Thêm xuất CSV cho báo cáo",
+					"cache": "Lưu cache danh sách dự án trên máy chủ",
+					"darkMode": "Ra mắt chế độ tối cho tài liệu"
+				}
+			},
+			"views": {
+				"projectKey": "WEB",
+				"cycle": "Chu kỳ 14",
+				"date": "{{day}} {{month}}",
+				"months": {
+					"sep": "thg 9",
+					"oct": "thg 10",
+					"nov": "thg 11"
 				},
+				"layout": {
+					"label": "Bố cục",
+					"board": "Bảng",
+					"list": "Danh sách"
+				},
+				"tasks": {
+					"search": "Thêm tìm kiếm cho trung tâm trợ giúp",
+					"invoices": "Xuất hóa đơn dạng CSV",
+					"avatars": "Tải lên ảnh hồ sơ",
+					"tokens": "Xoay vòng token API",
+					"latency": "Giảm thời gian tải dashboard",
+					"release": "Viết ghi chú phát hành 2.4",
+					"a11y": "Sửa thứ tự focus trong hộp thoại",
+					"sitemap": "Tạo sitemap",
+					"onboarding": "Hoàn thiện danh sách kiểm tra onboarding"
+				}
+			},
+			"viewList": {
+				"selected": "Đã chọn {{number}}",
+				"select": "Chọn {{key}}",
+				"moveToBacklog": "Chuyển vào backlog",
+				"setDueDate": "Đặt ngày đến hạn",
+				"actions": "Thao tác",
+				"clearSelection": "Bỏ chọn"
+			},
+			"viewSpreadsheet": {
+				"task": "Công việc",
+				"select": "Chọn {{key}}",
+				"priorityPicker": "Đổi mức ưu tiên…",
 				"columns": {
-					"action": "Hành động",
-					"actor": "Người thực hiện",
-					"target": "Đối tượng",
-					"time": "Thời gian"
-				},
-				"entries": {
-					"apiKey": {
-						"action": "Đã tạo một khóa API",
-						"target": "Triển khai CI",
-						"time": "Vừa xong",
-						"type": "Khóa API"
-					},
-					"import": {
-						"action": "Đã nhập công việc",
-						"target": "API nền tảng",
-						"time": "3 ngày trước",
-						"type": "Dự án"
-					},
-					"integration": {
-						"action": "Đã kết nối một tích hợp",
-						"target": "Slack · #launch",
-						"time": "4 phút trước",
-						"type": "Tích hợp"
-					},
-					"publicBoard": {
-						"action": "Đã công khai một bảng",
-						"target": "Trang web",
-						"time": "Hôm qua",
-						"type": "Dự án"
-					},
-					"purge": {
-						"action": "Đã xóa vĩnh viễn công việc khỏi thùng rác",
-						"target": "Ứng dụng di động",
-						"time": "2 ngày trước",
-						"type": "Dự án"
-					},
-					"role": {
-						"action": "Đã đổi vai trò của một thành viên",
-						"target": "Priya Nair",
-						"time": "3 giờ trước",
-						"type": "Thành viên"
-					},
-					"webhook": {
-						"action": "Đã thay đổi một webhook",
-						"target": "Thông báo triển khai",
-						"time": "12 phút trước",
-						"type": "Webhook"
-					}
-				},
-				"export": "Xuất CSV",
-				"filters": {
-					"allActions": "Mọi hành động",
-					"anyone": "Bất kỳ ai",
-					"anyTime": "Mọi thời điểm"
-				},
-				"keyActor": "Bot phát hành",
-				"nav": {
-					"auditLog": "Nhật ký kiểm tra",
-					"exports": "Bản xuất",
-					"general": "Chung",
+					"status": "Trạng thái",
+					"priority": "Mức ưu tiên",
+					"assignees": "Người được giao",
 					"labels": "Nhãn",
-					"roles": "Vai trò",
-					"trash": "Đã xóa gần đây",
-					"webhooks": "Webhook"
+					"cycle": "Chu kỳ",
+					"dueDate": "Ngày đến hạn"
+				}
+			},
+			"viewCalendar": {
+				"modeLabel": "Chế độ lịch",
+				"month": "Tháng",
+				"week": "Tuần",
+				"weekends": "Hiện cuối tuần",
+				"today": "Hôm nay",
+				"previous": "Trước",
+				"next": "Sau",
+				"monthLabel": "Tháng 10 năm 2026",
+				"weekLabel": "12 thg 10 – 18 thg 10, 2026",
+				"weekdays": {
+					"mon": "T2",
+					"tue": "T3",
+					"wed": "T4",
+					"thu": "T5",
+					"fri": "T6",
+					"sat": "T7",
+					"sun": "CN"
+				}
+			},
+			"viewGantt": {
+				"search": "Tìm công việc…",
+				"zoomLabel": "Thu phóng",
+				"week": "Tuần",
+				"month": "Tháng",
+				"quarter": "Quý",
+				"taskHeader": "Công việc",
+				"periodStart": "12 thg 10, 2026",
+				"periodEndWeek": "– 8 thg 11, 2026",
+				"periodEndMonth": "– 10 thg 1, 2027",
+				"periodEndQuarter": "– 11 thg 4, 2027",
+				"today": "Hôm nay",
+				"range": "{{start}} – {{end}}",
+				"conflict": "Xung đột phụ thuộc"
+			},
+			"palette": {
+				"placeholder": "Tìm kiếm hoặc chuyển tới…",
+				"placeholderActions": "Chạy một thao tác…",
+				"typed": "> trạng thái",
+				"empty": "Không tìm thấy kết quả.",
+				"groups": {
+					"thisTask": "Công việc này",
+					"suggestions": "Gợi ý",
+					"commands": "Lệnh"
 				},
-				"settingsTitle": "Cài đặt",
-				"subtitle": "Ai đã thay đổi thành viên, vai trò, khóa API, webhook, tích hợp, cài đặt và dự án trong không gian làm việc này.",
-				"system": "Hệ thống",
-				"title": "Nhật ký kiểm tra"
+				"items": {
+					"status": "Đổi trạng thái…",
+					"priority": "Đổi mức ưu tiên…",
+					"assignees": "Đổi người được giao…",
+					"labels": "Đổi nhãn…",
+					"home": "Trang chủ",
+					"inbox": "Đi tới Hộp thư đến",
+					"myWork": "Công việc của bạn",
+					"createTask": "Tạo công việc",
+					"newSticky": "Ghi chú nhanh mới",
+					"darkTheme": "Giao diện tối",
+					"shortcuts": "Phím tắt"
+				},
+				"footer": {
+					"navigate": "Di chuyển",
+					"open": "Mở"
+				},
+				"prefixes": {
+					"actions": "Thao tác",
+					"tasks": "Công việc",
+					"people": "Mọi người",
+					"places": "Địa điểm"
+				},
+				"statusPicker": "Đổi trạng thái…",
+				"toast": "Đã đổi trạng thái",
+				"taskDescription": "Khách truy cập nên tìm được câu trả lời mà không phải rời trung tâm trợ giúp. Hãy lập chỉ mục các bài viết và hiển thị kết quả phù hợp nhất ngay khi họ gõ."
+			},
+			"planning": {
+				"sections": {
+					"tasks": "Công việc",
+					"cycles": "Chu kỳ",
+					"modules": "Mô-đun",
+					"intake": "Tiếp nhận"
+				},
+				"groups": {
+					"completed": "Đã hoàn thành",
+					"started": "Đã bắt đầu",
+					"unstarted": "Chưa bắt đầu",
+					"backlog": "Backlog"
+				},
+				"doneOfScope": "Xong {{done}}/{{scope}}",
+				"points": "{{value}} điểm",
+				"pointsTotal": "{{completed}} / {{total}} điểm",
+				"estimate": "Ước tính"
 			},
 			"cycles": {
-				"addTasks": "Thêm công việc",
-				"badge": "Còn 5 ngày",
-				"burndown": "Burn-down",
-				"burnup": "Burn-up",
-				"dates": "Thời gian",
-				"end": "19 thg 10",
-				"ideal": "Lý tưởng",
 				"name": "Chu kỳ 12",
-				"owner": "Người phụ trách",
-				"pending": "Công việc còn lại",
-				"progress": "Tiến độ",
 				"range": "6 thg 10 – 19 thg 10",
 				"start": "6 thg 10",
+				"end": "19 thg 10",
+				"badge": "Còn 5 ngày",
+				"addTasks": "Thêm công việc",
+				"progress": "Tiến độ",
+				"burndown": "Burn-down",
+				"burnup": "Burn-up",
+				"pending": "Công việc còn lại",
+				"ideal": "Lý tưởng",
+				"tasksLeft": "Còn {{count}} công việc",
+				"dates": "Thời gian",
+				"owner": "Người phụ trách",
 				"tasks": {
 					"avatars": "Lưu cache ảnh đại diện",
-					"export": "Thêm xuất CSV cho báo cáo",
-					"invite": "Duyệt lại nội dung email mời",
-					"redirect": "Sửa lỗi chuyển hướng đăng nhập",
+					"webhooks": "Thử lại webhook bị lỗi",
 					"search": "Tìm kiếm trong bình luận",
 					"timezone": "Hiển thị ngày đến hạn theo múi giờ của người xem",
-					"webhooks": "Thử lại webhook bị lỗi"
-				},
-				"tasksLeft": "Còn {{count}} công việc"
+					"invite": "Duyệt lại nội dung email mời",
+					"export": "Thêm xuất CSV cho báo cáo",
+					"redirect": "Sửa lỗi chuyển hướng đăng nhập"
+				}
 			},
-			"digest": {
-				"due": "Đến hạn",
-				"dueHeading": "Sắp đến hạn và quá hạn",
-				"footer": "Bạn đã chọn nhận bản tóm tắt này.",
-				"from": "Margaya",
-				"manage": "Quản lý cài đặt thông báo",
-				"mentions": {
-					"mira": "Mira Okafor đã nhắc đến bạn",
-					"sam": "Sam Torres đã nhắc đến bạn"
+			"modules": {
+				"newModule": "Mô-đun mới",
+				"list": "Danh sách",
+				"gallery": "Thư viện",
+				"statuses": {
+					"backlog": "Backlog",
+					"planned": "Đã lên kế hoạch",
+					"in-progress": "Đang thực hiện",
+					"paused": "Tạm dừng",
+					"completed": "Đã hoàn thành",
+					"cancelled": "Đã hủy"
 				},
-				"mentionsHeading": "2 lượt nhắc đến mới",
-				"openInbox": "Mở hộp thư đến",
-				"overdue": "Quá hạn",
-				"subject": "Bản tóm tắt hằng ngày của bạn",
-				"subtitle": "Các công việc đang mở của bạn đã quá hạn hoặc đến hạn trong 7 ngày tới, và những gì mới trong hộp thư đến.",
-				"tasks": {
-					"redirect": {
-						"due": "12 thg 10",
-						"project": "Trang web",
-						"title": "Sửa lỗi chuyển hướng đăng nhập"
+				"items": {
+					"billing": {
+						"name": "Làm mới hệ thống thanh toán",
+						"dates": "22 thg 9 – 14 thg 11"
 					},
-					"release": {
-						"due": "17 thg 10",
-						"project": "Sổ tay nhóm",
-						"title": "Soạn ghi chú phát hành tháng 10"
+					"api": {
+						"name": "API công khai v2",
+						"dates": "1 thg 10 – 12 thg 12"
 					},
-					"webhooks": {
-						"due": "15 thg 10",
-						"project": "API nền tảng",
-						"title": "Thử lại webhook bị lỗi"
+					"onboarding": {
+						"name": "Onboarding trên di động",
+						"dates": "Bắt đầu 20 thg 10"
+					},
+					"search": {
+						"name": "Tìm kiếm",
+						"dates": "4 thg 8 – 31 thg 10"
+					},
+					"docs": {
+						"name": "Trang tài liệu",
+						"dates": "7 thg 7 – 26 thg 9"
+					},
+					"roles": {
+						"name": "Vai trò tùy chỉnh",
+						"dates": "Chưa có ngày"
 					}
-				},
-				"title": "Bản tóm tắt hằng ngày của bạn",
-				"unread": "4 thông báo chưa đọc trong hộp thư đến"
-			},
-			"docs": {
-				"access": "Không gian làm việc",
-				"callout": "Đóng băng mọi thay đổi trên trang bảng giá từ ngày 22 tháng 10.",
-				"collab": "Mira chuẩn bị ảnh chụp màn hình và bộ tài liệu báo chí trước thứ Năm.",
-				"dependsHeading": "Phụ thuộc vào",
-				"dependsLead": "Không có gì được phát hành trước",
-				"edited": "Vừa chỉnh sửa",
-				"introLead": "Chúng ta ra mắt website mới vào ngày 24 tháng 10. Mọi thắc mắc xin gửi tới",
-				"live": "Trực tiếp",
-				"mine": "Adam soạn thông báo và kiểm tra câu chữ với bộ phận pháp lý.",
-				"newPage": "Trang mới",
-				"ownersHeading": "Ai làm gì",
-				"presence": "Đang ở trên trang này: {{names}}",
-				"projectKey": "WEB",
-				"saved": "Đã lưu",
-				"slashCommands": {
-					"bulletList": "Danh sách dấu đầu dòng",
-					"callout": "Khung chú thích",
-					"codeBlock": "Khối mã",
-					"divider": "Đường phân cách",
-					"heading1": "Tiêu đề 1",
-					"heading2": "Tiêu đề 2",
-					"paragraph": "Văn bản",
-					"quote": "Trích dẫn",
-					"taskList": "Danh sách việc cần làm"
-				},
-				"slashEmpty": "Không có lệnh",
-				"slashGroups": {
-					"insert": "Chèn",
-					"lists": "Danh sách",
-					"text": "Văn bản"
-				},
-				"slashQuery": "khung",
-				"slashShortcuts": {
-					"bulletList": "Ctrl Alt 8",
-					"codeBlock": "Ctrl Alt \\",
-					"heading1": "Ctrl Alt 1",
-					"heading2": "Ctrl Alt 2"
-				},
-				"task": {
-					"key": "WEB-31",
-					"title": "Đăng ghi chú phát hành"
-				},
-				"title": "Kế hoạch ra mắt",
-				"tree": {
-					"launchPlan": "Kế hoạch ra mắt",
-					"pressKit": "Bộ tài liệu báo chí",
-					"principles": "Nguyên tắc thiết kế",
-					"releaseNotes": "Ghi chú phát hành",
-					"runbook": "Quy trình ngày ra mắt"
-				},
-				"treeTitle": "Trang"
+				}
 			},
 			"estimates": {
-				"active": "Đang dùng",
 				"system": "Điểm",
 				"systemHint": "Giá trị kiểu Fibonacci",
+				"active": "Đang dùng",
+				"values": "Giá trị",
 				"tasks": {
-					"export": "Thêm xuất CSV cho báo cáo",
-					"invite": "Duyệt lại nội dung email mời",
 					"redirect": "Sửa lỗi chuyển hướng đăng nhập",
-					"webhooks": "Thử lại webhook bị lỗi"
-				},
-				"values": "Giá trị"
-			},
-			"home": {
-				"addLink": "Thêm liên kết",
-				"addSticky": "Thêm ghi chú",
-				"date": "Thứ Ba, 14 tháng 10 · 9:41",
-				"focus": {
-					"inbox": "Hộp thư đến",
-					"myWork": "Công việc của bạn",
-					"open": "5 đang mở",
-					"overdue": "1 quá hạn",
-					"stickies": "Ghi chú nhanh",
-					"stickiesHint": "Ghi chú riêng, chỉ mình bạn thấy",
-					"unread": "3 chưa đọc"
-				},
-				"greeting": "Chào buổi sáng, {{name}}",
-				"links": {
-					"release": {
-						"host": "docs.studionorth.example",
-						"label": "Danh sách kiểm tra phát hành"
-					},
-					"staging": {
-						"host": "staging.studionorth.example",
-						"label": "Staging"
-					},
-					"status": {
-						"host": "status.studionorth.example",
-						"label": "Trang trạng thái"
-					}
-				},
-				"manageWidgets": "Quản lý tiện ích",
-				"notes": {
-					"reading": "Đọc RFC về cache trước thứ Năm.",
-					"standup": "Họp stand-up lúc 10 giờ: demo các phím tắt tiếp nhận mới."
-				},
-				"placeholder": "Viết ghi chú, hoặc nhấn / để mở lệnh",
-				"quickLinks": "Liên kết nhanh",
-				"recentItems": {
-					"page": "Kế hoạch ra mắt",
-					"project": "Trang web",
-					"task": "Sửa lỗi chuyển hướng đăng nhập"
-				},
-				"recents": "Gần đây",
-				"recentTabs": {
-					"all": "Tất cả",
-					"pages": "Trang",
-					"projects": "Dự án",
-					"tasks": "Công việc"
-				},
-				"recentTimes": {
-					"page": "1 giờ",
-					"project": "2 giờ",
-					"task": "10 phút"
-				},
-				"saving": "Đang lưu…",
-				"stickies": "Ghi chú nhanh",
-				"typed": "Hỏi Mira về nội dung ra mắt, rồi gửi ghi chú phát hành."
-			},
-			"inbox": {
-				"all": "Tất cả",
-				"archive": "Lưu trữ",
-				"custom": "Tùy chỉnh…",
-				"items": {
-					"assigned": {
-						"task": "Thử lại webhook bị lỗi",
-						"time": "1 giờ"
-					},
-					"commented": {
-						"preview": "Các nút bị vô hiệu hóa giờ đã đạt chuẩn.",
-						"task": "Kiểm tra độ tương phản màu trong cài đặt",
-						"time": "1 ngày"
-					},
-					"due": {
-						"task": "Sửa lỗi chuyển hướng đăng nhập",
-						"time": "2 giờ"
-					},
-					"mention": {
-						"preview": "@adam bạn kiểm tra giúp dòng tổng trước thứ Sáu nhé?",
-						"task": "Thêm xuất CSV cho báo cáo",
-						"time": "5 phút"
-					},
-					"moved": {
-						"task": "Lưu cache danh sách dự án trên máy chủ",
-						"time": "3 giờ"
-					}
-				},
-				"markAllRead": "Đánh dấu tất cả đã đọc",
-				"markRead": "Đánh dấu đã đọc",
-				"mentions": "Lượt nhắc đến",
-				"presets": {
-					"oneDay": "1 ngày",
-					"oneWeek": "1 tuần",
-					"threeDays": "3 ngày",
-					"twoWeeks": "2 tuần"
-				},
-				"refresh": "Làm mới",
-				"snooze": "Tạm hoãn",
-				"snoozedToast": "Đã tạm hoãn đến 9:00 ngày mai",
-				"targets": {
-					"oneDay": "Ngày mai, 9:00",
-					"oneWeek": "21 thg 10, 9:00",
-					"threeDays": "T6, 9:00",
-					"twoWeeks": "28 thg 10, 9:00"
-				},
-				"verbs": {
-					"assigned": "đã giao việc cho bạn",
-					"commented": "đã bình luận",
-					"due": "Đến hạn sau 1 ngày",
-					"mention": "đã nhắc đến bạn trong một bình luận",
-					"moved": "đã chuyển từ Đang thực hiện sang Đang xem xét"
+					"export": "Thêm xuất CSV cho báo cáo",
+					"webhooks": "Thử lại webhook bị lỗi",
+					"invite": "Duyệt lại nội dung email mời"
 				}
 			},
 			"intake": {
-				"accept": {
-					"column": "Cột",
-					"description": "Đưa yêu cầu này lên bảng dưới dạng một công việc.",
-					"title": "Chấp nhận {{key}}"
-				},
-				"acceptedBanner": "{{name}} vừa chấp nhận vào {{column}}",
-				"acceptedInto": "Trong {{column}}",
-				"actions": {
-					"accept": "Chấp nhận",
-					"cancel": "Hủy",
-					"decline": "Từ chối",
-					"openTask": "Mở công việc",
-					"reopen": "Mở lại",
-					"snooze": "Tạm hoãn"
-				},
-				"closed": "Đã đóng",
-				"decline": {
-					"description": "Yêu cầu sẽ được đóng và không xuất hiện trên bảng. Bạn có thể mở lại sau.",
-					"placeholder": "Vì sao yêu cầu này không được thực hiện?",
-					"reasonHint": "Người gửi yêu cầu sẽ thấy nội dung này trong thông báo của họ.",
-					"reasonLabel": "Lý do (không bắt buộc)",
-					"title": "Từ chối {{key}}?",
-					"typed": "Nằm ngoài phạm vi quý này: chúng tôi muốn bớt phân tâm, không phải thêm."
-				},
-				"declinedBanner": "{{name}} vừa từ chối",
-				"hints": {
-					"accept": "Chấp nhận",
-					"decline": "Từ chối",
-					"move": "Di chuyển",
-					"snooze": "Tạm hoãn"
-				},
-				"labels": "Nhãn",
 				"newRequest": "Yêu cầu mới",
 				"open": "Đang mở",
-				"priority": "Mức ưu tiên",
-				"properties": "Thuộc tính",
-				"reason": "Lý do: {{note}}",
-				"requests": {
-					"guests": {
-						"body": "Khách hàng xem bảng công khai của chúng tôi nhưng phải gửi góp ý qua email. Một ô bình luận cho khách sẽ giúp gom mọi thứ về một chỗ.",
-						"source": "Bảng công khai",
-						"time": "3 giờ trước",
-						"title": "Cho phép khách bình luận trên bảng được chia sẻ"
-					},
-					"invoices": {
-						"body": "Bộ phận tài chính tải hóa đơn về mỗi tháng rồi dán vào tài liệu. Nút xuất PDF ở trang thanh toán sẽ tiết kiệm được cả buổi chiều.",
-						"source": "Biểu mẫu",
-						"time": "1 giờ trước",
-						"title": "Xuất hóa đơn dạng PDF"
-					},
-					"theme": {
-						"body": "Một chút ăn mừng sẽ khiến việc đóng công việc vui hơn.",
-						"source": "Email",
-						"time": "20 phút trước",
-						"title": "Bắn pháo giấy khi hoàn thành công việc"
-					},
-					"weeks": {
-						"body": "Chúng tôi lập kế hoạch theo tuần. Có số tuần trong chế độ xem lịch sẽ rất hữu ích.",
-						"source": "Trong ứng dụng",
-						"time": "hôm qua",
-						"title": "Hiển thị số tuần trên lịch"
-					}
+				"closed": "Đã đóng",
+				"hints": {
+					"move": "Di chuyển",
+					"accept": "Chấp nhận",
+					"decline": "Từ chối",
+					"snooze": "Tạm hoãn"
+				},
+				"actions": {
+					"accept": "Chấp nhận",
+					"decline": "Từ chối",
+					"snooze": "Tạm hoãn",
+					"openTask": "Mở công việc",
+					"cancel": "Hủy",
+					"reopen": "Mở lại"
 				},
 				"status": {
 					"accepted": "Đã chấp nhận",
@@ -9545,402 +9473,512 @@
 					"pending": "Đang chờ"
 				},
 				"submittedBy": "{{name}} đã gửi {{time}}",
+				"via": "qua {{source}}",
+				"acceptedInto": "Trong {{column}}",
+				"acceptedBanner": "{{name}} vừa chấp nhận vào {{column}}",
+				"declinedBanner": "{{name}} vừa từ chối",
+				"reason": "Lý do: {{note}}",
 				"toast": "Đã chấp nhận {{key}} vào {{column}}",
-				"via": "qua {{source}}"
+				"properties": "Thuộc tính",
+				"priority": "Mức ưu tiên",
+				"labels": "Nhãn",
+				"accept": {
+					"title": "Chấp nhận {{key}}",
+					"description": "Đưa yêu cầu này lên bảng dưới dạng một công việc.",
+					"column": "Cột"
+				},
+				"decline": {
+					"title": "Từ chối {{key}}?",
+					"description": "Yêu cầu sẽ được đóng và không xuất hiện trên bảng. Bạn có thể mở lại sau.",
+					"reasonLabel": "Lý do (không bắt buộc)",
+					"reasonHint": "Người gửi yêu cầu sẽ thấy nội dung này trong thông báo của họ.",
+					"placeholder": "Vì sao yêu cầu này không được thực hiện?",
+					"typed": "Nằm ngoài phạm vi quý này: chúng tôi muốn bớt phân tâm, không phải thêm."
+				},
+				"requests": {
+					"guests": {
+						"title": "Cho phép khách bình luận trên bảng được chia sẻ",
+						"body": "Khách hàng xem bảng công khai của chúng tôi nhưng phải gửi góp ý qua email. Một ô bình luận cho khách sẽ giúp gom mọi thứ về một chỗ.",
+						"time": "3 giờ trước",
+						"source": "Bảng công khai"
+					},
+					"invoices": {
+						"title": "Xuất hóa đơn dạng PDF",
+						"body": "Bộ phận tài chính tải hóa đơn về mỗi tháng rồi dán vào tài liệu. Nút xuất PDF ở trang thanh toán sẽ tiết kiệm được cả buổi chiều.",
+						"time": "1 giờ trước",
+						"source": "Biểu mẫu"
+					},
+					"theme": {
+						"title": "Bắn pháo giấy khi hoàn thành công việc",
+						"body": "Một chút ăn mừng sẽ khiến việc đóng công việc vui hơn.",
+						"time": "20 phút trước",
+						"source": "Email"
+					},
+					"weeks": {
+						"title": "Hiển thị số tuần trên lịch",
+						"body": "Chúng tôi lập kế hoạch theo tuần. Có số tuần trong chế độ xem lịch sẽ rất hữu ích.",
+						"time": "hôm qua",
+						"source": "Trong ứng dụng"
+					}
+				}
 			},
-			"integrations": {
-				"builtIn": "Tích hợp sẵn",
-				"channel": "#launch",
-				"connect": "Kết nối",
-				"connected": "Đã kết nối",
+			"inbox": {
+				"all": "Tất cả",
+				"mentions": "Lượt nhắc đến",
+				"markAllRead": "Đánh dấu tất cả đã đọc",
+				"markRead": "Đánh dấu đã đọc",
+				"archive": "Lưu trữ",
+				"snooze": "Tạm hoãn",
+				"custom": "Tùy chỉnh…",
+				"presets": {
+					"oneDay": "1 ngày",
+					"threeDays": "3 ngày",
+					"oneWeek": "1 tuần",
+					"twoWeeks": "2 tuần"
+				},
+				"targets": {
+					"oneDay": "Ngày mai, 9:00",
+					"threeDays": "T6, 9:00",
+					"oneWeek": "21 thg 10, 9:00",
+					"twoWeeks": "28 thg 10, 9:00"
+				},
+				"snoozedToast": "Đã tạm hoãn đến 9:00 ngày mai",
+				"verbs": {
+					"mention": "đã nhắc đến bạn trong một bình luận",
+					"assigned": "đã giao việc cho bạn",
+					"due": "Đến hạn sau 1 ngày",
+					"moved": "đã chuyển từ Đang thực hiện sang Đang xem xét",
+					"commented": "đã bình luận"
+				},
 				"items": {
-					"api": {
-						"detail": "Mô tả bằng OpenAPI",
-						"name": "REST API"
+					"mention": {
+						"task": "Thêm xuất CSV cho báo cáo",
+						"preview": "@adam bạn kiểm tra giúp dòng tổng trước thứ Sáu nhé?",
+						"time": "5 phút"
 					},
-					"discord": {
-						"detail": "Cập nhật công việc trong kênh",
-						"name": "Discord"
+					"assigned": {
+						"task": "Thử lại webhook bị lỗi",
+						"time": "1 giờ"
 					},
-					"gitea": {
-						"detail": "Issue, pull request, webhook",
-						"name": "Gitea"
+					"due": {
+						"task": "Sửa lỗi chuyển hướng đăng nhập",
+						"time": "2 giờ"
 					},
-					"github": {
-						"detail": "Đồng bộ issue hai chiều",
-						"name": "GitHub"
+					"moved": {
+						"task": "Lưu cache danh sách dự án trên máy chủ",
+						"time": "3 giờ"
 					},
-					"gotify": {
-						"detail": "Thông báo của bạn dưới dạng push",
-						"name": "Gotify"
+					"commented": {
+						"task": "Kiểm tra độ tương phản màu trong cài đặt",
+						"preview": "Các nút bị vô hiệu hóa giờ đã đạt chuẩn.",
+						"time": "1 ngày"
+					}
+				},
+				"refresh": "Làm mới"
+			},
+			"home": {
+				"manageWidgets": "Quản lý tiện ích",
+				"greeting": "Chào buổi sáng, {{name}}",
+				"date": "Thứ Ba, 14 tháng 10 · 9:41",
+				"focus": {
+					"inbox": "Hộp thư đến",
+					"unread": "3 chưa đọc",
+					"myWork": "Công việc của bạn",
+					"open": "5 đang mở",
+					"overdue": "1 quá hạn",
+					"stickies": "Ghi chú nhanh",
+					"stickiesHint": "Ghi chú riêng, chỉ mình bạn thấy"
+				},
+				"quickLinks": "Liên kết nhanh",
+				"addLink": "Thêm liên kết",
+				"links": {
+					"release": {
+						"label": "Danh sách kiểm tra phát hành",
+						"host": "docs.studionorth.example"
 					},
-					"mattermost": {
-						"detail": "Cập nhật công việc trong kênh",
-						"name": "Mattermost"
+					"status": {
+						"label": "Trang trạng thái",
+						"host": "status.studionorth.example"
 					},
-					"mcp": {
-						"detail": "Công cụ cho AI agent",
-						"name": "MCP"
-					},
-					"ntfy": {
-						"detail": "Thông báo của bạn dưới dạng push",
-						"name": "ntfy"
-					},
-					"slack": {
-						"detail": "Cập nhật công việc trong kênh",
-						"name": "Slack"
-					},
-					"telegram": {
-						"detail": "Cập nhật trong nhóm chat hoặc chủ đề",
-						"name": "Telegram"
+					"staging": {
+						"label": "Staging",
+						"host": "staging.studionorth.example"
+					}
+				},
+				"recents": "Gần đây",
+				"recentTabs": {
+					"all": "Tất cả",
+					"tasks": "Công việc",
+					"projects": "Dự án",
+					"pages": "Trang"
+				},
+				"recentItems": {
+					"task": "Sửa lỗi chuyển hướng đăng nhập",
+					"page": "Kế hoạch ra mắt",
+					"project": "Trang web"
+				},
+				"recentTimes": {
+					"task": "10 phút",
+					"page": "1 giờ",
+					"project": "2 giờ"
+				},
+				"stickies": "Ghi chú nhanh",
+				"addSticky": "Thêm ghi chú",
+				"placeholder": "Viết ghi chú, hoặc nhấn / để mở lệnh",
+				"saving": "Đang lưu…",
+				"notes": {
+					"standup": "Họp stand-up lúc 10 giờ: demo các phím tắt tiếp nhận mới.",
+					"reading": "Đọc RFC về cache trước thứ Năm."
+				},
+				"typed": "Hỏi Mira về nội dung ra mắt, rồi gửi ghi chú phát hành."
+			},
+			"yourWork": {
+				"title": "Công việc của bạn",
+				"tabs": {
+					"summary": "Tổng quan",
+					"assigned": "Được giao",
+					"created": "Đã tạo",
+					"subscribed": "Đã đăng ký"
+				},
+				"due": {
+					"today": "Hôm nay",
+					"tomorrow": "Ngày mai",
+					"overdue": "12 thg 10",
+					"later": "24 thg 10"
+				},
+				"tasks": {
+					"redirect": "Sửa lỗi chuyển hướng đăng nhập",
+					"webhooks": "Thử lại webhook bị lỗi",
+					"export": "Thêm xuất CSV cho báo cáo",
+					"onboarding": "Viết danh sách kiểm tra onboarding",
+					"invoices": "Xuất hóa đơn dạng PDF",
+					"weeks": "Hiển thị số tuần trên lịch",
+					"release": "Soạn ghi chú phát hành tháng 10",
+					"contrast": "Kiểm tra độ tương phản màu trong cài đặt",
+					"cache": "Lưu cache danh sách dự án trên máy chủ",
+					"roles": "Vai trò tùy chỉnh: ma trận quyền",
+					"demo": "Chuẩn bị demo chu kỳ",
+					"shortcuts": "Viết tài liệu phím tắt phân loại",
+					"retention": "Đặt thời hạn lưu nhật ký kiểm tra"
+				}
+			},
+			"digest": {
+				"from": "Margaya",
+				"subject": "Bản tóm tắt hằng ngày của bạn",
+				"title": "Bản tóm tắt hằng ngày của bạn",
+				"subtitle": "Các công việc đang mở của bạn đã quá hạn hoặc đến hạn trong 7 ngày tới, và những gì mới trong hộp thư đến.",
+				"dueHeading": "Sắp đến hạn và quá hạn",
+				"overdue": "Quá hạn",
+				"due": "Đến hạn",
+				"mentionsHeading": "2 lượt nhắc đến mới",
+				"unread": "4 thông báo chưa đọc trong hộp thư đến",
+				"openInbox": "Mở hộp thư đến",
+				"manage": "Quản lý cài đặt thông báo",
+				"footer": "Bạn đã chọn nhận bản tóm tắt này.",
+				"tasks": {
+					"redirect": {
+						"title": "Sửa lỗi chuyển hướng đăng nhập",
+						"due": "12 thg 10",
+						"project": "Trang web"
 					},
 					"webhooks": {
-						"detail": "JSON có chữ ký tới mọi endpoint",
-						"name": "Webhook"
+						"title": "Thử lại webhook bị lỗi",
+						"due": "15 thg 10",
+						"project": "API nền tảng"
+					},
+					"release": {
+						"title": "Soạn ghi chú phát hành tháng 10",
+						"due": "17 thg 10",
+						"project": "Sổ tay nhóm"
 					}
 				},
-				"subtitle": "Kết nối Margaya với những công cụ nhóm bạn đang dùng.",
-				"title": "Tích hợp"
+				"mentions": {
+					"mira": "Mira Okafor đã nhắc đến bạn",
+					"sam": "Sam Torres đã nhắc đến bạn"
+				}
 			},
-			"jira": {
-				"back": "Quay lại",
-				"cancel": "Hủy",
-				"column": "Cột",
-				"contents": "18 bình luận, 6 công việc con, 4 liên kết issue",
-				"done": "Xong",
-				"dropHint": "Kéo và thả tệp CSV xuất từ Jira vào đây",
-				"extras": "Kèm theo 18 bình luận, 6 công việc con và 4 liên kết issue.",
-				"fileName": "jira-export.csv",
-				"importAction": "Nhập 42 issue",
-				"importing": "Đang nhập 42 issue…",
-				"issueCount": "42 issue",
-				"jiraStatus": "Trạng thái Jira",
-				"limits": "Tối đa 5 MB và 5.000 issue mỗi tệp.",
-				"next": "Tiếp",
-				"result": "Đã nhập 42 công việc",
-				"selectFile": "Chọn tệp",
-				"source": "Jira (tệp CSV xuất)",
-				"statuses": {
-					"done": {
-						"meta": "14 issue",
-						"name": "Hoàn thành"
+			"docs": {
+				"projectKey": "WEB",
+				"treeTitle": "Trang",
+				"tree": {
+					"launchPlan": "Kế hoạch ra mắt",
+					"pressKit": "Bộ tài liệu báo chí",
+					"runbook": "Quy trình ngày ra mắt",
+					"releaseNotes": "Ghi chú phát hành",
+					"principles": "Nguyên tắc thiết kế"
+				},
+				"newPage": "Trang mới",
+				"live": "Trực tiếp",
+				"saved": "Đã lưu",
+				"access": "Không gian làm việc",
+				"edited": "Vừa chỉnh sửa",
+				"presence": "Đang ở trên trang này: {{names}}",
+				"title": "Kế hoạch ra mắt",
+				"introLead": "Chúng ta ra mắt website mới vào ngày 24 tháng 10. Mọi thắc mắc xin gửi tới",
+				"ownersHeading": "Ai làm gì",
+				"mine": "Adam soạn thông báo và kiểm tra câu chữ với bộ phận pháp lý.",
+				"collab": "Mira chuẩn bị ảnh chụp màn hình và bộ tài liệu báo chí trước thứ Năm.",
+				"slashQuery": "khung",
+				"slashGroups": {
+					"text": "Văn bản",
+					"lists": "Danh sách",
+					"insert": "Chèn"
+				},
+				"slashCommands": {
+					"paragraph": "Văn bản",
+					"heading1": "Tiêu đề 1",
+					"heading2": "Tiêu đề 2",
+					"bulletList": "Danh sách dấu đầu dòng",
+					"taskList": "Danh sách việc cần làm",
+					"quote": "Trích dẫn",
+					"callout": "Khung chú thích",
+					"codeBlock": "Khối mã",
+					"divider": "Đường phân cách"
+				},
+				"slashShortcuts": {
+					"heading1": "Ctrl Alt 1",
+					"heading2": "Ctrl Alt 2",
+					"bulletList": "Ctrl Alt 8",
+					"codeBlock": "Ctrl Alt \\"
+				},
+				"slashEmpty": "Không có lệnh",
+				"callout": "Đóng băng mọi thay đổi trên trang bảng giá từ ngày 22 tháng 10.",
+				"dependsHeading": "Phụ thuộc vào",
+				"dependsLead": "Không có gì được phát hành trước",
+				"task": {
+					"key": "WEB-31",
+					"title": "Đăng ghi chú phát hành"
+				}
+			},
+			"analytics": {
+				"title": "Phân tích",
+				"workspaceAnalytics": "Phân tích không gian làm việc",
+				"tabs": {
+					"overview": "Tổng quan",
+					"tasks": "Công việc",
+					"cycles": "Chu kỳ",
+					"modules": "Mô-đun",
+					"intake": "Tiếp nhận"
+				},
+				"allProjects": "Tất cả dự án",
+				"period": "30 ngày qua",
+				"kpis": {
+					"open": "Công việc đang mở",
+					"completed": "Đã hoàn thành",
+					"overdue": "Quá hạn"
+				},
+				"chartTitle": "Biểu đồ tùy chỉnh",
+				"chartSubtitle": "Chọn tiêu chí để so sánh. Các bộ lọc ở trên cũng áp dụng tại đây.",
+				"xAxis": "Trục X",
+				"metric": "Chỉ số",
+				"tasks": "Công việc",
+				"segment": "Phân nhóm",
+				"none": "Không có",
+				"chart": "Biểu đồ",
+				"table": "Bảng",
+				"dimensions": {
+					"status": "Trạng thái",
+					"priority": "Mức ưu tiên",
+					"assignee": "Người được giao",
+					"label": "Nhãn"
+				},
+				"summary": "{{count}} công việc theo {{dimension}}"
+			},
+			"auditLog": {
+				"settingsTitle": "Cài đặt",
+				"areas": {
+					"account": "Tài khoản",
+					"workspace": "Không gian làm việc",
+					"members": "Thành viên",
+					"projects": "Dự án"
+				},
+				"nav": {
+					"general": "Chung",
+					"labels": "Nhãn",
+					"roles": "Vai trò",
+					"webhooks": "Webhook",
+					"auditLog": "Nhật ký kiểm tra",
+					"exports": "Bản xuất",
+					"trash": "Đã xóa gần đây"
+				},
+				"title": "Nhật ký kiểm tra",
+				"subtitle": "Ai đã thay đổi thành viên, vai trò, khóa API, webhook, tích hợp, cài đặt và dự án trong không gian làm việc này.",
+				"filters": {
+					"anyone": "Bất kỳ ai",
+					"allActions": "Mọi hành động",
+					"anyTime": "Mọi thời điểm"
+				},
+				"export": "Xuất CSV",
+				"columns": {
+					"time": "Thời gian",
+					"actor": "Người thực hiện",
+					"action": "Hành động",
+					"target": "Đối tượng"
+				},
+				"apiKey": "Khóa API",
+				"system": "Hệ thống",
+				"entries": {
+					"apiKey": {
+						"time": "Vừa xong",
+						"action": "Đã tạo một khóa API",
+						"target": "Triển khai CI",
+						"type": "Khóa API"
 					},
-					"inProgress": {
-						"meta": "9 issue",
-						"name": "Đang thực hiện"
+					"integration": {
+						"time": "4 phút trước",
+						"action": "Đã kết nối một tích hợp",
+						"target": "Slack · #launch",
+						"type": "Tích hợp"
 					},
-					"open": {
-						"meta": "14 issue",
-						"name": "Mở"
+					"webhook": {
+						"time": "12 phút trước",
+						"action": "Đã thay đổi một webhook",
+						"target": "Thông báo triển khai",
+						"type": "Webhook"
 					},
-					"review": {
-						"meta": "5 issue",
-						"name": "Xem xét mã"
+					"role": {
+						"time": "3 giờ trước",
+						"action": "Đã đổi vai trò của một thành viên",
+						"target": "Priya Nair",
+						"type": "Thành viên"
+					},
+					"publicBoard": {
+						"time": "Hôm qua",
+						"action": "Đã công khai một bảng",
+						"target": "Trang web",
+						"type": "Dự án"
+					},
+					"purge": {
+						"time": "2 ngày trước",
+						"action": "Đã xóa vĩnh viễn công việc khỏi thùng rác",
+						"target": "Ứng dụng di động",
+						"type": "Dự án"
+					},
+					"import": {
+						"time": "3 ngày trước",
+						"action": "Đã nhập công việc",
+						"target": "API nền tảng",
+						"type": "Dự án"
 					}
 				},
-				"statusesTitle": "Trạng thái",
-				"steps": {
-					"import": "Nhập",
-					"map": "Ánh xạ",
-					"upload": "Tải lên"
+				"keyActor": "Bot phát hành"
+			},
+			"trash": {
+				"settings": "Cài đặt",
+				"nav": {
+					"general": "Chung",
+					"workflow": "Quy trình",
+					"features": "Tính năng",
+					"integrations": "Tích hợp",
+					"visibility": "Quyền xem",
+					"trash": "Đã xóa gần đây"
 				},
-				"title": "Nhập từ Jira"
+				"title": "Đã xóa gần đây",
+				"subtitle": "Công việc đã xóa nằm ở đây cho đến khi bị xóa vĩnh viễn. Khôi phục một công việc sẽ đưa trở lại cả các công việc con bị xóa cùng nó.",
+				"search": "Tìm công việc đã xóa",
+				"emptyTrash": "Dọn sạch thùng rác",
+				"restore": "Khôi phục",
+				"deletedBy": "{{name}} đã xóa {{time}}",
+				"purgeOn": "Sẽ bị xóa vĩnh viễn vào {{date}}",
+				"empty": "Không có công việc đã xóa",
+				"restored": "Đã khôi phục công việc",
+				"items": {
+					"pricing": {
+						"title": "Cập nhật bảng giá",
+						"detail": "kèm 2 công việc con",
+						"time": "2 phút trước",
+						"purge": "13 thg 11"
+					},
+					"banner": {
+						"title": "Gỡ banner cookie cũ",
+						"time": "hôm qua",
+						"purge": "12 thg 11"
+					},
+					"legacy": {
+						"title": "Ngừng dùng giao diện blog cũ",
+						"time": "6 ngày trước",
+						"purge": "7 thg 11"
+					}
+				}
+			},
+			"integrations": {
+				"title": "Tích hợp",
+				"subtitle": "Kết nối Margaya với những công cụ nhóm bạn đang dùng.",
+				"connect": "Kết nối",
+				"connected": "Đã kết nối",
+				"builtIn": "Tích hợp sẵn",
+				"channel": "#launch",
+				"items": {
+					"github": {
+						"name": "GitHub",
+						"detail": "Đồng bộ issue hai chiều"
+					},
+					"gitea": {
+						"name": "Gitea",
+						"detail": "Issue, pull request, webhook"
+					},
+					"slack": {
+						"name": "Slack",
+						"detail": "Cập nhật công việc trong kênh"
+					},
+					"discord": {
+						"name": "Discord",
+						"detail": "Cập nhật công việc trong kênh"
+					},
+					"telegram": {
+						"name": "Telegram",
+						"detail": "Cập nhật trong nhóm chat hoặc chủ đề"
+					},
+					"mattermost": {
+						"name": "Mattermost",
+						"detail": "Cập nhật công việc trong kênh"
+					},
+					"ntfy": {
+						"name": "ntfy",
+						"detail": "Thông báo của bạn dưới dạng push"
+					},
+					"gotify": {
+						"name": "Gotify",
+						"detail": "Thông báo của bạn dưới dạng push"
+					},
+					"webhooks": {
+						"name": "Webhook",
+						"detail": "JSON có chữ ký tới mọi endpoint"
+					},
+					"api": {
+						"name": "REST API",
+						"detail": "Mô tả bằng OpenAPI"
+					},
+					"mcp": {
+						"name": "MCP",
+						"detail": "Công cụ cho AI agent"
+					}
+				}
+			},
+			"api": {
+				"title": "Tạo công việc",
+				"host": "https://margaya.example.com",
+				"taskTitle": "Công bố danh sách kiểm tra ra mắt",
+				"response": "200 OK · trả về công việc vừa tạo",
+				"copy": "Sao chép",
+				"copied": "Đã sao chép",
+				"reference": "Mở tài liệu tham khảo API"
 			},
 			"mcp": {
 				"agent": "Tác tử",
 				"connected": "Đã kết nối với Margaya qua MCP",
 				"placeholder": "Hỏi agent…",
-				"prompt": "Tạo ba công việc cho danh sách kiểm tra ra mắt",
-				"reply": "Xong. Ba công việc đã nằm trong Website, ở mục Cần làm.",
 				"send": "Gửi",
-				"tasks": {
-					"announcement": "Viết thông báo ra mắt",
-					"monitoring": "Thiết lập giám sát trang trạng thái",
-					"pressKit": "Chuẩn bị bộ tài liệu báo chí"
-				},
+				"prompt": "Tạo ba công việc cho danh sách kiểm tra ra mắt",
 				"tool": "create_task",
 				"toolDone": "Xong",
-				"via": "qua MCP"
-			},
-			"modules": {
-				"gallery": "Thư viện",
-				"items": {
-					"api": {
-						"dates": "1 thg 10 – 12 thg 12",
-						"name": "API công khai v2"
-					},
-					"billing": {
-						"dates": "22 thg 9 – 14 thg 11",
-						"name": "Làm mới hệ thống thanh toán"
-					},
-					"docs": {
-						"dates": "7 thg 7 – 26 thg 9",
-						"name": "Trang tài liệu"
-					},
-					"onboarding": {
-						"dates": "Bắt đầu 20 thg 10",
-						"name": "Onboarding trên di động"
-					},
-					"roles": {
-						"dates": "Chưa có ngày",
-						"name": "Vai trò tùy chỉnh"
-					},
-					"search": {
-						"dates": "4 thg 8 – 31 thg 10",
-						"name": "Tìm kiếm"
-					}
-				},
-				"list": "Danh sách",
-				"newModule": "Mô-đun mới",
-				"statuses": {
-					"backlog": "Backlog",
-					"cancelled": "Đã hủy",
-					"completed": "Đã hoàn thành",
-					"in-progress": "Đang thực hiện",
-					"paused": "Tạm dừng",
-					"planned": "Đã lên kế hoạch"
-				}
-			},
-			"palette": {
-				"empty": "Không tìm thấy kết quả.",
-				"footer": {
-					"navigate": "Di chuyển",
-					"open": "Mở"
-				},
-				"groups": {
-					"commands": "Lệnh",
-					"suggestions": "Gợi ý",
-					"thisTask": "Công việc này"
-				},
-				"items": {
-					"assignees": "Đổi người được giao…",
-					"createTask": "Tạo công việc",
-					"darkTheme": "Giao diện tối",
-					"home": "Trang chủ",
-					"inbox": "Đi tới Hộp thư đến",
-					"labels": "Đổi nhãn…",
-					"myWork": "Công việc của bạn",
-					"newSticky": "Ghi chú nhanh mới",
-					"priority": "Đổi mức ưu tiên…",
-					"shortcuts": "Phím tắt",
-					"status": "Đổi trạng thái…"
-				},
-				"placeholder": "Tìm kiếm hoặc chuyển tới…",
-				"placeholderActions": "Chạy một thao tác…",
-				"prefixes": {
-					"actions": "Thao tác",
-					"people": "Mọi người",
-					"places": "Địa điểm",
-					"tasks": "Công việc"
-				},
-				"statusPicker": "Đổi trạng thái…",
-				"taskDescription": "Khách truy cập nên tìm được câu trả lời mà không phải rời trung tâm trợ giúp. Hãy lập chỉ mục các bài viết và hiển thị kết quả phù hợp nhất ngay khi họ gõ.",
-				"toast": "Đã đổi trạng thái",
-				"typed": "> trạng thái"
-			},
-			"planning": {
-				"doneOfScope": "Xong {{done}}/{{scope}}",
-				"estimate": "Ước tính",
-				"groups": {
-					"backlog": "Backlog",
-					"completed": "Đã hoàn thành",
-					"started": "Đã bắt đầu",
-					"unstarted": "Chưa bắt đầu"
-				},
-				"points": "{{value}} điểm",
-				"pointsTotal": "{{completed}} / {{total}} điểm",
-				"sections": {
-					"cycles": "Chu kỳ",
-					"intake": "Tiếp nhận",
-					"modules": "Mô-đun",
-					"tasks": "Công việc"
-				}
-			},
-			"publicBoard": {
-				"badge": "Công khai",
-				"cancel": "Hủy",
-				"close": "Đóng",
-				"columns": {
-					"inProgress": "Đang thực hiện",
-					"planned": "Đã lên kế hoạch",
-					"shipped": "Đã phát hành"
-				},
-				"description": "Những gì chúng tôi sắp xây dựng. Hãy bình chọn cho điều bạn quan tâm.",
-				"detailsLabel": "Chi tiết",
-				"detailsPlaceholder": "Thêm bối cảnh, các bước hoặc ví dụ (không bắt buộc)",
-				"dialogTitle": "Gửi yêu cầu tới {{project}}",
-				"downvote": "Không ủng hộ ({{count}})",
-				"myRequests": "Yêu cầu của tôi",
-				"note": "Nhóm sẽ xem xét yêu cầu trước khi đưa lên bảng.",
-				"poweredBy": "Vận hành bởi Margaya",
-				"search": "Tìm công việc",
-				"send": "Gửi yêu cầu",
-				"sent": "Đã gửi yêu cầu",
-				"submit": "Gửi yêu cầu",
+				"reply": "Xong. Ba công việc đã nằm trong Website, ở mục Cần làm.",
+				"via": "qua MCP",
 				"tasks": {
-					"commentHooks": "Webhook cho bình luận mới",
-					"darkMode": "Chế độ tối cho tài liệu",
-					"export": "Xuất CSV cho báo cáo",
-					"offline": "Chế độ ngoại tuyến trên ứng dụng di động",
-					"search": "Tìm kiếm nhanh hơn trên mọi dự án",
-					"sso": "Đăng nhập một lần (SSO)"
-				},
-				"title": "Lộ trình Website",
-				"titleLabel": "Tiêu đề",
-				"titlePlaceholder": "Nhóm cần biết điều gì?",
-				"typed": "Xuất bảng dạng PDF",
-				"upvote": "Ủng hộ ({{count}})",
-				"votes": "Bình chọn"
-			},
-			"trash": {
-				"deletedBy": "{{name}} đã xóa {{time}}",
-				"empty": "Không có công việc đã xóa",
-				"emptyTrash": "Dọn sạch thùng rác",
-				"items": {
-					"banner": {
-						"purge": "12 thg 11",
-						"time": "hôm qua",
-						"title": "Gỡ banner cookie cũ"
-					},
-					"legacy": {
-						"purge": "7 thg 11",
-						"time": "6 ngày trước",
-						"title": "Ngừng dùng giao diện blog cũ"
-					},
-					"pricing": {
-						"detail": "kèm 2 công việc con",
-						"purge": "13 thg 11",
-						"time": "2 phút trước",
-						"title": "Cập nhật bảng giá"
-					}
-				},
-				"nav": {
-					"features": "Tính năng",
-					"general": "Chung",
-					"integrations": "Tích hợp",
-					"trash": "Đã xóa gần đây",
-					"visibility": "Quyền xem",
-					"workflow": "Quy trình"
-				},
-				"purgeOn": "Sẽ bị xóa vĩnh viễn vào {{date}}",
-				"restore": "Khôi phục",
-				"restored": "Đã khôi phục công việc",
-				"search": "Tìm công việc đã xóa",
-				"settings": "Cài đặt",
-				"subtitle": "Công việc đã xóa nằm ở đây cho đến khi bị xóa vĩnh viễn. Khôi phục một công việc sẽ đưa trở lại cả các công việc con bị xóa cùng nó.",
-				"title": "Đã xóa gần đây"
-			},
-			"viewCalendar": {
-				"modeLabel": "Chế độ lịch",
-				"month": "Tháng",
-				"monthLabel": "Tháng 10 năm 2026",
-				"next": "Sau",
-				"previous": "Trước",
-				"today": "Hôm nay",
-				"week": "Tuần",
-				"weekdays": {
-					"fri": "T6",
-					"mon": "T2",
-					"sat": "T7",
-					"sun": "CN",
-					"thu": "T5",
-					"tue": "T3",
-					"wed": "T4"
-				},
-				"weekends": "Hiện cuối tuần",
-				"weekLabel": "12 thg 10 – 18 thg 10, 2026"
-			},
-			"viewGantt": {
-				"conflict": "Xung đột phụ thuộc",
-				"month": "Tháng",
-				"periodEndMonth": "– 10 thg 1, 2027",
-				"periodEndQuarter": "– 11 thg 4, 2027",
-				"periodEndWeek": "– 8 thg 11, 2026",
-				"periodStart": "12 thg 10, 2026",
-				"quarter": "Quý",
-				"range": "{{start}} – {{end}}",
-				"search": "Tìm công việc…",
-				"taskHeader": "Công việc",
-				"today": "Hôm nay",
-				"week": "Tuần",
-				"zoomLabel": "Thu phóng"
-			},
-			"viewList": {
-				"actions": "Thao tác",
-				"clearSelection": "Bỏ chọn",
-				"moveToBacklog": "Chuyển vào backlog",
-				"select": "Chọn {{key}}",
-				"selected": "Đã chọn {{number}}",
-				"setDueDate": "Đặt ngày đến hạn"
-			},
-			"views": {
-				"cycle": "Chu kỳ 14",
-				"date": "{{day}} {{month}}",
-				"layout": {
-					"board": "Bảng",
-					"label": "Bố cục",
-					"list": "Danh sách"
-				},
-				"months": {
-					"nov": "thg 11",
-					"oct": "thg 10",
-					"sep": "thg 9"
-				},
-				"projectKey": "WEB",
-				"tasks": {
-					"a11y": "Sửa thứ tự focus trong hộp thoại",
-					"avatars": "Tải lên ảnh hồ sơ",
-					"invoices": "Xuất hóa đơn dạng CSV",
-					"latency": "Giảm thời gian tải dashboard",
-					"onboarding": "Hoàn thiện danh sách kiểm tra onboarding",
-					"release": "Viết ghi chú phát hành 2.4",
-					"search": "Thêm tìm kiếm cho trung tâm trợ giúp",
-					"sitemap": "Tạo sitemap",
-					"tokens": "Xoay vòng token API"
+					"announcement": "Viết thông báo ra mắt",
+					"pressKit": "Chuẩn bị bộ tài liệu báo chí",
+					"monitoring": "Thiết lập giám sát trang trạng thái"
 				}
-			},
-			"viewSpreadsheet": {
-				"columns": {
-					"assignees": "Người được giao",
-					"cycle": "Chu kỳ",
-					"dueDate": "Ngày đến hạn",
-					"labels": "Nhãn",
-					"priority": "Mức ưu tiên",
-					"status": "Trạng thái"
-				},
-				"priorityPicker": "Đổi mức ưu tiên…",
-				"select": "Chọn {{key}}",
-				"task": "Công việc"
-			},
-			"yourWork": {
-				"due": {
-					"later": "24 thg 10",
-					"overdue": "12 thg 10",
-					"today": "Hôm nay",
-					"tomorrow": "Ngày mai"
-				},
-				"tabs": {
-					"assigned": "Được giao",
-					"created": "Đã tạo",
-					"subscribed": "Đã đăng ký",
-					"summary": "Tổng quan"
-				},
-				"tasks": {
-					"cache": "Lưu cache danh sách dự án trên máy chủ",
-					"contrast": "Kiểm tra độ tương phản màu trong cài đặt",
-					"export": "Thêm xuất CSV cho báo cáo",
-					"invoices": "Xuất hóa đơn dạng PDF",
-					"onboarding": "Viết danh sách kiểm tra onboarding",
-					"redirect": "Sửa lỗi chuyển hướng đăng nhập",
-					"release": "Soạn ghi chú phát hành tháng 10",
-					"roles": "Vai trò tùy chỉnh: ma trận quyền",
-					"webhooks": "Thử lại webhook bị lỗi",
-					"weeks": "Hiển thị số tuần trên lịch",
-					"demo": "Chuẩn bị demo chu kỳ",
-					"retention": "Đặt thời hạn lưu nhật ký kiểm tra",
-					"shortcuts": "Viết tài liệu phím tắt phân loại"
-				},
-				"title": "Công việc của bạn"
 			},
 			"ask": {
 				"title": "Hỏi AI",
@@ -9986,210 +10024,143 @@
 					"pricing": "Cập nhật trang bảng giá",
 					"mobileMenu": "Sửa menu trên di động"
 				}
+			},
+			"jira": {
+				"title": "Nhập từ Jira",
+				"source": "Jira (tệp CSV xuất)",
+				"steps": {
+					"upload": "Tải lên",
+					"map": "Ánh xạ",
+					"import": "Nhập"
+				},
+				"dropHint": "Kéo và thả tệp CSV xuất từ Jira vào đây",
+				"selectFile": "Chọn tệp",
+				"limits": "Tối đa 5 MB và 5.000 issue mỗi tệp.",
+				"fileName": "jira-export.csv",
+				"issueCount": "42 issue",
+				"contents": "18 bình luận, 6 công việc con, 4 liên kết issue",
+				"statusesTitle": "Trạng thái",
+				"jiraStatus": "Trạng thái Jira",
+				"column": "Cột",
+				"statuses": {
+					"open": {
+						"name": "Mở",
+						"meta": "14 issue"
+					},
+					"inProgress": {
+						"name": "Đang thực hiện",
+						"meta": "9 issue"
+					},
+					"review": {
+						"name": "Xem xét mã",
+						"meta": "5 issue"
+					},
+					"done": {
+						"name": "Hoàn thành",
+						"meta": "14 issue"
+					}
+				},
+				"next": "Tiếp",
+				"back": "Quay lại",
+				"cancel": "Hủy",
+				"importAction": "Nhập 42 issue",
+				"importing": "Đang nhập 42 issue…",
+				"result": "Đã nhập 42 công việc",
+				"extras": "Kèm theo 18 bình luận, 6 công việc con và 4 liên kết issue.",
+				"done": "Xong"
+			},
+			"publicBoard": {
+				"title": "Lộ trình Website",
+				"badge": "Công khai",
+				"description": "Những gì chúng tôi sắp xây dựng. Hãy bình chọn cho điều bạn quan tâm.",
+				"search": "Tìm công việc",
+				"submit": "Gửi yêu cầu",
+				"poweredBy": "Vận hành bởi Margaya",
+				"columns": {
+					"planned": "Đã lên kế hoạch",
+					"inProgress": "Đang thực hiện",
+					"shipped": "Đã phát hành"
+				},
+				"tasks": {
+					"sso": "Đăng nhập một lần (SSO)",
+					"offline": "Chế độ ngoại tuyến trên ứng dụng di động",
+					"export": "Xuất CSV cho báo cáo",
+					"commentHooks": "Webhook cho bình luận mới",
+					"darkMode": "Chế độ tối cho tài liệu",
+					"search": "Tìm kiếm nhanh hơn trên mọi dự án"
+				},
+				"votes": "Bình chọn",
+				"upvote": "Ủng hộ ({{count}})",
+				"downvote": "Không ủng hộ ({{count}})",
+				"close": "Đóng",
+				"dialogTitle": "Gửi yêu cầu tới {{project}}",
+				"titleLabel": "Tiêu đề",
+				"titlePlaceholder": "Nhóm cần biết điều gì?",
+				"detailsLabel": "Chi tiết",
+				"detailsPlaceholder": "Thêm bối cảnh, các bước hoặc ví dụ (không bắt buộc)",
+				"note": "Nhóm sẽ xem xét yêu cầu trước khi đưa lên bảng.",
+				"cancel": "Hủy",
+				"send": "Gửi yêu cầu",
+				"sent": "Đã gửi yêu cầu",
+				"typed": "Xuất bảng dạng PDF",
+				"myRequests": "Yêu cầu của tôi"
+			},
+			"plant": {
+				"place": "Xưởng sản xuất",
+				"site": "Nhà máy 1",
+				"live": "Trực tiếp",
+				"order": {
+					"number": "WO-00042",
+					"due": "Hạn thứ Sáu",
+					"item": "Giá đỡ, thép",
+					"operation": "Hàn · Ô hàn 2",
+					"progress": "{{done}}/{{total}} đạt",
+					"report": "Báo cáo 10 đạt",
+					"pause": "Tạm dừng"
+				},
+				"stock": {
+					"title": "Tồn kho",
+					"lot": "Lô L-2412-07 · Kệ B-03",
+					"inStock": "{{count}} trong kho"
+				},
+				"centers": {
+					"title": "Trung tâm sản xuất",
+					"names": {
+						"press": "Máy dập 4",
+						"weld": "Ô hàn 2",
+						"paint": "Dây chuyền sơn",
+						"cnc": "CNC 2"
+					},
+					"states": {
+						"running": "Đang chạy",
+						"idle": "Chờ việc",
+						"down": "Dừng máy"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2: trục chính dừng",
+					"by": "Mở từ tín hiệu của máy, vừa xong"
+				},
+				"toast": "Đã báo cáo 10 sản phẩm đạt và nhập kho",
+				"queue": {
+					"title": "Tiếp theo tại Ô hàn 2",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "Khung, phía sau",
+							"start": "Bắt đầu 13:30"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "Tấm bản lề",
+							"start": "Bắt đầu 15:10"
+						}
+					}
+				}
 			}
 		},
 		"home": {
-			"automate": {
-				"description": "Tích hợp chat và Git, webhook, REST API có tài liệu đầy đủ, MCP cho agent và nhập dữ liệu từ Jira.",
-				"eyebrow": "Tự động hóa và kết nối",
-				"title": "Kết nối Margaya với những công cụ bạn đang dùng."
-			},
-			"docs": {
-				"description": "Cùng viết theo thời gian thực, chèn khối bằng dấu gạch chéo và nhắc đến công việc ngay trong văn bản.",
-				"eyebrow": "Tài liệu",
-				"title": "Trang tài liệu nằm ngay cạnh công việc."
-			},
-			"facts": {
-				"api": {
-					"detail": "REST với OpenAPI",
-					"title": "API và MCP"
-				},
-				"label": "Margaya trong nháy mắt",
-				"languages": {
-					"detail": "Giao diện đã được dịch",
-					"title": "20 ngôn ngữ"
-				},
-				"openSource": {
-					"detail": "Giấy phép AGPL-3.0",
-					"title": "Mã nguồn mở"
-				},
-				"selfHosted": {
-					"detail": "Docker hoặc Helm",
-					"title": "Tự lưu trữ"
-				},
-				"singleServer": {
-					"detail": "Redis là tùy chọn",
-					"title": "Một máy chủ là đủ"
-				},
-				"ai": {
-					"title": "AI theo cách của bạn",
-					"detail": "Tắt theo mặc định, dùng mô hình của riêng bạn"
-				}
-			},
-			"faq": {
-				"eyebrow": "Câu hỏi thường gặp",
-				"items": {
-					"api": {
-						"answer": "Mỗi phiên bản đều có REST API được mô tả bằng OpenAPI, cùng khóa API và webhook gửi đi. Endpoint MCP tích hợp sẵn cho phép AI agent đọc và cập nhật công việc dưới danh nghĩa người đã phê duyệt chúng.",
-						"question": "Có API không, và nó có hoạt động với AI agent không?"
-					},
-					"cost": {
-						"answer": "Tự lưu trữ Margaya theo giấy phép AGPL-3.0 hoàn toàn miễn phí, với mọi tính năng. Các doanh nghiệp cần dùng mà không chịu các điều kiện của AGPL, chẳng hạn để giữ kín các thay đổi, có thể mua giấy phép thương mại.",
-						"question": "Chi phí là bao nhiêu?"
-					},
-					"data": {
-						"answer": "Bạn. Margaya chỉ chạy trên máy chủ của riêng bạn, nên không có gì rời khỏi hạ tầng của bạn và chúng tôi không nhận bất kỳ dữ liệu nào từ đó. Bạn có thể xuất công việc ra CSV, Excel hoặc JSON bất cứ lúc nào.",
-						"question": "Ai sở hữu dữ liệu của tôi?"
-					},
-					"jira": {
-						"answer": "Có. Nhập tệp CSV mà Jira xuất ra, rồi ánh xạ trạng thái, mức ưu tiên và người dùng vào dự án của bạn. Margaya không bao giờ kết nối tới trang Jira của bạn, nên không cần token Jira. Tính năng nhập CSV chung hỗ trợ các công cụ khác.",
-						"question": "Tôi có thể chuyển công việc từ Jira sang không?"
-					},
-					"languages": {
-						"answer": "Giao diện có sẵn bằng 20 ngôn ngữ, và mỗi người có thể tự chọn ngôn ngữ của mình.",
-						"question": "Ứng dụng hỗ trợ những ngôn ngữ nào?"
-					},
-					"license": {
-						"answer": "GNU AGPL-3.0. Bạn có thể dùng, chỉnh sửa và lưu trữ Margaya miễn phí. Nếu bạn sửa đổi và cho người khác dùng nó qua mạng, bạn công bố các thay đổi của mình theo cùng giấy phép đó. Để dùng Margaya mà không chịu các điều kiện này, chẳng hạn để giữ kín các thay đổi hoặc tích hợp nó vào một sản phẩm đóng, bạn có thể mua giấy phép thương mại. Đăng nhập một lần (SSO), nhật ký kiểm tra, API và MCP đều có trong bản mã nguồn mở.",
-						"question": "Margaya dùng giấy phép nào?"
-					},
-					"redis": {
-						"answer": "Không. Một máy chủ đơn chạy tốt mà không cần Redis. Redis là tùy chọn và chỉ cần khi bạn chạy nhiều phiên bản API và muốn cập nhật thời gian thực đến được từng phiên bản.",
-						"question": "Tôi có cần Redis hay dịch vụ bổ sung nào khác không?"
-					},
-					"selfHost": {
-						"answer": "Có. Chạy bằng Docker Compose trên một máy chủ, hoặc trên Kubernetes với Helm chart chính thức. Bạn cần một container ứng dụng và một cơ sở dữ liệu PostgreSQL. Hướng dẫn cài đặt đề cập đến biến môi trường, lưu trữ và reverse proxy.",
-						"question": "Tôi có thể tự lưu trữ Margaya không?"
-					},
-					"ai": {
-						"question": "Margaya có AI không, và AI có bật sẵn không?",
-						"answer": "Có, và không. Hỏi AI, chế độ Xây dựng, hỗ trợ viết, gợi ý phân loại và tác tử AI đều được tích hợp sẵn, nhưng luôn tắt cho đến khi quản trị viên phiên bản kết nối một mô hình và không gian làm việc bật AI. Mọi thay đổi AI đề xuất đều được hiển thị cho bạn trước và có thể hoàn tác."
-					},
-					"aiData": {
-						"question": "Tôi có thể dùng mô hình AI nào, và dữ liệu của tôi đi đâu?",
-						"answer": "Dùng Claude, hoặc bất kỳ mô hình tương thích OpenAI nào bạn tự chạy, như Ollama hay vLLM. Ở chế độ chỉ cục bộ, không có gì rời khỏi mạng của bạn. Margaya chỉ gửi những gì người hỏi vốn đã xem được, không lưu prompt hay câu trả lời trừ khi bạn bật lịch sử trên máy chủ, và ghi lại số lượt sử dụng để tính ngân sách."
-					},
-					"manufacturing": {
-						"question": "Tôi có thể vận hành một nhà máy bằng Margaya không?",
-						"answer": "Có. Một không gian làm việc có thể bật từng ứng dụng cho mặt hàng, tồn kho, mua hàng, sản xuất, chất lượng, bảo trì, bán hàng và dịch vụ. Tất cả dùng chung công việc, trang, đăng nhập và quyền. Nhóm không sản xuất gì sẽ không bao giờ thấy chúng."
-					}
-				},
-				"title": "Câu hỏi, trả lời thẳng thắn"
-			},
-			"finalCta": {
-				"description": "Chạy Margaya trên máy chủ của riêng bạn ngay hôm nay, miễn phí và mã nguồn mở theo giấy phép AGPL-3.0.",
-				"note": "Nếu bạn cần dùng Margaya mà không chịu các điều kiện của AGPL, có sẵn giấy phép thương mại.",
-				"primary": "Tự cài đặt",
-				"secondary": "Đọc tài liệu",
-				"title": "Dành thời gian cho công việc, không phải cho công cụ."
-			},
-			"manufacturing": {
-				"eyebrow": "Margaya cho sản xuất",
-				"title": "Điều hành nhà máy từ cùng một nơi.",
-				"description": "Bật các ứng dụng nhà máy khi bạn cần. Lập kế hoạch công việc, sản xuất tại xưởng, theo dõi tồn kho và lô, kiểm soát chất lượng và máy móc, đồng thời bán và bảo hành những gì bạn làm ra. Tất cả trên máy chủ của riêng bạn.",
-				"cta": "Đọc hướng dẫn sản xuất",
-				"items": {
-					"plan": {
-						"title": "Lập kế hoạch",
-						"body": "Mặt hàng cùng linh kiện và công đoạn trở thành lệnh sản xuất, được lập kế hoạch theo số giờ thực tế của từng trung tâm sản xuất."
-					},
-					"make": {
-						"title": "Sản xuất",
-						"body": "Công nhân vận hành bắt đầu, báo cáo và hoàn thành công việc trên điện thoại, máy tính bảng hoặc màn hình dùng chung, với hướng dẫn từng bước."
-					},
-					"stock": {
-						"title": "Tồn kho và lô",
-						"body": "Nhận, di chuyển và kiểm đếm hàng tồn, đồng thời truy xuất mọi lô và số sê-ri từ nhà cung cấp đến khách hàng."
-					},
-					"quality": {
-						"title": "Chất lượng",
-						"body": "Ghi lại sự cố, tạm giữ vật tư bị ảnh hưởng và giữ cho dụng cụ đo luôn được hiệu chuẩn."
-					},
-					"maintenance": {
-						"title": "Bảo trì",
-						"body": "Khắc phục sự cố nhanh, lập kế hoạch bảo trì phòng ngừa và xem máy nào đang dừng ngay lúc này."
-					},
-					"sell": {
-						"title": "Bán hàng và dịch vụ",
-						"body": "Báo giá, nhận đơn, giao hàng và xuất hóa đơn, sau đó sửa chữa và bảo dưỡng những gì khách hàng của bạn đang dùng."
-					},
-					"live": {
-						"title": "Màn hình xưởng trực tiếp",
-						"body": "Bảng, bảng điều khiển và màn hình treo tường thay đổi ngay khi có người báo cáo công việc hoặc một máy dừng lại."
-					},
-					"models": {
-						"title": "Mô hình 3D",
-						"body": "Mở tệp STEP và các tệp CAD khác trên trình duyệt, kiểm tra khối lượng và kích thước, rồi lập định mức vật tư từ các chi tiết."
-					},
-					"ai": {
-						"title": "AI tùy chọn",
-						"body": "Tắt cho đến khi bạn bật cho một ứng dụng. AI soạn nháp từ tài liệu và kế hoạch của bạn, và mọi thay đổi đều do một người phê duyệt."
-					},
-					"server": {
-						"title": "Trên máy chủ của riêng bạn",
-						"body": "Bản vẽ, giá và dữ liệu sản xuất ở lại với bạn. Chi phí chỉ hiển thị với những người được phép xem."
-					}
-				},
-				"scene": {
-					"caption": "Xưởng sản xuất trực tiếp: báo cáo sản phẩm là chúng vào kho ngay. Một máy dừng và một lệnh bảo trì được mở.",
-					"description": "Màn hình xưởng của Nhà máy 1. Một công nhân báo cáo 10 sản phẩm đạt trên lệnh sản xuất WO-00042, nên lệnh hiển thị 42 trên 50 đạt và tồn kho tăng từ 120 lên 130. Sau đó máy CNC 2 tự dừng, trạng thái chuyển sang Dừng máy và lệnh bảo trì MO-00017 xuất hiện."
-				},
-				"demo": {
-					"place": "Xưởng sản xuất",
-					"site": "Nhà máy 1",
-					"live": "Trực tiếp",
-					"order": {
-						"number": "WO-00042",
-						"due": "Hạn thứ Sáu",
-						"item": "Giá đỡ, thép",
-						"operation": "Hàn · Ô hàn 2",
-						"progress": "{{done}}/{{total}} đạt",
-						"report": "Báo cáo 10 đạt",
-						"pause": "Tạm dừng"
-					},
-					"stock": {
-						"title": "Tồn kho",
-						"lot": "Lô L-2412-07 · Kệ B-03",
-						"inStock": "{{count}} trong kho"
-					},
-					"centers": {
-						"title": "Trung tâm sản xuất",
-						"names": {
-							"press": "Máy dập 4",
-							"weld": "Ô hàn 2",
-							"paint": "Dây chuyền sơn",
-							"cnc": "CNC 2"
-						},
-						"states": {
-							"running": "Đang chạy",
-							"idle": "Chờ việc",
-							"down": "Dừng máy"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2: trục chính dừng",
-						"by": "Mở từ tín hiệu của máy, vừa xong"
-					},
-					"toast": "Đã báo cáo 10 sản phẩm đạt và nhập kho",
-					"queue": {
-						"title": "Tiếp theo tại Ô hàn 2",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "Khung, phía sau",
-								"start": "Bắt đầu 13:30"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "Tấm bản lề",
-								"start": "Bắt đầu 15:10"
-							}
-						}
-					}
-				},
-				"tour": "Xem những gì có sẵn"
-			},
 			"hero": {
 				"title": "Lên kế hoạch công việc.",
 				"titleAccent": "Bỏ qua việc vặt.",
@@ -10197,382 +10168,474 @@
 				"primaryCta": "Bắt đầu",
 				"secondaryCta": "Tự lưu trữ"
 			},
-			"insight": {
-				"description": "Dựng biểu đồ từ công việc, theo dõi nhật ký kiểm tra và khôi phục mọi thứ từ thùng rác.",
-				"eyebrow": "Thông tin và tin cậy",
-				"title": "Xem điều gì đã thay đổi, và hoàn tác điều không nên xảy ra."
-			},
-			"keyboard": {
-				"description": "Nhấn Ctrl K để tìm kiếm, chuyển trang và chạy lệnh. Phần còn lại chỉ cần một phím.",
-				"eyebrow": "Ưu tiên bàn phím",
-				"title": "Mọi thứ chỉ cách một phím tắt.",
-				"groups": {
-					"commandBar": "Trong thanh lệnh",
-					"create": "Tạo mới",
-					"general": "Chung",
-					"navigate": "Di chuyển",
-					"task": "Công việc đang mở",
-					"views": "Đổi bố cục"
+			"facts": {
+				"label": "Margaya trong nháy mắt",
+				"openSource": {
+					"title": "Mã nguồn mở",
+					"detail": "Giấy phép AGPL-3.0"
 				},
-				"items": {
-					"actions": "Chạy một thao tác",
-					"assignees": "Đổi người được giao",
-					"assignSelf": "Tự nhận hoặc bỏ nhận việc",
+				"selfHosted": {
+					"title": "Tự lưu trữ",
+					"detail": "Docker hoặc Helm"
+				},
+				"languages": {
+					"title": "20 ngôn ngữ",
+					"detail": "Giao diện đã được dịch"
+				},
+				"api": {
+					"title": "API và MCP",
+					"detail": "REST với OpenAPI"
+				}
+			},
+			"views": {
+				"eyebrow": "Chế độ xem",
+				"title": "Một dự án, năm góc nhìn.",
+				"description": "Bảng, danh sách, bảng tính, lịch và Gantt dùng chung một bộ công việc, nên đổi chế độ xem không bao giờ phải sao chép công việc.",
+				"tabsLabel": "Bố cục dự án",
+				"tabs": {
 					"board": "Bảng",
-					"calendar": "Lịch",
-					"capture": "Thêm công việc trên bảng hoặc danh sách",
-					"createProject": "Tạo dự án",
-					"createTask": "Tạo công việc",
-					"dueDate": "Đổi ngày đến hạn",
-					"gantt": "Gantt",
-					"help": "Hiện tất cả phím tắt",
-					"home": "Đi tới Trang chủ",
-					"inbox": "Mở hộp thư đến",
-					"labels": "Đổi nhãn",
 					"list": "Danh sách",
-					"myWork": "Đi tới Công việc của bạn",
-					"next": "Công việc tiếp theo",
-					"open": "Mở công việc đang chọn",
-					"palette": "Mở thanh lệnh",
-					"panel": "Hiện hoặc ẩn bảng bên",
-					"people": "Tìm một người",
-					"places": "Chuyển tới một nơi",
-					"previous": "Công việc trước đó",
-					"priority": "Đổi mức ưu tiên",
-					"search": "Tìm kiếm",
-					"select": "Chọn công việc đang trỏ tới",
 					"spreadsheet": "Bảng tính",
-					"status": "Đổi trạng thái",
-					"tasks": "Tìm công việc theo mã hoặc tiêu đề",
-					"ask": "Mở Hỏi AI"
-				},
-				"modifier": "Ctrl",
-				"shortcutsLabel": "Phím tắt",
-				"then": "rồi"
+					"calendar": "Lịch",
+					"gantt": "Gantt"
+				}
 			},
-			"nav": {
-				"closeMenu": "Đóng menu",
-				"docs": "Tài liệu",
-				"features": "Tính năng",
-				"getStarted": "Bắt đầu",
-				"github": "GitHub",
-				"home": "Trang chủ Margaya",
+			"plan": {
+				"eyebrow": "Lập kế hoạch",
+				"title": "Chu kỳ, mô-đun và ước tính, khi bạn cần.",
+				"description": "Gom công việc theo khung thời gian và chủ đề, theo dõi tiến độ ngay khi nó diễn ra. Công việc thường ngày vẫn nhẹ nhàng như trước."
+			},
+			"ai": {
+				"eyebrow": "AI",
+				"title": "Hãy hỏi. Để nó xây dựng. Bạn xác nhận.",
+				"description": "Hỏi AI trả lời dựa trên công việc đang diễn ra, kèm biểu đồ và những công việc nó đã dùng. Chế độ Xây dựng biến một yêu cầu thành các thay đổi để bạn xem lại và xác nhận, còn các tác tử nhận việc như một đồng đội."
+			},
+			"ownIt": {
+				"eyebrow": "Làm chủ",
+				"title": "Máy chủ của bạn, dữ liệu của bạn, luật chơi của bạn.",
+				"description": "Margaya chạy dưới dạng một container ứng dụng bên cạnh PostgreSQL. Bắt đầu trên một máy duy nhất và mở rộng khi cần, với mọi tính năng có trong bản mã nguồn mở.",
+				"terminalLabel": "Khởi động Margaya bằng Docker Compose",
+				"terminalReady": "Margaya đã sẵn sàng",
 				"items": {
-					"automate": {
-						"description": "Tích hợp, REST API, MCP và nhập từ Jira",
-						"title": "Tự động hóa"
+					"docker": {
+						"title": "Docker Compose",
+						"body": "Một container ứng dụng và PostgreSQL. Một máy chủ nhỏ với 2 GB bộ nhớ là đủ để bắt đầu."
 					},
-					"docs": {
-						"description": "Những trang cùng nhau viết, ngay cạnh công việc",
-						"title": "Tài liệu"
+					"helm": {
+						"title": "Helm chart",
+						"body": "Triển khai lên Kubernetes bằng chart chính thức khi một máy không còn đủ."
 					},
-					"plan": {
-						"description": "Chu kỳ, mô-đun, ước tính và tiếp nhận",
-						"title": "Lập kế hoạch"
+					"redis": {
+						"title": "Redis là tùy chọn",
+						"body": "Chỉ thêm Redis khi bạn chạy nhiều phiên bản API và muốn cập nhật thời gian thực đến được tất cả."
 					},
+					"trash": {
+						"title": "Thùng rác và khôi phục",
+						"body": "Công việc và dự án đã xóa được giữ trong thùng rác 30 ngày, nên một phút lỡ tay không bao giờ là vĩnh viễn."
+					},
+					"audit": {
+						"title": "Nhật ký kiểm tra",
+						"body": "Xem ai đã thay đổi thành viên, vai trò, khóa API và cài đặt, rồi lọc lịch sử hoặc xuất ra CSV."
+					},
+					"license": {
+						"title": "Giấy phép AGPL-3.0",
+						"body": "Mọi tính năng, kể cả đăng nhập một lần (SSO), đều là mã nguồn mở theo giấy phép GNU AGPL-3.0. Nếu bạn cần dùng Margaya mà không chịu các điều kiện của AGPL, có sẵn giấy phép thương mại."
+					},
+					"data": {
+						"title": "Dữ liệu của bạn vẫn là của bạn",
+						"body": "Xuất công việc ra CSV, Excel hoặc JSON bất cứ lúc nào. Một phiên bản tự lưu trữ không gửi gì về cho chúng tôi."
+					}
+				},
+				"cta": "Đọc hướng dẫn cài đặt"
+			},
+			"faq": {
+				"eyebrow": "Câu hỏi thường gặp",
+				"title": "Câu hỏi, trả lời thẳng thắn",
+				"items": {
 					"selfHost": {
-						"description": "Docker, Helm và cơ sở dữ liệu do bạn kiểm soát",
-						"title": "Tự lưu trữ"
+						"question": "Tôi có thể tự lưu trữ Margaya không?",
+						"answer": "Có. Chạy bằng Docker Compose trên một máy chủ, hoặc trên Kubernetes với Helm chart chính thức. Bạn cần một container ứng dụng và một cơ sở dữ liệu PostgreSQL. Hướng dẫn cài đặt đề cập đến biến môi trường, lưu trữ và reverse proxy."
+					},
+					"data": {
+						"question": "Ai sở hữu dữ liệu của tôi?",
+						"answer": "Bạn. Margaya chỉ chạy trên máy chủ của riêng bạn, nên không có gì rời khỏi hạ tầng của bạn và chúng tôi không nhận bất kỳ dữ liệu nào từ đó. Bạn có thể xuất công việc ra CSV, Excel hoặc JSON bất cứ lúc nào."
+					},
+					"cost": {
+						"question": "Chi phí là bao nhiêu?",
+						"answer": "Tự lưu trữ Margaya theo giấy phép AGPL-3.0 hoàn toàn miễn phí, với mọi tính năng. Các doanh nghiệp cần dùng mà không chịu các điều kiện của AGPL, chẳng hạn để giữ kín các thay đổi, có thể mua giấy phép thương mại."
+					},
+					"jira": {
+						"question": "Tôi có thể chuyển công việc từ Jira sang không?",
+						"answer": "Có. Nhập tệp CSV mà Jira xuất ra, rồi ánh xạ trạng thái, mức ưu tiên và người dùng vào dự án của bạn. Margaya không bao giờ kết nối tới trang Jira của bạn, nên không cần token Jira. Tính năng nhập CSV chung hỗ trợ các công cụ khác."
+					},
+					"ai": {
+						"question": "Margaya có AI không, và AI có bật sẵn không?",
+						"answer": "Có, và không. Hỏi AI, chế độ Xây dựng, hỗ trợ viết, gợi ý phân loại và tác tử AI đều được tích hợp sẵn, nhưng luôn tắt cho đến khi quản trị viên phiên bản kết nối một mô hình và không gian làm việc bật AI. Mọi thay đổi AI đề xuất đều được hiển thị cho bạn trước và có thể hoàn tác."
 					},
 					"manufacturing": {
-						"title": "Sản xuất",
-						"description": "Tồn kho, sản xuất, chất lượng, máy móc và bán hàng"
+						"question": "Tôi có thể vận hành một nhà máy bằng Margaya không?",
+						"answer": "Có. Một không gian làm việc có thể bật từng ứng dụng cho mặt hàng, tồn kho, mua hàng, sản xuất, chất lượng, bảo trì, bán hàng và dịch vụ. Tất cả dùng chung công việc, trang, đăng nhập và quyền. Nhóm không sản xuất gì sẽ không bao giờ thấy chúng."
+					}
+				}
+			},
+			"finalCta": {
+				"title": "Dành thời gian cho công việc, không phải cho công cụ.",
+				"description": "Chạy Margaya trên máy chủ của riêng bạn ngay hôm nay, miễn phí và mã nguồn mở theo giấy phép AGPL-3.0.",
+				"primary": "Tự cài đặt",
+				"secondary": "Đọc tài liệu",
+				"note": "Nếu bạn cần dùng Margaya mà không chịu các điều kiện của AGPL, có sẵn giấy phép thương mại."
+			},
+			"placeholder": "Phần này sắp ra mắt.",
+			"prefs": {
+				"label": "Tùy chọn",
+				"language": "Ngôn ngữ",
+				"languageCurrent": "Ngôn ngữ: {{language}}",
+				"theme": "Chủ đề",
+				"themeCurrent": "Chủ đề: {{theme}}",
+				"light": "Sáng",
+				"dark": "Tối",
+				"system": "Theo hệ thống"
+			},
+			"nav": {
+				"label": "Chính",
+				"home": "Trang chủ Margaya",
+				"features": "Tính năng",
+				"docs": "Tài liệu",
+				"github": "GitHub",
+				"signIn": "Đăng nhập",
+				"getStarted": "Bắt đầu",
+				"openMenu": "Mở menu",
+				"closeMenu": "Đóng menu",
+				"menu": "Menu",
+				"items": {
+					"plan": {
+						"title": "Lập kế hoạch",
+						"description": "Chu kỳ, mô-đun, ước tính và tiếp nhận"
 					},
 					"views": {
-						"description": "Bảng, danh sách, bảng tính, lịch và Gantt",
-						"title": "Chế độ xem"
+						"title": "Chế độ xem",
+						"description": "Bảng, danh sách, bảng tính, lịch và Gantt"
+					},
+					"docs": {
+						"title": "Tài liệu",
+						"description": "Những trang cùng nhau viết, ngay cạnh công việc"
+					},
+					"automate": {
+						"title": "Tự động hóa",
+						"description": "Tích hợp, REST API, MCP và nhập từ Jira"
 					},
 					"ai": {
 						"title": "AI",
 						"description": "Hỏi AI, chế độ Xây dựng, hỗ trợ viết và tác tử"
+					},
+					"selfHost": {
+						"title": "Tự lưu trữ",
+						"description": "Docker, Helm và cơ sở dữ liệu do bạn kiểm soát"
+					},
+					"manufacturing": {
+						"title": "Sản xuất",
+						"description": "Tồn kho, sản xuất, chất lượng, máy móc và bán hàng"
 					}
 				},
-				"label": "Chính",
-				"menu": "Menu",
-				"openMenu": "Mở menu",
-				"signIn": "Đăng nhập",
 				"explore": "Khám phá",
 				"featuresIntro": "Bảy chuyến tham quan ngắn về Margaya. Mỗi chuyến có một bản demo trực tiếp để bạn tự thao tác.",
 				"newTab": "(mở trong thẻ mới)",
 				"download": "Tải xuống"
 			},
-			"ownIt": {
-				"cta": "Đọc hướng dẫn cài đặt",
-				"description": "Margaya chạy dưới dạng một container ứng dụng bên cạnh PostgreSQL. Bắt đầu trên một máy duy nhất và mở rộng khi cần, với mọi tính năng có trong bản mã nguồn mở.",
-				"eyebrow": "Làm chủ",
-				"items": {
-					"audit": {
-						"body": "Xem ai đã thay đổi thành viên, vai trò, khóa API và cài đặt, rồi lọc lịch sử hoặc xuất ra CSV.",
-						"title": "Nhật ký kiểm tra"
-					},
-					"data": {
-						"body": "Xuất công việc ra CSV, Excel hoặc JSON bất cứ lúc nào. Một phiên bản tự lưu trữ không gửi gì về cho chúng tôi.",
-						"title": "Dữ liệu của bạn vẫn là của bạn"
-					},
-					"docker": {
-						"body": "Một container ứng dụng và PostgreSQL. Một máy chủ nhỏ với 2 GB bộ nhớ là đủ để bắt đầu.",
-						"title": "Docker Compose"
-					},
-					"helm": {
-						"body": "Triển khai lên Kubernetes bằng chart chính thức khi một máy không còn đủ.",
-						"title": "Helm chart"
-					},
-					"license": {
-						"body": "Mọi tính năng, kể cả đăng nhập một lần (SSO), đều là mã nguồn mở theo giấy phép GNU AGPL-3.0. Nếu bạn cần dùng Margaya mà không chịu các điều kiện của AGPL, có sẵn giấy phép thương mại.",
-						"title": "Giấy phép AGPL-3.0"
-					},
-					"redis": {
-						"body": "Chỉ thêm Redis khi bạn chạy nhiều phiên bản API và muốn cập nhật thời gian thực đến được tất cả.",
-						"title": "Redis là tùy chọn"
-					},
-					"trash": {
-						"body": "Công việc và dự án đã xóa được giữ trong thùng rác 30 ngày, nên một phút lỡ tay không bao giờ là vĩnh viễn.",
-						"title": "Thùng rác và khôi phục"
-					}
-				},
-				"terminalLabel": "Khởi động Margaya bằng Docker Compose",
-				"terminalReady": "Margaya đã sẵn sàng",
-				"title": "Máy chủ của bạn, dữ liệu của bạn, luật chơi của bạn."
-			},
-			"placeholder": "Phần này sắp ra mắt.",
-			"plan": {
-				"description": "Gom công việc theo khung thời gian và chủ đề, theo dõi tiến độ ngay khi nó diễn ra. Công việc thường ngày vẫn nhẹ nhàng như trước.",
-				"eyebrow": "Lập kế hoạch",
-				"title": "Chu kỳ, mô-đun và ước tính, khi bạn cần.",
-				"estimates": {
-					"description": "Điểm, kích cỡ hoặc thời gian. Bật theo từng dự án, chu kỳ và mô-đun sẽ tự cộng dồn cho bạn.",
-					"title": "Ước tính, nếu nhóm bạn dùng đến"
-				}
-			},
-			"publicBoards": {
-				"description": "Chia sẻ công khai một bảng, thu thập yêu cầu và lượt bình chọn mà không cần cấp tài khoản.",
-				"eyebrow": "Bảng công khai",
-				"title": "Để mọi người bình chọn cho điều tiếp theo."
-			},
-			"triage": {
-				"description": "Chấp nhận, từ chối hoặc tạm hoãn yêu cầu và thông báo mà không cần rời hộp thư đến.",
-				"eyebrow": "Phân loại",
-				"title": "Dọn sạch hàng tiếp nhận chỉ bằng bàn phím.",
-				"keys": {
-					"accept": "Chấp nhận vào một cột",
-					"decline": "Từ chối, kèm lý do",
-					"description": "Hàng đợi tiếp nhận hoạt động bằng bàn phím, với cùng các hộp thoại như khi bấm nút.",
-					"duplicate": "Đánh dấu là trùng lặp",
-					"move": "Yêu cầu tiếp theo và trước đó",
-					"open": "Mở công việc",
-					"snooze": "Tạm hoãn để xử lý sau",
-					"title": "Mỗi quyết định một phím"
-				}
-			},
-			"views": {
-				"description": "Bảng, danh sách, bảng tính, lịch và Gantt dùng chung một bộ công việc, nên đổi chế độ xem không bao giờ phải sao chép công việc.",
-				"eyebrow": "Chế độ xem",
-				"title": "Một dự án, năm góc nhìn.",
-				"tabs": {
-					"board": "Bảng",
-					"calendar": "Lịch",
-					"gantt": "Gantt",
-					"list": "Danh sách",
-					"spreadsheet": "Bảng tính"
-				},
-				"tabsLabel": "Bố cục dự án"
-			},
-			"yourDay": {
-				"description": "Tiện ích Trang chủ, ghi chú nhanh, Công việc của bạn và bản tóm tắt hằng ngày giúp bạn luôn nắm rõ hàng đợi của mình.",
-				"eyebrow": "Ngày của bạn",
-				"title": "Bắt đầu từ những gì thuộc về bạn.",
-				"digest": {
-					"description": "Chọn email hằng ngày hoặc hằng tuần về những gì sắp đến hạn và những gì mới, hoặc không nhận gì cả.",
-					"title": "Một bản tóm tắt thay vì cả cơn lũ"
-				}
-			},
-			"prefs": {
-				"dark": "Tối",
-				"label": "Tùy chọn",
-				"language": "Ngôn ngữ",
-				"languageCurrent": "Ngôn ngữ: {{language}}",
-				"light": "Sáng",
-				"system": "Theo hệ thống",
-				"theme": "Chủ đề",
-				"themeCurrent": "Chủ đề: {{theme}}"
-			},
 			"footer": {
-				"company": {
-					"github": "GitHub",
-					"licence": "Giấy phép AGPL-3.0",
-					"commercial": "Giấy phép thương mại",
-					"privacy": "Quyền riêng tư",
-					"terms": "Điều khoản",
-					"freeForever": "Miễn phí mãi mãi",
-					"title": "Công ty"
-				},
-				"copyright": "© {{year}} Margaya",
 				"label": "Chân trang",
 				"mission": "Lên kế hoạch, hoàn thành công việc và làm chủ công cụ bạn dùng để làm việc.",
 				"missionNote": "Margaya là mã nguồn mở theo giấy phép GNU AGPL-3.0. Chạy trên máy chủ của riêng bạn, với mọi tính năng.",
 				"product": {
+					"title": "Sản phẩm",
 					"changelog": "Nhật ký thay đổi",
 					"roadmap": "Lộ trình",
-					"download": "Ứng dụng máy tính",
-					"title": "Sản phẩm"
+					"download": "Ứng dụng máy tính"
 				},
 				"resources": {
-					"api": "Tài liệu tham khảo API",
+					"title": "Tài nguyên",
 					"docs": "Tài liệu",
+					"api": "Tài liệu tham khảo API",
 					"guides": "Hướng dẫn",
-					"press": "Bộ tài liệu báo chí",
-					"title": "Tài nguyên"
+					"press": "Bộ tài liệu báo chí"
 				},
+				"company": {
+					"title": "Công ty",
+					"privacy": "Quyền riêng tư",
+					"terms": "Điều khoản",
+					"freeForever": "Miễn phí mãi mãi",
+					"licence": "Giấy phép AGPL-3.0",
+					"commercial": "Giấy phép thương mại",
+					"github": "GitHub"
+				},
+				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Được tạo ra để tự lưu trữ"
-			},
-			"ai": {
-				"eyebrow": "AI",
-				"title": "Hãy hỏi. Để nó xây dựng. Bạn xác nhận.",
-				"description": "Hỏi AI trả lời dựa trên công việc đang diễn ra, kèm biểu đồ và những công việc nó đã dùng. Chế độ Xây dựng biến một yêu cầu thành các thay đổi để bạn xem lại và xác nhận, còn các tác tử nhận việc như một đồng đội.",
-				"agents": {
-					"title": "Tác tử làm việc như đồng đội",
-					"description": "Giao một công việc cho tác tử và theo dõi trong Bàn tác tử. Tác tử hỏi một người khi bị vướng, chờ phê duyệt trước khi ghi bất cứ thứ gì và có thể chạy theo lịch."
-				},
-				"privacy": {
-					"title": "Riêng tư theo mặc định",
-					"description": "AI luôn tắt cho đến khi quản trị viên bật lên, và bạn quyết định nó chạy ở đâu.",
-					"items": {
-						"model": "Claude, hoặc mô hình của riêng bạn qua Ollama hay vLLM",
-						"local": "Chế độ chỉ cục bộ giữ dữ liệu trong mạng của bạn",
-						"stored": "Không lưu prompt hay câu trả lời nào, trừ khi bạn chọn lưu lịch sử trên máy chủ",
-						"budget": "Ngân sách theo tháng và theo ngày, kèm sổ ghi mức sử dụng",
-						"undo": "Mọi thay đổi từ chế độ Xây dựng đều có thể hoàn tác trong một giờ"
-					}
-				}
 			}
 		},
 		"pages": {
-			"automate": {
-				"cta": {
-					"description": "Đọc tài liệu tham khảo API, hoặc kết nối tích hợp đầu tiên chỉ trong vài phút.",
-					"title": "Biến Margaya thành một phần trong hệ thống của bạn."
-				},
-				"description": "Tích hợp, API có tài liệu và endpoint MCP tích hợp sẵn, tất cả đều có trong bản mã nguồn mở.",
-				"eyebrow": "Tự động hóa",
-				"metaDescription": "Kết nối Margaya với GitHub, Gitea, Slack, Discord, Telegram, Mattermost và webhook, viết script với REST API có tài liệu, để AI agent làm việc qua MCP và nhập dữ liệu từ Jira.",
-				"metaTitle": "Tích hợp, REST API, MCP và nhập từ Jira",
-				"sections": {
-					"api": {
-						"body": "Mọi thứ ứng dụng làm đều đi qua cùng một API có tài liệu. Tạo khóa API và viết script bằng bất kỳ ngôn ngữ nào.",
-						"title": "REST API với OpenAPI"
-					},
-					"cleanup": {
-						"body": "Thiết lập quy tắc Khi, Nếu, Thì cho việc thường ngày, như giao hoặc gắn nhãn công việc mới, và lưu trữ hoặc đóng công việc bị bỏ quên theo lịch, kèm bản xem trước những gì mỗi quy tắc sẽ tác động.",
-						"title": "Quy tắc tự động hóa"
-					},
-					"integrations": {
-						"body": "Liên kết pull request từ GitHub hoặc Gitea, gửi cập nhật tới Slack, Discord, Telegram hoặc Mattermost, và đẩy sự kiện tới bất kỳ URL nào bằng webhook gửi đi.",
-						"title": "Tích hợp và webhook"
-					},
-					"jira": {
-						"body": "Tải lên tệp CSV xuất từ Jira, ánh xạ trạng thái, mức ưu tiên và người dùng, rồi mang theo công việc con, liên kết và bình luận.",
-						"title": "Nhập từ Jira"
-					},
-					"mcp": {
-						"body": "Mỗi phiên bản đều cung cấp một endpoint MCP. Agent sẽ xin phép bạn trước, rồi tạo và cập nhật công việc dưới danh nghĩa bạn.",
-						"title": "MCP cho AI agent"
-					}
-				},
-				"title": "Kết nối những công cụ bạn đang dùng."
-			},
 			"common": {
 				"getStarted": "Bắt đầu",
-				"moreFeatures": "Thêm tính năng",
-				"previewLabel": "Xem trước sản phẩm",
+				"selfHost": "Tự lưu trữ Margaya",
 				"readDocs": "Đọc tài liệu",
-				"selfHost": "Tự lưu trữ Margaya"
-			},
-			"docs": {
-				"cta": {
-					"description": "Trang được bật mặc định trong mọi dự án.",
-					"title": "Giữ lý do ngay cạnh việc cần làm."
-				},
-				"description": "Mỗi dự án có cây trang riêng. Cùng nhau viết, liên kết các công việc được nhắc đến và lưu lại lịch sử của mọi thay đổi.",
-				"eyebrow": "Tài liệu",
-				"metaDescription": "Viết đặc tả và ghi chú trong trang dự án, cùng chỉnh sửa trực tiếp, nhắc đến công việc ngay trong dòng, kèm lịch sử phiên bản và bản nháp riêng tư.",
-				"metaTitle": "Trang: tài liệu viết cùng nhau, ngay cạnh công việc",
-				"sections": {
-					"history": {
-						"body": "Khôi phục phiên bản cũ, khóa những trang đã hoàn thiện và giữ các trang riêng tư chỉ mình bạn thấy.",
-						"title": "Lịch sử, khóa trang và bản nháp riêng tư"
-					},
-					"slash": {
-						"body": "Gõ dấu gạch chéo để thêm tiêu đề, danh sách việc cần làm, khung chú thích, bảng, khối mã hoặc sơ đồ Mermaid mà không cần rời bàn phím.",
-						"title": "Menu gạch chéo để tạo cấu trúc"
-					},
-					"tasks": {
-						"body": "Nhắc đến một công việc trong trang, công việc đó sẽ liệt kê trang dưới mục Được nhắc đến trong các trang, nên bản đặc tả luôn chỉ cách một cú nhấp.",
-						"title": "Trang và công việc, liên kết hai chiều"
-					},
-					"together": {
-						"body": "Nhiều người có thể sửa cùng một trang cùng lúc và thấy con trỏ của nhau.",
-						"title": "Cùng chỉnh sửa, theo thời gian thực"
-					}
-				},
-				"title": "Đặc tả nằm ngay cạnh công việc mà nó mô tả."
+				"previewLabel": "Xem trước sản phẩm",
+				"moreFeatures": "Thêm tính năng"
 			},
 			"plan": {
-				"cta": {
-					"description": "Mọi tính năng lập kế hoạch đều tắt cho đến khi dự án cần đến.",
-					"title": "Chỉ bật những gì thực sự hữu ích."
-				},
-				"description": "Chu kỳ, mô-đun, ước tính và tiếp nhận được bật theo từng dự án. Nhóm nào cần sẽ có công cụ lập kế hoạch thực thụ; nhóm nào không cần sẽ không bao giờ thấy chúng.",
-				"eyebrow": "Lập kế hoạch",
-				"metaDescription": "Lập kế hoạch theo chu kỳ có khung thời gian, gom tính năng vào mô-đun, ước lượng khối lượng công việc và duyệt yêu cầu đến trong mục tiếp nhận. Mọi công cụ lập kế hoạch đều là tùy chọn theo từng dự án.",
 				"metaTitle": "Lập kế hoạch với chu kỳ, mô-đun và ước tính",
+				"metaDescription": "Lập kế hoạch theo chu kỳ có khung thời gian, gom tính năng vào mô-đun, ước lượng khối lượng công việc và duyệt yêu cầu đến trong mục tiếp nhận. Mọi công cụ lập kế hoạch đều là tùy chọn theo từng dự án.",
+				"eyebrow": "Lập kế hoạch",
+				"title": "Lập kế hoạch vừa đủ, không hơn.",
+				"description": "Chu kỳ, mô-đun, ước tính và tiếp nhận được bật theo từng dự án. Nhóm nào cần sẽ có công cụ lập kế hoạch thực thụ; nhóm nào không cần sẽ không bao giờ thấy chúng.",
 				"sections": {
 					"cycles": {
-						"body": "Trạng thái của chu kỳ được xác định từ ngày tháng, nên không ai phải cập nhật thủ công. Theo dõi biểu đồ burndown khi công việc hoàn thành, và chuyển các công việc dang dở sang chu kỳ kế tiếp chỉ trong một bước.",
-						"title": "Chu kỳ tự cập nhật trạng thái"
-					},
-					"estimates": {
-						"body": "Chọn điểm Fibonacci, kích cỡ áo phông hoặc số giờ. Tổng được cộng dồn trên bảng và trong báo cáo chu kỳ, mô-đun.",
-						"title": "Ước tính theo điểm, kích cỡ hoặc thời gian"
-					},
-					"intake": {
-						"body": "Yêu cầu chờ trong hàng đợi duyệt. Chấp nhận, từ chối, tạm hoãn hoặc đánh dấu trùng lặp ngay từ bàn phím trước khi bất cứ thứ gì lên bảng.",
-						"title": "Tiếp nhận giữ cho bảng gọn gàng"
+						"title": "Chu kỳ tự cập nhật trạng thái",
+						"body": "Trạng thái của chu kỳ được xác định từ ngày tháng, nên không ai phải cập nhật thủ công. Theo dõi biểu đồ burndown khi công việc hoàn thành, và chuyển các công việc dang dở sang chu kỳ kế tiếp chỉ trong một bước."
 					},
 					"modules": {
-						"body": "Gom các công việc của một tính năng vào một mô-đun với người phụ trách, thành viên, ngày mục tiêu và liên kết. Tiến độ được theo dõi xuyên suốt các cột và chu kỳ.",
-						"title": "Mô-đun cho những phần việc lớn"
+						"title": "Mô-đun cho những phần việc lớn",
+						"body": "Gom các công việc của một tính năng vào một mô-đun với người phụ trách, thành viên, ngày mục tiêu và liên kết. Tiến độ được theo dõi xuyên suốt các cột và chu kỳ."
+					},
+					"estimates": {
+						"title": "Ước tính theo điểm, kích cỡ hoặc thời gian",
+						"body": "Chọn điểm Fibonacci, kích cỡ áo phông hoặc số giờ. Tổng được cộng dồn trên bảng và trong báo cáo chu kỳ, mô-đun."
+					},
+					"intake": {
+						"title": "Tiếp nhận giữ cho bảng gọn gàng",
+						"body": "Yêu cầu chờ trong hàng đợi duyệt. Chấp nhận, từ chối, tạm hoãn hoặc đánh dấu trùng lặp ngay từ bàn phím trước khi bất cứ thứ gì lên bảng."
+					},
+					"publicBoards": {
+						"title": "Để mọi người bình chọn cho điều tiếp theo.",
+						"body": "Chia sẻ công khai một bảng, thu thập yêu cầu và lượt bình chọn mà không cần cấp tài khoản."
 					}
 				},
-				"title": "Lập kế hoạch vừa đủ, không hơn."
+				"cta": {
+					"title": "Chỉ bật những gì thực sự hữu ích.",
+					"description": "Mọi tính năng lập kế hoạch đều tắt cho đến khi dự án cần đến."
+				},
+				"intakeKeys": {
+					"title": "Mỗi quyết định một phím",
+					"description": "Hàng đợi tiếp nhận hoạt động bằng bàn phím, với cùng các hộp thoại như khi bấm nút.",
+					"move": "Yêu cầu tiếp theo và trước đó",
+					"accept": "Chấp nhận vào một cột",
+					"decline": "Từ chối, kèm lý do",
+					"snooze": "Tạm hoãn để xử lý sau",
+					"duplicate": "Đánh dấu là trùng lặp",
+					"open": "Mở công việc"
+				}
+			},
+			"views": {
+				"metaTitle": "Chế độ xem bảng, danh sách, bảng tính, lịch và Gantt",
+				"metaDescription": "Xem cùng một bộ công việc dưới dạng bảng, danh sách, bảng tính, lịch hoặc biểu đồ Gantt. Lọc, nhóm và lưu chế độ xem cho riêng bạn hoặc chia sẻ với cả nhóm.",
+				"eyebrow": "Chế độ xem",
+				"title": "Một bộ công việc, mọi góc nhìn bạn cần.",
+				"description": "Đổi bố cục mà không phải sao chép dữ liệu. Mỗi chế độ xem giữ nguyên bộ lọc, cách nhóm và các thuộc tính hiển thị của nó.",
+				"sections": {
+					"board": {
+						"title": "Bảng và danh sách cho công việc hằng ngày",
+						"body": "Kéo thẻ giữa các cột, hoặc lướt nhanh danh sách dày đặc được nhóm theo trạng thái, người được giao hay mức ưu tiên. Cả hai luôn cập nhật khi đồng đội thay đổi."
+					},
+					"spreadsheet": {
+						"title": "Bảng tính để sửa hàng loạt",
+						"body": "Sửa thuộc tính ngay tại chỗ, hết dòng này sang dòng khác, mà không cần mở từng công việc."
+					},
+					"timeline": {
+						"title": "Lịch và Gantt cho ngày tháng",
+						"body": "Kéo công việc sang ngày khác để dời lịch trên lịch. Trên biểu đồ Gantt, thu phóng từ tuần đến quý và lần theo các đường nối giữa những công việc phụ thuộc nhau."
+					},
+					"saved": {
+						"title": "Chế độ xem đã lưu cho những danh sách bạn xem mỗi ngày",
+						"body": "Lọc theo bất kỳ thuộc tính nào, kể cả ngày tương đối như tuần này hay quá hạn. Lưu kết quả ở chế độ riêng tư hoặc chia sẻ; \"Tôi\" luôn là người đang mở nó."
+					},
+					"home": {
+						"title": "Bắt đầu từ những gì thuộc về bạn.",
+						"body": "Tiện ích Trang chủ, ghi chú nhanh, Công việc của bạn và bản tóm tắt hằng ngày giúp bạn luôn nắm rõ hàng đợi của mình."
+					},
+					"digest": {
+						"title": "Một bản tóm tắt thay vì cả cơn lũ",
+						"body": "Chọn email hằng ngày hoặc hằng tuần về những gì sắp đến hạn và những gì mới, hoặc không nhận gì cả."
+					},
+					"keyboard": {
+						"title": "Mọi thứ chỉ cách một phím tắt.",
+						"body": "Nhấn Ctrl K để tìm kiếm, chuyển trang và chạy lệnh. Phần còn lại chỉ cần một phím."
+					}
+				},
+				"cta": {
+					"title": "Chọn bố cục phù hợp với câu hỏi.",
+					"description": "Mọi chế độ xem đều có trong bản mã nguồn mở."
+				},
+				"shortcuts": {
+					"label": "Phím tắt",
+					"modifier": "Ctrl",
+					"then": "rồi",
+					"groups": {
+						"general": "Chung",
+						"commandBar": "Trong thanh lệnh",
+						"create": "Tạo mới",
+						"views": "Đổi bố cục",
+						"navigate": "Di chuyển",
+						"task": "Công việc đang mở"
+					},
+					"items": {
+						"palette": "Mở thanh lệnh",
+						"search": "Tìm kiếm",
+						"panel": "Hiện hoặc ẩn bảng bên",
+						"inbox": "Mở hộp thư đến",
+						"help": "Hiện tất cả phím tắt",
+						"ask": "Mở Hỏi AI",
+						"actions": "Chạy một thao tác",
+						"tasks": "Tìm công việc theo mã hoặc tiêu đề",
+						"people": "Tìm một người",
+						"places": "Chuyển tới một nơi",
+						"capture": "Thêm công việc trên bảng hoặc danh sách",
+						"createTask": "Tạo công việc",
+						"createProject": "Tạo dự án",
+						"board": "Bảng",
+						"list": "Danh sách",
+						"spreadsheet": "Bảng tính",
+						"calendar": "Lịch",
+						"gantt": "Gantt",
+						"next": "Công việc tiếp theo",
+						"previous": "Công việc trước đó",
+						"open": "Mở công việc đang chọn",
+						"select": "Chọn công việc đang trỏ tới",
+						"home": "Đi tới Trang chủ",
+						"myWork": "Đi tới Công việc của bạn",
+						"status": "Đổi trạng thái",
+						"priority": "Đổi mức ưu tiên",
+						"assignees": "Đổi người được giao",
+						"labels": "Đổi nhãn",
+						"dueDate": "Đổi ngày đến hạn",
+						"assignSelf": "Tự nhận hoặc bỏ nhận việc"
+					}
+				}
+			},
+			"docs": {
+				"metaTitle": "Trang: tài liệu viết cùng nhau, ngay cạnh công việc",
+				"metaDescription": "Viết đặc tả và ghi chú trong trang dự án, cùng chỉnh sửa trực tiếp, nhắc đến công việc ngay trong dòng, kèm lịch sử phiên bản và bản nháp riêng tư.",
+				"eyebrow": "Tài liệu",
+				"title": "Đặc tả nằm ngay cạnh công việc mà nó mô tả.",
+				"description": "Mỗi dự án có cây trang riêng. Cùng nhau viết, liên kết các công việc được nhắc đến và lưu lại lịch sử của mọi thay đổi.",
+				"sections": {
+					"together": {
+						"title": "Cùng chỉnh sửa, theo thời gian thực",
+						"body": "Nhiều người có thể sửa cùng một trang cùng lúc và thấy con trỏ của nhau."
+					},
+					"slash": {
+						"title": "Menu gạch chéo để tạo cấu trúc",
+						"body": "Gõ dấu gạch chéo để thêm tiêu đề, danh sách việc cần làm, khung chú thích, bảng, khối mã hoặc sơ đồ Mermaid mà không cần rời bàn phím."
+					},
+					"tasks": {
+						"title": "Trang và công việc, liên kết hai chiều",
+						"body": "Nhắc đến một công việc trong trang, công việc đó sẽ liệt kê trang dưới mục Được nhắc đến trong các trang, nên bản đặc tả luôn chỉ cách một cú nhấp."
+					},
+					"history": {
+						"title": "Lịch sử, khóa trang và bản nháp riêng tư",
+						"body": "Khôi phục phiên bản cũ, khóa những trang đã hoàn thiện và giữ các trang riêng tư chỉ mình bạn thấy."
+					}
+				},
+				"cta": {
+					"title": "Giữ lý do ngay cạnh việc cần làm.",
+					"description": "Trang được bật mặc định trong mọi dự án."
+				}
+			},
+			"automate": {
+				"metaTitle": "Tích hợp, REST API, MCP và nhập từ Jira",
+				"metaDescription": "Kết nối Margaya với GitHub, Gitea, Slack, Discord, Telegram, Mattermost và webhook, viết script với REST API có tài liệu, để AI agent làm việc qua MCP và nhập dữ liệu từ Jira.",
+				"eyebrow": "Tự động hóa",
+				"title": "Kết nối những công cụ bạn đang dùng.",
+				"description": "Tích hợp, API có tài liệu và endpoint MCP tích hợp sẵn, tất cả đều có trong bản mã nguồn mở.",
+				"sections": {
+					"integrations": {
+						"title": "Tích hợp và webhook",
+						"body": "Liên kết pull request từ GitHub hoặc Gitea, gửi cập nhật tới Slack, Discord, Telegram hoặc Mattermost, và đẩy sự kiện tới bất kỳ URL nào bằng webhook gửi đi."
+					},
+					"api": {
+						"title": "REST API với OpenAPI",
+						"body": "Mọi thứ ứng dụng làm đều đi qua cùng một API có tài liệu. Tạo khóa API và viết script bằng bất kỳ ngôn ngữ nào."
+					},
+					"mcp": {
+						"title": "MCP cho AI agent",
+						"body": "Mỗi phiên bản đều cung cấp một endpoint MCP. Agent sẽ xin phép bạn trước, rồi tạo và cập nhật công việc dưới danh nghĩa bạn."
+					},
+					"jira": {
+						"title": "Nhập từ Jira",
+						"body": "Tải lên tệp CSV xuất từ Jira, ánh xạ trạng thái, mức ưu tiên và người dùng, rồi mang theo công việc con, liên kết và bình luận."
+					},
+					"cleanup": {
+						"title": "Quy tắc tự động hóa",
+						"body": "Thiết lập quy tắc Khi, Nếu, Thì cho việc thường ngày, như giao hoặc gắn nhãn công việc mới, và lưu trữ hoặc đóng công việc bị bỏ quên theo lịch, kèm bản xem trước những gì mỗi quy tắc sẽ tác động."
+					}
+				},
+				"cta": {
+					"title": "Biến Margaya thành một phần trong hệ thống của bạn.",
+					"description": "Đọc tài liệu tham khảo API, hoặc kết nối tích hợp đầu tiên chỉ trong vài phút."
+				}
+			},
+			"ai": {
+				"metaTitle": "Trợ lý AI, chế độ Xây dựng và tác tử",
+				"metaDescription": "Đặt câu hỏi về công việc và nhận câu trả lời từ dữ liệu trực tiếp, để chế độ Xây dựng đề xuất thay đổi cho bạn xác nhận, viết với sự hỗ trợ của AI và giao việc cho tác tử AI, với mô hình của riêng bạn và AI tắt theo mặc định.",
+				"eyebrow": "AI",
+				"title": "Một trợ lý hiểu công việc.",
+				"description": "Hỏi AI, chế độ Xây dựng, hỗ trợ viết và tác tử, tất cả trong bản mã nguồn mở, chạy trên mô hình bạn chọn.",
+				"sections": {
+					"ask": {
+						"title": "Hỏi AI",
+						"body": "Hỏi bằng lời thường và nhận câu trả lời từ công việc đang diễn ra, kèm số liệu, biểu đồ và liên kết đến những công việc và trang đã dùng. Nhắc đến một công việc, trang hoặc người bằng @, đính kèm tệp, hoặc nói thay vì gõ."
+					},
+					"build": {
+						"title": "Chế độ Xây dựng",
+						"body": "Mô tả một thay đổi, như một dự án có ba công việc hoặc một công việc cho Mia. Bạn thấy nó đã đọc gì và suy luận ra sao, chỉnh sửa các thay đổi được đề xuất, xác nhận chúng và có thể hoàn tác bất kỳ thay đổi nào trong một giờ."
+					},
+					"writing": {
+						"title": "Hỗ trợ viết",
+						"body": "Cải thiện, rút gọn, dịch hoặc đổi giọng văn của một mô tả hay bình luận, nhận gợi ý tiêu đề, tóm tắt một công việc hoặc thêm khối AI vào trang."
+					},
+					"triage": {
+						"title": "Phân loại và bản tóm lược",
+						"body": "Nhận gợi ý nhãn và mức ưu tiên cho việc mới, phát hiện trùng lặp, lọc bảng bằng cách mô tả điều bạn muốn, và nhận bản tóm tắt hộp thư chưa đọc hoặc bản tóm lược cho một chu kỳ."
+					},
+					"agents": {
+						"title": "Tác tử AI",
+						"body": "Tác tử là thành viên mà bạn có thể giao việc. Chúng hỏi một người khi bị vướng, chờ phê duyệt trước khi ghi, chạy theo lịch và có thể dùng công cụ từ các máy chủ MCP khác mà bạn kết nối."
+					},
+					"privacy": {
+						"title": "Mô hình của bạn, quy tắc của bạn",
+						"body": "AI tắt cho đến khi quản trị viên bật lên. Dùng Claude hoặc mô hình cục bộ, giữ dữ liệu trong mạng của bạn, đặt ngân sách và không lưu prompt hay câu trả lời nào trừ khi bạn muốn."
+					}
+				},
+				"cta": {
+					"title": "Bật AI khi bạn sẵn sàng.",
+					"description": "Đọc hướng dẫn thiết lập AI, hoặc thử Hỏi AI trong không gian làm việc của riêng bạn."
+				}
 			},
 			"selfHost": {
-				"cta": {
-					"description": "Làm theo hướng dẫn cài đặt và chạy Margaya trên máy chủ của riêng bạn.",
-					"title": "Chạy được chỉ sau vài phút."
-				},
-				"description": "Một container ứng dụng và PostgreSQL. Có mọi tính năng, không giới hạn tính năng, và không gửi gì về cho chúng tôi.",
-				"eyebrow": "Tự lưu trữ",
-				"metaDescription": "Chạy Margaya trên máy chủ của riêng bạn bằng Docker Compose, hoặc trên Kubernetes với Helm. Chỉ cần PostgreSQL, Redis là tùy chọn, giấy phép AGPL-3.0, có thùng rác, nhật ký kiểm tra và xuất dữ liệu đầy đủ.",
 				"metaTitle": "Tự lưu trữ Margaya với Docker hoặc Helm",
+				"metaDescription": "Chạy Margaya trên máy chủ của riêng bạn bằng Docker Compose, hoặc trên Kubernetes với Helm. Chỉ cần PostgreSQL, Redis là tùy chọn, giấy phép AGPL-3.0, có thùng rác, nhật ký kiểm tra và xuất dữ liệu đầy đủ.",
+				"eyebrow": "Tự lưu trữ",
+				"title": "Tự vận hành, giữ trọn mọi thứ.",
+				"description": "Một container ứng dụng và PostgreSQL. Có mọi tính năng, không giới hạn tính năng, và không gửi gì về cho chúng tôi.",
 				"sections": {
 					"deploy": {
-						"body": "Bắt đầu với Docker Compose trên một máy chủ, hoặc triển khai Helm chart chính thức lên Kubernetes.",
-						"title": "Docker Compose hoặc Helm"
-					},
-					"ownership": {
-						"body": "Xuất công việc ra CSV, Excel hoặc JSON, đăng nhập bằng nhà cung cấp OIDC của riêng bạn và lưu bản sao lưu ở bất cứ đâu bạn muốn.",
-						"title": "Dữ liệu của bạn, ở định dạng mở"
-					},
-					"safety": {
-						"body": "Công việc đã xóa được giữ trong thùng rác 30 ngày, và nhật ký kiểm tra ghi lại ai đã thay đổi thành viên, vai trò, khóa và cài đặt.",
-						"title": "Thùng rác và nhật ký kiểm tra"
+						"title": "Docker Compose hoặc Helm",
+						"body": "Bắt đầu với Docker Compose trên một máy chủ, hoặc triển khai Helm chart chính thức lên Kubernetes."
 					},
 					"scale": {
-						"body": "Một phiên bản chỉ cần PostgreSQL. Chỉ thêm Redis khi nhiều phiên bản API cần chia sẻ cập nhật thời gian thực.",
-						"title": "Ưu tiên máy chủ đơn, thêm Redis khi mở rộng"
+						"title": "Ưu tiên máy chủ đơn, thêm Redis khi mở rộng",
+						"body": "Một phiên bản chỉ cần PostgreSQL. Chỉ thêm Redis khi nhiều phiên bản API cần chia sẻ cập nhật thời gian thực."
+					},
+					"safety": {
+						"title": "Thùng rác và nhật ký kiểm tra",
+						"body": "Công việc đã xóa được giữ trong thùng rác 30 ngày, và nhật ký kiểm tra ghi lại ai đã thay đổi thành viên, vai trò, khóa và cài đặt."
+					},
+					"ownership": {
+						"title": "Dữ liệu của bạn, ở định dạng mở",
+						"body": "Xuất công việc ra CSV, Excel hoặc JSON, đăng nhập bằng nhà cung cấp OIDC của riêng bạn và lưu bản sao lưu ở bất cứ đâu bạn muốn."
 					}
 				},
-				"title": "Tự vận hành, giữ trọn mọi thứ."
+				"cta": {
+					"title": "Chạy được chỉ sau vài phút.",
+					"description": "Làm theo hướng dẫn cài đặt và chạy Margaya trên máy chủ của riêng bạn."
+				}
 			},
 			"manufacturing": {
 				"metaTitle": "Sản xuất: sản xuất, tồn kho, chất lượng và bảo trì",
@@ -10626,186 +10689,6 @@
 					"title": "Dùng thử với một nhà máy mẫu.",
 					"description": "Tạo một không gian làm việc sản xuất, điền dữ liệu mẫu và xem qua trước khi thêm dữ liệu của riêng bạn."
 				}
-			},
-			"views": {
-				"cta": {
-					"description": "Mọi chế độ xem đều có trong bản mã nguồn mở.",
-					"title": "Chọn bố cục phù hợp với câu hỏi."
-				},
-				"description": "Đổi bố cục mà không phải sao chép dữ liệu. Mỗi chế độ xem giữ nguyên bộ lọc, cách nhóm và các thuộc tính hiển thị của nó.",
-				"eyebrow": "Chế độ xem",
-				"metaDescription": "Xem cùng một bộ công việc dưới dạng bảng, danh sách, bảng tính, lịch hoặc biểu đồ Gantt. Lọc, nhóm và lưu chế độ xem cho riêng bạn hoặc chia sẻ với cả nhóm.",
-				"metaTitle": "Chế độ xem bảng, danh sách, bảng tính, lịch và Gantt",
-				"sections": {
-					"board": {
-						"body": "Kéo thẻ giữa các cột, hoặc lướt nhanh danh sách dày đặc được nhóm theo trạng thái, người được giao hay mức ưu tiên. Cả hai luôn cập nhật khi đồng đội thay đổi.",
-						"title": "Bảng và danh sách cho công việc hằng ngày"
-					},
-					"saved": {
-						"body": "Lọc theo bất kỳ thuộc tính nào, kể cả ngày tương đối như tuần này hay quá hạn. Lưu kết quả ở chế độ riêng tư hoặc chia sẻ; \"Tôi\" luôn là người đang mở nó.",
-						"title": "Chế độ xem đã lưu cho những danh sách bạn xem mỗi ngày"
-					},
-					"spreadsheet": {
-						"body": "Sửa thuộc tính ngay tại chỗ, hết dòng này sang dòng khác, mà không cần mở từng công việc.",
-						"title": "Bảng tính để sửa hàng loạt"
-					},
-					"timeline": {
-						"body": "Kéo công việc sang ngày khác để dời lịch trên lịch. Trên biểu đồ Gantt, thu phóng từ tuần đến quý và lần theo các đường nối giữa những công việc phụ thuộc nhau.",
-						"title": "Lịch và Gantt cho ngày tháng"
-					}
-				},
-				"title": "Một bộ công việc, mọi góc nhìn bạn cần."
-			},
-			"ai": {
-				"metaTitle": "Trợ lý AI, chế độ Xây dựng và tác tử",
-				"metaDescription": "Đặt câu hỏi về công việc và nhận câu trả lời từ dữ liệu trực tiếp, để chế độ Xây dựng đề xuất thay đổi cho bạn xác nhận, viết với sự hỗ trợ của AI và giao việc cho tác tử AI, với mô hình của riêng bạn và AI tắt theo mặc định.",
-				"eyebrow": "AI",
-				"title": "Một trợ lý hiểu công việc.",
-				"description": "Hỏi AI, chế độ Xây dựng, hỗ trợ viết và tác tử, tất cả trong bản mã nguồn mở, chạy trên mô hình bạn chọn.",
-				"sections": {
-					"ask": {
-						"title": "Hỏi AI",
-						"body": "Hỏi bằng lời thường và nhận câu trả lời từ công việc đang diễn ra, kèm số liệu, biểu đồ và liên kết đến những công việc và trang đã dùng. Nhắc đến một công việc, trang hoặc người bằng @, đính kèm tệp, hoặc nói thay vì gõ."
-					},
-					"build": {
-						"title": "Chế độ Xây dựng",
-						"body": "Mô tả một thay đổi, như một dự án có ba công việc hoặc một công việc cho Mia. Bạn thấy nó đã đọc gì và suy luận ra sao, chỉnh sửa các thay đổi được đề xuất, xác nhận chúng và có thể hoàn tác bất kỳ thay đổi nào trong một giờ."
-					},
-					"writing": {
-						"title": "Hỗ trợ viết",
-						"body": "Cải thiện, rút gọn, dịch hoặc đổi giọng văn của một mô tả hay bình luận, nhận gợi ý tiêu đề, tóm tắt một công việc hoặc thêm khối AI vào trang."
-					},
-					"triage": {
-						"title": "Phân loại và bản tóm lược",
-						"body": "Nhận gợi ý nhãn và mức ưu tiên cho việc mới, phát hiện trùng lặp, lọc bảng bằng cách mô tả điều bạn muốn, và nhận bản tóm tắt hộp thư chưa đọc hoặc bản tóm lược cho một chu kỳ."
-					},
-					"agents": {
-						"title": "Tác tử AI",
-						"body": "Tác tử là thành viên mà bạn có thể giao việc. Chúng hỏi một người khi bị vướng, chờ phê duyệt trước khi ghi, chạy theo lịch và có thể dùng công cụ từ các máy chủ MCP khác mà bạn kết nối."
-					},
-					"privacy": {
-						"title": "Mô hình của bạn, quy tắc của bạn",
-						"body": "AI tắt cho đến khi quản trị viên bật lên. Dùng Claude hoặc mô hình cục bộ, giữ dữ liệu trong mạng của bạn, đặt ngân sách và không lưu prompt hay câu trả lời nào trừ khi bạn muốn."
-					}
-				},
-				"cta": {
-					"title": "Bật AI khi bạn sẵn sàng.",
-					"description": "Đọc hướng dẫn thiết lập AI, hoặc thử Hỏi AI trong không gian làm việc của riêng bạn."
-				}
-			}
-		},
-		"scenes": {
-			"hero": {
-				"caption": "Gõ một công việc kèm @người, !mức ưu tiên và #nhãn, Margaya sẽ biến chúng thành thuộc tính.",
-				"description": "Demo: con trỏ gõ “Sửa lỗi chuyển hướng đăng nhập @adam !high #bug” vào thanh nhập nhanh của cột Cần làm. Các chip cho Adam Reyes, mức ưu tiên Cao và nhãn bug xuất hiện. Nhấn Enter để thêm công việc vào Cần làm. Công việc được kéo sang Đang thực hiện, và một cú nhấp mở bảng chi tiết với trạng thái, mức ưu tiên, người được giao và nhãn."
-			},
-			"analytics": {
-				"caption": "Nhóm công việc theo trạng thái, mức ưu tiên, người được giao hoặc nhãn, biểu đồ tự dựng lại.",
-				"description": "Demo: trong Phân tích, một biểu đồ tùy chỉnh hiển thị công việc theo mức ưu tiên. Con trỏ mở menu trục X và chọn Trạng thái. Các cột mọc lại để hiển thị số lượng Backlog, Cần làm, Đang thực hiện, Đang xem xét và Xong."
-			},
-			"api": {
-				"caption": "Mọi thao tác trong ứng dụng đều là một lệnh gọi REST có tài liệu, mô tả bằng OpenAPI.",
-				"description": "Một lệnh curl tạo công việc: POST tới /api/task/ kèm id dự án, dùng khóa API làm Bearer token và phần thân JSON có tiêu đề, mô tả, mức ưu tiên và trạng thái. Phản hồi trả về công việc vừa tạo."
-			},
-			"auditLog": {
-				"caption": "Mọi thay đổi về thành viên, vai trò, khóa, webhook và tích hợp đều được ghi lại.",
-				"description": "Demo: nhật ký kiểm tra của không gian làm việc liệt kê thời gian, người thực hiện, hành động và đối tượng. Các mục mới xuất hiện ở trên cùng: một khóa API được tạo, Slack được kết nối, một webhook bị thay đổi bởi khóa API."
-			},
-			"cycles": {
-				"caption": "Chu kỳ hiển thị tiến độ theo thời gian thực: xong một công việc là biểu đồ burn-down nhích ngay.",
-				"description": "Demo: trang Chu kỳ 12 của dự án Website. Các công việc được liệt kê theo trạng thái bên cạnh thanh bên của chu kỳ, hiển thị tiến độ 55%, 16 trên 30 điểm và biểu đồ burn-down tự vẽ so với đường lý tưởng. Con trỏ mở trạng thái của “Lưu cache ảnh đại diện” và chọn Xong. Công việc chuyển vào nhóm Xong, tiến độ tăng lên 64% và biểu đồ giảm xuống còn 4 công việc."
-			},
-			"digest": {
-				"caption": "Bản tóm tắt hằng ngày, gửi qua email.",
-				"description": "Bản xem trước email có tiêu đề “Bản tóm tắt hằng ngày của bạn”: với không gian làm việc Studio North, có hai công việc sắp đến hạn và một công việc quá hạn, hai lượt nhắc đến mới và bốn thông báo chưa đọc, kèm nút Mở hộp thư đến."
-			},
-			"docs": {
-				"caption": "Cùng nhau viết, chèn khung chú thích bằng dấu gạch chéo và dán liên kết công việc để có chip trực tiếp.",
-				"description": "Demo: trang Kế hoạch ra mắt đang mở, bên trái là cây trang của dự án và nhóm Trực tiếp hiển thị Mira Okafor. Adam gõ ở một đoạn trong khi con trỏ của Mira, kèm thẻ tên, gõ ở đoạn khác. Adam gõ dấu gạch chéo, lọc menu còn Khung chú thích và chèn một khung thông tin. Rồi anh dán một liên kết công việc, nó biến thành chip có mã và tiêu đề công việc."
-			},
-			"docsSlash": {
-				"caption": "Gõ dấu gạch chéo để chèn tiêu đề, danh sách, bảng, mã hoặc khung chú thích.",
-				"description": "Demo: Adam gõ dấu gạch chéo trên một dòng trống. Menu khối mở ra với các nhóm Văn bản, Danh sách và Chèn. Anh lọc còn Khung chú thích và nhấn Enter, một khung thông tin xuất hiện để anh gõ vào."
-			},
-			"docsTasks": {
-				"caption": "Dán liên kết công việc, nó sẽ thành chip có mã, tiêu đề và trạng thái của công việc.",
-				"description": "Demo: Adam dán một liên kết công việc vào cuối câu. Nó biến thành chip hiển thị WEB-31 và tiêu đề. Di chuột lên chip sẽ hiện bản xem trước với người được giao, trạng thái và mức ưu tiên."
-			},
-			"docsTogether": {
-				"caption": "Hai người, một trang, không xung đột: mọi chỉnh sửa hiện ra ngay khi đang gõ.",
-				"description": "Demo: trên trang Kế hoạch ra mắt, Adam gõ ở một đoạn trong khi con trỏ của Mira Okafor, kèm thẻ tên, cùng lúc gõ ở đoạn khác. Nhóm Trực tiếp ở thanh trên cùng cho biết ai đang ở trên trang."
-			},
-			"estimates": {
-				"caption": "Ước tính hiện thành chip trên công việc và được cộng dồn trong chu kỳ và mô-đun.",
-				"description": "Một hệ ước tính theo điểm với các giá trị 1, 2, 3, 5, 8 và 13, cùng bốn công việc có chip điểm. Phần tóm tắt cho thấy đã xong 13 trên 26 điểm."
-			},
-			"home": {
-				"caption": "Trang chủ mở đầu ngày làm việc với liên kết nhanh, các trang vừa xem và ghi chú nhanh riêng tư.",
-				"description": "Demo: Trang chủ chào Adam Reyes và hiển thị lối tắt tới hộp thư đến, Công việc của bạn và ghi chú nhanh, tiếp theo là liên kết nhanh và các trang vừa xem. Con trỏ cuộn tới Ghi chú nhanh, thêm một ghi chú và gõ nội dung vào đó."
-			},
-			"inbox": {
-				"caption": "Hộp thư đến gom mọi thông báo về một chỗ: tạm hoãn việc có thể đợi, đánh dấu đã đọc phần còn lại.",
-				"description": "Demo: hộp thư đến với năm thông báo, ba cái chưa đọc. Con trỏ tạm hoãn thông báo giao việc của Jonas Berg đến ngày mai, và nó rời khỏi danh sách. Sau đó con trỏ đánh dấu lượt nhắc đến của Mira Okafor là đã đọc, và số chưa đọc giảm xuống."
-			},
-			"intake": {
-				"caption": "Phân loại yêu cầu ngay trên bàn phím: J và K để di chuyển, A để chấp nhận, D để từ chối.",
-				"description": "Demo: hàng đợi Tiếp nhận của dự án Website với bốn yêu cầu. J và K di chuyển vùng chọn. A mở hộp thoại chấp nhận và “Xuất hóa đơn dạng PDF” được nhận vào Cần làm. J chuyển sang mục tiếp theo, D mở hộp thoại từ chối, một lý do được nhập, và “Bắn pháo giấy khi hoàn thành công việc” bị từ chối kèm lý do đó."
-			},
-			"integrations": {
-				"caption": "Lưu trữ Git, chat, thông báo đẩy, webhook, REST API và MCP.",
-				"description": "Demo: lưới tích hợp gồm GitHub, Gitea, Slack, Discord, Telegram, Mattermost, ntfy, Gotify, webhook, REST API và MCP, mỗi mục kèm trạng thái. Con trỏ kết nối Slack với kênh #launch."
-			},
-			"jira": {
-				"caption": "Chuyển từ Jira sang? Tải lên tệp CSV xuất từ Jira, ánh xạ trạng thái rồi nhập.",
-				"description": "Demo: một tệp CSV xuất từ Jira được thả vào hộp thoại nhập, hệ thống đọc được 42 issue. Ở bước ánh xạ, Code Review được ánh xạ vào cột Đang xem xét. Quá trình nhập chạy xong và báo đã nhập 42 công việc."
-			},
-			"mcp": {
-				"caption": "Kết nối một AI agent qua MCP, nó sẽ làm việc trên chính những công việc của bạn.",
-				"description": "Demo: trong cuộc trò chuyện với một agent kết nối Margaya qua MCP, có người nhờ nó tạo ba công việc cho danh sách kiểm tra ra mắt. Agent gọi create_task ba lần, và các công việc xuất hiện ở Cần làm trên bảng với huy hiệu qua MCP."
-			},
-			"modules": {
-				"caption": "Mô-đun gom những phần việc lớn hơn, mỗi phần có người phụ trách, mốc thời gian và tiến độ riêng.",
-				"description": "Demo: trang Mô-đun liệt kê sáu mô-đun với vòng tiến độ, chip trạng thái và ảnh đại diện người phụ trách. Con trỏ chuyển sang bố cục thư viện, nơi mỗi mô-đun có một thanh tiến độ, rồi đổi Onboarding trên di động từ Đã lên kế hoạch sang Đang thực hiện."
-			},
-			"palette": {
-				"caption": "Ctrl K chạy mọi lệnh. Ở đây nó đổi trạng thái của công việc đang mở mà không cần chuột.",
-				"description": "Demo: khi một công việc đang mở ở bảng bên, Ctrl K mở thanh lệnh. Gõ “> trạng thái” lọc chỉ còn các thao tác và hiện “Đổi trạng thái…” cho công việc này. Enter mở bộ chọn trạng thái, phím mũi tên xuống chuyển tới Đang thực hiện, và Enter áp dụng. Một thông báo xác nhận “Đã đổi trạng thái”."
-			},
-			"publicBoard": {
-				"caption": "Khách truy cập bình chọn điều quan trọng và gửi yêu cầu để nhóm của bạn xem xét trước.",
-				"description": "Demo: bảng lộ trình công khai với các cột Đã lên kế hoạch, Đang thực hiện và Đã phát hành. Số lượt bình chọn tăng dần khi khách bình chọn. Con trỏ mở một công việc và bình chọn cho nó, rồi gửi yêu cầu “Xuất bảng dạng PDF”, và thông báo Đã gửi yêu cầu xuất hiện."
-			},
-			"trash": {
-				"caption": "Lỡ tay xóa? Khôi phục công việc cùng các công việc con chỉ bằng một cú nhấp.",
-				"description": "Demo: trang Đã xóa gần đây của một dự án liệt kê một công việc đã xóa, kèm người xóa và thời điểm. Con trỏ nhấp Khôi phục, thông báo Đã khôi phục công việc xuất hiện, và trở lại bảng, công việc lại nằm trong Cần làm."
-			},
-			"viewBoard": {
-				"caption": "Kéo thẻ sang cột khác, trạng thái tự cập nhật theo.",
-				"description": "Demo: trên bảng Website, thẻ “Xoay vòng token API” được kéo từ Đang thực hiện sang Đang xem xét."
-			},
-			"viewCalendar": {
-				"caption": "Kéo công việc sang ngày khác để dời lịch, rồi phóng to xem theo tuần.",
-				"description": "Demo: trên lịch tháng Mười, “Sửa thứ tự focus trong hộp thoại” được kéo từ ngày 14 sang ngày 16 tháng 10. Sau đó lịch chuyển từ Tháng sang Tuần và hiển thị tuần bắt đầu ngày 12 tháng 10 cùng người được giao của từng công việc."
-			},
-			"viewGantt": {
-				"caption": "Thu nhỏ để nhìn tổng thể, lần theo các phụ thuộc và kéo giãn thanh để đổi ngày.",
-				"description": "Demo: biểu đồ Gantt chuyển từ Tuần sang Tháng. Một đường nối xuất hiện từ “Xoay vòng token API” tới “Viết ghi chú phát hành 2.4”, công việc mà nó chặn. Điểm cuối của thanh đầu tiên được kéo lùi hai ngày, nên giờ nó kết thúc sau khi công việc bị chặn đã bắt đầu: đường nối chuyển đỏ và danh sách công việc đánh dấu xung đột."
-			},
-			"viewList": {
-				"caption": "Nhóm theo trạng thái, thu gọn những gì đã xong và chọn nhiều công việc để sửa cùng lúc.",
-				"description": "Demo: trong bố cục danh sách, nhóm theo trạng thái, nhóm Xong được thu gọn. Hai công việc đang thực hiện được chọn bằng hộp kiểm, và thanh công cụ đưa ra các thao tác cho cả hai cùng lúc. Sau đó nhóm Xong được mở lại."
-			},
-			"viewSpreadsheet": {
-				"caption": "Mỗi thuộc tính là một ô bạn có thể sửa ngay tại chỗ.",
-				"description": "Demo: trong bố cục bảng tính, một cú nhấp vào ô Mức ưu tiên của “Giảm thời gian tải dashboard” mở bộ chọn mức ưu tiên, và Khẩn cấp thay cho Trung bình."
-			},
-			"yourWork": {
-				"caption": "Công việc của bạn gom mọi thứ được giao cho bạn, do bạn tạo và bạn đang theo dõi.",
-				"description": "Demo: trang Công việc của bạn. Con trỏ lần lượt qua các tab Được giao, Đã tạo và Đã đăng ký, mỗi tab liệt kê công việc riêng trên nhiều dự án kèm trạng thái, mức ưu tiên và ngày đến hạn."
-			},
-			"ask": {
-				"caption": "Hỏi về công việc, rồi để chế độ Xây dựng thực hiện thay đổi. Bạn là người xác nhận.",
-				"description": "Demo: bảng Website với khung trò chuyện Hỏi AI đang mở. Một người hỏi điều gì đang chặn chu kỳ hiện tại. Trợ lý liệt kê những gì nó đã đọc, suy nghĩ hai giây rồi trả lời: WEB-5 và WEB-6 đang bị chặn, và WEB-5 chưa có người phụ trách. Chuyển sang Xây dựng, họ yêu cầu giao WEB-5 cho Mira. Trợ lý đề xuất thay đổi, họ xác nhận, thẻ hiển thị Xong kèm nút Hoàn tác, và ảnh đại diện của Mira xuất hiện trên WEB-5."
 			}
 		}
 	},
