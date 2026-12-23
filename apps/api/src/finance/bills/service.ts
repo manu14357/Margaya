@@ -30,6 +30,8 @@ import {
 import { publishEvent } from "../../events";
 import { companyCurrency } from "../../item-cost/service";
 import { takeNextNumber } from "../../numbering/service";
+import { pdfTranslator } from "../../pdf/text";
+import type { AppLocale } from "../../project-template/text";
 import { currencyDigits } from "../../purchase-order/money";
 import { recordEvent } from "../../record-event";
 import { escapeLikePattern } from "../../search/like-pattern";
@@ -67,6 +69,8 @@ export type BillCaller = {
   userId: string;
   /** Projects hidden from the caller: bills on their orders answer 404. */
   hiddenProjectIds: readonly string[];
+  /** The language charges taken from an order are written in. */
+  locale?: AppLocale;
 };
 
 const ORDER_NOT_FOUND = "Purchase order not found";
@@ -309,6 +313,8 @@ type OrderLineForBill = {
   quantity: string;
   receivedQuantity: string;
   unitPrice: string;
+  setupPrice: string;
+  shippingCost: string;
   taxCodeId: string | null;
   taxRate: string | null;
 };
@@ -332,6 +338,8 @@ async function loadOrderLinesForBill(
       quantity: purchaseOrderLineTable.quantity,
       receivedQuantity: purchaseOrderLineTable.receivedQuantity,
       unitPrice: purchaseOrderLineTable.unitPrice,
+      setupPrice: purchaseOrderLineTable.setupPrice,
+      shippingCost: purchaseOrderTable.shippingCost,
       taxCodeId: purchaseOrderLineTable.taxCodeId,
       taxRate: purchaseOrderLineTable.taxRate,
     })
@@ -472,6 +480,8 @@ export type BillLineInput = {
   quantity: string;
   unitPrice?: string | null;
   taxCodeId?: string | null;
+  /** A charge taken from an order keeps the code and rate it had there. */
+  keptTax?: Pick<BillLineRow, "taxCodeId" | "taxRate">;
 };
 
 /**
@@ -595,14 +605,22 @@ async function insertLines(
       workspaceId: caller.workspaceId,
       billId: bill.id,
       position,
-      ...(await lineValues(tx, caller, bill, input, orderLine)),
+      ...(await lineValues(
+        tx,
+        caller,
+        bill,
+        input,
+        orderLine,
+        input.keptTax ?? null,
+      )),
     });
   }
 }
 
 /**
  * Lines for every received unit of these orders that no bill holds yet, at
- * the order's price and tax code.
+ * the order's price and tax code. What an order charges once comes along on
+ * its first bill: a line's setup charge and the order's shipping.
  */
 async function linesFromReceipts(
   tx: Transaction,
@@ -621,15 +639,56 @@ async function linesFromReceipts(
     null,
     ["draft", "matched", "approved"],
   );
-  return lines.flatMap((line) => {
+  const t = pdfTranslator(caller.locale ?? "en-US");
+  const inputs: BillLineInput[] = [];
+  const billedOrders = new Set(
+    lines.flatMap((line) => (billed.has(line.id) ? line.orderId : [])),
+  );
+  // Order lines come order by order; its shipping follows its lines.
+  for (const [index, line] of lines.entries()) {
     const left = addDecimal(
       line.receivedQuantity,
       negate(billed.get(line.id) ?? "0"),
     );
-    return compareDecimal(left, "0") > 0
-      ? [{ orderLineId: line.id, quantity: left }]
-      : [];
-  });
+    if (compareDecimal(left, "0") > 0) {
+      inputs.push({ orderLineId: line.id, quantity: left });
+      if (!billed.has(line.id) && compareDecimal(line.setupPrice, "0") > 0) {
+        inputs.push({
+          description: t("purchasing:bills.lines.setupCharge", {
+            line: line.description,
+          }).slice(0, 500),
+          quantity: "1",
+          unitPrice: line.setupPrice,
+          taxCodeId: line.taxCodeId,
+          keptTax: line,
+        });
+      }
+    }
+    const last = lines[index + 1]?.orderId !== line.orderId;
+    const taken = inputs.some(
+      (input) =>
+        input.orderLineId &&
+        lines.some(
+          (one) => one.id === input.orderLineId && one.orderId === line.orderId,
+        ),
+    );
+    if (
+      last &&
+      taken &&
+      !billedOrders.has(line.orderId) &&
+      compareDecimal(line.shippingCost, "0") > 0
+    ) {
+      inputs.push({
+        description: t("purchasing:bills.lines.shippingCharge", {
+          order: line.orderNumber,
+        }),
+        quantity: "1",
+        unitPrice: line.shippingCost,
+        taxCodeId: null,
+      });
+    }
+  }
+  return inputs;
 }
 
 async function assertOrdersUsable(

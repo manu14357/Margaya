@@ -7,6 +7,7 @@ import {
   jsonResponse,
 } from "../../openapi";
 import { requestHiddenProjectIds } from "../../project/visibility";
+import { requestLocale } from "../../project-template/create";
 import { requirePurchasingApp } from "../../purchasing/platform";
 import { checkSignature, saveSignature } from "../../signature/service";
 import { requireUserSession } from "../../utils/require-user-session";
@@ -213,7 +214,7 @@ const createBillRoute = createRoute({
   tags: TAGS,
   summary: "Create a supplier bill",
   description:
-    "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet; the currency comes from the orders. Needs supplier_bill:create.",
+    "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet, and the first bill of an order takes its setup charges and shipping as lines of their own; the currency comes from the orders. Needs supplier_bill:create.",
   middleware: access({ supplier_bill: ["create"] }),
   request: { params: workspaceParam, body: json(createBillBody) },
   responses: {
@@ -252,7 +253,7 @@ const addLinesRoute = createRoute({
   tags: TAGS,
   summary: "Add lines to a supplier bill",
   description:
-    "Add lines by hand, or with fromOrderIds what those orders received and no bill counts yet. The bill goes back to draft. Needs supplier_bill:update.",
+    "Add lines by hand, or with fromOrderIds what those orders received and no bill counts yet, with their setup charges and shipping the first time. The bill goes back to draft. Needs supplier_bill:update.",
   middleware: access({ supplier_bill: ["update"] }),
   request: { params: billParam, body: json(addBillLinesBody) },
   responses: {
@@ -410,7 +411,10 @@ const router = apiRouter<Variables>()
   )
   .openapi(createBillRoute, async (c) => {
     const caller = await callerOf(c);
-    const bill = await createBill(caller, c.req.valid("json"));
+    const bill = await createBill(
+      { ...caller, locale: await requestLocale(c, undefined) },
+      c.req.valid("json"),
+    );
     return c.json(await billDetail(caller, bill.id), 200);
   })
   .openapi(updateBillRoute, async (c) => {
@@ -422,7 +426,11 @@ const router = apiRouter<Variables>()
   .openapi(addLinesRoute, async (c) => {
     const caller = await callerOf(c);
     const { billId } = c.req.valid("param");
-    await addBillLines(caller, billId, c.req.valid("json"));
+    await addBillLines(
+      { ...caller, locale: await requestLocale(c, undefined) },
+      billId,
+      c.req.valid("json"),
+    );
     return c.json(await billDetail(caller, billId), 200);
   })
   .openapi(updateLineRoute, async (c) => {

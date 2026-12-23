@@ -216,6 +216,41 @@ describe("bill lifecycle", () => {
     });
   });
 
+  it("takes an order's setup charge and shipping on its first bill only", async () => {
+    const s = await scene();
+    const order = await s.released({
+      shippingCost: "22.5",
+      lines: [
+        {
+          description: "Plate",
+          quantity: "10",
+          unitPrice: "12.345",
+          setupPrice: "35",
+        },
+      ],
+    });
+    // Nothing arrived: nothing to bill yet, so no charges either.
+    const early = await s.createBill({ orderIds: [order.id] });
+    expect(early.json.lines).toEqual([]);
+
+    await s.receive(order, "6");
+    const first = (await s.createBill({ orderIds: [order.id] })).json;
+    expect(
+      first.lines.map((line: Json) => [line.description, Number(line.amount)]),
+    ).toEqual([
+      ["Plate", 74.07],
+      ["Setup: Plate", 35],
+      [`Shipping, ${order.number}`, 22.5],
+    ]);
+    expect(Number(first.total)).toBe(131.57);
+    expect((await s.step(first.id, "match")).json.matchResult).toBe("ok");
+
+    await s.receive(order, "4");
+    const second = (await s.createBill({ orderIds: [order.id] })).json;
+    expect(second.lines).toHaveLength(1);
+    expect(Number(second.total)).toBe(49.38);
+  });
+
   it("keeps a tax code that was turned off, with the rate it had", async () => {
     const s = await scene();
     const [code] = await db
