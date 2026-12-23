@@ -174,7 +174,7 @@ export default function IntakeTab() {
 
   return (
     <div className="grid gap-3">
-      {query.error && !data ? (
+      {query.isError && !data ? (
         <Card className="p-4">
           <SectionError error={query.error} onRetry={retry} />
         </Card>
@@ -217,7 +217,7 @@ export default function IntakeTab() {
         }
         controls={<PeriodControls state={period} />}
         isLoading={query.isLoading}
-        error={query.error}
+        error={query.isError ? query.error : null}
         onRetry={retry}
         isEmpty={isEmptySeries}
         emptyTitle={t("analytics:states.noRequests")}
@@ -273,7 +273,7 @@ export default function IntakeTab() {
             />
           }
           isLoading={query.isLoading}
-          error={query.error}
+          error={query.isError ? query.error : null}
           onRetry={retry}
           isEmpty={!projectTable.model || projectTable.model.rows.length === 0}
           emptyTitle={t("analytics:states.noRequests")}

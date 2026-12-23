@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { AppRail } from "@/components/app-rail";
 import { CustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
+import { FailedRefreshNote } from "@/components/common/failed-refresh-note";
 import MobileTabBar from "@/components/common/mobile-tab-bar";
 import { ShellContext } from "@/components/common/shell-context";
 import {
@@ -172,6 +173,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
           <UpdateBanner />
           <SharedDeviceBar />
           <OfflineIndicator />
+          <FailedRefreshNote />
         </div>
         <main
           ref={setMainColumn}

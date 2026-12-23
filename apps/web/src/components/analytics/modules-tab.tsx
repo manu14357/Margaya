@@ -126,7 +126,7 @@ export default function ModulesTab() {
 
   return (
     <div className="grid gap-3">
-      {query.error ? (
+      {query.isError ? (
         <Card className="p-4">
           <SectionError error={query.error} onRetry={retry} />
         </Card>
@@ -155,7 +155,7 @@ export default function ModulesTab() {
         title={t("analytics:modules.table.title")}
         actions={<ExportCsvButton model={table.model} section="modules" />}
         isLoading={query.isLoading}
-        error={query.error}
+        error={query.isError ? query.error : null}
         onRetry={retry}
         isEmpty={rows.length === 0}
         emptyTitle={t("analytics:states.noModules")}

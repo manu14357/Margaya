@@ -37,6 +37,8 @@ const SCREEN_RETRY_MS = 15_000;
 export function useWallboardScreen(token: string) {
   return useQuery({
     queryKey: wallboardKeys.screen(token),
+    // The screen says itself that it is offline.
+    meta: { showsRefreshErrors: true },
     queryFn: () => getWallboardScreen(token),
     refetchInterval: (query) =>
       isGoneError(query.state.error)
@@ -57,6 +59,7 @@ export function useWallboardSlide(
 ) {
   return useQuery({
     queryKey: wallboardKeys.slide(token, index ?? -1),
+    meta: { showsRefreshErrors: true },
     queryFn: () => getWallboardSlide(token, index ?? 0),
     enabled: index !== null,
     refetchInterval: refreshMs,

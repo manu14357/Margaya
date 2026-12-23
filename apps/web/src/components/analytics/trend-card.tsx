@@ -134,7 +134,7 @@ export default function TrendCard({
         </>
       }
       isLoading={query.isLoading}
-      error={query.error}
+      error={query.isError ? query.error : null}
       onRetry={() => void query.refetch()}
       isEmpty={isEmpty}
       emptyTitle={t("analytics:states.noPeriodData")}

@@ -1,5 +1,11 @@
 import * as Sentry from "@sentry/react";
-import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import {
+  MutationCache,
+  type Query,
+  QueryCache,
+  QueryClient,
+} from "@tanstack/react-query";
+import { keepShownData } from "@/lib/failed-refresh";
 import { isFinalError, isUnauthorizedError } from "@/lib/http-error";
 import { stillSignedIn } from "@/lib/realtime-session";
 import { isSigningOut } from "@/lib/sign-out";
@@ -106,7 +112,8 @@ async function recoverFromUnauthorized() {
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (error) => {
+    onError: (error, query) => {
+      keepShownData(query as Query, error);
       if (isUnauthorizedError(error)) {
         void recoverFromUnauthorized();
         return;

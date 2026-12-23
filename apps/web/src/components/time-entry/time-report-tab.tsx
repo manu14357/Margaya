@@ -124,7 +124,7 @@ export default function TimeReportTab() {
           className="bg-card"
         />
       )}
-      {query.error ? (
+      {query.isError ? (
         <Card className="p-4">
           <SectionError error={query.error} onRetry={retry} />
         </Card>
@@ -174,7 +174,7 @@ export default function TimeReportTab() {
             <ExportCsvButton model={peopleTable.model} section="time-people" />
           }
           isLoading={query.isLoading}
-          error={query.error}
+          error={query.isError ? query.error : null}
           onRetry={retry}
           isEmpty={people.length === 0}
           emptyTitle={t("analytics:time.empty")}
@@ -215,7 +215,7 @@ export default function TimeReportTab() {
             />
           }
           isLoading={query.isLoading}
-          error={query.error}
+          error={query.isError ? query.error : null}
           onRetry={retry}
           isEmpty={projects.length === 0}
           emptyTitle={t("analytics:time.empty")}

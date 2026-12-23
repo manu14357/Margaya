@@ -176,7 +176,7 @@ export function useUserWebSocket() {
               queryClient.invalidateQueries({
                 queryKey: ["tasks", message.projectId],
                 exact: true,
-                predicate: (query) => query.state.status === "error",
+                predicate: (query) => query.state.error !== null,
               });
             }
           }
