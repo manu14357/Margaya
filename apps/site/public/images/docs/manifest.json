@@ -218,12 +218,12 @@
 		},
 		"admin/users": {
 			"width": 1118,
-			"height": 831,
+			"height": 603,
 			"format": "webp"
 		},
 		"admin/workspaces": {
 			"width": 1118,
-			"height": 697,
+			"height": 469,
 			"format": "webp"
 		},
 		"ai/agent-desk": {
