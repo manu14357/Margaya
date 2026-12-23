@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import db from "../../apps/api/src/database";
 import {
@@ -13,6 +13,7 @@ import {
   registerItemTable,
   siteTable,
   unitTable,
+  workOrderOperationTable,
   workspaceAppTable,
   workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
@@ -990,6 +991,95 @@ describe("operation lots", () => {
       }),
     );
     expect(await lots(second.cut)).toHaveLength(1);
+  });
+});
+
+describe("a batch of operations with an inspection", () => {
+  it("opens a lot for each order when it starts, and finishes once they are decided", async () => {
+    const s = await floorScene();
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspaceId,
+      appKey: "quality",
+      enabled: true,
+      enabledBy: s.owner.id,
+    });
+    const second = await s.order();
+    const [method] = await db
+      .select({ id: itemMethodOperationTable.id })
+      .from(itemMethodOperationTable)
+      .where(eq(itemMethodOperationTable.name, "Cut"));
+    const send = async (verb: string, path: string, body: Json = {}) => {
+      const response = await s.request(
+        s.owner,
+        verb,
+        path,
+        verb === "GET" ? undefined : body,
+      );
+      const text = await response.text();
+      expect(response.status, text).toBeLessThan(300);
+      return JSON.parse(text) as Json;
+    };
+    const plan = await send(
+      "POST",
+      `/quality/workspace/${s.workspaceId}/inspection-plans`,
+      {
+        name: "Q cut check",
+        usage: "operation",
+        itemId: s.itemId,
+        operationId: method?.id,
+        samplingRule: "first_n",
+        sampleCount: 1,
+        characteristics: [
+          { name: "Length", kind: "number", lowerLimit: 99, upperLimit: 101 },
+        ],
+      },
+    );
+    await send("POST", `/quality/inspection-plan/${plan.id}/activate`);
+
+    const cuts = [s.first.cut, second.cut];
+    const batches = `/production/${s.workspaceId}/batches`;
+    const batch = await send("POST", batches, { operationIds: cuts });
+    await send("POST", `${batches}/${batch.id}/start`);
+    const lots = await vi.waitFor(
+      async () => {
+        const rows = await db
+          .select()
+          .from(inspectionLotTable)
+          .where(inArray(inspectionLotTable.operationId, cuts));
+        expect(rows).toHaveLength(2);
+        return rows;
+      },
+      { timeout: 5_000, interval: 50 },
+    );
+    const finish = () =>
+      s.request(s.owner, "POST", `${batches}/${batch.id}/finish`, {
+        reports: cuts.map((operationId) => ({ operationId, good: "10" })),
+      });
+    expect((await refused(await finish())).codes).toContain(
+      "inspection_lot_open",
+    );
+    for (const { id } of lots) {
+      const lot = await send("GET", `/quality/inspection-lot/${id}`);
+      await send("PUT", `/quality/inspection-lot/${id}/readings`, {
+        readings: [
+          {
+            characteristicId: lot.characteristics[0].id,
+            sampleIndex: 1,
+            numberValue: 100,
+          },
+        ],
+      });
+      await send("POST", `/quality/inspection-lot/${id}/decide`, {
+        result: "accepted",
+      });
+    }
+    const done = await finish();
+    expect(done.status, await done.clone().text()).toBeLessThan(300);
+    const rows = await db
+      .select({ status: workOrderOperationTable.status })
+      .from(workOrderOperationTable)
+      .where(inArray(workOrderOperationTable.id, cuts));
+    expect(rows.map(({ status }) => status)).toEqual(["done", "done"]);
   });
 });
 

@@ -27,13 +27,14 @@ import {
   OPERATION_BATCH_EVENTS,
   OPERATION_BATCH_RECORD_TYPE,
   type ProductionRecordEvent,
+  WORK_ORDER_EVENTS,
 } from "../production/types";
 import {
   outsideProblems,
   type Place,
   startProblems,
 } from "../production-floor/gates";
-import { rememberWarnings } from "../production-floor/notes";
+import { announce, rememberWarnings } from "../production-floor/notes";
 import {
   beginWork,
   finishOperation,
@@ -290,11 +291,14 @@ export async function startBatch(
   for (const { operationId } of members) {
     const place = await lockOperation(context, input.workspaceId, operationId);
     if (["done", "cancelled"].includes(place.operation.status)) continue;
-    await beginWork(context, place, {
+    const begun = await beginWork(context, place, {
       userId: input.userId,
       at,
       running: true,
     });
+    // Each order hears it, as from a timer: an operation with an inspection
+    // plan gets its lot, without which it can't be finished.
+    announce(context, begun, input.userId, WORK_ORDER_EVENTS.operationStarted);
   }
   await context.tx
     .update(operationBatchTable)

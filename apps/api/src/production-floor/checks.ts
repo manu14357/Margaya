@@ -194,21 +194,18 @@ export async function hadOperationLot(
   return Boolean(lot);
 }
 
-/**
- * The lot opens after the first start or report is saved. Whoever finishes
- * without either, or in the same step, would pass the inspection by.
- */
-async function missingLotProblems(
+/** Whether its inspection plan asks for a lot that never opened. */
+export async function lacksInspectionLot(
   executor: Executor,
   operation: WorkOrderOperationRow,
-): Promise<PostingProblem[]> {
+): Promise<boolean> {
   if (
     !operation.methodOperationId ||
     !(await isQualityAppOn(operation.workspaceId)) ||
     // Somebody cancelled its lot: that is their decision.
     (await hadOperationLot(executor, operation.id))
   ) {
-    return [];
+    return false;
   }
   const [order] = await executor
     .select({ itemId: workOrderTable.itemId })
@@ -221,7 +218,18 @@ async function missingLotProblems(
       itemId: order.itemId,
       methodOperationId: operation.methodOperationId,
     }));
-  if (!plan) return [];
+  return Boolean(plan);
+}
+
+/**
+ * The lot opens after the first start or report is saved. Whoever finishes
+ * without either, or in the same step, would pass the inspection by.
+ */
+async function missingLotProblems(
+  executor: Executor,
+  operation: WorkOrderOperationRow,
+): Promise<PostingProblem[]> {
+  if (!(await lacksInspectionLot(executor, operation))) return [];
   return [
     {
       code: "inspection_lot_missing",
