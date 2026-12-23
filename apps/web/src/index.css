@@ -372,20 +372,23 @@ input:-webkit-autofill:active {
     @apply bg-background font-sans text-foreground antialiased;
   }
   /*
-   * The signed-in app and the desktop app's windows behave like an app, not
-   * a document: their panes scroll, the page never does. Without this a
-   * touchpad swipe at a pane's edge rubber-bands the whole document (the
-   * shell slides away from fixed chrome such as the desktop window buttons)
-   * or swipes back and forward through history.
+   * Every screen fills the window and scrolls inside its own pane (the root
+   * route clips), so the document never moves: not by a touchpad swipe at a
+   * pane's edge, which rubber-bands the whole page or swipes back and forward
+   * through history, and not by focus or scrollIntoView, which still scroll a
+   * hidden box but never a clipped one.
    */
-  html:is([data-app-shell], [data-desktop-app]),
-  html:is([data-app-shell], [data-desktop-app]) body {
+  html,
+  body {
     overscroll-behavior: none;
   }
   html[data-app-shell],
   html[data-app-shell] body {
     height: 100%;
     overflow: hidden;
+  }
+  html[data-app-shell] body {
+    overflow: clip;
   }
   h1,
   h2,
@@ -1235,4 +1238,95 @@ input:-webkit-autofill:active {
     cursor: grabbing !important;
   }
 
+}
+
+/*
+ * A dialog built as header, body, footer (with or without a form around them)
+ * keeps its header and footer in place: the body between them scrolls when the
+ * window is too short. Without this the footer, and with it the Save button,
+ * sat below a phone's screen with no way to reach it. DialogPanel does the
+ * same by itself, and a utility on the body still wins.
+ */
+@layer components {
+  [data-slot="dialog-popup"] > form:has(> [data-slot="dialog-footer"]) {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  :is([data-slot="dialog-popup"], [data-slot="dialog-popup"] > form)
+    > :is(div, fieldset):is(
+      [data-slot="dialog-header"] + *,
+      :first-child
+    ):has(+ [data-slot="dialog-footer"]):not(
+      :has(> [data-slot="scroll-area-viewport"])
+    ) {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: none;
+
+    & > * {
+      flex-shrink: 0;
+    }
+  }
+}
+
+/*
+ * Panes stay put at their edges. `contain` keeps a touchpad swipe inside the
+ * pane but still lets the pane itself stretch and spring back, which looks
+ * like the whole screen moving; `none` stops both. Unlayered, so it wins over
+ * the utilities it completes. Panes that take a screen's remaining height
+ * (`flex-1`) or fill the window are covered by themselves; short scrolling
+ * lists are not, so a swipe past their end still moves the page around them.
+ */
+.overscroll-contain,
+.flex-1:is(.overflow-auto, .overflow-y-auto),
+.overflow-y-auto:is(.h-svh, .h-dvh) {
+  overscroll-behavior: none;
+}
+
+/* A row that scrolls sideways (tabs, a filter bar, a wide table) also gets a
+   vertical scroller from the browser, so a stray pixel of height let two
+   fingers push the whole row up and down. It only ever moves sideways. */
+.overflow-x-auto:not([class*="overflow-y-"]) {
+  overflow-y: hidden;
+}
+
+/* The toolbar above a module's list stays under the tabs while the list
+   scrolls. Only from tablets up: on a phone it wraps to several rows, and the
+   list needs the room. A tab body sized to the pane has to grow with its list,
+   or the toolbar would leave with the body's bottom edge. */
+@media (width >= 48rem) {
+  [data-slot="maintenance-toolbar"],
+  [data-slot="quality-toolbar"] {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  [data-slot$="-content"].overflow-y-auto
+    > .min-h-0.flex-1:has(
+      > :is([data-slot="maintenance-toolbar"], [data-slot="quality-toolbar"])
+    ):not(:has(> :is(.overflow-auto, .overflow-y-auto))) {
+    flex: 1 0 auto;
+  }
+}
+
+/* Panes with centred or padded content keep the scrollbar's room, so nothing
+   jumps sideways between a short tab and a long one. */
+[data-slot="shell-main"]
+  :is(
+    [data-slot="content-area"],
+    [data-slot="record-page"],
+    [data-slot="settings-canvas"]
+  ).overflow-y-auto {
+  scrollbar-gutter: stable;
+}
+
+.overscroll-y-contain {
+  overscroll-behavior-y: none;
+}
+
+.overscroll-x-contain {
+  overscroll-behavior-x: none;
 }

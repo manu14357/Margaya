@@ -71,7 +71,7 @@ export function AttendanceNowView({
         if (group.length === 0) return null;
         return (
           <section key={state} aria-label={labels[state]}>
-            <h2 className="sticky top-0 z-10 flex items-center gap-2 border-border/80 border-b bg-muted/60 px-3 py-1.5 font-medium text-xs backdrop-blur sm:px-4">
+            <h2 className="sticky top-0 z-10 flex items-center gap-2 border-border/80 border-b bg-muted/60 md:top-[47px] px-3 py-1.5 font-medium text-xs backdrop-blur sm:px-4">
               {state === "forgotten" && (
                 <CircleAlert
                   aria-hidden

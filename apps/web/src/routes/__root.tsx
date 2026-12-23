@@ -19,9 +19,10 @@ function RootComponent() {
       {/* Desktop app's frameless window only; nothing in a browser. */}
       <DesktopTitleBar />
       {/* Clipped, not hidden: a hidden box still moves when something inside
-          it takes focus or scrolls into view. Each page brings its own
-          scrolling pane. */}
-      <div className="flex h-svh w-full flex-row overflow-clip bg-background">
+          it takes focus or scrolls into view. Positioned, so screen-reader
+          text (absolute) cannot stretch the document past the window. Each
+          page brings its own scrolling pane. */}
+      <div className="relative flex h-svh w-full flex-row overflow-clip bg-background">
         <Outlet />
       </div>
       {/* Covers every page of a signed-in person, wherever they go. */}

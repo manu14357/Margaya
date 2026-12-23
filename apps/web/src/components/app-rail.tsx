@@ -282,7 +282,7 @@ export function AppRail() {
       <div
         ref={listRef}
         {...dragRegion}
-        className="rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden"
+        className="rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden"
       >
         {sections.map((section) => {
           const items = section.items.map((id) => (
