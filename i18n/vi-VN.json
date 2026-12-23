@@ -33099,7 +33099,7 @@
 			"lotHint": "Thời gian chuẩn bị được chia đều cho số đơn vị này.",
 			"lotInvalid": "Nhập cỡ lô lớn hơn 0.",
 			"assumedTitle": "Chi phí đơn vị giả định ({{currency}})",
-			"assumedHint": "Ước tính này không lấy chi phí của linh kiện mua ngoài và linh kiện lấy từ kho. Hãy nhập chi phí bạn dự kiến cho từng linh kiện; để trống thì sẽ được báo là thiếu.",
+			"assumedHint": "Ô trống sẽ dùng chi phí của chính mặt hàng, hiển thị bằng màu xám. Nhập chi phí khác để thử. Linh kiện không có cả hai sẽ được báo là thiếu.",
 			"costInvalid": "Nhập từng chi phí dưới dạng số tiền, ví dụ 12.50.",
 			"saved": "Đã lưu kết quả tổng hợp chi phí",
 			"savedHidden": "Đã lưu kết quả tổng hợp chi phí. Bạn cần quyền xem chi phí để đọc các số tiền.",

@@ -33575,7 +33575,7 @@
 			"lotHint": "De insteltijd wordt over dit aantal eenheden verdeeld.",
 			"lotInvalid": "Voer een seriegrootte boven nul in.",
 			"assumedTitle": "Aangenomen kosten per eenheid ({{currency}})",
-			"assumedHint": "Deze berekening neemt de kosten van ingekochte onderdelen en onderdelen uit voorraad niet over. Vul in wat je verwacht dat elk onderdeel kost; laat een veld leeg om het als ontbrekend te melden.",
+			"assumedHint": "Een leeg veld gebruikt de eigen kosten van het artikel, die grijs worden getoond. Vul andere kosten in om ze uit te proberen. Een onderdeel zonder beide wordt als ontbrekend gemeld.",
 			"costInvalid": "Voer elke kostprijs in als bedrag, zoals 12.50.",
 			"saved": "Berekening opgeslagen",
 			"savedHidden": "Berekening opgeslagen. Je hebt toestemming nodig om kosten te zien voordat je de bedragen kunt lezen.",

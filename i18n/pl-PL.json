@@ -34538,7 +34538,7 @@
 			"lotHint": "Czas przezbrojenia rozkłada się na tyle jednostek.",
 			"lotInvalid": "Wpisz wielkość partii większą od zera.",
 			"assumedTitle": "Założone koszty jednostkowe ({{currency}})",
-			"assumedHint": "Ten szacunek nie odczytuje kosztu części kupowanych i pobieranych z zapasu. Wpisz przewidywany koszt każdej z nich; zostaw puste, aby wykazać go jako brakujący.",
+			"assumedHint": "Puste pole używa własnego kosztu indeksu, pokazanego na szaro. Wpisz inny koszt, aby go wypróbować. Część bez żadnego z nich jest wykazywana jako brakująca.",
 			"costInvalid": "Wpisz każdy koszt jako kwotę, np. 12.50.",
 			"saved": "Kalkulacja zapisana",
 			"savedHidden": "Kalkulacja zapisana. Do odczytania kwot potrzebujesz uprawnienia do wyświetlania kosztów.",

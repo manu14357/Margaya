@@ -33575,7 +33575,7 @@
 			"lotHint": "Setup time is shared across this many units.",
 			"lotInvalid": "Enter a lot size above zero.",
 			"assumedTitle": "Assumed unit costs ({{currency}})",
-			"assumedHint": "This estimate doesn't read the cost of bought and stocked parts. Enter what you expect each to cost; leave one empty to report it as missing.",
+			"assumedHint": "An empty field uses the item's own cost, shown in grey. Type another cost to try it out. A part with neither is reported as missing.",
 			"costInvalid": "Enter each cost as an amount, such as 12.50.",
 			"saved": "Roll-up saved",
 			"savedHidden": "Roll-up saved. You need permission to see costs to read its amounts.",

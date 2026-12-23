@@ -34057,7 +34057,7 @@
 			"lotHint": "O tempo de preparação é dividido entre esta quantidade de unidades.",
 			"lotInvalid": "Informe um tamanho de lote maior que zero.",
 			"assumedTitle": "Custos unitários presumidos ({{currency}})",
-			"assumedHint": "Esta estimativa não lê o custo das peças compradas e do estoque. Informe quanto você espera que cada uma custe; as que ficarem vazias constarão como sem custo.",
+			"assumedHint": "Um campo vazio usa o custo do próprio item, mostrado em cinza. Digite outro custo para testá-lo. Uma peça sem nenhum dos dois constará como sem custo.",
 			"costInvalid": "Informe cada custo como um valor, por exemplo 12,50.",
 			"saved": "Cálculo salvo",
 			"savedHidden": "Cálculo salvo. Você precisa de permissão para ver custos para consultar os valores.",

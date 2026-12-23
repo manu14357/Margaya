@@ -34055,7 +34055,7 @@
 			"lotHint": "Le temps de réglage est réparti sur ce nombre d'unités.",
 			"lotInvalid": "Saisissez une taille de lot supérieure à zéro.",
 			"assumedTitle": "Coûts unitaires estimés ({{currency}})",
-			"assumedHint": "Cette estimation ne reprend pas le coût des pièces achetées et stockées. Saisissez le coût prévu de chacune ; laissez vide pour la signaler comme manquante.",
+			"assumedHint": "Un champ vide utilise le coût propre de l'article, affiché en gris. Saisissez un autre coût pour l'essayer. Une pièce sans l'un ni l'autre est signalée comme manquante.",
 			"costInvalid": "Saisissez chaque coût sous forme de montant, par exemple 12.50.",
 			"saved": "Cumul enregistré",
 			"savedHidden": "Cumul enregistré. Il vous faut la permission de voir les coûts pour en lire les montants.",

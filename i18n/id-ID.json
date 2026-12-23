@@ -33099,7 +33099,7 @@
 			"lotHint": "Waktu penyiapan dibagi ke sejumlah unit ini.",
 			"lotInvalid": "Masukkan ukuran lot di atas nol.",
 			"assumedTitle": "Asumsi biaya per unit ({{currency}})",
-			"assumedHint": "Estimasi ini tidak membaca biaya suku cadang yang dibeli dan yang diambil dari stok. Masukkan perkiraan biaya masing-masing; kosongkan agar dilaporkan sebagai tidak ada.",
+			"assumedHint": "Kolom kosong memakai biaya barang itu sendiri, yang ditampilkan dengan warna abu-abu. Ketik biaya lain untuk mencobanya. Komponen tanpa keduanya dilaporkan sebagai tidak ada.",
 			"costInvalid": "Masukkan setiap biaya sebagai jumlah uang, misalnya 12.50.",
 			"saved": "Akumulasi biaya disimpan",
 			"savedHidden": "Akumulasi biaya disimpan. Anda memerlukan izin melihat biaya untuk membaca jumlahnya.",

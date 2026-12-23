@@ -34055,7 +34055,7 @@
 			"lotHint": "El tiempo de preparación se reparte entre esta cantidad de unidades.",
 			"lotInvalid": "Introduce un tamaño de lote mayor que cero.",
 			"assumedTitle": "Costes unitarios supuestos ({{currency}})",
-			"assumedHint": "Esta estimación no tiene en cuenta el coste de las piezas compradas y de stock. Introduce lo que esperas que cueste cada una; si dejas una vacía, constará como sin coste.",
+			"assumedHint": "Un campo vacío usa el coste propio del artículo, que aparece en gris. Escribe otro coste para probarlo. Una pieza sin ninguno de los dos constará como sin coste.",
 			"costInvalid": "Introduce cada coste como un importe, por ejemplo 12,50.",
 			"saved": "Cálculo guardado",
 			"savedHidden": "Cálculo guardado. Para consultar sus importes necesitas permiso para ver costes.",

@@ -34055,7 +34055,7 @@
 			"lotHint": "Il tempo di attrezzaggio è ripartito su questo numero di unità.",
 			"lotInvalid": "Inserisci una dimensione del lotto superiore a zero.",
 			"assumedTitle": "Costi unitari stimati ({{currency}})",
-			"assumedHint": "Questa stima non considera il costo delle parti acquistate e a magazzino. Inserisci quanto prevedi che costi ciascuna; lascia vuoto per segnalarla come mancante.",
+			"assumedHint": "Un campo vuoto usa il costo proprio dell'articolo, mostrato in grigio. Inserisci un altro costo per provarlo. Una parte senza nessuno dei due viene segnalata come mancante.",
 			"costInvalid": "Inserisci ogni costo come importo, per esempio 12.50.",
 			"saved": "Calcolo salvato",
 			"savedHidden": "Calcolo salvato. Per leggerne gli importi ti serve il permesso di vedere i costi.",

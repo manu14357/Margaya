@@ -33575,7 +33575,7 @@
 			"lotHint": "Die Rüstzeit wird auf so viele Einheiten verteilt.",
 			"lotInvalid": "Gib eine Losgröße über null ein.",
 			"assumedTitle": "Angenommene Stückkosten ({{currency}})",
-			"assumedHint": "Diese Kalkulation berücksichtigt die Kosten von zugekauften und gelagerten Teilen nicht. Gib ein, was jedes voraussichtlich kostet; lass ein Feld leer, um das Teil als fehlend auszuweisen.",
+			"assumedHint": "Ein leeres Feld nutzt die eigenen Kosten des Artikels, grau angezeigt. Gib andere Kosten ein, um sie auszuprobieren. Ein Teil ohne beides wird als fehlend ausgewiesen.",
 			"costInvalid": "Gib alle Kosten als Betrag ein, zum Beispiel 12.50.",
 			"saved": "Kalkulation gespeichert",
 			"savedHidden": "Kalkulation gespeichert. Um ihre Beträge zu lesen, brauchst du die Berechtigung, Kosten zu sehen.",

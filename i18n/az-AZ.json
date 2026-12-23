@@ -33575,7 +33575,7 @@
 			"lotHint": "Hazırlıq vaxtı bu qədər vahid arasında bölünür.",
 			"lotInvalid": "Sıfırdan böyük partiya ölçüsü daxil edin.",
 			"assumedTitle": "Fərz edilən vahid dəyərləri ({{currency}})",
-			"assumedHint": "Bu hesablama alınan və anbardan götürülən hissələrin maya dəyərini oxumur. Hər biri üçün gözlədiyiniz dəyəri daxil edin; çatışmayan kimi göstərilməsi üçün boş saxlayın.",
+			"assumedHint": "Boş sahədə məhsulun öz maya dəyəri istifadə olunur və boz rəngdə göstərilir. Yoxlamaq üçün başqa dəyər daxil edin. Heç biri olmayan hissə çatışmayan kimi göstərilir.",
 			"costInvalid": "Hər xərci 12.50 kimi məbləğ olaraq daxil edin.",
 			"saved": "Hesablama saxlanıldı",
 			"savedHidden": "Hesablama saxlanıldı. Məbləğlərini oxumaq üçün xərcləri görmək icazəsi lazımdır.",

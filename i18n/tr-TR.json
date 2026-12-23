@@ -33575,7 +33575,7 @@
 			"lotHint": "Hazırlık süresi bu sayıda birime dağıtılır.",
 			"lotInvalid": "Sıfırdan büyük bir parti büyüklüğü girin.",
 			"assumedTitle": "Varsayılan birim maliyetler ({{currency}})",
-			"assumedHint": "Bu tahmin, satın alınan ve stoktan gelen parçaların maliyetini okumaz. Her birinin beklediğiniz maliyetini girin; eksik olarak raporlanması için boş bırakın.",
+			"assumedHint": "Boş alanda malzemenin gri renkle gösterilen kendi maliyeti kullanılır. Denemek için başka bir maliyet yazın. İkisi de olmayan parça eksik olarak raporlanır.",
 			"costInvalid": "Her maliyeti 12.50 gibi bir tutar olarak girin.",
 			"saved": "Hesaplama kaydedildi",
 			"savedHidden": "Hesaplama kaydedildi. Tutarlarını okumak için maliyetleri görme izni gerekir.",
