@@ -114,6 +114,7 @@ function ReturnRow({
         meta={
           <>
             <MetaLine
+              className="max-sm:order-1"
               parts={[
                 row.purchaseOrderNumber,
                 t("purchasing:returns.lineCount", { count: row.lineCount }),

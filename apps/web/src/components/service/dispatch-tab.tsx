@@ -313,7 +313,7 @@ function Board({
         className={cn(
           // Every day as wide as the next, however long a visit's title is.
           "w-full table-fixed border-collapse text-sm",
-          single ? "min-w-80" : "min-w-[56rem]",
+          single ? "min-w-80" : "min-w-[72rem] lg:min-w-[56rem]",
         )}
       >
         <caption className="sr-only">{t("service:dispatch.caption")}</caption>

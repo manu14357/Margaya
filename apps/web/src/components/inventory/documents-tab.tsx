@@ -378,6 +378,7 @@ function DocumentRow({
               </Badge>
             )}
             <MetaLine
+              className="max-sm:order-1"
               parts={[
                 document.site &&
                   (document.toSite

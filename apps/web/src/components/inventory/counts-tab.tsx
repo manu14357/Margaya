@@ -231,6 +231,7 @@ function CountRow({
         meta={
           <>
             <MetaLine
+              className="max-sm:order-1"
               parts={[
                 count.status === "draft"
                   ? null
