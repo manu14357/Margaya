@@ -265,11 +265,27 @@ function BacklogBulkToolbar() {
 
   const groupedItems = useMemo<BacklogActionGroup[]>(() => {
     const groups: BacklogActionGroup[] = [];
+    groups.push(...moveGroups);
+    groups.push(...assigneeGroups);
+    // Never first: the list opens with its first entry picked, and Enter
+    // must not delete.
     if (canEdit || canDelete) {
       groups.push({
         value: "actions",
         label: t("tasks:bulk.actions"),
         items: [
+          ...(canEdit
+            ? [
+                {
+                  value: "bulk-archive",
+                  label: t("tasks:bulk.archive"),
+                  icon: <Archive className="h-4 w-4 text-muted-foreground" />,
+                  onRun: () => {
+                    void handleBulkArchive();
+                  },
+                },
+              ]
+            : []),
           ...(canDelete
             ? [
                 {
@@ -283,23 +299,9 @@ function BacklogBulkToolbar() {
                 },
               ]
             : []),
-          ...(canEdit
-            ? [
-                {
-                  value: "bulk-archive",
-                  label: t("tasks:bulk.archive"),
-                  icon: <Archive className="h-4 w-4 text-muted-foreground" />,
-                  onRun: () => {
-                    void handleBulkArchive();
-                  },
-                },
-              ]
-            : []),
         ],
       });
     }
-    groups.push(...moveGroups);
-    groups.push(...assigneeGroups);
     if (canEdit) {
       groups.push({
         value: "priority",
@@ -435,43 +437,47 @@ function BacklogBulkToolbar() {
                 <>
                   <ToolbarSeparator
                     orientation="vertical"
-                    className="my-1 h-5"
+                    className="my-1 h-5 has-[+:empty]:hidden"
                   />
-                  <ToolbarGroup>{node}</ToolbarGroup>
+                  <ToolbarGroup className="empty:hidden">{node}</ToolbarGroup>
                 </>
               )}
             />
           </>
         )}
 
-        {groupedItems.length > 0 && (
-          <>
-            <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
-            <ToolbarGroup>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setIsActionsOpen(true)}
-              >
-                <Menu className="size-4" />
-                {t("tasks:bulk.actions")}
-              </Button>
-            </ToolbarGroup>
-          </>
-        )}
+        {/* On phones the bar scrolls; every action and the way out stay in
+            sight at its end. */}
+        <div className="-end-1.5 sticky flex shrink-0 items-center gap-1 bg-background pe-1.5 md:contents">
+          {groupedItems.length > 0 && (
+            <>
+              <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
+              <ToolbarGroup>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setIsActionsOpen(true)}
+                >
+                  <Menu className="size-4" />
+                  {t("tasks:bulk.actions")}
+                </Button>
+              </ToolbarGroup>
+            </>
+          )}
 
-        <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
+          <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
 
-        <ToolbarGroup>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={clearSelection}
-            aria-label={t("tasks:bulk.clearSelection")}
-          >
-            <X className="size-4" />
-          </Button>
-        </ToolbarGroup>
+          <ToolbarGroup>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={clearSelection}
+              aria-label={t("tasks:bulk.clearSelection")}
+            >
+              <X className="size-4" />
+            </Button>
+          </ToolbarGroup>
+        </div>
       </Toolbar>
 
       <CommandDialog open={isActionsOpen} onOpenChange={setIsActionsOpen}>

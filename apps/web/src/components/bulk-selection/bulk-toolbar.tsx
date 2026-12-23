@@ -362,24 +362,27 @@ function BulkToolbar({ projectId }: BulkToolbarProps = {}) {
 
   const groupedItems = useMemo<BulkActionGroup[]>(() => {
     const groups: BulkActionGroup[] = [];
+    if (canEdit) {
+      groups.push({
+        value: "status",
+        label: t("tasks:bulk.changeStatus"),
+        items: statusColumns.map((col) => ({
+          value: `status-${col.id}`,
+          label: col.name,
+          icon: getColumnIcon(col.id, col.isFinal, col.icon, col.group),
+          onRun: () => {
+            void handleBulkChangeStatus(col.id);
+          },
+        })),
+      });
+    }
+    // Never first: the list opens with its first entry picked, and Enter
+    // must not delete.
     if (canEdit || canDelete) {
       groups.push({
         value: "actions",
         label: t("tasks:bulk.actions"),
         items: [
-          ...(canDelete
-            ? [
-                {
-                  value: "bulk-delete",
-                  label: t("tasks:bulk.delete"),
-                  icon: <Trash2 className="h-4 w-4 text-muted-foreground" />,
-                  onRun: () => {
-                    setIsActionsOpen(false);
-                    requestDelete();
-                  },
-                },
-              ]
-            : []),
           ...(canEdit
             ? [
                 {
@@ -402,21 +405,20 @@ function BulkToolbar({ projectId }: BulkToolbarProps = {}) {
                 },
               ]
             : []),
+          ...(canDelete
+            ? [
+                {
+                  value: "bulk-delete",
+                  label: t("tasks:bulk.delete"),
+                  icon: <Trash2 className="h-4 w-4 text-muted-foreground" />,
+                  onRun: () => {
+                    setIsActionsOpen(false);
+                    requestDelete();
+                  },
+                },
+              ]
+            : []),
         ],
-      });
-    }
-    if (canEdit) {
-      groups.push({
-        value: "status",
-        label: t("tasks:bulk.changeStatus"),
-        items: statusColumns.map((col) => ({
-          value: `status-${col.id}`,
-          label: col.name,
-          icon: getColumnIcon(col.id, col.isFinal, col.icon, col.group),
-          onRun: () => {
-            void handleBulkChangeStatus(col.id);
-          },
-        })),
       });
     }
     groups.push(...moveGroups);
@@ -592,34 +594,38 @@ function BulkToolbar({ projectId }: BulkToolbarProps = {}) {
           </>
         )}
 
-        {groupedItems.length > 0 && (
-          <>
-            <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
-            <ToolbarGroup>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setIsActionsOpen(true)}
-              >
-                <Menu className="size-4" />
-                {t("tasks:bulk.actions")}
-              </Button>
-            </ToolbarGroup>
-          </>
-        )}
+        {/* On phones the bar scrolls; every action and the way out stay in
+            sight at its end. */}
+        <div className="-end-1.5 sticky flex shrink-0 items-center gap-1 bg-background pe-1.5 md:contents">
+          {groupedItems.length > 0 && (
+            <>
+              <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
+              <ToolbarGroup>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setIsActionsOpen(true)}
+                >
+                  <Menu className="size-4" />
+                  {t("tasks:bulk.actions")}
+                </Button>
+              </ToolbarGroup>
+            </>
+          )}
 
-        <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
+          <ToolbarSeparator orientation="vertical" className="my-1 h-5" />
 
-        <ToolbarGroup>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={clearSelection}
-            aria-label={t("tasks:bulk.clearSelection")}
-          >
-            <X className="size-4" />
-          </Button>
-        </ToolbarGroup>
+          <ToolbarGroup>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={clearSelection}
+              aria-label={t("tasks:bulk.clearSelection")}
+            >
+              <X className="size-4" />
+            </Button>
+          </ToolbarGroup>
+        </div>
       </Toolbar>
 
       <CommandDialog open={isActionsOpen} onOpenChange={setIsActionsOpen}>
