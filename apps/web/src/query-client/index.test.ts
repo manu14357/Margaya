@@ -2,7 +2,50 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@/lib/http-error";
 import queryClient from "./index";
 
+const auth = vi.hoisted(() => ({ stillSignedIn: vi.fn() }));
 vi.mock("@sentry/react", () => ({ captureException: vi.fn() }));
+vi.mock("@/lib/realtime-session", () => ({
+  stillSignedIn: auth.stillSignedIn,
+}));
+
+describe("a refused request (401)", () => {
+  afterEach(() => {
+    queryClient.clear();
+    vi.useRealTimers();
+  });
+
+  it("loads again when a new session replaced the old one, without looping", async () => {
+    vi.useFakeTimers();
+    auth.stillSignedIn.mockResolvedValue(true);
+    const load = vi
+      .fn()
+      .mockRejectedValueOnce(new HttpError(401, "Unauthorized"))
+      .mockResolvedValueOnce("codes");
+    await queryClient
+      .fetchQuery({ queryKey: ["a"], queryFn: load })
+      .catch(() => {});
+    await vi.advanceTimersByTimeAsync(10);
+    expect(queryClient.getQueryData(["a"])).toBe("codes");
+
+    const refused = vi.fn().mockRejectedValue(new HttpError(401, "No"));
+    await queryClient
+      .fetchQuery({ queryKey: ["b"], queryFn: refused })
+      .catch(() => {});
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(refused).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not load again when the session has ended", async () => {
+    auth.stillSignedIn.mockResolvedValue(false);
+    const load = vi.fn().mockRejectedValue(new HttpError(401, "No"));
+    await queryClient
+      .fetchQuery({ queryKey: ["c"], queryFn: load })
+      .catch(() => {});
+    await Promise.resolve();
+    expect(auth.stillSignedIn).toHaveBeenCalled();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+});
 
 /** Runs a mutation through the shared client's mutation cache. */
 async function run(options: {

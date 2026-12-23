@@ -271,7 +271,7 @@ export function TwoFactorSection({
                   void verify(step.backupCodes);
                 }}
               >
-                <div className="space-y-1">
+                <div className="flex flex-col items-start gap-1">
                   <Label htmlFor={codeId}>
                     {t("accountSecurity:platform.twoFactor.code")}
                   </Label>

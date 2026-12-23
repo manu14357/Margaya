@@ -128,7 +128,7 @@ export function EmailVerificationPrompt({
             noValidate
           >
             <div className="space-y-1.5">
-              <Label htmlFor={codeId} className="text-xs font-medium">
+              <Label htmlFor={codeId} className="flex text-xs font-medium">
                 {t("auth:emailVerification.codeLabel")}
               </Label>
               <Input

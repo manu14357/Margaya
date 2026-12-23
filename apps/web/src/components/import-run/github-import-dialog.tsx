@@ -352,7 +352,7 @@ export function GithubImportDialog({
               )}
 
               <div className="space-y-1.5">
-                <Label htmlFor={stateId}>
+                <Label htmlFor={stateId} className="flex">
                   {t("settings:tasksImportExport.github.state")}
                 </Label>
                 <Select
