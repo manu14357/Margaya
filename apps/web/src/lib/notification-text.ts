@@ -1,4 +1,4 @@
-import { formatDateMedium } from "@/lib/format";
+import { formatDateMedium, formatDateTime } from "@/lib/format";
 import { getPriorityLabel, getStatusLabel } from "@/lib/i18n/domain";
 import { stripModelTokens } from "@/lib/model-tokens";
 import { formatCalendarDate } from "@/lib/recurrence";
@@ -28,6 +28,8 @@ const ACTOR_TYPES = new Set([
   "task_comment",
   "task_mention",
   "time_entry_created",
+  "time_entry_changed",
+  "time_entry_deleted",
   "task_updated",
   "intake_accepted",
   "intake_declined",
@@ -55,6 +57,8 @@ const TITLE_KEYS: Record<string, string> = {
   task_status_changed: "notifications:events.task_status_changed.title",
   task_assignee_changed: "notifications:events.task_assignee_changed.title",
   time_entry_created: "notifications:events.time_entry_created.title",
+  time_entry_changed: "notifications:events.time_entry_changed.title",
+  time_entry_deleted: "notifications:events.time_entry_deleted.title",
   task_mention: "notifications:events.task_mention.title",
   task_comment: "notifications:events.task_comment.title",
   due_date_reminder: "notifications:events.due_date_reminder.title",
@@ -233,6 +237,8 @@ const VERB_KEYS: Record<string, string> = {
   task_assignee_changed: "notifications:inbox.verbs.task_assignee_changed",
   task_comment: "notifications:inbox.verbs.task_comment",
   time_entry_created: "notifications:inbox.verbs.time_entry_created",
+  time_entry_changed: "notifications:inbox.verbs.time_entry_changed",
+  time_entry_deleted: "notifications:inbox.verbs.time_entry_deleted",
   task_overdue: "notifications:inbox.verbs.task_overdue",
   intake_accepted: "notifications:inbox.verbs.intake_accepted",
   intake_declined: "notifications:inbox.verbs.intake_declined",
@@ -474,6 +480,25 @@ export function getNotificationContent(
         oldStatus: getStatusLabel(String(eventData.oldStatus ?? "")),
         newStatus: getStatusLabel(String(eventData.newStatus ?? "")),
       });
+    case "time_entry_changed":
+    case "time_entry_deleted": {
+      const time = (key: string) => {
+        const at = stringField(eventData, key);
+        return at ? formatDateTime(at) : "";
+      };
+      const times = {
+        ...options,
+        from: time("from"),
+        newFrom: time("newFrom"),
+        newTo: time("newTo"),
+      };
+      if (notification.type === "time_entry_deleted") {
+        return t("notifications:events.time_entry_deleted.content", times);
+      }
+      return times.newTo
+        ? t("notifications:events.time_entry_changed.content", times)
+        : t("notifications:events.time_entry_changed.contentRunning", times);
+    }
     case "time_entry_created":
       return eventData.taskTitle
         ? t("notifications:events.time_entry_created.contentWithTask", options)

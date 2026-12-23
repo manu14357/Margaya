@@ -180,7 +180,7 @@ const updateTimeEntryRoute = createRoute({
   tags: ["Time Entries"],
   summary: "Update time entry",
   description:
-    "Replace a time entry's start, end, and description. Setting endTime closes a running entry and fills in its duration. Whoever logged the entry may change it; changing someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Answers 403 while time tracking is turned off for the entry's project.",
+    "Replace a time entry's start, end, and description. Setting endTime closes a running entry and fills in its duration. Whoever logged the entry may change it; changing someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Changes to someone else's hours stay in the work order's history or the audit log, and the person is notified. Answers 403 while time tracking is turned off for the entry's project.",
   middleware: [
     visibleTimeEntry(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -195,7 +195,9 @@ const updateTimeEntryRoute = createRoute({
   },
   responses: {
     200: jsonResponse("The updated time entry", timeEntrySchema),
-    400: errorResponse("Invalid timestamps"),
+    400: errorResponse(
+      "Invalid timestamps, or for someone else's entry a time in the future or longer than 24 hours",
+    ),
     403: errorResponse(
       "Someone else's entry without task:delete, missing task:update permission, or time tracking is turned off for the project",
     ),
@@ -203,7 +205,7 @@ const updateTimeEntryRoute = createRoute({
       "No such entry, or it is in a workspace the caller can't access",
     ),
     409: errorResponse(
-      "A correction itself, or the entry is in a week that was handed in or approved (People app)",
+      "A correction itself, the entry is in a week that was handed in or approved (People app), or someone else's time would overlap other time of that person",
     ),
     422: errorResponse(
       "The entry's old or new day is on or before the Costing lock date (while costing applies to it)",
@@ -243,7 +245,7 @@ const deleteTimeEntryRoute = createRoute({
   tags: ["Time Entries"],
   summary: "Delete time entry",
   description:
-    "Delete a time entry. Whoever logged it may delete it; deleting someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Answers 403 while time tracking is turned off for the entry's project.",
+    "Delete a time entry. Whoever logged it may delete it; deleting someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Changes to someone else's hours stay in the work order's history or the audit log, and the person is notified. Answers 403 while time tracking is turned off for the entry's project.",
   middleware: [
     visibleTimeEntry(),
     requireWorkspacePermission({ task: ["update"] }),

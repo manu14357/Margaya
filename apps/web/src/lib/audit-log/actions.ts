@@ -334,6 +334,8 @@ export const AUDIT_ACTION_KEYS = {
   "attendance.exported": "people:attendance.audit.exported",
   "time_entry.ended_without_owner":
     "settings:workspaceAuditLog.actions.timeEntryEndedWithoutOwner",
+  "time_entry.changed": "settings:workspaceAuditLog.actions.timeEntryChanged",
+  "time_entry.deleted": "settings:workspaceAuditLog.actions.timeEntryDeleted",
   "time_week.submitted": "people:weeks.audit.submitted",
   "time_week.withdrawn": "people:weeks.audit.withdrawn",
   "time_week.approved": "people:weeks.audit.approved",

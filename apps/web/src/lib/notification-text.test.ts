@@ -498,3 +498,48 @@ describe("getHoursTarget", () => {
     });
   });
 });
+
+describe("hours somebody else changed", () => {
+  const said: [string, Record<string, unknown> | undefined][] = [];
+  const spy = (key: string, options?: Record<string, unknown>) => {
+    said.push([key, options]);
+    return key;
+  };
+  const times = {
+    taskTitle: "WO-1 Bracket",
+    from: "2026-01-05T06:00:00.000Z",
+    newFrom: "2026-01-05T07:00:00.000Z",
+  };
+
+  it("names the old and the new times, and who did it", () => {
+    const changed = notification(
+      "time_entry_changed",
+      { ...times, newTo: "2026-01-05T12:00:00.000Z" },
+      { name: "Sue" },
+    );
+    expect(getNotificationContent(changed, spy)).toBe(
+      "notifications:events.time_entry_changed.content",
+    );
+    const options = said.at(-1)?.[1];
+    expect(options?.taskTitle).toBe("WO-1 Bracket");
+    for (const key of ["from", "newFrom", "newTo"]) {
+      expect(options?.[key], key).toContain("2026");
+    }
+    expect(isSystemNotification(changed)).toBe(false);
+    expect(getNotificationVerb(changed, spy)).toBe(
+      "notifications:inbox.verbs.time_entry_changed",
+    );
+  });
+
+  it("tells a timer that still runs and a deleted entry apart", () => {
+    expect(
+      getNotificationContent(
+        notification("time_entry_changed", { ...times, newTo: null }),
+        spy,
+      ),
+    ).toBe("notifications:events.time_entry_changed.contentRunning");
+    expect(
+      getNotificationContent(notification("time_entry_deleted", times), spy),
+    ).toBe("notifications:events.time_entry_deleted.content");
+  });
+});

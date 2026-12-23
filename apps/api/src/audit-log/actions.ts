@@ -267,6 +267,9 @@ export const AUDIT_ACTIONS = [
   "attendance.exported",
   // A deleted account's timer, ended at start-up (time-entry/ownerless-timers).
   "time_entry.ended_without_owner",
+  // Somebody else's hours: whose and which, never a note or a cost.
+  "time_entry.changed",
+  "time_entry.deleted",
   "time_week.submitted",
   "time_week.withdrawn",
   "time_week.approved",

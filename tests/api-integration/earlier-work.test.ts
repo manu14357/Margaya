@@ -1,7 +1,9 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, like } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db from "../../apps/api/src/database";
 import {
+  auditLogTable,
   costingSettingsTable,
   notificationTable,
   peopleSettingsTable,
@@ -19,6 +21,7 @@ import {
   workspaceAppTable,
   workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
+import { subscribeToEvent } from "../../apps/api/src/events";
 import { createApp } from "../../apps/api/src/index";
 import { createApiKey } from "./helpers/api-keys";
 import { addPerson } from "./helpers/assignees";
@@ -52,18 +55,25 @@ const at = (daysAgo: number, hour: number, minute = 0) => {
 
 async function scene(options?: Parameters<typeof floorScene>[0]) {
   const s = await floorScene(options);
-  await db.insert(workspaceRoleTable).values({
+  // Both may correct their own time; only the supervisor that of others.
+  const role = (name: string, workOrder: string[]) => ({
     workspaceId: s.workspaceId,
-    role: "supervisor",
+    role: name,
     permission: JSON.stringify({
       workspace: ["read"],
       project: ["read"],
       task: ["read", "update"],
-      work_order: ["read", "report", "supervise"],
+      work_order: workOrder,
     }),
   });
+  await db
+    .insert(workspaceRoleTable)
+    .values([
+      role("supervisor", ["read", "report", "supervise"]),
+      role("machinist", ["read", "report"]),
+    ]);
   const sue = await addPerson(s.workspaceId, "Sue", "supervisor");
-  const olga = await addPerson(s.workspaceId, "Olga", "operator");
+  const olga = await addPerson(s.workspaceId, "Olga", "machinist");
   const enter = (
     as: User,
     operationId: string,
@@ -242,6 +252,199 @@ describe("entering earlier work", () => {
     expect((await s.request(ben, "DELETE", path)).status).toBe(403);
     await ok(await s.request(s.sue, "DELETE", path));
     expect(await db.select().from(timeEntryTable)).toHaveLength(0);
+  });
+});
+
+describe("changing somebody else's hours", () => {
+  const history = (action: string) =>
+    db
+      .select()
+      .from(recordEventTable)
+      .where(eq(recordEventTable.action, action));
+  const notices = (userId: string, type: string) =>
+    vi.waitFor(async () => {
+      const rows = await db
+        .select()
+        .from(notificationTable)
+        .where(
+          and(
+            eq(notificationTable.userId, userId),
+            eq(notificationTable.type, type),
+          ),
+        );
+      expect(rows).toHaveLength(1);
+      return rows[0];
+    });
+
+  it("stays in the order's history, and the person hears of it", async () => {
+    const s = await scene();
+    const { timeEntryId } = await ok(await s.enter(s.sue, s.first.cut));
+    const path = `/time-entry/${timeEntryId}`;
+    const put = (as: User, body: Json) => s.request(as, "PUT", path, body);
+
+    // Their own change, and a new note alone, are nobody's news.
+    await ok(await put(s.olga, { startTime: at(9, 6), endTime: at(9, 13) }));
+    await ok(
+      await put(s.sue, {
+        startTime: at(9, 6),
+        endTime: at(9, 13),
+        description: "Late start",
+      }),
+    );
+    expect(await history("time_changed")).toHaveLength(0);
+
+    await ok(await put(s.sue, { startTime: at(9, 7), endTime: at(9, 12) }));
+    const [changed, ...more] = await history("time_changed");
+    expect(more).toHaveLength(0);
+    expect(changed).toMatchObject({
+      recordType: "work_order",
+      recordId: s.first.id,
+      actorId: s.sue.id,
+      changes: {
+        operation: "Cut",
+        person: "Olga",
+        from: at(9, 6),
+        to: at(9, 13),
+        newFrom: at(9, 7),
+        newTo: at(9, 12),
+      },
+    });
+    expect(JSON.stringify(changed)).not.toMatch(/Late start|rate|cost|amount/i);
+    expect(await notices(s.olga.id, "time_entry_changed")).toMatchObject({
+      resourceId: s.first.taskId,
+      eventData: { from: at(9, 6), newFrom: at(9, 7), newTo: at(9, 12) },
+    });
+
+    await ok(await s.request(s.sue, "DELETE", path));
+    expect(await history("time_deleted")).toMatchObject([
+      {
+        actorId: s.sue.id,
+        changes: { person: "Olga", from: at(9, 7), to: at(9, 12) },
+      },
+    ]);
+    await notices(s.olga.id, "time_entry_deleted");
+  });
+
+  it("goes to the audit log for time that is on no operation", async () => {
+    const s = await scene();
+    const [entry] = await db
+      .insert(timeEntryTable)
+      .values({
+        taskId: s.first.taskId,
+        userId: s.olga.id,
+        startTime: new Date(at(4, 6)),
+        endTime: new Date(at(4, 9)),
+        duration: 10_800,
+      })
+      .returning();
+    const path = `/time-entry/${entry?.id}`;
+    // Supervising work orders is about operations only.
+    const body = { startTime: at(4, 6), endTime: at(4, 8) };
+    expect((await s.request(s.sue, "PUT", path, body)).status).toBe(403);
+    await ok(await s.request(s.owner, "PUT", path, body));
+    await ok(await s.request(s.owner, "DELETE", path));
+    await settleAuditWrites();
+    const rows = await db
+      .select()
+      .from(auditLogTable)
+      .where(like(auditLogTable.action, "time_entry.%"))
+      .orderBy(auditLogTable.createdAt);
+    expect(rows).toMatchObject([
+      {
+        action: "time_entry.changed",
+        actorUserId: s.owner.id,
+        targetId: s.first.taskId,
+        metadata: {
+          person: "Olga",
+          from: at(4, 6),
+          to: at(4, 9),
+          newTo: at(4, 8),
+        },
+      },
+      { action: "time_entry.deleted", metadata: { to: at(4, 8) } },
+    ]);
+    expect(await history("time_changed")).toHaveLength(0);
+  });
+
+  it("keeps to the limits of entering it", async () => {
+    const s = await scene();
+    const { cut } = s.first;
+    const { timeEntryId } = await ok(await s.enter(s.sue, cut));
+    const other = { start: at(7, 6), end: at(7, 9) };
+    await ok(await s.enter(s.sue, cut, other));
+    const put = (as: User, startTime: string, endTime: string) =>
+      s.request(as, "PUT", `/time-entry/${timeEntryId}`, {
+        startTime,
+        endTime,
+      });
+    const soon = new Date(Date.now() + 3_600_000).toISOString();
+    const now = new Date(Date.now() - 60_000).toISOString();
+    expect((await put(s.sue, now, soon)).status).toBe(400);
+    expect((await put(s.sue, at(9, 6), at(8, 7))).status).toBe(400);
+    expect((await put(s.sue, at(7, 8), at(7, 10))).status).toBe(409);
+    await ok(await put(s.sue, at(7, 9), at(7, 10)));
+    // What a person does to their own time stays as it was.
+    await ok(await put(s.olga, at(7, 8), at(7, 10)));
+    // Two that overlap can still be made shorter.
+    await ok(await put(s.sue, at(7, 8), at(7, 9)));
+  });
+
+  it("moves no time onto a day that is locked in Costing", async () => {
+    const s = await scene();
+    const { cut } = s.first;
+    await db
+      .insert(workspaceAppTable)
+      .values({ workspaceId: s.workspaceId, appKey: "costing", enabled: true })
+      .onConflictDoUpdate({
+        target: [workspaceAppTable.workspaceId, workspaceAppTable.appKey],
+        set: { enabled: true },
+      });
+    await db.insert(costingSettingsTable).values({
+      workspaceId: s.workspaceId,
+      currency: "USD",
+      lockDate: at(9, 6).slice(0, 10),
+    });
+    const open = { start: at(5, 6), end: at(5, 8) };
+    const person = await ok(await s.enter(s.sue, cut, open));
+    const machine = await ok(
+      await s.enter(s.sue, cut, { ...open, kind: "machine", userId: null }),
+    );
+    for (const [as, id] of [
+      [s.olga, person.timeEntryId],
+      [s.sue, person.timeEntryId],
+      [s.sue, machine.timeEntryId],
+    ] as const) {
+      const moved = await s.request(as, "PUT", `/time-entry/${id}`, {
+        startTime: at(9, 6),
+        endTime: at(9, 8),
+      });
+      expect(moved.status, await moved.text()).toBe(422);
+    }
+    expect(await history("time_changed")).toHaveLength(0);
+  });
+});
+
+describe("what the outside hears", () => {
+  it("says once that an operation started, however many shifts are entered", async () => {
+    const s = await scene();
+    const heard: string[] = [];
+    void subscribeToEvent<{ operation?: { id: string } }>(
+      "work_order.operation_started",
+      async ({ operation }) => {
+        if (operation) heard.push(operation.id);
+      },
+    );
+    const { cut } = s.first;
+    for (const day of [9, 8, 7]) {
+      await ok(
+        await s.enter(s.sue, cut, {
+          start: at(day, 6),
+          end: at(day, 8),
+          good: "1",
+        }),
+      );
+    }
+    expect(heard.filter((id) => id === cut)).toHaveLength(1);
   });
 });
 

@@ -15,8 +15,10 @@ import {
 } from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
 import { assertWeekTakesTime } from "../../time-week/guard";
+import type { PostingContext } from "../../utils/posting";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
 import { assertNotCorrection, dropCorrections } from "../corrections";
+import { lockOthersTime, recordOthersTime } from "../others-time";
 
 /**
  * Deletes a time entry. Its author may always delete it; anyone else needs
@@ -34,13 +36,7 @@ async function deleteTimeEntry({
   mayDeleteOthers: (operationId: string | null) => Promise<boolean>;
 }) {
   const [entry] = await db
-    .select({
-      userId: timeEntryTable.userId,
-      taskId: timeEntryTable.taskId,
-      operationId: timeEntryTable.operationId,
-      startTime: timeEntryTable.startTime,
-      correctsId: timeEntryTable.correctsId,
-    })
+    .select()
     .from(timeEntryTable)
     .where(eq(timeEntryTable.id, timeEntryId))
     .limit(1);
@@ -66,10 +62,12 @@ async function deleteTimeEntry({
     await assertWeekTakesTime(tx, { ...entry, at: [entry.startTime] });
     await guardTimeEntryChange(tx, timeEntryId);
     change = await reverseTimeEntryCost(tx, timeEntryId, userId);
-    const context = {
+    const context: PostingContext = {
       tx,
-      afterCommit: (step: () => unknown) => void afterCommit.push(step),
+      afterCommit: (step) => void afterCommit.push(step),
     };
+    const others =
+      entry.userId === userId ? null : await lockOthersTime(tx, timeEntryId);
     const operationId = await releaseOperationTime(context, {
       entryId: timeEntryId,
       userId,
@@ -80,6 +78,9 @@ async function deleteTimeEntry({
       .where(eq(timeEntryTable.id, timeEntryId))
       .returning();
     if (operationId) await pauseIdleOperations(context, [operationId]);
+    if (others) {
+      await recordOthersTime(context, { ...others, next: null, userId });
+    }
     return row;
   });
   if (!deleted) throw new HTTPException(404, { message: TIME_ENTRY_NOT_FOUND });

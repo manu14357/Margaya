@@ -96,6 +96,25 @@ export function useWorkOrderHistory() {
           ? t("production:orders.history.earlierWork", { ...what, person })
           : t("production:orders.history.earlierMachineWork", what);
       }
+      case "time_changed":
+      case "time_deleted": {
+        const what = {
+          operation,
+          person: text(changes.person) || t("common:people.unknown"),
+          from: when(changes.from),
+        };
+        if (action === "time_deleted") {
+          return t("production:orders.history.timeDeleted", what);
+        }
+        const newFrom = when(changes.newFrom);
+        return changes.newTo
+          ? t("production:orders.history.timeChanged", {
+              ...what,
+              newFrom,
+              newTo: when(changes.newTo),
+            })
+          : t("production:orders.history.timerChanged", { ...what, newFrom });
+      }
       case "sent_back":
         return t("production:orders.history.sentBack", {
           operation,

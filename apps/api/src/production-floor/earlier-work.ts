@@ -1,15 +1,4 @@
-import {
-  and,
-  eq,
-  gt,
-  isNull,
-  lt,
-  max,
-  ne,
-  or,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, eq, gt, isNull, max, ne, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { defaultBillableForTask } from "../costing/billable";
 import { publishLedgerChange } from "../costing/ledger";
@@ -24,9 +13,7 @@ import {
   inventoryDocumentTable,
   inventoryLedgerTable,
   itemTable,
-  projectTable,
   type TimeEntryWorkKind,
-  taskTable,
   timeEntryTable,
   userTable,
   workOrderOperationTable,
@@ -39,6 +26,11 @@ import { WORK_ORDER_EVENTS } from "../production/types";
 import { usersWhoCanSeeProject } from "../project/visibility";
 import { skillProblemsToAccept } from "../skill/gate";
 import { resolveDuration } from "../time-entry/duration";
+import {
+  hasTimeWithin,
+  MAX_ENTERED_HOURS,
+  tooLong,
+} from "../time-entry/limits";
 import { assertWeekTakesTime } from "../time-week/guard";
 import { memberIdsWith } from "../utils/member-ids-with";
 import {
@@ -51,6 +43,7 @@ import { localDateString } from "../utils/timezone";
 import { resolveTimezone } from "../utils/zoned-date";
 import { lockOperation } from "../work-order/service";
 import { loadProductionSettings } from "../work-order/settings";
+import { lacksInspectionLot } from "./checks";
 import {
   outsideProblems,
   type Place,
@@ -74,7 +67,6 @@ import { settleOperationTime } from "./timers";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const EARLIER_WORK_DAYS = 92;
-const MAX_HOURS = 24;
 
 export type EarlierWork = {
   workspaceId: string;
@@ -110,9 +102,9 @@ function assertRange({ start, end }: EarlierWork): void {
       "end: this is for work that is over. Use the floor for work now.",
     );
   }
-  if (end.getTime() - start.getTime() > MAX_HOURS * 60 * 60 * 1000) {
+  if (tooLong(start, end)) {
     throw bad(
-      `end: at most ${MAX_HOURS} hours after the start. Enter each shift by itself.`,
+      `end: at most ${MAX_ENTERED_HOURS} hours after the start. Enter each shift by itself.`,
     );
   }
   if (now - start.getTime() > EARLIER_WORK_DAYS * DAY_MS) {
@@ -150,38 +142,11 @@ async function overlapProblems(
   input: EarlierWork,
 ): Promise<PostingProblem[]> {
   const { workerId, workspaceId, start, end } = input;
-  // Two entries for one person at once wait for each other here.
-  await tx.execute(
-    sql`select pg_advisory_xact_lock(hashtext(${`earlier_work:${workerId ?? operation.workCenterId}`}))`,
-  );
-  const whose: SQL | undefined = workerId
-    ? and(
-        eq(timeEntryTable.userId, workerId),
-        or(
-          isNull(timeEntryTable.workKind),
-          ne(timeEntryTable.workKind, "machine"),
-        ),
-      )
-    : and(
-        eq(timeEntryTable.workCenterId, operation.workCenterId ?? ""),
-        eq(timeEntryTable.workKind, "machine"),
-      );
-  const [other] = await tx
-    .select({ id: timeEntryTable.id })
-    .from(timeEntryTable)
-    .innerJoin(taskTable, eq(taskTable.id, timeEntryTable.taskId))
-    .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-    .where(
-      and(
-        eq(projectTable.workspaceId, workspaceId),
-        whose,
-        isNull(timeEntryTable.correctsId),
-        lt(timeEntryTable.startTime, end),
-        or(isNull(timeEntryTable.endTime), gt(timeEntryTable.endTime, start)),
-      ),
-    )
-    .limit(1);
-  if (!other) return [];
+  const whose = workerId
+    ? { userId: workerId }
+    : operation.workCenterId && { workCenterId: operation.workCenterId };
+  if (!whose || !(await hasTimeWithin(tx, { workspaceId, whose, start, end })))
+    return [];
   // It may be in a project the caller can't see, so it is not named.
   return [
     {
@@ -486,8 +451,17 @@ export async function enterEarlierWork(
   }
   assertPreflight(await countedSince(tx, place, { postingDay, end }));
 
-  // As a timer would: it opens the inspection of an operation that has one.
-  announce(context, place, userId, WORK_ORDER_EVENTS.operationStarted);
+  // To the outside an operation starts once, however many past shifts are
+  // entered. An operation whose inspection never opened says it again: that
+  // is what opens it (inspection-lot/subscribers.ts).
+  announce(
+    context,
+    place,
+    userId,
+    !operation.startedAt || (await lacksInspectionLot(tx, operation))
+      ? WORK_ORDER_EVENTS.operationStarted
+      : undefined,
+  );
   if (workerId) {
     context.afterCommit(() =>
       publishEvent("time-entry.created", {
