@@ -59,6 +59,7 @@ import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { getDueDateStatus } from "@/lib/due-date-status";
 import { formatDateMedium } from "@/lib/format";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
@@ -292,7 +293,7 @@ function RouteComponent() {
                   {t("workspace:projects.progress")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
-                  {t("workspace:projects.dueDate")}
+                  {t("workspace:projects.nextDueDate")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
                   {t("workspace:projects.status")}
@@ -394,7 +395,7 @@ function RouteComponent() {
                   {t("workspace:projects.progress")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
-                  {t("workspace:projects.dueDate")}
+                  {t("workspace:projects.nextDueDate")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
                   {t("workspace:projects.status")}
@@ -461,7 +462,16 @@ function RouteComponent() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden py-3 sm:table-cell">
-                        <span className="text-sm text-muted-foreground">
+                        {/* The soonest due date of its open tasks. */}
+                        <span
+                          className={cn(
+                            "text-sm text-muted-foreground",
+                            project.statistics.dueDate &&
+                              getDueDateStatus(project.statistics.dueDate) ===
+                                "overdue" &&
+                              "text-destructive-foreground",
+                          )}
+                        >
                           {project.statistics.dueDate
                             ? formatDateMedium(project.statistics.dueDate)
                             : t("workspace:projects.noDueDate")}

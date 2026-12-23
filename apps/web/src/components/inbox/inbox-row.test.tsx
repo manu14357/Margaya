@@ -83,6 +83,22 @@ describe("InboxRow", () => {
     expect(screen.getByText("Ana Silva")).not.toHaveClass("font-medium");
   });
 
+  it("shows who caused a workspace notice, never placeholder initials", () => {
+    renderRow({
+      type: "workspace_created",
+      actor: { id: "ana", name: "Ana Silva", image: null },
+    });
+    expect(screen.getByText("AS")).toBeInTheDocument();
+    cleanup();
+
+    renderRow({
+      type: "workspace_created",
+      actor: { id: "ghost", name: "", image: null },
+      eventData: {},
+    });
+    expect(screen.queryByText("??")).toBeNull();
+  });
+
   it("renders system rows without an actor", () => {
     renderRow({
       type: "due_date_reminder",
