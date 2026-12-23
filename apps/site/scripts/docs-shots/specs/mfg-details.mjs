@@ -439,7 +439,7 @@ export default [
   screen("items/change-request", "items?tab=changes", "Widen the bearing", {
     prepare: async (page) => {
       await page.getByText("Widen the bearing seat tolerance").first().click();
-      await page.getByText("Affected items").first().waitFor();
+      await page.getByText("Send for review").first().waitFor();
     },
   }),
   screen("items/new-change", "items?tab=changes", "Widen the bearing", {
@@ -462,7 +462,7 @@ export default [
       // The menu of the page itself, not the More tab.
       await page.getByRole("button", { name: "More actions" }).last().click();
       await click(page, "menuitem", "Print label");
-      await dialogOf(page).getByText("Design").first().waitFor();
+      await dialogOf(page).getByText("Copies").first().waitFor();
     },
     clip: DIALOG,
   }),

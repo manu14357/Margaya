@@ -14,9 +14,33 @@ const VIEWPORT = { width: 1440, height: 900 };
 const DIALOG = { selector: "[role=dialog]", pad: 0 };
 const dialogOf = (page) => page.getByRole("dialog").last();
 
+/** What a list or settings page shows once it has loaded. */
+const READY = {
+  "inventory/documents": /RC-000/,
+  "inventory/movements": /Issued to work/,
+  "inventory/picking": /To pick/,
+  "inventory/counts": /CT-000/,
+  "inventory/kanban": /KB-000/,
+  "inventory/settings": /Reasons/,
+  "production/settings": /Reasons/,
+  "maintenance/plans": /weekly check/,
+  "maintenance/kpis": /Failure modes/,
+  "maintenance/tools": /TL-000/,
+  "maintenance/report-problem": /Send report/,
+  "sales/quotes": /SQ/,
+  "sales/settings": /Pricing rules/,
+  "service/contracts": /SC-/,
+  "service/plans": /Next/,
+  "lots/recalls": /RCL-/,
+  "lots/settings": /Expiry/,
+  "purchasing/suppliers": /SU-000/,
+  "purchasing/settings": /Suppliers/,
+};
+
 /** A page of the demo company, as the person who works with it. */
 const shot = (name, path, person, more = {}) => ({
   name,
+  ready: READY[name],
   account: `demo:${person}`,
   url: (seed) => `/dashboard/workspace/${seed.workspace.id}/${path}`,
   viewport: VIEWPORT,
@@ -35,29 +59,54 @@ const dialog = (name, path, person, button, fill) =>
 
 export default [
   // ------------------------------------------------------------ production
-  dialog("production/new-order", "production", "tomas", "New work order"),
+  dialog(
+    "production/new-order",
+    "production",
+    "elena",
+    "New work order",
+    async (form, page) => {
+      await form.getByRole("combobox").first().click();
+      await page
+        .getByRole("option", { name: /Coolant pump/ })
+        .first()
+        .click();
+      await form.getByLabel(/^Quantity/).fill("20");
+    },
+  ),
   shot("production/settings", "production?tab=settings", "elena"),
 
   // ------------------------------------------------------------- inventory
-  shot("inventory/documents", "inventory?tab=documents", "grace"),
+  shot("inventory/documents", "inventory?tab=documents", "elena"),
   dialog(
     "inventory/new-document",
     "inventory?tab=documents",
-    "grace",
+    "elena",
     "New document",
   ),
-  shot("inventory/movements", "inventory?tab=movements", "grace"),
-  shot("inventory/picking", "inventory?tab=picking", "grace"),
-  shot("inventory/counts", "inventory?tab=counts", "grace"),
-  shot("inventory/kanban", "inventory?tab=kanban", "grace"),
+  shot("inventory/movements", "inventory?tab=movements", "elena"),
+  shot("inventory/picking", "inventory?tab=picking", "elena"),
+  shot("inventory/counts", "inventory?tab=counts", "elena"),
+  shot("inventory/kanban", "inventory?tab=kanban", "elena"),
   shot("inventory/settings", "inventory?tab=settings", "elena"),
 
   // ----------------------------------------------------------- maintenance
-  dialog("maintenance/raise-order", "maintenance", "viktor", "Raise order"),
-  shot("maintenance/plans", "maintenance?tab=plans", "viktor"),
+  dialog(
+    "maintenance/raise-order",
+    "maintenance",
+    "elena",
+    "Raise order",
+    async (form) => {
+      await form
+        .getByLabel("What's wrong?")
+        .fill("Coolant leaks under the milling centre");
+      await form
+        .getByLabel("Details")
+        .fill("A puddle of a hand's width after an hour. The pump is louder.");
+    },
+  ),
+  shot("maintenance/plans", "maintenance?tab=plans", "elena"),
   shot("maintenance/kpis", "maintenance?tab=kpis", "elena"),
-  shot("maintenance/oee", "maintenance?tab=oee", "elena"),
-  shot("maintenance/tools", "maintenance?tab=tools", "viktor"),
+  shot("maintenance/tools", "maintenance?tab=tools", "elena"),
   shot("maintenance/report-problem", "maintenance/request", "amara", {
     viewport: { width: 1024, height: 1180 },
   }),
@@ -66,17 +115,17 @@ export default [
   dialog(
     "customers/new-customer",
     "sales?tab=customers",
-    "marcus",
+    "elena",
     "New customer",
   ),
-  shot("sales/quotes", "sales?tab=quotes", "marcus"),
+  shot("sales/quotes", "sales?tab=quotes", "elena"),
   shot("sales/settings", "sales?tab=settings", "elena"),
   shot("service/contracts", "service?tab=contracts", "elena"),
   shot("service/plans", "service?tab=plans", "elena"),
 
   // ------------------------------------------------------- lots and buying
-  shot("lots/recalls", "lots?tab=recalls", "hana"),
+  shot("lots/recalls", "lots?tab=recalls", "elena"),
   shot("lots/settings", "lots?tab=settings", "elena"),
-  shot("purchasing/suppliers", "purchasing?tab=suppliers", "ines"),
+  shot("purchasing/suppliers", "purchasing?tab=suppliers", "elena"),
   shot("purchasing/settings", "purchasing?tab=settings", "elena"),
 ];
