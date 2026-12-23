@@ -418,14 +418,18 @@ function RouteComponent() {
                       return t("workspace:projects.projectStatus.notStarted");
                     if (project.statistics.completionPercentage === 100)
                       return t("workspace:projects.projectStatus.complete");
-                    return t("workspace:projects.projectStatus.inProgress");
+                    return project.statistics.hasStarted
+                      ? t("workspace:projects.projectStatus.inProgress")
+                      : t("workspace:projects.projectStatus.notStarted");
                   };
 
                   const getStatusVariant = () => {
                     if (project.statistics.totalTasks === 0) return "secondary";
                     if (project.statistics.completionPercentage === 100)
                       return "default";
-                    return "outline";
+                    return project.statistics.hasStarted
+                      ? "outline"
+                      : "secondary";
                   };
 
                   return (

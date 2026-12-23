@@ -291,6 +291,8 @@ export default function TaskDetailsContent({
           taskId={taskId}
           projectId={task?.projectId ?? projectId}
           workspaceId={workspaceId}
+          fromIntake={task?.fromIntake === true}
+          createdBy={task?.createdBy}
         />
 
         <ArchivedTaskBanner task={task} />

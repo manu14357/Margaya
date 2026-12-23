@@ -4,13 +4,20 @@ import {
   getWorkspaceDomains,
   getWorkspaceSecurity,
 } from "@/fetchers/workspace-security/workspace-security";
+import { workspaceWideRead } from "@/lib/workspace-wide-read";
 import { workspaceSecurityKeys } from "./workspace-security-keys";
 
-/** The idle lock of a workspace; every member reads it. */
+/** The idle lock of a workspace; every member reads it, a guest has none. */
 export function useWorkspaceSecurity(workspaceId: string | null | undefined) {
   return useQuery({
     queryKey: workspaceSecurityKeys.settings(workspaceId ?? ""),
-    queryFn: () => getWorkspaceSecurity(workspaceId as string),
+    queryFn: ({ client }) =>
+      workspaceWideRead(
+        client,
+        workspaceId as string,
+        () => getWorkspaceSecurity(workspaceId as string),
+        null,
+      ),
     enabled: Boolean(workspaceId),
     staleTime: 5 * 60_000,
   });

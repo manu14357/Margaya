@@ -456,6 +456,11 @@ describe("API integration: intake list", () => {
     });
 
     const board = await s.createBoardTask();
+    // The task says itself whether there is a request to ask for.
+    const task = await s.as(s.viewer)(`/task/${s.f.taskId}`);
+    expect(await task.json()).toMatchObject({ fromIntake: true });
+    const other = await s.as(s.viewer)(`/task/${board.id}`);
+    expect(await other.json()).toMatchObject({ fromIntake: false });
     const notFromIntake = await s.as(s.viewer)(`/intake/task/${board.id}`);
     expect(notFromIntake.status).toBe(404);
     expect(await notFromIntake.text()).toBe(

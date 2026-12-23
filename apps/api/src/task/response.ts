@@ -102,6 +102,10 @@ export const taskWithAssigneeSchema = taskSchema
       .openapi({ description: "The first assignee's id." }),
     assignees: assigneesSchema,
     cycleId: taskCycleIdSchema,
+    fromIntake: z.boolean().openapi({
+      description:
+        "Whether the task came in as an intake request (GET /intake/task/{taskId} has it).",
+    }),
   })
   .openapi("TaskWithAssignee");
 

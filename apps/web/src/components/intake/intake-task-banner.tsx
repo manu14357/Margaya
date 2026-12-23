@@ -1,10 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Inbox } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import { Alert, AlertAction, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useGetIntakeItemByTask } from "@/hooks/queries/intake/use-get-intake-item-by-task";
 import { useProjectFeatures } from "@/hooks/use-project-features";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { effectiveIntakeStatus, tabOfStatus } from "@/lib/intake";
 import { formatSnoozeDay } from "@/lib/intake-snooze";
 
@@ -12,6 +14,10 @@ type IntakeTaskBannerProps = {
   taskId: string;
   projectId: string;
   workspaceId: string;
+  /** The task's own word on it: most tasks have no request to ask for. */
+  fromIntake: boolean;
+  /** Who sent it, for people who only see their own requests. */
+  createdBy: string | null | undefined;
 };
 
 /**
@@ -23,12 +29,19 @@ export default function IntakeTaskBanner({
   taskId,
   projectId,
   workspaceId,
+  fromIntake,
+  createdBy,
 }: IntakeTaskBannerProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isEnabled } = useProjectFeatures({ projectId, workspaceId });
+  const { user } = useAuth();
+  const { canReadIntake } = useWorkspacePermission();
   const { data: item } = useGetIntakeItemByTask(taskId, {
-    enabled: isEnabled("intake"),
+    enabled:
+      fromIntake &&
+      isEnabled("intake") &&
+      (canReadIntake() || (Boolean(user?.id) && createdBy === user?.id)),
   });
 
   if (!item) return null;

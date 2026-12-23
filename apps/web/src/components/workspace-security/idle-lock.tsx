@@ -50,6 +50,7 @@ const CHECK_EVERY_MS = 10_000;
 // Screens nobody sits at: a wallboard shows its own link's board, and shared
 // devices have a lock screen of their own.
 const OWN_SCREENS = /^\/(wallboard|shared-device)(\/|$)/;
+const AUTH_PATH = /^\/auth(\/|$)/;
 // "create" is the new-workspace form, not a workspace.
 const WORKSPACE_PATH = /^\/dashboard\/workspace\/(?!create(?:\/|$))([^/]+)/;
 
@@ -87,9 +88,13 @@ export function IdleLock() {
         sessionId={sessionId}
         signedInAt={auth ? new Date(auth.session.createdAt).getTime() : 0}
         workspaceId={
-          WORKSPACE_PATH.exec(pathname)?.[1] ??
-          auth?.session.activeOrganizationId ??
-          null
+          // The sign-in pages show nothing of a workspace, and right after a
+          // sign-out asking for one is refused.
+          AUTH_PATH.test(pathname)
+            ? null
+            : (WORKSPACE_PATH.exec(pathname)?.[1] ??
+              auth?.session.activeOrganizationId ??
+              null)
         }
       />
       {locked ? <LockScreen user={auth?.user ?? null} /> : null}
