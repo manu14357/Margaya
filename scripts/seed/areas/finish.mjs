@@ -2,6 +2,7 @@
 // lists, the go-live plan, signatures, and a few things still unread.
 
 import { at, day, workOffset } from "../lib/dates.mjs";
+import { sendSignal } from "./maintenance.mjs";
 
 export const title = "Wallboards and last touches";
 
@@ -86,6 +87,13 @@ export async function run(ctx) {
       },
     );
     return { floor: floor.path ?? null, web: web.path ?? null };
+  });
+
+  // By now one machine runs, one waits and one is down.
+  await ctx.scene("signals.now", async (s) => {
+    const { lathe, booth } = ctx.need("signals");
+    await sendSignal(ctx, s, lathe.key, "idle", "Waiting for a bar");
+    await sendSignal(ctx, s, booth.key, "down", "Fan does not start");
   });
 
   await ctx.scene("automations", async (s) => {

@@ -594,9 +594,8 @@ export async function run(ctx) {
           requestAfterMinutes: key === "lathe" ? 30 : null,
         },
       );
-      made[key] = { id: source.id ?? source.source?.id };
-      const secret = source.key ?? source.secret ?? source.token;
-      if (secret && key !== "booth") await push(ctx, s, secret, key);
+      made[key] = { id: source.source.id, key: source.key };
+      await sendSignal(ctx, s, source.key, "running");
     }
     return made;
   });
@@ -660,34 +659,19 @@ export async function run(ctx) {
   });
 }
 
-/** What the machine's control would send: running, idle, parts. */
-async function push(ctx, s, secret, key) {
-  await s.try("signals of a machine", async () => {
-    const events =
-      key === "mill1"
-        ? [
-            ["running", -150],
-            ["idle", -95],
-            ["running", -80],
-          ]
-        : [
-            ["running", -200],
-            ["down", -45],
-          ];
-    await s.write(
-      ctx.publicSession(),
-      "POST",
-      "/machine-push",
-      {
-        signals: events.map(([state, minutes], index) => ({
-          id: `demo-${key}-${index}`,
-          state,
-          at: new Date(Date.now() + minutes * 60_000).toISOString(),
-        })),
-      },
-      { headers: { Authorization: `Bearer ${secret}` } },
-    );
-  });
+/**
+ * What a machine's control sends. Margaya takes no signal from before the
+ * machine was added, so the demo's machines have been heard since then.
+ */
+export async function sendSignal(ctx, s, key, state, note) {
+  const answer = await s.write(
+    ctx.publicSession(),
+    "POST",
+    "/machine-push",
+    { id: `demo-${state}-${note ?? ""}`, state, note: note ?? null },
+    { headers: { Authorization: `Bearer ${key}` } },
+  );
+  if (!answer.accepted) throw new Error("the signal was not counted");
 }
 
 /** Makes repair orders: `story` says what happened to one. */
