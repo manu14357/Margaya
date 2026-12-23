@@ -5,8 +5,8 @@ import { ApiError, rowsOf, Session } from "./client.mjs";
 
 const BUILT_IN_ROLES = new Set(["owner", "admin", "member", "viewer", "guest"]);
 
-/** Signs a demo person in, making the account the first time. */
-export async function signIn(target, person) {
+/** Signs a demo person in, making the account the first time if `mayMake`. */
+export async function signIn(target, person, mayMake = true) {
   const session = new Session(target, person);
   const credentials = { email: person.email, password: PASSWORD };
   const known = await session.raw("POST", "/auth/sign-in/email", credentials);
@@ -16,6 +16,11 @@ export async function signIn(target, person) {
   }
   if (known.status !== 401) {
     throw new ApiError("POST", "/auth/sign-in/email", known.status, known.text);
+  }
+  if (!mayMake) {
+    throw new Error(
+      `${person.email} cannot sign in here. Run "pnpm db:seed" first.`,
+    );
   }
   const made = await session.raw("POST", "/auth/sign-up/email", {
     ...credentials,

@@ -78,6 +78,8 @@ export class Session {
     const binary = body instanceof Uint8Array;
     const init = {
       method,
+      // The checked server answers itself or not at all.
+      redirect: "manual",
       headers: {
         // The sign-in service refuses cookie writes from an unknown origin.
         Origin: this.target.clientURL,

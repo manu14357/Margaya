@@ -25,6 +25,7 @@ import {
   signIn,
 } from "./lib/people.mjs";
 import { SeedState } from "./lib/state.mjs";
+import { isLocal, readFrom, refusal } from "./lib/target.mjs";
 
 const HELP = `
 Fills a Margaya with demo data: the made-up company "${WORKSPACE.name}".
@@ -36,7 +37,8 @@ Fills a Margaya with demo data: the made-up company "${WORKSPACE.name}".
   --fresh           retire the demo workspace of an earlier run and make a new one
   --only <areas>    only these areas, separated by commas: ${AREAS.map((a) => a.key).join(", ")}
   --check           make nothing, only check that every screen has data
-  --allow-remote    allow a server that is not on this computer
+  --allow-remote    allow a server that is not on this computer, or that people
+                    open at an address that is not; it must have an account
   --help            this text
 `;
 
@@ -67,9 +69,6 @@ function options() {
   }
 }
 
-const isLocal = (url) =>
-  ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-
 async function readTarget(args) {
   let url;
   try {
@@ -81,29 +80,36 @@ async function readTarget(args) {
       `"${args.api}" is not an address. Use one like http://localhost:1337.`,
     );
   }
-  if (!isLocal(url) && !args["allow-remote"]) {
-    stop(
-      `Refused: ${url.origin} is not on this computer.\nThe demo makes ${Object.keys(PEOPLE).length} accounts with a password everybody can read. Add --allow-remote only for a test server of your own.`,
-    );
+  const allowRemote = args["allow-remote"];
+  // An address that is clearly elsewhere is not even asked.
+  if (!isLocal(url.origin) && !allowRemote) {
+    stop(refusal({ api: url.origin }));
   }
   let config;
+  let status;
   try {
-    const response = await fetch(new URL("/api/config", url));
-    if (!response.ok) throw new Error(`it answered ${response.status}`);
-    config = await response.json();
+    config = await readFrom(url.origin, "/api/config");
+    status = await readFrom(url.origin, "/api/instance/status");
   } catch (error) {
     stop(
       `No Margaya answers at ${url.origin} (${error.cause?.code ?? error.message}).\nStart it first: "pnpm dev", or your Docker install.`,
     );
   }
+  const web = args.web ?? process.env.SEED_CLIENT_URL;
+  const reason = refusal({
+    api: url.origin,
+    // What the server says counts, whatever --web says.
+    web: config.desktop?.webUrl,
+    ownApi: config.desktop?.apiUrl,
+    hasUsers: status.hasUsers === true,
+    allowRemote,
+  });
+  if (reason) stop(reason);
   return {
     apiURL: url.origin,
-    clientURL:
-      args.web ??
-      process.env.SEED_CLIENT_URL ??
-      config.desktop?.webUrl ??
-      url.origin,
+    clientURL: web ?? config.desktop.webUrl ?? url.origin,
     config,
+    isEmpty: status.hasUsers !== true,
   };
 }
 
@@ -151,6 +157,9 @@ async function main() {
   }
 
   const target = await readTarget(args);
+  if (args.check && target.isEmpty) {
+    stop(`There is no "${WORKSPACE.name}" here yet. Run "pnpm db:seed" first.`);
+  }
   const state = new SeedState(target.apiURL);
   const flush = () => state.flush();
   process.once("SIGINT", () => {
@@ -164,6 +173,12 @@ async function main() {
     log(
       `This makes ${Object.keys(PEOPLE).length} demo accounts (…@fernhollow.example) and one workspace, "${WORKSPACE.name}".\nOther workspaces and accounts are not touched.`,
     );
+    if (target.isEmpty) {
+      log(
+        `This server has no account yet. The first one becomes its instance admin, and that will be ${PEOPLE.elena.name} (${PEOPLE.elena.email}), with a password everybody can read.\nTo keep that for yourself, press Ctrl+C now, make your own account and run this again.`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 5_000));
+    }
     if (target.config.hasSmtp) {
       log(
         "This server can send email. The demo's addresses end in .example and reach nobody, but its invitations are handed to your mail server.",
@@ -174,7 +189,7 @@ async function main() {
   // People first: everything after this is done by one of them.
   log("\nAccounts");
   const ctx = new SeedContext({ target, state, log });
-  ctx.people.elena = await signIn(target, PEOPLE.elena);
+  ctx.people.elena = await signIn(target, PEOPLE.elena, !args.check);
   let workspace = await findWorkspace(ctx.people.elena, state.data.workspaceId);
   if (args.check && !workspace) {
     stop(`There is no "${WORKSPACE.name}" here yet. Run "pnpm db:seed" first.`);
@@ -203,7 +218,7 @@ async function main() {
     15_000,
   );
   for (const [key, person] of Object.entries(PEOPLE)) {
-    ctx.people[key] ??= await signIn(target, person);
+    ctx.people[key] ??= await signIn(target, person, !args.check);
   }
   clearTimeout(slow);
   log(`  ${Object.keys(PEOPLE).length} people signed in`);

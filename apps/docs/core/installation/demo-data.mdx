@@ -8,7 +8,11 @@ An empty server is hard to judge. One command fills Margaya with **Fernhollow Pu
 Use it to look around, to train people or to take screenshots. It is not meant for a server your team works on.
 
 <Warning>
-The demo makes 14 accounts, and everybody can read their password here. Use a server on your own computer. The command refuses any other address unless you allow it.
+The demo makes 14 accounts, and everybody can read their password here. Use a server on your own computer. The command refuses any other, also one that answers on `localhost` but that people open at a public address, for example through a tunnel.
+</Warning>
+
+<Warning>
+On a server without any account, the first one becomes the [instance admin](/core/installation/instance-admin). If you start with the demo, that is `elena@fernhollow.example`, with a password everybody can read. Make your own account first if you want to keep the server. The command says so and waits five seconds before it starts.
 </Warning>
 
 ## Before you start
@@ -76,7 +80,7 @@ The password is `Fernhollow-Demo-2026!` for all of them. Sign in as different pe
 | `--fresh` | Retires the demo workspace of an earlier run and makes a new one. |
 | `--only <areas>` | Fills only some areas, for example `--only sales,service`. `--help` lists them. Areas build on each other, so run everything once first. |
 | `--check` | Makes nothing. Opens the list behind every tab and counts the rows. |
-| `--allow-remote` | Allows a server that is not on this computer. |
+| `--allow-remote` | Allows a server that is not on this computer, or that people open at such an address. The server must already have an account. |
 
 ## Good to know
 

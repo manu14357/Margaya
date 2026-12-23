@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
@@ -11,7 +11,8 @@ import { COVERED } from "./coverage.mjs";
 import { Session } from "./lib/client.mjs";
 import { SeedContext } from "./lib/context.mjs";
 import { at, day, mondayOffset, workOffset } from "./lib/dates.mjs";
-import { findWorkspace, retireWorkspace } from "./lib/people.mjs";
+import { findWorkspace, retireWorkspace, signIn } from "./lib/people.mjs";
+import { isLocal, refusal } from "./lib/target.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COMPONENTS = path.resolve(HERE, "../../apps/web/src/components");
@@ -202,6 +203,147 @@ test("a server that asks for patience is asked again", async () => {
       id: "new",
     });
     assert.equal(asked, 3);
+  } finally {
+    server.close();
+  }
+});
+
+/**
+ * Runs the command against a stand-in server on localhost that says it is
+ * known by `web` and `api`; every write is refused and written down.
+ */
+async function runAgainst({ web, api, desktop, hasUsers }, args = []) {
+  const writes = [];
+  const server = createServer((request, response) => {
+    if (request.method !== "GET") {
+      writes.push(request.url);
+      response.writeHead(500);
+      return response.end("no");
+    }
+    const answers = {
+      "/api/config": {
+        hasSmtp: false,
+        desktop: desktop === undefined ? { webUrl: web, apiUrl: api } : desktop,
+      },
+      "/api/instance/status": { hasUsers, hasAdmin: hasUsers },
+    };
+    response.end(JSON.stringify(answers[request.url] ?? {}));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const child = spawn(process.execPath, [
+      path.join(HERE, "demo.mjs"),
+      "--api",
+      address,
+      ...args,
+    ]);
+    let output = "";
+    child.stdout.on("data", (data) => {
+      output += data;
+    });
+    child.stderr.on("data", (data) => {
+      output += data;
+    });
+    const status = await new Promise((resolve) => child.on("close", resolve));
+    return { status, output, writes };
+  } finally {
+    server.close();
+  }
+}
+
+const HERE_WEB = "http://localhost:5173";
+const HERE_API = "http://localhost:1337";
+const PUBLIC = "https://work.margaya.example";
+
+test("a public server that answers on localhost gets no write", async () => {
+  for (const [server, args] of [
+    [{ web: PUBLIC, api: PUBLIC, hasUsers: true }, []],
+    [{ web: PUBLIC, api: PUBLIC, hasUsers: true }, ["--web", HERE_WEB]],
+    [{ web: HERE_WEB, api: PUBLIC, hasUsers: true }, []],
+    [{ desktop: null, hasUsers: true }, []],
+  ]) {
+    const { status, output, writes } = await runAgainst(server, args);
+    assert.equal(status, 1, output);
+    assert.match(output, /Refused/);
+    assert.match(output, /--allow-remote only for a test server/);
+    assert.deepEqual(writes, []);
+  }
+});
+
+test("an empty public server is refused even with --allow-remote", async () => {
+  const { status, output, writes } = await runAgainst(
+    { web: PUBLIC, api: PUBLIC, hasUsers: false },
+    ["--allow-remote"],
+  );
+  assert.equal(status, 1);
+  assert.match(output, /becomes its instance admin/);
+  assert.deepEqual(writes, []);
+});
+
+test("--allow-remote goes on when the server has an account", async () => {
+  const { writes } = await runAgainst(
+    { web: PUBLIC, api: PUBLIC, hasUsers: true },
+    ["--allow-remote"],
+  );
+  assert.deepEqual(writes, ["/api/auth/sign-in/email"]);
+});
+
+test("an empty local server is told who becomes its admin", async () => {
+  const local = { web: HERE_WEB, api: HERE_API, hasUsers: false };
+  const { output, writes } = await runAgainst(local);
+  assert.match(output, /instance admin, and that will be Elena Marsh/);
+  assert.ok(output.indexOf("instance admin") < output.indexOf("Accounts"));
+  assert.deepEqual(writes, ["/api/auth/sign-in/email"]);
+
+  const check = await runAgainst(local, ["--check"]);
+  assert.equal(check.status, 1);
+  assert.deepEqual(check.writes, [], "--check makes nothing");
+});
+
+test("only addresses of this computer are local", () => {
+  for (const address of [
+    HERE_WEB,
+    "http://127.0.0.1:1337",
+    "http://[::1]:80",
+  ]) {
+    assert.ok(isLocal(address), address);
+  }
+  for (const address of [
+    PUBLIC,
+    "http://192.168.1.20:1337",
+    "http://localhost.margaya.example",
+    "http://localhost@margaya.example",
+    "",
+    undefined,
+  ]) {
+    assert.ok(!isLocal(address), String(address));
+  }
+  assert.equal(
+    refusal({
+      api: HERE_API,
+      web: HERE_WEB,
+      ownApi: HERE_API,
+      hasUsers: false,
+    }),
+    null,
+  );
+});
+
+test("--check never makes an account", async () => {
+  const sent = [];
+  const server = createServer((request, response) => {
+    sent.push(request.url);
+    response.writeHead(401).end("{}");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const apiURL = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await assert.rejects(
+      signIn({ apiURL, clientURL: apiURL }, PEOPLE.elena, false),
+      /cannot sign in here/,
+    );
+    assert.deepEqual(sent, ["/api/auth/sign-in/email"]);
   } finally {
     server.close();
   }
