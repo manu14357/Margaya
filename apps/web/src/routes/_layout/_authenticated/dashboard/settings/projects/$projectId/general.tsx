@@ -433,6 +433,7 @@ function RouteComponent() {
                       variant="outline"
                       size="sm"
                       className="h-8 w-auto justify-start gap-2 font-normal"
+                      aria-label={t("settings:projectGeneral.pickIconTitle")}
                       title={t("settings:projectGeneral.pickIconTitle")}
                       disabled={!canEdit}
                     >
@@ -453,6 +454,9 @@ function RouteComponent() {
                       <Input
                         value={iconSearch}
                         onChange={(e) => setIconSearch(e.target.value)}
+                        aria-label={t(
+                          "settings:projectGeneral.searchIconsPlaceholder",
+                        )}
                         placeholder={t(
                           "settings:projectGeneral.searchIconsPlaceholder",
                         )}

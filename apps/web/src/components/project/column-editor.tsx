@@ -315,6 +315,9 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
                   <Input
                     value={iconSearch}
                     onChange={(e) => setIconSearch(e.target.value)}
+                    aria-label={t(
+                      "settings:columnEditor.searchIconsPlaceholder",
+                    )}
                     placeholder={t(
                       "settings:columnEditor.searchIconsPlaceholder",
                     )}
@@ -433,6 +436,7 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
                 <Input
                   value={iconSearch}
                   onChange={(e) => setIconSearch(e.target.value)}
+                  aria-label={t("settings:columnEditor.searchIconsPlaceholder")}
                   placeholder={t(
                     "settings:columnEditor.searchIconsPlaceholder",
                   )}
@@ -470,6 +474,7 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
             </PopoverContent>
           </Popover>
           <Input
+            aria-label={t("settings:columnEditor.newColumnPlaceholder")}
             placeholder={t("settings:columnEditor.newColumnPlaceholder")}
             value={newColumnName}
             onChange={(e) => setNewColumnName(e.target.value)}

@@ -550,6 +550,7 @@ export default function CustomFieldEditor({
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
+          aria-label={t("settings:customFields.namePlaceholder")}
           placeholder={t("settings:customFields.namePlaceholder")}
           className={cn(
             "h-8 text-sm",
