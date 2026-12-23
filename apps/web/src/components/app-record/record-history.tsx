@@ -221,6 +221,9 @@ export default function RecordHistory({
     setDownloading(true);
     try {
       let result = await history.refetch();
+      // A failed refresh keeps the events it had, so it is told by its error;
+      // a page loaded after it would hide that.
+      if (result.error) throw result.error;
       let pages = 1;
       // refetch() is typed as a plain query result, so "more pages" is read
       // from the last page's cursor, as getNextPageParam does.
@@ -229,9 +232,9 @@ export default function RecordHistory({
         pages < MAX_HISTORY_PAGES
       ) {
         result = await history.fetchNextPage();
+        if (result.error) throw result.error;
         pages += 1;
       }
-      if (result.isError) throw result.error;
       const all = result.data?.pages.flatMap((page) => page.events) ?? [];
       const rows = all.map((event) => {
         const customFields = event.action === "fields_updated";
