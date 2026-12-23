@@ -75,7 +75,13 @@ export function invoicePdfSpec(input: {
   const fact = (label: PdfKeyValue["label"], value: string | null) => {
     if (value) facts.push({ label, value });
   };
-  fact({ t: "sales:invoices.fields.customerPo" }, invoice.customerPo);
+  // A credit note made from a return refers to the return.
+  fact(
+    invoice.kind === "credit_note"
+      ? { t: "sales:invoices.fields.creditReference" }
+      : { t: "sales:invoices.fields.customerPo" },
+    invoice.customerPo,
+  );
   fact({ t: "sales:invoices.fields.order" }, invoice.orderNumber);
   fact({ t: "sales:invoices.fields.job" }, invoice.jobNumber);
   fact({ t: "sales:invoices.pdf.ourTaxId" }, company.taxId);
@@ -161,7 +167,7 @@ export function invoicePdfSpec(input: {
     const taxed =
       hasTaxCodes(invoice.taxes) || compareDecimal(invoice.taxPercent, "0") > 0;
     blocks.push({
-      type: "keyValue",
+      type: "totals",
       rows: [
         ...(taxed
           ? [
@@ -188,7 +194,6 @@ export function invoicePdfSpec(input: {
           value: amount(invoice.total),
         },
       ],
-      columns: 1,
     });
   }
   if (invoice.customerNotes) {
@@ -214,10 +219,14 @@ export function invoicePdfSpec(input: {
         label: { t: "sales:invoices.fields.invoiceDate" },
         value: day(invoice.invoiceDate, locale),
       },
-      {
-        label: { t: "sales:invoices.fields.dueDate" },
-        value: day(invoice.dueDate, locale),
-      },
+      ...(invoice.kind === "credit_note"
+        ? []
+        : [
+            {
+              label: { t: "sales:invoices.fields.dueDate" as const },
+              value: day(invoice.dueDate, locale),
+            },
+          ]),
     ],
     blocks,
     fileName: `${invoice.number}${input.status === "sent" ? "" : `-${input.status}`}`,

@@ -42,6 +42,8 @@ export type PdfBlock =
   | { type: "heading"; text: PdfLabel }
   | { type: "text"; text: PdfValue; tone?: "normal" | "muted" }
   | { type: "keyValue"; rows: PdfKeyValue[]; columns?: 1 | 2 }
+  /** What a table adds up to, under its last column; the last row stands out. */
+  | { type: "totals"; rows: PdfKeyValue[] }
   | {
       type: "table";
       columns: PdfColumn[];

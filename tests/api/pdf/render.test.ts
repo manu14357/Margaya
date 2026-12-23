@@ -89,6 +89,13 @@ function spec(text: string): PdfSpec {
         ],
         rows: [["IT-00043", text, { number: "1234.5" }]],
       },
+      {
+        type: "totals",
+        rows: [
+          { label: { t: "sales:invoices.totals.subtotal" }, value: "$1.00" },
+          { label: { t: "sales:invoices.totals.total" }, value: "$1.08" },
+        ],
+      },
       { type: "text", text },
     ],
     fileName: "item-IT-00042",

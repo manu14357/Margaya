@@ -421,9 +421,9 @@ class Layout {
     return true;
   }
 
-  rule(y: number, color = COLORS.rule) {
+  rule(y: number, color = COLORS.rule, from = this.left) {
     this.doc
-      .moveTo(this.left, y)
+      .moveTo(from, y)
       .lineTo(this.left + this.width, y)
       .lineWidth(0.6)
       .strokeColor(color)
@@ -553,13 +553,53 @@ function keyValueGrid(layout: Layout, rows: PdfKeyValue[], columns: number) {
   }
 }
 
+/** Sums under a table's amounts: on the right, the last one in bold. */
+function drawTotals(layout: Layout, rows: PdfKeyValue[]) {
+  // As the cells of the table above (drawTable).
+  const pad = 4;
+  const width = layout.width * 0.45;
+  const left = layout.left + layout.width - width;
+  const half = (width - pad * 3) / 2;
+  const cells = rows.map((row, index) => {
+    const last = index === rows.length - 1;
+    const style: Style = {
+      size: last ? 10 : 9,
+      weight: last ? "bold" : "regular",
+      color: COLORS.text,
+    };
+    const label = layout.lines(layout.text(row.label), half, style);
+    const value = layout.lines(layout.text(row.value), half, style);
+    const height =
+      Math.max(label.length, value.length) * layout.lineHeight(style) + pad;
+    return { last, style, label, value, height };
+  });
+  // The sums stay together.
+  layout.ensure(cells.reduce((sum, cell) => sum + cell.height + pad, 0));
+  for (const { last, style, label, value, height } of cells) {
+    if (last && cells.length > 1) {
+      layout.y += pad / 2;
+      layout.rule(layout.y, COLORS.rule, left);
+      layout.y += pad;
+    }
+    layout.drawLines(label, left + pad, layout.y, style);
+    layout.drawLines(value, left + pad * 2 + half, layout.y, style, {
+      width: half,
+      align: "right",
+    });
+    layout.y += height;
+  }
+  layout.y += 8;
+}
+
 function columnWidths(columns: PdfColumn[], total: number): number[] {
   const fixed = columns.reduce((sum, column) => sum + (column.width ?? 0), 0);
   const free = columns.filter((column) => column.width === undefined).length;
   const rest = Math.max(0, 1 - fixed);
+  // Columns that leave some room (one was dropped) share it.
+  const scale = free === 0 && fixed > 0 && fixed < 1 ? 1 / fixed : 1;
   return columns.map(
     (column) =>
-      total * (column.width ?? (free > 0 ? rest / free : 0)) ||
+      total * (column.width ?? (free > 0 ? rest / free : 0)) * scale ||
       total / columns.length,
   );
 }
@@ -679,6 +719,9 @@ async function drawBlock(layout: Layout, block: PdfBlock) {
     case "keyValue":
       keyValueGrid(layout, block.rows, block.columns ?? 2);
       layout.y += 2;
+      return;
+    case "totals":
+      drawTotals(layout, block.rows);
       return;
     case "table":
       drawTable(layout, block);

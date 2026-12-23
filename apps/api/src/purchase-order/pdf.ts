@@ -193,7 +193,7 @@ export function orderPdfSpec(input: {
   );
   if (prices) {
     blocks.push({
-      type: "keyValue",
+      type: "totals",
       rows: [
         {
           label: { t: "purchasing:orders.totals.subtotal" },
@@ -223,7 +223,6 @@ export function orderPdfSpec(input: {
           value: amount(order.total),
         },
       ],
-      columns: 1,
     });
   }
   if (order.supplierNotes) {

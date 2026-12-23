@@ -215,7 +215,7 @@ export function quotePdfSpec(input: {
       quote.currency,
     );
     blocks.push({
-      type: "keyValue",
+      type: "totals",
       rows: [
         {
           label: { t: "sales:quotes.totals.subtotal" },
@@ -238,7 +238,6 @@ export function quotePdfSpec(input: {
           value: amount(totals.total),
         },
       ],
-      columns: 1,
     });
   }
   for (const [label, value] of [
