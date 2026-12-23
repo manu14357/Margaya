@@ -91,6 +91,9 @@ export default [
     name: "purchasing/supplier-quote-page",
     url: () => demo.quotePage,
     ready: "What we need",
+    // This supplier answered already; the form shows again, filled in.
+    prepare: (page) =>
+      page.getByRole("button", { name: "Change prices" }).click(),
     viewport: { width: 1100, height: 1080 },
   },
   {
