@@ -6640,6 +6640,10 @@
           "totalTasks": {
             "type": "number"
           },
+          "hasStarted": {
+            "type": "boolean",
+            "description": "Whether any task has been started, completed or archived; false while everything still waits."
+          },
           "dueDate": {
             "type": [
               "string",
@@ -6652,6 +6656,7 @@
         "required": [
           "completionPercentage",
           "totalTasks",
+          "hasStarted",
           "dueDate"
         ],
         "description": "completionPercentage is (completed + archived open tasks) / (tasks - cancelled), rounded; 0 with no tasks and 100 when every task is cancelled. Archived tasks keep their column's group. Triage tasks are not counted."
@@ -8328,13 +8333,18 @@
                   "null"
                 ],
                 "description": "The cycle the task is planned in, or null. Always null while the project's cycles feature is off."
+              },
+              "fromIntake": {
+                "type": "boolean",
+                "description": "Whether the task came in as an intake request (GET /intake/task/{taskId} has it)."
               }
             },
             "required": [
               "assigneeName",
               "assigneeId",
               "assignees",
-              "cycleId"
+              "cycleId",
+              "fromIntake"
             ]
           }
         ]
@@ -10006,6 +10016,29 @@
             "type": "number",
             "description": "How long before a due date the reminder fires, in minutes."
           },
+          "mutedModules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "quality",
+                "maintenance",
+                "costing",
+                "items",
+                "inventory",
+                "purchasing",
+                "lots",
+                "production",
+                "sales",
+                "service",
+                "scheduling",
+                "people",
+                "planning",
+                "training"
+              ]
+            },
+            "description": "The modules whose notices are switched off."
+          },
           "digestFrequency": {
             "type": "string",
             "enum": [
@@ -10078,6 +10111,7 @@
           "taskUpdateEnabled",
           "dueDateReminderEnabled",
           "dueDateReminderLeadTimeMinutes",
+          "mutedModules",
           "digestFrequency",
           "digestWeekday",
           "digestHour",
@@ -29819,7 +29853,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update."
+            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links."
           },
           "answers": {
             "type": "array",
@@ -29936,7 +29970,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update."
+            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links."
           },
           "operationId": {
             "type": "string",
@@ -29966,7 +30000,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update."
+            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links."
           }
         }
       },
@@ -159291,7 +159325,7 @@
                   },
                   "billable": {
                     "type": "boolean",
-                    "description": "Whether the time is billable to the customer. Omitted: the workspace's Costing default while the Costing app is on, otherwise false."
+                    "description": "Whether the time is billable to the customer. Omitted: on a service job's task whether the customer pays for the job, else the workspace's Costing default while the Costing app is on, otherwise false."
                   }
                 },
                 "required": [
@@ -161107,6 +161141,30 @@
                     "minimum": 5,
                     "maximum": 43200,
                     "description": "Between 5 minutes and 30 days."
+                  },
+                  "mutedModules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quality",
+                        "maintenance",
+                        "inventory",
+                        "purchasing",
+                        "lots",
+                        "production",
+                        "sales",
+                        "service",
+                        "scheduling",
+                        "people",
+                        "training"
+                      ]
+                    },
+                    "maxItems": 11,
+                    "description": "The modules whose notices you switched off, in every workspace; the list replaces the saved one. What waits for you (an approval, a week sent back, a document to read) and a failed calibration still arrive.",
+                    "example": [
+                      "sales"
+                    ]
                   },
                   "digestFrequency": {
                     "type": "string",
@@ -259717,7 +259775,7 @@
           "Sales orders"
         ],
         "summary": "List sales orders",
-        "description": "Sales orders, newest first, with the next day something is promised for. Filters: text, status (also to_ship and late), customer, item, site, owner and order date. Prices and totals are null when you may not see sales prices (sales_price:read). Needs sales_order:read.",
+        "description": "Sales orders, newest first, with the next day something is promised for. Filters: text, status (also to_ship, late and to_invoice), customer, item, site, owner and order date. Prices and totals are null when you may not see sales prices (sales_price:read). Needs sales_order:read.",
         "parameters": [
           {
             "schema": {
@@ -259741,11 +259799,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
               "example": "to_ship"
             },
             "required": false,
-            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
             "name": "status",
             "in": "query"
           },
@@ -260009,11 +260067,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
               "example": "to_ship"
             },
             "required": false,
-            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
             "name": "status",
             "in": "query"
           },
