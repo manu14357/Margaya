@@ -13,6 +13,7 @@ import { z } from "zod";
 import { recordAudit } from "../audit-log/record";
 import db from "../database";
 import { sharedDeviceSessionTable } from "../database/schema";
+import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 import {
   DEVICE_SESSION_MAX_MS,
   deviceCookieName,
@@ -208,6 +209,11 @@ export const sharedDeviceAuth = () =>
             user: { id: person.id, name: person.name },
             workspaceId: device.workspaceId,
             projectId: onlyProject ?? null,
+            // The device opens on the shop floor where there is one.
+            floor: await isWorkspaceAppEnabled(
+              device.workspaceId,
+              "production",
+            ),
           });
         },
       ),

@@ -79,6 +79,23 @@ describe("sharedDeviceLandingPath", () => {
       sharedDeviceLandingPath({ workspaceId: "w1", projectId: null }),
     ).toBe("/dashboard/workspace/w1/projects");
   });
+
+  it("opens the shop floor where Production is on", () => {
+    expect(
+      sharedDeviceLandingPath({
+        workspaceId: "w1",
+        projectId: null,
+        floor: true,
+      }),
+    ).toBe("/dashboard/workspace/w1/production/floor");
+    expect(
+      sharedDeviceLandingPath({
+        workspaceId: "w1",
+        projectId: "p1",
+        floor: true,
+      }),
+    ).toBe("/dashboard/workspace/w1/project/p1/board");
+  });
 });
 
 describe("sharedDevicePathAllowed", () => {
@@ -107,6 +124,9 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/inventory`,
       `${base}/inventory/scan`,
       `${base}/production`,
+      `${base}/people/clock`,
+      `${base}/service/floor`,
+      `${base}/service/floor/jobs/j1`,
       `${base}/production/floor`,
       `${base}/production/floor/operations/o1`,
       `${base}/production/floor/units/l1`,
@@ -138,6 +158,10 @@ describe("sharedDevicePathAllowed", () => {
       `${base}/maintenance/plans/p1`,
       `${base}/maintenance/work-centers/w1`,
       `${base}/costing`,
+      `${base}/people`,
+      `${base}/people/person/u1`,
+      `${base}/service`,
+      `${base}/service/jobs/j1`,
       `${base}/inventory/counts/c1`,
       `${base}/inventory/documents/d1`,
       `${base}/inventory/locations/l1`,

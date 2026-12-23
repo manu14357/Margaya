@@ -106,12 +106,18 @@ export function idleRemainingMs(
   return lastActivityAt + idleMinutes * 60_000 - now;
 }
 
-/** Where a person lands after unlocking a device. */
+/**
+ * Where a person lands after unlocking a device: the device's one project,
+ * the shop floor where the plant has one, else the projects.
+ */
 export function sharedDeviceLandingPath(input: {
   workspaceId: string;
   projectId: string | null;
+  /** Production is on. */
+  floor?: boolean;
 }): string {
   const workspace = `/dashboard/workspace/${encodeURIComponent(input.workspaceId)}`;
+  if (input.floor && !input.projectId) return `${workspace}/production/floor`;
   return input.projectId
     ? `${workspace}/project/${encodeURIComponent(input.projectId)}/board`
     : `${workspace}/projects`;
@@ -171,11 +177,19 @@ const DEVICE_INVENTORY_PAGE = /^inventory(?:\/scan)?$/;
 const DEVICE_PRODUCTION_PAGE =
   /^production(?:\/floor(?:\/(?:operations|units|runs)\/[^/]+)?)?$/;
 
+// Clocking in and out, for the person who is unlocked. Nothing else of the
+// People app.
+const DEVICE_PEOPLE_PAGE = /^people\/clock$/;
+
+// The Service app's floor side: finding a job or a unit, and one job.
+const DEVICE_SERVICE_PAGE = /^service\/floor(?:\/jobs\/[^/]+)?$/;
+
 /**
  * Whether a device session may open this app path: the device workspace's
  * project list, search, asset pages (read-only there), the floor side of
- * Maintenance, Inventory and Production, and its projects' task views, tasks
- * and inspection runs.
+ * Maintenance, Inventory, Production and Service, the clock, and its
+ * projects' task views, tasks and inspection runs. Follows what the API
+ * lets a device session call (apps/api/src/shared-device/scope.ts).
  */
 export function sharedDevicePathAllowed(
   pathname: string,
@@ -193,6 +207,8 @@ export function sharedDevicePathAllowed(
   if (DEVICE_MAINTENANCE_PAGE.test(rest)) return true;
   if (DEVICE_INVENTORY_PAGE.test(rest)) return true;
   if (DEVICE_PRODUCTION_PAGE.test(rest)) return true;
+  if (DEVICE_PEOPLE_PAGE.test(rest)) return true;
+  if (DEVICE_SERVICE_PAGE.test(rest)) return true;
   const project = /^project\/[^/]+(?:\/(.*))?$/.exec(rest);
   return project ? DEVICE_PROJECT_PAGE.test(project[1] ?? "") : false;
 }
