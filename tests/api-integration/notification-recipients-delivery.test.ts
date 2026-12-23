@@ -50,9 +50,9 @@ describe("delivery of watcher notifications", () => {
     });
     expect(sendEmail).toHaveBeenCalledWith(
       cid.email,
-      "Task status changed",
+      `Task status changed: ${target.title}`,
       expect.objectContaining({
-        message: `${target.title} moved from to-do to done.`,
+        message: `${target.title} moved from To Do to Done.`,
       }),
     );
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -76,7 +76,7 @@ describe("delivery of watcher notifications", () => {
     });
     expect(sendEmail).toHaveBeenCalledWith(
       cid.email,
-      "Aufgabenstatus geändert",
+      `Aufgabenstatus geändert: ${target.title}`,
       expect.objectContaining({
         title: "Aufgabenstatus geändert",
         message: `Der Status der Aufgabe "${target.title}" wurde von "In Bearbeitung" zu "In Prüfung" geändert`,
@@ -117,7 +117,7 @@ describe("delivery of watcher notifications", () => {
     });
     expect(sendEmail).toHaveBeenLastCalledWith(
       cid.email,
-      "Ada commented",
+      `Ada commented: ${target.title}`,
       expect.objectContaining({
         message: `New comment on ${target.title}: Ship it`,
       }),
@@ -134,9 +134,9 @@ describe("delivery of watcher notifications", () => {
     });
     expect(sendEmail).toHaveBeenLastCalledWith(
       cid.email,
-      "Task updated",
+      `Task updated: ${target.title}`,
       expect.objectContaining({
-        message: `Priority of ${target.title} changed from low to urgent.`,
+        message: `Priority of ${target.title} changed from Low to Urgent.`,
       }),
     );
   });

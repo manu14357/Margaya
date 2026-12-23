@@ -19,10 +19,12 @@ import {
 } from "../database/schema";
 import { isFloorOperatorEmail } from "../floor-operator/identity";
 import { desktopSound } from "../notification/desktop-sound";
+import { noticePath } from "../notification/link-path";
 import { loadQuietDecision } from "../notification/load-quiet-decision";
 import { NOT_QUIET, type QuietChannel } from "../notification/quiet";
 import { canReceiveResourceNotification } from "../notification/resource-access";
 import { getEmailBatchWindowSeconds } from "../notification-email/batch-window";
+import { singleSubject } from "../notification-email/grouping";
 import { enqueueNotificationEmail } from "../notification-email/queue";
 import { liveTaskCondition } from "../task/scope";
 import { cleanPreferences } from "../user/controllers/user-preferences";
@@ -33,6 +35,7 @@ import {
 } from "../utils/outbound-request";
 import {
   localizeNotificationText,
+  readableEventData,
   renderNotificationText,
 } from "./notification-text";
 import { sendPushToUser } from "./push";
@@ -51,7 +54,7 @@ type ResolvedNotificationContext = {
   taskId: string | null;
   taskTitle: string | null;
   taskUrl: string | null;
-  // Where a push opens the app. A path, so it can only stay inside the app.
+  // Where an alert opens the app. A path, so it can only stay inside the app.
   path: string;
 };
 
@@ -123,7 +126,7 @@ function taskUpdatedContent(
     return {
       title,
       body: newValue
-        ? `Due date of ${taskTitle} changed to ${newValue.slice(0, 10)}.`
+        ? `Due date of ${taskTitle} changed to ${newValue.replace(/T.*$/u, "")}.`
         : `Due date of ${taskTitle} was removed.`,
     };
   }
@@ -377,14 +380,17 @@ export function buildDeliveryContent(notification: {
 /**
  * What an email or push message to one person says: the notification in
  * their language, rendered from `type` and `eventData`. English, free text
- * and anything that cannot be rendered keep buildDeliveryContent's wording,
- * which webhooks also send.
+ * and anything that cannot be rendered keep buildDeliveryContent's sentences,
+ * which webhooks also send, with names in place of the stored values.
  */
 export function buildRecipientDeliveryContent(
   notification: Parameters<typeof buildDeliveryContent>[0],
   locale: string | null | undefined,
 ): DeliveryContent {
-  const english = buildDeliveryContent(notification);
+  const english = buildDeliveryContent({
+    ...notification,
+    eventData: readableEventData(notification.eventData),
+  });
   const localized = localizeNotificationText(notification, locale);
   return {
     title: localized?.title ?? english.title,
@@ -392,7 +398,24 @@ export function buildRecipientDeliveryContent(
   };
 }
 
-async function resolveNotificationContext(notification: {
+/** What the notification is about; a module's notice opens its record. */
+async function resolveNotificationContext(
+  notification: Pick<
+    typeof notificationTable.$inferSelect,
+    "type" | "eventData" | "resourceType" | "resourceId"
+  >,
+): Promise<ResolvedNotificationContext | null> {
+  const context = await resolveResourceContext(notification);
+  if (!context) return null;
+  const path = noticePath({
+    type: notification.type,
+    eventData: notification.eventData,
+    workspaceId: context.workspaceId,
+  });
+  return path ? { ...context, path } : context;
+}
+
+async function resolveResourceContext(notification: {
   resourceType: string | null;
   resourceId: string | null;
 }): Promise<ResolvedNotificationContext | null> {
@@ -1019,12 +1042,16 @@ function configuredChannelDeliveries({
     deliveries.push(
       getEmailBatchWindowSeconds() > 0
         ? enqueueNotificationEmail(notification.id, notification.userId)
-        : sendNotificationEmail(user.email, personal.title, {
-            title: personal.title,
-            message: personal.body,
-            actionUrl: context.taskUrl,
-            locale: user.locale ?? null,
-          }).then(() => undefined),
+        : sendNotificationEmail(
+            user.email,
+            singleSubject(personal.title, context.taskTitle),
+            {
+              title: personal.title,
+              message: personal.body,
+              actionUrl: `${publicWebUrl()}${context.path}`,
+              locale: user.locale ?? null,
+            },
+          ).then(() => undefined),
     );
   }
 
@@ -1042,7 +1069,7 @@ function configuredChannelDeliveries({
         token: decryptedPreference.ntfyToken,
         title: personal.title,
         body: personal.body,
-        clickUrl: context.taskUrl,
+        clickUrl: `${publicWebUrl()}${context.path}`,
       }),
     );
   }
@@ -1060,7 +1087,7 @@ function configuredChannelDeliveries({
         token: decryptedPreference.gotifyToken,
         title: personal.title,
         body: personal.body,
-        clickUrl: context.taskUrl,
+        clickUrl: `${publicWebUrl()}${context.path}`,
       }),
     );
   }

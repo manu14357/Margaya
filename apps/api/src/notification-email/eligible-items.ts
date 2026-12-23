@@ -10,6 +10,7 @@ import {
   userTable,
   workspaceTable,
 } from "../database/schema";
+import { noticePath } from "../notification/link-path";
 import {
   isDirectKind,
   preferenceKeyForType,
@@ -23,7 +24,9 @@ import {
   buildTaskUrl,
 } from "../notification-preferences/delivery";
 import { visibleTaskCondition } from "../task/scope";
+import { publicWebUrl } from "../utils/desktop-config";
 import type { BatchItem } from "./grouping";
+import { workspaceInboxUrl } from "./links";
 
 // Send-time checks for queued email notifications. Everything that made the
 // notification emailable when it was queued is checked again, because the
@@ -188,6 +191,19 @@ export async function loadEligibleBatchItems(
       },
       user.locale,
     );
+    const taskUrl =
+      isTask && row.taskId && row.projectId
+        ? buildTaskUrl(row.workspaceId, row.projectId, row.taskId)
+        : null;
+    const path =
+      noticePath({
+        type: row.type,
+        eventData: row.eventData,
+        workspaceId: row.workspaceId,
+      }) ??
+      (isProject && row.projectId
+        ? `/dashboard/workspace/${row.workspaceId}/project/${row.projectId}/updates`
+        : null);
     items.push({
       notificationId: row.id,
       createdAt: row.createdAt,
@@ -199,15 +215,18 @@ export async function loadEligibleBatchItems(
         stringField(row.eventData, "mentionerName") ??
         stringField(row.eventData, "commenterName"),
       task:
-        isTask && row.taskId && row.projectId
+        taskUrl && row.taskId
           ? {
               id: row.taskId,
               title: row.taskTitle ?? "",
-              url: buildTaskUrl(row.workspaceId, row.projectId, row.taskId),
+              url: taskUrl,
               projectName: row.projectName ?? "",
             }
           : null,
       workspaceName: row.workspaceName,
+      url: path
+        ? `${publicWebUrl()}${path}`
+        : (taskUrl ?? workspaceInboxUrl(row.workspaceId)),
     });
   }
 

@@ -8,7 +8,12 @@ import { notificationEmailQueueTable } from "../database/schema";
 import { withJobLease } from "../scheduler/leader-lock";
 import { batchDueBefore, getEmailBatchWindowSeconds } from "./batch-window";
 import { type BatchRecipient, loadEligibleBatchItems } from "./eligible-items";
-import { type BatchItem, batchSubject, groupBatchItems } from "./grouping";
+import {
+  type BatchItem,
+  batchSubject,
+  groupBatchItems,
+  singleSubject,
+} from "./grouping";
 import { notificationSettingsUrl } from "./links";
 
 export const NOTIFICATION_EMAIL_FLUSH_LEASE = "notification-email-flush";
@@ -31,13 +36,17 @@ async function sendBatch(recipient: BatchRecipient, items: BatchItem[]) {
   const [only] = items;
   if (items.length === 1 && only) {
     // A batch of one looks exactly like an unbatched email.
-    await sendNotificationEmail(recipient.email, only.title, {
-      title: only.title,
-      message: only.body,
-      actionUrl: only.task?.url ?? null,
-      // No actionLabel: the template's default is in the recipient's language.
-      locale: recipient.locale,
-    });
+    await sendNotificationEmail(
+      recipient.email,
+      singleSubject(only.title, only.task?.title),
+      {
+        title: only.title,
+        message: only.body,
+        actionUrl: only.url,
+        // No actionLabel: the template's default is in the recipient's language.
+        locale: recipient.locale,
+      },
+    );
     return;
   }
   const groups = groupBatchItems(items);

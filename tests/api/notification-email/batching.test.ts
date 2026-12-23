@@ -8,6 +8,7 @@ import {
   type BatchItem,
   batchSubject,
   groupBatchItems,
+  singleSubject,
 } from "../../../apps/api/src/notification-email/grouping";
 import { emailLocales } from "../../../packages/email/src/templates/resolve-locale";
 
@@ -52,6 +53,7 @@ function item(
     actorName: "Ada",
     task,
     workspaceName: "Acme",
+    url: task?.url ?? "https://m.example/inbox",
     ...overrides,
   };
 }
@@ -97,8 +99,20 @@ describe("groupBatchItems", () => {
       id: "w1",
       title: "Title w1",
       context: "Acme",
-      url: null,
+      url: "https://m.example/inbox",
     });
+  });
+});
+
+describe("singleSubject", () => {
+  it("names the task once", () => {
+    expect(singleSubject("Task updated", "Fix  the\npump")).toBe(
+      "Task updated: Fix the pump",
+    );
+    expect(singleSubject("Pump was approved", "Pump")).toBe(
+      "Pump was approved",
+    );
+    expect(singleSubject("Workspace created", null)).toBe("Workspace created");
   });
 });
 
