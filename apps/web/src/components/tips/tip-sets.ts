@@ -196,7 +196,7 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
     { anchor: "page.search", text: "tips:sets.assets.search" },
   ],
   "assets.asset": [
-    { anchor: "page.tabs", text: "tips:sets.assetsAsset.sections" },
+    { anchor: "page.title", text: "tips:sets.assetsAsset.sections" },
   ],
   "items.items": [
     { anchor: "page.tab.items", text: "tips:sets.itemsItems.tab" },

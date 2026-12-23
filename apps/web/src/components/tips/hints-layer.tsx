@@ -1,4 +1,4 @@
-import { useLocation } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import {
   useCallback,
@@ -39,7 +39,11 @@ const SHORTCUTS = {
 };
 
 export function HintsLayer() {
-  const pathname = useLocation({ select: (value) => value.pathname });
+  // The page that is drawn: while the next one loads, the address is already
+  // the next one's.
+  const pathname = useRouterState({
+    select: (state) => (state.resolvedLocation ?? state.location).pathname,
+  });
   const tab = useHintsStore((state) => state.tab);
   const { user } = useAuth();
   const screen = hintScreen(pathname, tab);

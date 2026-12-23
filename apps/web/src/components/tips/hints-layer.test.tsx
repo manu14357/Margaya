@@ -13,12 +13,17 @@ import { setHints, toggleHints, useHintsStore } from "./hints-store";
 
 const state = vi.hoisted(() => ({
   pathname: "",
+  /** The address of a page that is still loading. */
+  next: null as string | null,
   user: { id: "u1" } as { id: string },
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-  useLocation: ({ select }: { select: (location: unknown) => unknown }) =>
-    select({ pathname: state.pathname }),
+  useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
+    select({
+      location: { pathname: state.next ?? state.pathname },
+      resolvedLocation: { pathname: state.pathname },
+    }),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -63,6 +68,7 @@ const layer = () => (
 
 beforeEach(() => {
   state.pathname = `${WS}/project/p1/board`;
+  state.next = null;
   state.user = { id: "u1" };
   useHintsStore.setState({ on: [], tab: "view:board", current: null });
   useUserPreferencesStore.setState({ seenTips: [], tipsOff: false });
@@ -143,6 +149,12 @@ describe("HintsLayer", () => {
     expect(marker("page.tabs")).not.toBeNull();
     // Coming back shows the markers and never opens a card by itself.
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("keeps to the page that is drawn while the next one loads", () => {
+    state.next = `${WS}/project/p1/backlog`;
+    render(layer());
+    expect(useHintsStore.getState().current).toBe("u1:board");
   });
 
   it("keeps people apart on the same browser", () => {
