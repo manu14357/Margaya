@@ -34,6 +34,7 @@ describe("useDndAccessibility", () => {
         over: over("x9", { index: 1, items: ["a", "x9", "b"] }),
       }),
     ).toBe("common:dnd.over Photo shoot/common:dnd.position 2/3");
+    expect(said?.onDragOver({ active, over: over("k7x2") })).toBeUndefined();
     expect(said?.onDragEnd({ active, over: over("x9") })).toBe(
       "common:dnd.dropped Photo shoot",
     );

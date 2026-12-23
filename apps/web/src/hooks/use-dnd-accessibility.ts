@@ -50,7 +50,9 @@ export function useDndAccessibility({
     }
     const itemName = (active: Active) =>
       latestNameOf.current?.(active.id) || t("common:dnd.item");
-    const placeName = (over: Over) => {
+    // An item counts as over itself until it reaches another place.
+    const placeName = (active: Active, over: Over | null) => {
+      if (!over || over.id === active.id) return null;
       const name = latestNameOf.current?.(over.id);
       if (name) return name;
       const sortable = sortableOf(over);
@@ -65,13 +67,13 @@ export function useDndAccessibility({
       onDragStart: ({ active }) =>
         t("common:dnd.pickedUp", { item: itemName(active) }),
       onDragOver: ({ active, over }) => {
-        const place = over && placeName(over);
+        const place = placeName(active, over);
         return place
           ? t("common:dnd.over", { item: itemName(active), place })
           : undefined;
       },
       onDragEnd: ({ active, over }) => {
-        const place = over && placeName(over);
+        const place = placeName(active, over);
         return place
           ? t("common:dnd.droppedAt", { item: itemName(active), place })
           : t("common:dnd.dropped", { item: itemName(active) });
