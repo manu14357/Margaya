@@ -72,7 +72,9 @@ const PAGES: Record<string, (data: EventData) => string | null> = {
   lots_expiring: record("lots/lot", "lotId", "lots?view=expiring"),
   skills_expiring: () => peoplePage("skills", { view: "expiring" }),
   suggestion_received: () => peoplePage("suggestions"),
-  suggestion_answered: () => peoplePage("suggestions"),
+  // An answer often closes the idea, and the tab starts on the open ones.
+  suggestion_answered: () =>
+    peoplePage("suggestions", { view: "mine", status: "any" }),
   time_week_submitted: (data) =>
     peoplePage("weeks", {
       from: text(data, "weekStart"),

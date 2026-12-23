@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getFlowAnomalyTarget,
   getGaugeNotificationTarget,
+  getHoursTarget,
   getLotsExpiringTarget,
   getNoticeLink,
   getNotificationActorName,
@@ -479,5 +480,21 @@ describe("getNoticeLink", () => {
     ).toBeUndefined();
     // A project rule's notice opens its task.
     expect(link("automation_notice", { projectId: "p1" })).toBeUndefined();
+  });
+});
+
+describe("getHoursTarget", () => {
+  it("shows a person all their own ideas when one is answered", () => {
+    expect(
+      getHoursTarget({
+        type: "suggestion_answered",
+        title: null,
+        content: null,
+        eventData: { outcome: "closed" },
+      }),
+    ).toEqual({
+      page: "tab",
+      search: { tab: "suggestions", view: "mine", status: "any" },
+    });
   });
 });

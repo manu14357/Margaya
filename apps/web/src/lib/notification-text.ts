@@ -814,7 +814,13 @@ export function getHoursTarget(notification: NotificationTextSource):
   | { page: "clock" }
   | {
       page: "tab";
-      search: { tab: string; view?: string; from?: string; userId?: string };
+      search: {
+        tab: string;
+        view?: string;
+        status?: string;
+        from?: string;
+        userId?: string;
+      };
     }
   | null {
   const { type } = notification;
@@ -822,8 +828,15 @@ export function getHoursTarget(notification: NotificationTextSource):
   if (type === "skills_expiring") {
     return { page: "tab", search: { tab: "skills", view: "expiring" } };
   }
-  if (type === "suggestion_received" || type === "suggestion_answered") {
+  if (type === "suggestion_received") {
     return { page: "tab", search: { tab: "suggestions" } };
+  }
+  // An answer often closes the idea, and the tab starts on the open ones.
+  if (type === "suggestion_answered") {
+    return {
+      page: "tab",
+      search: { tab: "suggestions", view: "mine", status: "any" },
+    };
   }
   if (type === "attendance_forgotten") {
     if (isOwnForgotten(type, data)) return { page: "clock" };

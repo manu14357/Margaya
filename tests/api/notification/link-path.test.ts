@@ -28,6 +28,9 @@ describe("noticePath", () => {
     expect(path("time_week_approved", week)).toBe(
       "/dashboard/workspace/ws/people?tab=weeks&from=2026-12-21",
     );
+    expect(path("suggestion_answered", {})).toBe(
+      "/dashboard/workspace/ws/people?tab=suggestions&view=mine&status=any",
+    );
     expect(path("attendance_forgotten", { own: true })).toBe(
       "/dashboard/workspace/ws/people/clock",
     );
