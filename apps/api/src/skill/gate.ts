@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray, lte } from "drizzle-orm";
 import {
   itemTable,
   memberSkillTable,
@@ -6,8 +6,10 @@ import {
   skillPassTable,
   skillRequirementTable,
   skillTable,
+  timeEntryTable,
   workCenterTable,
   workOrderOperationTable,
+  workOrderQuantityTable,
   workOrderTable,
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
@@ -290,4 +292,52 @@ export async function operationSkillProblems(
     operationId: operation.id,
     onDate: await workspaceToday(order.workspaceId, executor, at),
   });
+}
+
+/** Long enough for any shift, over midnight too. */
+const ACCEPTED_FOR_MS = 16 * 60 * 60 * 1000;
+
+/**
+ * The skill check for an action at an operation. A warning is accepted once:
+ * somebody who worked on this operation in the same shift said yes to it
+ * already, so the next pieces and timers don't ask again. What blocks
+ * always does.
+ */
+export async function skillProblemsToAccept(
+  executor: Executor,
+  input: Parameters<typeof operationSkillProblems>[1],
+): Promise<PostingProblem[]> {
+  const problems = await operationSkillProblems(executor, input);
+  if (!problems.some(({ severity }) => severity === "warn")) return problems;
+  const { operation, userId, at = new Date() } = input;
+  const from = new Date(at.getTime() - ACCEPTED_FOR_MS);
+  const [[timed], [reported]] = await Promise.all([
+    executor
+      .select({ id: timeEntryTable.id })
+      .from(timeEntryTable)
+      .where(
+        and(
+          eq(timeEntryTable.operationId, operation.id),
+          eq(timeEntryTable.userId, userId),
+          gte(timeEntryTable.startTime, from),
+          lte(timeEntryTable.startTime, at),
+        ),
+      )
+      .limit(1),
+    executor
+      .select({ id: workOrderQuantityTable.id })
+      .from(workOrderQuantityTable)
+      .where(
+        and(
+          eq(workOrderQuantityTable.operationId, operation.id),
+          eq(workOrderQuantityTable.recordedBy, userId),
+          gte(workOrderQuantityTable.recordedAt, from),
+          lte(workOrderQuantityTable.recordedAt, at),
+        ),
+      )
+      .limit(1),
+  ]);
+  return timed || reported
+    ? problems.filter(({ severity }) => severity === "block")
+    : problems;
 }

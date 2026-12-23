@@ -27,6 +27,7 @@ import {
   writeOffProblems,
 } from "../work-order-cost/ledger";
 import {
+  materialNotIssued,
   materialOnOrder,
   materialReleaseProblems,
 } from "../work-order-material/service";
@@ -302,6 +303,17 @@ export async function closeProblems(
       severity: "warn",
       message: `${waiting} finished pieces are not received yet. They can't be received once the order is closed.`,
       values: { quantity: waiting },
+      target: aboutOrder(order.id),
+    });
+  }
+  const unissued = await materialNotIssued(executor, order);
+  if (unissued > 0) {
+    problems.push({
+      code: "material_not_issued",
+      severity: "warn",
+      message:
+        "Less material is issued than the finished pieces used. Nothing can be issued once the order is closed.",
+      values: { count: unissued },
       target: aboutOrder(order.id),
     });
   }

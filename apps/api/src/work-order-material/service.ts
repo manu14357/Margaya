@@ -1,4 +1,4 @@
-import { compareDecimal, roundDecimal } from "@margaya/apps";
+import { compareDecimal, multiplyDecimal, roundDecimal } from "@margaya/apps";
 import { eq } from "drizzle-orm";
 import { workOrderMaterialTable } from "../database/schema";
 import { type Executor, loadStockItems } from "../inventory/catalog";
@@ -118,4 +118,24 @@ export async function materialOnOrder(
         ]
       : [],
   );
+}
+
+/**
+ * Materials with less issued than the finished pieces used, loss left out.
+ * Closing such an order leaves its stock too high and its cost too low.
+ * Nothing to say while stock is not kept.
+ */
+export async function materialNotIssued(
+  executor: Executor,
+  order: WorkOrderRow,
+): Promise<number> {
+  if (!(await writesStock(order))) return 0;
+  const materials = await loadMaterials(executor, order.id);
+  return materials.filter(
+    (material) =>
+      compareDecimal(
+        material.issuedQuantity,
+        multiplyDecimal(material.quantityPer, order.completedQuantity),
+      ) < 0,
+  ).length;
 }

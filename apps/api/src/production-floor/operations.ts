@@ -17,7 +17,7 @@ import {
 import type { Executor } from "../inventory/catalog";
 import { WORK_ORDER_EVENTS } from "../production/types";
 import { notHiddenProject } from "../project/visibility";
-import { operationSkillProblems } from "../skill/gate";
+import { skillProblemsToAccept } from "../skill/gate";
 import { stopRunningEntries } from "../time-entry/timer";
 import { assertWeekTakesTime } from "../time-week/guard";
 import {
@@ -179,7 +179,7 @@ export async function startOperation(
   const settings = await loadProductionSettings(tx, input.workspaceId);
   const problems = [
     ...(await startProblems(tx, place, settings)),
-    ...(await operationSkillProblems(tx, {
+    ...(await skillProblemsToAccept(tx, {
       ...place,
       userId: input.userId,
       at,
@@ -409,7 +409,7 @@ export async function reportQuantity(
       ...(await waitingProblems(tx, place, settings)),
       ...(input.forOthers
         ? []
-        : await operationSkillProblems(tx, {
+        : await skillProblemsToAccept(tx, {
             ...place,
             userId: input.userId,
             at: input.at,

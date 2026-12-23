@@ -299,6 +299,10 @@ export function useOrderProblem() {
           return t("production:orders.problems.outputNotReceived", {
             quantity: quantity("quantity"),
           });
+        case "material_not_issued":
+          return t("production:orders.problems.materialNotIssued", {
+            count: Number(values.count) || 1,
+          });
         case "material_still_out":
           return t("production:orders.problems.materialStillOut");
         case "output_already_received":

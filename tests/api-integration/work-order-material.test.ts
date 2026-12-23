@@ -834,6 +834,25 @@ describe("finished goods", () => {
     expect(await onHand(s.itemId)).toBe(10);
   });
 
+  it("asks before closing with less material issued than the pieces used", async () => {
+    const s = await scene();
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    await s.finish(order.id, "10");
+    await ok(await s.post(order.id, "output/receive"));
+    await db.update(workOrderTable).set({ status: "completed" });
+    expect(await refused(await s.post(order.id, "close"))).toMatchObject({
+      status: 409,
+      codes: ["material_not_issued"],
+    });
+    // Two a piece, the expected loss left out.
+    await db.update(workOrderTable).set({ status: "in_progress" });
+    const lines = [{ materialId: order.materialId, quantity: "20" }];
+    await ok(await s.post(order.id, "materials/issue", { lines }));
+    await db.update(workOrderTable).set({ status: "completed" });
+    await ok(await s.post(order.id, "close"));
+  });
+
   it("works when the last operation is done and calls it", async () => {
     const s = await scene();
     const order = await s.order();

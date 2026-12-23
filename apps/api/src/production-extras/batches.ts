@@ -41,7 +41,7 @@ import {
 } from "../production-floor/operations";
 import { priceStopped } from "../production-floor/timers";
 import { notHiddenProject } from "../project/visibility";
-import { operationSkillProblems } from "../skill/gate";
+import { skillProblemsToAccept } from "../skill/gate";
 import { stopRunningEntries } from "../time-entry/timer";
 import { assertWeekTakesTime } from "../time-week/guard";
 import {
@@ -259,7 +259,7 @@ export async function startBatch(
       order: place.order,
       problems: [
         ...(await startProblems(tx, place, settings)),
-        ...(await operationSkillProblems(tx, {
+        ...(await skillProblemsToAccept(tx, {
           ...place,
           userId: input.userId,
           at,
