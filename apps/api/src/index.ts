@@ -302,6 +302,7 @@ import taskRelation from "./task-relation";
 import taskTemplate from "./task-template";
 import telegramIntegration from "./telegram-integration";
 import timeEntry from "./time-entry";
+import { endOwnerlessTimers } from "./time-entry/ownerless-timers";
 import user from "./user";
 import getAvatar from "./user/controllers/get-avatar";
 import { applyRateLimitHeaders } from "./utils/api-key-rate-limit";
@@ -1925,6 +1926,10 @@ export async function runStartupTasks() {
   // background so a large install starts serving at once.
   void runSearchIndexBackfill().catch((error) => {
     console.error("Search index backfill failed", error);
+  });
+  // Timers that accounts deleted by an older version left running.
+  void endOwnerlessTimers().catch((error) => {
+    console.error("Ending the timers of deleted accounts failed", error);
   });
   // D1: optional semantic search; reports whether pgvector exists and, when
   // a workspace uses it, indexes in the background.
