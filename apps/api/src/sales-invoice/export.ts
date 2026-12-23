@@ -2,6 +2,7 @@ import { roundDecimal } from "@margaya/apps";
 import { eq } from "drizzle-orm";
 import db from "../database";
 import { unitTable } from "../database/schema";
+import { numberCell } from "../inventory-stock/movements";
 import { salesLineAmount } from "../sales/money";
 import type { CellValue } from "../task-export/encoders/cell";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
@@ -53,7 +54,10 @@ export async function invoiceCsv(
   const truncated = found.length > MAX_EXPORT_ROWS;
   const rows = found.slice(0, MAX_EXPORT_ROWS);
   const price = (value: string | undefined, scale: number) =>
-    reader.prices && value !== undefined ? roundDecimal(value, scale) : "";
+    reader.prices && value !== undefined
+      ? // A credit note's amounts are below zero.
+        numberCell(roundDecimal(value, scale))
+      : "";
   let csv = CSV_BOM + csvLine(COLUMNS);
   let position = 0;
   let current = "";
@@ -78,7 +82,7 @@ export async function invoiceCsv(
         : "",
       line?.description ?? "",
       line?.customerPartNumber ?? "",
-      line ? roundDecimal(line.quantity) : "",
+      line ? numberCell(roundDecimal(line.quantity)) : "",
       line?.unitId ? (unitCodes.get(line.unitId) ?? "") : "",
       invoice.currency,
       price(line?.unitPrice, 6),

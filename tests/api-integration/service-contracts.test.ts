@@ -705,6 +705,18 @@ describe("returns: limits, credit notes and replacement orders", () => {
       .from(salesInvoiceLineTable)
       .where(eq(salesInvoiceLineTable.invoiceId, note.id));
     expect(lines.every((line) => Number(line.unitPrice) <= 0)).toBe(true);
+    await db
+      .update(salesInvoiceLineTable)
+      .set({ unitPrice: "-5" })
+      .where(eq(salesInvoiceLineTable.invoiceId, note.id));
+    // Exported as numbers: behind a formula guard they would not add up.
+    const csv = await s.request(
+      s.owner,
+      "GET",
+      `/sales/${s.workspaceId}/invoices/export`,
+    );
+    expect(csv.text).toMatch(/"-\d/);
+    expect(csv.text).not.toContain("\"'-");
     expect((await s.ok(s.owner, "POST", `${one}/credit-note`, {})).id).toBe(
       note.id,
     );
