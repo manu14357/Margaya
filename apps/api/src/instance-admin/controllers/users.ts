@@ -28,6 +28,7 @@ import {
   encodeKeyset,
   timeKey,
 } from "../../publication/keyset";
+import { stopTimersOfAccount } from "../../time-entry/removed-member";
 import {
   INSTANCE_ADMIN_LOCK_ID,
   isLastInstanceAdmin,
@@ -235,6 +236,10 @@ export async function banInstanceUser(
     return user;
   });
   publishSessionsEnded(userId);
+  // They can't sign in to stop a timer themselves.
+  await stopTimersOfAccount(userId).catch((error) => {
+    console.error("Stopping a banned user's timers failed:", error);
+  });
   await recordInstanceAudit({
     action: "user.banned",
     target: { type: "user", id: userId, label: target.email },

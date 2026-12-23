@@ -9,6 +9,7 @@ import db from "../../database";
 import { workspaceTable, workspaceUserTable } from "../../database/schema";
 import { removeUserFromAllAssignments } from "../../task/assignee-writes";
 import { purgeWorkspaceExports } from "../../task-export/storage";
+import { stopTimersOfRemovedMember } from "../../time-entry/removed-member";
 import {
   formatBlockedWorkspacesMessage,
   hasOwnerRole,
@@ -78,6 +79,12 @@ export async function deleteAccountData(userId: string) {
         billable.map((workspace) => workspace.name),
       ),
     });
+  }
+
+  // While they are still a member and nothing is gone yet, so a failure here
+  // can simply be tried again. The hours stay with the workspace.
+  for (const workspaceId of plan.workspaceIdsToLeave) {
+    await stopTimersOfRemovedMember(workspaceId, userId);
   }
 
   if (plan.workspaceIdsToDelete.length > 0) {

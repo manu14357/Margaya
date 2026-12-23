@@ -14,6 +14,7 @@ import {
   resetInstanceState,
   signUpWithSession,
 } from "./helpers/instance-admin";
+import { expectRunning, expectStopped, startTimer } from "./helpers/timers";
 import { codeFor, enrol } from "./helpers/two-factor";
 
 // 4.12: instance user management, behind the recent sign-in and recorded in
@@ -138,6 +139,45 @@ describe("account actions", () => {
         {},
       ),
     );
+  });
+
+  it("stops a running timer on a ban, by either endpoint, and on removal", async () => {
+    const { workspace } = await createWorkspaceMember();
+    const other = await signUpWithSession(app, "other@example.com");
+    const gone = await signUpWithSession(app, "gone@example.com");
+    const timers = {
+      admin: await startTimer(workspace.id, admin.user.id),
+      member: await startTimer(workspace.id, member.user.id),
+      other: await startTimer(workspace.id, other.user.id),
+      gone: await startTimer(workspace.id, gone.user.id),
+    };
+
+    await json(
+      await adminRequest(
+        app,
+        "POST",
+        `/users/${member.user.id}/ban`,
+        admin.cookie,
+        {},
+      ),
+    );
+    expect(await expectStopped(timers.member)).toBe(member.user.id);
+
+    for (const [path, userId] of [
+      ["/admin/ban-user", other.user.id],
+      ["/admin/remove-user", gone.user.id],
+    ] as const) {
+      const response = await authPost(
+        app,
+        path,
+        { userId },
+        { cookie: admin.cookie },
+      );
+      expect(response.status, await response.clone().text()).toBe(200);
+    }
+    expect(await expectStopped(timers.other)).toBe(other.user.id);
+    expect(await expectStopped(timers.gone)).toBeNull();
+    await expectRunning(timers.admin);
   });
 
   it("bans, signs out and unbans, with audit entries", async () => {

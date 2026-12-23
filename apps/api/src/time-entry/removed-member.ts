@@ -3,6 +3,20 @@ import db from "../database";
 import { projectTable, taskTable, timeEntryTable } from "../database/schema";
 import stopTimeEntry from "./controllers/stop-time-entry";
 
+function runningTimers() {
+  return db.select({ id: timeEntryTable.id }).from(timeEntryTable);
+}
+
+async function stopEach(running: { id: string }[], userId: string) {
+  for (const { id } of running) {
+    await stopTimeEntry({
+      timeEntryId: id,
+      userId,
+      mayChangeOthers: async () => false,
+    });
+  }
+}
+
 /**
  * Stops whatever a person has running in a workspace they just left. They
  * can't open it any more, so the hours would grow until they started another
@@ -13,9 +27,7 @@ export async function stopTimersOfRemovedMember(
   workspaceId: string,
   userId: string,
 ) {
-  const running = await db
-    .select({ id: timeEntryTable.id })
-    .from(timeEntryTable)
+  const running = await runningTimers()
     .innerJoin(taskTable, eq(taskTable.id, timeEntryTable.taskId))
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .where(
@@ -25,11 +37,17 @@ export async function stopTimersOfRemovedMember(
         eq(projectTable.workspaceId, workspaceId),
       ),
     );
-  for (const { id } of running) {
-    await stopTimeEntry({
-      timeEntryId: id,
-      userId,
-      mayChangeOthers: async () => false,
-    });
-  }
+  await stopEach(running, userId);
+}
+
+/**
+ * Stops whatever an account has running, in every workspace: it is being
+ * deleted (the entry keeps its hours but loses its person, so nobody could
+ * stop it) or it can no longer sign in. Call it before the user row goes.
+ */
+export async function stopTimersOfAccount(userId: string) {
+  const running = await runningTimers().where(
+    and(eq(timeEntryTable.userId, userId), isNull(timeEntryTable.endTime)),
+  );
+  await stopEach(running, userId);
 }

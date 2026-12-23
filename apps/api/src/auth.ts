@@ -99,6 +99,7 @@ import { applyInvitationProjects } from "./invitation/projects";
 import { clearMemberProjectRoles } from "./project/people";
 import { sharedDeviceAuth } from "./shared-device/auth-plugin";
 import { purgeWorkspaceExports } from "./task-export/storage";
+import { stopTimersOfAccount } from "./time-entry/removed-member";
 import deleteAccountData from "./user/controllers/delete-account-data";
 import {
   type AfterHookContext,
@@ -1063,6 +1064,21 @@ function createAuthInstance(
         update: {
           after: async (user) => {
             if (user?.id) void publishProfileChanged(user.id);
+            // A ban or a SCIM deactivation: they can't sign in to stop it.
+            if (user?.id && (user as { banned?: boolean | null }).banned) {
+              await stopTimersOfAccount(user.id).catch((error) => {
+                console.error("Stopping a banned user's timers failed:", error);
+              });
+            }
+          },
+        },
+        // Every deletion passes here, also an admin's and a guest account's,
+        // which skip deleteUser.beforeDelete.
+        delete: {
+          before: async (user) => {
+            await stopTimersOfAccount(user.id).catch((error) => {
+              console.error("Stopping a deleted user's timers failed:", error);
+            });
           },
         },
       },

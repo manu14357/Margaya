@@ -24,6 +24,7 @@ import {
   signUpWithSession,
   unlockSignUpSettings,
 } from "./helpers/instance-admin";
+import { expectStopped, startTimer } from "./helpers/timers";
 
 // These tests play the identity provider: they send the requests SCIM 2.0
 // (RFC 7644) defines, in the shapes real providers are documented to use. No real
@@ -726,6 +727,29 @@ describe("existing accounts", () => {
       banReason: "Left the company",
     });
   });
+});
+
+it("stops a running timer when it deactivates or removes someone", async () => {
+  const { token } = await connect();
+  const off = await provision(token, "pat@acme.example");
+  const gone = await provision(token, "kim@acme.example");
+  const offTimer = await startTimer(workspaceId, off.id);
+  const goneTimer = await startTimer(workspaceId, gone.id);
+
+  const deactivated = await scim(
+    "PATCH",
+    `/Users/${off.id}`,
+    token,
+    patch({ op: "replace", path: "active", value: false }),
+  );
+  expect(deactivated.status, await deactivated.clone().text()).toBeLessThan(
+    300,
+  );
+  const removed = await scim("DELETE", `/Users/${gone.id}`, token);
+  expect(removed.status, await removed.clone().text()).toBe(204);
+
+  expect(await expectStopped(offTimer)).toBe(off.id);
+  expect(await expectStopped(goneTimer)).toBe(gone.id);
 });
 
 // Their account is shared with another workspace, so its address and whether it

@@ -11,6 +11,7 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import { expectRunning, expectStopped, startTimer } from "./helpers/timers";
 
 async function addMember(workspaceId: string, role: string) {
   const userId = `user-${randomUUID()}`;
@@ -116,7 +117,8 @@ describe("API integration: account deletion", () => {
       .values({
         taskId: task.id,
         userId: guest.id,
-        startTime: new Date(),
+        startTime: new Date(Date.now() - 60_000),
+        endTime: new Date(),
         duration: 60,
       })
       .returning();
@@ -153,6 +155,32 @@ describe("API integration: account deletion", () => {
     expect(remainingTimeEntry?.userId).toBeNull();
     expect(remainingActivity?.content).toBe("Worth keeping");
     expect(remainingActivity?.userId).toBeNull();
+  });
+
+  it("stops the account's running timer, and nobody else's", async () => {
+    const host = await createWorkspaceMember({ role: "owner" });
+    const leaving = await addMember(host.workspace.id, "member");
+    const theirs = await startTimer(host.workspace.id, leaving.id);
+    const mine = await startTimer(host.workspace.id, host.user.id);
+
+    await deleteAccountData(leaving.id);
+    expect(await expectStopped(theirs)).toBe(leaving.id);
+    await db
+      .delete(schema.userTable)
+      .where(eq(schema.userTable.id, leaving.id));
+
+    expect(await expectStopped(theirs)).toBeNull();
+    await expectRunning(mine);
+  });
+
+  it("leaves the timer running when the account can't be deleted", async () => {
+    const owner = await createWorkspaceMember({ role: "owner" });
+    await addMember(owner.workspace.id, "member");
+    const entry = await startTimer(owner.workspace.id, owner.user.id);
+
+    await expect(deleteAccountData(owner.user.id)).rejects.toThrow();
+
+    await expectRunning(entry);
   });
 
   it("moves each task to its next assignee before the user row goes", async () => {

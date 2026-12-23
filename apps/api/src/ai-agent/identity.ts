@@ -17,6 +17,7 @@ import { jsonHttpError } from "../estimate/write";
 import { publishEvent } from "../events";
 import { isWorkspaceManagerRole } from "../project/visibility";
 import { removeUserFromAllAssignments } from "../task/assignee-writes";
+import { stopTimersOfAccount } from "../time-entry/removed-member";
 import { roleCeilingError, roleStatements } from "../utils/role-ceiling";
 import { AGENT_AVATAR, agentEmail } from "./avatar";
 
@@ -515,6 +516,7 @@ export async function deleteAgent(input: {
   const agent = await getAgent(input.workspaceId, input.agentId);
   // Like account deletion: keep the tasks' first-assignee mirror in step.
   await removeUserFromAllAssignments(agent.userId);
+  await stopTimersOfAccount(agent.userId);
   await db.delete(userTable).where(eq(userTable.id, agent.userId));
   await recordAudit({
     workspaceId: input.workspaceId,
