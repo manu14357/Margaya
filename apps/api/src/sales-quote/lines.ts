@@ -183,6 +183,8 @@ export async function costOfItems(
     .orderBy(itemCostRollupTable.itemId, desc(itemCostRollupTable.ranAt));
   const minor = `1${"0".repeat(currencyDecimals(currency))}`;
   for (const row of estimates) {
+    // Nothing in it was priced: that is not a cost of zero.
+    if (compareDecimal(row.total, "0") <= 0) continue;
     costs.set(row.itemId, divideDecimal(row.total, minor));
   }
   return costs;
