@@ -267,6 +267,9 @@ export function StockTab({
   );
 }
 
+/** Above this the exact number of days says nothing more. */
+const LONG_COVER_DAYS = 365;
+
 /** The supply and demand parts of a row: only figures there are. */
 export function useSupplyParts() {
   const { t } = useTranslation();
@@ -276,13 +279,13 @@ export function useSupplyParts() {
   return (supply: StockSupply | undefined) =>
     supply
       ? [
+          // The use per day is on the item's own Stock tab.
           supply.daysOfCover !== null &&
-            t("inventory:stock.supply.cover", { count: supply.daysOfCover }),
-          (some(supply.perDay30) || some(supply.perDay90)) &&
-            t("inventory:stock.supply.perDay", {
-              day30: format(supply.perDay30),
-              day90: format(supply.perDay90),
-            }),
+            (supply.daysOfCover > LONG_COVER_DAYS
+              ? t("inventory:stock.supply.coverYear")
+              : t("inventory:stock.supply.cover", {
+                  count: supply.daysOfCover,
+                })),
           some(supply.onOrder) &&
             t("inventory:stock.supply.onOrder", {
               quantity: format(supply.onOrder),

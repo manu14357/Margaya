@@ -230,7 +230,6 @@ function CountRow({
         muted={done}
         meta={
           <>
-            <CountStatusBadge status={count.status} />
             <MetaLine
               parts={[
                 count.status === "draft"
@@ -251,6 +250,7 @@ function CountRow({
                 />,
               ]}
             />
+            <CountStatusBadge status={count.status} />
           </>
         }
       />

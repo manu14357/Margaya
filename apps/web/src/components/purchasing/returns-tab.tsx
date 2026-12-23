@@ -113,7 +113,6 @@ function ReturnRow({
         muted={row.status === "cancelled"}
         meta={
           <>
-            <ReturnStatusBadge status={row.status} />
             <MetaLine
               parts={[
                 row.purchaseOrderNumber,
@@ -121,6 +120,7 @@ function ReturnRow({
                 formatDateMedium(row.shippedAt ?? row.createdAt, i18n.language),
               ]}
             />
+            <ReturnStatusBadge status={row.status} />
           </>
         }
       />
