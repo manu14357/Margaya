@@ -182,6 +182,9 @@ export async function createSource(
     );
   }
   const { key, ...stored } = createMachineKey();
+  // This server's clock, as for its signals: no signal from before the source
+  // counts, and a database clock that runs ahead would refuse the first ones.
+  const now = new Date();
   const [source] = await onePerWorkCenter(() =>
     db
       .insert(machineSourceTable)
@@ -194,7 +197,8 @@ export async function createSource(
           input.offlineAfterMinutes ?? DEFAULT_OFFLINE_MINUTES,
         attributeTime: input.attributeTime ?? false,
         requestAfterMinutes: input.requestAfterMinutes ?? null,
-        timeSettledAt: new Date(),
+        timeSettledAt: now,
+        createdAt: now,
         createdBy: userId,
       })
       .returning(),

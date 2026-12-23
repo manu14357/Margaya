@@ -668,7 +668,8 @@ export async function sendSignal(ctx, s, key, state, note) {
     ctx.publicSession(),
     "POST",
     "/machine-push",
-    { id: `demo-${state}-${note ?? ""}`, state, note: note ?? null },
+    // A new id each time: a refused signal's id is spent.
+    { id: `demo-${state}-${Date.now()}`, state, note: note ?? null },
     { headers: { Authorization: `Bearer ${key}` } },
   );
   if (!answer.accepted) throw new Error("the signal was not counted");
