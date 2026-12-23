@@ -210,6 +210,36 @@ export async function releaseProblems(
   return { problems, versions: instructions.versions };
 }
 
+/** Somebody is timing work on the order; ending the order ends that too. */
+async function runningProblems(
+  executor: Executor,
+  order: WorkOrderRow,
+): Promise<PostingProblem[]> {
+  const [running] = await executor
+    .select({ value: count() })
+    .from(timeEntryTable)
+    .innerJoin(
+      workOrderOperationTable,
+      eq(workOrderOperationTable.id, timeEntryTable.operationId),
+    )
+    .where(
+      and(
+        eq(workOrderOperationTable.workOrderId, order.id),
+        isNull(timeEntryTable.endTime),
+      ),
+    );
+  if (!running || running.value === 0) return [];
+  return [
+    {
+      code: "operations_running",
+      severity: "warn",
+      message: "Work is still running on this order. Going ahead stops it.",
+      values: { count: running.value },
+      target: aboutOrder(order.id),
+    },
+  ];
+}
+
 /** Why an order can't be called finished, or what is odd about it. */
 export async function completeProblems(
   executor: Executor,
@@ -234,32 +264,10 @@ export async function completeProblems(
       },
     ];
   }
-  const problems: PostingProblem[] = [];
+  const problems = await runningProblems(executor, order);
   const open = operations.filter(
     ({ status }) => status !== "done" && status !== "cancelled",
   );
-  const [running] = await executor
-    .select({ value: count() })
-    .from(timeEntryTable)
-    .innerJoin(
-      workOrderOperationTable,
-      eq(workOrderOperationTable.id, timeEntryTable.operationId),
-    )
-    .where(
-      and(
-        eq(workOrderOperationTable.workOrderId, order.id),
-        isNull(timeEntryTable.endTime),
-      ),
-    );
-  if (running && running.value > 0) {
-    problems.push({
-      code: "operations_running",
-      severity: "warn",
-      message: "Work is still running on this order. Completing it stops it.",
-      values: { count: running.value },
-      target: aboutOrder(order.id),
-    });
-  }
   // Someone who may edit the order passes an open instruction by saying why.
   // What else would stop them becomes a warning, so they still see it.
   const passed = Boolean(input.overrideReason?.trim());
@@ -326,7 +334,8 @@ export async function cancelProblems(
   order: WorkOrderRow,
 ): Promise<PostingProblem[]> {
   if (order.status === "draft") return [];
-  const [material, [children], problems] = await Promise.all([
+  const [running, material, [children], writtenOff] = await Promise.all([
+    runningProblems(executor, order),
     materialOnOrder(executor, order.id),
     executor
       .select({ value: count() })
@@ -348,6 +357,7 @@ export async function cancelProblems(
       ),
     writeOffProblems(executor, order),
   ]);
+  const problems = [...running, ...writtenOff];
   if (material.length > 0) {
     problems.push({
       code: "material_still_out",
