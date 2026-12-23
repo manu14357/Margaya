@@ -296,7 +296,11 @@ function Dashboard({
           <KpiTile
             icon={ReceiptText}
             label={t("sales:dashboard.toInvoice")}
-            value={number(counts.toInvoice)}
+            value={count(
+              t("sales:dashboard.toInvoice"),
+              counts.toInvoice,
+              "to_invoice",
+            )}
           />
         )}
         <KpiTile

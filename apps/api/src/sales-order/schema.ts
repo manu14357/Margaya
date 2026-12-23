@@ -57,11 +57,15 @@ const filters = {
     .optional()
     .transform((value) => value?.split(",").filter(Boolean))
     .pipe(
-      z.array(z.enum([...SALES_ORDER_STATUSES, "to_ship", "late"])).optional(),
+      z
+        .array(
+          z.enum([...SALES_ORDER_STATUSES, "to_ship", "late", "to_invoice"]),
+        )
+        .optional(),
     )
     .openapi({
       description:
-        "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+        "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
       type: "string",
       example: "to_ship",
     }),

@@ -1141,6 +1141,28 @@ describe("papers and email", () => {
 });
 
 describe("the dashboard", () => {
+  it("counts the orders the To invoice filter lists", async () => {
+    const s = await scene();
+    const { id, lineIds } = await s.open([
+      { itemId: s.boltId, quantity: "10" },
+    ]);
+    const dashboard = `/sales/${s.workspaceId}/dashboard`;
+    const waiting = async () => [
+      (await s.ok(s.owner, "GET", dashboard)).counts.toInvoice,
+      (
+        await s.ok(
+          s.owner,
+          "GET",
+          `/sales/${s.workspaceId}/orders?status=to_invoice`,
+        )
+      ).orders.map((row: Json) => row.id),
+    ];
+    expect(await waiting()).toEqual([0, []]);
+    const shipped = await s.ship(id, [{ lineId: lineIds[0], quantity: "4" }]);
+    expect(shipped.status, shipped.text).toBe(200);
+    expect(await waiting()).toEqual([1, [id]]);
+  });
+
   it("counts for everybody who reads orders, and adds up only for who sees prices", async () => {
     const s = await scene();
     const yesterday = shiftDate(await workspaceToday(s.workspaceId), -1);

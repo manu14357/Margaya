@@ -62,7 +62,12 @@ const SORTS = [
 ] as const satisfies readonly SalesOrderSort[];
 // What a saved view keeps: the filters, search and sort in the address.
 const VIEW_KEYS = ["q", "status", "customerId", "from", "to", "sort"];
-const STATUS_CHOICES = ["to_ship", "late", ...ORDER_STATUSES] as const;
+const STATUS_CHOICES = [
+  "to_ship",
+  "late",
+  "to_invoice",
+  ...ORDER_STATUSES,
+] as const;
 
 /** The address as the API's filters. */
 export function orderFilters(search: ModuleSearch) {
@@ -216,7 +221,9 @@ export function OrdersTab({
                 ? t("sales:orders.list.toShip")
                 : value === "late"
                   ? t("sales:orders.list.late")
-                  : labels[value],
+                  : value === "to_invoice"
+                    ? t("sales:orders.list.toInvoice")
+                    : labels[value],
           }))}
         />
         {canReadCustomers() && (
