@@ -75,6 +75,16 @@
 			"nextPage": "Go to next page",
 			"morePages": "More pages"
 		},
+		"dnd": {
+			"help": "Press Space to pick it up, the arrow keys to move it, Space again to drop it, or Escape to cancel.",
+			"item": "Item",
+			"position": "place {{position}} of {{total}}",
+			"pickedUp": "{{item}} picked up.",
+			"over": "{{item}} is over {{place}}.",
+			"dropped": "{{item}} dropped.",
+			"droppedAt": "{{item}} dropped at {{place}}.",
+			"cancelled": "Move cancelled."
+		},
 		"breadcrumb": {
 			"label": "Breadcrumb",
 			"more": "More"
@@ -127,6 +137,11 @@
 			"offline": {
 				"title": "You're offline",
 				"description": "Check your connection. Margaya catches up once you're back online."
+			},
+			"refreshFailed": {
+				"title": "Could not refresh.",
+				"description": "What you see may be out of date.",
+				"retry": "Try again"
 			}
 		},
 		"error": {
@@ -594,6 +609,7 @@
 			"pageTitle": "Sign in",
 			"title": "Welcome back",
 			"subtitle": "Enter your credentials to access your workspace",
+			"codeSubtitle": "One more step to sign in",
 			"invitationSubtitle": "Sign in to accept your invitation",
 			"invitationAlert": "After signing in, you'll be able to accept your workspace invitation.",
 			"signingIn": "Signing in...",
@@ -2451,7 +2467,7 @@
 					},
 					"supervise": {
 						"label": "Supervise work orders",
-						"description": "Finish a work instruction while required steps are still open, giving a reason that is kept."
+						"description": "Finish a work instruction with required steps still open (a reason is kept), enter earlier work, and correct other people's time on an operation."
 					}
 				},
 				"work_instruction": {
@@ -4491,8 +4507,10 @@
 			"exportSuccess": "Tasks exported successfully",
 			"exportError": "Failed to export tasks",
 			"importing": "Importing tasks...",
-			"importSuccess": "Imported {{count}} tasks successfully",
-			"importPartialError": "Failed to import {{count}} tasks",
+			"importSuccess_one": "Imported {{count}} task successfully",
+			"importSuccess_other": "Imported {{count}} tasks successfully",
+			"importPartialError_one": "Failed to import {{count}} task",
+			"importPartialError_other": "Failed to import {{count}} tasks",
 			"importError": "Failed to import tasks",
 			"invalidFormat": "Invalid import file format",
 			"noFileDropped": "No file was dropped",
@@ -7831,7 +7849,8 @@
 		"backlog": {
 			"pageTitle": "{{name}}'s backlog",
 			"noTasksToMove": "No planned tasks to move",
-			"moveAllSuccess": "Moved {{count}} tasks to {{column}}",
+			"moveAllSuccess_one": "Moved {{count}} task to {{column}}",
+			"moveAllSuccess_other": "Moved {{count}} tasks to {{column}}",
 			"plan": "Plan",
 			"moveAllTooltip": "Move all planned tasks to {{column}}",
 			"moveAll": "Move all",
@@ -7991,7 +8010,8 @@
 			"error": "Failed to delete task"
 		},
 		"archive": {
-			"success": "Archived {{count}} tasks",
+			"success_one": "Archived {{count}} task",
+			"success_other": "Archived {{count}} tasks",
 			"restore": "Restore",
 			"archived": "Task archived",
 			"restored": "Task restored",
@@ -8111,7 +8131,8 @@
 			"noAccess": "No access to this project",
 			"noAccessSuffix": "{{name}} (no access to this project)",
 			"groups": "Groups",
-			"addGroupAria": "Add {{name}} ({{count}} people)",
+			"addGroupAria_one": "Add {{name}} ({{count}} person)",
+			"addGroupAria_other": "Add {{name}} ({{count}} people)",
 			"addGroupCount_one": "Add {{count}}",
 			"addGroupCount_other": "Add {{count}}",
 			"groupAllAdded": "All added"
@@ -8216,17 +8237,21 @@
 			"selectedCount": "{{count}} selected",
 			"moveToBacklog": "Move to Backlog",
 			"clearSelection": "Clear selection",
-			"moveToBacklogSuccess": "{{count}} tasks moved to backlog",
+			"moveToBacklogSuccess_one": "{{count}} task moved to backlog",
+			"moveToBacklogSuccess_other": "{{count}} tasks moved to backlog",
 			"moveToBacklogError": "Failed to move tasks to backlog",
 			"moveToBoard": "Move to board",
-			"moveToBoardSuccess": "{{count}} tasks moved to board",
+			"moveToBoardSuccess_one": "{{count}} task moved to board",
+			"moveToBoardSuccess_other": "{{count}} tasks moved to board",
 			"moveToBoardError": "Failed to move tasks to board",
 			"delete": "Delete tasks",
 			"deleteError": "Failed to delete tasks",
 			"archive": "Archive tasks",
-			"archiveSuccess": "{{count}} tasks archived",
+			"archiveSuccess_one": "{{count}} task archived",
+			"archiveSuccess_other": "{{count}} tasks archived",
 			"archiveError": "Failed to archive tasks",
-			"updateSuccess": "{{count}} tasks updated",
+			"updateSuccess_one": "{{count}} task updated",
+			"updateSuccess_other": "{{count}} tasks updated",
 			"updateError": "Failed to update tasks",
 			"addAssignee": "Add assignee",
 			"removeAssignee": "Remove assignee",
@@ -8241,7 +8266,8 @@
 			"setPriority": "Set priority",
 			"updatePriorityError": "Failed to update priority",
 			"addLabel": "Add label",
-			"addLabelSuccess": "Label added to {{count}} tasks",
+			"addLabelSuccess_one": "Label added to {{count}} task",
+			"addLabelSuccess_other": "Label added to {{count}} tasks",
 			"addLabelError": "Failed to add label",
 			"setDueDate": "Set due date",
 			"updateDueDateError": "Failed to update due date",
@@ -8250,10 +8276,12 @@
 			"noActionsFound": "No actions found.",
 			"changeStatus": "Change status",
 			"removeLabel": "Remove label",
-			"removeLabelSuccess": "Label removed from {{count}} tasks",
+			"removeLabelSuccess_one": "Label removed from {{count}} task",
+			"removeLabelSuccess_other": "Label removed from {{count}} tasks",
 			"removeLabelError": "Failed to remove label",
 			"unarchive": "Restore from archive",
-			"unarchiveSuccess": "{{count}} tasks restored",
+			"unarchiveSuccess_one": "{{count}} task restored",
+			"unarchiveSuccess_other": "{{count}} tasks restored",
 			"unarchiveNone": "None of the selected tasks are archived",
 			"unarchiveError": "Failed to restore tasks",
 			"setDates": "Dates",
@@ -27760,6 +27788,10 @@
 			"emptyAwaiting": "Nothing is waiting for your approval.",
 			"emptyRequested": "You have no open approval requests.",
 			"requestedBy": "Requested by {{name}}"
+		},
+		"self": {
+			"askHint": "Nobody else in this project can approve, so you can ask yourself. The history and the audit log will say that you approved it alone.",
+			"decideHint": "You asked for this approval yourself, and nobody else can give it. If you approve it, the history and the audit log will say that you did it alone."
 		}
 	},
 	"wallboard": {
@@ -28428,6 +28460,7 @@
 			"loading": "Loading the app…",
 			"errorTitle": "This app couldn't load",
 			"errorDescription": "We couldn't check whether this app is on. Try again in a moment.",
+			"rightsErrorDescription": "We couldn't check what you may do here. Try again in a moment.",
 			"retry": "Try again",
 			"offTitle": "{{app}} is turned off",
 			"whatYouGet": "What you get",
@@ -28689,7 +28722,8 @@
 				"linkRevoked_other": "turned off {{count}} share links",
 				"fieldsUpdated": "changed custom fields",
 				"tagsUpdated": "set the tags to {{tags}}",
-				"tagsCleared": "removed all tags"
+				"tagsCleared": "removed all tags",
+				"selfApproved": "approved their own work, because nobody else here may"
 			},
 			"csv": {
 				"download": "Download CSV",
@@ -28787,7 +28821,8 @@
 				"fmea": "FMEAs",
 				"supplier_car": "Supplier corrective action requests",
 				"supplier_return": "Supplier returns",
-				"tool": "Tools"
+				"tool": "Tools",
+				"supplier_credit": "Credits from suppliers"
 			}
 		},
 		"page": {
@@ -29108,7 +29143,9 @@
 			"rejectDescription": "The expense won't be added to the project's costs. The person who submitted it sees your note.",
 			"voidTitle": "Void \"{{description}}\"?",
 			"voidDescription": "A reversal row takes the expense back out of the project's costs. The original row stays in the ledger.",
-			"note": "Note (optional)"
+			"note": "Note (optional)",
+			"approveOwnTitle": "Approve your own expense?",
+			"approveOwnDescription": "Nobody else in this workspace may approve expenses, so you can do it yourself. The audit log will say that you approved it alone."
 		},
 		"expenseForm": {
 			"title": "Add expense",
@@ -31612,7 +31649,9 @@
 				"submit": "Make copy",
 				"done": "{{number}} made",
 				"error": "Couldn't copy the document."
-			}
+			},
+			"ownRevisionSignature": "You started this revision, changed it or sent it for review, and this workspace asks for a signature on documents, so a second person must approve it. Ask an admin to give someone else the right to approve documents, or to turn the signature off.",
+			"approveAlone": "You worked on this revision yourself. Nobody else in this workspace may approve documents, so you can do it. The history and the audit log will say that you approved it alone."
 		},
 		"risks": {
 			"search": "Search risks",
@@ -32517,7 +32556,8 @@
 			"category": "Approval policies",
 			"created": "Created an approval policy",
 			"updated": "Changed an approval policy",
-			"deleted": "Deleted an approval policy"
+			"deleted": "Deleted an approval policy",
+			"selfApproved": "Approved their own record, because nobody else may"
 		}
 	},
 	"moduleIntro": {
@@ -32810,7 +32850,7 @@
 				"item_in_stock_use": "This item has stock movements, batches or serial numbers, or is on open stock work, so its unit and tracking can't change",
 				"unit_in_use": "Orders, minimums, kanban cards or supplier parts are typed in this item's unit; change it on the item page",
 				"revision_released": "This revision is not a draft any more; change its unit, supply or tracking on the item page",
-				"not_kept_in_stock": "{{item}} is not kept in stock",
+				"not_kept_in_stock": "{{item}} is not kept in stock. Change its tracking on the item first",
 				"zero_or_more": "Enter a number, zero or more, with a dot for decimals, or leave it empty",
 				"no_conversion": "There is no conversion from {{from}} to {{to}}, the unit of {{item}}",
 				"not_whole": "{{typed}} is {{quantity}}, which is not a whole quantity",
@@ -32870,7 +32910,7 @@
 			"template": "Download a template",
 			"orders": {
 				"button": "Import open orders",
-				"summary": "{{create}} orders to add, {{skip}} imported before.",
+				"summary": "Orders to add: {{create}}. Imported before: {{skip}}.",
 				"becomes_one": "{{source}} becomes {{number}} (1 line)",
 				"becomes_other": "{{source}} becomes {{number}} ({{count}} lines)",
 				"importedAs": "{{source}} was imported before as {{number}}; it is skipped",
@@ -33744,7 +33784,8 @@
 			"check": "Check file",
 			"run_one": "Import {{count}} row",
 			"run_other": "Import {{count}} rows",
-			"checked": "Checked {{total}} rows",
+			"checked_one": "Checked {{count}} row",
+			"checked_other": "Checked {{count}} rows",
 			"notWritten": "Nothing was imported",
 			"summary": "New: {{create}} · Changed: {{update}} · Unchanged: {{skip}}",
 			"ignored": "Columns not used: {{columns}}",
@@ -34084,7 +34125,8 @@
 			"downloadError": "The backup could not be downloaded",
 			"deleted": "Backup deleted",
 			"deleteError": "The backup could not be deleted",
-			"restoreError": "The backup could not be sent"
+			"restoreError": "The backup could not be sent",
+			"openError": "The new workspace could not be opened. Try again."
 		},
 		"list": {
 			"title": "Backups",
@@ -34135,7 +34177,7 @@
 			"nameHint": "You can rename it later.",
 			"restore": "Restore into new workspace",
 			"done": "Restore finished",
-			"doneHint": "Invite people again, and set up integrations, webhooks and API keys in the new workspace. Automation rules came back switched off.",
+			"doneHint": "Set up integrations, webhooks and API keys in the new workspace. Automation rules came back switched off.",
 			"open": "Open the new workspace",
 			"confirmTitle": "Restore into a new workspace?",
 			"confirmDescription": "A new workspace called \"{{name}}\" is made with the backup's content. You will be its owner."
@@ -34146,8 +34188,9 @@
 			"records": "Records",
 			"files": "Files",
 			"noFiles": "Not included",
-			"people_one": "{{count}} person in the backup; {{joined}} joins the new workspace. Invite the others afterwards.",
-			"people_other": "{{count}} people in the backup; {{joined}} join the new workspace. Invite the others afterwards.",
+			"people_one": "{{count}} person in the backup; {{joined}} joins the new workspace.",
+			"people_other": "{{count}} people in the backup; {{joined}} join the new workspace.",
+			"inviteOthers": "Invite the others afterwards.",
 			"skipped_one": "{{count}} record is left out because what it needs is not in the backup.",
 			"skipped_other": "{{count}} records are left out because what they need is not in the backup.",
 			"attributed_one": "{{count}} record whose author can't come along is credited to you.",
@@ -38151,7 +38194,10 @@
 				"emptyDescription": "Enter a supplier's invoice against its purchase orders, match it with what arrived, then approve it.",
 				"noMatchTitle": "No bills match",
 				"noMatchDescription": "Try other filters.",
-				"clear": "Clear filters"
+				"clear": "Clear filters",
+				"export": "Export CSV",
+				"toPay": "To pay:",
+				"afterCredits": "after {{credits}} in credits"
 			},
 			"create": {
 				"title": "New bill",
@@ -38216,7 +38262,10 @@
 				"overReceived": "Billed {{billed}}, but only {{received}} received and not billed.",
 				"priceAbove": "Billed at {{billPrice}}, received at {{receiptPrice}}.",
 				"priceBelow": "Billed at {{billPrice}}, below the {{receiptPrice}} received.",
-				"other": "This line doesn't match its order."
+				"other": "This line doesn't match its order.",
+				"creditOverReturned": "Credited {{credited}} as sent back, but only {{left}} went back and is not credited yet.",
+				"creditOverBilled": "Credited {{credited}} as never received, but only {{left}} was billed without being received.",
+				"creditOverBill": "The credits of the bill come to more than the bill: {{left}} was left, this one is {{credited}}."
 			},
 			"actions": {
 				"edit": "Edit details",
@@ -38227,7 +38276,8 @@
 				"markPaid": "Mark paid",
 				"changePaid": "Change paid date",
 				"clearPaid": "Clear paid date",
-				"void": "Void bill"
+				"void": "Void bill",
+				"pdf": "Download PDF"
 			},
 			"approve": {
 				"title": "Approve {{number}}?",
@@ -38238,7 +38288,9 @@
 				"mismatchProblems_one": "{{count}} problem on its lines.",
 				"mismatchProblems_other": "{{count}} problems on its lines.",
 				"reason": "Reason",
-				"passwordHint": "This workspace asks an electronic signature to approve bills."
+				"passwordHint": "This workspace asks an electronic signature to approve bills.",
+				"aloneTitle": "You approve this alone",
+				"aloneDescription": "Nobody else in this workspace may approve bills, so you can do it yourself. The history and the audit log will say that you approved it alone. As soon as someone else may approve bills, they have to do it."
 			},
 			"paidDialog": {
 				"title": "Mark {{number}} paid",
@@ -38260,7 +38312,9 @@
 				"voidTitle": "This bill is void",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "You entered or changed this bill, so someone else has to approve it.",
-				"mismatchOwnDescription": "Fix the lines and match again, or ask someone else to approve it anyway. You can't approve a bill you entered or changed."
+				"mismatchOwnDescription": "Fix the lines and match again, or ask someone else to approve it anyway. You can't approve a bill you entered or changed.",
+				"ownAlone": "You entered or changed this yourself. Nobody else in this workspace may approve bills, so you can approve it; the history will say so.",
+				"ownSignature": "You entered or changed this yourself, and this workspace asks for a signature on bills, so a second person has to approve it. Ask an admin to give someone else the right to approve bills, or to turn the signature off."
 			},
 			"history": {
 				"created": "entered the bill",
@@ -38312,6 +38366,79 @@
 			"webhookFamily": {
 				"label": "Supplier bills",
 				"description": "A bill was entered, changed, matched, approved, marked paid or voided. Ids and statuses only, never amounts."
+			},
+			"pdf": {
+				"title": "Supplier bill",
+				"billedTo": "Billed to",
+				"approvedBy": "Approved by",
+				"draftNote": "Not approved yet.",
+				"voidNote": "This document is void.",
+				"noLines": "No lines."
+			},
+			"credit": {
+				"new": "New credit",
+				"badge": "Credit",
+				"used": "Used",
+				"filter": "Credits from suppliers",
+				"enter": "Enter credit",
+				"titleFor": "Credit for {{number}}",
+				"fromBill": "Margaya fills in what went back, what never came and what was billed above the receipt price. Check the lines against the supplier's credit, then match and approve it like a bill.",
+				"fromReturn": "Margaya fills in the goods that went back at the price they were billed, less the restocking fee. Check the lines against the supplier's credit, then match and approve it like a bill.",
+				"byHand": "For a discount or a correction without a bill or a return. To credit a bill or a return, open it and choose Enter credit.",
+				"submit": "Create credit",
+				"reference": "Supplier's credit number",
+				"referenceHint": "As printed on the supplier's credit.",
+				"listReference": "Credit {{reference}}",
+				"date": "Credit date",
+				"ofBill": "Credits bill",
+				"ofReturn": "For return",
+				"credits": "Credits",
+				"total": "Total credit",
+				"less": "Credit {{number}}",
+				"toPay": "Left to pay",
+				"noLines": "No lines yet. Add what the supplier takes off.",
+				"feeLine": "Restocking fee, {{number}}",
+				"reason": "What is it for?",
+				"reasons": {
+					"returned": "Goods sent back",
+					"notReceived": "Goods that never came",
+					"price": "Lower price",
+					"fee": "Fee the supplier keeps"
+				},
+				"priceHint": "Enter what comes off each unit, not the new price.",
+				"feeHint": "A fee is taken off the credit.",
+				"billLine": "Line of the bill",
+				"billLineHint": "Ties the credit to the goods, so the price variance is right.",
+				"noBillLine": "None",
+				"markUsed": "Mark used",
+				"usedOn": "Used on",
+				"changeUsed": "Change used date",
+				"clearUsed": "Clear used date",
+				"usedTitle": "Mark {{number}} used",
+				"usedDescription": "The day you took this credit off a payment, or the supplier paid it back. Margaya only keeps the date.",
+				"void": "Void credit",
+				"keep": "Keep credit",
+				"voidDescription": "A void credit no longer comes off what you owe. Say why.",
+				"voidBanner": "This credit is void",
+				"draftBanner": "Match the credit to check it against what went back and what was billed.",
+				"mismatchTitle": "This credit doesn't match",
+				"anywayDescription": "The credit doesn't match what went back or what was billed. Say why it is right to approve it; the reason stays on the credit.",
+				"approveDescription": "The credit matches what went back and what was billed. Once approved it comes off what you owe, and it can't be changed, only voided.",
+				"matchedToast": "The credit matches",
+				"mismatchToast": "The credit doesn't match. Check the lines.",
+				"approvedToast": "Credit approved",
+				"voidedToast": "Credit voided",
+				"history": {
+					"created": "entered the credit",
+					"updated": "changed the credit's details",
+					"matched": "matched the credit: it matches",
+					"matchedMismatch": "matched the credit: it doesn't match",
+					"approved": "approved the credit",
+					"approvedOverride": "approved the credit anyway ({{reason}})",
+					"markedUsed": "marked the credit used on {{date}}",
+					"usedCleared": "cleared the used date",
+					"voided": "voided the credit ({{reason}})"
+				}
 			}
 		},
 		"priceUpdates": {
@@ -39614,6 +39741,8 @@
 				"operationsSorted": "changed the order of the operations",
 				"operationFinished": "finished {{operation}}",
 				"operationReopened": "opened {{operation}} again",
+				"earlierWork": "entered earlier work at {{operation}}: {{person}}, {{from}} to {{to}}",
+				"earlierMachineWork": "entered earlier machine time at {{operation}}, {{from}} to {{to}}",
 				"materialIssued": "issued material with {{document}}",
 				"materialReturned": "returned material with {{document}}",
 				"materialBackflushed": "took material out of stock with {{document}}",
@@ -39792,6 +39921,31 @@
 				"note": "Note",
 				"routing": "Rework routing",
 				"oneOperation": "One rework operation"
+			},
+			"earlier": {
+				"action": "Enter earlier work",
+				"title": "Enter earlier work at {{name}}",
+				"description": "For work of the past days that nobody recorded. The time and the pieces are dated when they were made. No timer starts or stops.",
+				"submit": "Save the work",
+				"done": "Work saved at {{name}}",
+				"who": "Who did it",
+				"machine": "The machine: {{name}}",
+				"kind": "Kind of work",
+				"labour": "Work",
+				"setup": "Setup",
+				"from": "From",
+				"to": "To",
+				"goodUnits": "Good units",
+				"scrapUnits": "Scrapped units",
+				"finish": "The operation was finished with this work",
+				"shortReason": "Why it is finished short",
+				"wrongOrder": "The end has to be after the start.",
+				"notOver": "This is for work that is over. Use the shop floor for work now.",
+				"tooLong": "At most 24 hours at once. Enter each shift by itself.",
+				"tooOld": "At most {{days}} days back.",
+				"timerRunning": "Somebody is working on it now. Save the work without finishing it, or let them finish it on the shop floor.",
+				"overlaps": "This person already has time recorded then. Choose other times, or correct the time that is there.",
+				"machineOverlaps": "The machine already has time recorded then. Choose other times, or correct the time that is there."
 			},
 			"operationForm": {
 				"addTitle": "Add operation",
@@ -40759,7 +40913,8 @@
 			"created": "Batch {{number}} planned",
 			"operation": "Operation",
 			"chooseOperation": "Choose an operation",
-			"groupOption": "{{name}} ({{count}} orders)",
+			"groupOption_one": "{{name}} ({{count}} order)",
+			"groupOption_other": "{{name}} ({{count}} orders)",
 			"noGroups": "No operation is open on two or more orders.",
 			"pickOrders": "Orders in the batch",
 			"filterStatus": "Status",
