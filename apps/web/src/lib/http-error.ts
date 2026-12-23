@@ -11,6 +11,20 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * The server refused the request itself (not found, no access, not valid):
+ * asking again gets the same answer. A timeout and "slow down" may not.
+ */
+export function isFinalError(error: unknown): boolean {
+  return (
+    error instanceof HttpError &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 408 &&
+    error.status !== 429
+  );
+}
+
 export function isUnauthorizedError(error: unknown): boolean {
   return error instanceof HttpError && error.status === 401;
 }

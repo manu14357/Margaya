@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HttpError } from "@/lib/http-error";
 import queryClient from "./index";
 
 vi.mock("@sentry/react", () => ({ captureException: vi.fn() }));
@@ -67,5 +68,26 @@ describe("task query refresh after mutations", () => {
     await run({ variables: { id: "page-1", title: "A page" } });
     await vi.advanceTimersByTimeAsync(200);
     expect(invalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe("retrying a failed load", () => {
+  const retry = queryClient.getDefaultOptions().queries?.retry as (
+    failureCount: number,
+    error: unknown,
+  ) => boolean;
+
+  it("says at once that a record is missing or not yours", () => {
+    for (const status of [400, 401, 403, 404, 409, 422]) {
+      expect(retry(0, new HttpError(status, "no")), `${status}`).toBe(false);
+    }
+  });
+
+  it("tries again when waiting can help, at most twice", () => {
+    for (const status of [408, 429, 500, 503]) {
+      expect(retry(0, new HttpError(status, "later")), `${status}`).toBe(true);
+      expect(retry(2, new HttpError(status, "later"))).toBe(false);
+    }
+    expect(retry(0, new Error("Failed to fetch"))).toBe(false);
   });
 });

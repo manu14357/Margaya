@@ -1,6 +1,10 @@
 import * as Sentry from "@sentry/react";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { handleUnauthorized, isUnauthorizedError } from "@/lib/http-error";
+import {
+  handleUnauthorized,
+  isFinalError,
+  isUnauthorizedError,
+} from "@/lib/http-error";
 import {
   invalidateTaskQueries,
   isTaskInQueryCache,
@@ -139,8 +143,10 @@ const queryClient = new QueryClient({
       // stay stale until a reload.
       refetchOnMount: (query) => query.state.isInvalidated,
       retry: (failureCount, error) =>
+        // A missing or forbidden record says so at once, instead of after
+        // three seconds of skeletons.
+        isFinalError(error) ||
         isNetworkError(error) ||
-        isUnauthorizedError(error) ||
         isTwoFactorRequired(error)
           ? false
           : failureCount < 2,
