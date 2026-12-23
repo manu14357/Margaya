@@ -176,6 +176,24 @@ export async function run(ctx) {
     );
     await s.post("daniel", `/costing/expense/${wrong}/withdraw`);
   });
+  // One project has spent more than it may.
+  await ctx.scene("expenses.over", async (s) => {
+    const row = await s.post(
+      "daniel",
+      `/costing/project/${ctx.need("project.app").id}/expenses`,
+      {
+        kind: "expense",
+        description: "Test service for old phones, one year",
+        amountMinor: 71_900,
+        entryDate: day(-16),
+      },
+    );
+    await s.post(
+      "omar",
+      `/costing/expense/${row.id ?? row.expense.id}/approve`,
+      {},
+    );
+  });
   await ctx.scene("budgets.price", async (s) => {
     for (const project of ["web", "npd"]) {
       await s.post(

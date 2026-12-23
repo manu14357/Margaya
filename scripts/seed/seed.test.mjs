@@ -59,6 +59,20 @@ test("areas and people are well formed", () => {
   }
 });
 
+test("every project icon is one the app draws", () => {
+  const source = readFileSync(
+    path.join(COMPONENTS, "../constants/project-icons.ts"),
+    "utf8",
+  );
+  const known = source.slice(source.indexOf("const icons = {"));
+  for (const file of readdirSync(path.join(HERE, "areas"))) {
+    const area = readFileSync(path.join(HERE, "areas", file), "utf8");
+    for (const [, icon] of area.matchAll(/ icon: "([A-Z][A-Za-z0-9]+)"/g)) {
+      assert.match(known, new RegExp(`\\b${icon}\\b`), `${file}: ${icon}`);
+    }
+  }
+});
+
 test("dates count from today and work days skip weekends", () => {
   assert.equal(Number(day(0).slice(8)), new Date(at(0, 12)).getDate());
   assert.equal(new Date(at(mondayOffset(0), 12)).getDay(), 1);

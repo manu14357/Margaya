@@ -182,10 +182,11 @@ export async function run(ctx) {
     ctx.scene(`job.${key}`, async (s) => {
       const units = ctx.need("service.units");
       const { unit, who, ...rest } = body;
-      const made = await s.post("viktor", `${root}/jobs`, {
+      const made = await s.post("elena", `${root}/jobs`, {
         customerId: customer(who),
         unitId: unit ? units[unit] : null,
         projectId: ctx.need("project.svc").id,
+        assigneeIds: key === "new" ? [] : ctx.uids("viktor"),
         ...rest,
       });
       await story?.(s, `${root}/jobs/${made.id}`);

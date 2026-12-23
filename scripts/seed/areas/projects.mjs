@@ -38,7 +38,7 @@ async function customerApp(ctx) {
   await makeProject(ctx, "app", {
     name: "Customer app",
     slug: "APP",
-    icon: "Smartphone",
+    icon: "Phone",
     description:
       "Customers read the state of their pumps and ask for service. Our public board shows what is coming.",
     lead: "daniel",
@@ -890,7 +890,7 @@ async function oldProjects(ctx) {
   await makeProject(ctx, "fair", {
     name: "Autumn trade fair",
     slug: "FAIR",
-    icon: "CalendarDays",
+    icon: "Calendar",
     description: "Our stand at last autumn's fair.",
     lead: "marcus",
     features: { viewsEnabled: true, pagesEnabled: true },

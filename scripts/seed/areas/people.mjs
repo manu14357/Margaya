@@ -629,6 +629,19 @@ async function training(ctx) {
       second: second.id ?? null,
     };
   });
+  // The owner has courses too: one done, one still to do.
+  await ctx.scene("training.owner", async (s) => {
+    const courses = ctx.need("training");
+    for (const [course, due] of [
+      ["safety", 8],
+      ["paint", 20],
+    ]) {
+      await s.post("daniel", `${root}/courses/${courses[course]}/assignments`, {
+        targets: [{ kind: "person", id: ctx.uid("elena") }],
+        dueOn: day(workOffset(due)),
+      });
+    }
+  });
   await ctx.scene("training.taken", async (s) => {
     const courses = ctx.need("training");
     const answersFor = {
@@ -656,5 +669,6 @@ async function training(ctx) {
     await take("viktor", "safety");
     await take("grace", "safety", true);
     await take("hana", "leak");
+    await take("elena", "safety");
   });
 }

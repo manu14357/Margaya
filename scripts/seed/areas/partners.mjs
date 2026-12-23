@@ -586,7 +586,7 @@ async function workProjects(ctx) {
   await makeProject(ctx, "qms", {
     name: "Quality",
     slug: "QA",
-    icon: "ShieldCheck",
+    icon: "Shield",
     description: "Problems, their causes and what we do about them.",
     lead: "hana",
     features: on,
@@ -594,7 +594,7 @@ async function workProjects(ctx) {
   await makeProject(ctx, "svc", {
     name: "Customer service",
     slug: "SVC",
-    icon: "Headphones",
+    icon: "Smile",
     description: "Visits, repairs and returns.",
     lead: "viktor",
     features: on,
