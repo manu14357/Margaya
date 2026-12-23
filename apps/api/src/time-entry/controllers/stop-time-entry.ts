@@ -9,7 +9,9 @@ import {
   runAfterCommit,
   settleOperationTime,
 } from "../../production-floor/timers";
+import type { PostingContext } from "../../utils/posting";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
+import { lockOthersTime, recordOthersTime } from "../others-time";
 import { closingValues } from "../timer";
 
 /**
@@ -49,6 +51,10 @@ async function stopTimeEntry({
     if (entry.operationId) {
       await lockOrdersOfTime(tx, eq(timeEntryTable.id, timeEntryId));
     }
+    // Somebody else's timer: they are told, as when their hours are changed.
+    // Automatic stops act as the owner (removed-member.ts), so not here.
+    const others =
+      entry.userId === userId ? null : await lockOthersTime(tx, timeEntryId);
     const [closed] = await tx
       .update(timeEntryTable)
       .set(closingValues(entry.startTime, new Date()))
@@ -60,10 +66,18 @@ async function stopTimeEntry({
       change = await syncTimeEntryCost(tx, timeEntryId, userId, {
         onLocked: "skip",
       });
-      await settleOperationTime(
-        { tx, afterCommit: (step) => void afterCommit.push(step) },
-        { entryIds: [timeEntryId], userId, stop: {} },
-      );
+      const context: PostingContext = {
+        tx,
+        afterCommit: (step) => void afterCommit.push(step),
+      };
+      await settleOperationTime(context, {
+        entryIds: [timeEntryId],
+        userId,
+        stop: {},
+      });
+      if (others) {
+        await recordOthersTime(context, { ...others, next: closed, userId });
+      }
     }
     return closed;
   });

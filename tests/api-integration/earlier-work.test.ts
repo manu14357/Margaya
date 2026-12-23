@@ -366,6 +366,53 @@ describe("changing somebody else's hours", () => {
     expect(await history("time_changed")).toHaveLength(0);
   });
 
+  it("tells whoever's running timer somebody stopped", async () => {
+    const s = await scene();
+    const started = await ok(await s.act(s.olga, s.first.cut, "start"));
+    const stop = (as: User, id: string) =>
+      s.request(as, "POST", `/time-entry/${id}/stop`);
+    const stopped = await ok(await stop(s.owner, started.timeEntryId));
+    // Stopping it again changes nothing, so it says nothing.
+    await ok(await stop(s.owner, started.timeEntryId));
+    const from = new Date(stopped.startTime).toISOString();
+    const to = new Date(stopped.endTime).toISOString();
+    expect(await history("time_changed")).toMatchObject([
+      {
+        recordId: s.first.id,
+        actorId: s.owner.id,
+        changes: { person: "Olga", from, to: null, newFrom: from, newTo: to },
+      },
+    ]);
+    expect(await notices(s.olga.id, "time_entry_changed")).toMatchObject({
+      eventData: { from, newFrom: from, newTo: to },
+    });
+
+    // One's own timer is nobody else's news.
+    const own = await ok(await s.act(s.olga, s.first.cut, "start"));
+    await ok(await stop(s.olga, own.timeEntryId));
+    expect(await history("time_changed")).toHaveLength(1);
+
+    // On another task it is in the audit log.
+    const [plain] = await db
+      .insert(timeEntryTable)
+      .values({
+        taskId: s.first.taskId,
+        userId: s.olga.id,
+        startTime: new Date(Date.now() - 600_000),
+        duration: null,
+      })
+      .returning();
+    await ok(await stop(s.owner, plain?.id ?? ""));
+    await settleAuditWrites();
+    const rows = await db
+      .select()
+      .from(auditLogTable)
+      .where(eq(auditLogTable.action, "time_entry.changed"));
+    expect(rows).toMatchObject([
+      { actorUserId: s.owner.id, metadata: { person: "Olga", to: null } },
+    ]);
+  });
+
   it("keeps to the limits of entering it", async () => {
     const s = await scene();
     const { cut } = s.first;
