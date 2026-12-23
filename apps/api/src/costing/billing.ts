@@ -7,6 +7,7 @@ import {
   billedCostTable,
   costEntryTable,
   projectTable,
+  serviceJobTable,
   userTable,
 } from "../database/schema";
 import {
@@ -28,7 +29,8 @@ import { getCostingSettings } from "./settings";
 // billed_cost; deleting or voiding the invoice frees it again. The ledger
 // is never edited, so a billed row corrected later shows as its reversal (a
 // negative line) and the new row, and the next run bills the difference.
-// Rows still unbilled that cancel each other out are left out of view.
+// Rows still unbilled that cancel each other out are left out of view. The
+// hours of a service job stay out: the job has its own invoice.
 
 const MAX_DAYS = 731;
 const MAX_PROJECTS = 50;
@@ -278,6 +280,9 @@ export async function unbilledRows(
         eq(costEntryTable.billable, true),
         sql`${costEntryTable.billAmountMinor} is not null`,
         sql`not ${billed(costEntryTable.id)}`,
+        // A service job's hours are invoiced on the job, or covered by a
+        // warranty, a contract or its fixed price: never a second time here.
+        sql`(${costEntryTable.sourceType} <> 'time_entry' or ${costEntryTable.reversesId} is not null or not exists (select 1 from ${serviceJobTable} where ${serviceJobTable.taskId} = ${costEntryTable.taskId} and ${serviceJobTable.status} <> 'cancelled'))`,
         // A reversal of a row nobody billed cancels it out: neither shows.
         sql`(${costEntryTable.reversesId} is null or ${billed(costEntryTable.reversesId)})`,
         sql`not exists (select 1 from ${costEntryTable} as reversal where reversal.reverses_id = ${costEntryTable.id})`,
