@@ -134,11 +134,7 @@ function CostingScreen({
         {current === "billing" && <BillingTab workspaceId={workspaceId} />}
         {current === "settings" && (
           <div className="mx-auto w-full max-w-3xl p-4 sm:p-6">
-            <CostingSettingsSection
-              workspaceId={workspaceId}
-              canManage
-              showTitle={false}
-            />
+            <CostingSettingsSection workspaceId={workspaceId} canManage />
           </div>
         )}
       </>
