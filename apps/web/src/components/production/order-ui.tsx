@@ -230,14 +230,14 @@ export function OrderMeta({
       />
       {!show("quantity") ? null : STARTED.has(order.status) ? (
         <QuantityProgress
-          className="max-sm:order-2 max-sm:w-full sm:w-36"
+          className="max-sm:order-2 max-sm:w-full sm:w-36 sm:shrink-0"
           good={order.completedQuantity}
           scrapped={order.scrappedQuantity}
           target={order.quantity}
           unit={order.item.unit}
         />
       ) : (
-        <span className="text-xs tabular-nums max-sm:order-1 sm:w-36">
+        <span className="text-xs tabular-nums max-sm:order-1 sm:w-36 sm:shrink-0">
           {format(order.quantity, order.item.unit)}
         </span>
       )}

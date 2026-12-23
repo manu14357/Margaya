@@ -92,8 +92,8 @@ export function usePlanningWords() {
     }
   };
 
-  /** The reason line of a suggestion. */
-  const reason = (value: PlanningReason | null | undefined) => {
+  /** The reason line of a suggestion; `made` in the plant, not bought. */
+  const reason = (value: PlanningReason | null | undefined, made = false) => {
     if (!value) return "";
     const p = value.params;
     const order = text(p.order) || t("planning:sources.hiddenOrder");
@@ -110,7 +110,9 @@ export function usePlanningWords() {
             : "";
         const late =
           Number(p.late) > 0
-            ? t("planning:reasons.late", { count: Number(p.late) })
+            ? made
+              ? t("planning:reasons.lateStart", { count: Number(p.late) })
+              : t("planning:reasons.late", { count: Number(p.late) })
             : "";
         const fence = Number(p.fence) > 0 ? t("planning:reasons.fence") : "";
         return [base, more, late, fence].filter(Boolean).join(" ");

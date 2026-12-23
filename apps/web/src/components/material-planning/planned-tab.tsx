@@ -285,7 +285,9 @@ function PlannedRow({
           </span>
         </div>
         {row.reason && (
-          <p className="text-[13px] text-foreground/90">{reason(row.reason)}</p>
+          <p className="text-[13px] text-foreground/90">
+            {reason(row.reason, row.kind === "make")}
+          </p>
         )}
         <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
           <span>{t("planning:worklist.dueOn", { day: day(row.dueDate) })}</span>

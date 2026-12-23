@@ -377,7 +377,9 @@ function ActionRow({
             {quantity(row.quantity)} {row.item.unit}
           </span>
         </div>
-        <p className="text-[13px] text-foreground/90">{reason(row.reason)}</p>
+        <p className="text-[13px] text-foreground/90">
+          {reason(row.reason, row.kind === "make")}
+        </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
           <span>{when}</span>
           {row.latestOrderDate && row.target?.type === "planned_order" && (
