@@ -159,9 +159,10 @@ function OrderDetail({
       </WorkspaceLayout>
     );
   }
-  if (order.isError) {
-    const missing =
-      order.error instanceof HttpError && order.error.status === 404;
+  const missing =
+    order.error instanceof HttpError && order.error.status === 404;
+  // A failed refresh keeps the page and what is typed in it.
+  if (order.isError && (missing || !order.data)) {
     return (
       <WorkspaceLayout title={t("maintenance:title")} back={back}>
         {missing ? (

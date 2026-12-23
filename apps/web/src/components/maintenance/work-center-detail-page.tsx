@@ -89,9 +89,10 @@ function WorkCenterDetail({
       </WorkspaceLayout>
     );
   }
-  if (center.isError) {
-    const missing =
-      center.error instanceof HttpError && center.error.status === 404;
+  const missing =
+    center.error instanceof HttpError && center.error.status === 404;
+  // A failed refresh keeps the page and what is typed in it.
+  if (center.isError && (missing || !center.data)) {
     return (
       <WorkspaceLayout title={t("maintenance:title")} back={back}>
         {missing ? (

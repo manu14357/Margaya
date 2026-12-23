@@ -103,8 +103,9 @@ function ToolPage({
       </WorkspaceLayout>
     );
   }
-  if (tool.isError) {
-    const status = tool.error instanceof HttpError ? tool.error.status : 0;
+  const status = tool.error instanceof HttpError ? tool.error.status : 0;
+  // A failed refresh keeps the page and what is typed in it.
+  if (tool.isError && (status === 404 || status === 403 || !tool.data)) {
     return (
       <WorkspaceLayout title={t("maintenance:title")} back={back}>
         {status === 404 ? (

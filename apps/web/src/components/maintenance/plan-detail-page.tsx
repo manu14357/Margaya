@@ -99,9 +99,9 @@ function PlanDetail({
       </WorkspaceLayout>
     );
   }
-  if (plan.isError) {
-    const missing =
-      plan.error instanceof HttpError && plan.error.status === 404;
+  const missing = plan.error instanceof HttpError && plan.error.status === 404;
+  // A failed refresh keeps the page and what is typed in it.
+  if (plan.isError && (missing || !plan.data)) {
     return (
       <WorkspaceLayout title={t("maintenance:title")} back={back}>
         {missing ? (

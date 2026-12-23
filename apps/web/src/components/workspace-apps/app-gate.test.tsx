@@ -108,6 +108,13 @@ describe("AppGate", () => {
     expect(screen.getByText("app screen")).toBeTruthy();
   });
 
+  it("keeps the page when a refresh of the list fails", () => {
+    setApps(["quality"]);
+    m.apps = { ...m.apps, isError: true, data: ["quality"] };
+    renderGate();
+    expect(screen.getByText("app screen")).toBeTruthy();
+  });
+
   it("previews an off app and lets an admin turn it on", () => {
     setApps([]);
     renderGate();

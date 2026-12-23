@@ -62,7 +62,9 @@ export function AppGate({ workspaceId, appKey, children }: AppGateProps) {
   }
   // Without an answer about rights a page would claim there are none.
   const rightsFailed = !apps.isError && permissionsFailed;
-  if (apps.isError || rightsFailed) {
+  // A failed refresh keeps the known answer: swapping the page away would
+  // drop whatever is typed in it.
+  if ((apps.isError && !apps.data) || rightsFailed) {
     return (
       <WorkspaceLayout title={t(APP_NAME_KEYS[appKey])}>
         <Empty>

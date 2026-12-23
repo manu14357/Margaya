@@ -113,7 +113,8 @@ export function ModuleSettingsPage({ module }: { module: string }) {
   if (!workspaceId || isCheckingPermissions || apps.isPending) {
     return <Loading />;
   }
-  if (apps.isError) {
+  // A failed refresh keeps the page and what is typed in it.
+  if (apps.isError && !apps.data) {
     return (
       <Message
         icon={<SearchX />}
