@@ -93,7 +93,7 @@ export default function SubtaskRow({
                 onCheckedChange={onToggleComplete}
                 disabled={!canEdit}
                 aria-label={t("tasks:subtasks.completeAria", {
-                  defaultValue: "Mark subtask complete",
+                  defaultValue: "Mark sub-task complete",
                 })}
               />
             )}

@@ -155,7 +155,7 @@ test("sidebar properties change from the task sheet and show on the card", async
   await expect(page).toHaveURL(new RegExp(`taskId=${task.id}`));
   const sheet = taskSheet(page);
   await expect(
-    sheet.getByRole("button", { name: "Add subtask" }),
+    sheet.getByRole("button", { name: "Add sub-task" }),
   ).toBeVisible();
 
   // Status
@@ -335,7 +335,7 @@ test("Escape after picking an assignee closes only the picker", async ({
   await taskCard(page, task.title).click();
   const sheet = taskSheet(page);
   await expect(
-    sheet.getByRole("button", { name: "Add subtask" }),
+    sheet.getByRole("button", { name: "Add sub-task" }),
   ).toBeVisible();
 
   await sheet.getByRole("button", { name: /Unassigned/ }).click();

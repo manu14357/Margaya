@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { UnassignedCircle } from "@/components/task-filters/filter-primitives";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,
@@ -31,7 +32,7 @@ type AssigneeAvatarStackProps = {
   /** Faces shown before the "+N" chip. */
   max?: number;
   size?: AssigneeStackSize;
-  /** Without assignees, show the muted "?" circle instead of nothing. */
+  /** Without assignees, show the empty person instead of nothing. */
   showEmpty?: boolean;
   /** The surface behind the stack, so the overlap rings blend in. */
   ring?: "card" | "background";
@@ -67,18 +68,9 @@ export default function AssigneeAvatarStack({
       <span
         {...a11y(unassigned)}
         title={unassigned}
-        className={cn(
-          "inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-muted",
-          face,
-          className,
-        )}
+        className={cn("inline-flex shrink-0", className)}
       >
-        <span
-          aria-hidden="true"
-          className={cn("font-medium text-muted-foreground", text)}
-        >
-          ?
-        </span>
+        <UnassignedCircle className={face} />
       </span>
     );
   }

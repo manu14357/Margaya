@@ -361,6 +361,7 @@ export default function DisplayMenu({
 
           <Row label={t("tasks:display.showSubTasks")}>
             <Switch
+              aria-label={t("tasks:display.showSubTasks")}
               checked={display.showSubTasks}
               onCheckedChange={(checked) =>
                 onDisplayChange({ showSubTasks: checked })
@@ -370,6 +371,7 @@ export default function DisplayMenu({
           {config.allowEmptyGroups && canGroup && (
             <Row label={t("tasks:display.showEmptyGroups")}>
               <Switch
+                aria-label={t("tasks:display.showEmptyGroups")}
                 checked={display.showEmptyGroups}
                 disabled={!display.groupBy}
                 onCheckedChange={(checked) =>

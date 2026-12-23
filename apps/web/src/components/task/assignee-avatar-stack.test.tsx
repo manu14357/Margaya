@@ -83,11 +83,11 @@ describe("AssigneeAvatarStack", () => {
     expect(screen.getByRole("img")).toHaveTextContent("CM");
   });
 
-  it("shows the muted question mark for nobody when asked", () => {
+  it("shows an empty person for nobody when asked", () => {
     render(<AssigneeAvatarStack assignees={[]} showEmpty />);
 
     const empty = screen.getByTitle("tasks:assignee.unassigned");
-    expect(empty).toHaveTextContent("?");
+    expect(empty.querySelector("svg")).toBeInTheDocument();
     expect(empty).toHaveAccessibleName("tasks:assignee.unassigned");
   });
 
