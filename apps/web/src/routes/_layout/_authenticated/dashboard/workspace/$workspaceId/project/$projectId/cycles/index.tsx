@@ -50,7 +50,12 @@ function RouteComponent() {
   // The top bar keeps the one primary action; search and the archived
   // switch sit in the filter bar above the list.
   const headerActions = canCreate ? (
-    <Button size="xs" className="gap-1" onClick={() => setIsCreateOpen(true)}>
+    <Button
+      size="xs"
+      className="gap-1"
+      data-tip="page.primary"
+      onClick={() => setIsCreateOpen(true)}
+    >
       <Plus className="size-3" />
       <TopBarLabel>{t("cycles:page.newCycle")}</TopBarLabel>
     </Button>

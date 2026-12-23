@@ -59,6 +59,7 @@ export default function ModulesPage({
       size="xs"
       className="gap-1"
       aria-label={t("modules:page.newModule")}
+      data-tip="page.primary"
       onClick={() => setIsCreateOpen(true)}
     >
       <Plus className="size-3" />

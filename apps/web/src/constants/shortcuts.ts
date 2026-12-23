@@ -47,6 +47,8 @@ export const shortcuts = {
     list: "l",
     backlog: "k",
     spreadsheet: "s",
+    // The light bulb: hints for the screen on show ("v h").
+    hints: "h",
   },
   // Workspace pages, from anywhere: "g h" Home, "g a" All tasks, "g y" Your
   // work, "g s" Stickies.

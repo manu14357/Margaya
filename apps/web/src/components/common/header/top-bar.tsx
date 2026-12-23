@@ -23,6 +23,8 @@ import {
 } from "@/components/desktop/desktop-title-bar";
 import { FocusStatusButton } from "@/components/notification/focus-mode";
 import NotificationDropdown from "@/components/notification/notification-dropdown";
+import { HintsButton } from "@/components/tips/hints-button";
+import { useHints } from "@/components/tips/hints-store";
 import { KbdSequence } from "@/components/ui/kbd";
 import { SidebarTrigger, useIsBelowWidth } from "@/components/ui/sidebar";
 import {
@@ -82,6 +84,8 @@ function AreaTile() {
  * narrows (`top-bar-density.ts`) the command field becomes a search icon,
  * the bell steps out, Ask and the page's secondary actions move into a
  * "More" menu (`top-bar-overflow.tsx`), labels drop and the place truncates.
+ * The light bulb (hints for this screen) joins that menu last, and never
+ * while it is lit.
  */
 export function TopBar({
   title,
@@ -102,6 +106,7 @@ export function TopBar({
   const full = density === "full";
   const tight = density === "tight";
   const overflow = useTopBarOverflowRegistry();
+  const hints = useHints();
 
   return (
     <TopBarDensityProvider value={density}>
@@ -192,6 +197,7 @@ export function TopBar({
           >
             {!full && <CommandField compact />}
             {full && <AskButton />}
+            {(!tight || hints.on) && <HintsButton />}
             {/* Shown only while focus mode or quiet hours pause notifications. */}
             <FocusStatusButton compact={!full} />
             {full && (

@@ -123,18 +123,15 @@ type UserPreferencesStore = {
   timeZone: string | null;
   setTimeZone: (timeZone: string | null) => void;
 
-  /** Modules (app keys) whose intro card the user dismissed. */
+  /** Modules (app keys) whose "not set up yet" line the user hid. */
   dismissedModuleIntros: string[];
   dismissModuleIntro: (appKey: string) => void;
-  /** Shows every module's intro card again. */
-  resetModuleIntros: () => void;
 
-  /** Pages (tip set ids) whose tour the user has seen; each shows once. */
+  /** Help the user has met: "hints" once they lit the top bar's bulb. */
   seenTips: string[];
   markTipsSeen: (tipSet: string) => void;
-  /** No tour starts by itself; Help → Show tips still opens one. */
+  /** Chosen before hints had a bulb ("Don't show again"): no cue on it. */
   tipsOff: boolean;
-  setTipsOff: (off: boolean) => void;
 };
 
 /** Defaults of the preferences the server keeps per user. */
@@ -295,7 +292,6 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
                 dismissedModuleIntros: [...state.dismissedModuleIntros, appKey],
               },
         ),
-      resetModuleIntros: () => set({ dismissedModuleIntros: [] }),
 
       seenTips: DEFAULT_USER_PREFERENCES.seenTips,
       // A new array on every change, so the server sync sees it. The oldest
@@ -307,7 +303,6 @@ export const useUserPreferencesStore = create<UserPreferencesStore>()(
             : { seenTips: [...state.seenTips, tipSet].slice(-400) },
         ),
       tipsOff: DEFAULT_USER_PREFERENCES.tipsOff,
-      setTipsOff: (tipsOff) => set({ tipsOff }),
     }),
     {
       name: "user-preferences",

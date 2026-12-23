@@ -33,6 +33,13 @@
   --priority-low: #2563eb;
   --priority-none: #94a3b8;
 
+  /* Hints: the lit bulb in the top bar and the markers it shows. */
+  --hint: #f59e0b;
+  --hint-foreground: #2b1500;
+  --hint-strong: #92400e;
+  --hint-tint: #fef3c7;
+  --hint-edge: #f8d27a;
+
   /* Areas (icon rail, dashboard widgets, page headers) */
   --area-home: #059669;
   --area-inbox: #2563eb;
@@ -101,6 +108,11 @@
   --priority-low: #60a5fa;
   --priority-none: #64748b;
 
+  --hint: #fbbf24;
+  --hint-foreground: #2b1500;
+  --hint-strong: #fcd34d;
+  --hint-tint: #2e230b;
+  --hint-edge: #5c4512;
   --area-home: #34d399;
   --area-inbox: #60a5fa;
   --area-work: #a78bfa;
@@ -148,6 +160,8 @@
   --status-completed-fg: #035436;
   --status-cancelled-fg: #8a1030;
   --priority-medium: #854d0e;
+  --hint-strong: #713c00;
+  --hint-edge: #8a4a00;
   --today: #035c42;
   --dependency: #4b5563;
 }
@@ -165,6 +179,8 @@
   --status-completed-tint: #0a1d15;
   --status-cancelled-fg: #fecdd3;
   --status-cancelled-tint: #220e13;
+  --hint-strong: #fde68a;
+  --hint-edge: #fcd34d;
   --today: #6ee7b7;
   --weekend-tint: #0a0d0b;
   --dependency: #9ca3af;

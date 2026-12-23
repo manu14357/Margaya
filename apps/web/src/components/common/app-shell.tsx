@@ -19,7 +19,7 @@ import { FocusCustomDialog } from "@/components/notification/focus-custom-dialog
 import { OfflineIndicator } from "@/components/offline/offline-indicator";
 import ScanRouter from "@/components/scan/scan-router";
 import { SharedDeviceBar } from "@/components/shared-device/shared-device-bar";
-import { TipsHost } from "@/components/tips/tips-host";
+import { HintsLayer } from "@/components/tips/hints-layer";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import WorkspaceDeletionBanner from "@/components/workspace/workspace-deletion-banner";
 import { isProjectFeatureEnabled } from "@/constants/project-features";
@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <SidebarProvider
       open={sidebarDefaultOpen}
       onOpenChange={setSidebarDefaultOpen}
-      className="min-h-0 overflow-hidden bg-background"
+      className="min-h-0 min-w-0 overflow-clip bg-background"
     >
       <ShellFrame>{children}</ShellFrame>
     </SidebarProvider>
@@ -175,7 +175,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
         </div>
         <main
           ref={setMainColumn}
-          className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+          className="relative flex min-h-0 flex-1 flex-col overflow-clip"
           data-slot="shell-main"
         >
           {children}
@@ -184,7 +184,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       </div>
       <CustomizeSidebarDialog />
       <FeedbackHost />
-      <TipsHost />
+      <HintsLayer />
       <FocusCustomDialog />
       {workspaceId && <ScanRouter workspaceId={workspaceId} />}
     </ShellContext.Provider>

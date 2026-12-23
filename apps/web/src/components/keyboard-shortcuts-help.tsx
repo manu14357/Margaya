@@ -132,6 +132,10 @@ function useShortcutCategories(): ShortcutCategory[] {
         title: t("navigation:keyboardShortcuts.categories.views"),
         shortcuts: [
           {
+            keys: [shortcuts.view.prefix, shortcuts.view.hints],
+            description: t("navigation:keyboardShortcuts.items.toggleHints"),
+          },
+          {
             keys: [shortcuts.view.prefix, shortcuts.view.board],
             description: t("navigation:keyboardShortcuts.items.boardView"),
           },

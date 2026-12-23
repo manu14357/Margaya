@@ -373,6 +373,7 @@ export default function InspectionsScreen({
             size="xs"
             variant="outline"
             className="gap-1"
+            data-tip="inspections.manage"
             render={
               <Link
                 to="/dashboard/settings/projects/$projectId/inspections"

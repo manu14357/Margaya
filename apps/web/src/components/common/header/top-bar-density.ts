@@ -15,7 +15,8 @@ import {
  *   bell leaves (Inbox is on the rail or the tab bar, with its badge), Ask
  *   and the page's secondary actions move into a "More" menu, and page
  *   actions drop their labels and secondary buttons.
- * - `tight`: also the place's tile, so the page's name stays readable.
+ * - `tight`: also the place's tile and the light bulb (it waits in "More"
+ *   until it is lit), so the page's name stays readable.
  *
  * The width alone picks a starting point; if the bar still overflows (a page
  * with many actions, a long project name, the desktop app's window buttons)

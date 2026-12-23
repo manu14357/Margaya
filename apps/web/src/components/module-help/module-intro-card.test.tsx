@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setHints, useHintsStore } from "@/components/tips/hints-store";
 import {
   DEFAULT_USER_PREFERENCES,
   useUserPreferencesStore,
@@ -65,6 +66,7 @@ beforeEach(() => {
   m.permissions = { quality_issue: ["read"] };
   m.setupEnabled = [];
   useUserPreferencesStore.setState({ ...DEFAULT_USER_PREFERENCES });
+  useHintsStore.setState({ on: [], current: "u1:quality.issues" });
   setup([
     ["issueType", true],
     ["firstIssue", false],
@@ -72,16 +74,77 @@ beforeEach(() => {
   ]);
 });
 
-describe("ModuleIntroCard", () => {
+describe("ModuleIntroCard with the bulb off", () => {
+  const untouched = () =>
+    setup([
+      ["issueType", false],
+      ["firstIssue", false],
+    ]);
+
+  it("shows nothing, and asks for nothing, to people who can't set it up", () => {
+    untouched();
+    const { container } = render(
+      <ModuleIntroCard module="quality" workspaceId="w1" />,
+    );
+    expect(container.innerHTML).toBe("");
+    expect(m.setupEnabled.every((enabled) => !enabled)).toBe(true);
+  });
+
+  it("gives the admin of an untouched module the steps and sample data", () => {
+    untouched();
+    m.canManage = true;
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
+    expect(screen.getByText("moduleIntro:start.text")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "setupChecklist:sampleData.load" }),
+    );
+    expect(m.load).toHaveBeenCalledWith("en-US", expect.any(Object));
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "moduleIntro:start.steps" }),
+    );
+    expect(useHintsStore.getState().on).toEqual(["u1:quality.issues"]);
+    expect(
+      screen.getByRole("heading", {
+        name: "moduleIntro:modules.quality.title",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing once a step is done", () => {
+    m.canManage = true;
+    const { container } = render(
+      <ModuleIntroCard module="quality" workspaceId="w1" />,
+    );
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("hides once dismissed, and remembers it in the preferences", () => {
+    untouched();
+    m.canManage = true;
+    const { container } = render(
+      <ModuleIntroCard module="quality" workspaceId="w1" />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "moduleIntro:dismiss" }),
+    );
+    expect(useUserPreferencesStore.getState().dismissedModuleIntros).toEqual([
+      "quality",
+    ]);
+    expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("ModuleIntroCard with the bulb lit", () => {
+  beforeEach(() => setHints(true));
+
   // A technician opens Quality for its Gauges tab only: the checklist route
   // needs quality_issue:read, so asking for it would only answer 403.
   it("does not ask for the checklist without the module's read permission", () => {
     m.permissions = { gauge: ["read", "calibrate"] };
-    const { container } = render(
-      <ModuleIntroCard module="quality" workspaceId="w1" />,
-    );
+    render(<ModuleIntroCard module="quality" workspaceId="w1" />);
     expect(m.setupEnabled.every((enabled) => !enabled)).toBe(true);
-    expect(container.innerHTML).toBe("");
+    expect(screen.queryByText("moduleIntro:checklist")).toBeNull();
   });
 
   it("shows the checklist with progress, and opens a step's tab", () => {
@@ -138,24 +201,22 @@ describe("ModuleIntroCard", () => {
     ).toBeTruthy();
   });
 
-  it("hides once dismissed, and remembers it in the preferences", () => {
+  it("shows even to someone who hid the old intro card", () => {
+    useUserPreferencesStore.setState({ dismissedModuleIntros: ["quality"] });
     render(<ModuleIntroCard module="quality" workspaceId="w1" />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "moduleIntro:dismiss" }),
-    );
-    expect(useUserPreferencesStore.getState().dismissedModuleIntros).toEqual([
-      "quality",
-    ]);
-    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
   });
 
-  it("hides itself when every step is done and no sample data is loaded", () => {
+  it("drops the steps once every one is done", () => {
     setup([
       ["issueType", true],
       ["firstIssue", true],
     ]);
     render(<ModuleIntroCard module="quality" workspaceId="w1" />);
-    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.queryByRole("listitem")).toBeNull();
+    expect(
+      screen.getByText('moduleIntro:progress {"done":2,"total":2}'),
+    ).toBeInTheDocument();
   });
 
   it("offers sample data to admins only, and asks before removing it", () => {
@@ -204,11 +265,8 @@ describe("ModuleIntroCard", () => {
       ["firstCourse", false],
       ["firstAssignment", false],
     ]);
-    const { container } = render(
-      <ModuleIntroCard module="training" workspaceId="w1" />,
-    );
+    render(<ModuleIntroCard module="training" workspaceId="w1" />);
     expect(m.setupEnabled.every((enabled) => !enabled)).toBe(true);
-    expect(container.innerHTML).toBe("");
     cleanup();
 
     m.permissions = { training: ["read"] };
@@ -245,10 +303,8 @@ describe("ModuleIntroCard", () => {
       ["materialProperty", true],
       ["substance", false],
     ]);
-    const { container } = render(
-      <ModuleIntroCard module="configurator" workspaceId="w1" />,
-    );
-    expect(container.innerHTML).toBe("");
+    render(<ModuleIntroCard module="configurator" workspaceId="w1" />);
+    expect(m.setupEnabled.every((enabled) => !enabled)).toBe(true);
     cleanup();
 
     m.permissions = { item: ["read"] };

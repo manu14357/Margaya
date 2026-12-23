@@ -233,6 +233,7 @@ export default function UpdatesScreen({ workspaceId, projectId }: ScreenProps) {
           <Button
             size="xs"
             className="gap-1"
+            data-tip="page.primary"
             onClick={() => setComposing(true)}
           >
             <Plus className="size-3" />

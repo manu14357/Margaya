@@ -47,10 +47,7 @@ describe("preferences sync helpers", () => {
     expect(chosenPreferences(currentPreferences())).toEqual({
       dismissedModuleIntros: ["quality"],
     });
-    useUserPreferencesStore.getState().resetModuleIntros();
-    expect(useUserPreferencesStore.getState().dismissedModuleIntros).toEqual(
-      [],
-    );
+    useUserPreferencesStore.setState({ dismissedModuleIntros: [] });
     // An empty list equals the default, so it is never seeded.
     expect(chosenPreferences(currentPreferences())).toEqual({});
   });
