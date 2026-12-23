@@ -9,6 +9,10 @@
  * favorites shot stars a few items for the press account and the inbox shot
  * opens (and so reads) one notification; the last shot puts both back so
  * other docs screenshots keep the seeded sidebar and unread count.
+ *
+ * Capture this section before the sections of the modules: the inbox lists
+ * the newest notifications first, and theirs would push the mention that the
+ * inbox shot opens out of the list.
  */
 
 const API = process.env.DOCS_SHOTS_API_URL ?? "http://localhost:1337";
@@ -312,26 +316,6 @@ const shots = [
       await dialog
         .getByRole("button", { name: "Software", exact: true })
         .click();
-    },
-    clip: { selector: "[role=dialog]", pad: 0 },
-  },
-  {
-    name: "getting-around/create-project",
-    url: (seed) => `${ws(seed)}/projects`,
-    ready: "Website relaunch",
-    prepare: async (page) => {
-      await page
-        .getByRole("button", { name: "Create project" })
-        .first()
-        .click();
-      // Opens on Choose with the Recommended templates; nothing is created.
-      const dialog = page.getByRole("dialog", { name: /Create a project/ });
-      await dialog.waitFor({ state: "visible" });
-      await dialog
-        .getByRole("region", { name: /^Preview: / })
-        .getByText("Statuses")
-        .first()
-        .waitFor({ state: "visible", timeout: 60_000 });
     },
     clip: { selector: "[role=dialog]", pad: 0 },
   },

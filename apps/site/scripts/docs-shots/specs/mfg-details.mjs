@@ -72,6 +72,55 @@ const toTop = async (page, text) => {
   await page.mouse.wheel(0, -90);
 };
 
+/**
+ * The browser's own PDF viewer draws the layout preview, and it draws only a
+ * corner at the doubled scale of the captures. So a page of twice the size at
+ * the normal scale draws it, without the viewer's toolbar, and its picture
+ * takes the place of the frame.
+ */
+const showPdfPreview = async (page) => {
+  const frame = page.locator("iframe[src^=blob]");
+  await frame.waitFor();
+  const box = await frame.boundingBox();
+  const pdf = await frame.evaluate(async (element) => {
+    const bytes = new Uint8Array(
+      await (await fetch(element.src)).arrayBuffer(),
+    );
+    return btoa(
+      Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""),
+    );
+  });
+  const size = {
+    width: Math.round(box.width * 2),
+    height: Math.round(box.height * 2),
+  };
+  const context = await page
+    .context()
+    .browser()
+    .newContext({ viewport: size, deviceScaleFactor: 1 });
+  try {
+    const viewer = await context.newPage();
+    await viewer.goto(new URL("/robots.txt", page.url()).href);
+    await viewer.evaluate((pdf) => {
+      const bytes = Uint8Array.from(atob(pdf), (char) => char.charCodeAt(0));
+      const url = URL.createObjectURL(
+        new Blob([bytes], { type: "application/pdf" }),
+      );
+      document.body.innerHTML = `<iframe src="${url}#toolbar=0&navpanes=0&view=FitH" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`;
+    }, pdf);
+    await viewer.waitForTimeout(6_000);
+    const picture = (await viewer.screenshot()).toString("base64");
+    await frame.evaluate((element, picture) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${picture}`;
+      image.className = element.className;
+      element.replaceWith(image);
+    }, picture);
+  } finally {
+    await context.close();
+  }
+};
+
 /** Lights the bulb in the top bar: the hints and the setup panel show. */
 const lightBulb = async (page) => {
   await click(page, "button", "Hints for this screen");
@@ -346,18 +395,7 @@ export default [
     clip: DIALOG,
   }),
   setting("printing/pdf-layouts", "printing?tab=pdf", "Header text", {
-    prepare: async (page) => {
-      // The browser's own PDF viewer draws the preview: without its toolbar.
-      const frame = page.locator("iframe[src^=blob]");
-      await frame.waitFor();
-      await frame.evaluate((element) => {
-        // A new frame, because only one that loads reads these options.
-        const bare = element.cloneNode();
-        bare.src = `${element.src}#toolbar=0&navpanes=0&view=FitH`;
-        element.replaceWith(bare);
-      });
-      await page.waitForTimeout(6_000);
-    },
+    prepare: showPdfPreview,
   }),
   setting("signatures/settings", "signatures", "Change request releases"),
 

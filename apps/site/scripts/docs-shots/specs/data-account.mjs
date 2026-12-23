@@ -9,10 +9,10 @@
  * reuses them afterwards. Import previews read small sample files built
  * below; only the CSV result shot really imports, into a throwaway project
  * of the owner account's own workspace, never into Studio North. The quiet
- * hours shot turns quiet hours on for the press account, and the calendar
- * shots keep one "My tasks" calendar link for it. The connected apps shot
- * approves two fictional OAuth apps for it once, through the real consent
- * flow.
+ * hours shot turns quiet hours on for the press account until the next shot,
+ * and the calendar shots keep one "My tasks" calendar link for it. The
+ * connected apps shot approves two fictional OAuth apps for it once, through
+ * the real consent flow.
  */
 
 import { createHash, randomBytes } from "node:crypto";
@@ -952,6 +952,23 @@ async function switchOn(page, name) {
   }
 }
 
+/** Undoes the shot of the quiet hours: the top bar shows them at night. */
+async function quietHoursOff(page) {
+  const request = page.context().request;
+  const url = `${API_URL}/api/user/preferences`;
+  const { preferences } = await (await request.get(url)).json();
+  const saved = await request.patch(url, {
+    data: {
+      notificationSound: {
+        ...preferences.notificationSound,
+        quietHours: false,
+      },
+    },
+    headers: { Origin: CLIENT_URL },
+  });
+  if (!saved.ok()) throw new Error(`Quiet hours: ${saved.status()}`);
+}
+
 /** Ticks a checkbox, unless it already is. */
 async function tick(page, name) {
   const box = page.getByRole("checkbox", { name, exact: true });
@@ -1785,6 +1802,8 @@ export default [
       await switchOn(page, "Quiet hours");
       await tick(page, "Direct mentions");
       await page.getByText("Hold these channels").waitFor();
+      // Switching it on made the section longer.
+      await reveal(page, section("Quiet hours and focus"));
     },
     clip: { selector: section("Quiet hours and focus"), pad: 12 },
     viewport: { width: 1440, height: 2400 },
@@ -1793,7 +1812,10 @@ export default [
     name: "account/calendar-feeds",
     url: "/dashboard/settings/account/preferences",
     ready: "Subscribe in calendar",
-    before: ensureMyTasksFeed,
+    before: async (page, seed) => {
+      await quietHoursOff(page);
+      await ensureMyTasksFeed(page, seed);
+    },
     prepare: (page) => reveal(page, section("Subscribe in calendar")),
     clip: { selector: section("Subscribe in calendar"), pad: 12 },
     viewport: TALL,
