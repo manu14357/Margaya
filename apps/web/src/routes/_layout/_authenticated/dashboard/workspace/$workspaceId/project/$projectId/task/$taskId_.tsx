@@ -230,9 +230,11 @@ function RouteComponent() {
         title={
           isLoading
             ? t("tasks:common.loadingTask")
-            : isTaskError || !task
+            : isTaskGone(taskError)
               ? t("tasks:common.taskNotFound")
-              : `${project?.slug}-${task?.number} · ${task?.title}`
+              : !task
+                ? t("common:states.error.title")
+                : `${project?.slug}-${task?.number} · ${task?.title}`
         }
         hideAppName
       />
