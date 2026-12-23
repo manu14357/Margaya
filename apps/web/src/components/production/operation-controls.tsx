@@ -152,7 +152,12 @@ export function OperationControls({
       ? posting.run(name, () =>
           actions.pause(kind === "machine" ? "machine" : undefined),
         )
-      : posting.run(name, (extra) => actions.start(kind, extra)));
+      : posting.run(
+          name,
+          (extra) => actions.start(kind, extra),
+          undefined,
+          operation.startProblems,
+        ));
   };
   useSpaceKey(() => {
     if (mine) toggle(mine.kind);

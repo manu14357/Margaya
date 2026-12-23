@@ -32,6 +32,7 @@ const m = vi.hoisted(() => ({
   queue: false,
   supervise: true,
   onDevice: false,
+  online: true,
   lock: vi.fn(),
   changes: [] as { kind: string; payload: Record<string, unknown> }[],
   api: {
@@ -137,7 +138,7 @@ vi.mock("@/hooks/mutations/people/use-attendance-mutations", () => ({
   useClockMutation: () => ({ mutateAsync: m.clockOut, isPending: false }),
 }));
 vi.mock("@/lib/offline-tasks/runtime", () => ({
-  useOfflineTasks: () => ({ items: [] }),
+  useOfflineTasks: () => ({ items: [], enabled: true, online: m.online }),
   sendOrQueue: async ({
     change,
     direct,
@@ -243,6 +244,7 @@ beforeEach(() => {
   m.queue = false;
   m.supervise = true;
   m.onDevice = false;
+  m.online = true;
   m.clock = null;
   m.changes = [];
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -292,6 +294,26 @@ describe("the controls of an operation", () => {
     m.api.pauseOperation.mockResolvedValue({});
     press(/floor.start.pause/);
     await waitFor(() => expect(m.api.pauseOperation).toHaveBeenCalled());
+  });
+
+  it("asks about a known warning at the tap while there is no connection", async () => {
+    m.api.startOperation.mockResolvedValue({ timeEntryId: "e1" });
+    m.online = false;
+    await open({
+      startProblems: [
+        { code: "skill_level", severity: "warn", message: "", values: {} },
+      ],
+    } as unknown as Partial<FloorOperation>);
+    press("production:floor.start.labour");
+    const dialog = await screen.findByRole("alertdialog");
+    expect(m.api.startOperation).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getAllByRole("button").at(-1) as Element);
+    await waitFor(() =>
+      expect(m.api.startOperation.mock.calls[0]?.[1]).toMatchObject({
+        kind: "labour",
+        acknowledgedWarnings: ["skill_level"],
+      }),
+    );
   });
 
   // Workspaces that only warn let people go ahead.

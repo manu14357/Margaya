@@ -20,7 +20,11 @@ import { cn } from "@/lib/cn";
 import { formatDateShort } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import { useOfflineTasks } from "@/lib/offline-tasks/runtime";
-import { type PostingProblem, readPreflight } from "@/lib/posting/preflight";
+import {
+  type PostingProblem,
+  PREFLIGHT_WARNINGS_CODE,
+  readPreflight,
+} from "@/lib/posting/preflight";
 import { myTimer } from "@/lib/production-floor";
 import { useDescribeMaterialProblem } from "./material-ui";
 import { OperationStatusBadge, QuantityProgress } from "./status";
@@ -165,6 +169,12 @@ export function useDescribeFloorProblem(unit?: string) {
           return t("production:floor.problems.instructionOpen");
         case "timers_running":
           return t("production:floor.problems.timersRunning");
+        case "earlier_work_counted":
+          return t("production:orders.earlier.counted", {
+            items: text("items"),
+          });
+        case "inspection_lot_missing":
+          return t("production:floor.problems.inspectionLotMissing");
         case "earlier_timer_running":
           return t("production:orders.earlier.timerRunning");
         case "earlier_time_overlaps":
@@ -196,12 +206,19 @@ export function useFloorPosting(unit?: string) {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [doing, setDoing] = useState<string | null>(null);
   const busy = useRef(false);
+  const { enabled, online } = useOfflineTasks();
 
   const run = async <T,>(
     /** Which button is busy. */
     name: string,
     send: (extra: { acknowledgedWarnings?: string[] }) => Promise<Sent<T>>,
     done?: (data: T | null) => string | null | undefined,
+    /**
+     * Warnings the page knows of already. Without a connection they are
+     * asked here: the server would send the change back hours later, and
+     * everything after it would wait for an answer.
+     */
+    known: readonly PostingProblem[] = [],
   ): Promise<void> => {
     if (busy.current) return;
     busy.current = true;
@@ -210,6 +227,13 @@ export function useFloorPosting(unit?: string) {
     await preflight
       .run(async (codes) => {
         try {
+          const ask = known.filter(({ severity }) => severity === "warn");
+          if (enabled && !online && codes.length === 0 && ask.length > 0) {
+            throw new HttpError(
+              409,
+              JSON.stringify({ code: PREFLIGHT_WARNINGS_CODE, problems: ask }),
+            );
+          }
           const { queued, data } = await send(
             codes.length > 0 ? { acknowledgedWarnings: codes } : {},
           );

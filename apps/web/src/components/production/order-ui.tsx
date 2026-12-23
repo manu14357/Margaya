@@ -27,7 +27,7 @@ import {
   readStatusConflict,
 } from "@/lib/posting/preflight";
 import { formatCalendarDate } from "@/lib/recurrence";
-import { useDescribeMaterialProblem } from "./material-ui";
+import { useDescribeFloorProblem } from "./floor-ui";
 import {
   QuantityProgress,
   useWorkOrderStatusLabels,
@@ -255,7 +255,8 @@ export function OrderMeta({
 export function useOrderProblem() {
   const { t } = useTranslation();
   const format = useFormatQuantity();
-  const describeMaterial = useDescribeMaterialProblem();
+  // What the floor asks before finishing keeps an order open too.
+  const describeFloor = useDescribeFloorProblem();
   return useCallback(
     (problem: PostingProblem): string => {
       const values = problem.values ?? {};
@@ -330,10 +331,10 @@ export function useOrderProblem() {
         case "record_out_of_date":
           return t("production:orders.problems.recordOutOfDate");
         default:
-          return describeMaterial(problem);
+          return describeFloor(problem);
       }
     },
-    [describeMaterial, format, t],
+    [describeFloor, format, t],
   );
 }
 

@@ -367,11 +367,11 @@ function SendOutsideDialog({
   const suppliers = useProcessSuppliers(ref_.workspaceId, processId, open);
   const send = useSendOutside(ref_);
   const explain = useExplainPosting();
-  const [supplierId, setSupplierId] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [quantity, setQuantity] = useState("");
   const [error, setError] = useState<string | null>(null);
   useWhen(open, () => {
-    setSupplierId(null);
+    setPicked(null);
     setQuantity("");
     setError(null);
   });
@@ -385,6 +385,9 @@ function SendOutsideDialog({
           })
         : one.supplierName,
   }));
+  // The only one who does it needs no choosing.
+  const supplierId =
+    picked ?? (options.length === 1 ? options[0]?.value : null);
   return (
     <FormDialog
       open={open}
@@ -418,15 +421,15 @@ function SendOutsideDialog({
         id={`${id}-supplier`}
         label={t("production:extras.outside.supplier")}
         hint={
-          options.length === 0
+          suppliers.data && options.length === 0
             ? t("production:extras.outside.noSuppliers")
             : undefined
         }
       >
         <OptionSelect
           id={`${id}-supplier`}
-          value={supplierId}
-          onChange={setSupplierId}
+          value={supplierId ?? null}
+          onChange={setPicked}
           options={options}
           noneLabel={t("production:extras.outside.chooseSupplier")}
         />
