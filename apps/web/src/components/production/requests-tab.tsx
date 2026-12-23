@@ -31,6 +31,7 @@ import {
   useCancelMaterialRequest,
   useDeliverMaterialRequest,
 } from "@/hooks/mutations/production/use-extras-mutations";
+import { useStockBinOptions } from "@/hooks/queries/inventory/use-stock-options";
 import { useMaterialRequests } from "@/hooks/queries/production/use-extras";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -38,6 +39,7 @@ import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { warningCodes } from "./batches-tab";
 import { useExplainPosting } from "./explain-posting";
+import { plain } from "./order-ui";
 
 // The warehouse's queue of material the floor asked for. Delivering
 // posts one transfer to the line; who asked can cancel their own request.
@@ -216,6 +218,7 @@ function DeliverDialog({
 }) {
   const { t } = useTranslation();
   const id = useId();
+  const format = useFormatQuantity();
   const deliver = useDeliverMaterialRequest(workspaceId);
   const explain = useExplainPosting();
   const [fromBinId, setFromBinId] = useState<string | null>(null);
@@ -224,16 +227,31 @@ function DeliverDialog({
   const [lots, setLots] = useState<LotLine[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const reset = () => {
+  // The dialog opens on what was asked for, so most of the time one click
+  // is enough.
+  const [filledFor, setFilledFor] = useState<string | null>(null);
+  if (request && request.id !== filledFor) {
+    setFilledFor(request.id);
     setFromBinId(null);
-    setToBinId(null);
-    setQuantity("");
+    setToBinId(request.toBinId);
+    setQuantity(plain(request.quantity));
     setLots([]);
     setWarnings([]);
     setError(null);
-  };
-  const target = toBinId ?? request?.toBinId ?? null;
-  const amount = quantity || (request?.quantity ?? "");
+  }
+  const reset = () => setFilledFor(null);
+  // The one place that has it is where it comes from.
+  const places = useStockBinOptions(
+    workspaceId,
+    { siteId: request?.siteId ?? undefined, itemId: request?.item.id },
+    Boolean(request?.siteId),
+  );
+  const holding = (places.data?.bins ?? []).filter(
+    (bin) => Number(bin.onHand ?? 0) > 0 && bin.id !== toBinId,
+  );
+  const usual =
+    request && holding.length === 1 ? (holding[0]?.id ?? null) : null;
+  const from = fromBinId ?? usual;
   const lotsOn = useWorkspaceApps(workspaceId).isEnabled("lots");
   const tracked =
     lotsOn &&
@@ -260,10 +278,10 @@ function DeliverDialog({
       description={t("production:requests.deliverDescription")}
       submitLabel={t("production:requests.deliver")}
       submitDisabled={
-        !fromBinId ||
-        !target ||
-        (quantity !== "" && !isQuantity(quantity)) ||
-        (tracked && !lotsComplete(amount, lots, "out"))
+        !from ||
+        !toBinId ||
+        !isQuantity(quantity) ||
+        (tracked && !lotsComplete(quantity, lots, "out"))
       }
       pending={deliver.isPending}
       error={error}
@@ -273,9 +291,9 @@ function DeliverDialog({
         deliver.mutate(
           {
             requestId: request.id,
-            fromBinId,
-            ...(toBinId && { toBinId }),
-            ...(quantity && { quantity }),
+            fromBinId: from,
+            toBinId,
+            quantity,
             ...(tracked && { lots: lotInputs(lots) }),
             acknowledgedWarnings: warnings,
           },
@@ -308,22 +326,14 @@ function DeliverDialog({
               siteId={request.siteId}
               itemId={request.item.id}
               unitCode={request.item.unit}
-              value={fromBinId}
+              value={from}
               onChange={change<string | null>((binId) => {
                 setFromBinId(binId);
                 setLots([]);
               })}
             />
           </FormField>
-          <FormField
-            id={`${id}-to`}
-            label={t("production:requests.toLabel")}
-            hint={
-              request.toBinCode && !toBinId
-                ? t("production:requests.to", { bin: request.toBinCode })
-                : undefined
-            }
-          >
+          <FormField id={`${id}-to`} label={t("production:requests.toLabel")}>
             <BinPicker
               id={`${id}-to`}
               workspaceId={workspaceId}
@@ -336,7 +346,7 @@ function DeliverDialog({
             id={`${id}-quantity`}
             label={t("production:extras.quantity")}
             hint={t("production:requests.quantityHint", {
-              quantity: request.quantity,
+              quantity: format(request.quantity, request.item.unit),
             })}
           >
             <QuantityInput
@@ -346,14 +356,14 @@ function DeliverDialog({
               unitCode={request.item.unit}
             />
           </FormField>
-          {tracked && isQuantity(amount) && (
+          {tracked && isQuantity(quantity) && (
             <LotLinesField
               workspaceId={workspaceId}
               itemId={request.item.id}
               siteId={request.siteId}
-              binId={fromBinId ?? "none"}
+              binId={from ?? "none"}
               direction="out"
-              quantity={amount}
+              quantity={quantity}
               value={lots}
               onChange={change(setLots)}
               moving

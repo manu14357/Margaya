@@ -59,6 +59,27 @@ export function rememberStation(workspaceId: string, id: string | null): void {
   }
 }
 
+// --- the floor view this tab was on ---------------------------------------
+
+const viewKey = (workspaceId: string) => `margaya:floor-view:${workspaceId}`;
+
+/** The view that was open last in this tab, so going back lands on it. */
+export function readFloorView(workspaceId: string): string | null {
+  try {
+    return window.sessionStorage.getItem(viewKey(workspaceId));
+  } catch {
+    return null;
+  }
+}
+
+export function rememberFloorView(workspaceId: string, view: string): void {
+  try {
+    window.sessionStorage.setItem(viewKey(workspaceId), view);
+  } catch {
+    // Private mode: the floor opens on its usual view.
+  }
+}
+
 // --- one operation ---------------------------------------------------------
 
 /** The operation can still be worked on. */

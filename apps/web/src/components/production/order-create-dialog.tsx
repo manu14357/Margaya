@@ -11,6 +11,7 @@ import { FormField } from "@/components/purchasing/supplier-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import type { ItemPickerItem } from "@/fetchers/item-method/item-method";
 import type { WorkOrderPriority } from "@/fetchers/production/work-orders";
 import { useWorkOrderListMutations } from "@/hooks/mutations/production/use-work-order-mutations";
@@ -124,7 +125,13 @@ export function OrderCreateDialog({
   const usualSite =
     settings.data?.defaultSite?.id ??
     (live.length === 1 ? (live[0]?.id ?? null) : null);
-  const usualProject = settings.data?.defaultProject?.id ?? null;
+  // An order is a new task in its project: only where one may be made.
+  const allowed = (projects ?? []).filter((project) =>
+    canInProject(project.id, "createTasks"),
+  );
+  const usualProject =
+    settings.data?.defaultProject?.id ??
+    (allowed.length === 1 ? (allowed[0]?.id ?? null) : null);
   const chosenProject = projectId ?? usualProject;
   const count = series ? seriesCount(quantity, size) : null;
   const tooMany = count !== null && count > MAX_SERIES;
@@ -295,10 +302,10 @@ export function OrderCreateDialog({
                 ? undefined
                 : t("production:orders.create.chooseProject")
             }
-            // An order is a new task in its project: only where one may be made.
-            options={(projects ?? [])
-              .filter((project) => canInProject(project.id, "createTasks"))
-              .map((project) => ({ value: project.id, label: project.name }))}
+            options={allowed.map((project) => ({
+              value: project.id,
+              label: project.name,
+            }))}
           />
         </FormField>
       )}
@@ -481,9 +488,11 @@ export function OrderCreateDialog({
             <FormField
               id={`${baseId}-notes`}
               label={t("production:orders.fields.notes")}
+              className="sm:col-span-2"
             >
-              <Input
+              <Textarea
                 id={`${baseId}-notes`}
+                rows={3}
                 maxLength={2000}
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}

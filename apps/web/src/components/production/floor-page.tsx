@@ -8,7 +8,7 @@ import {
   MapPin,
   Wrench,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
@@ -49,7 +49,13 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
-import { isOpen, readStation, rememberStation } from "@/lib/production-floor";
+import {
+  isOpen,
+  readFloorView,
+  readStation,
+  rememberFloorView,
+  rememberStation,
+} from "@/lib/production-floor";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { formatLoggedTime } from "@/lib/time-entry/format";
 import { BIG_BUTTON, FloorCards } from "./floor-ui";
@@ -89,10 +95,15 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
     ?.stationToday;
   const stationId =
     station ?? (onDevice || planDismissed ? null : (planned?.id ?? null));
-  // A device that knows its station opens there; a person opens at theirs.
+  // A device that knows its station opens there; a person opens at theirs, or
+  // where they were when they come back from an operation.
   const view =
     views.find((known) => known === search.view) ??
+    (onDevice
+      ? undefined
+      : views.find((known) => known === readFloorView(workspaceId))) ??
     (onDevice && station ? "station" : "mine");
+  useEffect(() => rememberFloorView(workspaceId, view), [workspaceId, view]);
   const open = (next: View) =>
     void navigate({
       to: "/dashboard/workspace/$workspaceId/production/floor",

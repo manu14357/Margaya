@@ -4,7 +4,9 @@ import {
   learnServerTime,
   movedCards,
   piecesLeft,
+  readFloorView,
   readStation,
+  rememberFloorView,
   rememberStation,
   resetServerTimeForTests,
   serverNow,
@@ -18,6 +20,7 @@ const START = Date.parse("2026-12-11T08:00:00.000Z");
 afterEach(() => {
   resetServerTimeForTests();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe("the server's clock", () => {
@@ -47,6 +50,15 @@ describe("the station", () => {
     expect(readStation("w2")).toBeNull();
     rememberStation("w1", null);
     expect(readStation("w1")).toBeNull();
+  });
+});
+
+describe("the floor view", () => {
+  it("is remembered per workspace, for this tab only", () => {
+    rememberFloorView("w1", "station");
+    expect(readFloorView("w1")).toBe("station");
+    expect(readFloorView("w2")).toBeNull();
+    expect(localStorage.length).toBe(0);
   });
 });
 

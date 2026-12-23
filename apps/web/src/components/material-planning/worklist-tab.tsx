@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { ListChecks } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -352,10 +353,7 @@ function ActionRow({
     : row.kind === "cancel"
       ? t("planning:worklist.dueOn", { day: day(row.currentDate) })
       : t("planning:worklist.dueOn", { day: day(row.suggestedDate) });
-  const target =
-    row.target?.type === "work_order" || row.target?.type === "purchase_order"
-      ? row.target.number
-      : null;
+  const { target } = row;
   return (
     <li className="flex min-w-0 items-start gap-2 px-3 py-2 hover:bg-accent/40 max-sm:flex-wrap sm:px-4">
       {selectable && (
@@ -400,7 +398,26 @@ function ActionRow({
               {t("planning:worklist.noSupplier")}
             </span>
           )}
-          {target && <span className="font-mono">{target}</span>}
+          {target?.number &&
+            (target.type === "work_order" ? (
+              <Link
+                to="/dashboard/workspace/$workspaceId/production/orders/$orderId"
+                params={{ workspaceId, orderId: target.id }}
+                className="font-mono underline-offset-2 hover:underline"
+              >
+                {target.number}
+              </Link>
+            ) : (
+              target.type === "purchase_order" && (
+                <Link
+                  to="/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+                  params={{ workspaceId, orderId: target.id }}
+                  className="font-mono underline-offset-2 hover:underline"
+                >
+                  {target.number}
+                </Link>
+              )
+            ))}
           {!row.appliable && row.status === "open" && (
             <span>{t("planning:worklist.onOrder")}</span>
           )}
