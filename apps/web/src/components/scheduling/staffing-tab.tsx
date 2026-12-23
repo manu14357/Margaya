@@ -383,6 +383,7 @@ export function StaffingTab({
             icon={Copy}
             label={t("scheduling:staffing.copy")}
             variant="outline"
+            tip="page.primary"
             loading={copy.isPending}
             onClick={copyWeek}
           />

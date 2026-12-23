@@ -230,6 +230,7 @@ function PlanView({
               <HeaderAction
                 icon={Pencil}
                 variant="outline"
+                tip="page.primary"
                 label={t("maintenance:common.edit")}
                 onClick={() => setEditing(true)}
               />
