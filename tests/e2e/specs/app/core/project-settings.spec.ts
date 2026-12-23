@@ -189,14 +189,16 @@ test.describe("features", () => {
               page.getByRole("button", { name: "Toggle sidebar" }).first(),
             ).toBeVisible();
             await expect(
-              page.getByText(`${feature.title} is turned off for this project`),
+              page.getByText(
+                `The ${feature.title} feature is turned off for this project`,
+              ),
             ).toBeVisible();
           }
         } else if (feature.field === "estimatesEnabled") {
           await page.getByRole("link", { name: "Estimates" }).click();
           await expect(page).toHaveURL(/\/estimates$/);
           const off = page.getByText(
-            "Estimates is turned off for this project",
+            "The Estimates feature is turned off for this project",
           );
           if (on) {
             await expect(

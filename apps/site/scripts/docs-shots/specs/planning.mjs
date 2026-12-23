@@ -981,7 +981,7 @@ export default [
   {
     name: "cycles/cycle-list",
     url: (seed) => `${web(seed)}/cycles`,
-    ready: "Burndown",
+    ready: "Burn-down",
     clip: content(670),
   },
   {
