@@ -201,10 +201,14 @@ export function ClockCard({
         </p>
         <p className="text-muted-foreground text-sm">
           {open
-            ? t("people:clock.since", {
-                time: clockText(open.clockIn, timeZone),
-                hours: hours(Math.floor(since / MINUTE) * 60),
-              })
+            ? since < MINUTE
+              ? t("people:clock.inSince", {
+                  time: clockText(open.clockIn, timeZone),
+                })
+              : t("people:clock.since", {
+                  time: clockText(open.clockIn, timeZone),
+                  hours: hours(Math.floor(since / MINUTE) * 60),
+                })
             : shift
               ? t("people:clock.shift", {
                   name: shift.name,

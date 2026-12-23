@@ -53,6 +53,8 @@ const m = vi.hoisted(() => ({
     dispatchOperation: vi.fn(),
     listOperationModels: vi.fn(),
   },
+  clock: null as unknown,
+  clockOut: vi.fn(),
 }));
 
 vi.mock("@/fetchers/production/floor", () => m.api);
@@ -125,7 +127,14 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canReadPrinting: () => false,
     canSuperviseWorkOrders: () => m.supervise,
     canInProject: () => true,
+    canReadPeople: () => true,
   }),
+}));
+vi.mock("@/hooks/queries/people/use-attendance", () => ({
+  useClock: () => ({ data: m.clock }),
+}));
+vi.mock("@/hooks/mutations/people/use-attendance-mutations", () => ({
+  useClockMutation: () => ({ mutateAsync: m.clockOut, isPending: false }),
 }));
 vi.mock("@/lib/offline-tasks/runtime", () => ({
   useOfflineTasks: () => ({ items: [] }),
@@ -234,6 +243,7 @@ beforeEach(() => {
   m.queue = false;
   m.supervise = true;
   m.onDevice = false;
+  m.clock = null;
   m.changes = [];
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
@@ -718,6 +728,26 @@ describe("my work", () => {
     await endShift();
     expect(screen.getByText("production:floor.savedOnDevice")).toBeVisible();
     expect(m.lock).not.toHaveBeenCalled();
+  });
+
+  it("offers to clock out with the end of the shift, before a device locks", async () => {
+    m.onDevice = true;
+    m.clock = {
+      timeZone: "UTC",
+      open: { id: "a1", clockIn: "2026-03-03T06:00:00Z", forgotten: false },
+    };
+    const order: string[] = [];
+    m.clockOut.mockImplementation(async () => order.push("clock out"));
+    m.api.endShift.mockImplementation(async () => {
+      order.push("end");
+      return { stopped: 1 };
+    });
+    await show({ running: [card("a")] });
+    press("production:floor.shift.end");
+    expect(m.api.endShift).not.toHaveBeenCalled();
+    press("production:floor.shift.endAndClockOut");
+    await waitFor(() => expect(m.lock).toHaveBeenCalledTimes(1));
+    expect(order).toEqual(["clock out", "end"]);
   });
 
   it("leaves the device open when the server refuses the end", async () => {
