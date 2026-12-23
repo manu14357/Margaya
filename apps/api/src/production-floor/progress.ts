@@ -29,6 +29,8 @@ export const subtract = (a: string, b: string) =>
   addDecimal(a, multiplyDecimal(b, "-1"));
 export const sum = (values: readonly string[]) =>
   values.reduce((total, value) => addDecimal(total, value), "0");
+/** "2.500000" reads as "2.5" in a message. */
+export const plain = (value: string) => addDecimal(value, "0");
 const smaller = (a: string, b: string) => (compareDecimal(a, b) <= 0 ? a : b);
 
 const counts = (operation: ProgressOperation) =>
@@ -165,7 +167,7 @@ export function overCompletionProblem(
   return {
     code: "over_completion",
     severity: within ? "warn" : "block",
-    message: `That makes ${input.good} good pieces where ${input.target} are planned.`,
+    message: `That makes ${plain(input.good)} good, and ${plain(input.target)} are planned.`,
     values: { good: input.good, target: input.target, over },
     target: { type: "work_order_operation", id: input.operationId },
   };

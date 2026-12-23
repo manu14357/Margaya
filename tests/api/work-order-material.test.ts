@@ -95,6 +95,21 @@ describe("over-issue", () => {
     });
     expect(check("15", "7.001")?.severity).toBe("block");
   });
+
+  it("asks about material for pieces made again after scrap", () => {
+    const again = (issuing: string, scrapped: string) =>
+      overIssueProblem(
+        row({ issuedQuantity: "20" }),
+        item,
+        issuing,
+        { overIssueTolerancePct: "0", overIssueWithin: "silent" } as never,
+        scrapped,
+      )?.severity;
+    // The row takes 2 a piece.
+    expect(again("2", "0")).toBe("block");
+    expect(again("2", "1")).toBe("warn");
+    expect(again("2.1", "1")).toBe("block");
+  });
 });
 
 describe("material taken with finished goods", () => {

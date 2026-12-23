@@ -49,6 +49,7 @@ import { announce, remember, rememberWarnings } from "./notes";
 import {
   lastOperations,
   overCompletionProblem,
+  plain,
   shortBy,
   subtract,
   targetReached,
@@ -606,7 +607,7 @@ export async function reverseQuantity(
       {
         code: "already_received",
         severity: "block",
-        message: `${updated.receivedQuantity} finished pieces are already received. Void their receipt first.`,
+        message: `${plain(updated.receivedQuantity)} finished pieces are already received. Void their receipt first.`,
         values: { received: updated.receivedQuantity },
         target: aboutOperation(operation.id),
       },
@@ -662,7 +663,7 @@ export async function finishProblems(
     problems.push({
       code: "finish_short",
       severity: settings.finishShort,
-      message: `"${operation.name}" is ${short} pieces short.`,
+      message: `"${operation.name}" is ${plain(short)} short of ${plain(operation.targetQuantity)}.`,
       values,
       target,
     });
