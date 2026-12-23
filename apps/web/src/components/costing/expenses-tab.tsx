@@ -378,6 +378,7 @@ export function ExpensesTab({
       />
       <ExpenseDecisionDialog
         decision={deciding?.decision ?? null}
+        own={Boolean(user && deciding?.expense.submittedBy === user.id)}
         description={deciding?.expense.description ?? ""}
         pending={decide.isPending}
         onClose={() => setDeciding(null)}

@@ -152,6 +152,10 @@ export function useBillProblem() {
           credited: money(values.credited),
           left: money(values.left),
         });
+      case "credit_return_again":
+        return t("purchasing:bills.problems.creditReturnAgain", {
+          number: values.number ?? "",
+        });
       default:
         return t("purchasing:bills.problems.other");
     }

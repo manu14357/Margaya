@@ -96,6 +96,8 @@ function useDescribe(
       // Four eyes with two eyes (approval-policy/self-approval.ts).
       case "self_approved":
         return t("records:history.actions.selfApproved");
+      case "self_voided":
+        return t("records:history.actions.selfVoided");
       case "deleted":
         return t("records:history.actions.deleted");
       // Files work the same way on every record that has them. The API

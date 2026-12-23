@@ -126,7 +126,6 @@ export function ChangeRequestApproval({
         onOpenChange={setOpen}
         taskId={changeRequest.taskId}
         projectId={changeRequest.projectId}
-        selfWhenAlone
       />
     </section>
   );

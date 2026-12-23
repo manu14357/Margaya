@@ -18,12 +18,15 @@ import { Textarea } from "@/components/ui/textarea";
  */
 export function ExpenseDecisionDialog({
   decision,
+  own = false,
   description,
   pending,
   onConfirm,
   onClose,
 }: {
   decision: "approve" | "reject" | "void" | null;
+  /** The person's own claim, which nobody else may decide. */
+  own?: boolean;
   description: string;
   pending: boolean;
   onConfirm: (note: string) => void;
@@ -62,7 +65,9 @@ export function ExpenseDecisionDialog({
               {decision === "approve"
                 ? t("costing:expenses.approveOwnDescription")
                 : decision === "void"
-                  ? t("costing:expenses.voidDescription")
+                  ? own
+                    ? t("costing:expenses.voidOwnDescription")
+                    : t("costing:expenses.voidDescription")
                   : t("costing:expenses.rejectDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>

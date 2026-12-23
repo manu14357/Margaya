@@ -45,14 +45,11 @@ export default function TaskApprovalDialog({
   onOpenChange,
   taskId,
   projectId,
-  selfWhenAlone,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   taskId: string;
   projectId: string;
-  /** Offer yourself as approver when nobody else can (a change request). */
-  selfWhenAlone?: boolean;
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -170,7 +167,7 @@ export default function TaskApprovalDialog({
                     taskId={taskId}
                     projectId={projectId}
                     initial={current ? askAgain(current) : undefined}
-                    selfWhenAlone={selfWhenAlone}
+                    selfWhenAlone={data.can.requestSelf}
                     onDone={() => setRequesting(false)}
                   />
                 </div>
