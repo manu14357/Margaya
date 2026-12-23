@@ -2,6 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { FileImage, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import { PageActions } from "@/components/common/page-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDrawings } from "@/hooks/queries/quality/use-drawings";
@@ -43,19 +45,23 @@ export function DrawingsList({
 
   return (
     <>
-      <ListToolbar>
-        {head}
-        {mayEdit && (
+      <ListToolbar>{head}</ListToolbar>
+      {mayEdit && (
+        <PageActions>
           <Button
             size="xs"
-            className="ms-auto gap-1"
+            className="gap-1"
+            aria-label={t("quality:drawings.new.title")}
+            data-tip="page.primary"
             onClick={() => setCreating(true)}
           >
             <Plus aria-hidden className="size-3" />
-            {t("quality:drawings.new.title")}
+            <TopBarLabel className="hidden sm:inline">
+              {t("quality:drawings.new.title")}
+            </TopBarLabel>
           </Button>
-        )}
-      </ListToolbar>
+        </PageActions>
+      )}
       <div>
         {drawings.isPending ? (
           <QualityRowsSkeleton />
