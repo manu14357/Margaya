@@ -10,8 +10,10 @@ import {
   projectMemberTable,
   projectTable,
   recordEventTable,
+  supplierTable,
   timeEntryTable,
   timeWeekTable,
+  workOrderOutsideTable,
   workOrderQuantityTable,
   workOrderUnitTable,
   workspaceAppTable,
@@ -289,6 +291,32 @@ describe("what is refused", () => {
     expect((await refused(await s.enter(s.sue, weld))).codes).toContain(
       "operation_waiting",
     );
+    const [supplier] = await db
+      .insert(supplierTable)
+      .values({
+        workspaceId: s.workspaceId,
+        number: "SU-1",
+        name: "Plating shop",
+        currency: "USD",
+      })
+      .returning();
+    const out = await db
+      .insert(workOrderOutsideTable)
+      .values({
+        workspaceId: s.workspaceId,
+        workOrderId: s.first.id,
+        operationId: cut,
+        supplierId: supplier?.id ?? "",
+        quantity: "10",
+        status: "ordered",
+      })
+      .returning();
+    expect((await refused(await s.enter(s.sue, cut))).codes).toEqual([
+      "operation_outside",
+    ]);
+    await db
+      .delete(workOrderOutsideTable)
+      .where(eq(workOrderOutsideTable.id, out[0]?.id ?? ""));
     await ok(
       await s.request(s.owner, "POST", `${s.orders}/${s.first.id}/pause`, {}),
     );

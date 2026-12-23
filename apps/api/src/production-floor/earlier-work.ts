@@ -19,6 +19,11 @@ import {
   syncTimeEntryCost,
 } from "../costing/time-cost";
 import {
+  inventoryCountLineTable,
+  inventoryCountTable,
+  inventoryDocumentTable,
+  inventoryLedgerTable,
+  itemTable,
   projectTable,
   type TimeEntryWorkKind,
   taskTable,
@@ -30,6 +35,7 @@ import {
   workspaceTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { WORK_ORDER_EVENTS } from "../production/types";
 import { usersWhoCanSeeProject } from "../project/visibility";
 import { skillProblemsToAccept } from "../skill/gate";
 import { resolveDuration } from "../time-entry/duration";
@@ -45,7 +51,12 @@ import { localDateString } from "../utils/timezone";
 import { resolveTimezone } from "../utils/zoned-date";
 import { lockOperation } from "../work-order/service";
 import { loadProductionSettings } from "../work-order/settings";
-import { type Place, stateProblems, waitingProblems } from "./gates";
+import {
+  outsideProblems,
+  type Place,
+  stateProblems,
+  waitingProblems,
+} from "./gates";
 import { announce, remember, rememberWarnings } from "./notes";
 import {
   beginWork,
@@ -231,6 +242,64 @@ async function workDay(tx: Transaction, workspaceId: string, start: Date) {
   return localDateString(start, resolveTimezone(workspace?.timezone));
 }
 
+/**
+ * Stock this posting moved on the day of the work, though somebody counted
+ * it after the work: the count found the shelf as the work had left it, so
+ * the move would be booked twice.
+ */
+async function countedSince(
+  tx: Transaction,
+  { order, operation }: Place,
+  { postingDay, end }: { postingDay: string; end: Date },
+): Promise<PostingProblem[]> {
+  const items = await tx
+    .selectDistinct({ number: itemTable.number })
+    .from(inventoryLedgerTable)
+    .innerJoin(
+      inventoryDocumentTable,
+      eq(inventoryDocumentTable.id, inventoryLedgerTable.documentId),
+    )
+    .innerJoin(
+      inventoryCountLineTable,
+      and(
+        eq(inventoryCountLineTable.itemId, inventoryLedgerTable.itemId),
+        sql`${inventoryCountLineTable.binKey} = coalesce(${inventoryLedgerTable.binId}, '')`,
+        sql`${inventoryCountLineTable.lotKey} = coalesce(${inventoryLedgerTable.lotId}, '')`,
+      ),
+    )
+    .innerJoin(
+      inventoryCountTable,
+      and(
+        eq(inventoryCountTable.id, inventoryCountLineTable.countId),
+        eq(inventoryCountTable.siteId, inventoryLedgerTable.siteId),
+      ),
+    )
+    .innerJoin(itemTable, eq(itemTable.id, inventoryLedgerTable.itemId))
+    .where(
+      and(
+        eq(inventoryDocumentTable.sourceType, "work_order"),
+        eq(inventoryDocumentTable.sourceId, order.id),
+        // Written by this transaction.
+        sql`${inventoryLedgerTable.createdAt} = now()`,
+        eq(inventoryLedgerTable.postingDate, postingDay),
+        gt(inventoryCountLineTable.countedAt, end),
+        ne(inventoryCountTable.status, "cancelled"),
+      ),
+    )
+    .orderBy(itemTable.number);
+  if (items.length === 0) return [];
+  const names = items.map(({ number }) => number).join(", ");
+  return [
+    {
+      code: "earlier_work_counted",
+      severity: "block",
+      message: `Stock of ${names} was counted after this work, so it can't move on that day any more. Save only the time here, report the pieces on the shop floor, and count that stock again.`,
+      values: { items: names },
+      target: { type: "work_order_operation", id: operation.id },
+    },
+  ];
+}
+
 export async function enterEarlierWork(
   context: PostingContext,
   input: EarlierWork,
@@ -250,7 +319,10 @@ export async function enterEarlierWork(
 
   const problems = stateProblems(place);
   if (problems.length === 0) {
-    problems.push(...(await waitingProblems(tx, place, settings)));
+    problems.push(
+      ...(await waitingProblems(tx, place, settings)),
+      ...(await outsideProblems(tx, operation)),
+    );
   }
   if (workerId) {
     problems.push(
@@ -412,8 +484,10 @@ export async function enterEarlierWork(
   } else if (settings.autoFinish && !busy && reportIds.length > 0) {
     await finishIfReached(context, order, finishing);
   }
+  assertPreflight(await countedSince(tx, place, { postingDay, end }));
 
-  announce(context, place, userId);
+  // As a timer would: it opens the inspection of an operation that has one.
+  announce(context, place, userId, WORK_ORDER_EVENTS.operationStarted);
   if (workerId) {
     context.afterCommit(() =>
       publishEvent("time-entry.created", {

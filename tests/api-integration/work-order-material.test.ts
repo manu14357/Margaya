@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import db, { type schema } from "../../apps/api/src/database";
 import {
   inventoryBalanceTable,
+  inventoryCountLineTable,
+  inventoryCountTable,
   inventoryDocumentTable,
   inventoryLedgerTable,
   inventoryLocationTable,
@@ -785,6 +787,77 @@ describe("finished goods", () => {
     ]);
     expect(await posted(s.itemId)).toEqual([[day(5), 10]]);
     expect(await received(order.id)).toBe(10);
+  });
+
+  it("moves no stock on the day of earlier work once it was counted", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    const bin = await s.bin("A-1");
+    await s.stock(s.materialId, bin, "50");
+    await db
+      .update(workOrderMaterialTable)
+      .set({ binId: bin })
+      .where(eq(workOrderMaterialTable.id, order.materialId));
+    const [first] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position)
+      .limit(1);
+    const time = (daysAgo: number, hour: number) => {
+      const at = new Date(Date.now() - daysAgo * 86_400_000);
+      at.setUTCHours(hour, 0, 0, 0);
+      return at;
+    };
+    const [count] = await db
+      .insert(inventoryCountTable)
+      .values({
+        workspaceId: s.workspaceId,
+        number: "CNT-1",
+        siteId: s.siteId,
+        scope: {} as never,
+        status: "posted",
+      })
+      .returning();
+    await db.insert(inventoryCountLineTable).values({
+      workspaceId: s.workspaceId,
+      countId: count?.id ?? "",
+      itemId: s.materialId,
+      binId: bin,
+      binKey: bin,
+      countedQuantity: "50",
+      countedAt: time(5, 12),
+    });
+    const enter = (daysAgo: number, body: Json) =>
+      s.request(
+        s.user,
+        "POST",
+        `/production/${s.workspaceId}/operations/${first?.id}/earlier-work`,
+        {
+          userId: s.user.id,
+          start: time(daysAgo, 6).toISOString(),
+          end: time(daysAgo, 8).toISOString(),
+          ...body,
+        },
+      );
+    const scrap = { scrap: "1", note: "Bent" };
+    expect(await refused(await enter(9, scrap))).toMatchObject({
+      status: 422,
+      codes: ["earlier_work_counted"],
+    });
+    expect(await onHand(s.materialId)).toBe(50);
+    // Good pieces move nothing yet, and after the count all is as before.
+    await ok(await enter(9, { good: "1" }));
+    await ok(await enter(3, scrap));
+    expect(await onHand(s.materialId)).toBe(48);
+    // A count that was called off says nothing about the shelf.
+    await db
+      .update(inventoryCountTable)
+      .set({ status: "cancelled" })
+      .where(eq(inventoryCountTable.id, count?.id ?? ""));
+    await ok(await enter(8, scrap));
+    expect(await onHand(s.materialId)).toBe(46);
   });
 
   it("never refuses a scrap report because the automatic material is short", async () => {

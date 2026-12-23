@@ -132,7 +132,7 @@ While you work on an operation, **Request material** asks the warehouse to bring
 
 If the operation has an [inspection checklist](/core/functional/inspections), select **Start the inspection**. It opens on the order's task. It has to be signed off and passed before you can finish. This needs inspections turned on in the order's project, and a checklist that belongs to that project.
 
-If the operation opened a [quality inspection lot](/core/manufacturing/quality), its card shows how many samples to check. Select **Record readings** to fill in the measurement grid right there, and save. Each characteristic uses its own gauge. Someone in quality accepts or rejects the lot on its page (**Open the lot to decide**), and the operation finishes once the lot is decided. Recording readings needs **Create quality issues** and **View inspection plans**.
+If the operation opened a [quality inspection lot](/core/manufacturing/quality), its card shows how many samples to check. Select **Record readings** to fill in the measurement grid right there, and save. Each characteristic uses its own gauge. Someone in quality accepts or rejects the lot on its page (**Open the lot to decide**), and the operation finishes once the lot is decided. The lot opens with the first start or the first report, so an operation that needs one can't be finished before either. Recording readings needs **Create quality issues** and **View inspection plans**.
 
 When the operation runs in a [batch](/core/manufacturing/outside-work-and-batches#run-a-batch), its card says so. Select **Start the batch** to start every order of it at once, and **Report and finish the batch** to enter the good pieces of each order and finish them together. Planning and cancelling a batch stay on the **Batches** tab.
 
@@ -214,6 +214,8 @@ The rules of the floor stay the same: earlier operations come first, not more pi
 | A week that was [handed in or approved](/core/manufacturing/attendance-and-weeks) | Have the week sent back or opened again |
 | An order that is a draft, on hold, completed, closed or cancelled | Release, resume or reopen the order first |
 | Finishing while somebody works on the operation | Save the work without finishing it |
+| Finishing an operation with an [inspection plan](/core/manufacturing/quality) that has no inspection yet | Save the work without finishing it. That opens the inspection. Finish the operation once the inspection is decided |
+| Scrap or a last operation whose stock was counted after the work | Save only the time, report the pieces on the shop floor, and count that stock again |
 
 The order's history says who entered it, for whom and for which time. The person sees the time in their own hours and gets a notification. To correct it, take the report back on the operation's **Reports** tab, and change or delete the time under **Time spent** on the order's task.
 

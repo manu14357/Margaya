@@ -14,6 +14,7 @@ import {
   type InspectionPlanEvent,
 } from "../inspection-plan/types";
 import { WORK_ORDER_EVENTS, type WorkOrderEvent } from "../production/types";
+import { hadOperationLot } from "../production-floor/checks";
 import { isQualityAppOn } from "../quality/platform";
 import { hintRecordReaders } from "../ws/record-hints";
 import { holdFinalOutput } from "./final-hold";
@@ -23,8 +24,8 @@ import { cancelLotsOf, inTransaction, openLot } from "./service";
 // Side effects of inspection plans and lots: the hint that refreshes open
 // Quality screens (ids only, to members who may read plans and see the lot's
 // project, if it has one), audit entries for decisions, and the lots
-// production opens: one when an operation with a plan starts, one when an
-// order whose item has a final plan completes.
+// production opens: one when an operation with a plan starts or has its first
+// pieces reported, one when an order whose item has a final plan completes.
 
 const READERS = [{ inspection_plan: ["read"] }] as const;
 
@@ -182,6 +183,17 @@ void subscribeToEvent<WorkOrderEvent>(
   WORK_ORDER_EVENTS.operationStarted,
   async (event) => {
     if (event?.workspaceId) await openProductionLot(event, "operation");
+  },
+);
+
+// Pieces can come before any timer: reported at the end of a shift, entered
+// later, or received from a supplier.
+void subscribeToEvent<WorkOrderEvent>(
+  WORK_ORDER_EVENTS.operationReported,
+  async (event) => {
+    if (!event?.workspaceId || !event.operation) return;
+    if (await hadOperationLot(db, event.operation.id)) return;
+    await openProductionLot(event, "operation");
   },
 );
 
