@@ -208,6 +208,55 @@ function mockGet(page, path, json) {
 }
 
 /**
+ * A server nobody configured yet. Whoever runs the captures may have set some
+ * of this in the environment, which would show as locked fields.
+ */
+function freshServer(page) {
+  return page.route(
+    (url) => url.pathname === "/api/instance-admin/settings",
+    async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const state = await response.json();
+      for (const entry of state.settings) {
+        if (entry.source !== "environment") continue;
+        Object.assign(entry, {
+          source: "default",
+          locked: false,
+          envVar: null,
+          configured: false,
+        });
+        if (entry.key === "auth.emailCodeSignIn") entry.value = true;
+        if (entry.key === "smtp.security") entry.value = "tls";
+        else if (entry.key === "smtp.port") entry.value = 0;
+        else if (entry.group === "smtp" && !entry.secret) entry.value = "";
+      }
+      state.derived.smtpConfigured = false;
+      state.derived.emailCodeActive = false;
+      return route.fulfill({ response, json: state });
+    },
+  );
+}
+
+/** A second instance admin, which also gives the audit trail an entry. */
+async function ensureSecondAdmin(page) {
+  const request = page.context().request;
+  const headers = { Origin: CLIENT };
+  const url = `${API}/api/instance-admin/admins`;
+  const admins = await (await request.get(url)).text();
+  if (admins.includes("priya.raman@margaya.test")) return;
+  await request.post(`${API}/api/instance-admin/reauth`, {
+    data: { password: OWNER.password },
+    headers,
+  });
+  const added = await request.post(url, {
+    data: { email: "priya.raman@margaya.test" },
+    headers,
+  });
+  if (!added.ok()) throw new Error(`Second admin: ${added.status()}`);
+}
+
+/**
  * Marks the settings page from its title down to the bottom of the section
  * titled `lastTitle`, so a long page can be cropped after that section.
  */
@@ -600,10 +649,29 @@ const shots = [
     clip: { selector: "[data-slot=settings-page]" },
   },
   {
+    // Only the dialog: nobody is banned.
+    name: "admin/ban-only-owner",
+    account: "owner",
+    url: instance("users"),
+    ready: "Jonas Weber",
+    prepare: async (page) => {
+      await hideOutsiders(page);
+      await page
+        .getByRole("button", { name: "Actions for Elena Marsh" })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await page.getByRole("menuitem", { name: "Ban", exact: true }).click();
+      await page.getByText(/^The only owner of/).waitFor();
+    },
+    clip: { selector: "[role=dialog]" },
+  },
+  {
     name: "admin/admins",
     account: "owner",
     url: instance("admins"),
     ready: "Audit trail",
+    before: ensureSecondAdmin,
     prepare: hideOutsiders,
     clip: { selector: "[data-slot=settings-page]" },
   },
@@ -839,11 +907,16 @@ const shots = [
       await page.getByRole("button", { name: "Create API key" }).click();
       const dialog = page.locator("[role=dialog]");
       await dialog.waitFor({ state: "visible" });
-      await dialog.locator("input").first().fill("Cursor MCP");
+      await dialog.locator("input").first().fill("Coding assistant");
     },
     clip: { selector: "[role=dialog]" },
   },
 ];
 
 // The docs use light-mode screenshots only.
-export default shots.map((shot) => ({ themes: ["light"], ...shot }));
+export default shots.map((shot) => ({
+  themes: ["light"],
+  ...(shot.name.startsWith("admin/") &&
+    !shot.before && { before: freshServer }),
+  ...shot,
+}));

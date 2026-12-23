@@ -58,8 +58,10 @@ export default [
   },
   {
     name: "production/dashboard",
+    // The demo company (pnpm db:seed) has weeks of finished orders to chart.
+    account: "demo:elena",
     url: (seed) => `${ws(seed)}/production?tab=dashboard`,
-    ready: "Guide roller, coated",
+    ready: "Scrap by reason",
     viewport: VIEWPORT,
   },
   {

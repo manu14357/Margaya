@@ -2395,6 +2395,7 @@ const homeRisks = {
       .locator(
         'xpath=ancestor::*[.//*[contains(normalize-space(),"blocks 1 task")]][1]',
       );
+    await widget.evaluate((box) => box.scrollIntoView({ block: "center" }));
     await clipAround(this, [widget], 12);
   },
 };
@@ -2493,21 +2494,18 @@ const estimateSuggestion = {
         'xpath=ancestor::*[@data-slot="popover-popup" or @role="dialog" or @role="listbox"][1]',
       );
     await page.waitForTimeout(300);
+    // The list opens above or below its button, whichever has the room.
     const box = await popup.boundingBox();
-    const last = await page
-      .getByText(/5 days$/)
-      .first()
-      .boundingBox();
     const top = await button.boundingBox();
+    const x = Math.floor(Math.min(box.x, top.x) - 12);
+    const y = Math.floor(Math.min(box.y, top.y) - 12);
     this.clip = {
-      x: Math.floor(Math.min(box.x, top.x) - 12),
-      y: Math.floor(top.y - 12),
-      width: Math.ceil(
-        Math.max(box.x + box.width, top.x + top.width) -
-          Math.min(box.x, top.x) +
-          24,
+      x,
+      y,
+      width: Math.ceil(Math.max(box.x + box.width, top.x + top.width) - x + 12),
+      height: Math.ceil(
+        Math.max(box.y + box.height, top.y + top.height) - y + 12,
       ),
-      height: Math.ceil(last.y + last.height - top.y + 24),
     };
   },
   keepPointer: true,

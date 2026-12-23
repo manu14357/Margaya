@@ -25,6 +25,7 @@ const READY = {
   "production/settings": /Make serial numbers/,
   "maintenance/plans": /weekly check/,
   "maintenance/kpis": /Failure modes/,
+  "maintenance/oee": /Performance/,
   "maintenance/tools": /TL-000/,
   "maintenance/report-problem": /Send report/,
   "sales/quotes": /QT-000/,
@@ -67,7 +68,7 @@ export default [
     async (form, page) => {
       await form.getByRole("combobox").first().click();
       await page
-        .getByRole("option", { name: /^CP-200/ })
+        .getByRole("option", { name: /^Coolant pump CP-200/ })
         .first()
         .click();
       await form.getByLabel(/^Quantity/).fill("20");
@@ -106,6 +107,7 @@ export default [
   ),
   shot("maintenance/plans", "maintenance?tab=plans", "elena"),
   shot("maintenance/kpis", "maintenance?tab=kpis", "elena"),
+  shot("maintenance/oee", "maintenance?tab=oee", "elena"),
   shot("maintenance/tools", "maintenance?tab=tools", "elena"),
   shot("maintenance/report-problem", "maintenance/request", "amara", {
     viewport: { width: 1024, height: 1180 },

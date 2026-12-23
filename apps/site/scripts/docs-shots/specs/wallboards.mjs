@@ -353,6 +353,15 @@ const shots = [
     url: () =>
       `/dashboard/workspace/${demo.workspaceId}/project/${demo.project.id}/task/${demo.floorTask.id}`,
     ready: "Add photo",
+    // The large buttons come after the properties.
+    prepare: async (page) => {
+      await page
+        .getByText("Add photo")
+        .first()
+        .evaluate((element) => element.scrollIntoView({ block: "end" }));
+      await page.mouse.move(500, 600);
+      await page.mouse.wheel(0, 40);
+    },
     viewport: { width: 820, height: 1180 },
   },
 ];

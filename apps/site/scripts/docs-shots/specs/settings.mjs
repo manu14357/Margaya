@@ -14,7 +14,12 @@
  * picture, and the idle lock is only turned on in the shot's own browser.
  */
 
-import { DEMO_USERS, DEMO_WORKSPACE, signIn } from "../../press/seed-demo.mjs";
+import {
+  API_URL,
+  DEMO_USERS,
+  DEMO_WORKSPACE,
+  signIn,
+} from "../../press/seed-demo.mjs";
 
 await ensureSettings();
 
@@ -72,6 +77,7 @@ export default [
   },
   setting("settings/company-documents", "general", "Company details", {
     prepare: (page) => toTop(page, "Company details"),
+    viewport: { width: 1440, height: 1160 },
   }),
   setting("settings/checklist", "get-started", "Review who can do what"),
   setting("settings/checklist-owner", "get-started", "Review who can do what", {
@@ -154,6 +160,31 @@ export default [
     viewport: { width: 1440, height: 1100 },
   }),
   setting("settings/backups", "backups", "Back up now"),
+  setting("settings/restore-check", "backups", "Choose backup file", {
+    // Checks a backup of this workspace. Nothing is written by a check.
+    prepare: async (page, seed) => {
+      const api = page.context().request;
+      const rows = await (
+        await api.get(
+          `${API_URL}/api/workspace-backup?workspaceId=${seed.workspace.id}`,
+        )
+      ).json();
+      const backup = rows.items.find((row) => row.sizeBytes);
+      const file = await api.get(
+        `${API_URL}/api/task-export/${backup.id}/download`,
+      );
+      if (!file.ok()) throw new Error(`backup: ${file.status()}`);
+      await page.locator("input[type=file]").setInputFiles({
+        name: "studio-north-backup.zip",
+        mimeType: "application/zip",
+        buffer: await file.body(),
+      });
+      await page
+        .getByRole("button", { name: "Restore into new workspace" })
+        .waitFor({ timeout: 120_000 });
+      await toTop(page, "Restore a backup");
+    },
+  }),
   setting("settings/export-workspace", "exports", "Whole workspace", {
     prepare: async (page) => {
       await click(page, "button", "Export workspace");

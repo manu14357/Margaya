@@ -139,7 +139,7 @@ export default [
   }),
   screen("costing/exports", "costing?tab=exports", "Earlier exports"),
   screen("costing/settings", "costing?tab=settings", "Lock date"),
-  screen("costing/item-cost", `items/item/${demo.pump}?view=cost`, "Cost"),
+  screen("costing/item-cost", `items/item/${demo.roller}?view=cost`, "Cost"),
 
   // -------------------------------------------------------------- planning
   screen("planning/worklist", "planning?tab=worklist", "Create order"),
@@ -217,7 +217,11 @@ export default [
         const dialog = dialogOf(page);
         await dialog.getByRole("combobox").first().click();
         await click(page, "option", "Sofia Duarte");
-        await page.keyboard.press("Escape");
+        await page.waitForTimeout(500);
+        // Escape would close the dialog once the list is gone by itself.
+        if (await page.getByRole("option").first().isVisible()) {
+          await page.keyboard.press("Escape");
+        }
         await dialog.locator('input[type="date"]').fill("2027-01-29");
         await dialog.getByLabel("Note").fill("Before your first late shift.");
       },
@@ -277,6 +281,18 @@ export default [
   }),
   screen("quality/gauges", "quality?tab=gauges", "Digital caliper, 150 mm"),
   screen(
+    "quality/import-gauges",
+    "quality?tab=gauges",
+    "Digital caliper, 150 mm",
+    {
+      prepare: async (page) => {
+        await click(page, "button", "Import CSV");
+        await dialogOf(page).getByText("Download a template").waitFor();
+      },
+      clip: DIALOG,
+    },
+  ),
+  screen(
     "quality/gauge",
     `quality/gauges/${demo.calibratedGauge}`,
     "Calibration records",
@@ -330,7 +346,18 @@ export default [
     clip: DIALOG,
   }),
   setting("printing/pdf-layouts", "printing?tab=pdf", "Header text", {
-    prepare: (page) => page.waitForTimeout(3_000),
+    prepare: async (page) => {
+      // The browser's own PDF viewer draws the preview: without its toolbar.
+      const frame = page.locator("iframe[src^=blob]");
+      await frame.waitFor();
+      await frame.evaluate((element) => {
+        // A new frame, because only one that loads reads these options.
+        const bare = element.cloneNode();
+        bare.src = `${element.src}#toolbar=0&navpanes=0&view=FitH`;
+        element.replaceWith(bare);
+      });
+      await page.waitForTimeout(6_000);
+    },
   }),
   setting("signatures/settings", "signatures", "Change request releases"),
 
@@ -454,7 +481,6 @@ export default [
     clip: DIALOG,
   }),
   demoScreen("purchasing/requests", "purchasing?tab=requests", "Requests"),
-  demoScreen("purchasing/bills", "purchasing?tab=bills", "BILL-"),
   screen("purchasing/returns", "purchasing?tab=returns", "Brightwell"),
   demoScreen("purchasing/quotes", "purchasing?tab=quotes", "RFQ-"),
   screen("printing/print-label", `items/item/${demo.pump}`, "Drawing number", {

@@ -198,10 +198,27 @@ async function ensureItems({ press, id }) {
     if (cost?.unitCost) continue;
     await press.call("PUT", `/items/item/${item.id}/cost`, { unitCost });
   }
-  const pump = items.find((entry) => entry.name === "Pump housing, sealed");
-  const rollups = `/items/item/${pump.id}/cost-rollups`;
-  if (listOf(await press.get(rollups)).length === 0) {
-    await press.call("POST", rollups, { lotSize: 24 });
+  const rolledUp = (answer) =>
+    listOf(answer).some((entry) => entry.materialMinor > 0);
+  for (const name of ["Pump housing, sealed", "Guide roller, coated"]) {
+    const item = items.find((entry) => entry.name === name);
+    const rollups = `/items/item/${item.id}/cost-rollups`;
+    if (rolledUp(await press.get(rollups))) continue;
+    // What one of each bought part costs is typed in before the roll-up.
+    const parts = [
+      ["Roller tube, steel 60 mm", 1420],
+      ["Coating compound", 960],
+      ["End cap, 60 mm", 115],
+      ["Pump housing casting", 3850],
+      ["Shaft seal kit, 32 mm", 630],
+    ];
+    await press.call("POST", rollups, {
+      lotSize: 24,
+      assumedCosts: parts.map(([part, unitCostMinor]) => ({
+        itemId: items.find((entry) => entry.name === part).id,
+        unitCostMinor,
+      })),
+    });
   }
   return {};
 }

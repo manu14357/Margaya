@@ -783,10 +783,10 @@ const section = (title, pad = 16) => ({
   selector: `xpath=//h2[normalize-space()="${title}"]/ancestor::section[1]`,
   pad,
 });
-// Settings content is 720px wide, centred in the 1440px viewport.
-const SETTINGS_COLUMN = { x: 500, width: 752 };
+// Settings content is 768px wide and starts right of the settings menu.
+const SETTINGS_COLUMN = { x: 320, width: 800 };
 const TALL = { width: 1440, height: 1800 };
-const VERY_TALL = { width: 1440, height: 2600 };
+const VERY_TALL = { width: 1440, height: 3600 };
 const dialog = (text, pad = 0) => ({
   selector: `[role=dialog]:has-text("${text}")`,
   pad,

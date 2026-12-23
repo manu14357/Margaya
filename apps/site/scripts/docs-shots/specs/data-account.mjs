@@ -342,6 +342,51 @@ async function ensureSandbox() {
 export const demo = await ensureDataDemo();
 const sandbox = await ensureSandbox();
 
+/**
+ * The fictional endpoints never answer, so after a while every delivery of
+ * the seeded work is a timeout. The list shows a usual mix instead: the
+ * newest one is tried again, the test failed and the rest arrived.
+ */
+async function someDeliveries(page) {
+  await page.route(
+    (url) => /^\/api\/webhook\/[^/]+\/deliveries$/.test(url.pathname),
+    async (route) => {
+      const response = await route.fetch({
+        url: `${route.request().url().split("?")[0]}?limit=100`,
+      });
+      const { items } = await response.json();
+      const events = items.filter((item) => item.event !== "webhook.ping");
+      const ping = items.find((item) => item.event === "webhook.ping") ?? {
+        ...events[0],
+        event: "webhook.ping",
+        summary: "webhook.ping",
+        status: "failed",
+        trigger: "test",
+        attemptCount: 1,
+        maxAttempts: 1,
+      };
+      const arrived = (item, index) => ({
+        ...item,
+        status: "succeeded",
+        attemptCount: 1,
+        nextAttemptAt: null,
+        responseStatus: 200,
+        error: null,
+        durationMs: 84 + ((index * 37) % 120),
+        completedAt: item.createdAt,
+      });
+      const [first, ...others] = events.slice(0, 7);
+      await route.fulfill({
+        response,
+        json: {
+          items: [first, ...others.map(arrived), ping],
+          nextCursor: null,
+        },
+      });
+    },
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Sample import files (fictional Studio North work).
 
@@ -1292,8 +1337,14 @@ export default [
   shot({
     name: "data/audit-log-details",
     url: "/dashboard/settings/workspace/audit-log",
-    ready: "Changed workspace settings",
+    ready: "Export CSV",
     prepare: async (page) => {
+      // The entry is some pages down by now, so show only its kind.
+      await page
+        .getByRole("combobox")
+        .filter({ hasText: "All actions" })
+        .click();
+      await page.getByRole("option", { name: "Workspace settings" }).click();
       await page
         .locator("tr", { hasText: "Changed workspace settings" })
         .first()
@@ -1336,6 +1387,7 @@ export default [
     url: () =>
       `/dashboard/settings/workspace/webhooks/${demo.webhookIds["Release notifier"]}`,
     ready: "webhook.ping",
+    before: someDeliveries,
     clip: { selector: PAGE, pad: 0 },
     viewport: { width: 1440, height: 620 },
   }),
@@ -1344,6 +1396,7 @@ export default [
     url: () =>
       `/dashboard/settings/workspace/webhooks/${demo.webhookIds["Release notifier"]}`,
     ready: "webhook.ping",
+    before: someDeliveries,
     prepare: async (page) => {
       await page.getByText("webhook.ping").last().click();
       await page.getByRole("dialog").getByText("Request headers").waitFor();
@@ -1559,7 +1612,8 @@ export default [
       const request = page.context().request;
       const path = `${API_URL}/api/workspace/${seed.workspace.id}/settings`;
       const saved = await request.patch(path, {
-        data: { holidays: ["2026-12-24", "2026-12-25", "2026-12-31"] },
+        // Far enough ahead to leave the plant's schedule as it is.
+        data: { holidays: ["2027-05-01", "2027-12-24", "2027-12-25"] },
         headers: { Origin: CLIENT_URL },
       });
       if (!saved.ok()) throw new Error(`Holidays: ${saved.status()}`);
@@ -1571,7 +1625,7 @@ export default [
       const holidays = page.locator(
         "[data-slot=settings-row]:has(#workspace-holiday-date)",
       );
-      await holidays.getByText("Dec 31, 2026").waitFor();
+      await holidays.getByText("Dec 25, 2027").waitFor();
       await days.scrollIntoViewIfNeeded();
       const top = await days.boundingBox();
       const bottom = await holidays.boundingBox();
@@ -1630,7 +1684,44 @@ export default [
     name: "account/notify-me-about",
     url: "/dashboard/settings/account/notifications",
     ready: "Notify me about",
-    clip: { selector: section("Notify me about"), pad: 12 },
+    // The task events only; the modules below have a picture of their own.
+    prepare: async function (page) {
+      const box = await page
+        .locator(section("Notify me about"))
+        .first()
+        .boundingBox();
+      const modules = await page
+        .getByText("Modules", { exact: true })
+        .last()
+        .boundingBox();
+      this.clip = {
+        x: Math.floor(box.x - 12),
+        y: Math.floor(box.y - 12),
+        width: Math.ceil(box.width + 24),
+        height: Math.ceil(modules.y - box.y - 6),
+      };
+    },
+    viewport: TALL,
+  }),
+  shot({
+    name: "account/module-notices",
+    url: "/dashboard/settings/account/notifications",
+    ready: "Notify me about",
+    prepare: async (page) => {
+      // The modules follow the task events, so mark them for the clip.
+      const title = page.getByText("Modules", { exact: true }).last();
+      await title.waitFor();
+      await title.evaluate((element) => {
+        let box = element.parentElement;
+        while (box && box.querySelectorAll("[role=switch]").length < 2) {
+          box = box.parentElement;
+        }
+        box.setAttribute("data-docs-shot", "modules");
+        box.scrollIntoView({ block: "center" });
+      });
+    },
+    clip: { selector: "[data-docs-shot=modules]", pad: 12 },
+    viewport: TALL,
   }),
   shot({
     name: "account/delivery-channels",

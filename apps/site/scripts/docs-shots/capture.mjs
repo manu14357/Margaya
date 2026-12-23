@@ -273,6 +273,9 @@ async function captureShot(browser, states, seed, shot) {
     deviceScaleFactor: SCALE,
     colorScheme: theme,
     locale: "en-US",
+    // The sites of the demo workspaces work in UTC. The browser does too, or
+    // "today" would be another day on the pages that show a site's own time.
+    timezoneId: "UTC",
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
@@ -293,17 +296,26 @@ async function captureShot(browser, states, seed, shot) {
     }, theme);
     if (shot.before) await shot.before(page, seed);
     const url = typeof shot.url === "function" ? shot.url(seed) : shot.url;
-    await page.goto(new URL(url, CLIENT_URL).href, {
-      waitUntil: "domcontentloaded",
-      timeout: 120_000,
+    const open = async (timeout) => {
+      await page.goto(new URL(url, CLIENT_URL).href, {
+        waitUntil: "domcontentloaded",
+        timeout: 120_000,
+      });
+      await page.addStyleTag({ content: HIDE });
+      if (shot.ready) {
+        await page
+          .getByText(shot.ready)
+          .first()
+          .waitFor({ state: "visible", timeout });
+      }
+    };
+    // A page that hangs while it starts is opened once more.
+    await open(45_000).catch((error) => {
+      console.log(
+        `  ${shot.name}: opened again (${error.message.split("\n")[0]})`,
+      );
+      return open(120_000);
     });
-    await page.addStyleTag({ content: HIDE });
-    if (shot.ready) {
-      await page
-        .getByText(shot.ready)
-        .first()
-        .waitFor({ state: "visible", timeout: 120_000 });
-    }
     await settle(page);
     if (shot.prepare) {
       await shot.prepare(page, seed);
@@ -343,6 +355,18 @@ async function captureShot(browser, states, seed, shot) {
   }
 }
 
+/** Windows refuses a file for a moment while a virus scanner reads it. */
+async function patiently(action) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return action();
+    } catch (error) {
+      if (attempt >= 20) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+}
+
 /**
  * Upserts entries into manifest.json. Several agents may capture at once, so
  * the read-modify-write runs under a lock directory (mkdir is atomic).
@@ -365,7 +389,7 @@ async function upsertManifest(entries) {
   }
   try {
     const manifest = existsSync(MANIFEST)
-      ? JSON.parse(readFileSync(MANIFEST, "utf8"))
+      ? JSON.parse(await patiently(() => readFileSync(MANIFEST, "utf8")))
       : {};
     const shots = { ...(manifest.shots ?? {}), ...entries };
     const sorted = Object.fromEntries(
@@ -378,7 +402,8 @@ async function upsertManifest(entries) {
         "Docs screenshots: real Margaya UI with fictional Studio North data, captured by apps/site/scripts/docs-shots/capture.mjs. Light mode only. Sizes are CSS pixels; the files are twice that.",
       shots: sorted,
     };
-    writeFileSync(MANIFEST, `${JSON.stringify(next, null, "\t")}\n`);
+    const text = `${JSON.stringify(next, null, "\t")}\n`;
+    await patiently(() => writeFileSync(MANIFEST, text));
   } finally {
     rmSync(lock, { recursive: true, force: true });
   }
@@ -420,7 +445,7 @@ try {
       );
       const { buffer, format } = await encode(png, size);
       const file = path.join(OUT, `${shot.name}-light.${format}`);
-      writeFileSync(file, buffer);
+      await patiently(() => writeFileSync(file, buffer));
       console.log(
         `  ${path.relative(SITE, file)}  ${size.width}x${size.height}  ${(buffer.length / 1024).toFixed(0)} KB`,
       );
