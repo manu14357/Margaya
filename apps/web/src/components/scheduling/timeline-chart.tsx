@@ -304,10 +304,11 @@ function Shading({ lane, label }: { lane: Lane; label: ChartLabels }) {
           <span className="sr-only">{label.busy}</span>
         </span>
       ))}
-      {lane.closures.map(({ key, left, width, kind, order }) => {
-        const text =
-          (kind === "down" ? label.down : label.maintenance) +
-          (order ? ` · ${order.number}` : "");
+      {lane.closures.map(({ key, left, width, kind, orders }) => {
+        const text = [
+          kind === "down" ? label.down : label.maintenance,
+          ...orders,
+        ].join(" · ");
         return (
           <span
             key={key}

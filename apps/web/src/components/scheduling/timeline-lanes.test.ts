@@ -65,6 +65,41 @@ describe("the rows of the timeline", () => {
     expect(weld?.bars).toEqual([]);
   });
 
+  it("draws closures at the same time as one stretch", () => {
+    const closure = (
+      start: string,
+      end: string,
+      kind: string,
+      mo?: string,
+    ) => ({
+      start: `2026-12-${start}:00:00.000Z`,
+      end: `2026-12-${end}:00:00.000Z`,
+      kind,
+      order: mo ? { id: mo, number: mo } : null,
+    });
+    const [saw] = plan.workCenters;
+    const [lane] = centerLanes(
+      {
+        ...plan,
+        workCenters: [
+          {
+            ...saw,
+            closures: [
+              closure("16T08", "17T00", "maintenance", "MO-1"),
+              closure("16T06", "16T20", "down"),
+              closure("17T06", "17T08", "maintenance", "MO-2"),
+            ],
+          },
+        ],
+      } as unknown as SchedulePlan,
+      scale,
+    );
+    expect(lane?.closures.map(({ kind, orders }) => [kind, orders])).toEqual([
+      ["down", ["MO-1"]],
+      ["maintenance", ["MO-2"]],
+    ]);
+  });
+
   it("never draws a bar too small to press, and says what room is left", () => {
     const bars = centerLanes(plan, scale)[0]?.bars ?? [];
     const short = bars.find(({ id }) => id === "a");

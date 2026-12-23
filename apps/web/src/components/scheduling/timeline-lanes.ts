@@ -36,7 +36,8 @@ export type LaneBar = Span & {
 type Shade = Placed & { key: string };
 export type Closure = Shade & {
   kind: PlanWorkCenter["closures"][number]["kind"];
-  order: PlanWorkCenter["closures"][number]["order"];
+  /** The numbers of the maintenance orders behind it. */
+  orders: string[];
 };
 
 export type Lane = {
@@ -145,6 +146,29 @@ function groupBy<T>(list: readonly T[], key: (one: T) => string) {
 const orderMap = (plan: SchedulePlan) =>
   new Map(plan.orders.map((order) => [order.id, order]));
 
+/**
+ * Closures at the same time are one stretch: a machine that is down with its
+ * repair order open would otherwise show two names on top of each other.
+ */
+function joinedClosures(closures: PlanWorkCenter["closures"]) {
+  const joined: (Span & Pick<Closure, "kind" | "orders">)[] = [];
+  const sorted = closures
+    .map((one) => ({ ...spanOf(one), kind: one.kind, order: one.order }))
+    .sort((a, b) => a.start - b.start);
+  for (const { start, end, kind, order } of sorted) {
+    const last = joined.at(-1);
+    if (!last || start >= last.end) {
+      joined.push({ start, end, kind, orders: order ? [order.number] : [] });
+      continue;
+    }
+    last.end = Math.max(last.end, end);
+    if (kind === "down") last.kind = kind;
+    if (order && !last.orders.includes(order.number))
+      last.orders.push(order.number);
+  }
+  return joined;
+}
+
 /** A row for every work center, idle ones too: an empty row is free time. */
 export function centerLanes(
   plan: SchedulePlan,
@@ -158,19 +182,14 @@ export function centerLanes(
     workCenter,
     ...barsOf(at.get(workCenter.id) ?? [], orders, scale, search),
     closed: shades(closedSpans(workCenter.windows.map(spanOf), scale), scale),
-    closures: workCenter.closures.flatMap((closure, index) => {
-      const placed = place(spanOf(closure), scale);
-      return placed
-        ? [
-            {
-              ...placed,
-              key: `${index}`,
-              kind: closure.kind,
-              order: closure.order,
-            },
-          ]
-        : [];
-    }),
+    closures: joinedClosures(workCenter.closures).flatMap(
+      ({ kind, orders: numbers, ...span }, index) => {
+        const placed = place(span, scale);
+        return placed
+          ? [{ ...placed, key: `${index}`, kind, orders: numbers }]
+          : [];
+      },
+    ),
     busy: shades(workCenter.busy.map(spanOf), scale),
   }));
 }
