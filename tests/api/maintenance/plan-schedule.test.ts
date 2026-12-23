@@ -36,6 +36,19 @@ describe("plan anchors", () => {
     expect(initialAnchor(rule, "2026-12-07", "2026-12-08")).toBe("2026-12-08");
   });
 
+  it("moves a start date to the first weekday the plan is for", () => {
+    const rule = {
+      frequency: "weekly" as const,
+      interval: 1,
+      weekdays: [2, 5],
+      skipNonWorkingDays: false,
+    };
+    // Thursday to Friday, Saturday to Tuesday; a Tuesday stays.
+    expect(initialAnchor(rule, "2026-12-07", "2026-12-24")).toBe("2026-12-25");
+    expect(initialAnchor(rule, "2026-12-07", "2026-12-26")).toBe("2026-12-29");
+    expect(initialAnchor(rule, "2026-12-07", "2026-12-29")).toBe("2026-12-29");
+  });
+
   it("quarterly is every three months", () => {
     const rule = {
       frequency: "quarterly" as const,

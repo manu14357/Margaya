@@ -48,6 +48,7 @@ import {
   dueOccurrences,
   initialAnchor,
   landingOnOrAfter,
+  onPlanWeekday,
   type PlanRule,
   planProblem,
   ruleChanges,
@@ -543,7 +544,7 @@ export async function updatePlan(
         .from(maintenanceOrderTable)
         .where(eq(maintenanceOrderTable.planId, current.id));
       const anchorDate =
-        input.startDate ??
+        (input.startDate && onPlanWeekday(merged, input.startDate)) ??
         (changed.includes("frequency")
           ? initialAnchor(merged, today)
           : locked.anchorDate);

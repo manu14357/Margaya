@@ -268,15 +268,15 @@ export function KpisTab({ workspaceId }: { workspaceId: string }) {
                 value={String(kpis.data.open.total)}
               />
               <Tile
-                label={t("maintenance:kpis.overdue")}
+                label={t("maintenance:kpis.preventiveOverdue")}
                 value={String(kpis.data.backlog.overdue)}
               />
               <Tile
-                label={t("maintenance:kpis.dueToday")}
+                label={t("maintenance:kpis.preventiveDueToday")}
                 value={String(kpis.data.backlog.dueToday)}
               />
               <Tile
-                label={t("maintenance:kpis.dueSoon")}
+                label={t("maintenance:kpis.preventiveDueSoon")}
                 value={String(kpis.data.backlog.dueSoon)}
               />
             </div>
