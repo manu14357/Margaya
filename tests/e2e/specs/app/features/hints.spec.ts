@@ -31,6 +31,10 @@ test.describe("on a project", () => {
     await page.goto(projectPath(seed.projects.web.id, "board"));
     await expect(bulb(page)).toHaveAttribute("aria-pressed", "false");
     await expect(markers(page)).toHaveCount(0);
+    // The columns bring the last control a hint points at.
+    await expect(
+      page.locator('[data-tip="board.addTask"]').first(),
+    ).toBeVisible();
 
     await bulb(page).click();
     await expect(bulb(page)).toHaveAttribute("aria-pressed", "true");
@@ -88,8 +92,10 @@ test.describe("on a project", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(projectPath(seed.projects.web.id, "board"));
     // On a tight bar the unlit bulb waits in More.
+    const more = page.locator('[data-slot="top-bar-more"]');
+    await expect(bulb(page).or(more).first()).toBeVisible();
     if (!(await bulb(page).isVisible())) {
-      await page.getByRole("button", { name: "More", exact: true }).click();
+      await more.click();
       await page
         .getByRole("menuitem", { name: "Show hints for this screen" })
         .click();
