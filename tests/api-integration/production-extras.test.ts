@@ -415,6 +415,26 @@ describe("operation batches", () => {
     const cut = analysis.operations.find((op: Json) => op.name === "Cut");
     expect(cut?.count).toBe(2);
     expect(JSON.stringify(analysis)).not.toMatch(/cost|rate|price/i);
+
+    // A machine that ran an hour, with somebody there for a part of it.
+    const { id: _, ...entry } = early as NonNullable<typeof early>;
+    await db.insert(timeEntryTable).values({
+      ...entry,
+      userId: null,
+      workKind: "machine",
+      endTime: new Date(entry.startTime.getTime() + 3_600_000),
+      duration: 3600,
+    });
+    const again = await ok(
+      await s.request(
+        operator,
+        "GET",
+        `/production/${s.workspaceId}/analysis/time?days=30`,
+      ),
+    );
+    const ran = again.operations.find((op: Json) => op.name === "Cut");
+    expect(ran.box.max).toBe(60);
+    expect(ran.actualTotal).toBeCloseTo(60 + (late?.duration ?? 0) / 60, 1);
   });
 
   it("holds a batch to the same checks as a start on the floor", async () => {
