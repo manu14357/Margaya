@@ -37,6 +37,7 @@ const MODULES = [
 /** Work pages whose tabs are screens of their own, with shared hints. */
 const TABBED: readonly [string, string][] = [
   [`${WS}/my-work`, "myWork"],
+  [`${WS}/analytics`, "analytics"],
   [`${WS}/archives`, "archives"],
   [`${WS}/profile/${ID}`, "profile"],
 ];
@@ -106,7 +107,6 @@ const PAGES: readonly [string, string][] = [
   [WS, "home"],
   [`${WS}/agents`, "agents"],
   [`${WS}/ai`, "ask"],
-  [`${WS}/analytics`, "analytics"],
   [`${WS}/drafts`, "drafts"],
   [`${WS}/files`, "files"],
   [`${WS}/search`, "search"],

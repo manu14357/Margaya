@@ -91,6 +91,19 @@ function spill(element: HTMLElement | null) {
 }
 
 /**
+ * On touch a 24px button answers in a 44px area: 10px past its own edge, so
+ * 4px past the actions' 6px of padding. Nobody sees it, so it is no overflow.
+ */
+const TOUCH_REACH = 4;
+
+function touchReach() {
+  return typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)")?.matches
+    ? TOUCH_REACH
+    : 0;
+}
+
+/**
  * How far a cluster's children reach past either of its edges, in px. A
  * cluster that packs its children at the end (`justify-content: flex-end`)
  * spills over its start edge, which `scrollWidth` never counts: the actions
@@ -203,7 +216,7 @@ export function useMeasuredTopBarDensity() {
     const overflow = Math.max(
       spill(bar),
       spill(place),
-      spill(trailing),
+      spill(trailing) - touchReach(),
       childrenSpill(trailing),
       clusterOverflow(bar, trailing),
       // Only a full bar has a denser layout that frees room for the place;

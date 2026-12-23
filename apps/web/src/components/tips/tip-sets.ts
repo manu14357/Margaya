@@ -25,7 +25,7 @@ export const ANCHOR_NAMES: Record<string, string> = {
   "page.apps": "tips:names.app",
   "page.editor": "tips:names.editor",
   "home.widgets": "tips:names.widgets",
-  "analytics.tabs": "tips:names.sections",
+  "inbox.toolbar": "tips:names.inboxToolbar",
   "views.tabs": "tips:names.views",
   "settings.heading": "tips:names.page",
   "settings.search": "tips:names.settingsSearch",
@@ -79,7 +79,10 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
     { anchor: "home.widgets", text: "tips:sets.home.widgets" },
   ],
   myWork: [{ anchor: "page.tabs", text: "tips:sets.myWork.tabs" }],
-  inbox: [{ anchor: "page.tabs", text: "tips:sets.inbox.tabs" }],
+  inbox: [
+    { anchor: "page.title", text: "tips:sets.inbox.tabs" },
+    { anchor: "inbox.toolbar", text: "tips:sets.inbox.toolbar" },
+  ],
   projects: [
     { anchor: "page.title", text: "tips:sets.projects.screen" },
     { anchor: "page.primary", text: "tips:sets.projects.new" },
@@ -830,7 +833,7 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
   ],
   analytics: [
     { anchor: "page.title", text: "tips:sets.analytics.screen" },
-    { anchor: "analytics.tabs", text: "tips:sets.analytics.tabs" },
+    { anchor: "page.tabs", text: "tips:sets.analytics.tabs" },
   ],
   agents: [
     { anchor: "page.tab.agents", text: "tips:sets.agents.tab" },

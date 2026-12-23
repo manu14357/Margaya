@@ -368,6 +368,7 @@ export default function AssetsPage({ workspaceId }: { workspaceId: string }) {
                   variant="outline"
                   size="xs"
                   className="gap-1"
+                  data-tip="page.primary"
                   onClick={() => setCreating(true)}
                 >
                   <Plus className="size-3" />
@@ -401,7 +402,10 @@ export default function AssetsPage({ workspaceId }: { workspaceId: string }) {
               </ToggleGroup>
               {view === "list" && (
                 <>
-                  <div className="relative w-full min-[480px]:w-56">
+                  <div
+                    className="relative w-full min-[480px]:w-56"
+                    data-tip="page.search"
+                  >
                     <Search className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 z-10 size-3.5 text-muted-foreground" />
                     <Input
                       type="search"

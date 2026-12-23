@@ -88,7 +88,10 @@ export default function InboxHeader({
   const { t } = useTranslation();
 
   return (
-    <div className="flex h-10 shrink-0 items-center gap-1 border-border border-b px-2 pointer-coarse:h-11">
+    <div
+      className="flex h-10 shrink-0 items-center gap-1 border-border border-b px-2 pointer-coarse:h-11"
+      data-tip="inbox.toolbar"
+    >
       <Tabs
         value={tab}
         onValueChange={(value) => onTabChange(value as InboxTab)}
