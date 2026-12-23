@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { CollapsibleProperties } from "@/components/record-page/collapsible-properties";
 import { HttpError } from "@/lib/http-error";
 import type { QualityTab } from "./quality-sections";
 import {
@@ -80,7 +81,7 @@ export function QualityRecordFrame<T>({
   );
 }
 
-/** A record page's body: header, properties beside (or above) the sections. */
+/** A record page's body: header, properties beside (or folded above) the sections. */
 export function QualityRecordBody({
   header,
   properties,
@@ -95,7 +96,7 @@ export function QualityRecordBody({
       {header}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-0 lg:order-2">
-          {properties}
+          <CollapsibleProperties>{properties}</CollapsibleProperties>
         </aside>
         <div className="flex min-w-0 flex-col gap-8 lg:order-1">{children}</div>
       </div>

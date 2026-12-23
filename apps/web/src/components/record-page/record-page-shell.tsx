@@ -14,12 +14,13 @@ import {
   MenuTrigger,
 } from "@/components/ui/menu";
 import { cn } from "@/lib/cn";
+import { CollapsibleProperties } from "./collapsible-properties";
 
 // The one page layout of app records (items first, documents later): the
 // shell's top bar (back, one primary action, "More actions"), a header with
 // picture, number, revision switcher, status badges and title, content tabs,
-// and a properties aside: beside the content when there is room, first on
-// narrow screens. The app sidebar is the only left panel, so a record's
+// and a properties aside: beside the content when there is room, folded
+// above it on narrow screens. The app sidebar is the only left panel, so a record's
 // structure is a tab of its page, never a second sidebar.
 //
 // The shell holds no data: the record page passes its parts in.
@@ -76,7 +77,7 @@ export type RecordPageShellProps = {
   onTabChange: (value: string) => void;
   /** The open tab's content. */
   children: ReactNode;
-  /** The properties aside (a `PropertyPanel`); first on phones. */
+  /** The properties aside (a `PropertyPanel`); folded above on phones. */
   properties?: ReactNode;
 };
 
@@ -247,14 +248,16 @@ export function RecordPageShell({
                   aria-label={t("records:page.properties")}
                   className="@4xl/record:sticky @4xl/record:top-0 @4xl/record:order-2 min-w-0"
                 >
-                  {properties}
+                  <CollapsibleProperties within="record">
+                    {properties}
+                  </CollapsibleProperties>
                 </aside>
               )}
               <div className="@4xl/record:order-1 flex min-w-0 flex-col gap-4">
                 <ViewTabs
                   label={t("records:page.sections")}
                   value={tab}
-                  className="-mx-1"
+                  className="sticky top-0 z-10 -mx-1"
                   tabs={tabs.map((item) => ({
                     value: item.value,
                     label: item.label,

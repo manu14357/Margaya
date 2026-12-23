@@ -11,6 +11,7 @@ import {
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import { CollapsibleProperties } from "@/components/record-page/collapsible-properties";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -601,7 +602,7 @@ export function RecordLayout({
               lead && "lg:row-span-2",
             )}
           >
-            {aside}
+            <CollapsibleProperties>{aside}</CollapsibleProperties>
           </aside>
         )}
         <div className="min-w-0 space-y-6 lg:col-start-1">{children}</div>

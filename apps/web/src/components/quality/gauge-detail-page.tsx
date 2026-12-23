@@ -19,6 +19,7 @@ import { DownloadPdfMenuItem } from "@/components/pdf/download-pdf-button";
 import { useLabelPrinting } from "@/components/printing/print-label-button";
 import ProjectMemberPicker from "@/components/project/project-member-picker";
 import { RecordFiles } from "@/components/record-page";
+import { CollapsibleProperties } from "@/components/record-page/collapsible-properties";
 import { RecordSignatures } from "@/components/signatures/record-signatures";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -331,11 +332,13 @@ function GaugeView({
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
             <aside className="min-w-0 lg:sticky lg:top-0 lg:order-2">
-              <GaugeProperties
-                workspaceId={workspaceId}
-                gauge={gauge}
-                canEdit={canEdit}
-              />
+              <CollapsibleProperties>
+                <GaugeProperties
+                  workspaceId={workspaceId}
+                  gauge={gauge}
+                  canEdit={canEdit}
+                />
+              </CollapsibleProperties>
             </aside>
             <div className="flex min-w-0 flex-col gap-8 lg:order-1">
               {retired && (
