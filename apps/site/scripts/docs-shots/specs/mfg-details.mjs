@@ -507,10 +507,10 @@ export default [
   ),
 
   // ----------------------------------------------------------- module help
-  screen("module-help/intro-card", "quality", "Coating too thin", {
+  screen("module-help/intro-card", "costing", "Website relaunch", {
     prepare: lightBulb,
   }),
-  screen("module-help/glossary", "quality", "Coating too thin", {
+  screen("module-help/glossary", "costing", "Website relaunch", {
     prepare: async (page) => {
       await lightBulb(page);
       await click(page, "button", "Glossary");

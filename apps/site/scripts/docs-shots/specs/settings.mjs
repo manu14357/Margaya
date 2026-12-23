@@ -122,6 +122,7 @@ export default [
         .first()
         .waitFor();
       await page.waitForTimeout(400);
+      await toTop(page, "Who can do what");
     },
   }),
   setting("settings/sign-in-security", "sign-in-security", "Email domains"),
@@ -185,7 +186,7 @@ export default [
     clip: DIALOG,
   }),
   setting("ai/skills", "ai-skills", "Release notes", { before: aiOn }),
-  setting("ai/memory", "ai-memory", "Answer me in short bullet points.", {
+  setting("ai/memory", "ai-memory", "We write dates as day month year", {
     before: aiOn,
   }),
 ];
