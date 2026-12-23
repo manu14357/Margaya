@@ -30,12 +30,15 @@ type SignInFormProps = {
   defaultEmail?: string;
   /** Offer the forgotten-password link (password sign-in and SMTP are on). */
   showForgotPassword?: boolean;
+  /** The password was right and a two-factor code is asked for (or not). */
+  onCodeStep?: (active: boolean) => void;
 };
 
 export function SignInForm({
   onSuccess,
   defaultEmail,
   showForgotPassword = false,
+  onCodeStep,
 }: SignInFormProps) {
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
@@ -90,6 +93,7 @@ export function SignInForm({
         result.data.twoFactorRedirect
       ) {
         setNeedsCode(true);
+        onCodeStep?.(true);
         return;
       }
 
@@ -117,6 +121,7 @@ export function SignInForm({
         }}
         onBack={() => {
           setNeedsCode(false);
+          onCodeStep?.(false);
           form.setValue("password", "");
         }}
       />

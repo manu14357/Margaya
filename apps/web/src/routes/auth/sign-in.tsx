@@ -63,6 +63,9 @@ function SignIn() {
   // With email codes on, password sign-in is one click away: accounts with
   // two-factor (and admins under a required provider) sign in that way.
   const [usePassword, setUsePassword] = useState(false);
+  // The password was right and a code is asked for: the other ways in, and
+  // creating an account, would only distract from it.
+  const [codeStep, setCodeStep] = useState(false);
   const providerName = (
     provider: "github" | "google" | "discord" | "custom",
   ) =>
@@ -391,9 +394,11 @@ function SignIn() {
       <AuthLayout
         title={signInTitle}
         subtitle={
-          invitationId
-            ? t("auth:signIn.invitationSubtitle")
-            : t("auth:signIn.subtitle")
+          codeStep
+            ? t("auth:signIn.codeSubtitle")
+            : invitationId
+              ? t("auth:signIn.invitationSubtitle")
+              : t("auth:signIn.subtitle")
         }
       >
         <div>
@@ -432,7 +437,7 @@ function SignIn() {
           {/* The desktop app: signing in through the browser works with every
               method the server offers, and the browser hands the session
               back to the app (PKCE and the app's own link). */}
-          {desktopSignIn && (
+          {desktopSignIn && !codeStep && (
             <>
               <div className="space-y-2">
                 <Button
@@ -468,169 +473,172 @@ function SignIn() {
             config?.hasDiscordSignIn ||
             config?.hasCustomOAuth ||
             config?.hasSamlSignIn ||
-            (config?.hasGuestAccess && !invitationId)) && (
-            <>
-              <div className="space-y-3">
-                {config?.hasGoogleSignIn && (
-                  <div className="relative">
-                    <Button
-                      variant="outline"
-                      onClick={handleSignInGoogle}
-                      disabled={isGoogleLoading || providerCaptchaPending}
-                      className={cn(
-                        "w-full",
-                        lastLoginMethod === "google" && "border-primary/50!",
-                      )}
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        className="w-5 h-5 mr-2"
-                        aria-label={t("auth:providers.google")}
+            (config?.hasGuestAccess && !invitationId)) &&
+            !codeStep && (
+              <>
+                <div className="space-y-3">
+                  {config?.hasGoogleSignIn && (
+                    <div className="relative">
+                      <Button
+                        variant="outline"
+                        onClick={handleSignInGoogle}
+                        disabled={isGoogleLoading || providerCaptchaPending}
+                        className={cn(
+                          "w-full",
+                          lastLoginMethod === "google" && "border-primary/50!",
+                        )}
                       >
-                        <title>Google</title>
-                        <path
-                          d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          className="w-5 h-5 mr-2"
+                          aria-label={t("auth:providers.google")}
+                        >
+                          <title>Google</title>
+                          <path
+                            d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                        {isGoogleLoading
+                          ? t("auth:signIn.signingIn")
+                          : t("auth:signIn.continueWithGoogle")}
+                      </Button>
+                      {lastLoginMethod === "google" && (
+                        <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
+                          {t("auth:signIn.lastUsed")}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {config?.hasGithubSignIn && (
+                    <div className="relative">
+                      <Button
+                        variant="outline"
+                        onClick={handleSignInGithub}
+                        disabled={isGithubLoading || providerCaptchaPending}
+                        className={cn(
+                          "w-full",
+                          lastLoginMethod === "github" && "border-primary/50!",
+                        )}
+                      >
+                        <GithubIcon className="w-5 h-5 mr-2" />
+                        {isGithubLoading
+                          ? t("auth:signIn.signingIn")
+                          : t("auth:signIn.continueWithGithub")}
+                      </Button>
+                      {lastLoginMethod === "github" && (
+                        <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
+                          {t("auth:signIn.lastUsed")}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {config?.hasDiscordSignIn && (
+                    <div className="relative">
+                      <Button
+                        variant="outline"
+                        onClick={handleSignInDiscord}
+                        disabled={isDiscordLoading || providerCaptchaPending}
+                        className={cn(
+                          "w-full",
+                          lastLoginMethod === "discord" && "border-primary/50!",
+                        )}
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          className="w-5 h-5 mr-2"
                           fill="currentColor"
-                        />
-                      </svg>
-                      {isGoogleLoading
-                        ? t("auth:signIn.signingIn")
-                        : t("auth:signIn.continueWithGoogle")}
-                    </Button>
-                    {lastLoginMethod === "google" && (
-                      <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
-                        {t("auth:signIn.lastUsed")}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {config?.hasGithubSignIn && (
-                  <div className="relative">
-                    <Button
-                      variant="outline"
-                      onClick={handleSignInGithub}
-                      disabled={isGithubLoading || providerCaptchaPending}
-                      className={cn(
-                        "w-full",
-                        lastLoginMethod === "github" && "border-primary/50!",
+                          aria-label={t("auth:providers.discord")}
+                        >
+                          <title>Discord</title>
+                          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z" />
+                        </svg>
+                        {isDiscordLoading
+                          ? t("auth:signIn.signingIn")
+                          : t("auth:signIn.continueWithDiscord")}
+                      </Button>
+                      {lastLoginMethod === "discord" && (
+                        <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
+                          {t("auth:signIn.lastUsed")}
+                        </span>
                       )}
-                    >
-                      <GithubIcon className="w-5 h-5 mr-2" />
-                      {isGithubLoading
-                        ? t("auth:signIn.signingIn")
-                        : t("auth:signIn.continueWithGithub")}
-                    </Button>
-                    {lastLoginMethod === "github" && (
-                      <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
-                        {t("auth:signIn.lastUsed")}
-                      </span>
-                    )}
-                  </div>
-                )}
+                    </div>
+                  )}
 
-                {config?.hasDiscordSignIn && (
-                  <div className="relative">
-                    <Button
-                      variant="outline"
-                      onClick={handleSignInDiscord}
-                      disabled={isDiscordLoading || providerCaptchaPending}
-                      className={cn(
-                        "w-full",
-                        lastLoginMethod === "discord" && "border-primary/50!",
-                      )}
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        className="w-5 h-5 mr-2"
-                        fill="currentColor"
-                        aria-label={t("auth:providers.discord")}
+                  {config?.hasCustomOAuth && (
+                    <div className="relative">
+                      <Button
+                        variant="outline"
+                        onClick={handleCustomOAuth}
+                        disabled={
+                          isCustomOAuthLoading || providerCaptchaPending
+                        }
+                        className={cn(
+                          "w-full",
+                          lastLoginMethod === "custom" && "border-primary/50!",
+                        )}
                       >
-                        <title>Discord</title>
-                        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z" />
-                      </svg>
-                      {isDiscordLoading
-                        ? t("auth:signIn.signingIn")
-                        : t("auth:signIn.continueWithDiscord")}
-                    </Button>
-                    {lastLoginMethod === "discord" && (
-                      <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
-                        {t("auth:signIn.lastUsed")}
-                      </span>
-                    )}
-                  </div>
-                )}
+                        <KeyRound className="w-5 h-5 mr-2" />
+                        {isCustomOAuthLoading
+                          ? t("auth:signIn.signingIn")
+                          : (customOAuthLabel(config) ??
+                            t("auth:signIn.continueWithOidc"))}
+                      </Button>
+                      {lastLoginMethod === "custom" && (
+                        <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
+                          {t("auth:signIn.lastUsed")}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
-                {config?.hasCustomOAuth && (
-                  <div className="relative">
+                  {config?.hasSamlSignIn && (
+                    <SamlSignIn
+                      callbackURL={getCallbackUrl()}
+                      errorCallbackURL={`${import.meta.env.VITE_CLIENT_URL}/auth/sign-in`}
+                      defaultEmail={defaultEmail}
+                      disabled={providerCaptchaPending}
+                      onBrowserSignIn={
+                        desktopSignIn ? continueInBrowser : undefined
+                      }
+                      turnstileToken={turnstileToken}
+                      onAttemptComplete={resetCaptcha}
+                    />
+                  )}
+
+                  {config?.hasGuestAccess && !invitationId && (
                     <Button
                       variant="outline"
-                      onClick={handleCustomOAuth}
-                      disabled={isCustomOAuthLoading || providerCaptchaPending}
-                      className={cn(
-                        "w-full",
-                        lastLoginMethod === "custom" && "border-primary/50!",
-                      )}
+                      onClick={handleGuestAccess}
+                      disabled={isGuestLoading || captchaPending}
+                      className="w-full"
                     >
-                      <KeyRound className="w-5 h-5 mr-2" />
-                      {isCustomOAuthLoading
+                      <UserCheck className="w-5 h-5 mr-2" />
+                      {isGuestLoading
                         ? t("auth:signIn.signingIn")
-                        : (customOAuthLabel(config) ??
-                          t("auth:signIn.continueWithOidc"))}
+                        : t("auth:signUp.continueAsGuest")}
                     </Button>
-                    {lastLoginMethod === "custom" && (
-                      <span className="absolute rounded-md -top-3 right-1 px-1.5 text-xs text-primary font-medium bg-sidebar border border-primary/50">
-                        {t("auth:signIn.lastUsed")}
-                      </span>
-                    )}
-                  </div>
-                )}
+                  )}
+                </div>
 
-                {config?.hasSamlSignIn && (
-                  <SamlSignIn
-                    callbackURL={getCallbackUrl()}
-                    errorCallbackURL={`${import.meta.env.VITE_CLIENT_URL}/auth/sign-in`}
-                    defaultEmail={defaultEmail}
-                    disabled={providerCaptchaPending}
-                    onBrowserSignIn={
-                      desktopSignIn ? continueInBrowser : undefined
-                    }
-                    turnstileToken={turnstileToken}
-                    onAttemptComplete={resetCaptcha}
-                  />
-                )}
+                {desktopSignIn &&
+                  (config?.hasGoogleSignIn ||
+                    config?.hasGithubSignIn ||
+                    config?.hasDiscordSignIn ||
+                    config?.hasCustomOAuth ||
+                    config?.hasSamlSignIn) && (
+                    <p className="mt-3 text-center text-xs text-muted-foreground">
+                      {t("auth:signIn.desktopBrowserHint")}
+                    </p>
+                  )}
 
-                {config?.hasGuestAccess && !invitationId && (
-                  <Button
-                    variant="outline"
-                    onClick={handleGuestAccess}
-                    disabled={isGuestLoading || captchaPending}
-                    className="w-full"
-                  >
-                    <UserCheck className="w-5 h-5 mr-2" />
-                    {isGuestLoading
-                      ? t("auth:signIn.signingIn")
-                      : t("auth:signUp.continueAsGuest")}
-                  </Button>
-                )}
-              </div>
-
-              {desktopSignIn &&
-                (config?.hasGoogleSignIn ||
-                  config?.hasGithubSignIn ||
-                  config?.hasDiscordSignIn ||
-                  config?.hasCustomOAuth ||
-                  config?.hasSamlSignIn) && (
-                  <p className="mt-3 text-center text-xs text-muted-foreground">
-                    {t("auth:signIn.desktopBrowserHint")}
-                  </p>
-                )}
-
-              {!config?.disableLoginForm && <AuthDivider />}
-            </>
-          )}
+                {!config?.disableLoginForm && <AuthDivider />}
+              </>
+            )}
           {config?.requiredSignInProvider && (
             <Alert>
               <AlertDescription>
@@ -666,6 +674,7 @@ function SignIn() {
             ) : (
               <SignInForm
                 defaultEmail={defaultEmail}
+                onCodeStep={setCodeStep}
                 onSuccess={handleSignInSuccess}
                 showForgotPassword={config?.passwordResetEnabled}
               />
@@ -674,7 +683,8 @@ function SignIn() {
               password form; the desktop app signs in through the browser. */}
           {!config?.disableLoginForm &&
             !config?.requiredSignInProvider &&
-            !desktopSignIn && (
+            !desktopSignIn &&
+            !codeStep && (
               <div className="mt-3">
                 <PasskeySignInButton onSuccess={handleSignInSuccess} />
               </div>
@@ -683,14 +693,15 @@ function SignIn() {
               used those has no password: say what to do instead. */}
           {config?.requireTwoFactor &&
             !config.disableLoginForm &&
-            !config.requiredSignInProvider && (
+            !config.requiredSignInProvider &&
+            !codeStep && (
               <p className="text-center text-xs text-muted-foreground">
                 {config.passwordResetEnabled
                   ? t("auth:signIn.emailCodesOff")
                   : t("auth:signIn.emailCodesOffNoEmail")}
               </p>
             )}
-          {!canCreateAccount ? (
+          {codeStep ? null : !canCreateAccount ? (
             <div className="text-center pt-4">
               <p className="text-sm text-muted-foreground">
                 {config?.disableRegistration

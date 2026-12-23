@@ -79,6 +79,26 @@ describe("password fields", () => {
 });
 
 describe("two-factor code", () => {
+  it("tells the page while a code is asked for, so it can hide the rest", async () => {
+    auth.signInEmail.mockResolvedValue({ data: { twoFactorRedirect: true } });
+    const onCodeStep = vi.fn();
+    render(<SignInForm defaultEmail="a@b.test" onCodeStep={onCodeStep} />);
+    fireEvent.change(screen.getByLabelText("auth:forms.password"), {
+      target: { value: "secret-password" },
+    });
+    fireEvent.submit(
+      screen.getByLabelText("auth:forms.password").closest("form") as Element,
+    );
+    await waitFor(() => expect(onCodeStep).toHaveBeenLastCalledWith(true));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "accountSecurity:platform.challenge.back",
+      }),
+    );
+    expect(onCodeStep).toHaveBeenLastCalledWith(false);
+    expect(screen.getByLabelText("auth:forms.password")).toHaveValue("");
+  });
+
   it("takes a pasted code with a space in it", () => {
     render(<TwoFactorChallenge onSuccess={vi.fn()} onBack={vi.fn()} />);
     const input = screen.getByRole("textbox");

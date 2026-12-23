@@ -318,7 +318,7 @@ export function TwoFactorSection({
             <div className="space-y-3">
               <ul
                 className={cn(
-                  "grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/40 p-3 font-mono text-sm",
+                  "grid grid-cols-2 gap-x-5 gap-y-1.5 rounded-md border border-border bg-muted/40 p-3 font-mono text-sm",
                   !setupScreen && "sm:grid-cols-5",
                 )}
               >
