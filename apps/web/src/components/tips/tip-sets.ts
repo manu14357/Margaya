@@ -355,8 +355,11 @@ export const TIP_SETS: Record<string, readonly TipStep[]> = {
     { anchor: "page.title", text: "tips:sets.maintenanceScoreboard.page" },
   ],
   "maintenance.workCenter": [
+    {
+      anchor: "page.title",
+      text: "tips:sets.maintenanceWorkCenter.sections",
+    },
     { anchor: "page.primary", text: "tips:sets.maintenanceWorkCenter.new" },
-    { anchor: "page.tabs", text: "tips:sets.maintenanceWorkCenter.sections" },
   ],
   "production.orders": [
     { anchor: "page.tab.orders", text: "tips:sets.productionOrders.tab" },
