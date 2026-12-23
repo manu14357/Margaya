@@ -7,13 +7,23 @@ function runningTimers() {
   return db.select({ id: timeEntryTable.id }).from(timeEntryTable);
 }
 
+/** One that fails doesn't keep the others running; the caller still hears. */
 async function stopEach(running: { id: string }[], userId: string) {
+  const errors: unknown[] = [];
   for (const { id } of running) {
-    await stopTimeEntry({
-      timeEntryId: id,
-      userId,
-      mayChangeOthers: async () => false,
-    });
+    try {
+      await stopTimeEntry({
+        timeEntryId: id,
+        userId,
+        mayChangeOthers: async () => false,
+      });
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  if (errors.length === 1) throw errors[0];
+  if (errors.length > 1) {
+    throw new AggregateError(errors, `${errors.length} timers didn't stop`);
   }
 }
 
