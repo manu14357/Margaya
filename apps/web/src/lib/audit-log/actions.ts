@@ -334,8 +334,6 @@ export const AUDIT_ACTION_KEYS = {
   "attendance.exported": "people:attendance.audit.exported",
   "time_entry.ended_without_owner":
     "settings:workspaceAuditLog.actions.timeEntryEndedWithoutOwner",
-  "time_entry.ended_without_owner":
-    "settings:workspaceAuditLog.actions.timeEntryEndedWithoutOwner",
   "time_week.submitted": "people:weeks.audit.submitted",
   "time_week.withdrawn": "people:weeks.audit.withdrawn",
   "time_week.approved": "people:weeks.audit.approved",
@@ -483,7 +481,6 @@ export const AUDIT_CATEGORY_KEYS = {
   schedule: "scheduling:title",
   planning: "planning:title",
   attendance: "people:tabs.attendance",
-  time_entry: "settings:workspaceAuditLog.categories.timeEntry",
   time_entry: "settings:workspaceAuditLog.categories.timeEntry",
   time_week: "people:tabs.weeks",
   person: "people:people.audit.categories.person",
