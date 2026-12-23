@@ -1,17 +1,21 @@
 import { and, eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db, { schema } from "../../apps/api/src/database";
 import {
+  auditLogTable,
   costEntryTable,
   costRateTable,
   expenseTable,
+  recordEventTable,
   timeEntryCostTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { subscribeToEvent } from "../../apps/api/src/events";
 import { createApp } from "../../apps/api/src/index";
 import { WEBHOOK_SOURCE_EVENTS } from "../../apps/api/src/webhook/catalog";
-import { mockAuthenticatedSession } from "./helpers/auth";
+import { createApiKey } from "./helpers/api-keys";
+import { mockAnonymousSession, mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
   addWorkspaceMember,
@@ -118,6 +122,7 @@ async function scene({ costingOn = true } = {}) {
       .orderBy(costEntryTable.createdAt);
 
   return {
+    app,
     owner,
     admin,
     member,
@@ -776,6 +781,69 @@ describe("lock date", () => {
 });
 
 describe("expenses", () => {
+  it("lets the only person who may decide do it signed in, on record", async () => {
+    const s = await scene();
+    const claim = async () => {
+      const made = await s.call(
+        s.owner,
+        "POST",
+        `/costing/project/${s.project.id}/expenses`,
+        {
+          description: "Bearings",
+          amountMinor: 1000,
+          entryDate: "2026-03-12",
+        },
+      );
+      expect(made.status).toBe(200);
+      return ((await made.json()) as { id: string }).id;
+    };
+    const id = await claim();
+    const step = (action: string) =>
+      s.call(s.owner, "POST", `/costing/expense/${id}/${action}`, {});
+    // The admin may approve too.
+    expect((await step("approve")).status).toBe(403);
+    await db
+      .update(schema.workspaceUserTable)
+      .set({ role: "member" })
+      .where(eq(schema.workspaceUserTable.userId, s.admin.id));
+
+    const key = await createApiKey(s.owner);
+    const byKey = async (action: string) => {
+      mockAnonymousSession();
+      return s.app.request(`/api/costing/expense/${id}/${action}`, {
+        method: "POST",
+        headers: { ...key.headers, "content-type": "application/json" },
+        body: "{}",
+      });
+    };
+    const refused = await byKey("approve");
+    expect(refused.status).toBe(403);
+    expect(await refused.text()).toContain("signed in as yourself");
+    expect((await step("approve")).status).toBe(200);
+    expect((await byKey("void")).status).toBe(403);
+    expect((await step("void")).status).toBe(200);
+
+    const history = await db
+      .select({ action: recordEventTable.action })
+      .from(recordEventTable)
+      .where(eq(recordEventTable.recordId, id));
+    expect(history.map((row) => row.action).sort()).toEqual([
+      "self_approved",
+      "self_voided",
+    ]);
+    await settleAuditWrites();
+    const audit = await db
+      .select({ action: auditLogTable.action })
+      .from(auditLogTable)
+      .where(eq(auditLogTable.targetId, id));
+    expect(audit.map((row) => row.action)).toEqual(
+      expect.arrayContaining([
+        "approval_policy.self_approved",
+        "approval_policy.self_voided",
+      ]),
+    );
+  });
+
   it("posts on approval once, reverses on void, and keeps every state", async () => {
     const s = await scene();
     const created = await s.call(

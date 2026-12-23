@@ -12,7 +12,10 @@ import { isSignatureRequired } from "../signature/service";
 import { eligibleApprovers } from "../task-approval/approvers";
 import requestApproval from "../task-approval/controllers/request-approval";
 import { type Executor, policyApproverIds } from "./members";
-import { SIGNATURE_NEEDS_OTHER_MESSAGE } from "./self-approval";
+import {
+  SIGNATURE_NEEDS_OTHER_MESSAGE,
+  someoneElseAmong,
+} from "./self-approval";
 
 // Approval policies pick approvers; the approval is the record task's
 // ordinary approval request (task-approval), so tasks and app records share
@@ -180,9 +183,10 @@ export const NO_ELIGIBLE_APPROVER_MESSAGE =
 /**
  * Who of the policy's approvers can be asked on the project, in order. The
  * person asking is one of them only when the policy names them and nobody
- * else it names can approve (self-approval.ts, which checks it again when
- * they decide); a signed step still needs a second person. Refused with 409
- * when nobody is left, rather than silently skipped.
+ * else at all (self-approval.ts, which checks it again when they decide); a
+ * signed step still needs a second person. Refused with 409 when nobody can
+ * be asked, also when others are named but can't see the project, rather
+ * than silently skipped.
  */
 export async function askableApprovers(input: {
   workspaceId: string;
@@ -195,7 +199,10 @@ export async function askableApprovers(input: {
   const able = input.approverIds.filter((id) => eligible.has(id));
   const others = able.filter((id) => id !== input.requestedBy);
   if (others.length > 0) return others;
-  if (able.length === 0) {
+  if (
+    able.length === 0 ||
+    (await someoneElseAmong(db, input.approverIds, input.requestedBy))
+  ) {
     throw new HTTPException(409, { message: NO_ELIGIBLE_APPROVER_MESSAGE });
   }
   if (

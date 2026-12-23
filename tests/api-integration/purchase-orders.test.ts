@@ -472,6 +472,19 @@ describe("one person who may approve", () => {
     expect(refused.text).toContain("Someone else can approve this now");
     expect((await s.get(id)).status).toBe("in_approval");
 
+    // The policy is gone: nobody can say who may approve, so ask again.
+    const [policy] = await db.select().from(approvalPolicyTable);
+    await db.delete(approvalPolicyTable);
+    const gone = await decideMyself();
+    expect(gone.status, gone.text).toBe(403);
+    expect(gone.text).toContain("was changed or deleted");
+    if (!policy) throw new Error("no policy");
+    await db.insert(approvalPolicyTable).values(policy);
+    await db
+      .update(taskApprovalRequestTable)
+      .set({ policyId: policy.id })
+      .where(eq(taskApprovalRequestTable.status, "pending"));
+
     await onlyMe();
     const done = await decideMyself();
     expect(done.status, done.text).toBe(200);

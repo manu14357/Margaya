@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { recordAudit, trackAudit } from "../audit-log/record";
 import {
@@ -8,12 +8,10 @@ import {
   recordTaskLinkTable,
   taskTable,
   userTable,
-  workspaceUserTable,
 } from "../database/schema";
 import { recordEvent } from "../record-event";
 import type { SignatureKind } from "../signature/kinds";
 import { requiredKinds } from "../signature/service";
-import { eligibleApprovers } from "../task-approval/approvers";
 import { memberIdsWith } from "../utils/member-ids-with";
 import { type Executor, policyApproverIds } from "./members";
 
@@ -27,25 +25,33 @@ import { type Executor, policyApproverIds } from "./members";
 // Where the workspace asks for an electronic signature on the step, the rule
 // stays strict: a signed approval of one's own work proves nothing.
 
-/** The history row (record_event) of an approval of one's own work. */
-export const SELF_APPROVED_ACTION = "self_approved";
+/** The history rows (record_event) of a step taken on one's own work. */
+export type AloneStep = "self_approved" | "self_voided";
 
 /** Whether the person may approve their own work, or why not. */
 export type SelfApproval = "only_you" | "someone_else" | "signature";
 
+export const POLICY_CHANGED_MESSAGE =
+  "The approval policy that asked for this was changed or deleted, and no longer names you. Withdraw the request and send it again.";
+
+export const SELF_NEEDS_SESSION_MESSAGE =
+  "Approve your own work signed in as yourself: an API key or a connection can't.";
+
 export const SIGNATURE_NEEDS_OTHER_MESSAGE =
   "This workspace asks for an electronic signature here, so a second person has to approve it. Ask an admin to give someone else the right to approve, or to turn the signature off.";
 
-/** Whether someone other than `userId` holds every right in `needed`. */
-async function someoneElseMay(
+/**
+ * Whether a person other than `userId` is among these members. Holding the
+ * right is what counts, never whether they can see the project or are asked:
+ * someone could otherwise move their work where nobody else can look and
+ * approve it alone.
+ */
+export async function someoneElseAmong(
   executor: Executor,
-  workspaceId: string,
+  memberIds: readonly string[],
   userId: string,
-  needed: Record<string, readonly string[]>,
 ): Promise<boolean> {
-  const others = (await memberIdsWith(workspaceId, needed, executor)).filter(
-    (id) => id !== userId,
-  );
+  const others = memberIds.filter((id) => id !== userId);
   if (others.length === 0) return false;
   const [person] = await executor
     .select({ id: userTable.id })
@@ -74,7 +80,8 @@ export async function selfApproval(
   },
 ): Promise<SelfApproval> {
   const { workspaceId, userId, needed, signatureKind } = input;
-  if (await someoneElseMay(executor, workspaceId, userId, needed)) {
+  const holders = await memberIdsWith(workspaceId, needed, executor);
+  if (await someoneElseAmong(executor, holders, userId)) {
     return "someone_else";
   }
   if (
@@ -101,17 +108,18 @@ export async function assertSelfApproval(
 
 /**
  * For approvals that run on a task: whether the person who asked may decide
- * themself. `policyId` is the policy that asked; without one (or once it is
- * deleted) anyone who may approve on the task's project counts, and only a
- * change request's task qualifies: on a plain task approval is a choice.
+ * themself. `policyId` is the policy that asked, as it stands now: whoever
+ * else it names holds the right. Without a policy only a change request's
+ * task qualifies, and everyone in the workspace who may change tasks holds
+ * the right. no_policy: the policy is gone or no longer names the person, or
+ * it is a plain task, where approval is a choice.
  */
 export async function taskSelfApproval(
   executor: Executor,
   input: { taskId: string; userId: string; policyId: string | null },
-): Promise<SelfApproval> {
+): Promise<SelfApproval | "no_policy"> {
   const [task] = await executor
     .select({
-      projectId: taskTable.projectId,
       workspaceId: projectTable.workspaceId,
       changeRequestId: changeRequestTable.id,
     })
@@ -128,25 +136,14 @@ export async function taskSelfApproval(
         .where(eq(approvalPolicyTable.id, input.policyId))
         .limit(1)
     : [];
-  if (!policy && !task.changeRequestId) return "someone_else";
-  const others = (
-    policy
-      ? await policyApproverIds(executor, task.workspaceId, policy)
-      : (
-          await executor
-            .select({ id: workspaceUserTable.userId })
-            .from(workspaceUserTable)
-            .where(
-              and(
-                eq(workspaceUserTable.workspaceId, task.workspaceId),
-                ne(workspaceUserTable.userId, input.userId),
-              ),
-            )
-        ).map((member) => member.id)
-  ).filter((id) => id !== input.userId);
-  if ((await eligibleApprovers(task.projectId, others, executor)).size > 0) {
+  if (!policy && !task.changeRequestId) return "no_policy";
+  const holders = policy
+    ? await policyApproverIds(executor, task.workspaceId, policy)
+    : await memberIdsWith(task.workspaceId, { task: ["update"] }, executor);
+  if (await someoneElseAmong(executor, holders, input.userId)) {
     return "someone_else";
   }
+  if (!holders.includes(input.userId)) return "no_policy";
   if (
     task.changeRequestId &&
     (await requiredKinds(task.workspaceId, executor)).includes("change_request")
@@ -218,12 +215,13 @@ export async function writeSelfApproval(
   tx: Parameters<typeof recordEvent>[0],
   record: SelfApproved,
   userId: string,
+  step: AloneStep = "self_approved",
 ): Promise<void> {
   await recordEvent(tx, {
     workspaceId: record.workspaceId,
     recordType: record.recordType,
     recordId: record.recordId,
-    action: SELF_APPROVED_ACTION,
+    action: step,
     actorId: userId,
   });
 }
@@ -232,11 +230,12 @@ export async function writeSelfApproval(
 export function auditSelfApproval(
   record: SelfApproved,
   userId: string,
+  step: AloneStep = "self_approved",
 ): Promise<void> {
   return trackAudit(() =>
     recordAudit({
       workspaceId: record.workspaceId,
-      action: "approval_policy.self_approved",
+      action: `approval_policy.${step}`,
       target: {
         type: record.recordType,
         id: record.recordId,

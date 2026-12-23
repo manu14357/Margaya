@@ -175,6 +175,7 @@ export const AUDIT_ACTIONS = [
   // Someone approved their own record because nobody else may (four eyes with
   // two eyes): the record's type and id.
   "approval_policy.self_approved",
+  "approval_policy.self_voided",
   // wave2-J: change requests (ids, numbers and stages; never the reason).
   "change_request.created",
   "change_request.stage_changed",
@@ -264,6 +265,8 @@ export const AUDIT_ACTIONS = [
   // Hours: whose and which, never a note or a reason.
   "attendance.corrected",
   "attendance.exported",
+  // A deleted account's timer, ended at start-up (time-entry/ownerless-timers).
+  "time_entry.ended_without_owner",
   "time_week.submitted",
   "time_week.withdrawn",
   "time_week.approved",

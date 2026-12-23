@@ -3,6 +3,8 @@ import { HTTPException } from "hono/http-exception";
 import {
   approvedRecordOf,
   auditSelfApproval,
+  POLICY_CHANGED_MESSAGE,
+  SELF_NEEDS_SESSION_MESSAGE,
   SIGNATURE_NEEDS_OTHER_MESSAGE,
   taskSelfApproval,
   writeSelfApproval,
@@ -51,6 +53,8 @@ async function decideApproval(input: {
   comment?: string;
   /** What the approver saw (fingerprintToken); refused when it differs. */
   expectedFingerprint?: string;
+  /** False for an API key: it can't approve its owner's own request. */
+  userSession?: boolean;
 }) {
   await assertTaskUnlocked(input.taskId);
 
@@ -139,12 +143,17 @@ async function decideApproval(input: {
         userId: input.userId,
         policyId: request.policyId,
       });
+      if (answer === "only_you" && input.userSession === false) {
+        throw new HTTPException(403, { message: SELF_NEEDS_SESSION_MESSAGE });
+      }
       if (answer !== "only_you") {
         throw new HTTPException(403, {
           message:
             answer === "signature"
               ? SIGNATURE_NEEDS_OTHER_MESSAGE
-              : SELF_DECISION_MESSAGE,
+              : answer === "no_policy"
+                ? POLICY_CHANGED_MESSAGE
+                : SELF_DECISION_MESSAGE,
         });
       }
       alone = await approvedRecordOf(tx, input.taskId);

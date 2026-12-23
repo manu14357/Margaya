@@ -4,7 +4,10 @@ import { HTTPException } from "hono/http-exception";
 import {
   assertSelfApproval,
   auditSelfApproval,
+  SELF_NEEDS_SESSION_MESSAGE,
+  type SelfApproved,
   selfApproval,
+  writeSelfApproval,
 } from "../approval-policy/self-approval";
 import db from "../database";
 import {
@@ -278,12 +281,44 @@ export const SELF_VOID_MESSAGE =
 
 const DECIDE_EXPENSES = { needed: { expense: ["approve"] } } as const;
 
+const claimOf = (row: {
+  id: string;
+  workspaceId: string;
+  projectId: string;
+}): SelfApproved => ({
+  workspaceId: row.workspaceId,
+  projectId: row.projectId,
+  recordType: "expense",
+  recordId: row.id,
+  label: null,
+});
+
+/** One's own claim: only signed in, and only while nobody else may. */
+async function assertDecideOwn(
+  tx: Transaction,
+  row: { workspaceId: string },
+  userId: string,
+  userSession: boolean,
+  refusal: string,
+) {
+  await assertSelfApproval(tx, {
+    workspaceId: row.workspaceId,
+    userId,
+    ...DECIDE_EXPENSES,
+    refusal,
+  });
+  if (!userSession) {
+    throw new HTTPException(403, { message: SELF_NEEDS_SESSION_MESSAGE });
+  }
+}
+
 export async function approveExpense(
   id: string,
   userId: string,
   note: string | undefined,
   hidden: readonly string[],
-  acknowledgedWarnings?: readonly string[],
+  acknowledgedWarnings: readonly string[] | undefined,
+  userSession: boolean,
 ) {
   let change: LedgerChange | null = null;
   let alone = false;
@@ -300,12 +335,14 @@ export async function approveExpense(
     // Four eyes: the person who claims the money can't sign it off, the same
     // rule task approvals follow, unless nobody else may.
     if (expense.submittedBy === userId) {
-      await assertSelfApproval(tx, {
-        workspaceId: expense.workspaceId,
+      await assertDecideOwn(
+        tx,
+        expense,
         userId,
-        ...DECIDE_EXPENSES,
-        refusal: SELF_APPROVAL_MESSAGE,
-      });
+        userSession,
+        SELF_APPROVAL_MESSAGE,
+      );
+      await writeSelfApproval(tx, claimOf(expense), userId);
       alone = true;
     }
     const { lockDate } = await getCostingSettings(expense.workspaceId, tx);
@@ -349,18 +386,7 @@ export async function approveExpense(
     return expense;
   });
   await publishLedgerChange(change, userId);
-  if (alone) {
-    await auditSelfApproval(
-      {
-        workspaceId: row.workspaceId,
-        projectId: row.projectId,
-        recordType: "expense",
-        recordId: id,
-        label: null,
-      },
-      userId,
-    );
-  }
+  if (alone) await auditSelfApproval(claimOf(row), userId);
   await publishExpense(
     "costing.expense_approved",
     row.workspaceId,
@@ -407,20 +433,25 @@ export async function voidExpense(
   userId: string,
   note: string | undefined,
   hidden: readonly string[],
+  userSession: boolean,
 ) {
   let change: LedgerChange | null = null;
+  let alone = false;
   const row = await db.transaction(async (tx) => {
     const expense = await lockExpense(tx, id);
     assertStatus(expense.status, ["approved"], "voided");
     // Four eyes again: voiding moves the ledger, so the claimant can't take
     // back their own approved claim (rejecting a pending one is withdrawing).
     if (expense.submittedBy === userId) {
-      await assertSelfApproval(tx, {
-        workspaceId: expense.workspaceId,
+      await assertDecideOwn(
+        tx,
+        expense,
         userId,
-        ...DECIDE_EXPENSES,
-        refusal: SELF_VOID_MESSAGE,
-      });
+        userSession,
+        SELF_VOID_MESSAGE,
+      );
+      await writeSelfApproval(tx, claimOf(expense), userId, "self_voided");
+      alone = true;
     }
     const { lockDate } = await getCostingSettings(expense.workspaceId, tx);
     const ledger = emptyChange(expense.workspaceId);
@@ -445,6 +476,7 @@ export async function voidExpense(
     return expense;
   });
   await publishLedgerChange(change, userId);
+  if (alone) await auditSelfApproval(claimOf(row), userId, "self_voided");
   await publishExpense(
     "costing.expense_voided",
     row.workspaceId,
