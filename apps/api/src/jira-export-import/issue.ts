@@ -5,6 +5,7 @@ import {
   type JiraLink,
   linkKindOf,
 } from "../jira-import/issues";
+import { isValidDateString } from "../utils/calendar-date";
 import { htmlToMarkdown } from "./html";
 import type { XmlAttributes } from "./xml";
 
@@ -126,10 +127,10 @@ export function parseExportTime(value: unknown): ParsedJiraDate | null {
   if (typeof value !== "string") return null;
   const text = value.trim();
   if (!text || text.length > 64) return null;
-  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (day) {
-    const time = Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3]));
-    return Number.isNaN(time) ? null : { date: new Date(time), dateOnly: true };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return isValidDateString(text)
+      ? { date: new Date(`${text}T00:00:00Z`), dateOnly: true }
+      : null;
   }
   if (/^\d{11,14}$/.test(text)) return parseExportTime(Number(text));
   // "2024-01-15T10:00:00.000+0000" → "+00:00", which every engine reads.
@@ -284,6 +285,61 @@ function emptyIssue(line: number): JiraExportIssue {
   };
 }
 
+/** The keys of the three status categories and their English names. */
+const CATEGORY_NAMES: Partial<Record<string, string>> = {
+  new: "To Do",
+  indeterminate: "In Progress",
+  done: "Done",
+};
+
+const RFC_DAY = /^(?:[a-z]{3},\s*)?(\d{1,2})\s+([a-z]{3})\s+(\d{4})\b/i;
+const RFC_MONTHS = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+];
+
+/**
+ * A due date is a calendar day. The XML export writes it as midnight in the
+ * exporter's zone ("Wed, 4 Mar 2026 00:00:00 +0530"), so the day is the one
+ * written there, not the UTC day of that instant.
+ */
+export function parseExportDay(value: unknown): ParsedJiraDate | null {
+  const text = typeof value === "string" ? value.trim() : "";
+  const written = RFC_DAY.exec(text);
+  if (written) {
+    const month = RFC_MONTHS.indexOf(String(written[2]).toLowerCase()) + 1;
+    const day = [
+      written[3],
+      String(month).padStart(2, "0"),
+      String(written[1]).padStart(2, "0"),
+    ].join("-");
+    return month > 0 ? parseExportTime(day) : null;
+  }
+  const iso = /^(\d{4}-\d{2}-\d{2})T/.exec(text)?.[1];
+  return parseExportTime(iso ?? value);
+}
+
+function dayField(
+  issue: JiraExportIssue,
+  name: string,
+  value: unknown,
+): ParsedJiraDate | null {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = parseExportDay(value);
+  if (!parsed) issue.badDates.push(name);
+  return parsed;
+}
+
 function dateField(
   issue: JiraExportIssue,
   name: string,
@@ -332,9 +388,10 @@ export function issueFromJson(
   issue.description = textOf(source.description);
   issue.issueType = nameIn(source.issuetype ?? source.issueType);
   issue.status = nameIn(source.status);
-  issue.statusCategory = str(
-    obj(obj(source.status)?.statusCategory)?.name,
-  ).trim();
+  // The key is the same in every language; the name is translated.
+  const category = obj(obj(source.status)?.statusCategory);
+  issue.statusCategory =
+    CATEGORY_NAMES[str(category?.key)] ?? str(category?.name).trim();
   issue.priority = nameIn(source.priority);
   issue.assignee = personOf(source.assignee, users);
   issue.reporter = personOf(source.reporter, users);
@@ -347,11 +404,7 @@ export function issueFromJson(
     "resolved",
     source.resolutiondate ?? source.resolutionDate ?? source.resolved,
   );
-  issue.dueDate = dateField(
-    issue,
-    "due date",
-    source.duedate ?? source.dueDate,
-  );
+  issue.dueDate = dayField(issue, "due date", source.duedate ?? source.dueDate);
   const estimate = source.timeoriginalestimate;
   issue.originalEstimateSeconds =
     typeof estimate === "number" && estimate >= 0 ? estimate : null;
@@ -485,14 +538,7 @@ export function issueFromXmlItem(
   issue.issueType = textIn(item, "type");
   issue.status = textIn(item, "status");
   const category = child(item, "statusCategory")?.attributes.key ?? "";
-  issue.statusCategory =
-    category === "done"
-      ? "Done"
-      : category === "indeterminate"
-        ? "In Progress"
-        : category === "new"
-          ? "To Do"
-          : "";
+  issue.statusCategory = CATEGORY_NAMES[category] ?? "";
   issue.priority = textIn(item, "priority");
   const assignee = textIn(item, "assignee");
   issue.assignee = /^unassigned$/i.test(assignee) ? "" : assignee;
@@ -507,7 +553,7 @@ export function issueFromXmlItem(
   issue.created = dateField(issue, "created", textIn(item, "created"));
   issue.updated = dateField(issue, "updated", textIn(item, "updated"));
   issue.resolved = dateField(issue, "resolved", textIn(item, "resolved"));
-  issue.dueDate = dateField(issue, "due", textIn(item, "due"));
+  issue.dueDate = dayField(issue, "due", textIn(item, "due"));
   issue.originalEstimateSeconds = secondsOf(
     child(item, "timeoriginalestimate"),
   );

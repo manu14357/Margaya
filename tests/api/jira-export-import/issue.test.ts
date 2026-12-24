@@ -3,12 +3,31 @@ import {
   EXPORT_LIMITS,
   issueFromJson,
   NO_EXPORT_USERS,
+  parseExportDay,
   parseExportTime,
 } from "../../../apps/api/src/jira-export-import/issue";
 import { API_JSON, FLAT_JSON } from "./fixtures";
 
 const quiet = { truncated: () => {} };
 const noUsers = NO_EXPORT_USERS;
+
+describe("parseExportDay", () => {
+  const day = (value: unknown) =>
+    parseExportDay(value)?.date.toISOString().slice(0, 10) ?? null;
+
+  it("keeps the day as written, whatever the exporter's time zone", () => {
+    expect(day("Wed, 4 Mar 2026 00:00:00 +0530")).toBe("2026-03-04");
+    expect(day("Wed, 4 Mar 2026 00:00:00 -0800")).toBe("2026-03-04");
+    expect(day("2026-03-04T00:00:00.000+0530")).toBe("2026-03-04");
+    expect(day("2026-03-04")).toBe("2026-03-04");
+  });
+
+  it("refuses days the calendar doesn't have", () => {
+    for (const bad of ["31 Feb 2026", "2026-02-30", "4 Foo 2026", "soon", 0]) {
+      expect(parseExportDay(bad), String(bad)).toBeNull();
+    }
+  });
+});
 
 describe("parseExportTime", () => {
   it("reads the date forms exports write", () => {
