@@ -14,6 +14,9 @@ import useGlobalSearch from "@/hooks/queries/search/use-global-search";
 import { getStatusLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 
+/** The API gives no total beyond what it returns. */
+const MAX_RESULTS = 50;
+
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/workspace/$workspaceId/search",
 )({
@@ -39,7 +42,7 @@ function SearchComponent() {
       q: debouncedQuery,
       workspaceId,
       type: "tasks",
-      limit: 50,
+      limit: MAX_RESULTS,
     });
 
   const handleInputChange = useCallback(
@@ -125,9 +128,13 @@ function SearchComponent() {
               ) : results.length > 0 ? (
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground mb-3">
-                    {t("workspace:search.resultsFound", {
-                      count: data?.totalCount ?? results.length,
-                    })}
+                    {results.length >= MAX_RESULTS
+                      ? t("workspace:search.firstResults", {
+                          limit: MAX_RESULTS,
+                        })
+                      : t("workspace:search.resultsFound", {
+                          count: results.length,
+                        })}
                   </p>
                   {results.map((result) => (
                     <button
