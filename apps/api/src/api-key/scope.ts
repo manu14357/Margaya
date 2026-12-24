@@ -278,7 +278,6 @@ const OPEN_READS: readonly (readonly [RegExp, readonly ApiKeyArea[]])[] = [
   [/^\/api\/external-link\/task\/[^/]+$/, ["task"]],
   [/^\/api\/time-entry\/(?!(?:running|report)$)(?:task\/)?[^/]+$/, ["task"]],
   [/^\/api\/notification(?:\/|$)/, ["task"]],
-  [/^\/api\/import-run\/[^/]+$/, ["task", "project"]],
   // A board's statuses and their rules describe the project.
   [/^\/api\/(?:column|workflow-rule)\/[^/]+$/, ["project", "task"]],
   [/^\/api\/[a-z-]+-integration\/project\/[^/]+$/, ["project"]],

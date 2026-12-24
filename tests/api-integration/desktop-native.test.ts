@@ -313,6 +313,7 @@ describe("GET /api/notification/{id}/desktop", () => {
     // not even the snooze, and the snooze route refuses it all the same.
     const readOnly = await createApiKey(pat, {
       [ACCESS_MARKER]: ["read"],
+      task: ["read"],
     });
     const byReadOnlyKey = await alertFor(reminder.id, readOnly.headers);
     expect(byReadOnlyKey.status).toBe(200);
