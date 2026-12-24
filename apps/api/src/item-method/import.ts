@@ -191,7 +191,9 @@ function bomDefinition(
       const number = cells.component.trim();
       const revision = cells.revision?.trim() ?? "";
       const found = context.items.get(`${lower(number)}|${lower(revision)}`);
-      if (!found) {
+      if (!number) {
+        problems.push(cellProblem("component", "required"));
+      } else if (!found) {
         problems.push(
           revision && context.items.has(`${lower(number)}|`)
             ? cellProblem("revision", "revision_unknown", { number, revision })

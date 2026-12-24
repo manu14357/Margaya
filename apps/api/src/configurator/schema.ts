@@ -9,7 +9,7 @@ import {
 } from "../database/schema";
 import { z } from "../openapi";
 import { FILE_ROLES } from "../record-file/schema";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   MAX_IMPORT_FILES,
@@ -35,10 +35,8 @@ const decimal = z
 const signed = z
   .string()
   .trim()
-  .regex(/^-?\d{1,12}(\.\d{1,6})?$/, { message: "A number as text" });
-const day = z
-  .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" });
+  .regex(/^-?\d{1,12}(\.\d{1,6})?$/, { message: "a number like 12 or 12.5" });
+const day = z.string().refine(isInputDay, INPUT_DAY_MESSAGE);
 const expression = z.string().max(500).nullable().optional().openapi({
   description:
     "A rule expression: question keys, numbers, quoted text, yes/no, + - * /, = != < <= > >=, and/or/not, if(test, a, b), min, max, round, ceil, floor. Empty clears it.",
