@@ -80,6 +80,10 @@ describe("API integration: cycle CRUD", () => {
       "startDate",
     ],
     [{ name: "A", startDate: "2026-3-01", endDate: "2026-03-02" }, "startDate"],
+    [
+      { name: "A", startDate: "0026-03-01", endDate: "2026-03-02" },
+      "startDate",
+    ],
   ])("rejects invalid input %#", async (body, field) => {
     const { app, project } = await cycleContext();
     const response = await app.request(

@@ -16,7 +16,9 @@ function isIsoTimestamp(value: string) {
   const probe = new Date(0);
   probe.setUTCFullYear(year, month - 1, day);
 
+  // "26" typed as a year is the year 0026: no work was done then.
   return (
+    year >= 1900 &&
     probe.getUTCFullYear() === year &&
     probe.getUTCMonth() === month - 1 &&
     probe.getUTCDate() === day

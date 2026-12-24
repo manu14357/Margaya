@@ -149,6 +149,26 @@ describe("time entry timestamp validation", () => {
     expect(response.status).toBe(400);
   });
 
+  it("rejects a year typed with two digits", async () => {
+    const { user, workspace } = await createWorkspaceMember({ role: "owner" });
+    const task = await seedTaskFor(workspace.id);
+
+    mockAuthenticatedSession(user);
+    const { app } = createApp();
+
+    const response = await app.request("/api/time-entry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        taskId: task.id,
+        startTime: "0026-01-01T09:00:00Z",
+        endTime: "0026-01-01T10:00:00Z",
+      }),
+    });
+
+    expect(response.status).toBe(400);
+  });
+
   it("rejects a non-ISO date format", async () => {
     const { user, workspace } = await createWorkspaceMember({ role: "owner" });
     const task = await seedTaskFor(workspace.id);

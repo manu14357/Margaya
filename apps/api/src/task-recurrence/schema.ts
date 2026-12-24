@@ -1,5 +1,5 @@
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { isInputDay } from "../utils/calendar-date";
 import {
   MAX_RECURRENCE_INTERVAL,
   MAX_RECURRENCE_OCCURRENCES,
@@ -68,7 +68,7 @@ export const setTaskRecurrenceBody = z
     }),
     endDate: z
       .string()
-      .refine(isValidDateString, {
+      .refine(isInputDay, {
         message: "Use a real calendar date in YYYY-MM-DD form",
       })
       .nullable()
