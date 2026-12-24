@@ -160,7 +160,8 @@ describe("facts for a planner and a buyer", () => {
       quantity: "20",
       currentDate: null,
       suggestedDate: "2027-03-22",
-      latestOrderDate: "2027-03-01",
+      // Seven days late: the plan moved it to the day it ran.
+      latestOrderDate: "2027-03-08",
       supplier: { id: "u1", name: "M Steel" },
       target: null,
       reason: {
@@ -175,12 +176,27 @@ describe("facts for a planner and a buyer", () => {
         },
       },
     } as unknown as Parameters<typeof actionLines>[0];
-    const text = actionLines(action, null, "2027-03-08").join("\n");
+    const week = {
+      number: 12,
+      projected: "5",
+      demand: [],
+      supply: [],
+      planned: [],
+    } as unknown as Parameters<typeof actionLines>[1];
+    const text = actionLines(action, week, "2027-03-08").join("\n");
     expect(text).toContain("Suggestion: Buy new goods");
     expect(text).toContain(
       "Reason: 20 kg short in week 12, needed for a work order not named here and 2 more.",
     );
+    expect(text).toContain("Latest day to order or start: 2027-03-01");
     expect(text).toContain("That day was 7 days ago.");
+    // The week's stock already counts on the order that is suggested.
+    expect(text).toContain("once this suggestion and all other orders are in");
+    expect(text).not.toContain("Without this suggestion");
+    const move = { ...action, kind: "expedite" };
+    expect(actionLines(move, week, "2027-03-08").join("\n")).toContain(
+      "Without this suggestion, expected stock at the end of week 12: 5 kg.",
+    );
   });
 
   it("lists only the late lines of an order, without a price", () => {
