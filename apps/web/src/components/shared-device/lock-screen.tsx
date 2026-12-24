@@ -40,6 +40,7 @@ import {
 } from "@/fetchers/shared-device/shared-devices";
 import { useSharedDeviceLockScreen } from "@/hooks/queries/shared-device/use-shared-devices";
 import { HttpError } from "@/lib/http-error";
+import { clearPendingLock } from "@/lib/lock-shared-device";
 import {
   forgetSharedDeviceBrowser,
   markSharedDeviceBrowser,
@@ -368,6 +369,7 @@ function PinStep({ person, onBack }: { person: Person; onBack: () => void }) {
     try {
       const result = await unlockSharedDevice({ userId: person.id, pin });
       rememberDevicePerson(person.id);
+      clearPendingLock();
       // A reload, so the app starts fresh as this person.
       window.location.replace(sharedDeviceLandingPath(result));
     } catch (error) {
