@@ -713,7 +713,13 @@ describe("courses that read a controlled document", () => {
         { userId: s.mia.id },
       ),
     );
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // Asked, then finished, both before the next revision (see above).
+    await db
+      .update(trainingAssignmentTable)
+      .set({ createdAt: new Date(Date.now() - 60_000) });
+    await db
+      .update(trainingCompletionTable)
+      .set({ createdAt: new Date(Date.now() - 30_000) });
 
     // Turned off on the course: nobody is asked again.
     await ok(
