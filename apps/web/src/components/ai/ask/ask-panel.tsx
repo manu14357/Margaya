@@ -553,7 +553,7 @@ export default function AskPanel() {
   /** What a summary or a brief is about: a chip, the page, or the scope. */
   const target = (
     context: readonly AskContextItem[],
-    kinds: readonly ("page" | "cycle" | "module" | "project")[],
+    kinds: readonly ("task" | "page" | "cycle" | "module" | "project")[],
   ) => {
     for (const kind of kinds) {
       const chip = context.find((item) => item.kind === kind);
@@ -561,7 +561,8 @@ export default function AskPanel() {
     }
     for (const kind of kinds) {
       if (kind === "project") continue;
-      const id = routeId(pathname, `${kind}s`);
+      // Lists are plural (/pages/<id>), a task's own page is not.
+      const id = routeId(pathname, kind === "task" ? kind : `${kind}s`);
       if (id) {
         return {
           kind,
@@ -603,7 +604,7 @@ export default function AskPanel() {
       return;
     }
     if (command === "summarize") {
-      const found = target(context, ["page", "cycle", "project"]);
+      const found = target(context, ["task", "page", "cycle", "project"]);
       if (!found || found.kind === "module") {
         toast.info(t("ai:ask.commands.summarizeNeedsScope"));
         return;
@@ -622,7 +623,7 @@ export default function AskPanel() {
     }
     if (command === "brief") {
       const found = target(context, ["cycle", "module", "project"]);
-      if (!found || found.kind === "page") {
+      if (!found || found.kind === "page" || found.kind === "task") {
         toast.info(t("ai:ask.commands.briefNeedsScope"));
         return;
       }

@@ -263,6 +263,7 @@ function saved() {
 
 beforeEach(() => {
   sessionStorage.clear();
+  m.pathname = "/dashboard/workspace/w1/project/p1/board";
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -861,6 +862,18 @@ describe("Ask composer", () => {
         name: 'ai:ask.removeChip {"name":"WEB-12 Fix login"}',
       }),
     ).toBeNull();
+  });
+
+  it("summarizes the task that is open, not its whole project", async () => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/task/t9";
+    render(<AskPanel />);
+    act(() => openAsk({ projectId: "p1" }));
+    fireEvent.change(composer(), { target: { value: "/sum" } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    expect(await screen.findByText("A short summary.")).toBeTruthy();
+    expect(m.summaries).toEqual([
+      { workspaceId: "w1", kind: "task", id: "t9", locale: "de-DE" },
+    ]);
   });
 
   it("runs / commands: summarize the scoped project and use a skill", async () => {
