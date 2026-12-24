@@ -93,13 +93,24 @@ export const myTimer = (card: Pick<FloorCard, "running">) =>
 export const machineTimer = (card: Pick<FloorCard, "running">) =>
   card.running.find((timer) => timer.kind === "machine");
 
-/** Pieces still to make here, never below zero. */
+/**
+ * Pieces nobody reported yet, never below zero. Scrapped ones and those sent
+ * back for rework are not here any more.
+ */
 export function piecesLeft(
-  card: Pick<FloorCard, "targetQuantity" | "goodQuantity">,
+  operation: Pick<
+    FloorOperation,
+    "targetQuantity" | "goodQuantity" | "scrappedQuantity" | "reworkedQuantity"
+  >,
 ): string {
+  const reported = [
+    operation.goodQuantity,
+    operation.scrappedQuantity,
+    operation.reworkedQuantity,
+  ].reduce((sum, quantity) => addDecimal(sum, quantity), "0");
   const left = addDecimal(
-    card.targetQuantity,
-    multiplyDecimal(card.goodQuantity, "-1"),
+    operation.targetQuantity,
+    multiplyDecimal(reported, "-1"),
   );
   return compareDecimal(left, "0") > 0 ? left : "0";
 }

@@ -111,7 +111,15 @@ describe("what a waiting action shows", () => {
       goodQuantity: "2.5",
       scrappedQuantity: "1",
     });
-    expect(piecesLeft({ targetQuantity: "3", goodQuantity: "5" })).toBe("0");
+    const reported = (good: string, scrapped = "0", reworked = "0") => ({
+      targetQuantity: "24",
+      goodQuantity: good,
+      scrappedQuantity: scrapped,
+      reworkedQuantity: reworked,
+    });
+    expect(piecesLeft(reported("26"))).toBe("0");
+    expect(piecesLeft(reported("11", "2"))).toBe("11");
+    expect(piecesLeft(reported("11", "2", "1.5"))).toBe("9.5");
   });
 });
 
