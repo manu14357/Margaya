@@ -101,6 +101,9 @@ describe("Ask facts", () => {
       projectIds: new Set(["p1", "p2"]),
       restrictedProjectIds: new Set(["p2"]),
       excludedProjectIds: new Set<string>(),
+      cycleProjectIds: new Set(["p1", "p2"]),
+      moduleProjectIds: new Set(["p1", "p2"]),
+      analyticsProjectIds: new Set(["p1", "p2"]),
       can: { readTasks: true, readPages: true, readLabels: true },
     } satisfies AiScope;
     const single = factsItem(scope, facts, ["p1"]);

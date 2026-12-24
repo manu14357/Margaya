@@ -239,6 +239,12 @@ export async function loadPlanFacts(
         .limit(LIMITS.projects)
     : [];
   const projectIds = projectRows.map((project) => project.id);
+  const cycleProjects = projectIds.filter((id) =>
+    scope.cycleProjectIds.has(id),
+  );
+  const moduleProjects = projectIds.filter((id) =>
+    scope.moduleProjectIds.has(id),
+  );
 
   const [columns, cycles, modules, labels, members, agents, tasks] =
     await Promise.all([
@@ -253,7 +259,7 @@ export async function loadPlanFacts(
             .where(inArray(columnTable.projectId, projectIds))
             .orderBy(asc(columnTable.position))
         : [],
-      projectIds.length
+      cycleProjects.length
         ? db
             .select({
               id: cycleTable.id,
@@ -265,14 +271,14 @@ export async function loadPlanFacts(
             .from(cycleTable)
             .where(
               and(
-                inArray(cycleTable.projectId, projectIds),
+                inArray(cycleTable.projectId, cycleProjects),
                 isNull(cycleTable.archivedAt),
               ),
             )
             .orderBy(desc(cycleTable.startDate))
             .limit(LIMITS.cycles)
         : [],
-      projectIds.length
+      moduleProjects.length
         ? db
             .select({
               id: moduleTable.id,
@@ -282,7 +288,7 @@ export async function loadPlanFacts(
             .from(moduleTable)
             .where(
               and(
-                inArray(moduleTable.projectId, projectIds),
+                inArray(moduleTable.projectId, moduleProjects),
                 isNull(moduleTable.archivedAt),
               ),
             )

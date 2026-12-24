@@ -378,10 +378,8 @@ export function normalizeProposal(
 
 // --- Context: what the model may know about the target project. ---
 
-async function projectFacts(
-  projectId: string,
-  { workspaceId, can }: Pick<AiScope, "workspaceId" | "can">,
-) {
+async function projectFacts(projectId: string, scope: AiScope) {
+  const { workspaceId, can } = scope;
   const [[project], columns, labels, cycles, modules] = await Promise.all([
     db
       .select({
@@ -411,27 +409,34 @@ async function projectFacts(
           )
           .limit(40)
       : [],
-    db
-      .select({
-        name: cycleTable.name,
-        startDate: cycleTable.startDate,
-        endDate: cycleTable.endDate,
-      })
-      .from(cycleTable)
-      .where(
-        and(eq(cycleTable.projectId, projectId), isNull(cycleTable.archivedAt)),
-      )
-      .limit(30),
-    db
-      .select({ name: moduleTable.name })
-      .from(moduleTable)
-      .where(
-        and(
-          eq(moduleTable.projectId, projectId),
-          isNull(moduleTable.archivedAt),
-        ),
-      )
-      .limit(30),
+    scope.cycleProjectIds.has(projectId)
+      ? db
+          .select({
+            name: cycleTable.name,
+            startDate: cycleTable.startDate,
+            endDate: cycleTable.endDate,
+          })
+          .from(cycleTable)
+          .where(
+            and(
+              eq(cycleTable.projectId, projectId),
+              isNull(cycleTable.archivedAt),
+            ),
+          )
+          .limit(30)
+      : [],
+    scope.moduleProjectIds.has(projectId)
+      ? db
+          .select({ name: moduleTable.name })
+          .from(moduleTable)
+          .where(
+            and(
+              eq(moduleTable.projectId, projectId),
+              isNull(moduleTable.archivedAt),
+            ),
+          )
+          .limit(30)
+      : [],
   ]);
   return { project, columns, labels, cycles, modules };
 }

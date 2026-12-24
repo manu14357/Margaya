@@ -62,7 +62,7 @@ const generateRoute = createRoute({
   tags: TAGS,
   summary: "Generate a stakeholder brief",
   description:
-    "Write a status brief for a cycle, module or project for an audience. The model writes only from facts computed by the server (progress, changes since the last shared brief, completed and added tasks, risks and the delivery forecast) and cites tasks by key. The facts are kept so the next brief can show what changed; the text is not. Needs ai:use and task:read on a visible project with AI on (and cycles or modules on).",
+    "Write a status brief for a cycle, module or project for an audience. The model writes only from facts computed by the server (progress, changes since the last shared brief, completed and added tasks, risks and the delivery forecast) and cites tasks by key. The facts are kept so the next brief can show what changed; the text is not. Needs ai:use and task:read on a visible project with AI on; a cycle or module also needs cycle:read or module:read and its feature on. Without analytics:read the forecast is null and the risks are empty.",
   middleware: [
     workspaceAccess.fromBody(),
     requireAiUse,

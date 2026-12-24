@@ -107,11 +107,6 @@ type Retrieval = {
   /** The project Ask was opened in: everything comes from it. */
   projectId: string | null;
   now: Date;
-  /**
-   * Forecasts and risks need analytics:read in the cycle's project, as on
-   * the delivery routes.
-   */
-  canReadAnalytics: (projectId: string) => boolean;
 };
 
 function taskKey(slug: string, number: number | null): string {
@@ -468,7 +463,10 @@ export async function loadTasks(
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       // Cycles of a project with cycles off read as none, as in task queries.
-      cycle: row.cyclesEnabled ? row.cycle : null,
+      cycle:
+        row.cyclesEnabled && scope.cycleProjectIds.has(row.projectId)
+          ? row.cycle
+          : null,
       assignees: assignees
         .filter((assignee) => assignee.taskId === row.id)
         .map((assignee) => assignee.name),
@@ -878,7 +876,10 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
 
   const cycleProjects = projects
     .filter(
-      (project) => project.cyclesEnabled && projectIds.includes(project.id),
+      (project) =>
+        project.cyclesEnabled &&
+        scope.cycleProjectIds.has(project.id) &&
+        projectIds.includes(project.id),
     )
     .map((project) => project.id);
   const cycle = plan.cycle
@@ -908,16 +909,19 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
         }),
       )
     : Promise.resolve(null);
-  // Trend questions get created/completed series (and a cycle's burn-up).
+  // Trend questions get created/completed series (and a cycle's burn-up):
+  // analytics, as on its own page.
+  const trendProjects = (cycle ? [cycle.projectId] : projectIds).filter((id) =>
+    scope.analyticsProjectIds.has(id),
+  );
   const trendPromise =
-    intents.has("trend") && scope.can.readTasks
+    intents.has("trend") && scope.can.readTasks && trendProjects.length > 0
       ? workspaceTimeZone(scope.workspaceId).then(async (timeZone) => {
           const unit = trendUnitOf(input.question);
-          const scoped = cycle ? [cycle.projectId] : projectIds;
           const [buckets, burn] = await Promise.all([
             loadTrend({
               scope,
-              projectIds: scoped,
+              projectIds: trendProjects,
               now: input.now,
               timeZone,
               unit,
@@ -927,7 +931,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
               : Promise.resolve(null),
           ]);
           const names = projects
-            .filter((project) => scoped.includes(project.id))
+            .filter((project) => trendProjects.includes(project.id))
             .map((project) => project.name);
           const text = formatTrend({
             unit,
@@ -939,7 +943,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
             buckets,
             burn,
           });
-          return text ? trendItem(scope, scoped, text) : null;
+          return text ? trendItem(scope, trendProjects, text) : null;
         })
       : Promise.resolve(null);
   const searchTypes: WorkspaceSearchType[] = [
@@ -1119,7 +1123,12 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
   push(trend);
   for (const id of keyed) pushTask(id, true);
   for (const comment of keyedComments) push(comment);
-  if (cycle && intents.has("risk") && input.canReadAnalytics(cycle.projectId)) {
+  // Forecasts and risks need analytics:read, as on the delivery routes.
+  if (
+    cycle &&
+    intents.has("risk") &&
+    scope.analyticsProjectIds.has(cycle.projectId)
+  ) {
     push(await deliveryFacts(scope, cycle, (id) => tasks.get(id)?.key ?? null));
   }
   // With "blocking", blocked tasks and their blockers lead.

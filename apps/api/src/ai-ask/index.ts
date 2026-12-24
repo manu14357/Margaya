@@ -43,10 +43,6 @@ import {
   errorResponse,
 } from "../openapi";
 import { boundedRequestBody } from "../utils/bounded-request-body";
-import {
-  projectsCappedAgainst,
-  workspacePermissionChecker,
-} from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import {
   MAX_ATTACHMENT_TEXT_CHARS,
@@ -388,14 +384,6 @@ const aiAsk = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
     ) {
       throw new HTTPException(403, { message: "Insufficient permissions" });
     }
-    // A project role can withhold analytics in its restricted project.
-    const analyticsCapped = (await workspacePermissionChecker(c))({
-      analytics: ["read"],
-    })
-      ? new Set(await projectsCappedAgainst(c, { analytics: ["read"] }))
-      : null;
-    const canReadAnalytics = (id: string) =>
-      analyticsCapped !== null && !analyticsCapped.has(id);
     // Cheap checks before any model call.
     const attached = prepareAskAttachments(body.attachments ?? []);
     const skill = body.skillId
@@ -455,7 +443,6 @@ const aiAsk = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
           question: body.question,
           projectId,
           now,
-          canReadAnalytics,
         }),
         body.webSearch
           ? // Only the person's question leaves Margaya, never context.

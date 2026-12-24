@@ -327,10 +327,15 @@ function fieldOptions(options: unknown): string[] {
  * The cycles, modules and custom fields of a project, for read_project:
  * names are workspace data, so they stay inside an untrusted block.
  */
-async function planningNote(projectId: string): Promise<string> {
+async function planningNote(
+  scope: AiScope,
+  projectId: string,
+): Promise<string> {
   const project = await projectInfo(projectId);
   const lines: string[] = [];
-  if (project.cyclesEnabled) {
+  if (project.cyclesEnabled && !scope.cycleProjectIds.has(projectId)) {
+    lines.push("Cycles: not allowed to read them.");
+  } else if (project.cyclesEnabled) {
     const cycles = await projectCycles(projectId);
     lines.push(
       cycles.length
@@ -345,7 +350,9 @@ async function planningNote(projectId: string): Promise<string> {
   } else {
     lines.push("Cycles are turned off in this project.");
   }
-  if (project.modulesEnabled) {
+  if (project.modulesEnabled && !scope.moduleProjectIds.has(projectId)) {
+    lines.push("Modules: not allowed to read them.");
+  } else if (project.modulesEnabled) {
     const modules = await projectModules(projectId);
     lines.push(
       modules.length
@@ -600,7 +607,7 @@ export const AGENT_TOOLS: ToolDef[] = [
       return [
         renderContext(items, { maxChars: 8_000 }),
         `Statuses: ${columns.map((c) => `${c.slug} (${c.name})`).join(", ")}`,
-        await planningNote(projectId),
+        await planningNote(ctx.scope, projectId),
       ].join("\n");
     },
   }),
@@ -865,7 +872,7 @@ export const AGENT_TOOLS: ToolDef[] = [
     description:
       "Put a task in a cycle of its project (by cycle id or name), or pass null to take it out of its cycle. read_project lists the cycles.",
     risk: "write",
-    requires: { cycle: ["update"] },
+    requires: { cycle: ["read", "update"] },
     schema: z
       .object({
         task: taskRef,
@@ -874,7 +881,9 @@ export const AGENT_TOOLS: ToolDef[] = [
       .strict(),
     async plan(ctx, args) {
       const task = await findTask(ctx, args.task);
-      await assertPrincipalMay(ctx, task.projectId, { cycle: ["update"] });
+      await assertPrincipalMay(ctx, task.projectId, {
+        cycle: ["read", "update"],
+      });
       const project = await projectInfo(task.projectId);
       if (!project.cyclesEnabled) {
         throw new ToolError("Cycles are turned off in this project");
@@ -922,7 +931,7 @@ export const AGENT_TOOLS: ToolDef[] = [
     description:
       "Add a task to modules of its project and/or remove it from modules (module ids or names, up to 10 each). read_project lists the modules.",
     risk: "write",
-    requires: { module: ["update"] },
+    requires: { module: ["read", "update"] },
     schema: z
       .object({
         task: taskRef,
@@ -938,7 +947,9 @@ export const AGENT_TOOLS: ToolDef[] = [
       ),
     async plan(ctx, args) {
       const task = await findTask(ctx, args.task);
-      await assertPrincipalMay(ctx, task.projectId, { module: ["update"] });
+      await assertPrincipalMay(ctx, task.projectId, {
+        module: ["read", "update"],
+      });
       const project = await projectInfo(task.projectId);
       if (!project.modulesEnabled) {
         throw new ToolError("Modules are turned off in this project");

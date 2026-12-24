@@ -321,7 +321,15 @@ export function briefForAi(brief: MyBrief, scope: AiScope) {
     ...brief,
     dueToday: filter(brief.dueToday, (task) => task.projectId),
     overdue: filter(brief.overdue, (task) => task.projectId),
-    mentions: filter(brief.mentions, (mention) => mention.projectId),
+    mentions: filter(
+      {
+        ...brief.mentions,
+        items: brief.mentions.items.filter(
+          (mention) => mention.kind !== "page" || scope.can.readPages,
+        ),
+      },
+      (mention) => mention.projectId,
+    ),
     blocked: filter(brief.blocked, (entry) => entry.task.projectId),
     following: filter(brief.following, (entry) => entry.task.projectId),
   };
@@ -592,6 +600,13 @@ const insightAi = apiRouter<BaseVariables & { workspaceId: string }>()
     if (!cycle) throw new HTTPException(404, { message: "Cycle not found" });
     const scope = await resolveAiScope(c);
     assertProjectInScope(scope, cycle.projectId);
+    // The project's role caps these too; the guard only knew the workspace.
+    if (
+      !scope.cycleProjectIds.has(cycle.projectId) ||
+      !scope.analyticsProjectIds.has(cycle.projectId)
+    ) {
+      throw new HTTPException(403, { message: "Insufficient permissions" });
+    }
     await assertProjectFeatureEnabled(cycle.projectId, "cycles");
     const facts = await computeRetroFacts({
       cycleId: body.cycleId,

@@ -80,28 +80,32 @@ export async function loadFilterVocabulary(
           ),
         )
         .orderBy(asc(columnTable.position)),
-      db
-        .select({ id: cycleTable.id, name: cycleTable.name })
-        .from(cycleTable)
-        .where(
-          and(
-            eq(cycleTable.projectId, projectId),
-            isNull(cycleTable.archivedAt),
-          ),
-        )
-        .orderBy(asc(cycleTable.sortOrder))
-        .limit(MAX_CYCLES),
-      db
-        .select({ id: moduleTable.id, name: moduleTable.name })
-        .from(moduleTable)
-        .where(
-          and(
-            eq(moduleTable.projectId, projectId),
-            isNull(moduleTable.archivedAt),
-          ),
-        )
-        .orderBy(asc(moduleTable.position))
-        .limit(MAX_MODULES),
+      scope.cycleProjectIds.has(projectId)
+        ? db
+            .select({ id: cycleTable.id, name: cycleTable.name })
+            .from(cycleTable)
+            .where(
+              and(
+                eq(cycleTable.projectId, projectId),
+                isNull(cycleTable.archivedAt),
+              ),
+            )
+            .orderBy(asc(cycleTable.sortOrder))
+            .limit(MAX_CYCLES)
+        : [],
+      scope.moduleProjectIds.has(projectId)
+        ? db
+            .select({ id: moduleTable.id, name: moduleTable.name })
+            .from(moduleTable)
+            .where(
+              and(
+                eq(moduleTable.projectId, projectId),
+                isNull(moduleTable.archivedAt),
+              ),
+            )
+            .orderBy(asc(moduleTable.position))
+            .limit(MAX_MODULES)
+        : [],
     ]);
   }
 

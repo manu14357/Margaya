@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { Context } from "hono";
 import {
+  type AiScope,
   assertProjectInScope,
   projectDataTier,
   resolveAiScope,
@@ -92,8 +93,8 @@ async function connectedIntegrations(projectId: string): Promise<string[]> {
 
 /** What automation rules may name: people, labels, cycles, modules, fields. */
 async function taskRuleVocabulary(
+  scope: AiScope,
   projectId: string,
-  readLabels: boolean,
 ): Promise<string> {
   const [project] = await db
     .select({ workspaceId: projectTable.workspaceId })
@@ -114,27 +115,37 @@ async function taskRuleVocabulary(
       people.push(`${member.id}: ${member.name}`);
     }
   }
-  const labels = readLabels
+  const labels = scope.can.readLabels
     ? await db
         .selectDistinct({ name: labelTable.name })
         .from(labelTable)
         .where(eq(labelTable.workspaceId, project.workspaceId))
         .limit(200)
     : [];
-  const cycles = await db
-    .select({ id: cycleTable.id, name: cycleTable.name })
-    .from(cycleTable)
-    .where(
-      and(eq(cycleTable.projectId, projectId), isNull(cycleTable.archivedAt)),
-    )
-    .limit(100);
-  const modules = await db
-    .select({ id: moduleTable.id, name: moduleTable.name })
-    .from(moduleTable)
-    .where(
-      and(eq(moduleTable.projectId, projectId), isNull(moduleTable.archivedAt)),
-    )
-    .limit(100);
+  const cycles = scope.cycleProjectIds.has(projectId)
+    ? await db
+        .select({ id: cycleTable.id, name: cycleTable.name })
+        .from(cycleTable)
+        .where(
+          and(
+            eq(cycleTable.projectId, projectId),
+            isNull(cycleTable.archivedAt),
+          ),
+        )
+        .limit(100)
+    : [];
+  const modules = scope.moduleProjectIds.has(projectId)
+    ? await db
+        .select({ id: moduleTable.id, name: moduleTable.name })
+        .from(moduleTable)
+        .where(
+          and(
+            eq(moduleTable.projectId, projectId),
+            isNull(moduleTable.archivedAt),
+          ),
+        )
+        .limit(100)
+    : [];
   const fields = await db
     .select({
       id: customFieldDefinitionTable.id,
@@ -215,7 +226,7 @@ export async function compileRule(
     "The project's columns (id: name (group)):",
     wrapUntrusted({ source: "columns", text: columnLines || "(none)" }),
     current,
-    await taskRuleVocabulary(projectId, scope.can.readLabels),
+    await taskRuleVocabulary(scope, projectId),
     "The request, written by the person asking:",
     `<request>\n${neutralizeTags(input.prompt)}\n</request>`,
     "Return the rules and the unsupported parts as JSON.",

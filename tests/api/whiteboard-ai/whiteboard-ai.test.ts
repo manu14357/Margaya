@@ -119,6 +119,9 @@ function scope(overrides: Partial<AiScope> = {}): AiScope {
     projectIds: new Set(["p-1"]),
     restrictedProjectIds: new Set(),
     excludedProjectIds: new Set(),
+    cycleProjectIds: new Set(["p-1"]),
+    moduleProjectIds: new Set(["p-1"]),
+    analyticsProjectIds: new Set(["p-1"]),
     can: { readTasks: true, readPages: true, readLabels: true },
     ...overrides,
   };
@@ -312,6 +315,20 @@ describe("whiteboard AI proposals on the fake provider", () => {
     await expect(proposeSummary(ctx, "wb-1", {})).rejects.toMatchObject({
       status: 404,
     });
+    expect(state.calls).toHaveLength(0);
+  });
+
+  it("asks nothing about a board the caller may change but not read", async () => {
+    const { can } = scope();
+    for (const withheld of [
+      { can: { ...can, readWhiteboards: false } },
+      { whiteboardCappedProjectIds: new Set(["p-1"]) },
+    ]) {
+      state.scope = scope(withheld);
+      await expect(
+        proposeBrainstorm(ctx, "wb-1", { prompt: "Ideas" }),
+      ).rejects.toMatchObject({ status: 403 });
+    }
     expect(state.calls).toHaveLength(0);
   });
 

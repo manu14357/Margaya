@@ -248,13 +248,17 @@ async function safely<T>(read: () => Promise<T>): Promise<T | null> {
 export async function computeBriefFacts(
   scope: BriefScope,
   userId: string,
+  /** The forecast and risks are analytics; without that read they stay out. */
+  readAnalytics: boolean,
   now: Date = new Date(),
 ) {
   const [{ tasks, truncated }, previous, forecast, risks] = await Promise.all([
     loadScopeTasks(scope),
     lastSharedBrief(scope.type, scope.id),
-    safely(() => getForecast(scope.type, scope.id)),
-    safely(() => getScopeRisks(scope.type, scope.id, userId)),
+    readAnalytics ? safely(() => getForecast(scope.type, scope.id)) : null,
+    readAnalytics
+      ? safely(() => getScopeRisks(scope.type, scope.id, userId))
+      : null,
   ]);
   const since = previous
     ? previous.createdAt
@@ -403,8 +407,8 @@ export async function computeBriefFacts(
           briefId: previous.id,
           sharedAt: (previous.sharedAt ?? previous.createdAt).toISOString(),
           percent: previous.facts.percent,
-          forecastP85: previous.facts.forecastP85,
-          risks: previous.facts.risks,
+          forecastP85: readAnalytics ? previous.facts.forecastP85 : null,
+          risks: readAnalytics ? previous.facts.risks : {},
         }
       : null,
   };

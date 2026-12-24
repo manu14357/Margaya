@@ -303,14 +303,21 @@ describe("inbox digest rows", () => {
         eventData: { projectId: "web" },
       },
     ];
-    const rows = digestRows(
-      items as unknown as Parameters<typeof digestRows>[0],
-      { projectIds: new Set(["web"]) },
-    );
+    const given = items as unknown as Parameters<typeof digestRows>[0];
+    const can = { readTasks: true, readPages: true, readLabels: true };
+    const rows = digestRows(given, { projectIds: new Set(["web"]), can });
     expect(rows.map((row) => row.type)).toEqual([
       "task_comment",
       "ai_budget_warning",
       "page_mention",
+    ]);
+    const noPages = digestRows(given, {
+      projectIds: new Set(["web"]),
+      can: { ...can, readPages: false },
+    });
+    expect(noPages.map((row) => row.type)).toEqual([
+      "task_comment",
+      "ai_budget_warning",
     ]);
   });
 });

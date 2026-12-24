@@ -163,7 +163,8 @@ async function cycleItems(input: Load, id: string, today: string) {
     !cycle ||
     cycle.workspaceId !== scope.workspaceId ||
     !cycle.cyclesEnabled ||
-    !scope.projectIds.has(cycle.projectId)
+    !scope.projectIds.has(cycle.projectId) ||
+    !scope.cycleProjectIds.has(cycle.projectId)
   ) {
     return [];
   }
@@ -182,10 +183,9 @@ async function cycleItems(input: Load, id: string, today: string) {
       .orderBy(desc(openSql), desc(taskTable.updatedAt))
       .limit(MAX_CONTEXT_TASKS),
   ]);
-  const timeZone = input.trend
-    ? await workspaceTimeZone(scope.workspaceId)
-    : "";
-  const burn = input.trend
+  const trend = input.trend && scope.analyticsProjectIds.has(cycle.projectId);
+  const timeZone = trend ? await workspaceTimeZone(scope.workspaceId) : "";
+  const burn = trend
     ? await loadCycleBurn({ scope, cycle, now: input.now, timeZone })
     : null;
   const lines = [
@@ -241,7 +241,8 @@ async function moduleItems(input: Load, id: string, today: string) {
     module.archivedAt ||
     module.workspaceId !== scope.workspaceId ||
     !module.modulesEnabled ||
-    !scope.projectIds.has(module.projectId)
+    !scope.projectIds.has(module.projectId) ||
+    !scope.moduleProjectIds.has(module.projectId)
   ) {
     return [];
   }

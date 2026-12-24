@@ -207,10 +207,16 @@ export async function computeProjectUpdateFacts(input: {
   projectId: string;
   workspaceId: string;
   userId: string;
+  /**
+   * What a draft's reader may read: cycles, and risks and the forecast. A
+   * posted update keeps every fact, for all its readers.
+   */
+  read?: { cycles: boolean; analytics: boolean };
   now?: Date;
 }): Promise<ProjectUpdateFacts> {
   const now = input.now ?? new Date();
   const { projectId, userId } = input;
+  const read = input.read ?? { cycles: true, analytics: true };
   const [project] = await db
     .select({
       slug: projectTable.slug,
@@ -246,9 +252,9 @@ export async function computeProjectUpdateFacts(input: {
       .orderBy(desc(taskTable.number))
       .limit(FACTS_TASK_LIMIT + 1) as Promise<TaskRow[]>,
     movedSince(projectId, since),
-    project?.cyclesEnabled ? activeCycles(projectId, today) : [],
+    project?.cyclesEnabled && read.cycles ? activeCycles(projectId, today) : [],
     safely(() => getScopeRisks("project", projectId, userId)),
-    safely(() => getForecast("project", projectId)),
+    read.analytics ? safely(() => getForecast("project", projectId)) : null,
   ]);
   const truncated = rows.length > FACTS_TASK_LIMIT;
   const tasks = rows.slice(0, FACTS_TASK_LIMIT);
@@ -285,7 +291,8 @@ export async function computeProjectUpdateFacts(input: {
   const added = tasks.filter((task) => task.createdAt >= since).length;
 
   // Blocked tasks come from the delivery risk graph (open "blocks" edges),
-  // which already leaves out what the caller can't see.
+  // which already leaves out what the caller can't see. They are tasks, so
+  // they need no analytics:read.
   const riskTasks = new Map(
     (risks?.tasks ?? []).map((task) => [
       task.id,
@@ -304,13 +311,13 @@ export async function computeProjectUpdateFacts(input: {
   const blocked = [...blockedIds]
     .map((id) => riskTasks.get(id))
     .filter((task): task is ProjectUpdateTaskRef => Boolean(task));
-  const riskFacts: ProjectUpdateRiskFact[] = (risks?.signals ?? []).map(
-    (signal) => ({
-      kind: signal.kind,
-      severity: signal.severity,
-      total: signal.total,
-    }),
-  );
+  const riskFacts: ProjectUpdateRiskFact[] = read.analytics
+    ? (risks?.signals ?? []).map((signal) => ({
+        kind: signal.kind,
+        severity: signal.severity,
+        total: signal.total,
+      }))
+    : [];
 
   return {
     generatedAt: now.toISOString(),

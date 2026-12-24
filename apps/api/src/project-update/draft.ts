@@ -122,6 +122,8 @@ export function templateDraft(facts: ProjectUpdateFacts): ProjectUpdateDraft {
 export function draftPrompt(
   projectName: string,
   facts: ProjectUpdateFacts,
+  /** False when the facts leave risks out: silence is not "no risks". */
+  risksKnown = true,
 ): string {
   const numbers = [
     `Facts as of ${facts.generatedAt.slice(0, 10)}; changes counted since ${facts.since.slice(0, 10)} (${facts.sinceLastUpdate ? "the previous update" : "no previous update: the last 7 days"}).`,
@@ -142,8 +144,9 @@ export function draftPrompt(
               `${cycle.name}: ${cycle.percent}% complete (${cycle.completed} of ${cycle.total}), ends ${cycle.endDate}`,
           )
           .join("\n");
-  const risks =
-    facts.risks.length === 0
+  const risks = !risksKnown
+    ? "(unavailable)"
+    : facts.risks.length === 0
       ? "(none)"
       : facts.risks
           .map(
@@ -213,6 +216,7 @@ async function draftWithAi(
   c: Context,
   input: { projectId: string; projectName: string; locale?: string },
   facts: ProjectUpdateFacts,
+  risksKnown: boolean,
 ): Promise<ProjectUpdateDraft> {
   const workspaceId = c.get("workspaceId") as string;
   const userId = c.get("userId") as string;
@@ -248,7 +252,10 @@ async function draftWithAi(
       locale,
     }),
     messages: [
-      { role: "user", content: draftPrompt(input.projectName, facts) },
+      {
+        role: "user",
+        content: draftPrompt(input.projectName, facts, risksKnown),
+      },
     ],
     jsonSchema: DRAFT_JSON_SCHEMA,
     maxTokens: 2000,
@@ -265,6 +272,15 @@ class DraftFallback extends Error {
   }
 }
 
+/** What the request may read of the project's cycles and analytics. */
+async function updateFactReads(c: Context) {
+  const [cycles, analytics] = await Promise.all([
+    hasWorkspacePermission(c, { cycle: ["read"] }),
+    hasWorkspacePermission(c, { analytics: ["read"] }),
+  ]);
+  return { cycles, analytics };
+}
+
 /** Facts plus a draft: AI when asked for and available, else the template. */
 export async function draftProjectUpdate(
   c: Context,
@@ -275,10 +291,12 @@ export async function draftProjectUpdate(
     locale?: string;
   },
 ): Promise<DraftResult> {
+  const read = await updateFactReads(c);
   const facts = await computeProjectUpdateFacts({
     projectId: input.projectId,
     workspaceId: c.get("workspaceId") as string,
     userId: c.get("userId") as string,
+    read,
   });
   if (!input.useAi) {
     return {
@@ -289,7 +307,7 @@ export async function draftProjectUpdate(
     };
   }
   try {
-    const draft = await draftWithAi(c, input, facts);
+    const draft = await draftWithAi(c, input, facts, read.analytics);
     return { facts, draft, aiDrafted: true, aiUnavailable: null };
   } catch (error) {
     // Any AI failure falls back to the template: the person still gets a

@@ -74,9 +74,9 @@ export type AskFacts = {
   byAssignee: FactCount[];
   /** Includes "No label"; a task counts once per label. */
   byLabel: FactCount[];
-  /** Null when no project in scope has cycles on. */
+  /** Null when no project in scope has cycles on that may be read. */
   byCycle: FactCount[] | null;
-  /** Null when no project in scope has modules on. */
+  /** Null when no project in scope has modules on that may be read. */
   byModule: FactCount[] | null;
   /** Breakdowns cut at MAX_FACT_ROWS: how many rows were left out. */
   more: Partial<Record<"assignee" | "label" | "cycle" | "module", number>>;
@@ -228,8 +228,13 @@ export async function loadAskFacts(input: {
     eq(projectTable.workspaceId, scope.workspaceId),
     visibleTaskCondition,
   );
-  const cycleProjects = projects.filter((project) => project.cyclesEnabled);
-  const moduleProjects = projects.filter((project) => project.modulesEnabled);
+  const cycleProjects = projects.filter(
+    (project) => project.cyclesEnabled && scope.cycleProjectIds.has(project.id),
+  );
+  const moduleProjects = projects.filter(
+    (project) =>
+      project.modulesEnabled && scope.moduleProjectIds.has(project.id),
+  );
   const multi = projects.length > 1;
   const limit = MAX_FACT_ROWS + 1;
 
