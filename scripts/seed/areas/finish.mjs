@@ -329,13 +329,19 @@ export async function run(ctx) {
     await s.put("elena", `/signatures/workspace/${ctx.id}/settings`, {
       kinds: ["controlled_document", "calibration_record"],
     });
-    await s.post("elena", "/webhook", {
-      workspaceId: ctx.id,
-      name: "Our own script (switched off)",
-      url: "https://hooks.fernhollow.example/margaya",
-      events: ["task.*"],
-      isActive: false,
-    });
+    // A made-up address: only a server that allows private destinations takes
+    // it. Any other rightly refuses, and the demo goes without a webhook.
+    await s
+      .post("elena", "/webhook", {
+        workspaceId: ctx.id,
+        name: "Our own script (switched off)",
+        url: "https://hooks.fernhollow.example/margaya",
+        events: ["task.*"],
+        isActive: false,
+      })
+      .catch((error) => {
+        if (error.status !== 400) throw error;
+      });
   });
 
   // Elena reads some of her messages and leaves the others.
