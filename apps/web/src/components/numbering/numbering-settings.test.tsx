@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NumberingSettings } from "./numbering-settings";
 
@@ -58,7 +58,14 @@ vi.mock("@/hooks/queries/numbering/use-numbering", () => ({
     isLoading: false,
     isError: false,
     data: {
-      sequences: API_SEQUENCES.map((key) => ({ key, preview: "X-00001" })),
+      sequences: API_SEQUENCES.map((key) => ({
+        key,
+        prefix: "X-",
+        suffix: "",
+        padding: 5,
+        next: 1,
+        preview: "X-00001",
+      })),
     },
   }),
 }));
@@ -77,5 +84,17 @@ describe("NumberingSettings", () => {
     expect(
       screen.getByText("records:numbering.sequences.supplier_car"),
     ).toBeTruthy();
+  });
+
+  it("refuses a next counter that could never be taken back", () => {
+    render(<NumberingSettings workspaceId="w1" canManage />);
+    fireEvent.click(screen.getAllByRole("button")[0] as HTMLElement);
+    const next = screen.getByLabelText("records:numbering.next");
+    fireEvent.change(next, { target: { value: "1000000000000" } });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "records:numbering.nextTooHigh",
+    );
+    fireEvent.change(next, { target: { value: "999999999999" } });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

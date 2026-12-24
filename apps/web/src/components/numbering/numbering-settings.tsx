@@ -31,6 +31,7 @@ import { useNumberSequences } from "@/hooks/queries/numbering/use-numbering";
 import { HttpError } from "@/lib/http-error";
 import {
   isValidTemplate,
+  MAX_COUNTER,
   MAX_PADDING,
   MAX_TEMPLATE_LENGTH,
   MIN_PADDING,
@@ -274,7 +275,8 @@ export function SequenceDialog({
     paddingValue <= MAX_PADDING;
   const nextTooLow =
     Number.isSafeInteger(nextValue) && nextValue < sequence.next;
-  const nextOk = Number.isSafeInteger(nextValue) && !nextTooLow;
+  const nextTooHigh = nextValue > MAX_COUNTER && nextValue !== sequence.next;
+  const nextOk = Number.isSafeInteger(nextValue) && !nextTooLow && !nextTooHigh;
   const valid = prefixOk && suffixOk && paddingOk && nextOk;
   const preview = valid
     ? previewNumber({ prefix, suffix, padding: paddingValue }, nextValue)
@@ -384,15 +386,17 @@ export function SequenceDialog({
             <p
               id={`${id}-next-hint`}
               className={
-                nextTooLow
+                nextTooLow || nextTooHigh
                   ? "text-destructive text-xs"
                   : "text-muted-foreground text-xs"
               }
-              role={nextTooLow ? "alert" : undefined}
+              role={nextTooLow || nextTooHigh ? "alert" : undefined}
             >
               {nextTooLow
                 ? t("records:numbering.nextTooLow", { next: sequence.next })
-                : t("records:numbering.nextHint")}
+                : nextTooHigh
+                  ? t("records:numbering.nextTooHigh")
+                  : t("records:numbering.nextHint")}
             </p>
             {(!prefixOk || !suffixOk) && (
               <p role="alert" className="text-destructive text-xs">

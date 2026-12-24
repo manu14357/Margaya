@@ -21,6 +21,9 @@ export const SEQUENCE_TOKENS = [
 export const MAX_TEMPLATE_LENGTH = 32;
 export const MIN_PADDING = 1;
 export const MAX_PADDING = 12;
+/** As many digits as the padding allows. A counter never goes back, so a
+ * mistyped one past what the database counts would stop the module. */
+export const MAX_COUNTER = 999_999_999_999;
 
 const TOKEN_PATTERN = /\{[^{}]*\}/g;
 // Text a template may hold besides tokens: no braces, no control characters.

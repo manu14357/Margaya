@@ -1,5 +1,10 @@
 import { z } from "../openapi";
-import { MAX_PADDING, MAX_TEMPLATE_LENGTH, MIN_PADDING } from "./format";
+import {
+  MAX_COUNTER,
+  MAX_PADDING,
+  MAX_TEMPLATE_LENGTH,
+  MIN_PADDING,
+} from "./format";
 
 export const numberingWorkspaceParam = z.object({ workspaceId: z.string() });
 
@@ -35,16 +40,10 @@ export const updateSequenceBody = z
         description:
           "Minimum digits of the counter. A longer counter is printed whole, never cut.",
       }),
-    next: z
-      .number()
-      .int()
-      .min(1)
-      .max(Number.MAX_SAFE_INTEGER)
-      .optional()
-      .openapi({
-        description:
-          "The next counter value. It can only move up; numbers are never given back.",
-      }),
+    next: z.number().int().min(1).max(MAX_COUNTER).optional().openapi({
+      description:
+        "The next counter value. It can only move up; numbers are never given back.",
+    }),
   })
   .refine((body) => Object.keys(body).length > 0, {
     message: "Send at least one field",
