@@ -21,6 +21,7 @@
 		},
 		"typecheck": {
 			"dependsOn": ["^build"],
+			"passThroughEnv": ["GOGC", "GOMEMLIMIT"],
 			"outputs": []
 		},
 		"test": {

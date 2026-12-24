@@ -14,7 +14,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "esbuild src/index.ts src/cli/admin.ts src/model-conversion/worker.ts src/ai-extract/document-worker.ts --bundle --platform=node --outdir=dist --format=esm --packages=external --external:fs --external:path --external:crypto --external:os --external:util --external:stream --external:buffer --external:events --external:url --external:querystring --external:http --external:https --external:net --external:tls --external:zlib --external:@modelcontextprotocol/sdk",
     "lint": "biome check --write .",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json --checkers 1",
     "test": "npm run test:unit",
     "test:coverage": "vitest run --config vitest.config.ts --coverage",
     "test:unit": "vitest run --config vitest.config.ts",

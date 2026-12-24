@@ -146,9 +146,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # One package at a time: the web and API checks together outgrow the
-      # runner's memory and it is shut down mid-run.
+      # The web check alone comes close to the runner's 16 GB, which shuts it
+      # down mid-run: more swap, a collector that keeps less garbage, and one
+      # package at a time.
+      - name: Add swap space
+        run: |
+          sudo fallocate -l 10G /swap-typecheck
+          sudo chmod 600 /swap-typecheck
+          sudo mkswap /swap-typecheck
+          sudo swapon /swap-typecheck
+          free -h
+
       - name: Run typecheck
+        env:
+          GOGC: "40"
+          GOMEMLIMIT: 13GiB
         run: pnpm typecheck --concurrency=1
 
   unit:
@@ -208,8 +220,15 @@ jobs:
       - name: Build monorepo
         run: pnpm build
 
+  # Split over runners: one after the other the files take over an hour.
   integration:
+    name: integration (${{ matrix.part }}/6)
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
     services:
       postgres:
         image: postgres:16
@@ -250,7 +269,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run API integration tests
-        run: pnpm test:integration
+        run: pnpm test:integration -- --shard=${{ matrix.part }}/6
 
   # The Playwright smoke specs (tests/e2e/specs/smoke): password sign-in and
   # sign-out, a seeded board, the public API per role, and no AI entry points

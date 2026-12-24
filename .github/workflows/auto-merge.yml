@@ -1,8 +1,10 @@
 name: Dependabot Auto-Merge
 
 # Never check out or execute pull-request content in this privileged workflow.
+# GitHub blocks pull_request_target in public repositories; Dependabot's own
+# pull requests get the rights below on pull_request too.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
