@@ -13,6 +13,7 @@ import {
   documentReadingTable,
   recordAttachmentTable,
   supplierBillTable,
+  supplierQuoteTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
 import { putPrivateObject } from "../../apps/api/src/storage/s3";
@@ -265,6 +266,32 @@ describe("reading a supplier's invoice", () => {
       .from(supplierBillTable)
       .where(eq(supplierBillTable.id, billId));
     expect(voided?.status).toBe("void");
+  });
+
+  it("frees the document when its draft was deleted by hand", async () => {
+    const s = await scene();
+    answering(goodAnswer);
+    const { json } = await s.upload(
+      s.owner,
+      await invoicePdf(DOCUMENT),
+      "supplier_quote",
+    );
+    const path = `${s.base}/${json.id}`;
+    await s.ok(s.owner, "POST", `${path}/read`);
+    const quote = {
+      partyId: s.supplierId,
+      lines: [{ values: { description: "Flat bar", quantity: "10" } }],
+    };
+    const made = await s.ok(s.owner, "POST", `${path}/draft`, quote);
+    const quoteId = made.reading.result.id as string;
+    await db
+      .delete(supplierQuoteTable)
+      .where(eq(supplierQuoteTable.id, quoteId));
+    const undone = await s.ok(s.owner, "POST", `${path}/undo`, {});
+    expect(undone).toMatchObject({ status: "read", result: null });
+    expect(
+      (await s.ok(s.owner, "POST", `${path}/draft`, quote)).reading.status,
+    ).toBe("done");
   });
 
   it("is refused with AI off, for the app or the workspace", async () => {

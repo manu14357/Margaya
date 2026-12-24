@@ -157,6 +157,40 @@ describe("reading a file into text with positions", () => {
     }
   });
 
+  it.each([90, 180, 270])(
+    "reads a page shown turned by %i row by row",
+    async (turn) => {
+      const bytes = await makePdf((pdf) => {
+        pdf.fontSize(10);
+        // Drawn column by column, the first row on top.
+        for (const [x, words] of [
+          [40, ["Part", "RC-200", "Freight"]],
+          [300, ["Quantity", "20", "1"]],
+        ] as const) {
+          for (const [index, word] of words.entries()) {
+            pdf.text(word, x, 100 + index * 30, { lineBreak: false });
+          }
+        }
+        const page = pdf.page as unknown as {
+          dictionary: { data: Record<string, unknown> };
+        };
+        page.dictionary.data.Rotate = turn;
+      });
+      const page = (await readDocumentText(bytes)).pages[0];
+      expect(page?.lines.map((line) => line.text)).toEqual([
+        "Part   Quantity",
+        "RC-200   20",
+        "Freight   1",
+      ]);
+      // Its places are still those of the page as it is shown.
+      const word = page?.lines[1]?.words[0];
+      expect(word?.angle).toBe(turn);
+      const middle = (word?.box.y ?? 0) + (word?.box.h ?? 0) / 2;
+      const expected = { 90: 62 / 595, 180: 1 - 135 / 842, 270: 1 - 62 / 595 };
+      expect(middle).toBeCloseTo(expected[turn as 90 | 180 | 270], 1);
+    },
+  );
+
   it("draws a page only when it has no text layer", async () => {
     const bytes = await makePdf((pdf) => {
       pdf.text("This page has a text layer that can be read as it is.");
