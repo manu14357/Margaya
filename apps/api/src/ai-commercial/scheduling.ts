@@ -92,7 +92,10 @@ export const orderLines = (order: Order, say: Say) => [
   `Work order: ${order.number}`,
   ...label("Order due", order.dueDate),
   ...label("Order finishes in the plan", say(order.projectedEnd)),
-  order.late ? "The order is late in the plan." : "The order is on time.",
+  // Without an end in the plan nobody knows whether it will be in time.
+  ...(order.projectedEnd
+    ? [order.late ? "The order is late in the plan." : "The order is on time."]
+    : []),
   ...label("Deadline", DEADLINES[order.deadline]),
   ...(order.stale
     ? ["Something changed after this plan was made; it will be made again."]
@@ -100,6 +103,24 @@ export const orderLines = (order: Order, say: Say) => [
 ];
 
 type Why = Awaited<ReturnType<typeof operationWhy>>;
+
+/** Why an operation has no time in the plan, or what holds back one that has. */
+function placeLine(why: Why, say: Say): string {
+  if (why.status === "done") return "This operation is done.";
+  if (why.start || why.delay) return delayLine(why.delay, say);
+  switch (why.order.status) {
+    case "draft":
+      return "It has no time in the plan: its order is a draft, and only released orders are planned.";
+    case "paused":
+      return "It has no time in the plan: its order is paused.";
+    case "completed":
+    case "closed":
+    case "cancelled":
+      return `It has no time in the plan: its order is ${why.order.status}.`;
+    default:
+      return "It has no time in the plan yet.";
+  }
+}
 
 export function whyLines(why: Why, say: Say): string[] {
   const { order } = why;
@@ -109,7 +130,7 @@ export function whyLines(why: Why, say: Say): string[] {
     ...label("Planned start", say(why.start)),
     ...label("Planned end", say(why.end)),
     ...label("Has to be done by", say(why.needBy)),
-    delayLine(why.delay, say),
+    placeLine(why, say),
     `Work: ${why.workMinutes} minutes, of which setup ${why.setupMinutes}`,
     ...orderLines(order, say),
     ...why.before
@@ -138,7 +159,9 @@ export function changeLines(number: string, change: Change, say: Say) {
     `It would finish: ${say(change.finish) ?? "never, it finds no time"}`,
     ...label("Now it finishes", say(change.currentFinish)),
     ...label("It is due", change.dueDate),
-    change.late ? "It would still be late." : "It would be on time.",
+    ...(change.finish
+      ? [change.late ? "It would still be late." : "It would be on time."]
+      : []),
     ...change.operations
       .filter(({ delay }) => delay)
       .slice(0, 8)

@@ -44,7 +44,10 @@ const tokensOf = (text: string) =>
 export function numbersNotIn(answer: string, facts: string): string[] {
   const known = new Set<string>();
   for (const token of tokensOf(facts)) {
-    for (const reading of readings(token)) known.add(reading);
+    // "2026-12-25 08:02" holds a 25 and an 08, not a 2508.
+    for (const part of [token, ...token.split(/[\s\u00a0\u202f]/)]) {
+      for (const reading of readings(part)) known.add(reading);
+    }
   }
   for (const [, year = ""] of facts.matchAll(/(\d{4})-\d{2}-\d{2}/g)) {
     known.add(String(Number(year.slice(2))));

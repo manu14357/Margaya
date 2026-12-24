@@ -10,6 +10,11 @@ import {
   readTopics,
 } from "../../../apps/api/src/ai-commercial/sales";
 import {
+  changeLines,
+  moment,
+  whyLines,
+} from "../../../apps/api/src/ai-commercial/scheduling";
+import {
   alike,
   type ComparedLine,
   matchLines,
@@ -142,6 +147,73 @@ describe("what a request says", () => {
     expect(quoteOf("material")).toBeNull();
     expect(quoteOf("finish")).toBeNull();
     expect(quoteOf("packaging")).toBeNull();
+  });
+});
+
+describe("facts about the schedule", () => {
+  const say = moment("UTC");
+  const why = (over: object, order: object = {}) =>
+    whyLines(
+      {
+        name: "Mill",
+        status: "waiting",
+        workCenter: { name: "Mill 2" },
+        start: null,
+        end: null,
+        needBy: null,
+        delay: null,
+        workMinutes: 10,
+        setupMinutes: 0,
+        before: [],
+        qualified: null,
+        material: [],
+        order: {
+          number: "WO-1",
+          status: "released",
+          dueDate: "2027-03-10",
+          projectedEnd: null,
+          late: false,
+          deadline: "soft",
+          stale: false,
+          ...order,
+        },
+        ...over,
+      } as unknown as Parameters<typeof whyLines>[0],
+      say,
+    ).join("\n");
+
+  it("does not call work without a time in the plan free and on time", () => {
+    const paused = why({}, { status: "paused" });
+    expect(paused).toContain("its order is paused");
+    expect(paused).not.toMatch(/Nothing holds it back|on time/);
+    expect(why({}, { status: "draft" })).toContain("its order is a draft");
+    expect(why({ status: "done" }, { status: "closed" })).toContain(
+      "This operation is done.",
+    );
+    const planned = why(
+      { start: new Date("2027-03-08T08:00:00Z") },
+      { projectedEnd: new Date("2027-03-08T10:00:00Z") },
+    );
+    expect(planned).toContain("Nothing holds it back");
+    expect(planned).toContain("The order is on time.");
+  });
+
+  it("does not promise a due date to an order that finds no time", () => {
+    const text = changeLines(
+      "WO-1",
+      {
+        finish: null,
+        currentFinish: null,
+        dueDate: "2027-03-10",
+        late: false,
+        operations: [],
+        displaced: [],
+        hiddenDisplaced: 0,
+      } as unknown as Parameters<typeof changeLines>[1],
+      say,
+    ).join("\n");
+    expect(text).toContain("never, it finds no time");
+    expect(text).not.toContain("on time");
   });
 });
 
