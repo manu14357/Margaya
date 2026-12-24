@@ -10,6 +10,7 @@ import {
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { AiIncompleteNote } from "@/components/ai/ai-incomplete-note";
 import AiMarkdown from "@/components/ai/ai-markdown";
 import { useAiLocale } from "@/components/editor/ai/use-editor-ai";
 import { Button } from "@/components/ui/button";
@@ -269,6 +270,7 @@ export function RetroCard({
                 {t("insight:writing")}
               </span>
             )}
+            <AiIncompleteNote show={stream.cutOff} />
             <div className="flex flex-wrap items-center gap-1.5">
               {status === "streaming" ? (
                 <Button

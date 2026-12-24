@@ -1,6 +1,7 @@
 import { Replace, Sparkles, X } from "lucide-react";
 import { type KeyboardEvent, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiIncompleteNote } from "@/components/ai/ai-incomplete-note";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Menu, MenuPopup, MenuTrigger } from "@/components/ui/menu";
@@ -21,6 +22,7 @@ import {
   useAiLocale,
   useEditorAiTone,
 } from "./use-editor-ai";
+import { useKeepInView } from "./use-keep-in-view";
 
 /** The API's cap on the passage. */
 const MAX_DRAFT_CHARS = 20_000;
@@ -54,12 +56,16 @@ export function useCommentAi({
       sourceRef.current = source;
       setAsking(false);
       setRequest(next);
+      if (source.length > MAX_DRAFT_CHARS) {
+        stream.fail("ai:writing.preview.tooLong");
+        return;
+      }
       const requestTone = toneFor(next.action, next.tone ?? tone);
       const body: EditorAssistRequest = {
         workspaceId,
         target: { kind: "comment_draft", id: taskId },
         action: next.action,
-        text: source.slice(0, MAX_DRAFT_CHARS),
+        text: source,
         ...(next.language ? { language: next.language } : {}),
         ...(next.instruction ? { instruction: next.instruction } : {}),
         ...(requestTone ? { tone: requestTone } : {}),
@@ -67,7 +73,7 @@ export function useCommentAi({
       };
       void stream.start((handlers) => streamEditorAssist(body, handlers));
     },
-    [locale, stream.start, taskId, tone, workspaceId],
+    [locale, stream.start, stream.fail, taskId, tone, workspaceId],
   );
 
   const begin = useCallback(
@@ -115,6 +121,7 @@ export function useCommentAi({
     suggestion: stream.text,
     setSuggestion: stream.setText,
     errorKey: stream.errorKey,
+    cutOff: stream.cutOff,
     meta: stream.meta,
     stop: stream.stop,
     begin,
@@ -170,6 +177,7 @@ export function CommentAiButton({
 export function CommentAiPreview({ ai }: { ai: CommentAi }) {
   const { t } = useTranslation();
   const [instruction, setInstruction] = useState("");
+  const viewRef = useKeepInView<HTMLElement>(ai.open, ai.status);
   if (!ai.open) return null;
 
   const title = ai.request
@@ -188,8 +196,9 @@ export function CommentAiPreview({ ai }: { ai: CommentAi }) {
 
   return (
     <section
+      ref={viewRef}
       aria-label={t("ai:writing.comment.previewLabel")}
-      className="mt-2 rounded-lg border bg-popover p-3 text-popover-foreground"
+      className="mt-2 scroll-my-4 rounded-lg border bg-popover p-3 text-popover-foreground"
       onKeyDown={onKeyDown}
     >
       <div className="mb-2 flex items-center gap-2">
@@ -269,6 +278,7 @@ export function CommentAiPreview({ ai }: { ai: CommentAi }) {
               onChange={(event) => ai.setSuggestion(event.target.value)}
             />
           )}
+          <AiIncompleteNote show={ai.cutOff} />
           {ai.request &&
             TONED_ACTIONS.has(ai.request.action) &&
             ai.status !== "streaming" && (

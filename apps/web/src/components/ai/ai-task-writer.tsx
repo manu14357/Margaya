@@ -1,6 +1,7 @@
 import { Check, RotateCw, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiIncompleteNote } from "@/components/ai/ai-incomplete-note";
 import { useAiLocale } from "@/components/editor/ai/use-editor-ai";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -152,6 +153,7 @@ export function AiTaskWriter({
           )}
         </div>
       )}
+      <AiIncompleteNote show={stream.cutOff} />
       {status === "error" && errorKey && (
         <p className="text-destructive text-xs" role="alert">
           {t(errorKey)}

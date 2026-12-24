@@ -12,6 +12,7 @@ import {
 import type { KeyboardEvent, RefObject } from "react";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiIncompleteNote } from "@/components/ai/ai-incomplete-note";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -28,6 +29,7 @@ import {
   GENERATIVE_AI_ACTIONS,
   TONED_ACTIONS,
 } from "./use-editor-ai";
+import { useKeepInView } from "./use-keep-in-view";
 
 type EditorAiPreviewProps = {
   editor: Editor;
@@ -52,6 +54,7 @@ export default function EditorAiPreview({
   const [instruction, setInstruction] = useState("");
   const [editing, setEditing] = useState(false);
   const rangeEnd = session?.range.to ?? null;
+  const viewRef = useKeepInView<HTMLElement>(session !== null, status);
 
   useLayoutEffect(() => {
     const shell = shellRef.current;
@@ -149,8 +152,9 @@ export default function EditorAiPreview({
 
   return (
     <section
+      ref={viewRef}
       aria-label={t("ai:writing.preview.label")}
-      className="absolute inset-x-0 z-30 mx-auto max-w-2xl rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg/5"
+      className="absolute scroll-my-4 inset-x-0 z-30 mx-auto max-w-2xl rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg/5"
       style={{ top: top ?? "100%" }}
       onKeyDown={onKeyDown}
       onMouseDown={(event) => event.stopPropagation()}
@@ -280,6 +284,7 @@ export default function EditorAiPreview({
               ) : null}
             </div>
           )}
+          <AiIncompleteNote show={ai.cutOff} />
           {status === "done" && !hasText && (
             <p className="mt-2 text-muted-foreground text-xs">
               {t("ai:writing.preview.empty")}

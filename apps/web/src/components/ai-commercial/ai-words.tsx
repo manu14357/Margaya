@@ -1,5 +1,5 @@
 import type { AppKey } from "@margaya/apps";
-import type { AiStreamHandlers } from "@margaya/libs";
+import type { AiStreamDone, AiStreamHandlers } from "@margaya/libs";
 import { Check, Copy, RotateCw, Sparkles, X } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -88,7 +88,10 @@ function Words({
     void stream.start((handlers) => {
       const all = {
         ...handlers,
-        onDone: (done: unknown) => setUnknown(unknownNumbersOf(done)),
+        onDone: (done: AiStreamDone) => {
+          handlers.onDone?.(done);
+          setUnknown(unknownNumbersOf(done));
+        },
       };
       return topic.kind === "own"
         ? topic.run(locale ?? own, all)

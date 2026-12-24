@@ -18,6 +18,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { AiIncompleteNote } from "@/components/ai/ai-incomplete-note";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import { TopBarCollapsible } from "@/components/common/header/top-bar-overflow";
 import AiFeedbackButtons from "@/components/editor/ai/ai-feedback-buttons";
@@ -314,6 +315,7 @@ function AiSummaryCard({
             {t("ai:writing.preview.empty")}
           </p>
         )}
+        <AiIncompleteNote show={stream.cutOff} />
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t px-3 py-2">
         {status === "streaming" ? (

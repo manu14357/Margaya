@@ -121,6 +121,7 @@ function PageDraftDialog({
             if (meta.truncated === true) setCutOff(true);
           },
           onDone: (done) => {
+            handlers.onDone?.(done);
             if (done.stop === "max_tokens") setCutOff(true);
           },
         },

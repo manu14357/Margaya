@@ -121,8 +121,10 @@ function AiSpecDraftDialog({
         { workspaceId, taskId, ...(locale ? { locale } : {}) },
         {
           ...handlers,
-          onDone: (done) =>
-            setEnding(done.stop === "max_tokens" ? "cut_off" : "complete"),
+          onDone: (done) => {
+            handlers.onDone?.(done);
+            setEnding(done.stop === "max_tokens" ? "cut_off" : "complete");
+          },
         },
       ),
     );

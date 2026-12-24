@@ -30,10 +30,14 @@ vi.mock("./ai-feedback-buttons", () => ({ default: () => null }));
 vi.mock("@/fetchers/ai/writing", () => ({
   streamPageBlock: async (
     body: Record<string, unknown>,
-    handlers: { onDelta?: (text: string) => void },
+    handlers: {
+      onDelta?: (text: string) => void;
+      onDone?: (done: { stop: string }) => void;
+    },
   ) => {
     m.calls.push(body);
     handlers.onDelta?.(m.reply);
+    handlers.onDone?.({ stop: "end_turn" });
     return m.reply;
   },
 }));
