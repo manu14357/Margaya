@@ -60,11 +60,11 @@ export const MargayaMention = Node.create({
   markdownTokenizer: inlineTagTokenizer("margayaMention"),
   parseMarkdown: parseCustomTag("margayaMention"),
 
-  // The web writes mention values unescaped; a label with a double quote is
-  // a known limitation of that format.
+  // As the web writes it: readers take the label up to the next quote and don't
+  // decode it, so a double quote in a name becomes a single one.
   renderMarkdown(node: { attrs?: Attrs }) {
     const id = stringAttr(node.attrs, "id");
-    const label = stringAttr(node.attrs, "label");
+    const label = stringAttr(node.attrs, "label").replace(/"/g, "'");
     if (!id) return `@${label}`;
     return `<margaya-mention id="${id}" label="${label}"></margaya-mention>`;
   },

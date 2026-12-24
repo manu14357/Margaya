@@ -52,7 +52,8 @@ export const MargayaMention = Node.create({
 
   renderMarkdown(node: { attrs?: { id?: string; label?: string } }) {
     const id = String(node.attrs?.id || "");
-    const label = String(node.attrs?.label || "");
+    // Readers take the label up to the next quote and don't decode it.
+    const label = String(node.attrs?.label || "").replace(/"/g, "'");
     if (!id) return `@${label}`;
     return `<margaya-mention id="${id}" label="${label}"></margaya-mention>`;
   },
