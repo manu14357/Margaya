@@ -573,7 +573,7 @@ describe("approval", () => {
     ).toBe(200);
   });
 
-  it("goes back to a draft when refused, taken back, or nobody can be asked", async () => {
+  it("goes back to a draft when refused or taken back, and asks the only approver", async () => {
     const s = await scene();
     const decide = await s.policy("0");
     const id = await s.draft();
@@ -584,8 +584,11 @@ describe("approval", () => {
     const taken = await s.act(id, "withdraw", {});
     expect(taken.json).toMatchObject({ status: "draft" });
 
+    // The only person the policy names may ask themselves; it is recorded.
     await db.update(approvalPolicyTable).set({ approverUserIds: [s.owner.id] });
-    expect((await s.act(id, "confirm", {})).status).toBe(409);
+    expect((await s.act(id, "confirm", {})).status).toBe(200);
+    expect((await s.get(id)).status).toBe("in_approval");
+    await s.act(id, "withdraw", {});
     expect((await s.get(id)).status).toBe("draft");
 
     await db.update(salesSettingsTable).set({ approvalProjectId: null });
