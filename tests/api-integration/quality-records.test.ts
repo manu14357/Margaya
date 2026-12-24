@@ -1208,6 +1208,26 @@ describe("the supplier scorecard", () => {
     }
     const scar = await s.make();
     const { token } = await s.link(scar.id);
+    // Sent, with days left to answer: neither in time nor late.
+    const [waiting] = (await s.ok(s.viewer, "GET", `${s.w}/supplier-scorecard`))
+      .rows;
+    expect(waiting).toMatchObject({
+      scarsSent: 1,
+      scarsDue: 0,
+      responseRate: null,
+      score: 50,
+    });
+    await db
+      .update(supplierCarTable)
+      .set({ dueDate: dayOf(-3) })
+      .where(eq(supplierCarTable.id, scar.id));
+    const [overdue] = (await s.ok(s.viewer, "GET", `${s.w}/supplier-scorecard`))
+      .rows;
+    expect(overdue).toMatchObject({ scarsDue: 1, responseRate: 0, score: 33 });
+    await db
+      .update(supplierCarTable)
+      .set({ dueDate: scar.dueDate })
+      .where(eq(supplierCarTable.id, scar.id));
     expect((await s.answer(token)).status).toBe(200);
 
     const card = await s.request(s.viewer, "GET", `${s.w}/supplier-scorecard`);

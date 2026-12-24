@@ -486,10 +486,10 @@ export function PerformanceFacts({ data }: { data: SupplierPerformance }) {
             label={t("quality:scorecard.answered")}
             value={percent(quality.responseRate)}
             detail={
-              quality.scarsSent > 0 &&
+              quality.scarsDue > 0 &&
               t("quality:scorecard.ofRequests", {
                 onTime: quality.scarsAnsweredOnTime,
-                total: quality.scarsSent,
+                total: quality.scarsDue,
               })
             }
           />

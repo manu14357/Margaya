@@ -78,6 +78,9 @@ const performanceSchema = z
         lotsRejected: z.number().int(),
         ncrs: z.number().int(),
         scarsSent: z.number().int(),
+        scarsDue: z.number().int().openapi({
+          description: "SCARs that are answered, or whose due date has passed.",
+        }),
         scarsAnsweredOnTime: z.number().int(),
         responseRate: rate,
         averageResponseDays: z.number().nullable(),
@@ -311,6 +314,7 @@ async function supplierPerformance(
             lotsRejected: row.lotsRejected,
             ncrs: row.ncrs,
             scarsSent: row.scarsSent,
+            scarsDue: row.scarsDue,
             scarsAnsweredOnTime: row.scarsAnsweredOnTime,
             responseRate: row.responseRate,
             averageResponseDays: row.averageResponseDays,

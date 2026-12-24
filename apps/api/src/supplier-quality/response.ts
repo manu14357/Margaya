@@ -63,6 +63,9 @@ export const scorecardRowSchema = z
     ncrs: z.number(),
     scarsSent: z.number(),
     scarsAnswered: z.number(),
+    scarsDue: z.number().openapi({
+      description: "SCARs that are answered, or whose due date has passed.",
+    }),
     scarsAnsweredOnTime: z.number(),
     averageResponseDays: z.number().nullable(),
     rejectRate: rate.openapi({
@@ -72,7 +75,8 @@ export const scorecardRowSchema = z
       description: "Receipt lines in by their promised date (0 to 1).",
     }),
     responseRate: rate.openapi({
-      description: "SCARs answered by their due date (0 to 1).",
+      description:
+        "SCARs answered by their due date (0 to 1), of those that are due.",
     }),
     score: z.number().nullable().openapi({
       description: "The average of the rates it has, 0 to 100.",

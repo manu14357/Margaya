@@ -236,8 +236,11 @@ export function trendLines(trend: Trend): string[] {
           ? `inspection lots: ${row.lotsAccepted} accepted, ${row.lotsRejected} rejected`
           : null,
         row.ncrs > 0 ? `${row.ncrs} quality issues` : null,
-        row.scarsSent > 0
-          ? `${row.scarsAnsweredOnTime} of ${row.scarsSent} corrective action requests answered in time`
+        row.scarsDue > 0
+          ? `${row.scarsAnsweredOnTime} of ${row.scarsDue} corrective action requests answered in time`
+          : null,
+        row.scarsSent > row.scarsDue
+          ? `${row.scarsSent - row.scarsDue} corrective action requests not answered yet, their date has not passed`
           : null,
         row.averageResponseDays === null
           ? null
