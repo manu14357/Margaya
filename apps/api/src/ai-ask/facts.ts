@@ -91,7 +91,8 @@ const PRIORITY_LABELS: Record<string, string> = {
 };
 
 function countLine(row: FactCount, withOpen: boolean): string {
-  return withOpen && row.open !== row.total
+  // Said also when every task is open: a missing number reads as unknown.
+  return withOpen
     ? `- ${row.label}: ${row.total} (${row.open} open)`
     : `- ${row.label}: ${row.total}`;
 }

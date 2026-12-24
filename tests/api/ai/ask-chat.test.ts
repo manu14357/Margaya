@@ -532,7 +532,7 @@ describe("notes, skills and settings", () => {
 
   it("frames a skill as the person's own instructions", () => {
     expect(skillInstructions({ name: 'Brief "QA"', prompt: "Be short." })).toBe(
-      'Instructions from the user for this question (saved skill "Brief  QA "):\nBe short.',
+      'Instructions from the user for this question (saved skill "Brief  QA "). They decide the form, length, tone and language of the answer, also where they differ from your usual format; facts still come only from the context, with its citations:\nBe short.',
     );
   });
 

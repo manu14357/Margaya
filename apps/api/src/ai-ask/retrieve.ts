@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { AiContextItem, AiScope } from "../ai/context";
 import { filterToScope, projectDataTier } from "../ai/context";
 import { truncateText } from "../ai/prompt";
@@ -304,12 +304,15 @@ export function withoutDefaultGroup(query: StructuredQuery): StructuredQuery {
   };
 }
 
+type TaskMatches = { ids: string[]; total: number };
+const NO_MATCHES: TaskMatches = { ids: [], total: 0 };
+
 async function structuredTaskIds(
   input: Retrieval,
   projectIds: string[],
   query: Pick<StructuredQuery, "conditions" | "orderBy">,
-): Promise<string[]> {
-  if (projectIds.length === 0 || !input.scope.can.readTasks) return [];
+): Promise<TaskMatches> {
+  if (projectIds.length === 0 || !input.scope.can.readTasks) return NO_MATCHES;
   const { conditions, orderBy } = query;
   const result = await runTaskQuery(
     {
@@ -330,7 +333,28 @@ async function structuredTaskIds(
     },
     { workspaceId: input.scope.workspaceId, userId: input.scope.userId },
   );
-  return result.groups.flatMap((group) => group.taskIds ?? []);
+  return {
+    ids: result.groups.flatMap((group) => group.taskIds ?? []),
+    total: result.totalCount,
+  };
+}
+
+/** Says when the tasks listed are only the first of those that match. */
+function sampleItem(matches: TaskMatches): AskItem | null {
+  if (matches.total <= matches.ids.length) return null;
+  return {
+    kind: "note",
+    id: "sample",
+    projectId: null,
+    title: "Tasks listed",
+    url: "",
+    source: "facts:tasks listed",
+    author: null,
+    text: `${matches.total} tasks match this question; only the first ${matches.ids.length} are listed here. When you list tasks, say that these are ${matches.ids.length} of ${matches.total}.`,
+    dataTier: "private",
+    ref: null,
+    updatedAt: null,
+  };
 }
 
 /** Open "blocks" edges touching these tasks: blocker → blocked. */
@@ -459,7 +483,11 @@ export function taskItem(
   task: TaskRow,
   today: string,
   relations: { blockedBy: TaskRow[]; blocks: TaskRow[] },
-  options: { describe: boolean },
+  options: {
+    describe: boolean;
+    /** Default 1,500; more for a task the question is about. */
+    maxDescription?: number;
+  },
 ): AskItem {
   const due = day(task.dueDate);
   const overdue = due !== null && due < today && isOpen(task.group);
@@ -482,7 +510,7 @@ export function taskItem(
     relations.blocks.length ? `Blocks: ${list(relations.blocks)}` : null,
     `Last updated: ${day(task.updatedAt)}`,
     options.describe && task.description
-      ? `Description:\n${truncateText(task.description, 1500)}`
+      ? `Description:\n${truncateText(task.description, options.maxDescription ?? 1500)}`
       : null,
   ].filter(Boolean);
   const ref = `T:${task.key}`;
@@ -622,6 +650,38 @@ export async function loadWhiteboards(
       updatedAt: row.updatedAt,
     };
   });
+}
+
+/** Up to this many tasks a question is about are read in full. */
+export const MAX_FULL_TASKS = 3;
+export const MAX_FULL_DESCRIPTION = 8_000;
+/** Latest comments read with a task the question is about. */
+const MAX_FULL_COMMENTS = 8;
+
+/** The latest comments of the tasks a question is about, oldest first. */
+export async function loadTaskComments(
+  scope: AiScope,
+  taskIds: readonly string[],
+): Promise<AskItem[]> {
+  const lists = await Promise.all(
+    taskIds.map((taskId) =>
+      db
+        .select({ id: activityTable.id })
+        .from(activityTable)
+        .where(
+          and(
+            eq(activityTable.taskId, taskId),
+            eq(activityTable.type, "comment"),
+          ),
+        )
+        .orderBy(desc(activityTable.createdAt))
+        .limit(MAX_FULL_COMMENTS),
+    ),
+  );
+  return loadComments(
+    scope,
+    lists.flatMap((rows) => rows.reverse().map((row) => row.id)),
+  );
 }
 
 async function loadComments(scope: AiScope, ids: string[]): Promise<AskItem[]> {
@@ -904,7 +964,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
   const [found, hits, keyed, facts, trend, boards] = await Promise.all([
     structuredQuery
       ? structuredTaskIds(input, structuredProjects, structuredQuery)
-      : Promise.resolve([]),
+      : Promise.resolve(NO_MATCHES),
     query && searchTypes.length > 0
       ? // Full-text plus semantic neighbours when the workspace has them.
         hybridSearchWorkspace({
@@ -943,7 +1003,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
   // Open work was assumed ("what's assigned to me?", "Mia's tasks"), and
   // none is open: the same filter over every status shows what is done.
   const matched =
-    found.length === 0 && structuredQuery?.openByDefault
+    found.ids.length === 0 && structuredQuery?.openByDefault
       ? await structuredTaskIds(
           input,
           structuredProjects,
@@ -958,10 +1018,10 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
   const vague =
     searchTermsOf(input.question).filter((term) => !skipWords.includes(term))
       .length === 0;
-  const structured =
+  const matches =
     !facts &&
     !trend &&
-    matched.length === 0 &&
+    matched.ids.length === 0 &&
     hits.length === 0 &&
     boards.length === 0 &&
     keyed.length === 0 &&
@@ -974,6 +1034,7 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
           orderBy: "updatedAt",
         })
       : matched;
+  const structured = matches.ids;
 
   const searchTaskIds = hits
     .filter((hit) => hit.type === "task")
@@ -995,8 +1056,11 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
       ...commentTaskIds,
     ]),
   ];
-  const [tasks, pages, comments] = await Promise.all([
+  // One to three tasks named by key are read in full, with their comments.
+  const inFull = keyed.length <= MAX_FULL_TASKS ? keyed : [];
+  const [tasks, keyedComments, pages, comments] = await Promise.all([
     loadTasks(scope, taskIds),
+    loadTaskComments(scope, inFull),
     loadPages(
       scope,
       hits.filter((hit) => hit.type === "page").map((hit) => hit.id),
@@ -1036,14 +1100,22 @@ export async function retrieveAskContext(input: Retrieval): Promise<AskItem[]> {
         task,
         today,
         { blockedBy: blockedBy.get(id) ?? [], blocks: blocks.get(id) ?? [] },
-        { describe },
+        {
+          describe,
+          ...(inFull.includes(id)
+            ? { maxDescription: MAX_FULL_DESCRIPTION }
+            : {}),
+        },
       ),
     );
   };
 
   if (facts) push(factsItem(scope, facts, projectIds));
+  // Counting questions have their numbers in the facts block already.
+  else if (matches === matched) push(sampleItem(matched));
   push(trend);
   for (const id of keyed) pushTask(id, true);
+  for (const comment of keyedComments) push(comment);
   if (cycle && intents.has("risk") && input.canReadAnalytics(cycle.projectId)) {
     push(await deliveryFacts(scope, cycle, (id) => tasks.get(id)?.key ?? null));
   }

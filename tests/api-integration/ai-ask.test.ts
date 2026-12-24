@@ -593,6 +593,62 @@ describe("Ask uses the structured task query", () => {
     expect(result.sources.map((source) => source.id)).toEqual([mine.id]);
   });
 
+  it("knows who asks, so 'I' finds their own work", async () => {
+    const s = await aiScene();
+    const mine = await insertTask(s.web.project.id, "Write docs");
+    const theirs = await insertTask(s.web.project.id, "Review docs");
+    await db.insert(schema.taskAssigneeTable).values([
+      { taskId: mine.id, userId: s.mia.id },
+      { taskId: theirs.id, userId: s.ada.id },
+    ]);
+    const [mia] = await db
+      .select({ name: schema.userTable.name })
+      .from(schema.userTable)
+      .where(eq(schema.userTable.id, s.mia.id));
+    const result = await ask(s, s.mia, {
+      question: "What am I working on this week?",
+    });
+    expect(result.sources.map((source) => source.id)).toEqual([mine.id]);
+    expect(JSON.stringify(answerCalls()[0])).toContain(
+      `The person asking is ${mia?.name}.`,
+    );
+  });
+
+  it("says when the listed tasks are only the first of more", async () => {
+    const s = await aiScene();
+    for (let i = 0; i < 27; i += 1) {
+      await insertTask(s.web.project.id, `Chore ${i}`);
+    }
+    await ask(s, s.mia, { question: "list the open tasks" });
+    expect(sentText()).toContain("these are 25 of 27");
+    requests = [];
+    await ask(s, s.mia, { question: "list the overdue tasks" });
+    expect(sentText()).not.toContain("tasks match this question");
+  });
+
+  it("reads a task the question is about in full, with its comments", async () => {
+    const s = await aiScene();
+    const task = await insertTask(s.web.project.id, "Quokka manual", {
+      description: `${"Step by step. ".repeat(200)}The end: turquoise.`,
+    });
+    const comment = await insertComment(task.id, s.ada.id, "Ship it Monday.");
+    for (const body of [
+      {
+        question: "what about this?",
+        context: [{ kind: "task", id: task.id }],
+      },
+      { question: `What is new on WEB-${task.number}?` },
+    ]) {
+      requests = [];
+      const result = await ask(s, s.mia, body);
+      expect(result.sources.map((source) => source.ref)).toContain(
+        `C:WEB-${task.number}/${comment.id.slice(0, 6)}`,
+      );
+      expect(sentText()).toContain("The end: turquoise.");
+      expect(sentText()).toContain("Ship it Monday.");
+    }
+  });
+
   it("adds the cycle's computed forecast and risks, never as a citation", async () => {
     const s = await aiScene();
     const cycle = await s.insertCycle({ name: "Cycle 12" });

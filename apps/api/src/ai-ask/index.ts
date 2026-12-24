@@ -162,13 +162,30 @@ const MAX_PLANNER_SKILL_CHARS = 1_000;
 /** Context characters for workspace items (attached files add theirs). */
 const CONTEXT_CHARS = 40_000;
 
-async function userLocale(userId: string): Promise<string | null> {
+async function loadAsker(userId: string) {
   const [row] = await db
-    .select({ locale: userTable.locale })
+    .select({ name: userTable.name, locale: userTable.locale })
     .from(userTable)
     .where(eq(userTable.id, userId))
     .limit(1);
-  return row?.locale ?? null;
+  return row ?? null;
+}
+
+/** Who "I" and "my" are, so the asker's own tasks are recognised. */
+function askerItem(name: string): AskItem {
+  return {
+    kind: "note",
+    id: "asker",
+    projectId: null,
+    title: name,
+    url: "",
+    source: "facts:asker",
+    author: null,
+    text: `The person asking is ${name}. "I", "me" and "my" in the question mean this person.`,
+    dataTier: "private",
+    ref: null,
+    updatedAt: null,
+  };
 }
 
 /**
@@ -477,14 +494,20 @@ const aiAsk = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
       return respondNoResults(c, asOf);
     }
     const memory = memoryItem(scope, notes, projectId);
-    const items = memory ? [memory, ...answerable] : answerable;
+    const asker = await loadAsker(userId);
+    // A question answered from the public guides alone names nobody.
+    const named =
+      asker?.name && answerable.some((item) => item.dataTier !== "public")
+        ? [askerItem(asker.name)]
+        : [];
+    const items = [...named, ...(memory ? [memory] : []), ...answerable];
 
     const sources = sourcesOf(items);
     const history: ChatMessage[] = (body.history ?? []).flatMap((turn) => [
       { role: "user" as const, content: turn.question },
       { role: "assistant" as const, content: turn.answer || "…" },
     ]);
-    const locale = body.locale ?? (await userLocale(userId));
+    const locale = body.locale ?? asker?.locale ?? null;
     const fileChars = attached.texts.reduce(
       (sum, file) =>
         sum + Math.min(file.text.length, MAX_ATTACHMENT_TEXT_CHARS),
