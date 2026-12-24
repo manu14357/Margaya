@@ -1,7 +1,7 @@
 import type { AppKey } from "@margaya/apps";
 import type { AiScope } from "../ai/context";
 import { AiError } from "../ai/errors";
-import { aiCompleteJson } from "../ai/gateway";
+import { aiCompleteJson, freeAiSlots } from "../ai/gateway";
 import { buildSystemPrompt, wrapUntrusted } from "../ai/prompt";
 import type { ChatContent, DataTier } from "../ai/types";
 import {
@@ -482,18 +482,24 @@ export type AiCaller = {
   signal?: AbortSignal;
 };
 
+/** Parts of the document that are read, of how many. */
+export type ReadProgress = { done: number; total: number };
+
 export async function readFields(
   caller: AiCaller,
   kind: DocumentReadingKind,
   content: DocumentContent,
+  onProgress: (progress: ReadProgress) => void = () => {},
 ): Promise<DocumentAnswer> {
   const { parts, truncated } = partsOf(content);
-  const raws: unknown[] = [];
-  let rows = 0;
-  // One after the other: a person has only a few calls at once.
-  for (const [index, pages] of (parts.length ? parts : [[]]).entries()) {
-    // Everything after the last row that is kept would be paid for nothing.
-    if (rows >= MAX_READ_LINES) break;
+  const total = Math.max(1, parts.length);
+  const failed = new AbortController();
+  const signal = caller.signal
+    ? AbortSignal.any([caller.signal, failed.signal])
+    : failed.signal;
+  let done = 0;
+  onProgress({ done, total });
+  const ask = async (index: number): Promise<unknown> => {
     const { value } = await aiCompleteJson<unknown>({
       workspaceId: caller.scope.workspaceId,
       userId: caller.scope.userId,
@@ -507,22 +513,47 @@ export async function readFields(
       messages: [
         {
           role: "user",
-          content: promptOf(pages, index + 1, parts.length || 1),
+          content: promptOf(parts[index] ?? [], index + 1, total),
         },
       ],
       maxTokens: MAX_ANSWER_TOKENS,
       jsonSchema: answerSchema(kind),
-      signal: caller.signal,
+      signal,
     });
-    raws.push(value);
-    const lines = (value as { lines?: unknown } | null)?.lines;
-    rows += Array.isArray(lines) ? lines.length : 0;
+    done += 1;
+    onProgress({ done, total });
+    return value;
+  };
+
+  const raws: unknown[] = [];
+  let rows = 0;
+  // Everything after the last row that is kept would be paid for nothing.
+  while (raws.length < total && rows < MAX_READ_LINES) {
+    // Two at once only while the person has a call left for something else.
+    const count =
+      raws.length + 1 < total && freeAiSlots(caller.scope.userId) > 2 ? 2 : 1;
+    const asked = Array.from({ length: count }, (_, at) =>
+      ask(raws.length + at),
+    );
+    let values: unknown[];
+    try {
+      values = await Promise.all(asked);
+    } catch (error) {
+      // Half a document is no answer: the other part stops, one error stays.
+      failed.abort();
+      await Promise.allSettled(asked);
+      throw error;
+    }
+    raws.push(...values);
+    for (const value of values) {
+      const lines = (value as { lines?: unknown } | null)?.lines;
+      rows += Array.isArray(lines) ? lines.length : 0;
+    }
   }
   const answer = checkAnswer(kind, content, joinAnswers(raws));
   return {
     ...answer,
-    truncated:
-      answer.truncated || truncated || raws.length < Math.max(1, parts.length),
+    truncated: answer.truncated || truncated || raws.length < total,
   };
 }
 

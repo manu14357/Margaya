@@ -57,6 +57,7 @@ import {
   MAX_READ_PAGES,
   MAX_READ_PICTURES,
   pickRecords,
+  type ReadProgress,
   readFields,
 } from "./reading";
 import { impliedTaxRate } from "./tax";
@@ -351,7 +352,11 @@ export async function earlierResults(
 }
 
 /** Readings this server works on now, so a double click pays once. */
-const inWork = new Set<string>();
+const inWork = new Map<string, ReadProgress>();
+
+/** How far a reading is; null when this server is not working on it. */
+export const readingProgress = (id: string): ReadProgress | null =>
+  inWork.get(id) ?? null;
 
 /** The projects and tier of what goes to the model, or a refusal. */
 async function aiCallerFor(
@@ -404,7 +409,7 @@ export async function readReading(c: Context, id: string): Promise<Reading> {
   if (inWork.has(id)) {
     throw new HTTPException(409, { message: "This document is being read" });
   }
-  inWork.add(id);
+  inWork.set(id, { done: 0, total: 1 });
   try {
     const source = await sourceOf(c, reading);
     const scope = await resolveAiScope(c);
@@ -422,7 +427,9 @@ export async function readReading(c: Context, id: string): Promise<Reading> {
       maxPages: MAX_READ_PAGES,
       maxImages: MAX_READ_PICTURES,
     });
-    const answer = await readFields(ai, reading.kind, content);
+    const answer = await readFields(ai, reading.kind, content, (now) =>
+      inWork.set(id, now),
+    );
     const picks = await suggestRecords(
       c,
       ai,

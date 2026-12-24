@@ -29,6 +29,7 @@ import {
   matchReading,
   READING_NOT_FOUND,
   type Reading,
+  readingProgress,
   readReading,
   recordLink,
   removeReading,
@@ -89,6 +90,7 @@ async function toReading(c: Context, reading: Reading) {
     earlier,
     result,
     canUndo,
+    progress: readingProgress(reading.id),
     createdAt: reading.createdAt,
     updatedAt: reading.updatedAt,
   };
