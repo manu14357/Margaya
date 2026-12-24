@@ -129,7 +129,10 @@ export function SalesOrderLineDialog({
   const [opened, setOpened] = useState<Draft>(draft);
   const [error, setError] = useState<string | null>(null);
   const others = useEditConflict();
-  const asked = useAskedSave<SalesOrder>((caught) => setError(explain(caught)));
+  const asked = useAskedSave<SalesOrder>((caught) => {
+    if (others.late(caught, () => void submit())) return;
+    setError(explain(caught));
+  });
   // One key per opening: a double click adds one line.
   const key = useRef(submissionKey());
 
@@ -181,7 +184,9 @@ export function SalesOrderLineDialog({
       const met = await others.check(opened, draft, async () => {
         const now = await getSalesOrder({ workspaceId, orderId: order.id });
         const saved = now.lines.find((one) => one.id === line.id);
-        return saved ? draftOf(saved, canReadItems()) : null;
+        return saved
+          ? { form: draftOf(saved, canReadItems()), updatedAt: now.updatedAt }
+          : null;
       });
       if (met) {
         setOpened(met.latest);
@@ -225,7 +230,10 @@ export function SalesOrderLineDialog({
         };
     void asked.save(async (acknowledgedWarnings) => {
       const saved = line
-        ? await updateLine.mutateAsync({ lineId: line.id, input })
+        ? await updateLine.mutateAsync({
+            lineId: line.id,
+            input: { ...input, readAt: others.readAt() },
+          })
         : await addLines.mutateAsync({
             lines: [input],
             acknowledgedWarnings,

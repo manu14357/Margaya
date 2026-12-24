@@ -45,6 +45,7 @@ import {
   assertPreflight,
   type PostingProblem,
 } from "../utils/posting";
+import { assertReadAt } from "../utils/read-at";
 import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 import {
   nextItemNumber,
@@ -1161,6 +1162,7 @@ export async function updateItemInTx(
     settings: ItemSettings;
     acknowledgedWarnings?: string[];
     history?: Record<string, unknown>;
+    readAt?: string;
   },
 ): Promise<ItemUpdateResult> {
   // A part a change request minted is frozen with that change in review
@@ -1175,6 +1177,7 @@ export async function updateItemInTx(
     .where(eq(itemTable.id, input.item.id))
     .for("update");
   if (!locked) throw new HTTPException(404, { message: ITEM_NOT_FOUND });
+  assertReadAt(locked, input.readAt);
   if (locked.createdByChangeId !== input.item.createdByChangeId) {
     await assertChangesNotFrozen(tx, [locked.createdByChangeId]);
   }
@@ -1241,6 +1244,8 @@ export async function updateItem(input: {
   userId: string;
   patch: ItemPatch;
   acknowledgedWarnings?: string[];
+  /** The item's updatedAt when the caller read it. */
+  readAt?: string;
 }) {
   const settings = await getItemSettings(input.item.workspaceId);
   const { row, changed, methodIds } = await db.transaction((tx) =>

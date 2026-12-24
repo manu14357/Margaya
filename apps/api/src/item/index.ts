@@ -856,8 +856,9 @@ const items = apiRouter<Variables>()
     c.json(await detailFor(c, c.get("item")), 200),
   )
   .openapi(updateItemRoute, async (c) => {
-    const { acknowledgedWarnings, ...patch } = c.req.valid("json");
+    const { acknowledgedWarnings, readAt, ...patch } = c.req.valid("json");
     const row = await updateItem({
+      readAt,
       item: c.get("item"),
       userId: c.get("userId"),
       patch,

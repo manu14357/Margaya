@@ -158,7 +158,9 @@ export function OrderLineDialog({
       const met = await others.check(opened, draft, async () => {
         const now = await getOrder({ workspaceId, orderId: order.id });
         const saved = now.lines.find((one) => one.id === line.id);
-        return saved ? draftOf(saved) : null;
+        return saved
+          ? { form: draftOf(saved), updatedAt: now.updatedAt }
+          : null;
       });
       if (met) {
         setOpened(met.latest);
@@ -202,10 +204,17 @@ export function OrderLineDialog({
         );
         onOpenChange(false);
       },
-      onError: (caught: unknown) => setError(explain(caught)),
+      onError: (caught: unknown) => {
+        if (others.late(caught, () => void submit())) return;
+        setError(explain(caught));
+      },
     };
-    if (line) updateLine.mutate({ lineId: line.id, input }, done);
-    else addLines.mutate([input], done);
+    if (line) {
+      updateLine.mutate(
+        { lineId: line.id, input: { ...input, readAt: others.readAt() } },
+        done,
+      );
+    } else addLines.mutate([input], done);
   };
 
   return (

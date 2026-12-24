@@ -421,11 +421,41 @@ describe("two people changing the same line", () => {
       "Green box",
     );
 
+    // Somebody saves the promised day between our look and our save: the API
+    // says so, and the form shows it instead of writing over it.
+    const later = "2026-12-02T08:00:00.000Z";
+    updateLine.mutateAsync.mockImplementationOnce(async () => {
+      m.orders.getSalesOrder.mockResolvedValue({
+        ...mine,
+        updatedAt: later,
+        lines: [
+          {
+            ...mine.lines[0],
+            quantity: "25",
+            note: "Blue box",
+            promisedDate: "2026-12-30",
+          },
+        ],
+      });
+      throw new HttpError(409, '{"code":"CHANGED_SINCE_READ","message":"x"}');
+    });
+    fireEvent.click(save);
+    expect(
+      await screen.findByText("records:editConflict.merged"),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("2026-12-30")).toBeInTheDocument();
+    expect(updateLine.mutateAsync).toHaveBeenCalledTimes(1);
+
     fireEvent.click(save);
     await waitFor(() =>
-      expect(updateLine.mutateAsync).toHaveBeenCalledWith({
+      expect(updateLine.mutateAsync).toHaveBeenLastCalledWith({
         lineId: "l1",
-        input: expect.objectContaining({ quantity: "25", note: "Green box" }),
+        input: expect.objectContaining({
+          quantity: "25",
+          note: "Green box",
+          promisedDate: "2026-12-30",
+          readAt: later,
+        }),
       }),
     );
   });

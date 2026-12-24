@@ -17,13 +17,13 @@ import {
   removeSalesOrderLine,
   reopenSalesOrder,
   type SalesOrder,
-  type SalesOrderLineInput,
   type SendSalesOrderInput,
   type ShipSalesOrderInput,
   sendSalesOrderEmail,
   shipSalesOrder,
   sortSalesOrderLines,
   type UpdateSalesOrderInput,
+  type UpdateSalesOrderLineInput,
   updateSalesOrder,
   updateSalesOrderLine,
   withdrawSalesOrder,
@@ -92,8 +92,13 @@ export function useSalesOrderMutations(workspaceId: string, orderId: string) {
     ),
     updateLine: useMutation(
       write(
-        ({ lineId, input }: { lineId: string; input: SalesOrderLineInput }) =>
-          updateSalesOrderLine(ref, lineId, input),
+        ({
+          lineId,
+          input,
+        }: {
+          lineId: string;
+          input: UpdateSalesOrderLineInput;
+        }) => updateSalesOrderLine(ref, lineId, input),
       ),
     ),
     removeLine: useMutation(

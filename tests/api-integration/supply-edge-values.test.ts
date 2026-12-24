@@ -440,3 +440,57 @@ describe("questions a person can answer", () => {
     expect((await receive("B-9", ["return_lot_unknown"])).status).toBe(200);
   });
 });
+
+describe("two saves at the same instant", () => {
+  it("lets one through and tells the other, for every record with a form", async () => {
+    const s = await scene();
+    const { ok, request, owner, workspaceId } = s;
+    const customerId = await s.customer("Acme");
+    const supplierId = await s.supplier("Bolts Inc");
+    const lines = [{ description: "Rent", quantity: "1", unitPrice: "10" }];
+    const made = async (path: string, body: Json) => {
+      const { id } = await ok(owner, "POST", path, body);
+      return `${path}/${id}`;
+    };
+    const order = await made(`/sales/${workspaceId}/orders`, {
+      customerId,
+      lines,
+    });
+    const quote = await made(`/sales/${workspaceId}/quotes`, { customerId });
+    const purchase = await made(`${s.p}/orders`, { supplierId, lines });
+    const bill = await made(`/finance/workspace/${workspaceId}/bills`, {
+      supplierId,
+      lines,
+    });
+    const item = `/items/item/${s.itemId}`;
+    const lineOf = async (record: string) =>
+      `${record}/lines/${(await ok(owner, "GET", record)).lines[0].id}`;
+
+    /** The record, what is changed in it, and the two things typed. */
+    const cases: [string, string, Json, Json][] = [
+      [order, order, { terms: "Mine" }, { customerPo: "Theirs" }],
+      [order, await lineOf(order), { note: "Mine" }, { quantity: "2" }],
+      [quote, quote, { terms: "Mine" }, { reference: "Theirs" }],
+      [purchase, purchase, { carrier: "Mine" }, { internalNotes: "Theirs" }],
+      [purchase, await lineOf(purchase), { note: "Mine" }, { quantity: "2" }],
+      [bill, bill, { notes: "Mine" }, { supplierReference: "Theirs" }],
+      [bill, await lineOf(bill), { quantity: "3" }, { unitPrice: "11" }],
+      [item, item, { description: "Mine" }, { name: "Theirs" }],
+    ];
+    for (const [record, path, mine, theirs] of cases) {
+      const { updatedAt: readAt } = await ok(owner, "GET", record);
+      const both = await Promise.all(
+        [mine, theirs].map((patch) =>
+          request(owner, "PATCH", path, { ...patch, readAt }),
+        ),
+      );
+      expect(both.map(({ status }) => status).sort(), path).toEqual([200, 409]);
+      const late = both.find(({ status }) => status === 409);
+      expect(late?.json).toMatchObject({ code: "CHANGED_SINCE_READ" });
+      // Read again, or sent without saying what was read, it is saved.
+      const { updatedAt } = await ok(owner, "GET", record);
+      await ok(owner, "PATCH", path, { ...mine, readAt: updatedAt });
+      await ok(owner, "PATCH", path, theirs);
+    }
+  });
+});

@@ -128,22 +128,29 @@ export function OrderEditDialog({
       return;
     }
     setError(null);
-    const met = await others.check(before, draft, async () =>
-      draftOf(await getOrder({ workspaceId, orderId: order.id })),
-    );
+    const met = await others.check(before, draft, async () => {
+      const now = await getOrder({ workspaceId, orderId: order.id });
+      return { form: draftOf(now), updatedAt: now.updatedAt };
+    });
     if (met) {
       setBefore(met.latest);
       setDraft(met.draft);
       setError(met.message);
       return;
     }
-    update.mutate(patch, {
-      onSuccess: () => {
-        toast.success(t("purchasing:orders.toast.saved"));
-        onOpenChange(false);
+    update.mutate(
+      { ...patch, readAt: others.readAt() },
+      {
+        onSuccess: () => {
+          toast.success(t("purchasing:orders.toast.saved"));
+          onOpenChange(false);
+        },
+        onError: (caught) => {
+          if (others.late(caught, () => void submit())) return;
+          setError(explain(caught));
+        },
       },
-      onError: (caught) => setError(explain(caught)),
-    });
+    );
   };
 
   const date = (

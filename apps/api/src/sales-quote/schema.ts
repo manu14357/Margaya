@@ -4,6 +4,7 @@ import { z } from "../openapi";
 import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
+import { readAtField } from "../utils/read-at";
 import {
   DEFAULT_LIST_LIMIT,
   MAX_BREAKS,
@@ -200,6 +201,7 @@ export const updateQuoteBody = z
     customerId: id.optional(),
     ...headerFields,
     acknowledgedWarnings: acknowledgedWarningsField,
+    readAt: readAtField,
   })
   .openapi("UpdateSalesQuoteInput");
 
@@ -211,7 +213,10 @@ export const addQuoteLinesBody = z
   .openapi("AddSalesQuoteLinesInput");
 
 export const updateQuoteLineBody = quoteLineBody
-  .extend({ acknowledgedWarnings: acknowledgedWarningsField })
+  .extend({
+    acknowledgedWarnings: acknowledgedWarningsField,
+    readAt: readAtField,
+  })
   .openapi("UpdateSalesQuoteLineInput");
 
 export const sortQuoteLinesBody = z

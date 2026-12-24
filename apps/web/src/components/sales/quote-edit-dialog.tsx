@@ -91,7 +91,10 @@ export function QuoteEditDialog({
   const [draft, setDraft] = useState<Draft>(before);
   const [error, setError] = useState<string | null>(null);
   const others = useEditConflict();
-  const asked = useAskedSave<Quote>((caught) => setError(explain(caught)));
+  const asked = useAskedSave<Quote>((caught) => {
+    if (others.late(caught, () => void submit())) return;
+    setError(explain(caught));
+  });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refilled when the dialog opens, not when the quote refetches under it
   useEffect(() => {
@@ -113,9 +116,10 @@ export function QuoteEditDialog({
       return;
     }
     setError(null);
-    const met = await others.check(before, draft, async () =>
-      draftOf(await getQuote({ workspaceId, quoteId: quote.id })),
-    );
+    const met = await others.check(before, draft, async () => {
+      const now = await getQuote({ workspaceId, quoteId: quote.id });
+      return { form: draftOf(now), updatedAt: now.updatedAt };
+    });
     if (met) {
       setBefore(met.latest);
       setDraft(met.draft);
@@ -125,6 +129,7 @@ export function QuoteEditDialog({
     void asked.save(async (acknowledgedWarnings) => {
       const saved = await update.mutateAsync({
         ...patch,
+        readAt: others.readAt(),
         acknowledgedWarnings,
       });
       toast.success(t("sales:quotes.toast.saved"));

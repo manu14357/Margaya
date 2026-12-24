@@ -1,6 +1,7 @@
 import { z } from "../openapi";
 import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
+import { readAtField } from "../utils/read-at";
 import {
   ITEM_KINDS,
   ITEM_REVISION_STATUSES,
@@ -145,6 +146,7 @@ export const updateItemBody = z
         "The record file shown as the item's picture; null clears it.",
     }),
     acknowledgedWarnings: acknowledgedWarningsField,
+    readAt: readAtField,
   })
   .openapi("UpdateItemRequest");
 

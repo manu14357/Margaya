@@ -6,6 +6,7 @@ import {
 import { z } from "../../openapi";
 import { signatureBodySchema } from "../../signature/schema";
 import { INPUT_DAY_MESSAGE, isInputDay } from "../../utils/calendar-date";
+import { readAtField } from "../../utils/read-at";
 
 // Request schemas of the supplier bill routes.
 
@@ -97,7 +98,11 @@ export const billLineBody = z
   .openapi("SupplierBillLineInput");
 
 export const updateBillLineBody = z
-  .object({ ...lineFields, quantity: decimal.optional() })
+  .object({
+    ...lineFields,
+    quantity: decimal.optional(),
+    readAt: readAtField,
+  })
   .openapi("UpdateSupplierBillLineRequest");
 
 export const createBillBody = z
@@ -152,6 +157,7 @@ export const updateBillBody = z
     billDate: day.optional(),
     dueDate: day.nullable().optional(),
     notes: z.string().max(2000).nullable().optional(),
+    readAt: readAtField,
   })
   .openapi("UpdateSupplierBillRequest");
 

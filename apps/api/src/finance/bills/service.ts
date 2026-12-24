@@ -54,6 +54,7 @@ import { recordEvent } from "../../record-event";
 import { isLineTooLarge } from "../../sales/money";
 import { escapeLikePattern } from "../../search/like-pattern";
 import type { Transaction } from "../../utils/posting";
+import { assertReadAt } from "../../utils/read-at";
 import { workspaceToday } from "../../utils/timezone";
 import { getFinanceSettings } from "../settings";
 import { loadTaxCodes, taxForLine } from "../tax-codes";
@@ -1034,9 +1035,12 @@ export async function updateBill(
     dueDate?: string | null;
     notes?: string | null;
   },
+  /** The bill's updatedAt when the caller read it. */
+  readAt?: string,
 ): Promise<BillRow> {
   const bill = await db.transaction(async (tx) => {
     const current = await lockBill(tx, caller, billId);
+    assertReadAt(current, readAt);
     assertEditable(current);
     const billDate =
       patch.billDate !== undefined
@@ -1114,9 +1118,12 @@ export async function updateBillLine(
   billId: string,
   lineId: string,
   patch: Partial<BillLineInput>,
+  /** The bill's updatedAt when the caller read it. */
+  readAt?: string,
 ): Promise<BillRow> {
   const bill = await db.transaction(async (tx) => {
     const current = await lockBill(tx, caller, billId);
+    assertReadAt(current, readAt);
     assertEditable(current);
     const [line] = await tx
       .select()

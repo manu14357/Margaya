@@ -54,14 +54,19 @@ export function useSaveItem(workspaceId: string, itemId: string) {
     pending: update.isPending,
     /** What is being saved now, to show before the answer is in. */
     saving: update.isPending ? update.variables : undefined,
-    save: (patch: UpdateItemInput) =>
+    save: (
+      patch: UpdateItemInput,
+      /** True when it dealt with the error itself. */
+      handled?: (error: unknown) => boolean,
+    ) =>
       preflight
         .run((acknowledgedWarnings) =>
           update.mutateAsync(
             { ...patch, acknowledgedWarnings },
             {
               onError: (error) => {
-                if (!readPreflight(error)) toast.error(errorText(error));
+                if (readPreflight(error) || handled?.(error)) return;
+                toast.error(errorText(error));
               },
             },
           ),
@@ -696,9 +701,13 @@ export function ItemDescription({
     const met = await others.check(
       { description: opened },
       { description: draft },
-      async () => ({
-        description: (await getItem(item.id)).description ?? "",
-      }),
+      async () => {
+        const now = await getItem(item.id);
+        return {
+          form: { description: now.description ?? "" },
+          updatedAt: now.updatedAt,
+        };
+      },
     );
     if (met) {
       setOpened(met.latest.description);
@@ -708,7 +717,9 @@ export function ItemDescription({
     // The field stays open when the save fails, so nothing typed is lost.
     if (
       next === (item.description ?? null) ||
-      (await save({ description: next }))
+      (await save({ description: next, readAt: others.readAt() }, (error) =>
+        others.late(error, () => void submit()),
+      ))
     )
       setDraft(null);
   };

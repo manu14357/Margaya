@@ -366,7 +366,10 @@ function BillEditDialog({
     const met = await others.check(
       opened,
       { reference, billDate, dueDate, notes },
-      async () => detailsOf(await getBill(workspaceId, bill.id)),
+      async () => {
+        const now = await getBill(workspaceId, bill.id);
+        return { form: detailsOf(now), updatedAt: now.updatedAt };
+      },
     );
     if (met) {
       setOpened(met.latest);
@@ -380,10 +383,14 @@ function BillEditDialog({
         billDate,
         dueDate: dueDate || null,
         notes: orNull(notes),
+        readAt: others.readAt(),
       },
       {
         onSuccess: () => onOpenChange(false),
-        onError: (caught) => setError(explain(caught)),
+        onError: (caught) => {
+          if (others.late(caught, () => void submit())) return;
+          setError(explain(caught));
+        },
       },
     );
   };

@@ -22,6 +22,7 @@ import {
   type Transaction,
   withSafePosting,
 } from "../utils/posting";
+import { assertReadAt } from "../utils/read-at";
 import { workspaceToday } from "../utils/timezone";
 import {
   allowedQuoteActions,
@@ -149,6 +150,8 @@ export type QuoteCall = {
   userId: string | null;
   quoteId: string;
   idempotencyKey?: string | null;
+  /** The quote's updatedAt when the caller read it. */
+  readAt?: string;
 };
 
 export type LockedQuote = {
@@ -175,7 +178,10 @@ export function onQuote<Result>(
       lock: (tx) => lockQuote(tx, call.workspaceId, call.quoteId),
       notFoundMessage: QUOTE_NOT_FOUND,
     },
-    async (quote, context) => run(await stateOf(context.tx, quote), context),
+    async (quote, context) => {
+      assertReadAt(quote, call.readAt);
+      return run(await stateOf(context.tx, quote), context);
+    },
   );
 }
 

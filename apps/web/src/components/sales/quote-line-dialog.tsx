@@ -80,7 +80,10 @@ export function QuoteLineDialog({
     "no_quote",
     open && draft.noQuote,
   );
-  const asked = useAskedSave<Quote>((caught) => setError(explain(caught)));
+  const asked = useAskedSave<Quote>((caught) => {
+    if (others.late(caught, () => void submit())) return;
+    setError(explain(caught));
+  });
 
   const set = <K extends keyof LineDraft>(key: K, value: LineDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
@@ -125,7 +128,12 @@ export function QuoteLineDialog({
       const met = await others.check(before, draft, async () => {
         const now = await getQuote({ workspaceId, quoteId: quote.id });
         const saved = now.lines.find((one) => one.id === line.id);
-        return saved ? quoteLineDraft(saved, canReadItems()) : null;
+        return saved
+          ? {
+              form: quoteLineDraft(saved, canReadItems()),
+              updatedAt: now.updatedAt,
+            }
+          : null;
       });
       if (met) {
         setBefore(met.latest);
@@ -139,7 +147,11 @@ export function QuoteLineDialog({
       const saved = line
         ? await updateLine.mutateAsync({
             lineId: line.id,
-            input: { ...input, acknowledgedWarnings },
+            input: {
+              ...input,
+              readAt: others.readAt(),
+              acknowledgedWarnings,
+            },
           })
         : await addLines.mutateAsync({ lines: [input], acknowledgedWarnings });
       toast.success(

@@ -5,6 +5,7 @@ import { z } from "../openapi";
 import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
+import { readAtField } from "../utils/read-at";
 import {
   DEFAULT_LIST_LIMIT,
   MAX_DESCRIPTION,
@@ -144,7 +145,11 @@ export const addLinesBody = z
   .openapi("AddPurchaseOrderLinesInput");
 
 export const updateLineBody = z
-  .object({ ...lineFields, quantity: decimal.optional() })
+  .object({
+    ...lineFields,
+    quantity: decimal.optional(),
+    readAt: readAtField,
+  })
   .openapi("UpdatePurchaseOrderLineInput");
 
 export const sortLinesBody = z
@@ -207,6 +212,7 @@ export const updateOrderBody = z
     promisedDate: day.nullable().optional(),
     buyerId: id.nullable().optional(),
     changeReason: z.string().trim().min(1).max(MAX_REASON).optional(),
+    readAt: readAtField,
   })
   .openapi("UpdatePurchaseOrderInput");
 

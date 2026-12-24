@@ -515,7 +515,8 @@ const router = apiRouter<Variables>()
   .openapi(updateBillRoute, async (c) => {
     const caller = await callerOf(c);
     const { billId } = c.req.valid("param");
-    await updateBill(caller, billId, c.req.valid("json"));
+    const { readAt, ...patch } = c.req.valid("json");
+    await updateBill(caller, billId, patch, readAt);
     return c.json(await billDetail(caller, billId), 200);
   })
   .openapi(addLinesRoute, async (c) => {
@@ -531,7 +532,8 @@ const router = apiRouter<Variables>()
   .openapi(updateLineRoute, async (c) => {
     const caller = await callerOf(c);
     const { billId, lineId } = c.req.valid("param");
-    await updateBillLine(caller, billId, lineId, c.req.valid("json"));
+    const { readAt, ...patch } = c.req.valid("json");
+    await updateBillLine(caller, billId, lineId, patch, readAt);
     return c.json(await billDetail(caller, billId), 200);
   })
   .openapi(deleteLineRoute, async (c) => {

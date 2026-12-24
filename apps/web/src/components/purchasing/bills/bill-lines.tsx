@@ -475,7 +475,9 @@ function LineDialog({
         async () => {
           const now = await getBill(workspaceId, bill.id);
           const saved = now.lines.find((one) => one.id === line.id);
-          return saved ? lineDraft(saved) : null;
+          return saved
+            ? { form: lineDraft(saved), updatedAt: now.updatedAt }
+            : null;
         },
       );
       if (met) {
@@ -487,7 +489,10 @@ function LineDialog({
     }
     const done = {
       onSuccess: () => onOpenChange(false),
-      onError: (caught: unknown) => setError(explain(caught)),
+      onError: (caught: unknown) => {
+        if (others.late(caught, () => void submit())) return;
+        setError(explain(caught));
+      },
     };
     if (line) {
       mutations.updateLine.mutate(
@@ -500,6 +505,7 @@ function LineDialog({
             taxCodeId,
             receiptId,
             ...(credit ? { creditReason: reason } : {}),
+            readAt: others.readAt(),
           },
         },
         done,

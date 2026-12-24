@@ -29,6 +29,9 @@ export type AddSalesOrderLinesInput = InferRequestType<
   One["lines"]["$post"]
 >["json"];
 export type SalesOrderLineInput = AddSalesOrderLinesInput["lines"][number];
+export type UpdateSalesOrderLineInput = InferRequestType<
+  LineApi["$patch"]
+>["json"];
 export type SalesOrderLineDefaults = InferResponseType<
   One["line-defaults"]["$get"],
   200
@@ -157,7 +160,7 @@ export async function sortSalesOrderLines(
 export async function updateSalesOrderLine(
   param: SalesOrderRef,
   lineId: string,
-  input: SalesOrderLineInput,
+  input: UpdateSalesOrderLineInput,
 ) {
   return json<SalesOrder>(
     await one().lines[":lineId"].$patch({

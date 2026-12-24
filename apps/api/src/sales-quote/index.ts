@@ -229,9 +229,14 @@ const salesQuote = apiRouter<Variables>()
   })
   .openapi(updateRoute, async (c) => {
     const { quoteId } = c.req.valid("param");
-    const { acknowledgedWarnings, ...patch } = c.req.valid("json");
+    const { acknowledgedWarnings, readAt, ...patch } = c.req.valid("json");
     await checkMoney(c, [], patch.taxPercent);
-    await updateQuote({ ...callOf(c, quoteId), patch, acknowledgedWarnings });
+    await updateQuote({
+      ...callOf(c, quoteId),
+      readAt,
+      patch,
+      acknowledgedWarnings,
+    });
     return c.json(await detailOf(c, quoteId), 200);
   })
   .openapi(addLinesRoute, async (c) => {
@@ -248,10 +253,11 @@ const salesQuote = apiRouter<Variables>()
   })
   .openapi(updateLineRoute, async (c) => {
     const { quoteId, lineId } = c.req.valid("param");
-    const { acknowledgedWarnings, ...patch } = c.req.valid("json");
+    const { acknowledgedWarnings, readAt, ...patch } = c.req.valid("json");
     await checkMoney(c, [patch]);
     await updateQuoteLine({
       ...callOf(c, quoteId),
+      readAt,
       lineId,
       patch,
       acknowledgedWarnings,

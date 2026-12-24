@@ -18,6 +18,7 @@ import {
   type Transaction,
   withSafePosting,
 } from "../utils/posting";
+import { assertReadAt } from "../utils/read-at";
 import {
   loadOrderLines,
   lockOrderRow,
@@ -38,6 +39,8 @@ export type OrderCall = {
   userId: string;
   orderId: string;
   idempotencyKey?: string | null;
+  /** The order's updatedAt when the caller read it. */
+  readAt?: string;
 };
 
 /** 409 (STATUS_CONFLICT) unless the order's state allows `action`. */
@@ -90,8 +93,10 @@ export async function onOrder<Result>(
       lock: (tx) => lockOrderRow(tx, call.workspaceId, call.orderId),
       notFoundMessage: ORDER_NOT_FOUND,
     },
-    async (order, context) =>
-      run(order, await loadOrderLines(context.tx, order.id), context),
+    async (order, context) => {
+      assertReadAt(order, call.readAt);
+      return run(order, await loadOrderLines(context.tx, order.id), context);
+    },
   );
 }
 
