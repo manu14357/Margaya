@@ -304,6 +304,10 @@ export function useOrderProblem() {
           return t("production:orders.problems.materialNotIssued", {
             count: Number(values.count) || 1,
           });
+        case "final_inspection_open":
+          return t("production:orders.problems.finalInspectionOpen", {
+            lot: text("lot"),
+          });
         case "material_still_out":
           return t("production:orders.problems.materialStillOut");
         case "output_already_received":

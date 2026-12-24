@@ -36,6 +36,7 @@ import {
   DownloadPdfButton,
   useRecordPdfDownload,
 } from "@/components/pdf/download-pdf-button";
+import { WorkOrderStatusBadge } from "@/components/production/status";
 import { RecordSignatures } from "@/components/signatures/record-signatures";
 import { useInlineSignature } from "@/components/signatures/signature-fields";
 import { useSignatureStep } from "@/components/signatures/use-signature-step";
@@ -449,6 +450,7 @@ function LotView({
                     >
                       {lot.workOrder.number}
                     </Link>
+                    <WorkOrderStatusBadge status={lot.workOrder.status} />
                     {lot.operation && (
                       <span className="block text-muted-foreground text-xs">
                         {lot.operation.position}. {lot.operation.name}

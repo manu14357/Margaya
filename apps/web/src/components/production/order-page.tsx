@@ -78,6 +78,7 @@ import { OrderCostSection } from "./order-cost-section";
 import { OrderDialogs, type OrderStep, useOrderMove } from "./order-dialogs";
 import { OrderExpediteDialog } from "./order-expedite-dialog";
 import { OrderOutsideSection } from "./order-extras-section";
+import { FinalInspectionNotice } from "./order-final-inspection";
 import { OrderFlow } from "./order-flow";
 import { useWorkOrderHistory } from "./order-history";
 import { OrderMaterialsSection } from "./order-materials-section";
@@ -469,8 +470,9 @@ function OrderView({
         }
         moreActions={actions.filter((action) => action !== false)}
         banner={
-          draft &&
-          order.newerMethodVersion !== null && (
+          !draft || order.newerMethodVersion === null ? (
+            <FinalInspectionNotice workspaceId={workspaceId} order={order} />
+          ) : (
             <Alert variant="info">
               <GitBranchPlus aria-hidden />
               <AlertTitle>{t("production:orders.newMethod.title")}</AlertTitle>

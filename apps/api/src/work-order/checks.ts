@@ -1,6 +1,7 @@
 import { compareDecimal, roundDecimal } from "@margaya/apps";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import {
+  inspectionLotTable,
   itemMethodOperationTable,
   itemTable,
   projectTable,
@@ -325,7 +326,37 @@ export async function closeProblems(
       target: aboutOrder(order.id),
     });
   }
+  // Closing decides nothing about the goods: they go on waiting for it.
+  const lot = await openFinalLot(executor, order.id);
+  if (lot) {
+    problems.push({
+      code: "final_inspection_open",
+      severity: "warn",
+      message: `The final inspection ${lot.number} is still open. The finished goods wait for it, also after the order is closed.`,
+      values: { lot: lot.number },
+      target: { type: "inspection_lot", id: lot.id },
+    });
+  }
   return problems;
+}
+
+async function openFinalLot(executor: Executor, orderId: string) {
+  const [lot] = await executor
+    .select({ id: inspectionLotTable.id, number: inspectionLotTable.number })
+    .from(inspectionLotTable)
+    .where(
+      and(
+        eq(inspectionLotTable.workOrderId, orderId),
+        eq(inspectionLotTable.source, "final"),
+        inArray(inspectionLotTable.status, [
+          "pending",
+          "in_progress",
+          "in_review",
+        ]),
+      ),
+    )
+    .limit(1);
+  return lot ?? null;
 }
 
 /** What cancelling leaves behind. A draft leaves nothing. */

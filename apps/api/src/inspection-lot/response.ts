@@ -2,6 +2,7 @@ import {
   INSPECTION_LOT_SOURCES,
   INSPECTION_LOT_STATUSES,
   INSPECTION_PLAN_USAGES,
+  WORK_ORDER_STATUSES,
 } from "../database/schema";
 import {
   characteristicSchema,
@@ -35,7 +36,10 @@ const lotBase = {
   document: ref.nullable().openapi({
     description: "The receipt a goods-in lot came from.",
   }),
-  workOrder: ref.nullable(),
+  workOrder: ref
+    .extend({ status: z.enum(WORK_ORDER_STATUSES) })
+    .nullable()
+    .openapi({ description: "The work order whose pieces it is about." }),
   operation: z
     .object({ id: z.string(), name: z.string(), position: z.number() })
     .nullable(),

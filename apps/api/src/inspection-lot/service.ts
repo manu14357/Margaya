@@ -566,7 +566,11 @@ async function lotLabels(workspaceId: string, lots: readonly LotRow[]) {
         : [],
       workOrderIds.length
         ? db
-            .select({ id: workOrderTable.id, number: workOrderTable.number })
+            .select({
+              id: workOrderTable.id,
+              number: workOrderTable.number,
+              status: workOrderTable.status,
+            })
             .from(workOrderTable)
             .where(inArray(workOrderTable.id, workOrderIds))
         : [],
