@@ -1,6 +1,13 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import db from "../../apps/api/src/database";
+import {
+  approvalPolicyTable,
+  projectMemberTable,
+} from "../../apps/api/src/database/schema";
 import { auditEntry, auditRows, authClient } from "./helpers/audit-log";
 import { resetTestDatabase } from "./helpers/database";
+import { createProjectFixture } from "./helpers/fixtures";
 
 beforeEach(() => resetTestDatabase());
 
@@ -209,6 +216,80 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
       );
       expect(refused.status, JSON.stringify(role)).toBe(400);
     }
+  });
+
+  it("keeps a role that an open invitation promises, and every role's name", async () => {
+    const s = await workspaceScene();
+    const role = "auditor";
+    const create = { role, permission: { task: ["read"] } };
+    const at = { organizationId: s.workspaceId };
+    await s.ok(
+      "/organization/create-role",
+      { ...create, ...at },
+      s.owner.cookie,
+    );
+    const invitation = await s.ok<{ id: string }>(
+      "/organization/invite-member",
+      { email: "later@example.com", role, ...at },
+      s.owner.cookie,
+    );
+    const refused = async (path: string, body: object) => {
+      const response = await s.call(path, { ...body, ...at }, s.owner.cookie);
+      expect(response.status).toBe(400);
+      return response.text();
+    };
+    expect(
+      await refused("/organization/delete-role", { roleName: role }),
+    ).toContain("An open invitation uses this role");
+    expect(
+      await refused("/organization/update-role", {
+        roleName: role,
+        data: { roleName: "reviewer" },
+      }),
+    ).toContain("name can't be changed");
+    expect(
+      await refused("/organization/delete-role", { roleName: "viewer" }),
+    ).toContain("can't be deleted");
+
+    await s.ok(
+      "/organization/cancel-invitation",
+      { invitationId: invitation.id },
+      s.owner.cookie,
+    );
+
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+    });
+    await db.insert(projectMemberTable).values({
+      projectId: project.id,
+      userId: s.owner.id,
+      role,
+    });
+    expect(
+      await refused("/organization/delete-role", { roleName: role }),
+    ).toContain("has this role in a project");
+    await db.delete(projectMemberTable);
+
+    const [policy] = await db
+      .insert(approvalPolicyTable)
+      .values({
+        workspaceId: s.workspaceId,
+        recordType: "change_request",
+        name: "Big changes",
+        approverRoles: [role],
+      })
+      .returning();
+    expect(
+      await refused("/organization/delete-role", { roleName: role }),
+    ).toContain('approval policy \\"Big changes\\"');
+    await db
+      .delete(approvalPolicyTable)
+      .where(eq(approvalPolicyTable.id, policy?.id ?? ""));
+    await s.ok(
+      "/organization/delete-role",
+      { roleName: role, ...at },
+      s.owner.cookie,
+    );
   });
 
   it("records workspace settings changes as a before/after diff", async () => {

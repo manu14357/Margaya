@@ -118,10 +118,10 @@ import {
 import { authRateLimitConfig } from "./utils/auth-rate-limit";
 import { resolveAuthSecret } from "./utils/auth-secret";
 import { checkRegistrationAllowed } from "./utils/check-registration-allowed";
-import { roleNameProblem } from "./utils/check-role-name";
 import { checkWorkspaceDetails } from "./utils/check-workspace-details";
 import { clientIpFromHeaders } from "./utils/client-ip";
 import { mapCustomOAuthProfileToUser } from "./utils/custom-oauth-profile";
+import { customRoleProblem } from "./utils/custom-role-changes";
 import { desktopSignIn } from "./utils/desktop-sign-in";
 import { getDeviceAuthClientIds } from "./utils/device-auth-client-ids";
 import { generateDemoName } from "./utils/generate-demo-name";
@@ -1250,13 +1250,6 @@ function createAuthInstance(
         }
 
         if (CUSTOM_ROLE_WRITE_PATHS.has(ctx.path)) {
-          const name =
-            ctx.path === "/organization/create-role"
-              ? ctx.body?.role
-              : ctx.body?.data?.roleName;
-          const problem =
-            typeof name === "string" ? roleNameProblem(name) : null;
-          if (problem) throw new APIError("BAD_REQUEST", { message: problem });
           const session = await getSessionFromCtx(ctx, {
             disableRefresh: true,
           }).catch(() => null);
@@ -1264,6 +1257,15 @@ function createAuthInstance(
             ctx.body?.organizationId ?? session?.session.activeOrganizationId;
           if (typeof workspaceId === "string") {
             await assertOrganizationWritable(workspaceId);
+            const problem = await customRoleProblem({
+              path: ctx.path,
+              body: ctx.body,
+              workspaceId,
+              userId: session?.user.id,
+            });
+            if (problem) {
+              throw new APIError("BAD_REQUEST", { message: problem });
+            }
           }
         }
 
