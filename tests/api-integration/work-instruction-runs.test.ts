@@ -22,6 +22,8 @@ import {
   workOrderOperationTable,
   workOrderTable,
   workspaceAppTable,
+  workspaceRoleTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { subscribeToEvent } from "../../apps/api/src/events";
 import {
@@ -375,6 +377,48 @@ describe("a run for an operation", () => {
     expect((await s.ok(s.owner, "GET", `${made.path}/runs`)).runs).toHaveLength(
       1,
     );
+  });
+
+  it("lists runs on plain tasks only for people who read tasks", async () => {
+    const s = await instructionScene();
+    const made = await s.instruction(STEPS);
+    const operation = await s.operation(made.versionId);
+    const task = await s.task();
+    await s.ok(s.owner, "PUT", `${s.base}/tasks/${task}`, {
+      instructionId: made.id,
+    });
+    const onTask = await s.ok(s.owner, "POST", `${s.base}/tasks/${task}/runs`);
+    const onOrder = await s.ok(
+      s.owner,
+      "POST",
+      `${s.base}/operations/${operation.id}/runs`,
+      {},
+    );
+    const listed = async () =>
+      (await s.ok(s.member, "GET", `${made.path}/runs`)).runs
+        .map((run: { id: string }) => run.id)
+        .sort();
+    expect(await listed()).toEqual([onTask.id, onOrder.id].sort());
+
+    await db.insert(workspaceRoleTable).values({
+      workspaceId: s.workspaceId,
+      role: "reader",
+      permission: JSON.stringify({
+        workspace: ["read"],
+        project: ["read"],
+        work_instruction: ["read"],
+      }),
+    });
+    await db
+      .update(workspaceUserTable)
+      .set({ role: "reader" })
+      .where(
+        and(
+          eq(workspaceUserTable.workspaceId, s.workspaceId),
+          eq(workspaceUserTable.userId, s.member.id),
+        ),
+      );
+    expect(await listed()).toEqual([onOrder.id]);
   });
 
   it("can be thrown away while open, with its photos", async () => {

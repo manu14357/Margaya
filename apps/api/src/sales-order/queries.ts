@@ -47,6 +47,7 @@ import { stockLevels } from "../inventory/balances";
 import type { Executor } from "../inventory/catalog";
 import { isInventoryAppOn } from "../inventory/platform";
 import { isProductionAppOn } from "../production/platform";
+import { withUnreadTasks } from "../project/visibility";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import { isPurchasingAppOn } from "../purchasing/platform";
 import { salesLineAmount } from "../sales/money";
@@ -348,7 +349,7 @@ async function approvalOf(order: OrderRow, hidden: readonly string[]) {
   return {
     status: request.status,
     approvers,
-    task: hidden.includes(request.projectId)
+    task: (await withUnreadTasks(hidden)).includes(request.projectId)
       ? null
       : {
           id: request.taskId,
@@ -421,6 +422,7 @@ async function workOf(orderId: string, hidden: readonly string[]) {
       ),
     )
     .orderBy(asc(salesOrderWorkTable.createdAt));
+  const unread = await withUnreadTasks(hidden);
   return rows.map((row) => {
     const seen = !hidden.includes(row.projectId);
     return {
@@ -433,7 +435,7 @@ async function workOf(orderId: string, hidden: readonly string[]) {
         row.workOrderStatus === "closed",
       cancelled:
         row.group === "cancelled" || row.workOrderStatus === "cancelled",
-      task: seen
+      task: !unread.includes(row.projectId)
         ? {
             id: row.taskId,
             key: `${row.slug}-${row.number}`,

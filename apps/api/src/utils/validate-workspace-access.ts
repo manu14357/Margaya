@@ -17,6 +17,7 @@ import {
   currentRequestUsesApiKey,
   instanceAdminApiKeysAllowed,
 } from "./admin-api-keys";
+import { assertCoreRead } from "./core-read-access";
 
 /**
  * Project-limited API keys (api-key/scope.ts): a project outside the key
@@ -97,6 +98,8 @@ export async function validateWorkspaceAccess(
   projectId?: string | null,
   /** A bulk request's projects; the caller checks each is visible. */
   bulkProjectIds?: readonly string[],
+  /** The request names a task, or something on one (core-read-access.ts). */
+  onTask = false,
 ): Promise<void> {
   // A person unlocked on a shared device reaches its workspace only.
   const device = currentRequestApiKey()?.sharedDevice;
@@ -180,6 +183,23 @@ export async function validateWorkspaceAccess(
 
   // A restricted project the caller is not a member of reads as missing.
   if (projectId) await assertProjectInWorkspace(userId, workspaceId, projectId);
+
+  // Outside a request (jobs) there is no route to judge.
+  const request = auditContext.getStore()?.c?.req;
+  if (request || onTask) {
+    await assertCoreRead({
+      userId,
+      workspaceId,
+      method: request?.method ?? "GET",
+      path: request?.path ?? "",
+      onTask,
+      projectIds: bulkProjectIds?.length
+        ? bulkProjectIds
+        : projectId
+          ? [projectId]
+          : [],
+    });
+  }
 }
 
 /** 404 unless the project is in the workspace and visible to the user. */

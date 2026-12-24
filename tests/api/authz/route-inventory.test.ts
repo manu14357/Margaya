@@ -275,7 +275,6 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
   ["GET /api/time-entry/task/:taskId", "fromTask; no rates in the answer"],
   ["GET /api/column/:projectId", "fromProject; hidden projects answer 404"],
   ["GET /api/estimate/:projectId", "fromProject; hidden projects answer 404"],
-  ["POST /api/estimate/:projectId/totals", "fromProject; a read sent as POST"],
   [
     "GET /api/workflow-rule/:projectId",
     "fromProject; hidden projects answer 404",

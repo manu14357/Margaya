@@ -12,6 +12,7 @@ import {
   taskTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { withUnreadTasks } from "../project/visibility";
 import { assertTaskUnlocked } from "../task-approval/guards";
 import { type ItemRow, openTaskCondition } from "./service";
 import { MAX_ASSETS_PER_TASK } from "./types";
@@ -248,14 +249,14 @@ export async function itemHistory(
   hiddenProjectIds: readonly string[],
   options: { includeRequests: boolean },
 ) {
-  const hidden = hiddenCondition(hiddenProjectIds);
   const base = and(
     eq(taskRegisterItemTable.registerItemId, item.id),
     sql`${taskTable.deletedAt} is null`,
     eq(projectTable.workspaceId, item.workspaceId),
     sql`${projectTable.deletedAt} is null`,
-    hidden,
+    hiddenCondition(hiddenProjectIds),
   );
+  const unread = hiddenCondition(await withUnreadTasks(hiddenProjectIds));
 
   const taskRows = await db
     .select({
@@ -280,7 +281,7 @@ export async function itemHistory(
     .innerJoin(taskTable, eq(taskTable.id, taskRegisterItemTable.taskId))
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .leftJoin(columnTable, eq(columnTable.id, taskTable.columnId))
-    .where(base)
+    .where(and(base, unread))
     .orderBy(
       desc(sql`(${openTaskCondition()})`),
       desc(taskTable.createdAt),
@@ -339,7 +340,7 @@ export async function itemHistory(
         sql`${taskTable.deletedAt} is null`,
         eq(projectTable.workspaceId, item.workspaceId),
         sql`${projectTable.deletedAt} is null`,
-        hidden,
+        unread,
       ),
     )
     .orderBy(

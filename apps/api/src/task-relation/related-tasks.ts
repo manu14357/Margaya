@@ -7,7 +7,7 @@ import {
   userTable,
 } from "../database/schema";
 import {
-  hiddenForCurrentRequest,
+  hiddenTasksForCurrentRequest,
   notHiddenProject,
 } from "../project/visibility";
 import { assigneesOfTasks } from "../task/assignees";
@@ -78,7 +78,7 @@ export async function loadRelatedTasks(
         // So are tasks of a restricted project the caller cannot see.
         notHiddenProject(
           projectTable.id,
-          await hiddenForCurrentRequest(workspaceId),
+          await hiddenTasksForCurrentRequest(workspaceId),
         ),
       ),
     );

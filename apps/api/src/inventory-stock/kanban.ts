@@ -30,6 +30,7 @@ import {
   KANBAN_RECORD_TYPE,
   KANBAN_SEQUENCE_KEY,
 } from "../inventory/types";
+import { withUnreadTasks } from "../project/visibility";
 import { diffFields } from "../record-event";
 import { taskColumnJoin, taskGroupSql } from "../task/scope";
 import { assertQuantityFitsUnit } from "../unit/service";
@@ -144,6 +145,7 @@ async function present(rows: CardRow[], hiddenProjectIds: readonly string[]) {
     }
     return null;
   };
+  const unread = await withUnreadTasks(hiddenProjectIds);
   return rows.map((row) => {
     const hidden = row.projectId
       ? hiddenProjectIds.includes(row.projectId)
@@ -186,7 +188,7 @@ async function present(rows: CardRow[], hiddenProjectIds: readonly string[]) {
       hiddenProject: hidden,
       active: row.active,
       openRefill: task
-        ? taskRefill(task, hiddenProjectIds)
+        ? taskRefill(task, unread)
         : transferOpen
           ? {
               type: "transfer" as const,

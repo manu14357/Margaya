@@ -11,6 +11,7 @@ import {
 import { eventContext, publishEvent } from "../events";
 import { notifySystem } from "../notification/system";
 import { publishPeopleChange } from "../people/platform";
+import { withUnreadTasks } from "../project/visibility";
 import { cleanNotes, requiredLine } from "../supplier/clean";
 import { archivedTaskLanding } from "../task/archive";
 import createTask from "../task/controllers/create-task";
@@ -162,8 +163,9 @@ export async function listSuggestions(
           : undefined,
       ),
     );
+  const unread = await withUnreadTasks(hidden);
   return {
-    suggestions: rows.map((row) => shape(row, caller.userId, hidden)),
+    suggestions: rows.map((row) => shape(row, caller.userId, unread)),
     counts: { open: counts[0]?.open ?? 0, closed: counts[0]?.closed ?? 0 },
   };
 }
@@ -192,7 +194,7 @@ export async function getSuggestion(
   if (!reviews && row.createdBy !== caller.userId) {
     throw new HTTPException(404, { message: SUGGESTION_NOT_FOUND });
   }
-  return shape(row, caller.userId, hidden);
+  return shape(row, caller.userId, await withUnreadTasks(hidden));
 }
 
 /**

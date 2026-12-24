@@ -19,6 +19,7 @@ import {
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { assertExpenseWithinBudget } from "../finance/budget";
+import { withUnreadTasks } from "../project/visibility";
 import type { Transaction } from "./db";
 import { receiptCounts } from "./expense-records";
 import {
@@ -93,7 +94,11 @@ function toExpense(
 async function expenseView(id: string, hidden: readonly string[]) {
   const [row] = await expenseSelect().where(eq(expenseTable.id, id)).limit(1);
   if (!row) throw new HTTPException(404, { message: EXPENSE_NOT_FOUND });
-  return toExpense(row, hidden, await receiptCounts(row.workspaceId, [id]));
+  return toExpense(
+    row,
+    await withUnreadTasks(hidden),
+    await receiptCounts(row.workspaceId, [id]),
+  );
 }
 
 export async function loadExpenseScope(id: string) {
@@ -205,6 +210,7 @@ export async function listExpenses(input: {
       row.submittedBy === input.userId &&
       (row.status === "submitted" || row.status === "approved"),
   );
+  const unread = await withUnreadTasks(input.hiddenProjectIds);
   return {
     currency,
     selfApproval: own
@@ -214,9 +220,7 @@ export async function listExpenses(input: {
           ...DECIDE_EXPENSES,
         })
       : null,
-    expenses: rows.map((row) =>
-      toExpense(row, input.hiddenProjectIds, receipts),
-    ),
+    expenses: rows.map((row) => toExpense(row, unread, receipts)),
   };
 }
 

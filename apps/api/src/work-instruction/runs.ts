@@ -6,6 +6,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  or,
   sql,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -34,7 +35,7 @@ import {
   removeRecordData,
 } from "../production/platform";
 import { WORK_ORDER_RECORD_TYPE } from "../production/types";
-import { notHiddenProject } from "../project/visibility";
+import { notHiddenProject, withUnreadTasks } from "../project/visibility";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { assertTaskUnlocked } from "../task-approval/guards";
 import {
@@ -305,6 +306,7 @@ export async function listRuns(
   hiddenProjectIds: readonly string[],
   limit: number,
 ) {
+  const unread = await withUnreadTasks(hiddenProjectIds);
   const rows = await selectRuns(db)
     .where(
       and(
@@ -312,6 +314,13 @@ export async function listRuns(
         eq(workInstructionRunTable.workspaceId, workspaceId),
         live,
         notHiddenProject(taskTable.projectId, hiddenProjectIds),
+        // A work order's run is its own; any other names a task.
+        unread.length > 0
+          ? or(
+              isNotNull(workInstructionRunTable.operationId),
+              notHiddenProject(taskTable.projectId, unread),
+            )
+          : undefined,
       ),
     )
     .orderBy(

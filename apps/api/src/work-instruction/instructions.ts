@@ -24,7 +24,7 @@ import {
   workInstructionTaskTable,
   workInstructionVersionTable,
 } from "../database/schema";
-import { notHiddenProject } from "../project/visibility";
+import { notHiddenProject, withUnreadTasks } from "../project/visibility";
 import { escapeLikePattern } from "../search/like-pattern";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { compareSteps } from "./compare";
@@ -306,7 +306,10 @@ export async function instructionUse(
         eq(workInstructionTaskTable.instructionId, instruction.id),
         isNull(taskTable.deletedAt),
         isNull(projectTable.deletedAt),
-        notHiddenProject(taskTable.projectId, hiddenProjectIds),
+        notHiddenProject(
+          taskTable.projectId,
+          await withUnreadTasks(hiddenProjectIds),
+        ),
       ),
     )
     .orderBy(desc(workInstructionTaskTable.createdAt))

@@ -2,7 +2,10 @@ import { and, eq } from "drizzle-orm";
 import db from "../database";
 import { workspaceUserTable } from "../database/schema";
 import { searchPages } from "../page/search-pages";
-import { hiddenFromUserAndKey } from "../project/visibility";
+import {
+  hiddenFromUserAndKey,
+  hiddenTasksFromUserAndKey,
+} from "../project/visibility";
 import {
   builtInRoleStatements,
   customRoleStatements,
@@ -123,12 +126,15 @@ export async function searchWorkspace({
   if (!member) return [];
   const check = can ?? member;
 
-  const hidden = await hiddenFromUserAndKey(userId, workspaceId);
+  const [hidden, hiddenTasks] = await Promise.all([
+    hiddenFromUserAndKey(userId, workspaceId),
+    hiddenTasksFromUserAndKey(userId, workspaceId),
+  ]);
   if (projectId && hidden.includes(projectId)) return [];
 
   const scope: SourceScope = {
     workspaceIds: [workspaceId],
-    hidden,
+    hidden: hiddenTasks,
     projectId,
     query: text,
     limit: capped,

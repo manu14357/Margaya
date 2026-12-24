@@ -8,7 +8,10 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import { requestHiddenProjectIds } from "../project/visibility";
+import {
+  requestHiddenProjectIds,
+  requestHiddenTaskProjectIds,
+} from "../project/visibility";
 import { memberRole } from "../record-file/service";
 import { recordImportBody, recordImportReportSchema } from "../record-import";
 import {
@@ -929,7 +932,7 @@ const items = apiRouter<Variables>()
     ),
   )
   .openapi(itemTasksRoute, async (c) => {
-    const hidden = await requestHiddenProjectIds(c);
+    const hidden = await requestHiddenTaskProjectIds(c);
     return c.json({ tasks: await itemTasks(c.get("item"), hidden) }, 200);
   })
   .openapi(getSupersessionRoute, async (c) =>

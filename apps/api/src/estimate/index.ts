@@ -109,12 +109,18 @@ const estimateTotalsRoute = createRoute({
   summary: "Get estimate totals",
   description:
     "Estimate totals over the given tasks of the project: counts, sums per column group and per value. Only visible tasks (not archived, not in triage) count. enabled is false when no system is active.",
-  middleware: [...readEstimates] as const,
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ task: ["read"] }),
+    requireEstimatesFeature,
+  ] as const,
   request: { params: projectIdParam, body: jsonBody(totalsBody) },
   responses: {
     200: jsonResponse("Totals over the tasks", estimateTotalsSchema),
     400: errorResponse("Invalid body"),
-    403: errorResponse(READ_FORBIDDEN),
+    403: errorResponse(
+      `No workspace access, missing task:read permission, or ${FEATURE_OFF}`,
+    ),
     404: lookupNotFound("project"),
   },
 });

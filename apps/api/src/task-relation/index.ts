@@ -13,7 +13,7 @@ import {
   lookupNotFound,
 } from "../openapi";
 import {
-  hiddenForCurrentRequest,
+  hiddenTasksForCurrentRequest,
   uncountedProjectIds,
 } from "../project/visibility";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
@@ -78,7 +78,7 @@ async function includeOtherTaskProject(
   ) {
     return;
   }
-  const hidden = await hiddenForCurrentRequest(source.workspaceId);
+  const hidden = await hiddenTasksForCurrentRequest(source.workspaceId);
   if (hidden.includes(other.projectId)) return;
   c.set("projectIds", [source.projectId, other.projectId]);
 }

@@ -28,7 +28,7 @@ import {
   userTable,
 } from "../database/schema";
 import { notificationResourceAccess } from "../notification/resource-access";
-import { projectVisibleSql } from "../project/visibility";
+import { projectTasksVisibleSql } from "../project/visibility";
 import { taskAssigneeJoin } from "../task/assignees";
 import {
   taskColumnJoin,
@@ -120,7 +120,7 @@ function myOpenTasks(userId: string, workspaceId: string) {
   return and(
     eq(projectTable.workspaceId, workspaceId),
     isNull(projectTable.deletedAt),
-    projectVisibleSql(projectTable.id, userId),
+    projectTasksVisibleSql(projectTable.id, userId),
     visibleTaskCondition,
     OPEN,
   );
@@ -233,7 +233,7 @@ async function blockedTasks(userId: string, workspaceId: string) {
       blockerNumber: blocker.number,
       blockerTitle: blocker.title,
       blockerSlug: blockerProject.slug,
-      blockerVisible: projectVisibleSql(blockerProject.id, userId),
+      blockerVisible: projectTasksVisibleSql(blockerProject.id, userId),
     })
     .from(taskTable)
     .innerJoin(
@@ -324,7 +324,7 @@ async function followedChanges(
       and(
         eq(projectTable.workspaceId, workspaceId),
         isNull(projectTable.deletedAt),
-        projectVisibleSql(projectTable.id, userId),
+        projectTasksVisibleSql(projectTable.id, userId),
         visibleTaskCondition,
         gte(activityTable.createdAt, since),
         or(isNull(activityTable.userId), ne(activityTable.userId, userId)),

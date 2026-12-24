@@ -285,7 +285,7 @@ export async function buildQueryContext(
   // unless an admin set one). The task query engine always passes one.
   const zone = resolveTimeZone(timeZone ?? workspaceZone);
   // Public boards name their one project and have no viewer to hide from.
-  const hidden = publicContext ? [] : scope.hidden;
+  const hidden = publicContext ? [] : scope.hiddenTasks;
   const projects = await loadScopeProjects(
     tx,
     workspaceId,

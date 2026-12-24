@@ -17,6 +17,22 @@ Open a role under **Workspace roles**, or select **New role** for an empty one. 
 
 Select **Create role** or **Save changes**. Members keep their role across edits, and everyone sees the change straight away, without reloading.
 
+### Read projects, tasks and labels
+
+The three **Read** permissions under **Work** decide what a role can open at all. A new role starts with them on.
+
+- Without **Projects: Read**, projects aren't listed, found or opened, and **Projects** leaves the sidebar. Tasks and records the role may read still say which project they are in.
+- Without **Tasks: Read**, projects still open, with their pages and other sections, but the board, the task lists and the tasks themselves don't. **Your work** leaves the sidebar.
+- Without **Labels: Read**, the workspace's labels can't be listed. Tasks still show the labels they carry.
+
+Records of the apps, such as a work order or an NCR, keep their own permissions. In a restricted project a person needs the permission in both their workspace role and their project role.
+
+A page the role can't read says that it isn't open to the person, and a record that links to a task leaves the task's name out. The built-in roles and every role template have all three permissions.
+
+<Warning>
+In earlier versions every member could read projects, tasks and labels even with these permissions off. They now count. Before you update, check the custom roles that have one of them off, and turn it on where people need it.
+</Warning>
+
 ## Start from a role template
 
 **From template** offers roles that fit common jobs in a plant. Picking one opens a new custom role with its permissions already ticked. Change the name and the permissions as you like, then select **Create role**. The template itself never changes, and editing the role later doesn't touch other roles.

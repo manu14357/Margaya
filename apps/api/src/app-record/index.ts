@@ -11,7 +11,10 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import { requestHiddenProjectIds } from "../project/visibility";
+import {
+  type requestHiddenProjectIds,
+  requestHiddenTaskProjectIds,
+} from "../project/visibility";
 import {
   decodeHistoryCursor,
   listRecordHistory,
@@ -20,6 +23,7 @@ import { hideRestrictedFiles } from "../record-file/history";
 import { memberRole } from "../record-file/service";
 import {
   createTaskFromRecord,
+  hideUnreadTasks,
   linkRecordToTask,
   listRecordsForTask,
   listTasksForRecord,
@@ -262,7 +266,7 @@ const appRecord = apiRouter<Variables>()
     await assertRecordAccess(c, { ...params, need: "read" });
     const tasks = await listTasksForRecord({
       ...params,
-      hidden: await requestHiddenProjectIds(c),
+      hidden: await requestHiddenTaskProjectIds(c),
     });
     return c.json({ tasks }, 200);
   })
@@ -352,7 +356,10 @@ const appRecord = apiRouter<Variables>()
     const page = await listRecordHistory({ ...params, limit, cursor: decoded });
     const role = await memberRole(viewer.userId, viewer.workspaceId);
     const seesStock = await hasWorkspacePermission(c, { stock: ["read"] });
-    const events = await hideRestrictedFiles(params, role, page.events);
+    const events = await hideUnreadTasks(
+      await hideRestrictedFiles(params, role, page.events),
+      await requestHiddenTaskProjectIds(c),
+    );
     return c.json(
       {
         ...page,

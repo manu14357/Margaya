@@ -11,6 +11,12 @@
 //     project and the user is not a guest.
 // Someone who may not see a project gets 404, never 403, so its existence
 // is not revealed.
+//
+// Seeing a project is not yet reading it: a role's Read switches for projects,
+// tasks and labels are apart from it, each for its own records. `roleReads`
+// and `ProjectReach.reads` answer for them, and reads that yield tasks take
+// `hiddenTaskProjectIds` instead of `hiddenProjectIds`. A role without them is
+// refused (403), as by any other permission (utils/core-read-access.ts).
 
 import { isGuestRole } from "@margaya/permissions";
 import {
@@ -66,11 +72,38 @@ function instanceReach(userRole: string | null | undefined) {
   );
 }
 
+export type CoreRead = "project" | "task" | "label";
+
+/**
+ * Raw SQL: the role column (one name, or "a,b") names only stored roles
+ * without `resource`:read. The permissions are JSON text; matching it can't
+ * fail on a malformed row, as a cast would. Owners and guests have no stored
+ * role, and a name nobody defined is not a switch somebody turned off.
+ */
+function lacksReadSql(
+  role: SQLWrapper,
+  workspaceId: SQLWrapper | string,
+  resource: CoreRead,
+): SQL<boolean> {
+  const granted = `"${resource}"\\s*:\\s*\\[[^\\]]*"read"`;
+  return sql<boolean>`(${role} is not null and not exists (
+    select 1 from regexp_split_to_table(${role}, '[[:space:]]*,[[:space:]]*') as held(name)
+    where held.name in ('owner', 'guest') or not exists (
+      select 1 from workspace_role as held_role
+      where held_role.workspace_id = ${workspaceId}
+        and held_role.role = held.name
+        and held_role.permission !~ ${granted}
+    )
+  ))`;
+}
+
 export type ProjectReach = {
   workspaceId: string;
   visibility: ProjectVisibility;
   /** May the user see the project at all (workspace access aside). */
   visible: boolean;
+  /** What their roles read of it (project:read, task:read). */
+  reads: Record<Exclude<CoreRead, "label">, boolean>;
   /**
    * The project role that caps the user's rights there, or null when only
    * the workspace role counts (open project, owner, admin). A guest's always
@@ -128,8 +161,19 @@ export async function mayStayConnected(
   projectId: string,
 ): Promise<boolean> {
   const reach = await loadProjectReach(userId, projectId);
-  return Boolean(reach?.visible && reach.inWorkspace);
+  return Boolean(reach?.inWorkspace && mayListen(reach));
 }
+
+/** Whether a project's live hints are for them: they read it or its tasks. */
+export function mayListen({ visible, reads }: ProjectReach): boolean {
+  return visible && (reads.project || reads.task);
+}
+
+/** The reads a role column withholds in the row's project's workspace. */
+const withheldReads = (role: SQLWrapper) => ({
+  project: lacksReadSql(role, projectTable.workspaceId, "project"),
+  task: lacksReadSql(role, projectTable.workspaceId, "task"),
+});
 
 async function loadProjectReach(
   userId: string,
@@ -142,6 +186,8 @@ async function loadProjectReach(
       projectRole: projectMemberTable.role,
       workspaceRole: workspaceUserTable.role,
       userRole: userTable.role,
+      withheld: withheldReads(workspaceUserTable.role),
+      withheldHere: withheldReads(projectMemberTable.role),
     })
     .from(projectTable)
     .leftJoin(
@@ -165,16 +211,17 @@ async function loadProjectReach(
   const visibility: ProjectVisibility =
     row.visibility === "restricted" ? "restricted" : "open";
   const inWorkspace = Boolean(row.workspaceRole) || instanceReach(row.userRole);
+  const everywhere = instanceReach(row.userRole);
   const openToRole = visibility === "open" && !isGuestRole(row.workspaceRole);
-  if (
-    openToRole ||
-    isWorkspaceManagerRole(row.workspaceRole) ||
-    instanceReach(row.userRole)
-  ) {
+  if (openToRole || isWorkspaceManagerRole(row.workspaceRole) || everywhere) {
     return {
       workspaceId: row.workspaceId,
       visibility,
       visible: true,
+      reads: {
+        project: everywhere || !row.withheld.project,
+        task: everywhere || !row.withheld.task,
+      },
       projectRole: null,
       inWorkspace,
     };
@@ -183,6 +230,10 @@ async function loadProjectReach(
     workspaceId: row.workspaceId,
     visibility,
     visible: Boolean(row.projectRole),
+    reads: {
+      project: !row.withheld.project && !row.withheldHere.project,
+      task: !row.withheld.task && !row.withheldHere.task,
+    },
     projectRole: row.projectRole ?? null,
     inWorkspace,
   };
@@ -245,15 +296,105 @@ export function isWorkspaceGuest(
  * of. Empty for owners, admins and instance admins, and in workspaces without
  * a restricted project unless the user is a guest. Includes trashed projects.
  */
-export function hiddenProjectIds(
+export async function hiddenProjectIds(
   userId: string,
   workspaceId: string,
 ): Promise<string[]> {
-  return memo(
-    `hidden:${userId}:${workspaceId}`,
-    async () =>
-      (await workspaceZoneAndHiddenProjects(db, userId, workspaceId)).hidden,
+  return (await hiddenInWorkspace(userId, workspaceId)).hidden;
+}
+
+function hiddenInWorkspace(userId: string, workspaceId: string) {
+  return memo(`hidden:${userId}:${workspaceId}`, () =>
+    workspaceZoneAndHiddenProjects(db, userId, workspaceId),
   );
+}
+
+const NOTHING_WITHHELD = { project: false, task: false, label: false };
+
+/**
+ * The core reads `userId`'s workspace role withholds. Nothing for instance
+ * admins and people outside the workspace, whose access is decided elsewhere.
+ */
+function withheldInWorkspace(
+  userId: string,
+  workspaceId: string,
+): Promise<Record<CoreRead, boolean>> {
+  return memo(`withheld:${userId}:${workspaceId}`, async () => {
+    const lacks = (resource: CoreRead) =>
+      lacksReadSql(workspaceUserTable.role, workspaceId, resource);
+    const [row] = await db
+      .select({
+        userRole: userTable.role,
+        project: lacks("project"),
+        task: lacks("task"),
+        label: lacks("label"),
+      })
+      .from(workspaceUserTable)
+      .innerJoin(userTable, eq(userTable.id, workspaceUserTable.userId))
+      .where(
+        and(
+          eq(workspaceUserTable.workspaceId, workspaceId),
+          eq(workspaceUserTable.userId, userId),
+        ),
+      )
+      .limit(1);
+    if (!row || instanceReach(row.userRole)) return NOTHING_WITHHELD;
+    const { project, task, label } = row;
+    return { project, task, label };
+  });
+}
+
+/** Whether `userId`'s role has `resource`:read in the workspace. */
+export async function roleReads(
+  userId: string,
+  workspaceId: string,
+  resource: CoreRead,
+): Promise<boolean> {
+  return !(await withheldInWorkspace(userId, workspaceId))[resource];
+}
+
+/**
+ * The projects whose tasks `userId` may not read: the hidden ones, those
+ * where their project role withholds task:read, and every project when their
+ * workspace role does. For everyone whose roles read tasks it is
+ * `hiddenProjectIds`.
+ */
+export async function hiddenTaskProjectIds(
+  userId: string,
+  workspaceId: string,
+): Promise<string[]> {
+  return (await hiddenInWorkspace(userId, workspaceId)).hiddenTasks;
+}
+
+/** `requestHiddenProjectIds` for reads that yield tasks. */
+export async function requestHiddenTaskProjectIds(
+  c: Context,
+): Promise<string[]> {
+  const userId = c.get("userId") as string | undefined;
+  const workspaceId = c.get("workspaceId") as string | undefined;
+  if (!userId || !workspaceId) return [];
+  return hiddenTasksFromUserAndKey(userId, workspaceId);
+}
+
+/**
+ * `hiddenFromUserAndKey` for reads that yield tasks. A custom API key without
+ * the task area reads none.
+ */
+export async function hiddenTasksFromUserAndKey(
+  userId: string,
+  workspaceId: string,
+): Promise<string[]> {
+  const areas = currentRequestApiKey()?.permissions;
+  if (areas && !areas.task?.includes("read")) {
+    return memo(`all:${workspaceId}`, () => allProjectIds(db, workspaceId));
+  }
+  const [hidden, outsideKey] = await Promise.all([
+    hiddenTaskProjectIds(userId, workspaceId),
+    projectsOutsideRequestKey(workspaceId),
+  ]);
+  return outsideKey.length > 0
+    ? [...new Set([...hidden, ...outsideKey])]
+    : hidden;
 }
 
 type Reader = Pick<typeof db, "select">;
@@ -306,7 +447,13 @@ export async function workspaceZoneAndHiddenProjects(
   reader: Reader,
   userId: string,
   workspaceId: string,
-): Promise<{ timezone: string | null; hidden: string[]; guest: boolean }> {
+): Promise<{
+  timezone: string | null;
+  hidden: string[];
+  /** The projects whose tasks are hidden (hiddenTaskProjectIds). */
+  hiddenTasks: string[];
+  guest: boolean;
+}> {
   const notMember = sql`not exists (
     select 1 from ${projectMemberTable}
     where ${projectMemberTable.projectId} = ${projectTable.id}
@@ -317,6 +464,17 @@ export async function workspaceZoneAndHiddenProjects(
       timezone: workspaceTable.timezone,
       workspaceRole: workspaceUserTable.role,
       userRole: userTable.role,
+      lacksTasks: lacksReadSql(workspaceUserTable.role, workspaceId, "task"),
+      taskless: sql<string[]>`coalesce(array(
+        select ${projectMemberTable.projectId} from ${projectMemberTable}
+        inner join ${projectTable}
+          on ${projectTable.id} = ${projectMemberTable.projectId}
+        where ${projectMemberTable.userId} = ${userId}
+          and ${projectTable.workspaceId} = ${workspaceId}
+          and (${projectTable.visibility} = 'restricted'
+            or ${guestRoleSql(workspaceUserTable.role)})
+          and ${lacksReadSql(projectMemberTable.role, workspaceId, "task")}
+      ), '{}')`,
       // Two branches so everyone but guests keeps the partial index on
       // restricted projects (only the branch taken runs).
       restricted: sql<
@@ -346,14 +504,31 @@ export async function workspaceZoneAndHiddenProjects(
     .leftJoin(userTable, eq(userTable.id, userId))
     .where(eq(workspaceTable.id, workspaceId))
     .limit(1);
-  if (!row) return { timezone: null, hidden: [], guest: false };
-  const sees =
-    isWorkspaceManagerRole(row.workspaceRole) || instanceReach(row.userRole);
+  if (!row) {
+    return { timezone: null, hidden: [], hiddenTasks: [], guest: false };
+  }
+  const everywhere = instanceReach(row.userRole);
+  const sees = everywhere || isWorkspaceManagerRole(row.workspaceRole);
+  const hidden = sees ? [] : row.restricted;
   return {
     timezone: row.timezone,
-    hidden: sees ? [] : row.restricted,
+    hidden,
+    hiddenTasks:
+      row.lacksTasks && !everywhere
+        ? await allProjectIds(reader, workspaceId)
+        : sees || row.taskless.length === 0
+          ? hidden
+          : [...new Set([...hidden, ...row.taskless])],
     guest: isGuestRole(row.workspaceRole),
   };
+}
+
+async function allProjectIds(reader: Reader, workspaceId: string) {
+  const rows = await reader
+    .select({ id: projectTable.id })
+    .from(projectTable)
+    .where(eq(projectTable.workspaceId, workspaceId));
+  return rows.map((row) => row.id);
 }
 
 /**
@@ -588,6 +763,54 @@ export async function projectPeople(
 }
 
 /**
+ * Raw SQL: `userId`'s workspace role reads `resource` in the project. An
+ * instance admin's always does.
+ */
+export function roleReadsSql(
+  projectId: SQLWrapper | string,
+  userId: SQLWrapper | string,
+  resource: CoreRead,
+): SQL {
+  return sql`NOT EXISTS (
+    SELECT 1 FROM project AS reads_project
+    INNER JOIN workspace_member AS reads_member
+      ON reads_member.workspace_id = reads_project.workspace_id
+    INNER JOIN "user" AS reads_user
+      ON reads_user.id = reads_member.user_id
+      AND reads_user.role IS DISTINCT FROM 'admin'
+    WHERE reads_project.id = ${projectId}
+      AND reads_member.user_id = ${userId}
+      AND ${lacksReadSql(sql`reads_member.role`, sql`reads_project.workspace_id`, resource)}
+  )`;
+}
+
+/**
+ * Raw SQL: the project is visible to `userId` and they may read its tasks,
+ * for the same queries over tasks.
+ */
+export function projectTasksVisibleSql(
+  projectId: SQLWrapper | string,
+  userId: SQLWrapper | string,
+): SQL {
+  return sql`(${projectVisibleSql(projectId, userId)}
+    AND ${roleReadsSql(projectId, userId, "task")}
+    AND NOT EXISTS (
+      SELECT 1 FROM project_member AS tasks_member
+      INNER JOIN project AS tasks_project
+        ON tasks_project.id = tasks_member.project_id
+      INNER JOIN workspace_member AS tasks_reader
+        ON tasks_reader.workspace_id = tasks_project.workspace_id
+        AND tasks_reader.user_id = tasks_member.user_id
+        AND (${guestRoleSql(sql`tasks_reader.role`)}
+          OR (tasks_project.visibility = 'restricted'
+            AND NOT ${roleIncludesSql(sql`tasks_reader.role`, "owner", "admin")}))
+      WHERE tasks_member.project_id = ${projectId}
+        AND tasks_member.user_id = ${userId}
+        AND ${lacksReadSql(sql`tasks_member.role`, sql`tasks_project.workspace_id`, "task")}
+    ))`;
+}
+
+/**
  * Raw SQL: the project `projectId` (a column or value) is visible to
  * `userId`, for queries that cannot take a precomputed hidden list
  * (notifications across workspaces, digests). Open projects pass, except for
@@ -658,6 +881,34 @@ export function insideRequestKey(
 ): SQL | undefined {
   const keyProjects = currentRequestApiKey()?.projectIds;
   return keyProjects?.length ? inArray(column, keyProjects) : undefined;
+}
+
+/** `hiddenForCurrentRequest` for reads that yield tasks. */
+export async function hiddenTasksForCurrentRequest(
+  workspaceId: string,
+): Promise<string[]> {
+  const userId = auditContext.getStore()?.c?.get("userId") as
+    | string
+    | undefined;
+  return userId ? hiddenTasksFromUserAndKey(userId, workspaceId) : [];
+}
+
+/**
+ * `hidden` and, during a request, every project whose tasks the caller may
+ * not read. For a task another record only links to: the record is read with
+ * its own right, the task's name with task:read. A record that is a task (an
+ * NCR, a maintenance order, a service job) keeps its own title.
+ */
+export async function withUnreadTasks(
+  hidden: readonly string[],
+): Promise<string[]> {
+  const workspaceId = auditContext.getStore()?.c?.get("workspaceId") as
+    | string
+    | undefined;
+  const unread = workspaceId
+    ? await hiddenTasksForCurrentRequest(workspaceId)
+    : [];
+  return [...new Set([...hidden, ...unread])];
 }
 
 /**

@@ -196,6 +196,37 @@ export async function unlinkRecordFromTask(
 }
 
 /**
+ * A record's history with the linked tasks the reader may not read unnamed:
+ * those of `hidden` projects, and ones that are gone when there are any.
+ */
+export async function hideUnreadTasks<
+  T extends { changes: Record<string, unknown> },
+>(events: T[], hidden: readonly string[]): Promise<T[]> {
+  const taskOf = ({ changes }: T) =>
+    (changes.task as { id?: unknown } | null | undefined)?.id;
+  const ids = events
+    .map(taskOf)
+    .filter((id): id is string => typeof id === "string");
+  if (hidden.length === 0 || ids.length === 0) return events;
+  const rows = await db
+    .select({ id: taskTable.id })
+    .from(taskTable)
+    .where(
+      and(
+        inArray(taskTable.id, [...new Set(ids)]),
+        notHiddenProject(taskTable.projectId, hidden),
+      ),
+    );
+  const readable = new Set(rows.map((row) => row.id));
+  return events.map((event) => {
+    const id = taskOf(event);
+    return typeof id !== "string" || readable.has(id)
+      ? event
+      : { ...event, changes: { ...event.changes, task: { id } } };
+  });
+}
+
+/**
  * The record's linked tasks the caller may see: live tasks in live projects
  * outside `hidden`, oldest link first.
  */

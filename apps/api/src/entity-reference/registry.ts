@@ -7,7 +7,12 @@ import {
 } from "../database/schema";
 import { publishEvent } from "../events";
 import { projectFeatureField } from "../project/features";
-import { hiddenProjectIds, isWorkspaceGuest } from "../project/visibility";
+import {
+  hiddenProjectIds,
+  hiddenTaskProjectIds,
+  isWorkspaceGuest,
+  roleReads,
+} from "../project/visibility";
 import { resolveAppRecords } from "./resolvers/app-record";
 import { resolveCycles } from "./resolvers/cycle";
 import { resolveModules } from "./resolvers/module";
@@ -114,18 +119,30 @@ async function resolveWithTrashed(
   }
 
   const isFeatureEnabled = await enabledFeatureLookup(summaries);
-  const hidden = new Set(
-    await hiddenProjectIds(context.userId, context.workspaceId),
-  );
+  const [hidden, hiddenTasks] = (
+    await Promise.all([
+      hiddenProjectIds(context.userId, context.workspaceId),
+      hiddenTaskProjectIds(context.userId, context.workspaceId),
+    ])
+  ).map((ids) => new Set(ids)) as [Set<string>, Set<string>];
   const guest = await isWorkspaceGuest(context.userId, context.workspaceId);
+  const readsProjects = await roleReads(
+    context.userId,
+    context.workspaceId,
+    "project",
+  );
 
   return new Map(
     summaries.map((summary) => {
       // In a restricted project the caller may not see (project/visibility.ts).
       // A guest has only projects, so anything outside one is hidden as well.
-      const restricted = summary.projectId
-        ? hidden.has(summary.projectId)
-        : guest;
+      const restricted =
+        (summary.type === "project" && !readsProjects) ||
+        (summary.projectId
+          ? (summary.type === "task" ? hiddenTasks : hidden).has(
+              summary.projectId,
+            )
+          : guest);
       return [
         entityRefKey(summary.type, summary.id),
         {

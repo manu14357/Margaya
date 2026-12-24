@@ -38,7 +38,10 @@ import {
   buildRecipientDeliveryContent,
   buildTaskUrl,
 } from "../notification-preferences/delivery";
-import { projectVisibleSql } from "../project/visibility";
+import {
+  projectTasksVisibleSql,
+  projectVisibleSql,
+} from "../project/visibility";
 import { lateOrdersOf } from "../schedule/digest";
 import { taskAssigneeJoin } from "../task/assignees";
 import {
@@ -156,7 +159,7 @@ async function dueTasksOf(userId: string, workspaceIds: string[], now: Date) {
       and(
         inArray(projectTable.workspaceId, workspaceIds),
         isNull(projectTable.deletedAt),
-        projectVisibleSql(projectTable.id, userId),
+        projectTasksVisibleSql(projectTable.id, userId),
         visibleTaskCondition,
         sql`${taskGroupSql} not in ('completed', 'cancelled')`,
         isNotNull(taskTable.dueDate),

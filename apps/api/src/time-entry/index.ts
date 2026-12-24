@@ -10,7 +10,7 @@ import {
   lookupNotFound,
 } from "../openapi";
 import { requireProjectFeature } from "../project/features";
-import { requestHiddenProjectIds } from "../project/visibility";
+import { requestHiddenTaskProjectIds } from "../project/visibility";
 import {
   hasWorkspacePermission,
   projectsCappedAgainst,
@@ -288,7 +288,7 @@ const timeEntry = apiRouter<Variables>()
       await getRunningTimeEntry({
         workspaceId: c.get("workspaceId"),
         userId: c.get("userId"),
-        hiddenProjectIds: await requestHiddenProjectIds(c),
+        hiddenProjectIds: await requestHiddenTaskProjectIds(c),
       }),
       200,
     ),

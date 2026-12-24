@@ -34,7 +34,7 @@ import {
 import { companyTotalOf, salesTaxRows } from "../finance/sales-tax";
 import { loadTaxCodes } from "../finance/tax-codes";
 import { picturesOfItems } from "../item/pictures";
-import { notHiddenProject } from "../project/visibility";
+import { notHiddenProject, withUnreadTasks } from "../project/visibility";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import { salesSettings } from "../sales/settings";
 import { escapeLikePattern } from "../search/like-pattern";
@@ -372,7 +372,10 @@ async function tasksOf(
           and(
             inArray(taskTable.id, wanted),
             isNull(taskTable.deletedAt),
-            notHiddenProject(taskTable.projectId, hidden),
+            notHiddenProject(
+              taskTable.projectId,
+              await withUnreadTasks(hidden),
+            ),
           ),
         )
     : [];

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { type taskExportTable, workspaceTable } from "../database/schema";
-import { hiddenProjectIds } from "../project/visibility";
+import { hiddenTaskProjectIds } from "../project/visibility";
 import { sanitizePathSegment } from "../storage/s3";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
 import {
@@ -182,7 +182,7 @@ export async function buildExport(
   // Re-checked at run time: projects restricted since the request, or that
   // the requester left, are not exported.
   const hidden = row.requestedBy
-    ? new Set(await hiddenProjectIds(row.requestedBy, row.workspaceId))
+    ? new Set(await hiddenTaskProjectIds(row.requestedBy, row.workspaceId))
     : new Set<string>();
   const projects = await loadExportProjects(
     row.workspaceId,

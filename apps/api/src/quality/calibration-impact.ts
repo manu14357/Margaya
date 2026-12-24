@@ -13,8 +13,8 @@ import {
   itemTable,
   taskTable,
 } from "../database/schema";
-
 import { lotInView } from "../inspection-lot/project";
+import { withUnreadTasks } from "../project/visibility";
 
 // What a failed calibration puts in doubt: the inspection results measured
 // with the gauge since its last good calibration. Derived on every read, so
@@ -70,6 +70,7 @@ export async function calibrationImpact(
     throw new HTTPException(404, { message: "This asset is not a gauge" });
   }
   const period = await failedPeriod(registerItemId);
+  const unread = await withUnreadTasks(hidden);
   if (!period) {
     return { failedAt: null, since: null, results: [], more: false };
   }
@@ -138,8 +139,9 @@ export async function calibrationImpact(
           period.since
             ? gt(inspectionAnswerTable.updatedAt, period.since)
             : undefined,
-          hidden.length > 0
-            ? notInArray(taskTable.projectId, [...hidden])
+          // Checks of a checklist belong to their task.
+          unread.length > 0
+            ? notInArray(taskTable.projectId, unread)
             : undefined,
         ),
       )

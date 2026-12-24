@@ -48,6 +48,7 @@ import {
 } from "../inventory-document/store";
 import { pickLine } from "../inventory-document/transfer";
 import { suggestLots } from "../lot/service";
+import { withUnreadTasks } from "../project/visibility";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { assertTransition, withSafePosting } from "../utils/posting";
 import { remaining, takeFromBins } from "../work-order-material/allocation";
@@ -118,7 +119,8 @@ async function sourcesOf(taskIds: readonly string[], hidden: Hidden) {
   const found = new Map<
     string,
     {
-      task: { id: string; key: string; title: string };
+      /** Null for a reader who can't read tasks. */
+      task: { id: string; key: string; title: string } | null;
       workOrder: { id: string; number: string } | null;
     } | null
   >();
@@ -138,17 +140,20 @@ async function sourcesOf(taskIds: readonly string[], hidden: Hidden) {
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .leftJoin(workOrderTable, eq(workOrderTable.taskId, taskTable.id))
     .where(inArray(taskTable.id, [...new Set(taskIds)]));
+  const unread = await withUnreadTasks(hidden);
   for (const row of rows) {
     found.set(
       row.id,
       hidden.includes(row.projectId)
         ? null
         : {
-            task: {
-              id: row.id,
-              key: formatTaskKey(row.slug, row.number),
-              title: row.title,
-            },
+            task: unread.includes(row.projectId)
+              ? null
+              : {
+                  id: row.id,
+                  key: formatTaskKey(row.slug, row.number),
+                  title: row.title,
+                },
             workOrder:
               row.orderId && row.orderNumber
                 ? { id: row.orderId, number: row.orderNumber }

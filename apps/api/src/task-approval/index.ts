@@ -9,7 +9,7 @@ import {
   jsonResponse,
   lookupNotFound,
 } from "../openapi";
-import { requestHiddenProjectIds } from "../project/visibility";
+import { requestHiddenTaskProjectIds } from "../project/visibility";
 import { isMcpOAuthToken } from "../utils/mcp-oauth-token";
 import { isUserSession } from "../utils/require-user-session";
 import {
@@ -439,7 +439,7 @@ const taskApproval = apiRouter()
       userId: c.get("userId"),
       workspaceId,
       filter: filter ?? "awaiting",
-      hiddenProjectIds: await requestHiddenProjectIds(c),
+      hiddenProjectIds: await requestHiddenTaskProjectIds(c),
     });
     return c.json(rows, 200);
   })

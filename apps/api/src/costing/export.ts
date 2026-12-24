@@ -11,6 +11,7 @@ import {
   userTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { withUnreadTasks } from "../project/visibility";
 import { CSV_BOM, csvLine } from "../task-export/encoders/csv";
 import { currencyDecimals, daysInclusive, toMajor } from "./money";
 import {
@@ -211,7 +212,7 @@ async function loadDetail(
   excludedProjectIds: readonly string[],
   hiddenProjectIds: readonly string[],
 ): Promise<DetailRow[]> {
-  const hidden = new Set(hiddenProjectIds);
+  const hidden = new Set(await withUnreadTasks(hiddenProjectIds));
   const rows = await db
     .select({
       id: costEntryTable.id,

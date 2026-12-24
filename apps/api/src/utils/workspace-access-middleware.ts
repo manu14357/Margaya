@@ -72,6 +72,8 @@ export function workspaceAccessMiddleware(
     let projectId: string | null = null;
     // Every project a multi-task request touches.
     let projectIds: string[] = [];
+    // The id found belongs to a task, or to something on one.
+    let onTask = false;
 
     for (const source of config.sources) {
       if (source.type === "query") {
@@ -104,7 +106,10 @@ export function workspaceAccessMiddleware(
           unknownLookup = workspaceId ? null : source.resource;
           // The project decides restricted access (project/visibility.ts)
           // and a project-limited key's scope.
-          if (workspaceId) projectId = found.projectId;
+          if (workspaceId) {
+            projectId = found.projectId;
+            onTask = TASK_LOOKUPS.has(source.resource);
+          }
         }
       } else if (source.type === "lookupMany") {
         const body = await readJsonObjectBody(c);
@@ -144,6 +149,7 @@ export function workspaceAccessMiddleware(
             }
             workspaceId = workspaceIds[0] ?? null;
             projectIds = [...new Set(tasks.map((task) => task.projectId))];
+            onTask = true;
             if (projectScoped) {
               projectId = sharedTaskProject(projectIds, c);
             }
@@ -177,6 +183,7 @@ export function workspaceAccessMiddleware(
       apiKeyId,
       projectId,
       projectIds,
+      onTask,
     );
     // Each task of a bulk request must be in a project the caller can see;
     // a hidden one reads as missing, like an unknown task.
@@ -226,6 +233,14 @@ type LookupResource =
   | "trashedProject"
   | "aiSkill"
   | "aiMemoryNote";
+
+const TASK_LOOKUPS: ReadonlySet<LookupResource> = new Set([
+  "task",
+  "timeEntry",
+  "activity",
+  "comment",
+  "trashedTask",
+]);
 
 const NOT_FOUND_MESSAGE: Record<LookupResource, string> = {
   project: "Project not found",
