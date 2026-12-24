@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PackagePlus, Pencil, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { Fragment, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatQuantity } from "@/components/inventory/quantity";
 import {
   LoadError,
   OptionSelect,
@@ -165,9 +166,10 @@ function LineRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const describe = useBillProblem();
   const reasons = useCreditReasonLabels();
+  const quantity = formatQuantity(line.quantity, i18n.language);
   const amount = line.creditReason === "fee" ? `-${line.amount}` : line.amount;
   const problems = line.matchProblems ?? [];
   const variance = line.priceVariance ? Number(line.priceVariance) : 0;
@@ -247,7 +249,7 @@ function LineRow({
       </div>
       <div className="col-start-1 flex flex-wrap items-baseline justify-between gap-x-3 text-sm @2xl/bill:hidden">
         <span className="text-muted-foreground tabular-nums">
-          {trimZeros(line.quantity)} ×{" "}
+          {quantity} ×{" "}
           <Money value={line.unitPrice} currency={bill.currency} decimals={6} />
         </span>
         <Money
@@ -257,7 +259,7 @@ function LineRow({
         />
       </div>
       <div className="hidden text-end text-sm tabular-nums @2xl/bill:block">
-        {trimZeros(line.quantity)}
+        {quantity}
       </div>
       <div className="hidden text-end text-sm @2xl/bill:block">
         <Money value={line.unitPrice} currency={bill.currency} decimals={6} />
