@@ -146,6 +146,10 @@
 				"title": "Nie udało się odświeżyć.",
 				"description": "To, co widzisz, może być nieaktualne.",
 				"retry": "Spróbuj ponownie"
+			},
+			"noAccess": {
+				"title": "Nie możesz tego otworzyć",
+				"description": "Twoja rola nie pozwala tego odczytać. Jeśli tego potrzebujesz, poproś administratora obszaru roboczego."
 			}
 		},
 		"error": {
@@ -4098,7 +4102,9 @@
 			"saveButton": "Zapisz",
 			"cancelButton": "Anuluj",
 			"updateSuccess": "Zaktualizowano pole niestandardowe.",
-			"updateError": "Nie udało się zaktualizować pola niestandardowego."
+			"updateError": "Nie udało się zaktualizować pola niestandardowego.",
+			"deleteConfirmTitle": "Usunąć pole {{name}}?",
+			"deleteConfirmDescription": "Jego wartość zniknie ze wszystkich zadań tego projektu. Tego nie można cofnąć."
 		},
 		"githubIntegration": {
 			"validation": {
@@ -6003,7 +6009,9 @@
 			"lockingSoon_one": "Blokada za {{count}} sekundę",
 			"lockingSoon_few": "Blokada za {{count}} sekundy",
 			"lockingSoon_many": "Blokada za {{count}} sekund",
-			"lockingSoon_other": "Blokada za {{count}} sekundy"
+			"lockingSoon_other": "Blokada za {{count}} sekundy",
+			"lockedTitle": "To urządzenie jest zablokowane",
+			"lockedOffline": "Brak połączenia. Imiona do wyboru pojawią się znowu, gdy tylko połączenie wróci."
 		},
 		"sharedDeviceSetup": {
 			"title": "Skonfiguruj urządzenie współdzielone",
@@ -6919,7 +6927,8 @@
 			"maximize": "Maksymalizuj",
 			"restore": "Przywróć",
 			"close": "Zamknij"
-		}
+		},
+		"skipToContent": "Przejdź do treści"
 	},
 	"notifications": {
 		"title": "Powiadomienia",
@@ -8020,7 +8029,29 @@
 			"saveError": {
 				"title": "Nie zapisano tytułu. Nadal jest w polu, więc możesz spróbować ponownie.",
 				"description": "Nie zapisano opisu. Nadal jest w edytorze, więc możesz spróbować ponownie.",
-				"retry": "Spróbuj ponownie"
+				"retry": "Spróbuj ponownie",
+				"offline": "Jesteś offline. Opis zapisze się, gdy połączenie wróci, więc nie zamykaj tego okna."
+			},
+			"conflict": {
+				"title": "{{name}} zmienił(a) ten opis w trakcie Twojej edycji",
+				"titleOwn": "Ten opis został zmieniony przez Ciebie w innym oknie",
+				"titleUnknown": "Ten opis został zmieniony w trakcie Twojej edycji",
+				"body": "Twój tekst nie jest jeszcze zapisany. Wybierz, który zostaje. Jeśli zachowasz swój, ten drugi pozostanie w historii.",
+				"seeBoth": "Zobacz oba",
+				"keepMine": "Zachowaj mój",
+				"takeTheirs": "Weź ten drugi",
+				"compareTitle": "Dwie wersje tego opisu",
+				"mine": "Twój tekst",
+				"notSaved": "Jeszcze niezapisany",
+				"theirs": "Tekst: {{name}}",
+				"saved": "Zapisany tekst",
+				"empty": "Brak tekstu",
+				"copyMine": "Kopiuj mój tekst",
+				"copied": "Skopiowano tekst",
+				"copyError": "Nie udało się skopiować tekstu",
+				"putAside": "Twój tekst został odłożony na bok. Nadal możesz go przywrócić.",
+				"elsewhere": "Ktoś inny zmienił opis zadania „{{title}}”. Twój nie jest jeszcze zapisany.",
+				"open": "Otwórz zadanie"
 			}
 		},
 		"entity": {
@@ -9231,7 +9262,8 @@
 			"noResultsDescription": "Spróbuj zmienić warunki wyszukiwania albo wyszukaj coś innego",
 			"startTitle": "Zacznij szukać",
 			"startDescription": "Wpisz frazę, aby znaleźć zadania we wszystkich projektach",
-			"browseAll": "Przeglądaj wszystkie zadania"
+			"browseAll": "Przeglądaj wszystkie zadania",
+			"firstResults": "Widać tylko pierwsze wyniki ({{limit}}). Dodaj słowo, aby zawęzić wyszukiwanie."
 		},
 		"create": {
 			"pageTitle": "Tworzenie obszaru roboczego",
@@ -14038,7 +14070,8 @@
 			"tooLarge": "Ta strona jest zbyt duża, aby nadal ją synchronizować. Skopiuj swoje ostatnie zmiany, a następnie odśwież stronę.",
 			"reload": "Odśwież",
 			"storedCopy": "Wyświetlono ostatnią zapisaną wersję. Edycja na żywo zostanie wznowiona po przywróceniu połączenia.",
-			"retry": "Spróbuj ponownie"
+			"retry": "Spróbuj ponownie",
+			"lockedForYou": "Ta strona jest zablokowana. Może ją odblokować jej właściciel lub administrator."
 		},
 		"sync": {
 			"saved": "Zapisano",
@@ -14219,7 +14252,8 @@
 				"rename": "Zmień nazwę",
 				"duplicate": "Duplikuj",
 				"delete": "Usuń widok",
-				"copyName": "{{name}} (kopia)"
+				"copyName": "{{name}} (kopia)",
+				"deleted": "Usunięto widok {{name}}"
 			},
 			"numberFormat": {
 				"label": "Format liczby",
@@ -14361,7 +14395,12 @@
 				"delete": "Usuń właściwość",
 				"add": "Dodaj właściwość",
 				"menu": "Opcje: {{name}}",
-				"resize": "Zmień szerokość: {{name}}"
+				"resize": "Zmień szerokość: {{name}}",
+				"deleted": "Usunięto właściwość {{name}}",
+				"valuesLost_one": "{{count}} wartości nie można pokazać jako „{{type}}” i została usunięta.",
+				"valuesLost_few": "{{count}} wartości nie można pokazać jako „{{type}}” i zostały usunięte.",
+				"valuesLost_many": "{{count}} wartości nie można pokazać jako „{{type}}” i zostały usunięte.",
+				"valuesLost_other": "{{count}} wartości nie można pokazać jako „{{type}}” i zostały usunięte."
 			},
 			"options": {
 				"add": "Dodaj opcję",
@@ -14371,7 +14410,8 @@
 				"name": "Nazwa opcji",
 				"color": "Kolor",
 				"delete": "Usuń",
-				"done": "Gotowe"
+				"done": "Gotowe",
+				"deleted": "Usunięto opcję {{name}}"
 			},
 			"cell": {
 				"edit": "Edytuj komórkę",
@@ -14381,7 +14421,8 @@
 				"noPeople": "Nikt nie pasuje.",
 				"removeValue": "Usuń {{value}}",
 				"clearDate": "Wyczyść datę",
-				"empty": "Puste"
+				"empty": "Puste",
+				"notANumber": "„{{text}}” to nie liczba, więc zostaje poprzednia wartość."
 			},
 			"row": {
 				"add": "Nowy wiersz",
@@ -14401,7 +14442,8 @@
 				"nameLabel": "Nazwa wiersza",
 				"namePlaceholder": "Wpisz nazwę",
 				"rename": "Zmień nazwę",
-				"openOrRename": "Kliknij, aby otworzyć, kliknij dwukrotnie, aby zmienić nazwę"
+				"openOrRename": "Kliknij, aby otworzyć, kliknij dwukrotnie, aby zmienić nazwę",
+				"deleted": "Usunięto wiersz"
 			},
 			"kanban": {
 				"card": "Karta",
@@ -14430,7 +14472,12 @@
 				"undatedHelp": "Otwórz wiersz, aby nadać mu datę",
 				"showDay": "Pokaż {{date}}",
 				"addOnDay": "Nowy wiersz",
-				"nothingOnDay": "Nic w tym dniu."
+				"nothingOnDay": "Nic w tym dniu.",
+				"more_one": "Pokaż jeszcze {{count}}",
+				"more_few": "Pokaż jeszcze {{count}}",
+				"more_many": "Pokaż jeszcze {{count}}",
+				"more_other": "Pokaż jeszcze {{count}}",
+				"fewer": "Pokaż mniej"
 			},
 			"titleHint": "Kliknij, aby zmienić nazwę",
 			"rowPage": {
@@ -14442,7 +14489,8 @@
 				"menu": "Opcje bazy danych",
 				"delete": "Usuń bazę danych",
 				"deleted": "Baza danych usunięta"
-			}
+			},
+			"full": "Baza danych mieści maksymalnie {{limit}} wierszy. Usuń część z nich albo zacznij nową."
 		},
 		"tags": {
 			"label": "Tagi",
@@ -14525,7 +14573,8 @@
 				"noPeople": "Brak członków do wyboru.",
 				"projects": "W projektach",
 				"noProjects": "Żaden projekt nie ma włączonych Stron.",
-				"updated": "Zaktualizowane"
+				"updated": "Zaktualizowane",
+				"gone": "Już niedostępne"
 			},
 			"updated": {
 				"any": "Dowolny czas",
@@ -14934,7 +14983,9 @@
 			"storedCopy": "Brak połączenia z tablicą na żywo. Wyświetlana jest ostatnia zapisana kopia, tylko do odczytu.",
 			"retry": "Spróbuj ponownie",
 			"tooLarge": "Ta tablica jest zbyt duża, aby zapisać kolejne zmiany.",
-			"reload": "Odśwież"
+			"reload": "Odśwież",
+			"lockedForYou": "Ta tablica jest zablokowana. Może ją odblokować jej właściciel lub administrator.",
+			"lockedByForYou": "{{name}} zablokował(a) tę tablicę. Może ją odblokować jej właściciel lub administrator."
 		},
 		"collab": {
 			"offlineRejected": {
@@ -16149,7 +16200,9 @@
 					"loadError": "Nie udało się wczytać tego uruchomienia.",
 					"inProgress": "W toku"
 				},
-				"noneReady": "Nic nie można jeszcze zastosować. Popraw lub usuń oznaczone zmiany albo zapytaj ponownie."
+				"noneReady": "Nic nie można jeszcze zastosować. Popraw lub usuń oznaczone zmiany albo zapytaj ponownie.",
+				"confirmedElsewhere": "Ten plan został potwierdzony w innej karcie.",
+				"interrupted": "Strona została ponownie wczytana w trakcie wprowadzania zmian. Część z nich może już być gotowa: sprawdź to, zanim poprosisz jeszcze raz."
 			},
 			"context": {
 				"title": "Kontekst ({{count}})",
@@ -16358,7 +16411,8 @@
 				"importHint": "Rozmowy zapisane w tej przeglądarce: {{total}}",
 				"import": "Importuj",
 				"imported": "Zaimportowane rozmowy: {{total}}",
-				"openError": "Nie udało się otworzyć rozmowy."
+				"openError": "Nie udało się otworzyć rozmowy.",
+				"deleted": "Usunięto rozmowę"
 			},
 			"chartLabel": "Wykres: {{title}}",
 			"chartLoading": "Rysuję wykres…",
@@ -16413,7 +16467,8 @@
 				"type": "Nie można załączyć pliku {{name}}. Użyj obrazu (PNG, JPEG, WebP, GIF) albo pliku tekstowego, Markdown lub CSV.",
 				"size": "{{name}} się nie zmieści: załączniki mogą mieć łącznie najwyżej 5 MB.",
 				"count": "Możesz załączyć maksymalnie 3 pliki.",
-				"readError": "Nie udało się odczytać pliku."
+				"readError": "Nie udało się odczytać pliku.",
+				"empty": "Plik {{name}} jest pusty."
 			},
 			"voice": {
 				"start": "Dyktuj",
@@ -16425,7 +16480,7 @@
 				"unavailable": "Brak dostępnego mikrofonu. Podłącz mikrofon lub zamknij inne aplikacje, które go używają.",
 				"discard": "Odrzuć",
 				"empty": "Nic nie usłyszano. Spróbuj ponownie trochę bliżej mikrofonu.",
-				"blocked": "Wprowadzanie głosowe jest wyłączone, bo włączono „Tryb tylko lokalny”: nagrania nie mogą trafiać do usługi mowy w chmurze. Administrator może to wyłączyć w Ustawienia > Instancja > AI; jeśli dane prywatne trafiają do modelu lokalnego, odpowiedzi nadal pochodzą z niego."
+				"blocked": "Wprowadzanie głosowe jest tu wyłączone: nagrania nie mogą trafiać do usługi mowy tego serwera z powodu trybu tylko lokalnego albo listy dozwolonych dostawców i modeli. Administrator może to zmienić w ustawieniach AI."
 			},
 			"voiceMode": {
 				"start": "Tryb głosowy",
@@ -16472,7 +16527,7 @@
 			},
 			"commands": {
 				"summarize": "Podsumuj",
-				"summarizeHint": "Bieżący projekt, cykl lub strona",
+				"summarizeHint": "Bieżące zadanie, strona, cykl lub projekt",
 				"chart": "Wykres",
 				"chartHint": "Narysuj wykres na podstawie swoich danych",
 				"chartPrefill": "Wykres",
@@ -16487,7 +16542,7 @@
 				"skill": "Zapisana umiejętność",
 				"summarizeTurn": "Podsumowanie: {{name}}",
 				"briefTurn": "Raport: {{name}}",
-				"summarizeNeedsScope": "Otwórz projekt, cykl lub stronę albo dodaj je za pomocą @, aby uzyskać podsumowanie.",
+				"summarizeNeedsScope": "Otwórz zadanie, stronę, cykl lub projekt albo dodaj je za pomocą @, aby uzyskać podsumowanie.",
 				"briefNeedsScope": "Otwórz projekt, cykl lub moduł albo dodaj je za pomocą @, aby uzyskać raport.",
 				"buildUnavailable": "Tryb Buduj nie jest tu dostępny.",
 				"translatePrompt": "Przetłumacz swoją ostatnią odpowiedź na język: {{language}}.",
@@ -16496,7 +16551,8 @@
 					"page": "ta strona",
 					"cycle": "ten cykl",
 					"module": "ten moduł",
-					"project": "ten projekt"
+					"project": "ten projekt",
+					"task": "to zadanie"
 				}
 			},
 			"conversation": {
@@ -16517,7 +16573,9 @@
 				"saved": "Zapisano jako stronę",
 				"open": "Otwórz stronę",
 				"error": "Nie udało się zapisać strony"
-			}
+			},
+			"openItemHint": "Otwarte na Twoim ekranie. Zostanie dołączone do pytania.",
+			"atLimit": "Wiadomość nie może być dłuższa ({{max}} znaków). Wszystko, co było dalej, zostało pominięte."
 		},
 		"writing": {
 			"aiButton": "AI",
@@ -16564,7 +16622,8 @@
 				"retry": "Spróbuj ponownie",
 				"empty": "AI nic nie zwróciło. Spróbuj ponownie lub sformułuj prośbę inaczej.",
 				"note": "AI może się mylić. Sprawdź wynik przed użyciem.",
-				"incomplete": "Szkic urwał się przed końcem. Sprawdź go lub spróbuj ponownie."
+				"incomplete": "Szkic urwał się przed końcem. Sprawdź go lub spróbuj ponownie.",
+				"tooLong": "Ten tekst jest za długi, aby AI przetworzyło go za jednym razem. Wybierz krótszy fragment."
 			},
 			"summary": {
 				"button": "Podsumuj",
@@ -16662,7 +16721,8 @@
 			"AI_REFUSED": "Model AI odrzucił to żądanie.",
 			"AI_PROVIDER_ERROR": "Usługa AI nie odpowiedziała. Spróbuj ponownie za chwilę.",
 			"unknown": "Coś poszło nie tak z AI. Spróbuj ponownie.",
-			"AI_HISTORY_OFF": "Ta przestrzeń robocza nie przechowuje rozmów z AI na serwerze. Twoja historia zostaje w tej przeglądarce."
+			"AI_HISTORY_OFF": "Ta przestrzeń robocza nie przechowuje rozmów z AI na serwerze. Twoja historia zostaje w tej przeglądarce.",
+			"APP_DISABLED": "Ten moduł został wyłączony w obszarze roboczym."
 		},
 		"features": {
 			"connection_test": "Testy połączenia",
@@ -16743,7 +16803,7 @@
 			"tokens": "Tokeny",
 			"tokensSplit": "{{input}} wej. · {{output}} wyj.",
 			"cost": "Koszt",
-			"costHint": "Według cen katalogowych; modele lokalne liczą się jako $0.",
+			"costHint": "Według cen katalogowych. Modele bez znanej ceny liczą się jako $0.",
 			"day": "Dzień",
 			"byDay": "Wywołania dziennie",
 			"byFeature": "Według funkcji",
@@ -16939,7 +16999,8 @@
 			"allowAutopilotHint": "Tryb Buduj może wprowadzać zmiany bez potwierdzenia. Każda zmiana jest nadal rejestrowana i można ją cofnąć.",
 			"storesPrompts": "Prompty przechowywane",
 			"appsTitle": "AI w modułach",
-			"appsDescription": "Wybierz, gdzie AI może pomagać. Gdy moduł jest tu wyłączony, jego przyciski AI są ukryte, a AI nie czyta już jego rekordów."
+			"appsDescription": "Wybierz, gdzie AI może pomagać. Gdy moduł jest tu wyłączony, jego przyciski AI są ukryte, a AI nie czyta już jego rekordów.",
+			"monthlyCapUnpriced": "Margaya nie zna ceny modelu {{model}}, więc żądania do niego liczą się jako $0 i ten budżet nie może ich zatrzymać. Użyj zamiast tego dziennych tokenów na osobę."
 		},
 		"governance": {
 			"navLabel": "Nadzór nad AI",
@@ -16973,7 +17034,7 @@
 			"notOffered": "Ten serwer tego nie oferuje",
 			"nothingOffered": "Ten serwer nie oferuje jeszcze nic do wyboru.",
 			"chooseOne": "Zaznacz co najmniej jedną pozycję albo wyłącz ograniczenie.",
-			"allowScope": "Zamiana mowy na tekst i wyszukiwanie w sieci korzystają z własnych usług i nie są objęte tymi listami.",
+			"allowScope": "Zamiana mowy na tekst też podlega tym listom: dopóki jej model nie jest zaznaczony, na czacie nie ma mikrofonu. Wyszukiwanie w sieci korzysta z własnej usługi i nie jest nimi objęte.",
 			"retentionTitle": "Jak długo przechowywane są dane AI",
 			"retentionDescription": "Zostaw pole puste, aby zachować dane. Czyszczenie działa co godzinę i usuwa to, co jest starsze niż ustawiona liczba dni.",
 			"runDays": "Uruchomienia agentów",
@@ -17040,7 +17101,7 @@
 				"providerDefault": "Domyślny dla obszaru roboczego",
 				"providerLocal": "Tylko model lokalny",
 				"budget": "Miesięczny budżet (USD)",
-				"budgetHint": "Uruchomienia zatrzymują się, gdy wydatki w tym miesiącu osiągną tę kwotę. Pozostaw puste, aby nie ustawiać limitu agenta; limity obszaru roboczego nadal obowiązują.",
+				"budgetHint": "Uruchomienia zatrzymują się, gdy wydatki w tym miesiącu osiągną tę kwotę. Modele bez znanej ceny liczą się jako $0. Pozostaw puste, aby nie ustawiać limitu agenta; limity obszaru roboczego nadal obowiązują.",
 				"projects": "Projekty",
 				"projectsAll": "Wszystkie projekty dostępne dla jego roli",
 				"projectsSome": "Tylko te projekty",
@@ -17268,7 +17329,8 @@
 				"workedSeconds": "Pracował {{count}} s",
 				"workedMinutes": "Pracował {{count}} min",
 				"request": "Prośba",
-				"selectRunTitle": "Zobacz, co zrobili Twoi agenci"
+				"selectRunTitle": "Zobacz, co zrobili Twoi agenci",
+				"backToRuns": "Wróć do uruchomień"
 			},
 			"connectors": {
 				"title": "Konektory",
@@ -18140,7 +18202,9 @@
 				"uploadFailed": "Nie udało się przesłać pliku.",
 				"unfinished": "Jeszcze niezakończone",
 				"remove": "Usuń {{name}}",
-				"cancel": "Zamknij"
+				"cancel": "Zamknij",
+				"readingPart": "Odczytywanie dokumentu, część {{part}} z {{total}}…",
+				"tooLarge": "Plik jest większy niż 20 MB."
 			},
 			"file": {
 				"action": "Odczytaj z AI",
@@ -18211,7 +18275,9 @@
 				"noAccessTitle": "Brak dostępu",
 				"noAccessDescription": "Nie możesz tutaj odczytywać dokumentów.",
 				"notFoundTitle": "Nie znaleziono dokumentu",
-				"notFoundDescription": "Został usunięty albo przesłał go ktoś inny."
+				"notFoundDescription": "Został usunięty albo przesłał go ktoś inny.",
+				"missingLots": "Wybierz, od kogo jest dokument, i co najmniej jedną partię.",
+				"missingSite": "Wybierz, gdzie przyjęto towar, i zostaw co najmniej jedną pozycję."
 			},
 			"create": {
 				"supplier_bill": "Utwórz roboczą fakturę",
@@ -18248,7 +18314,8 @@
 				"number": "Wpisz liczbę, np. 1234.50",
 				"date": "Wpisz datę",
 				"days": "Wpisz pełne dni",
-				"currency": "Wpisz trzyliterowy kod, np. EUR"
+				"currency": "Wpisz trzyliterowy kod, np. EUR",
+				"positive": "Wpisz liczbę większą od 0"
 			},
 			"totals": {
 				"title": "Sumy",
@@ -18260,8 +18327,9 @@
 				"tax_total": "Podatek",
 				"total": "Razem",
 				"differs": "Różnica:",
-				"check": "Wydrukowana suma różni się od pozycji. Sprawdź ilości i ceny.",
-				"lineDiffers": "Ilość × cena daje {{computed}}, a nie wydrukowaną kwotę."
+				"check": "Wydrukowana suma różni się od pozycji. Sprawdź ilości, ceny i podatek.",
+				"lineDiffers": "Ilość × cena daje {{computed}}, a nie wydrukowaną kwotę.",
+				"noTaxCode": "Faktura nie dostanie podatku dla {{rates}}: w Zakupach nie ma jednego kodu podatkowego z tą stawką. Dodaj go w ustawieniach Zakupów albo wpisz podatek na fakturze."
 			},
 			"field": {
 				"party_name": "Nazwa w dokumencie",
@@ -18300,6 +18368,12 @@
 				"note": "Uwaga",
 				"discount_percent": "Rabat %",
 				"lot_number": "Numer partii"
+			},
+			"leave": {
+				"title": "Wyjść bez tworzenia wersji roboczej?",
+				"description": "Twoje zmiany w tym dokumencie przepadną. Sam dokument pozostanie w sekcji „Jeszcze niezakończone”.",
+				"stay": "Kontynuuj edycję",
+				"leave": "Wyjdź"
 			}
 		}
 	},
@@ -29628,7 +29702,8 @@
 				"supplier_return": "Zwroty do dostawców",
 				"tool": "Narzędzia",
 				"supplier_credit": "Korekty od dostawców"
-			}
+			},
+			"nextTooHigh": "Licznik może mieć najwyżej 12 cyfr."
 		},
 		"page": {
 			"properties": "Właściwości",
@@ -29816,6 +29891,12 @@
 				"owner": "Właściciel",
 				"updated": "Zaktualizowano"
 			}
+		},
+		"editConflict": {
+			"merged": "Ktoś inny zmienił te dane, gdy były u Ciebie otwarte. Jego zmiany są teraz w formularzu obok Twoich. Sprawdź je i zapisz ponownie.",
+			"clash": "Ktoś inny zmienił te same pola, gdy były u Ciebie otwarte. Twoje wartości nadal są w formularzu, a wartości tej osoby to: {{values}}. Sprawdź je i zapisz ponownie.",
+			"clashPlain": "Ktoś inny zmienił te same pola, gdy były u Ciebie otwarte. Twoje wartości nadal są w formularzu. Sprawdź je i zapisz ponownie.",
+			"replaced": "W międzyczasie ktoś inny to zmienił. Twój tekst zastąpił: {{value}}"
 		}
 	},
 	"costing": {
@@ -30225,7 +30306,9 @@
 			"expenseBlocked": "Przez to projekt {{project}} przekroczyłby swój budżet wydatków. Najpierw zwiększ budżet.",
 			"material": "Przez to projekt {{project}} przekracza swój budżet materiałowy.",
 			"materialBlocked": "Przez to projekt {{project}} przekroczyłby swój budżet materiałowy. Najpierw zwiększ budżet.",
-			"accepted": "Zwolniono mimo przekroczenia budżetu projektu"
+			"accepted": "Zwolniono mimo przekroczenia budżetu projektu",
+			"notChecked": "Brak kursu wymiany dla {{currency}}, więc budżet projektu {{project}} nie został sprawdzony. Dodaj kurs w aplikacji Koszty, aby go sprawdzić.",
+			"acceptedNotChecked": "Zwolniono bez sprawdzenia budżetu projektu"
 		},
 		"audit": {
 			"category": "Finanse",
@@ -32385,7 +32468,9 @@
 			"operationOptional": "Operacja (opcjonalnie)",
 			"wholeItem": "Cały indeks",
 			"missingTitle": "Nie znaleziono",
-			"missingDescription": "Element został usunięty lub nie możesz go zobaczyć."
+			"missingDescription": "Element został usunięty lub nie możesz go zobaczyć.",
+			"noAccessTitle": "Nie możesz tego otworzyć",
+			"noAccessDescription": "Twoja rola nie obejmuje tej części aplikacji Jakość. Jeśli jej potrzebujesz, poproś administratora obszaru roboczego."
 		},
 		"documents": {
 			"search": "Szukaj dokumentów",
@@ -37150,7 +37235,8 @@
 				"lotExpiryMissing": "{{item}}: wpisz datę ważności.",
 				"lotExpiresBeforeMade": "{{item}}: data ważności przypada przed datą produkcji.",
 				"lotPropertyMissing": "{{item}}: uzupełnij „{{property}}”.",
-				"lotPropertyInvalid": "{{item}}: sprawdź „{{property}}”."
+				"lotPropertyInvalid": "{{item}}: sprawdź „{{property}}”.",
+				"postingDateOld": "Ta data jest sprzed ponad roku. Sprawdź rok."
 			},
 			"warnings": {
 				"negativeStock": "Zapas spada poniżej zera.",
@@ -39083,7 +39169,8 @@
 				"confirmedPromise": "Termin dostawy zamówienia: {{date}}.",
 				"closedNote": "Tego zamówienia nie można teraz potwierdzić.",
 				"changed": "Zamówienie zmieniło się po otwarciu tej strony. Poniżej znajduje się jego aktualna wersja.",
-				"failed": "Potwierdzenie nie zostało wysłane. Prosimy spróbować ponownie."
+				"failed": "Potwierdzenie nie zostało wysłane. Prosimy spróbować ponownie.",
+				"tooEarly": "Wybierz dzień nie wcześniejszy niż {{date}}, czyli data złożenia zamówienia."
 			}
 		},
 		"requests": {
@@ -41044,7 +41131,8 @@
 				"costWrittenOff": "Koszty poniesione na to zlecenie zostaną odpisane.",
 				"recordMissing": "Protokół produkcji nie jest jeszcze przygotowany.",
 				"recordNotConfirmed": "Protokół produkcji nie jest jeszcze potwierdzony.",
-				"recordOutOfDate": "Protokół produkcji zmienił się po potwierdzeniu."
+				"recordOutOfDate": "Protokół produkcji zmienił się po potwierdzeniu.",
+				"finalInspectionOpen": "Inspekcja końcowa {{lot}} jest nadal otwarta. Wyroby gotowe na nią czekają, także po zamknięciu zlecenia."
 			},
 			"history": {
 				"methodCopied": "skopiował(a) wersję {{version}} technologii",
@@ -41368,6 +41456,12 @@
 				"softHint": "Plan może się zakończyć później; zlecenie będzie oznaczone jako opóźnione.",
 				"hardHint": "Musi być gotowe do tego dnia, na przykład dostawa obiecana klientowi.",
 				"hardShort": "Sztywny"
+			},
+			"finalInspection": {
+				"label": "Inspekcja końcowa",
+				"openTitle": "Inspekcja końcowa jest nadal otwarta",
+				"openDescription": "Wyroby gotowe czekają, aż ktoś przyjmie lub odrzuci partię inspekcyjną {{lot}}, także po zamknięciu zlecenia.",
+				"open": "Otwórz inspekcję"
 			}
 		},
 		"settings": {
@@ -41562,7 +41656,8 @@
 				"notPublishedYet": "To jest wersja robocza. Opublikuj ją, aby można było według niej pracować.",
 				"oldVersion": "Ta wersja została zastąpiona. W użyciu jest wersja {{version}}.",
 				"limit": "To największa liczba kroków, jaką może mieć instrukcja.",
-				"archivedNotice": "Ta instrukcja jest zarchiwizowana. Nowa praca nie może jej używać. Zachowują ją zlecenia zwolnione wcześniej."
+				"archivedNotice": "Ta instrukcja jest zarchiwizowana. Nowa praca nie może jej używać. Zachowują ją zlecenia zwolnione wcześniej.",
+				"noneInUse": "Ta instrukcja nie jest jeszcze w użyciu. Jej kroki pojawią się tutaj po opublikowaniu wersji."
 			},
 			"stepDialog": {
 				"addTitle": "Dodaj krok",
@@ -41871,7 +41966,9 @@
 					"keep": "Zachowaj moją kolejność",
 					"used": "Zmieniono kolejność kroków"
 				}
-			}
+			},
+			"noAccessTitle": "Nie możesz otwierać instrukcji",
+			"noAccessDescription": "Twoja rola nie obejmuje instrukcji stanowiskowych. Jeśli ich potrzebujesz, poproś administratora obszaru roboczego."
 		},
 		"floor": {
 			"timers": {
@@ -41914,7 +42011,9 @@
 				"inspectionLotOpen": "Najpierw trzeba zdecydować o partii inspekcyjnej {{number}}.",
 				"inspectionLotRejected": "Partia inspekcyjna {{number}} została odrzucona.",
 				"inspectionLotMissing": "Ta praca wymaga inspekcji przed zakończeniem. Najpierw ją rozpocznij albo zgłoś jej sztuki: to otworzy inspekcję.",
-				"outside": "Tę pracę wykonuje {{supplier}}. Przyjęcie zamówienia zakupu zgłasza sztuki."
+				"outside": "Tę pracę wykonuje {{supplier}}. Przyjęcie zamówienia zakupu zgłasza sztuki.",
+				"tooMuchScrap": "To daje {{scrapped}} złomowanych, a planowano tylko {{target}}.",
+				"moreThanPassedOn": "To daje tutaj {{used}}, a poprzednia operacja przekazała tylko {{arrived}}."
 			},
 			"savedOnDevice": "Zapisano na tym urządzeniu. Wyślemy, gdy znów będziesz online.",
 			"failed": "To się nie udało. Spróbuj ponownie.",
@@ -44761,7 +44860,8 @@
 				"binMissing": "{{item}} wymaga lokalizacji. Wybierz ją albo ustaw lokalizację inspekcji dla zakładu.",
 				"binAvailable": "{{item}}: {{bin}} to zwykła lokalizacja magazynowa. Wybierz lokalizację dla wstrzymanego towaru.",
 				"tooLate": "{{line}} wraca po {{days}} dniach; zwroty są przyjmowane w ciągu {{limit}} dni.",
-				"tooMany": "{{item}}: do zwrotu {{asked}}; przyjmuje się najwyżej {{limit}}."
+				"tooMany": "{{item}}: do zwrotu {{asked}}; przyjmuje się najwyżej {{limit}}.",
+				"lotUnknown": "{{item}}: partii ani numeru seryjnego {{lot}} nigdy tu nie było. Sprawdź oznaczenie na towarze. Jeśli przejdziesz dalej, zostanie dodane jako nowe."
 			},
 			"actions": {
 				"create": "Nowy zwrot",
@@ -45908,7 +46008,8 @@
 				"hours": "Godziny pracy",
 				"last": "Ostatni odczyt: {{hours}}",
 				"lower": "Mniej niż przy ostatnim odczycie ({{hours}}).",
-				"save": "Zapisz odczyt"
+				"save": "Zapisz odczyt",
+				"correction": "Ostatni odczyt był błędny albo licznik został wymieniony"
 			},
 			"history": {
 				"created": "dodał(a) plan {{plan}}",
@@ -48624,7 +48725,8 @@
 			"tooShort_other": "Prosimy użyć co najmniej {{count}} znaku.",
 			"mismatch": "Hasła nie są takie same.",
 			"submit": "Zapisz i otwórz portal",
-			"gone": "Ten link z zaproszeniem już nie działa. Prosimy poprosić o nowy."
+			"gone": "Ten link z zaproszeniem już nie działa. Prosimy poprosić o nowy.",
+			"tooCommon": "To hasło jest zbyt łatwe do odgadnięcia. Wybierz inne."
 		},
 		"home": {
 			"signedInAs": "Zalogowano jako {{name}}",

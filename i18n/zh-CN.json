@@ -140,6 +140,10 @@
 				"title": "无法刷新。",
 				"description": "你看到的内容可能不是最新的。",
 				"retry": "重试"
+			},
+			"noAccess": {
+				"title": "你无法打开此内容",
+				"description": "你的角色没有查看权限。如有需要，请联系工作区管理员。"
 			}
 		},
 		"error": {
@@ -3981,7 +3985,9 @@
 			"saveButton": "保存",
 			"cancelButton": "取消",
 			"updateSuccess": "自定义字段已更新。",
-			"updateError": "更新自定义字段失败。"
+			"updateError": "更新自定义字段失败。",
+			"deleteConfirmTitle": "删除字段“{{name}}”？",
+			"deleteConfirmDescription": "此项目所有任务中该字段的值都会被移除。此操作无法撤销。"
 		},
 		"githubIntegration": {
 			"validation": {
@@ -5681,7 +5687,9 @@
 			"on": "在 {{device}} 上",
 			"lock": "切换人员",
 			"lockLabel": "切换人员并锁定此设备",
-			"lockingSoon_other": "{{count}} 秒后锁定"
+			"lockingSoon_other": "{{count}} 秒后锁定",
+			"lockedTitle": "此设备已锁定",
+			"lockedOffline": "当前没有连接。连接恢复后，可选的姓名会重新显示。"
 		},
 		"sharedDeviceSetup": {
 			"title": "设置共享设备",
@@ -6561,7 +6569,8 @@
 			"maximize": "最大化",
 			"restore": "还原",
 			"close": "关闭"
-		}
+		},
+		"skipToContent": "跳到正文"
 	},
 	"notifications": {
 		"title": "通知",
@@ -7599,7 +7608,29 @@
 			"saveError": {
 				"title": "标题未保存。内容仍在输入框中，可以重试。",
 				"description": "描述未保存。内容仍在编辑器中，可以重试。",
-				"retry": "重试"
+				"retry": "重试",
+				"offline": "你已离线。恢复连接后会保存你的描述，请不要关闭此窗口。"
+			},
+			"conflict": {
+				"title": "你编写期间，{{name}} 更改了此描述",
+				"titleOwn": "你在另一个窗口中更改了此描述",
+				"titleUnknown": "你编写期间，此描述已被更改",
+				"body": "你的文本尚未保存。请选择保留哪一份。如果保留你的，另一份仍会留在历史记录中。",
+				"seeBoth": "查看两份",
+				"keepMine": "保留我的",
+				"takeTheirs": "采用对方的",
+				"compareTitle": "此描述的两个版本",
+				"mine": "你的文本",
+				"notSaved": "尚未保存",
+				"theirs": "{{name}} 的文本",
+				"saved": "已保存的文本",
+				"empty": "没有文本",
+				"copyMine": "复制我的文本",
+				"copied": "文本已复制",
+				"copyError": "无法复制文本",
+				"putAside": "你的文本已暂放一旁，仍可以找回。",
+				"elsewhere": "其他人更改了“{{title}}”的描述。你的描述尚未保存。",
+				"open": "打开任务"
 			}
 		},
 		"entity": {
@@ -8696,7 +8727,8 @@
 			"noResultsDescription": "请调整搜索条件或搜索其他内容",
 			"startTitle": "开始搜索",
 			"startDescription": "输入搜索词以在所有项目中查找任务",
-			"browseAll": "浏览所有任务"
+			"browseAll": "浏览所有任务",
+			"firstResults": "仅显示前 {{limit}} 条结果。再加一个词可缩小范围。"
 		},
 		"create": {
 			"pageTitle": "创建工作区",
@@ -13285,7 +13317,8 @@
 			"tooLarge": "此页面过大，无法继续同步。请复制你最近的更改，然后重新加载。",
 			"reload": "重新加载",
 			"storedCopy": "当前显示的是最后保存的版本。连接恢复后将继续实时编辑。",
-			"retry": "重试"
+			"retry": "重试",
+			"lockedForYou": "此页面已锁定。页面所有者或管理员可以解锁。"
 		},
 		"sync": {
 			"saved": "已保存",
@@ -13463,7 +13496,8 @@
 				"rename": "重命名",
 				"duplicate": "创建副本",
 				"delete": "删除视图",
-				"copyName": "{{name}} 副本"
+				"copyName": "{{name}} 副本",
+				"deleted": "已删除视图“{{name}}”"
 			},
 			"numberFormat": {
 				"label": "数字格式",
@@ -13599,7 +13633,9 @@
 				"delete": "删除属性",
 				"add": "添加属性",
 				"menu": "{{name}} 选项",
-				"resize": "调整 {{name}} 的宽度"
+				"resize": "调整 {{name}} 的宽度",
+				"deleted": "已删除属性“{{name}}”",
+				"valuesLost_other": "有 {{count}} 个值无法显示为“{{type}}”，已被清除。"
 			},
 			"options": {
 				"add": "添加选项",
@@ -13609,7 +13645,8 @@
 				"name": "选项名称",
 				"color": "颜色",
 				"delete": "删除",
-				"done": "完成"
+				"done": "完成",
+				"deleted": "已删除选项“{{name}}”"
 			},
 			"cell": {
 				"edit": "编辑单元格",
@@ -13619,7 +13656,8 @@
 				"noPeople": "没有匹配的人员。",
 				"removeValue": "移除 {{value}}",
 				"clearDate": "清除日期",
-				"empty": "空"
+				"empty": "空",
+				"notANumber": "“{{text}}”不是数字，因此保留原值。"
 			},
 			"row": {
 				"add": "新建行",
@@ -13639,7 +13677,8 @@
 				"nameLabel": "行名称",
 				"namePlaceholder": "输入名称",
 				"rename": "重命名",
-				"openOrRename": "单击打开，双击重命名"
+				"openOrRename": "单击打开，双击重命名",
+				"deleted": "已删除行"
 			},
 			"kanban": {
 				"card": "卡片",
@@ -13665,7 +13704,9 @@
 				"undatedHelp": "打开某一行为其设置日期",
 				"showDay": "显示 {{date}}",
 				"addOnDay": "新建行",
-				"nothingOnDay": "这一天没有内容。"
+				"nothingOnDay": "这一天没有内容。",
+				"more_other": "再显示 {{count}} 项",
+				"fewer": "收起"
 			},
 			"titleHint": "点击重命名",
 			"rowPage": {
@@ -13677,7 +13718,8 @@
 				"menu": "数据库选项",
 				"delete": "删除数据库",
 				"deleted": "数据库已删除"
-			}
+			},
+			"full": "一个数据库最多容纳 {{limit}} 行。请删除一些行，或新建一个数据库。"
 		},
 		"tags": {
 			"label": "标签",
@@ -13757,7 +13799,8 @@
 				"noPeople": "没有可选择的成员。",
 				"projects": "所在项目",
 				"noProjects": "没有项目开启了页面功能。",
-				"updated": "更新时间"
+				"updated": "更新时间",
+				"gone": "已不可用"
 			},
 			"updated": {
 				"any": "任意时间",
@@ -14157,7 +14200,9 @@
 			"storedCopy": "无法连接到实时白板。正在以只读方式显示最后保存的副本。",
 			"retry": "重试",
 			"tooLarge": "此白板过大，无法保存更多更改。",
-			"reload": "重新加载"
+			"reload": "重新加载",
+			"lockedForYou": "此白板已锁定。白板所有者或管理员可以解锁。",
+			"lockedByForYou": "{{name}} 锁定了此白板。白板所有者或管理员可以解锁。"
 		},
 		"collab": {
 			"offlineRejected": {
@@ -15294,7 +15339,9 @@
 					"loadError": "无法加载此运行。",
 					"inProgress": "进行中"
 				},
-				"noneReady": "暂时没有可应用的更改。请修正或移除标记的更改，或重新提问。"
+				"noneReady": "暂时没有可应用的更改。请修正或移除标记的更改，或重新提问。",
+				"confirmedElsewhere": "此计划已在另一个标签页中确认。",
+				"interrupted": "执行更改时页面被重新加载。部分更改可能已经完成：再次提出请求前请先检查。"
 			},
 			"context": {
 				"title": "上下文（{{count}}）",
@@ -15491,7 +15538,8 @@
 				"importHint": "此浏览器中保存的对话：{{total}}",
 				"import": "导入",
 				"imported": "已导入的对话：{{total}}",
-				"openError": "无法打开该对话。"
+				"openError": "无法打开该对话。",
+				"deleted": "对话已删除"
 			},
 			"chartLabel": "图表：{{title}}",
 			"chartLoading": "正在绘制图表…",
@@ -15546,7 +15594,8 @@
 				"type": "无法附加 {{name}}。请使用图片（PNG、JPEG、WebP、GIF）或文本、Markdown、CSV 文件。",
 				"size": "无法添加 {{name}}：附件总大小不能超过 5 MB。",
 				"count": "最多附加 3 个文件。",
-				"readError": "无法读取该文件。"
+				"readError": "无法读取该文件。",
+				"empty": "{{name}} 是空文件。"
 			},
 			"voice": {
 				"start": "语音输入",
@@ -15558,7 +15607,7 @@
 				"unavailable": "没有可用的麦克风。请连接一个麦克风，或关闭正在使用它的其他应用。",
 				"discard": "放弃",
 				"empty": "没有听到任何声音。请靠近麦克风一些再试一次。",
-				"blocked": "已开启“仅本地模式”，所以语音输入不可用：录音不能发送到云端语音服务。管理员可以在“设置 > 实例 > AI”中关闭它；若私有数据仍路由到本地模型，回答依旧来自本地模型。"
+				"blocked": "此处已关闭语音输入：由于仅本地模式，或受允许的服务商和模型限制，录音不能发送到此服务器的语音服务。管理员可以在 AI 设置中更改。"
 			},
 			"voiceMode": {
 				"start": "语音模式",
@@ -15605,7 +15654,7 @@
 			},
 			"commands": {
 				"summarize": "总结",
-				"summarizeHint": "当前范围内的项目、迭代或页面",
+				"summarizeHint": "当前范围内的任务、页面、迭代或项目",
 				"chart": "图表",
 				"chartHint": "根据你的数据绘制图表",
 				"chartPrefill": "图表",
@@ -15620,7 +15669,7 @@
 				"skill": "已保存的技能",
 				"summarizeTurn": "总结 {{name}}",
 				"briefTurn": "{{name}} 的简报",
-				"summarizeNeedsScope": "请打开一个项目、迭代或页面，或用 @ 添加一个，以便进行总结。",
+				"summarizeNeedsScope": "请打开一个任务、页面、迭代或项目，或用 @ 添加一个，以便进行总结。",
 				"briefNeedsScope": "请打开一个项目、迭代或模块，或用 @ 添加一个，以便生成简报。",
 				"buildUnavailable": "此处无法使用构建模式。",
 				"translatePrompt": "将你的上一个回答翻译成{{language}}。",
@@ -15629,7 +15678,8 @@
 					"page": "此页面",
 					"cycle": "此迭代",
 					"module": "此模块",
-					"project": "此项目"
+					"project": "此项目",
+					"task": "此任务"
 				}
 			},
 			"conversation": {
@@ -15650,7 +15700,9 @@
 				"saved": "已另存为页面",
 				"open": "打开页面",
 				"error": "无法保存页面"
-			}
+			},
+			"openItemHint": "当前在你的屏幕上打开，会随你的问题一起发送。",
+			"atLimit": "消息已达到最大长度（{{max}} 个字符），超出的内容已被舍去。"
 		},
 		"writing": {
 			"aiButton": "AI",
@@ -15697,7 +15749,8 @@
 				"retry": "重试",
 				"empty": "AI 没有返回任何内容。请重试或换种说法。",
 				"note": "AI 可能会出错，使用前请先检查。",
-				"incomplete": "草稿在完成前停止了。请检查或重试。"
+				"incomplete": "草稿在完成前停止了。请检查或重试。",
+				"tooLong": "这段文本太长，AI 无法一次处理。请选择较短的一部分。"
 			},
 			"summary": {
 				"button": "总结",
@@ -15795,7 +15848,8 @@
 			"AI_REFUSED": "AI 模型拒绝了此请求。",
 			"AI_PROVIDER_ERROR": "AI 服务没有响应。请稍后重试。",
 			"unknown": "AI 出现问题。请重试。",
-			"AI_HISTORY_OFF": "此工作区不会在服务器上保存 AI 对话。你的历史记录只保留在此浏览器中。"
+			"AI_HISTORY_OFF": "此工作区不会在服务器上保存 AI 对话。你的历史记录只保留在此浏览器中。",
+			"APP_DISABLED": "此工作区已关闭该模块。"
 		},
 		"features": {
 			"connection_test": "连接测试",
@@ -15873,7 +15927,7 @@
 			"tokens": "令牌",
 			"tokensSplit": "输入 {{input}} · 输出 {{output}}",
 			"cost": "费用",
-			"costHint": "按标价计算；本地模型计为 $0。",
+			"costHint": "按标价计算。价格未知的模型计为 $0。",
 			"day": "日期",
 			"byDay": "每日调用次数",
 			"byFeature": "按功能",
@@ -16067,7 +16121,8 @@
 			"allowAutopilotHint": "构建模式可以无需确认直接应用更改。每项更改仍会被记录，并且可以撤销。",
 			"storesPrompts": "保存提示词",
 			"appsTitle": "模块中的 AI",
-			"appsDescription": "选择 AI 可以在哪里提供帮助。在这里关闭某个模块后，其 AI 按钮会隐藏，AI 也不再读取该模块的记录。"
+			"appsDescription": "选择 AI 可以在哪里提供帮助。在这里关闭某个模块后，其 AI 按钮会隐藏，AI 也不再读取该模块的记录。",
+			"monthlyCapUnpriced": "Margaya 不知道 {{model}} 的价格，因此它的请求计为 $0，此预算无法阻止这些请求。请改用每人每日令牌数。"
 		},
 		"governance": {
 			"navLabel": "AI 治理",
@@ -16101,7 +16156,7 @@
 			"notOffered": "此服务器未提供",
 			"nothingOffered": "此服务器暂时没有可供选择的项。",
 			"chooseOne": "请至少勾选一项，或关闭限制。",
-			"allowScope": "语音转文字和网络搜索使用各自的服务，不受这些列表约束。",
+			"allowScope": "语音转文字同样受这些列表约束：只要它的模型未勾选，聊天中就不会有麦克风。网络搜索使用自己的服务，不受约束。",
 			"retentionTitle": "AI 数据保留多久",
 			"retentionDescription": "留空表示一直保留数据。清理任务每小时运行一次，删除超过所设天数的内容。",
 			"runDays": "智能体运行",
@@ -16168,7 +16223,7 @@
 				"providerDefault": "工作区默认",
 				"providerLocal": "仅本地模型",
 				"budget": "每月预算 (USD)",
-				"budgetHint": "本月花费达到此金额后，运行将停止。留空表示不限制该智能体；工作区限额仍然适用。",
+				"budgetHint": "本月花费达到此金额后，运行将停止。价格未知的模型计为 $0。留空表示不限制该智能体；工作区限额仍然适用。",
 				"projects": "项目",
 				"projectsAll": "其角色可访问的所有项目",
 				"projectsSome": "仅这些项目",
@@ -16396,7 +16451,8 @@
 				"workedSeconds": "工作了 {{count}} 秒",
 				"workedMinutes": "工作了 {{count}} 分钟",
 				"request": "请求",
-				"selectRunTitle": "查看智能体做了什么"
+				"selectRunTitle": "查看智能体做了什么",
+				"backToRuns": "返回运行列表"
 			},
 			"connectors": {
 				"title": "连接器",
@@ -17193,7 +17249,9 @@
 				"uploadFailed": "无法上传该文件。",
 				"unfinished": "尚未完成",
 				"remove": "移除 {{name}}",
-				"cancel": "关闭"
+				"cancel": "关闭",
+				"readingPart": "正在读取文档，第 {{part}} 部分，共 {{total}} 部分…",
+				"tooLarge": "文件超过 20 MB。"
 			},
 			"file": {
 				"action": "用 AI 读取",
@@ -17261,7 +17319,9 @@
 				"noAccessTitle": "无权访问",
 				"noAccessDescription": "你无法在此读取文档。",
 				"notFoundTitle": "未找到文档",
-				"notFoundDescription": "它已被移除，或是由其他人上传的。"
+				"notFoundDescription": "它已被移除，或是由其他人上传的。",
+				"missingLots": "请选择发件方和至少一个批次。",
+				"missingSite": "请选择收货站点，并至少保留一行。"
 			},
 			"create": {
 				"supplier_bill": "创建账单草稿",
@@ -17298,7 +17358,8 @@
 				"number": "请输入数字，例如 1234.50",
 				"date": "请输入日期",
 				"days": "请输入整数天数",
-				"currency": "请输入三个字母的代码，例如 EUR"
+				"currency": "请输入三个字母的代码，例如 EUR",
+				"positive": "请输入大于 0 的数字"
 			},
 			"totals": {
 				"title": "合计",
@@ -17310,8 +17371,9 @@
 				"tax_total": "税额",
 				"total": "总计",
 				"differs": "不一致：",
-				"check": "印刷的合计与各行不一致。请核对数量和价格。",
-				"lineDiffers": "数量 × 价格为 {{computed}}，与印刷的金额不符。"
+				"check": "印刷的合计与各行不一致。请核对数量、价格和税额。",
+				"lineDiffers": "数量 × 价格为 {{computed}}，与印刷的金额不符。",
+				"noTaxCode": "账单不会计入 {{rates}} 的税：采购中没有唯一对应该税率的税码。请在采购设置中添加一个，或直接在账单上设置税额。"
 			},
 			"field": {
 				"party_name": "文档上的名称",
@@ -17350,6 +17412,12 @@
 				"note": "备注",
 				"discount_percent": "折扣 %",
 				"lot_number": "批次号"
+			},
+			"leave": {
+				"title": "不生成草稿就离开？",
+				"description": "你在此文档上所做的更改将会丢失。文档本身仍保留在“尚未完成”中。",
+				"stay": "继续编辑",
+				"leave": "离开"
 			}
 		}
 	},
@@ -28456,7 +28524,8 @@
 				"supplier_return": "供应商退货",
 				"tool": "工具",
 				"supplier_credit": "供应商贷项通知单"
-			}
+			},
+			"nextTooHigh": "计数最多为 12 位数字。"
 		},
 		"page": {
 			"properties": "属性",
@@ -28629,6 +28698,12 @@
 				"owner": "负责人",
 				"updated": "更新时间"
 			}
+		},
+		"editConflict": {
+			"merged": "你打开此内容期间，其他人对它做了更改。对方的更改现已与你的更改一起显示在表单中。请检查后重新保存。",
+			"clash": "你打开此内容期间，其他人更改了相同的字段。你的值仍在表单中；对方的值为：{{values}}。请检查后重新保存。",
+			"clashPlain": "你打开此内容期间，其他人更改了相同的字段。你的值仍在表单中。请检查后重新保存。",
+			"replaced": "在此期间其他人更改过此内容。你的文本替换了：{{value}}"
 		}
 	},
 	"costing": {
@@ -29014,7 +29089,9 @@
 			"expenseBlocked": "这会使{{project}}超出费用预算。请先提高预算。",
 			"material": "这会使{{project}}超出材料预算。",
 			"materialBlocked": "这会使{{project}}超出材料预算。请先提高预算。",
-			"accepted": "已在超出项目预算的情况下下达"
+			"accepted": "已在超出项目预算的情况下下达",
+			"notChecked": "没有 {{currency}} 的汇率，因此未检查{{project}}的预算。请在成本核算中添加汇率，以便进行检查。",
+			"acceptedNotChecked": "已在未检查项目预算的情况下下达"
 		},
 		"audit": {
 			"category": "财务",
@@ -31057,7 +31134,9 @@
 			"operationOptional": "工序（可选）",
 			"wholeItem": "整个物料",
 			"missingTitle": "未找到",
-			"missingDescription": "它已被删除，或你无权查看。"
+			"missingDescription": "它已被删除，或你无权查看。",
+			"noAccessTitle": "你无法打开此内容",
+			"noAccessDescription": "你的角色不包含质量的这一部分。如有需要，请联系工作区管理员。"
 		},
 		"documents": {
 			"search": "搜索文件",
@@ -35497,7 +35576,8 @@
 				"lotExpiryMissing": "{{item}}：请输入到期日期。",
 				"lotExpiresBeforeMade": "{{item}} 的到期日期早于制造日期。",
 				"lotPropertyMissing": "{{item}}：请填写“{{property}}”。",
-				"lotPropertyInvalid": "{{item}}：请检查“{{property}}”。"
+				"lotPropertyInvalid": "{{item}}：请检查“{{property}}”。",
+				"postingDateOld": "该日期已是一年多以前。请核对年份。"
 			},
 			"warnings": {
 				"negativeStock": "库存将低于零。",
@@ -37274,7 +37354,8 @@
 				"confirmedPromise": "货物将于 {{date}} 到达。",
 				"closedNote": "此订单目前无法确认。",
 				"changed": "自您打开此页面后，订单已有更改。现在显示的是最新内容。",
-				"failed": "确认未能提交。请重试。"
+				"failed": "确认未能提交。请重试。",
+				"tooEarly": "请选择 {{date}}（下单日期）或之后的日期。"
 			}
 		},
 		"requests": {
@@ -39121,7 +39202,8 @@
 				"costWrittenOff": "此工单已发生的成本将被核销。",
 				"recordMissing": "生产记录尚未准备。",
 				"recordNotConfirmed": "生产记录尚未确认。",
-				"recordOutOfDate": "生产记录在确认后发生了变化。"
+				"recordOutOfDate": "生产记录在确认后发生了变化。",
+				"finalInspectionOpen": "最终检验 {{lot}} 尚未完成。完工产品需等待其结果，工单关闭后也是如此。"
 			},
 			"history": {
 				"methodCopied": "复制了制造方法的版本 {{version}}",
@@ -39412,6 +39494,12 @@
 				"softHint": "计划可以晚于此日期完成；工单会显示为逾期。",
 				"hardHint": "必须在此日期前完成，例如向客户承诺的交货。",
 				"hardShort": "固定"
+			},
+			"finalInspection": {
+				"label": "最终检验",
+				"openTitle": "最终检验尚未完成",
+				"openDescription": "在有人将检验批 {{lot}} 判为合格或不合格之前，完工产品会一直等待，即使工单已关闭也是如此。",
+				"open": "打开检验"
 			}
 		},
 		"settings": {
@@ -39603,7 +39691,8 @@
 				"notPublishedYet": "这是草稿。发布后其他人才能执行。",
 				"oldVersion": "此版本已被替代。当前使用的是版本 {{version}}。",
 				"limit": "已达到指导书的步骤数上限。",
-				"archivedNotice": "此指导书已归档，新工作无法使用。此前下达的工单仍会保留它。"
+				"archivedNotice": "此指导书已归档，新工作无法使用。此前下达的工单仍会保留它。",
+				"noneInUse": "此作业指导书尚未启用。发布版本后，步骤会显示在这里。"
 			},
 			"stepDialog": {
 				"addTitle": "添加步骤",
@@ -39906,7 +39995,9 @@
 					"keep": "保留我的顺序",
 					"used": "步骤已重新排序"
 				}
-			}
+			},
+			"noAccessTitle": "你无法打开作业指导书",
+			"noAccessDescription": "你的角色不包含作业指导书。如有需要，请联系工作区管理员。"
 		},
 		"floor": {
 			"timers": {
@@ -39949,7 +40040,9 @@
 				"inspectionLotOpen": "需先对检验批 {{number}} 做出判定。",
 				"inspectionLotRejected": "检验批 {{number}} 已被判为不合格。",
 				"inspectionLotMissing": "此作业在完成之前必须检验。请先开始作业或报告件数，这样就会创建检验。",
-				"outside": "此工作由 {{supplier}} 完成。对采购订单收货即完成报工。"
+				"outside": "此工作由 {{supplier}} 完成。对采购订单收货即完成报工。",
+				"tooMuchScrap": "这样报废数将达到 {{scrapped}}，而计划仅为 {{target}}。",
+				"moreThanPassedOn": "这样此处将达到 {{used}}，而上一道工序只转来 {{arrived}}。"
 			},
 			"savedOnDevice": "已保存在此设备上。恢复联网后会自动发送。",
 			"failed": "操作未成功。请重试。",
@@ -42631,7 +42724,8 @@
 				"binMissing": "{{item}} 需要库位。请选择一个，或为站点设置检验库位。",
 				"binAvailable": "{{item}}：{{bin}} 是普通库存库位。请为扣留货物选择库位。",
 				"tooLate": "{{line}} 在 {{days}} 天后退回；仅接受 {{limit}} 天内的退货。",
-				"tooMany": "{{item}} 要退回 {{asked}}；最多接受 {{limit}}。"
+				"tooMany": "{{item}} 要退回 {{asked}}；最多接受 {{limit}}。",
+				"lotUnknown": "{{item}} 在这里从未有过批次号或序列号 {{lot}}。请对照实物核对。如果继续，将作为新编号添加。"
 			},
 			"actions": {
 				"create": "新建退货",
@@ -43739,7 +43833,8 @@
 				"hours": "运行小时",
 				"last": "上次读数：{{hours}}",
 				"lower": "低于上次读数（{{hours}}）。",
-				"save": "保存读数"
+				"save": "保存读数",
+				"correction": "上次读数有误，或计时器已更换"
 			},
 			"history": {
 				"created": "添加了计划 {{plan}}",
@@ -46338,7 +46433,8 @@
 			"tooShort_other": "请至少使用 {{count}} 个字符。",
 			"mismatch": "两次输入的密码不一致。",
 			"submit": "保存并打开门户",
-			"gone": "此邀请链接已失效。请索取新链接。"
+			"gone": "此邀请链接已失效。请索取新链接。",
+			"tooCommon": "此密码太容易被猜到。请换一个。"
 		},
 		"home": {
 			"signedInAs": "已登录为 {{name}}",

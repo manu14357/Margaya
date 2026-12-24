@@ -140,6 +140,10 @@
 				"title": "새로 고치지 못했습니다.",
 				"description": "지금 보이는 내용이 최신이 아닐 수 있습니다.",
 				"retry": "다시 시도"
+			},
+			"noAccess": {
+				"title": "열 수 없습니다",
+				"description": "현재 역할에는 이 내용을 볼 권한이 없습니다. 필요하면 워크스페이스 관리자에게 요청하세요."
 			}
 		},
 		"error": {
@@ -3981,7 +3985,9 @@
 			"saveButton": "저장",
 			"cancelButton": "취소",
 			"updateSuccess": "사용자 지정 필드가 업데이트되었습니다.",
-			"updateError": "사용자 지정 필드 업데이트에 실패했습니다."
+			"updateError": "사용자 지정 필드 업데이트에 실패했습니다.",
+			"deleteConfirmTitle": "{{name}} 필드를 삭제할까요?",
+			"deleteConfirmDescription": "이 프로젝트의 모든 작업에서 해당 값이 제거됩니다. 이 작업은 되돌릴 수 없습니다."
 		},
 		"githubIntegration": {
 			"validation": {
@@ -5681,7 +5687,9 @@
 			"on": "{{device}}에서 사용 중",
 			"lock": "사용자 전환",
 			"lockLabel": "사용자를 전환하고 이 기기 잠그기",
-			"lockingSoon_other": "{{count}}초 후 잠김"
+			"lockingSoon_other": "{{count}}초 후 잠김",
+			"lockedTitle": "이 기기는 잠겨 있습니다",
+			"lockedOffline": "연결이 끊겼습니다. 다시 연결되면 선택할 수 있는 이름이 바로 표시됩니다."
 		},
 		"sharedDeviceSetup": {
 			"title": "공유 기기 설정",
@@ -6561,7 +6569,8 @@
 			"maximize": "최대화",
 			"restore": "이전 크기로",
 			"close": "닫기"
-		}
+		},
+		"skipToContent": "본문으로 건너뛰기"
 	},
 	"notifications": {
 		"title": "알림",
@@ -7599,7 +7608,29 @@
 			"saveError": {
 				"title": "제목이 저장되지 않았습니다. 필드에 그대로 남아 있으니 다시 시도할 수 있습니다.",
 				"description": "설명이 저장되지 않았습니다. 편집기에 그대로 남아 있으니 다시 시도할 수 있습니다.",
-				"retry": "다시 시도"
+				"retry": "다시 시도",
+				"offline": "오프라인 상태입니다. 다시 연결되면 설명이 저장되니 이 창을 열어 두세요."
+			},
+			"conflict": {
+				"title": "작성하는 동안 {{name}}님이 이 설명을 변경했습니다",
+				"titleOwn": "다른 창에서 이 설명을 변경했습니다",
+				"titleUnknown": "작성하는 동안 이 설명이 변경되었습니다",
+				"body": "내 텍스트는 아직 저장되지 않았습니다. 어느 쪽을 남길지 선택하세요. 내 텍스트를 남기면 다른 쪽은 기록에 남습니다.",
+				"seeBoth": "둘 다 보기",
+				"keepMine": "내 텍스트 유지",
+				"takeTheirs": "다른 텍스트 사용",
+				"compareTitle": "이 설명의 두 가지 버전",
+				"mine": "내 텍스트",
+				"notSaved": "아직 저장되지 않음",
+				"theirs": "{{name}}님의 텍스트",
+				"saved": "저장된 텍스트",
+				"empty": "텍스트 없음",
+				"copyMine": "내 텍스트 복사",
+				"copied": "텍스트를 복사했습니다",
+				"copyError": "텍스트를 복사하지 못했습니다",
+				"putAside": "내 텍스트를 따로 보관했습니다. 아직 되돌릴 수 있습니다.",
+				"elsewhere": "다른 사람이 “{{title}}”의 설명을 변경했습니다. 내 설명은 아직 저장되지 않았습니다.",
+				"open": "작업 열기"
 			}
 		},
 		"entity": {
@@ -8696,7 +8727,8 @@
 			"noResultsDescription": "검색어를 조정하거나 다른 항목을 검색해 보세요",
 			"startTitle": "검색 시작",
 			"startDescription": "모든 프로젝트에서 작업을 찾으려면 검색어를 입력하세요",
-			"browseAll": "모든 작업 둘러보기"
+			"browseAll": "모든 작업 둘러보기",
+			"firstResults": "처음 {{limit}}개 결과를 표시합니다. 범위를 좁히려면 단어를 추가하세요."
 		},
 		"create": {
 			"pageTitle": "워크스페이스 만들기",
@@ -13284,7 +13316,8 @@
 			"tooLarge": "이 페이지는 너무 커서 동기화를 계속할 수 없습니다. 최근 변경 내용을 복사한 후 새로고침하세요.",
 			"reload": "새로고침",
 			"storedCopy": "마지막으로 저장된 버전을 표시하고 있습니다. 연결이 복구되면 실시간 편집이 재개됩니다.",
-			"retry": "다시 시도"
+			"retry": "다시 시도",
+			"lockedForYou": "이 페이지는 잠겨 있습니다. 소유자나 관리자가 잠금을 해제할 수 있습니다."
 		},
 		"sync": {
 			"saved": "저장됨",
@@ -13462,7 +13495,8 @@
 				"rename": "이름 바꾸기",
 				"duplicate": "복제",
 				"delete": "보기 삭제",
-				"copyName": "{{name}} 사본"
+				"copyName": "{{name}} 사본",
+				"deleted": "{{name}} 보기를 삭제했습니다"
 			},
 			"numberFormat": {
 				"label": "숫자 형식",
@@ -13598,7 +13632,9 @@
 				"delete": "속성 삭제",
 				"add": "속성 추가",
 				"menu": "{{name}} 옵션",
-				"resize": "{{name}} 크기 조정"
+				"resize": "{{name}} 크기 조정",
+				"deleted": "{{name}} 속성을 삭제했습니다",
+				"valuesLost_other": "값 {{count}}개는 {{type}} 유형으로 표시할 수 없어 지워졌습니다."
 			},
 			"options": {
 				"add": "옵션 추가",
@@ -13608,7 +13644,8 @@
 				"name": "옵션 이름",
 				"color": "색상",
 				"delete": "삭제",
-				"done": "완료"
+				"done": "완료",
+				"deleted": "{{name}} 옵션을 삭제했습니다"
 			},
 			"cell": {
 				"edit": "셀 편집",
@@ -13618,7 +13655,8 @@
 				"noPeople": "일치하는 사람이 없습니다.",
 				"removeValue": "{{value}} 제거",
 				"clearDate": "날짜 지우기",
-				"empty": "비어 있음"
+				"empty": "비어 있음",
+				"notANumber": "“{{text}}”은(는) 숫자가 아니므로 이전 값이 유지됩니다."
 			},
 			"row": {
 				"add": "새 행",
@@ -13638,7 +13676,8 @@
 				"nameLabel": "행 이름",
 				"namePlaceholder": "이름 입력",
 				"rename": "이름 바꾸기",
-				"openOrRename": "클릭하면 열리고, 두 번 클릭하면 이름을 바꿉니다"
+				"openOrRename": "클릭하면 열리고, 두 번 클릭하면 이름을 바꿉니다",
+				"deleted": "행을 삭제했습니다"
 			},
 			"kanban": {
 				"card": "카드",
@@ -13664,7 +13703,9 @@
 				"undatedHelp": "행을 열어 날짜를 지정하세요",
 				"showDay": "{{date}} 보기",
 				"addOnDay": "새 행",
-				"nothingOnDay": "이 날에는 아무것도 없습니다."
+				"nothingOnDay": "이 날에는 아무것도 없습니다.",
+				"more_other": "{{count}}개 더 보기",
+				"fewer": "간단히 보기"
 			},
 			"titleHint": "클릭해 이름 바꾸기",
 			"rowPage": {
@@ -13676,7 +13717,8 @@
 				"menu": "데이터베이스 옵션",
 				"delete": "데이터베이스 삭제",
 				"deleted": "데이터베이스를 삭제했습니다"
-			}
+			},
+			"full": "데이터베이스에는 최대 {{limit}}개 행을 넣을 수 있습니다. 일부를 삭제하거나 새 데이터베이스를 만드세요."
 		},
 		"tags": {
 			"label": "태그",
@@ -13756,7 +13798,8 @@
 				"noPeople": "선택할 수 있는 멤버가 없습니다.",
 				"projects": "대상 프로젝트",
 				"noProjects": "페이지가 켜진 프로젝트가 없습니다.",
-				"updated": "업데이트"
+				"updated": "업데이트",
+				"gone": "더 이상 사용할 수 없음"
 			},
 			"updated": {
 				"any": "전체 기간",
@@ -14156,7 +14199,9 @@
 			"storedCopy": "실시간 보드에 연결할 수 없습니다. 마지막으로 저장된 사본을 읽기 전용으로 표시합니다.",
 			"retry": "다시 시도",
 			"tooLarge": "이 보드는 너무 커서 더 이상 변경 내용을 저장할 수 없습니다.",
-			"reload": "새로고침"
+			"reload": "새로고침",
+			"lockedForYou": "이 보드는 잠겨 있습니다. 소유자나 관리자가 잠금을 해제할 수 있습니다.",
+			"lockedByForYou": "{{name}}님이 이 보드를 잠갔습니다. 소유자나 관리자가 잠금을 해제할 수 있습니다."
 		},
 		"collab": {
 			"offlineRejected": {
@@ -15293,7 +15338,9 @@
 					"loadError": "이 실행을 불러오지 못했습니다.",
 					"inProgress": "진행 중"
 				},
-				"noneReady": "아직 적용할 수 있는 변경이 없습니다. 표시된 변경을 수정하거나 제거하거나 다시 요청하세요."
+				"noneReady": "아직 적용할 수 있는 변경이 없습니다. 표시된 변경을 수정하거나 제거하거나 다시 요청하세요.",
+				"confirmedElsewhere": "이 계획은 다른 탭에서 확인되었습니다.",
+				"interrupted": "변경하는 동안 페이지가 새로고침되었습니다. 일부는 이미 적용되었을 수 있으니 다시 요청하기 전에 확인하세요."
 			},
 			"context": {
 				"title": "컨텍스트 ({{count}})",
@@ -15490,7 +15537,8 @@
 				"importHint": "이 브라우저에 저장된 대화: {{total}}",
 				"import": "가져오기",
 				"imported": "가져온 대화: {{total}}",
-				"openError": "대화를 열지 못했습니다."
+				"openError": "대화를 열지 못했습니다.",
+				"deleted": "대화를 삭제했습니다"
 			},
 			"chartLabel": "차트: {{title}}",
 			"chartLoading": "차트를 그리는 중…",
@@ -15545,7 +15593,8 @@
 				"type": "{{name}}은(는) 첨부할 수 없습니다. 이미지(PNG, JPEG, WebP, GIF)나 텍스트, Markdown, CSV 파일을 사용하세요.",
 				"size": "{{name}}을(를) 추가할 수 없습니다. 첨부 파일은 합계 5MB까지입니다.",
 				"count": "파일은 최대 3개까지 첨부할 수 있습니다.",
-				"readError": "파일을 읽지 못했습니다."
+				"readError": "파일을 읽지 못했습니다.",
+				"empty": "{{name}} 파일이 비어 있습니다."
 			},
 			"voice": {
 				"start": "음성 입력",
@@ -15557,7 +15606,7 @@
 				"unavailable": "사용할 수 있는 마이크가 없습니다. 마이크를 연결하거나 마이크를 사용 중인 다른 앱을 닫으세요.",
 				"discard": "취소",
 				"empty": "아무것도 들리지 않았습니다. 마이크에 조금 더 가까이에서 다시 시도하세요.",
-				"blocked": "'로컬 전용 모드'이 켜져 있어 음성 입력을 사용할 수 없습니다. 녹음을 클라우드 음성 서비스로 보낼 수 없습니다. 관리자는 설정 > 인스턴스 > AI에서 끌 수 있으며, 비공개 데이터를 로컬 모델로 보내도록 되어 있으면 답변은 계속 로컬 모델에서 나옵니다."
+				"blocked": "여기서는 음성 입력을 사용할 수 없습니다. 로컬 전용 모드 또는 허용된 제공자와 모델 설정 때문에 녹음을 이 서버의 음성 서비스로 보낼 수 없습니다. 관리자가 AI 설정에서 변경할 수 있습니다."
 			},
 			"voiceMode": {
 				"start": "음성 모드",
@@ -15604,7 +15653,7 @@
 			},
 			"commands": {
 				"summarize": "요약",
-				"summarizeHint": "현재 범위의 프로젝트, 사이클 또는 페이지",
+				"summarizeHint": "열려 있는 작업, 페이지, 사이클 또는 프로젝트",
 				"chart": "차트",
 				"chartHint": "데이터로 차트 그리기",
 				"chartPrefill": "차트",
@@ -15619,7 +15668,7 @@
 				"skill": "저장된 스킬",
 				"summarizeTurn": "{{name}} 요약",
 				"briefTurn": "{{name}} 브리핑",
-				"summarizeNeedsScope": "요약하려면 프로젝트, 사이클 또는 페이지를 열거나 @로 추가하세요.",
+				"summarizeNeedsScope": "요약하려면 작업, 페이지, 사이클 또는 프로젝트를 열거나 @로 추가하세요.",
 				"briefNeedsScope": "브리핑을 받으려면 프로젝트, 사이클 또는 모듈을 열거나 @로 추가하세요.",
 				"buildUnavailable": "여기서는 만들기 모드를 사용할 수 없습니다.",
 				"translatePrompt": "마지막 답변을 {{language}}(으)로 번역해 줘.",
@@ -15628,7 +15677,8 @@
 					"page": "이 페이지",
 					"cycle": "이 사이클",
 					"module": "이 모듈",
-					"project": "이 프로젝트"
+					"project": "이 프로젝트",
+					"task": "이 작업"
 				}
 			},
 			"conversation": {
@@ -15649,7 +15699,9 @@
 				"saved": "페이지로 저장했습니다",
 				"open": "페이지 열기",
 				"error": "페이지를 저장하지 못했습니다"
-			}
+			},
+			"openItemHint": "현재 화면에 열려 있습니다. 질문과 함께 전달됩니다.",
+			"atLimit": "메시지는 이보다 길 수 없습니다({{max}}자). 그 뒤의 내용은 제외되었습니다."
 		},
 		"writing": {
 			"aiButton": "AI",
@@ -15696,7 +15748,8 @@
 				"retry": "다시 시도",
 				"empty": "AI가 아무것도 반환하지 않았습니다. 다시 시도하거나 다르게 표현해 보세요.",
 				"note": "AI는 실수할 수 있습니다. 사용하기 전에 검토하세요.",
-				"incomplete": "초안이 완료되기 전에 중단되었습니다. 검토하거나 다시 시도하세요."
+				"incomplete": "초안이 완료되기 전에 중단되었습니다. 검토하거나 다시 시도하세요.",
+				"tooLong": "이 텍스트는 AI가 한 번에 처리하기에 너무 깁니다. 더 짧은 부분을 선택하세요."
 			},
 			"summary": {
 				"button": "요약",
@@ -15794,7 +15847,8 @@
 			"AI_REFUSED": "AI 모델이 이 요청을 거절했습니다.",
 			"AI_PROVIDER_ERROR": "AI 서비스가 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
 			"unknown": "AI에서 문제가 발생했습니다. 다시 시도하세요.",
-			"AI_HISTORY_OFF": "이 워크스페이스는 AI 대화를 서버에 보관하지 않습니다. 기록은 이 브라우저에 남습니다."
+			"AI_HISTORY_OFF": "이 워크스페이스는 AI 대화를 서버에 보관하지 않습니다. 기록은 이 브라우저에 남습니다.",
+			"APP_DISABLED": "이 모듈은 워크스페이스에서 꺼져 있습니다."
 		},
 		"features": {
 			"connection_test": "연결 테스트",
@@ -15872,7 +15926,7 @@
 			"tokens": "토큰",
 			"tokensSplit": "입력 {{input}} · 출력 {{output}}",
 			"cost": "비용",
-			"costHint": "정가 기준이며, 로컬 모델은 $0으로 계산됩니다.",
+			"costHint": "정가 기준입니다. 가격을 알 수 없는 모델은 $0으로 계산됩니다.",
 			"day": "날짜",
 			"byDay": "일별 호출 수",
 			"byFeature": "기능별",
@@ -16066,7 +16120,8 @@
 			"allowAutopilotHint": "만들기 모드가 확인 없이 변경 사항을 적용할 수 있습니다. 모든 변경은 계속 기록되며 되돌릴 수 있습니다.",
 			"storesPrompts": "프롬프트 보관 중",
 			"appsTitle": "모듈의 AI",
-			"appsDescription": "AI가 도울 수 있는 곳을 선택하세요. 여기서 모듈을 끄면 해당 모듈의 AI 버튼이 숨겨지고 AI가 더 이상 그 레코드를 읽지 않습니다."
+			"appsDescription": "AI가 도울 수 있는 곳을 선택하세요. 여기서 모듈을 끄면 해당 모듈의 AI 버튼이 숨겨지고 AI가 더 이상 그 레코드를 읽지 않습니다.",
+			"monthlyCapUnpriced": "Margaya가 {{model}}의 가격을 알지 못해 해당 요청은 $0으로 계산되며, 이 예산으로는 막을 수 없습니다. 대신 1인당 일일 토큰을 사용하세요."
 		},
 		"governance": {
 			"navLabel": "AI 거버넌스",
@@ -16100,7 +16155,7 @@
 			"notOffered": "이 서버에서 제공하지 않음",
 			"nothingOffered": "이 서버에는 아직 선택할 수 있는 항목이 없습니다.",
 			"chooseOne": "하나 이상 선택하거나 제한을 끄세요.",
-			"allowScope": "음성 텍스트 변환과 웹 검색은 자체 서비스를 사용하므로 이 목록의 적용을 받지 않습니다.",
+			"allowScope": "음성 텍스트 변환도 이 목록을 따릅니다. 해당 모델이 선택되어 있지 않으면 채팅에 마이크가 표시되지 않습니다. 웹 검색은 자체 서비스를 사용하므로 적용되지 않습니다.",
 			"retentionTitle": "AI 데이터 보관 기간",
 			"retentionDescription": "칸을 비워 두면 데이터를 계속 보관합니다. 정리 작업이 매시간 실행되어 설정한 일수보다 오래된 것을 삭제합니다.",
 			"runDays": "에이전트 실행",
@@ -16167,7 +16222,7 @@
 				"providerDefault": "워크스페이스 기본값",
 				"providerLocal": "로컬 모델만",
 				"budget": "월 예산 (USD)",
-				"budgetHint": "이번 달 사용 금액이 이 금액에 도달하면 실행이 중단됩니다. 에이전트 한도를 두지 않으려면 비워 두세요. 워크스페이스 한도는 계속 적용됩니다.",
+				"budgetHint": "이번 달 지출이 이 금액에 도달하면 실행이 중지됩니다. 가격을 알 수 없는 모델은 $0으로 계산됩니다. 에이전트 한도를 두지 않으려면 비워 두세요. 워크스페이스 한도는 계속 적용됩니다.",
 				"projects": "프로젝트",
 				"projectsAll": "역할이 닿는 모든 프로젝트",
 				"projectsSome": "이 프로젝트만",
@@ -16395,7 +16450,8 @@
 				"workedSeconds": "{{count}}초 동안 작업",
 				"workedMinutes": "{{count}}분 동안 작업",
 				"request": "요청",
-				"selectRunTitle": "에이전트가 한 일 보기"
+				"selectRunTitle": "에이전트가 한 일 보기",
+				"backToRuns": "실행 목록으로 돌아가기"
 			},
 			"connectors": {
 				"title": "커넥터",
@@ -17192,7 +17248,9 @@
 				"uploadFailed": "파일을 업로드하지 못했습니다.",
 				"unfinished": "아직 완료되지 않음",
 				"remove": "{{name}} 제거",
-				"cancel": "닫기"
+				"cancel": "닫기",
+				"readingPart": "문서를 읽는 중, {{part}}/{{total}} 부분…",
+				"tooLarge": "파일이 20MB보다 큽니다."
 			},
 			"file": {
 				"action": "AI로 읽기",
@@ -17260,7 +17318,9 @@
 				"noAccessTitle": "접근 권한 없음",
 				"noAccessDescription": "여기에서는 문서를 읽을 수 없습니다.",
 				"notFoundTitle": "문서를 찾을 수 없음",
-				"notFoundDescription": "삭제되었거나 다른 사람이 업로드한 문서입니다."
+				"notFoundDescription": "삭제되었거나 다른 사람이 업로드한 문서입니다.",
+				"missingLots": "보낸 곳과 로트를 하나 이상 선택하세요.",
+				"missingSite": "물품이 입고된 곳을 선택하고 항목을 하나 이상 남기세요."
 			},
 			"create": {
 				"supplier_bill": "청구서 초안 만들기",
@@ -17297,7 +17357,8 @@
 				"number": "1234.50 같은 숫자를 입력하세요",
 				"date": "날짜를 입력하세요",
 				"days": "일수를 정수로 입력하세요",
-				"currency": "EUR 같은 세 글자 코드를 입력하세요"
+				"currency": "EUR 같은 세 글자 코드를 입력하세요",
+				"positive": "0보다 큰 숫자를 입력하세요"
 			},
 			"totals": {
 				"title": "합계",
@@ -17309,8 +17370,9 @@
 				"tax_total": "세금",
 				"total": "합계",
 				"differs": "차이:",
-				"check": "인쇄된 합계가 항목과 다릅니다. 수량과 가격을 확인하세요.",
-				"lineDiffers": "수량 × 가격은 {{computed}}(으)로, 인쇄된 금액과 다릅니다."
+				"check": "인쇄된 합계가 항목과 다릅니다. 수량, 가격, 세금을 확인하세요.",
+				"lineDiffers": "수량 × 가격은 {{computed}}(으)로, 인쇄된 금액과 다릅니다.",
+				"noTaxCode": "청구서에 {{rates}} 세금이 적용되지 않습니다. 구매에 이 세율에 해당하는 세금 코드가 하나로 정해져 있지 않습니다. 구매 설정에서 추가하거나 청구서에서 세금을 지정하세요."
 			},
 			"field": {
 				"party_name": "문서상 이름",
@@ -17349,6 +17411,12 @@
 				"note": "메모",
 				"discount_percent": "할인율 %",
 				"lot_number": "로트 번호"
+			},
+			"leave": {
+				"title": "초안을 만들지 않고 나갈까요?",
+				"description": "이 문서에서 변경한 내용이 사라집니다. 문서 자체는 “아직 완료되지 않음”에 남아 있습니다.",
+				"stay": "계속 편집",
+				"leave": "나가기"
 			}
 		}
 	},
@@ -28455,7 +28523,8 @@
 				"supplier_return": "공급업체 반품",
 				"tool": "공구",
 				"supplier_credit": "공급업체 대변 전표"
-			}
+			},
+			"nextTooHigh": "카운터는 최대 12자리까지 가능합니다."
 		},
 		"page": {
 			"properties": "속성",
@@ -28628,6 +28697,12 @@
 				"owner": "담당자",
 				"updated": "업데이트일"
 			}
+		},
+		"editConflict": {
+			"merged": "열어 둔 동안 다른 사람이 이 내용을 변경했습니다. 그 변경 사항이 이제 내 변경 사항과 함께 양식에 들어 있습니다. 확인한 뒤 다시 저장하세요.",
+			"clash": "열어 둔 동안 다른 사람이 같은 필드를 변경했습니다. 내 값은 양식에 그대로 있으며, 다른 사람의 값은 다음과 같습니다: {{values}}. 확인한 뒤 다시 저장하세요.",
+			"clashPlain": "열어 둔 동안 다른 사람이 같은 필드를 변경했습니다. 내 값은 양식에 그대로 있습니다. 확인한 뒤 다시 저장하세요.",
+			"replaced": "그사이 다른 사람이 이 내용을 변경했습니다. 내 텍스트로 대체된 내용: {{value}}"
 		}
 	},
 	"costing": {
@@ -29013,7 +29088,9 @@
 			"expenseBlocked": "{{project}}의 경비 예산을 초과하게 됩니다. 먼저 예산을 늘리세요.",
 			"material": "{{project}}의 자재 예산을 초과하게 됩니다.",
 			"materialBlocked": "{{project}}의 자재 예산을 초과하게 됩니다. 먼저 예산을 늘리세요.",
-			"accepted": "프로젝트 예산을 초과한 상태로 발행했습니다"
+			"accepted": "프로젝트 예산을 초과한 상태로 발행했습니다",
+			"notChecked": "{{currency}} 환율이 없어 {{project}}의 예산을 확인하지 못했습니다. 확인하려면 원가에서 환율을 추가하세요.",
+			"acceptedNotChecked": "프로젝트 예산을 확인하지 않고 발행했습니다"
 		},
 		"audit": {
 			"category": "재무",
@@ -31056,7 +31133,9 @@
 			"operationOptional": "공정(선택 사항)",
 			"wholeItem": "품목 전체",
 			"missingTitle": "찾을 수 없음",
-			"missingDescription": "삭제되었거나 볼 권한이 없습니다."
+			"missingDescription": "삭제되었거나 볼 권한이 없습니다.",
+			"noAccessTitle": "열 수 없습니다",
+			"noAccessDescription": "현재 역할에는 품질의 이 부분이 포함되어 있지 않습니다. 필요하면 워크스페이스 관리자에게 요청하세요."
 		},
 		"documents": {
 			"search": "문서 검색",
@@ -35494,7 +35573,8 @@
 				"lotExpiryMissing": "{{item}}: 유효 기한을 입력하세요.",
 				"lotExpiresBeforeMade": "{{item}}의 유효 기한이 제조일보다 빠릅니다.",
 				"lotPropertyMissing": "{{item}}: “{{property}}” 값을 입력하세요.",
-				"lotPropertyInvalid": "{{item}}: “{{property}}” 값을 확인하세요."
+				"lotPropertyInvalid": "{{item}}: “{{property}}” 값을 확인하세요.",
+				"postingDateOld": "날짜가 1년도 더 지났습니다. 연도를 확인하세요."
 			},
 			"warnings": {
 				"negativeStock": "재고가 0 미만이 됩니다.",
@@ -37271,7 +37351,8 @@
 				"confirmedPromise": "물품은 {{date}}에 도착할 예정입니다.",
 				"closedNote": "지금은 이 발주서를 확인하실 수 없습니다.",
 				"changed": "이 페이지를 여신 후 발주서가 변경되었습니다. 현재 내용을 표시해 드립니다.",
-				"failed": "확인 내용을 전송하지 못했습니다. 다시 시도해 주십시오."
+				"failed": "확인 내용을 전송하지 못했습니다. 다시 시도해 주십시오.",
+				"tooEarly": "발주일인 {{date}} 이후의 날짜를 선택해 주세요."
 			}
 		},
 		"requests": {
@@ -39118,7 +39199,8 @@
 				"costWrittenOff": "이 작업 지시에 들어간 원가는 손실 처리됩니다.",
 				"recordMissing": "생산 기록이 아직 준비되지 않았습니다.",
 				"recordNotConfirmed": "생산 기록이 아직 확정되지 않았습니다.",
-				"recordOutOfDate": "확정한 후 생산 기록이 변경되었습니다."
+				"recordOutOfDate": "확정한 후 생산 기록이 변경되었습니다.",
+				"finalInspectionOpen": "최종 검사 {{lot}}이(가) 아직 끝나지 않았습니다. 작업 지시를 마감한 뒤에도 완성품은 검사가 끝날 때까지 대기합니다."
 			},
 			"history": {
 				"methodCopied": "제조 방법 버전 {{version}}을(를) 복사했습니다",
@@ -39409,6 +39491,12 @@
 				"softHint": "계획상 더 늦게 끝날 수 있으며, 작업 지시가 지연으로 표시됩니다.",
 				"hardHint": "고객에게 약속한 납품처럼 반드시 그날까지 끝내야 합니다.",
 				"hardShort": "확정"
+			},
+			"finalInspection": {
+				"label": "최종 검사",
+				"openTitle": "최종 검사가 아직 끝나지 않았습니다",
+				"openDescription": "누군가 {{lot}}을(를) 합격 또는 불합격 처리할 때까지 완성품은 대기합니다. 작업 지시를 마감해도 마찬가지입니다.",
+				"open": "검사 열기"
 			}
 		},
 		"settings": {
@@ -39600,7 +39688,8 @@
 				"notPublishedYet": "초안입니다. 작업자가 사용할 수 있도록 게시하세요.",
 				"oldVersion": "대체된 버전입니다. 현재 버전 {{version}}을(를) 사용 중입니다.",
 				"limit": "작업 표준서에 추가할 수 있는 단계 수의 한도에 도달했습니다.",
-				"archivedNotice": "보관된 작업 표준서입니다. 새 작업에는 사용할 수 없습니다. 이전에 발행한 작업 지시에서는 계속 사용합니다."
+				"archivedNotice": "보관된 작업 표준서입니다. 새 작업에는 사용할 수 없습니다. 이전에 발행한 작업 지시에서는 계속 사용합니다.",
+				"noneInUse": "이 작업 표준서는 아직 사용되지 않습니다. 버전이 게시되면 단계가 여기에 표시됩니다."
 			},
 			"stepDialog": {
 				"addTitle": "단계 추가",
@@ -39903,7 +39992,9 @@
 					"keep": "내 순서 유지",
 					"used": "단계 순서를 바꿨습니다"
 				}
-			}
+			},
+			"noAccessTitle": "작업 표준서를 열 수 없습니다",
+			"noAccessDescription": "현재 역할에는 작업 표준서가 포함되어 있지 않습니다. 필요하면 워크스페이스 관리자에게 요청하세요."
 		},
 		"floor": {
 			"timers": {
@@ -39946,7 +40037,9 @@
 				"inspectionLotOpen": "먼저 검사 로트 {{number}}의 판정이 필요합니다.",
 				"inspectionLotRejected": "검사 로트 {{number}}이(가) 불합격했습니다.",
 				"inspectionLotMissing": "이 작업은 완료하기 전에 검사해야 합니다. 먼저 작업을 시작하거나 수량을 보고하세요. 그러면 검사가 열립니다.",
-				"outside": "이 작업은 {{supplier}}에서 합니다. 발주서를 입고하면 수량이 보고됩니다."
+				"outside": "이 작업은 {{supplier}}에서 합니다. 발주서를 입고하면 수량이 보고됩니다.",
+				"tooMuchScrap": "폐기 수량이 {{scrapped}}이(가) 되지만 계획 수량은 {{target}}뿐입니다.",
+				"moreThanPassedOn": "여기 수량이 {{used}}이(가) 되지만 이전 공정에서 넘어온 수량은 {{arrived}}뿐입니다."
 			},
 			"savedOnDevice": "이 기기에 저장했습니다. 다시 온라인 상태가 되면 전송됩니다.",
 			"failed": "처리하지 못했습니다. 다시 시도하세요.",
@@ -42628,7 +42721,8 @@
 				"binMissing": "{{item}}에 위치가 필요합니다. 위치를 선택하거나 사업장의 검사 위치를 설정하세요.",
 				"binAvailable": "{{item}}: {{bin}}은(는) 일반 재고 위치입니다. 보류 물품용 위치를 선택하세요.",
 				"tooLate": "{{line}}이(가) {{days}}일 후에 반품됩니다. 반품은 {{limit}}일 이내에만 받습니다.",
-				"tooMany": "{{item}} {{asked}}이(가) 반품됩니다. 최대 {{limit}}까지만 받습니다."
+				"tooMany": "{{item}} {{asked}}이(가) 반품됩니다. 최대 {{limit}}까지만 받습니다.",
+				"lotUnknown": "{{item}}의 로트 또는 일련번호 {{lot}}은(는) 이곳에 있었던 적이 없습니다. 실물에서 확인하세요. 계속하면 새로 등록됩니다."
 			},
 			"actions": {
 				"create": "새 반품",
@@ -43736,7 +43830,8 @@
 				"hours": "가동 시간",
 				"last": "마지막 입력값: {{hours}}",
 				"lower": "마지막 입력값({{hours}})보다 작습니다.",
-				"save": "입력값 저장"
+				"save": "입력값 저장",
+				"correction": "마지막 입력값이 잘못되었거나 계기가 교체됨"
 			},
 			"history": {
 				"created": "계획 {{plan}}을(를) 추가했습니다",
@@ -46332,7 +46427,8 @@
 			"tooShort_other": "{{count}}자 이상 입력하세요.",
 			"mismatch": "비밀번호가 일치하지 않습니다.",
 			"submit": "저장하고 포털 열기",
-			"gone": "이 초대 링크는 더 이상 작동하지 않습니다. 새 링크를 요청하세요."
+			"gone": "이 초대 링크는 더 이상 작동하지 않습니다. 새 링크를 요청하세요.",
+			"tooCommon": "이 비밀번호는 너무 쉽게 추측할 수 있습니다. 다른 비밀번호를 선택해 주세요."
 		},
 		"home": {
 			"signedInAs": "{{name}}(으)로 로그인됨",

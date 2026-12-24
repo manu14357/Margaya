@@ -142,6 +142,10 @@
 				"title": "Vernieuwen is niet gelukt.",
 				"description": "Wat je ziet, is misschien niet meer actueel.",
 				"retry": "Opnieuw proberen"
+			},
+			"noAccess": {
+				"title": "Je kunt dit niet openen",
+				"description": "Met je rol kun je dit niet lezen. Vraag een werkruimtebeheerder als je het nodig hebt."
 			}
 		},
 		"error": {
@@ -4020,7 +4024,9 @@
 			"saveButton": "Opslaan",
 			"cancelButton": "Annuleren",
 			"updateSuccess": "Aangepast veld bijgewerkt.",
-			"updateError": "Bijwerken van aangepast veld mislukt."
+			"updateError": "Bijwerken van aangepast veld mislukt.",
+			"deleteConfirmTitle": "Het veld {{name}} verwijderen?",
+			"deleteConfirmDescription": "De waarde verdwijnt uit elke taak van dit project. Dit kan niet ongedaan worden gemaakt."
 		},
 		"githubIntegration": {
 			"validation": {
@@ -5787,7 +5793,9 @@
 			"lock": "Van persoon wisselen",
 			"lockLabel": "Van persoon wisselen en dit apparaat vergrendelen",
 			"lockingSoon_one": "Vergrendelt over {{count}} seconde",
-			"lockingSoon_other": "Vergrendelt over {{count}} seconden"
+			"lockingSoon_other": "Vergrendelt over {{count}} seconden",
+			"lockedTitle": "Dit apparaat is vergrendeld",
+			"lockedOffline": "Er is geen verbinding. Zodra die terug is, zie je weer de namen waaruit je kunt kiezen."
 		},
 		"sharedDeviceSetup": {
 			"title": "Een gedeeld apparaat instellen",
@@ -6679,7 +6687,8 @@
 			"maximize": "Maximaliseren",
 			"restore": "Vorige grootte",
 			"close": "Sluiten"
-		}
+		},
+		"skipToContent": "Naar de inhoud"
 	},
 	"notifications": {
 		"title": "Meldingen",
@@ -7738,7 +7747,29 @@
 			"saveError": {
 				"title": "Je titel is niet opgeslagen. Hij staat nog in het veld, dus je kunt het opnieuw proberen.",
 				"description": "Je beschrijving is niet opgeslagen. Ze staat nog in de editor, dus je kunt het opnieuw proberen.",
-				"retry": "Opnieuw proberen"
+				"retry": "Opnieuw proberen",
+				"offline": "Je bent offline. Je beschrijving wordt opgeslagen zodra je weer online bent, dus houd dit venster open."
+			},
+			"conflict": {
+				"title": "{{name}} heeft deze beschrijving gewijzigd terwijl je aan het schrijven was",
+				"titleOwn": "Je hebt deze beschrijving in een ander venster gewijzigd",
+				"titleUnknown": "Deze beschrijving is gewijzigd terwijl je aan het schrijven was",
+				"body": "Je tekst is nog niet opgeslagen. Kies welke blijft staan. Als je de jouwe houdt, blijft de andere in de geschiedenis bewaard.",
+				"seeBoth": "Beide bekijken",
+				"keepMine": "Mijn tekst houden",
+				"takeTheirs": "Andere tekst nemen",
+				"compareTitle": "Twee versies van deze beschrijving",
+				"mine": "Jouw tekst",
+				"notSaved": "Nog niet opgeslagen",
+				"theirs": "Tekst van {{name}}",
+				"saved": "De opgeslagen tekst",
+				"empty": "Geen tekst",
+				"copyMine": "Mijn tekst kopiëren",
+				"copied": "Tekst gekopieerd",
+				"copyError": "De tekst kon niet worden gekopieerd",
+				"putAside": "Je tekst is opzijgezet. Je kunt hem nog terughalen.",
+				"elsewhere": "Iemand anders heeft de beschrijving van ‘{{title}}’ gewijzigd. Die van jou is nog niet opgeslagen.",
+				"open": "Taak openen"
 			}
 		},
 		"entity": {
@@ -8873,7 +8904,8 @@
 			"noResultsDescription": "Probeer je zoekterm aan te passen",
 			"startTitle": "Begin met zoeken",
 			"startDescription": "Voer een zoekterm in om taken te vinden",
-			"browseAll": "Alle taken bekijken"
+			"browseAll": "Alle taken bekijken",
+			"firstResults": "Dit zijn de eerste {{limit}} resultaten. Voeg een woord toe om gerichter te zoeken."
 		},
 		"create": {
 			"pageTitle": "Werkruimte aanmaken",
@@ -13534,7 +13566,8 @@
 			"tooLarge": "Deze pagina is te groot om te blijven synchroniseren. Kopieer je recente wijzigingen en laad de pagina daarna opnieuw.",
 			"reload": "Opnieuw laden",
 			"storedCopy": "De laatst opgeslagen versie wordt getoond. Live bewerken wordt hervat zodra de verbinding terug is.",
-			"retry": "Opnieuw proberen"
+			"retry": "Opnieuw proberen",
+			"lockedForYou": "Deze pagina is vergrendeld. De eigenaar of een beheerder kan haar ontgrendelen."
 		},
 		"sync": {
 			"saved": "Opgeslagen",
@@ -13713,7 +13746,8 @@
 				"rename": "Naam wijzigen",
 				"duplicate": "Dupliceren",
 				"delete": "Weergave verwijderen",
-				"copyName": "{{name}} (kopie)"
+				"copyName": "{{name}} (kopie)",
+				"deleted": "Weergave {{name}} verwijderd"
 			},
 			"numberFormat": {
 				"label": "Getalnotatie",
@@ -13851,7 +13885,10 @@
 				"delete": "Eigenschap verwijderen",
 				"add": "Een eigenschap toevoegen",
 				"menu": "Opties voor {{name}}",
-				"resize": "Breedte van {{name}} wijzigen"
+				"resize": "Breedte van {{name}} wijzigen",
+				"deleted": "Eigenschap {{name}} verwijderd",
+				"valuesLost_one": "{{count}} waarde kan niet als {{type}} worden getoond en is gewist.",
+				"valuesLost_other": "{{count}} waarden kunnen niet als {{type}} worden getoond en zijn gewist."
 			},
 			"options": {
 				"add": "Een optie toevoegen",
@@ -13861,7 +13898,8 @@
 				"name": "Naam van optie",
 				"color": "Kleur",
 				"delete": "Verwijderen",
-				"done": "Klaar"
+				"done": "Klaar",
+				"deleted": "Optie {{name}} verwijderd"
 			},
 			"cell": {
 				"edit": "Cel bewerken",
@@ -13871,7 +13909,8 @@
 				"noPeople": "Niemand gevonden.",
 				"removeValue": "{{value}} verwijderen",
 				"clearDate": "Datum wissen",
-				"empty": "Leeg"
+				"empty": "Leeg",
+				"notANumber": "‘{{text}}’ is geen getal, dus de oude waarde blijft staan."
 			},
 			"row": {
 				"add": "Nieuwe rij",
@@ -13891,7 +13930,8 @@
 				"nameLabel": "Rijnaam",
 				"namePlaceholder": "Typ een naam",
 				"rename": "Naam wijzigen",
-				"openOrRename": "Klik om te openen, dubbelklik om de naam te wijzigen"
+				"openOrRename": "Klik om te openen, dubbelklik om de naam te wijzigen",
+				"deleted": "Rij verwijderd"
 			},
 			"kanban": {
 				"card": "Kaart",
@@ -13918,7 +13958,10 @@
 				"undatedHelp": "Open een rij om er een datum aan te geven",
 				"showDay": "{{date}} tonen",
 				"addOnDay": "Nieuwe rij",
-				"nothingOnDay": "Niets op deze dag."
+				"nothingOnDay": "Niets op deze dag.",
+				"more_one": "Nog {{count}} tonen",
+				"more_other": "Nog {{count}} tonen",
+				"fewer": "Minder tonen"
 			},
 			"titleHint": "Klik om de naam te wijzigen",
 			"rowPage": {
@@ -13930,7 +13973,8 @@
 				"menu": "Database-opties",
 				"delete": "Database verwijderen",
 				"deleted": "Database verwijderd"
-			}
+			},
+			"full": "Een database kan maximaal {{limit}} rijen bevatten. Verwijder er een paar of begin een nieuwe."
 		},
 		"tags": {
 			"label": "Tags",
@@ -14011,7 +14055,8 @@
 				"noPeople": "Geen leden om uit te kiezen.",
 				"projects": "In projecten",
 				"noProjects": "Geen enkel project heeft Pagina's ingeschakeld.",
-				"updated": "Bijgewerkt"
+				"updated": "Bijgewerkt",
+				"gone": "Niet meer beschikbaar"
 			},
 			"updated": {
 				"any": "Altijd",
@@ -14414,7 +14459,9 @@
 			"storedCopy": "Het live bord is niet bereikbaar. De laatst opgeslagen kopie wordt alleen-lezen getoond.",
 			"retry": "Opnieuw proberen",
 			"tooLarge": "Dit bord is te groot om nog meer wijzigingen op te slaan.",
-			"reload": "Opnieuw laden"
+			"reload": "Opnieuw laden",
+			"lockedForYou": "Dit bord is vergrendeld. De eigenaar of een beheerder kan het ontgrendelen.",
+			"lockedByForYou": "{{name}} heeft dit bord vergrendeld. De eigenaar of een beheerder kan het ontgrendelen."
 		},
 		"collab": {
 			"offlineRejected": {
@@ -15577,7 +15624,9 @@
 					"loadError": "Deze run kon niet worden geladen.",
 					"inProgress": "Bezig"
 				},
-				"noneReady": "Er kan nog niets worden toegepast. Pas de gemarkeerde wijzigingen aan of verwijder ze, of vraag het opnieuw."
+				"noneReady": "Er kan nog niets worden toegepast. Pas de gemarkeerde wijzigingen aan of verwijder ze, of vraag het opnieuw.",
+				"confirmedElsewhere": "Dit plan is in een ander tabblad bevestigd.",
+				"interrupted": "De pagina is opnieuw geladen terwijl de wijzigingen werden doorgevoerd. Sommige zijn misschien al klaar: controleer dat voordat je het opnieuw vraagt."
 			},
 			"context": {
 				"title": "Context ({{count}})",
@@ -15778,7 +15827,8 @@
 				"importHint": "Gesprekken opgeslagen in deze browser: {{total}}",
 				"import": "Importeren",
 				"imported": "Gesprekken geïmporteerd: {{total}}",
-				"openError": "Kan het gesprek niet openen."
+				"openError": "Kan het gesprek niet openen.",
+				"deleted": "Gesprek verwijderd"
 			},
 			"chartLabel": "Grafiek: {{title}}",
 			"chartLoading": "Grafiek tekenen…",
@@ -15833,7 +15883,8 @@
 				"type": "{{name}} kan niet worden bijgevoegd. Gebruik een afbeelding (PNG, JPEG, WebP, GIF) of een tekst-, Markdown- of CSV-bestand.",
 				"size": "{{name}} past niet: bijlagen mogen samen hooguit 5 MB zijn.",
 				"count": "Voeg maximaal 3 bestanden bij.",
-				"readError": "Kan het bestand niet lezen."
+				"readError": "Kan het bestand niet lezen.",
+				"empty": "{{name}} is leeg."
 			},
 			"voice": {
 				"start": "Dicteren",
@@ -15845,7 +15896,7 @@
 				"unavailable": "Er is geen microfoon beschikbaar. Sluit er een aan of sluit andere apps die hem gebruiken.",
 				"discard": "Verwerpen",
 				"empty": "Er was niets te horen. Probeer het opnieuw iets dichter bij de microfoon.",
-				"blocked": "Spraakinvoer staat uit omdat 'Alleen-lokaal-modus' aan staat: opnamen mogen niet naar de spraakdienst in de cloud. Een beheerder kan dit uitzetten onder Instellingen > Instantie > AI; als privégegevens naar het lokale model gaan, komen de antwoorden daar nog steeds vandaan."
+				"blocked": "Spraakinvoer staat hier uit: opnamen mogen niet naar de spraakdienst van deze server, vanwege de Alleen-lokaal-modus of de toegestane aanbieders en modellen. Een beheerder kan dit wijzigen in de AI-instellingen."
 			},
 			"voiceMode": {
 				"start": "Spraakmodus",
@@ -15892,7 +15943,7 @@
 			},
 			"commands": {
 				"summarize": "Samenvatten",
-				"summarizeHint": "Het project, de cyclus of de pagina waar je bent",
+				"summarizeHint": "De taak, pagina, cyclus of het project waar je bent",
 				"chart": "Grafiek",
 				"chartHint": "Teken een grafiek van je gegevens",
 				"chartPrefill": "Grafiek",
@@ -15907,7 +15958,7 @@
 				"skill": "Opgeslagen vaardigheid",
 				"summarizeTurn": "{{name}} samenvatten",
 				"briefTurn": "Statusupdate over {{name}}",
-				"summarizeNeedsScope": "Open een project, cyclus of pagina, of voeg er een toe met @, om die samen te vatten.",
+				"summarizeNeedsScope": "Open een taak, pagina, cyclus of project, of voeg er een toe met @, om die samen te vatten.",
 				"briefNeedsScope": "Open een project, cyclus of module, of voeg er een toe met @, voor een statusupdate.",
 				"buildUnavailable": "De modus Bouwen is hier niet beschikbaar.",
 				"translatePrompt": "Vertaal je laatste antwoord naar het {{language}}.",
@@ -15916,7 +15967,8 @@
 					"page": "deze pagina",
 					"cycle": "deze cyclus",
 					"module": "deze module",
-					"project": "dit project"
+					"project": "dit project",
+					"task": "deze taak"
 				}
 			},
 			"conversation": {
@@ -15937,7 +15989,9 @@
 				"saved": "Opgeslagen als pagina",
 				"open": "Pagina openen",
 				"error": "Kan de pagina niet opslaan"
-			}
+			},
+			"openItemHint": "Staat open op je scherm en gaat mee met je vraag.",
+			"atLimit": "Langer kan een bericht niet zijn ({{max}} tekens). Alles daarna is weggelaten."
 		},
 		"writing": {
 			"aiButton": "AI",
@@ -15984,7 +16038,8 @@
 				"retry": "Opnieuw proberen",
 				"empty": "De AI gaf niets terug. Probeer het opnieuw of formuleer het anders.",
 				"note": "AI kan fouten maken. Controleer het resultaat voordat je het gebruikt.",
-				"incomplete": "Het concept stopte voordat het klaar was. Bekijk het of probeer het opnieuw."
+				"incomplete": "Het concept stopte voordat het klaar was. Bekijk het of probeer het opnieuw.",
+				"tooLong": "Deze tekst is te lang om in één keer door AI te laten verwerken. Kies een korter stuk."
 			},
 			"summary": {
 				"button": "Samenvatten",
@@ -16082,7 +16137,8 @@
 			"AI_REFUSED": "Het AI-model heeft dit verzoek geweigerd.",
 			"AI_PROVIDER_ERROR": "De AI-dienst reageerde niet. Probeer het zo meteen opnieuw.",
 			"unknown": "Er ging iets mis met AI. Probeer het opnieuw.",
-			"AI_HISTORY_OFF": "Deze workspace bewaart AI-gesprekken niet op de server. Je geschiedenis blijft in deze browser."
+			"AI_HISTORY_OFF": "Deze workspace bewaart AI-gesprekken niet op de server. Je geschiedenis blijft in deze browser.",
+			"APP_DISABLED": "Deze module is uitgeschakeld voor de werkruimte."
 		},
 		"features": {
 			"connection_test": "Verbindingstests",
@@ -16161,7 +16217,7 @@
 			"tokens": "Tokens",
 			"tokensSplit": "{{input}} in · {{output}} uit",
 			"cost": "Kosten",
-			"costHint": "Tegen catalogusprijs; lokale modellen tellen als $0.",
+			"costHint": "Tegen catalogusprijs. Modellen zonder bekende prijs tellen als $0.",
 			"day": "Dag",
 			"byDay": "Aanroepen per dag",
 			"byFeature": "Per functie",
@@ -16355,7 +16411,8 @@
 			"allowAutopilotHint": "De modus Bouwen mag wijzigingen doorvoeren zonder bevestiging. Elke wijziging wordt nog steeds vastgelegd en kan ongedaan worden gemaakt.",
 			"storesPrompts": "Prompts bewaard",
 			"appsTitle": "AI in de modules",
-			"appsDescription": "Kies waar AI mag helpen. Als een module hier uit staat, worden de AI-knoppen ervan verborgen en leest AI de records ervan niet meer."
+			"appsDescription": "Kies waar AI mag helpen. Als een module hier uit staat, worden de AI-knoppen ervan verborgen en leest AI de records ervan niet meer.",
+			"monthlyCapUnpriced": "Margaya kent de prijs van {{model}} niet. Verzoeken aan dit model tellen daarom als $0 en dit budget kan ze niet stoppen. Gebruik in plaats daarvan de dagelijkse tokens per persoon."
 		},
 		"governance": {
 			"navLabel": "AI-governance",
@@ -16389,7 +16446,7 @@
 			"notOffered": "Niet aangeboden door deze server",
 			"nothingOffered": "Deze server biedt nog niets om uit te kiezen.",
 			"chooseOne": "Vink er minstens één aan, of zet de beperking uit.",
-			"allowScope": "Spraak-naar-tekst en zoeken op het web gebruiken eigen diensten en vallen niet onder deze lijsten.",
+			"allowScope": "Spraak naar tekst volgt deze lijsten ook: zolang het model daarvoor niet is aangevinkt, is er geen microfoon in de chat. Zoeken op het web gebruikt een eigen dienst en valt hier niet onder.",
 			"retentionTitle": "Hoe lang AI-gegevens worden bewaard",
 			"retentionDescription": "Laat een veld leeg om de gegevens te bewaren. Elk uur draait een opschoning die verwijdert wat ouder is dan het ingestelde aantal dagen.",
 			"runDays": "Agentruns",
@@ -16456,7 +16513,7 @@
 				"providerDefault": "Standaard van de werkruimte",
 				"providerLocal": "Alleen lokaal model",
 				"budget": "Maandbudget (USD)",
-				"budgetHint": "Uitvoeringen stoppen zodra de uitgaven van deze maand dit bedrag bereiken. Laat leeg voor geen agentlimiet; werkruimtelimieten blijven gelden.",
+				"budgetHint": "Uitvoeringen stoppen zodra de uitgaven van deze maand dit bedrag bereiken. Modellen zonder bekende prijs tellen als $0. Laat leeg voor geen agentlimiet; werkruimtelimieten blijven gelden.",
 				"projects": "Projecten",
 				"projectsAll": "Alle projecten die zijn rol bereikt",
 				"projectsSome": "Alleen deze projecten",
@@ -16684,7 +16741,8 @@
 				"workedSeconds": "Werkte {{count}} s",
 				"workedMinutes": "Werkte {{count}} min",
 				"request": "Verzoek",
-				"selectRunTitle": "Bekijk wat je agents hebben gedaan"
+				"selectRunTitle": "Bekijk wat je agents hebben gedaan",
+				"backToRuns": "Terug naar de uitvoeringen"
 			},
 			"connectors": {
 				"title": "Connectors",
@@ -17506,7 +17564,9 @@
 				"uploadFailed": "Het bestand kon niet worden geüpload.",
 				"unfinished": "Nog niet klaar",
 				"remove": "{{name}} verwijderen",
-				"cancel": "Sluiten"
+				"cancel": "Sluiten",
+				"readingPart": "Document wordt gelezen, deel {{part}} van {{total}}…",
+				"tooLarge": "Het bestand is groter dan 20 MB."
 			},
 			"file": {
 				"action": "Lezen met AI",
@@ -17575,7 +17635,9 @@
 				"noAccessTitle": "Geen toegang",
 				"noAccessDescription": "Je kunt hier geen documenten lezen.",
 				"notFoundTitle": "Document niet gevonden",
-				"notFoundDescription": "Het is verwijderd, of iemand anders heeft het geüpload."
+				"notFoundDescription": "Het is verwijderd, of iemand anders heeft het geüpload.",
+				"missingLots": "Kies van wie het komt en minstens één partij.",
+				"missingSite": "Kies waar de goederen zijn binnengekomen en houd minstens één regel over."
 			},
 			"create": {
 				"supplier_bill": "Factuurconcept maken",
@@ -17612,7 +17674,8 @@
 				"number": "Voer een getal in zoals 1234,50",
 				"date": "Voer een datum in",
 				"days": "Voer hele dagen in",
-				"currency": "Voer een code van drie letters in, zoals EUR"
+				"currency": "Voer een code van drie letters in, zoals EUR",
+				"positive": "Voer een getal boven 0 in"
 			},
 			"totals": {
 				"title": "Totalen",
@@ -17624,8 +17687,9 @@
 				"tax_total": "Btw",
 				"total": "Totaal",
 				"differs": "Wijkt af:",
-				"check": "Een gedrukt totaal wijkt af van de regels. Controleer de aantallen en prijzen.",
-				"lineDiffers": "Aantal × prijs is {{computed}}, niet het gedrukte bedrag."
+				"check": "Een gedrukt totaal wijkt af van de regels. Controleer de aantallen, prijzen en btw.",
+				"lineDiffers": "Aantal × prijs is {{computed}}, niet het gedrukte bedrag.",
+				"noTaxCode": "De factuur krijgt geen btw voor {{rates}}: Inkoop heeft niet precies één btw-code met dat tarief. Voeg er een toe in de instellingen van Inkoop, of vul de btw op de factuur in."
 			},
 			"field": {
 				"party_name": "Naam op het document",
@@ -17664,6 +17728,12 @@
 				"note": "Notitie",
 				"discount_percent": "Korting %",
 				"lot_number": "Partijnummer"
+			},
+			"leave": {
+				"title": "Weggaan zonder het concept te maken?",
+				"description": "Je wijzigingen in dit document gaan verloren. Het document zelf blijft staan onder ‘Nog niet klaar’.",
+				"stay": "Verder bewerken",
+				"leave": "Weggaan"
 			}
 		}
 	},
@@ -28844,7 +28914,8 @@
 				"supplier_return": "Retouren naar leveranciers",
 				"tool": "Gereedschap",
 				"supplier_credit": "Creditnota's van leveranciers"
-			}
+			},
+			"nextTooHigh": "De teller kan hooguit 12 cijfers hebben."
 		},
 		"page": {
 			"properties": "Eigenschappen",
@@ -29022,6 +29093,12 @@
 				"owner": "Eigenaar",
 				"updated": "Bijgewerkt"
 			}
+		},
+		"editConflict": {
+			"merged": "Iemand anders heeft dit gewijzigd terwijl jij het open had. Die wijzigingen staan nu in het formulier, naast die van jou. Controleer het en sla opnieuw op.",
+			"clash": "Iemand anders heeft dezelfde velden gewijzigd terwijl jij dit open had. Jouw invoer staat nog in het formulier; de andere waarden zijn: {{values}}. Controleer het en sla opnieuw op.",
+			"clashPlain": "Iemand anders heeft dezelfde velden gewijzigd terwijl jij dit open had. Jouw invoer staat nog in het formulier. Controleer het en sla opnieuw op.",
+			"replaced": "Iemand anders had dit intussen gewijzigd. Jouw tekst heeft dit vervangen: {{value}}"
 		}
 	},
 	"costing": {
@@ -29415,7 +29492,9 @@
 			"expenseBlocked": "Hiermee zou {{project}} over het uitgavenbudget gaan. Verhoog eerst het budget.",
 			"material": "Hiermee gaat {{project}} over het materiaalbudget.",
 			"materialBlocked": "Hiermee zou {{project}} over het materiaalbudget gaan. Verhoog eerst het budget.",
-			"accepted": "Vrijgegeven boven het projectbudget"
+			"accepted": "Vrijgegeven boven het projectbudget",
+			"notChecked": "Er is geen wisselkoers voor {{currency}}, dus het budget van {{project}} is niet gecontroleerd. Voeg de koers toe in Kostenbeheer om het te laten controleren.",
+			"acceptedNotChecked": "Vrijgegeven zonder controle van het projectbudget"
 		},
 		"audit": {
 			"category": "Financiën",
@@ -31497,7 +31576,9 @@
 			"operationOptional": "Bewerking (optioneel)",
 			"wholeItem": "Het hele artikel",
 			"missingTitle": "Niet gevonden",
-			"missingDescription": "Dit is verwijderd, of je kunt het niet zien."
+			"missingDescription": "Dit is verwijderd, of je kunt het niet zien.",
+			"noAccessTitle": "Je kunt dit niet openen",
+			"noAccessDescription": "Je rol omvat dit deel van Kwaliteit niet. Vraag een werkruimtebeheerder als je het nodig hebt."
 		},
 		"documents": {
 			"search": "Documenten zoeken",
@@ -36043,7 +36124,8 @@
 				"lotExpiryMissing": "{{item}}: voer de houdbaarheidsdatum in.",
 				"lotExpiresBeforeMade": "{{item}} zou verlopen voordat het is gemaakt.",
 				"lotPropertyMissing": "{{item}}: vul \"{{property}}\" in.",
-				"lotPropertyInvalid": "{{item}}: controleer \"{{property}}\"."
+				"lotPropertyInvalid": "{{item}}: controleer \"{{property}}\".",
+				"postingDateOld": "De datum is meer dan een jaar geleden. Controleer het jaar."
 			},
 			"warnings": {
 				"negativeStock": "De voorraad komt onder nul.",
@@ -37872,7 +37954,8 @@
 				"confirmedPromise": "De order wordt geleverd op {{date}}.",
 				"closedNote": "Deze order kan op dit moment niet worden bevestigd.",
 				"changed": "De order is gewijzigd sinds u deze pagina opende. Hieronder ziet u de huidige versie.",
-				"failed": "De bevestiging is niet verzonden. Probeer het opnieuw."
+				"failed": "De bevestiging is niet verzonden. Probeer het opnieuw.",
+				"tooEarly": "Kies een dag vanaf {{date}}, de dag waarop de order is geplaatst."
 			}
 		},
 		"requests": {
@@ -39757,7 +39840,8 @@
 				"costWrittenOff": "De kosten die op deze order zijn gemaakt, worden afgeboekt.",
 				"recordMissing": "Het productiedossier is nog niet opgesteld.",
 				"recordNotConfirmed": "Het productiedossier is nog niet bevestigd.",
-				"recordOutOfDate": "Het productiedossier is gewijzigd nadat het was bevestigd."
+				"recordOutOfDate": "Het productiedossier is gewijzigd nadat het was bevestigd.",
+				"finalInspectionOpen": "De eindinspectie {{lot}} staat nog open. Het gereed product wacht daarop, ook nadat de order gesloten is."
 			},
 			"history": {
 				"methodCopied": "heeft versie {{version}} van de methode gekopieerd",
@@ -40059,6 +40143,12 @@
 				"softHint": "De planning mag later eindigen; de order wordt als te laat getoond.",
 				"hardHint": "Het moet dan klaar zijn, bijvoorbeeld een levering die aan een klant is beloofd.",
 				"hardShort": "Vast"
+			},
+			"finalInspection": {
+				"label": "Eindinspectie",
+				"openTitle": "De eindinspectie staat nog open",
+				"openDescription": "Het gereed product wacht tot iemand {{lot}} goedkeurt of afkeurt, ook als de order gesloten is.",
+				"open": "Inspectie openen"
 			}
 		},
 		"settings": {
@@ -40251,7 +40341,8 @@
 				"notPublishedYet": "Dit is een concept. Publiceer het zodat mensen het kunnen volgen.",
 				"oldVersion": "Deze versie is vervangen. Versie {{version}} is in gebruik.",
 				"limit": "Meer stappen kan een instructie niet hebben.",
-				"archivedNotice": "Deze instructie is gearchiveerd. Nieuw werk kan deze niet gebruiken. Orders die eerder zijn vrijgegeven, houden de instructie."
+				"archivedNotice": "Deze instructie is gearchiveerd. Nieuw werk kan deze niet gebruiken. Orders die eerder zijn vrijgegeven, houden de instructie.",
+				"noneInUse": "Deze instructie is nog niet in gebruik. De stappen verschijnen hier zodra er een versie is gepubliceerd."
 			},
 			"stepDialog": {
 				"addTitle": "Een stap toevoegen",
@@ -40556,7 +40647,9 @@
 					"keep": "Mijn volgorde houden",
 					"used": "Stappen opnieuw geordend"
 				}
-			}
+			},
+			"noAccessTitle": "Je kunt geen instructies openen",
+			"noAccessDescription": "Je rol omvat geen werkinstructies. Vraag een werkruimtebeheerder als je ze nodig hebt."
 		},
 		"floor": {
 			"timers": {
@@ -40599,7 +40692,9 @@
 				"inspectionLotOpen": "Over inspectiepartij {{number}} moet eerst worden beslist.",
 				"inspectionLotRejected": "Inspectiepartij {{number}} is afgekeurd.",
 				"inspectionLotMissing": "Dit werk moet worden geïnspecteerd voordat het wordt afgerond. Start het of meld eerst de stuks: dan wordt de inspectie geopend.",
-				"outside": "{{supplier}} doet dit werk. Door de inkooporder te ontvangen worden de stuks gemeld."
+				"outside": "{{supplier}} doet dit werk. Door de inkooporder te ontvangen worden de stuks gemeld.",
+				"tooMuchScrap": "Daarmee komt de uitval op {{scrapped}}, terwijl er maar {{target}} gepland is.",
+				"moreThanPassedOn": "Daarmee komt het totaal hier op {{used}}, terwijl de vorige bewerking maar {{arrived}} heeft doorgegeven."
 			},
 			"savedOnDevice": "Opgeslagen op dit apparaat. Het wordt verstuurd zodra je weer online bent.",
 			"failed": "Dat is niet gelukt. Probeer het opnieuw.",
@@ -43336,7 +43431,8 @@
 				"binMissing": "{{item}} heeft een locatie nodig. Kies er een, of stel een inspectielocatie in voor de vestiging.",
 				"binAvailable": "{{item}}: {{bin}} is een gewone voorraadlocatie. Kies een locatie voor geblokkeerde goederen.",
 				"tooLate": "{{line}} komt na {{days}} dagen terug; retouren worden binnen {{limit}} dagen aangenomen.",
-				"tooMany": "Er komen {{asked}} van {{item}} terug; hoogstens {{limit}} worden aangenomen."
+				"tooMany": "Er komen {{asked}} van {{item}} terug; hoogstens {{limit}} worden aangenomen.",
+				"lotUnknown": "{{item}} heeft hier nooit partij- of serienummer {{lot}} gehad. Controleer het op de goederen. Als je doorgaat, wordt het een nieuw nummer."
 			},
 			"actions": {
 				"create": "Nieuwe retour",
@@ -44457,7 +44553,8 @@
 				"hours": "Draaiuren",
 				"last": "Laatste stand: {{hours}}",
 				"lower": "Lager dan de laatste stand ({{hours}}).",
-				"save": "Stand opslaan"
+				"save": "Stand opslaan",
+				"correction": "De laatste stand klopte niet, of de teller is vervangen"
 			},
 			"history": {
 				"created": "heeft het plan {{plan}} toegevoegd",
@@ -47093,7 +47190,8 @@
 			"tooShort_other": "Gebruik minstens {{count}} tekens.",
 			"mismatch": "De wachtwoorden komen niet overeen.",
 			"submit": "Opslaan en het portaal openen",
-			"gone": "Deze uitnodigingslink werkt niet meer. Vraag om een nieuwe."
+			"gone": "Deze uitnodigingslink werkt niet meer. Vraag om een nieuwe.",
+			"tooCommon": "Dit wachtwoord is te makkelijk te raden. Kies een ander."
 		},
 		"home": {
 			"signedInAs": "Ingelogd als {{name}}",

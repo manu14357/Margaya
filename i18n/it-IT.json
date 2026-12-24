@@ -144,6 +144,10 @@
 				"title": "Impossibile aggiornare.",
 				"description": "Ciò che vedi potrebbe non essere aggiornato.",
 				"retry": "Riprova"
+			},
+			"noAccess": {
+				"title": "Non puoi aprire questo contenuto",
+				"description": "Il tuo ruolo non ne prevede la lettura. Se ti serve, rivolgiti a un amministratore del workspace."
 			}
 		},
 		"error": {
@@ -4059,7 +4063,9 @@
 			"saveButton": "Salva",
 			"cancelButton": "Annulla",
 			"updateSuccess": "Campo personalizzato aggiornato.",
-			"updateError": "Aggiornamento del campo personalizzato fallito."
+			"updateError": "Aggiornamento del campo personalizzato fallito.",
+			"deleteConfirmTitle": "Eliminare il campo {{name}}?",
+			"deleteConfirmDescription": "Il suo valore verrà rimosso da tutte le attività di questo progetto. L'azione non può essere annullata."
 		},
 		"githubIntegration": {
 			"validation": {
@@ -5895,7 +5901,9 @@
 			"lockLabel": "Cambia persona e blocca questo dispositivo",
 			"lockingSoon_one": "Blocco tra {{count}} secondo",
 			"lockingSoon_many": "Blocco tra {{count}} secondi",
-			"lockingSoon_other": "Blocco tra {{count}} secondi"
+			"lockingSoon_other": "Blocco tra {{count}} secondi",
+			"lockedTitle": "Questo dispositivo è bloccato",
+			"lockedOffline": "Non c'è connessione. I nomi tra cui scegliere ricompariranno appena torna."
 		},
 		"sharedDeviceSetup": {
 			"title": "Configura un dispositivo condiviso",
@@ -6799,7 +6807,8 @@
 			"maximize": "Ingrandisci",
 			"restore": "Ripristina",
 			"close": "Chiudi"
-		}
+		},
+		"skipToContent": "Vai al contenuto"
 	},
 	"notifications": {
 		"title": "Notifiche",
@@ -7879,7 +7888,29 @@
 			"saveError": {
 				"title": "Il titolo non è stato salvato. È ancora nel campo, quindi puoi riprovare.",
 				"description": "La descrizione non è stata salvata. È ancora nell'editor, quindi puoi riprovare.",
-				"retry": "Riprova"
+				"retry": "Riprova",
+				"offline": "Sei offline. La descrizione verrà salvata quando torni online, quindi tieni aperta questa finestra."
+			},
+			"conflict": {
+				"title": "{{name}} ha modificato questa descrizione mentre scrivevi",
+				"titleOwn": "Hai modificato questa descrizione in un'altra finestra",
+				"titleUnknown": "Questa descrizione è stata modificata mentre scrivevi",
+				"body": "Il tuo testo non è ancora salvato. Scegli quale tenere. Se tieni il tuo, l'altro resta nella cronologia.",
+				"seeBoth": "Vedi entrambi",
+				"keepMine": "Tieni il mio",
+				"takeTheirs": "Usa l'altro",
+				"compareTitle": "Due versioni di questa descrizione",
+				"mine": "Il tuo testo",
+				"notSaved": "Non ancora salvato",
+				"theirs": "Testo di {{name}}",
+				"saved": "Il testo salvato",
+				"empty": "Nessun testo",
+				"copyMine": "Copia il mio testo",
+				"copied": "Testo copiato",
+				"copyError": "Impossibile copiare il testo",
+				"putAside": "Il tuo testo è stato messo da parte. Puoi ancora recuperarlo.",
+				"elsewhere": "Qualcun altro ha modificato la descrizione di «{{title}}». La tua non è ancora salvata.",
+				"open": "Apri l'attività"
 			}
 		},
 		"entity": {
@@ -9052,7 +9083,8 @@
 			"noResultsDescription": "Prova a modificare i termini di ricerca o cerca qualcos'altro",
 			"startTitle": "Inizia a cercare",
 			"startDescription": "Inserisci un termine di ricerca per trovare attività in tutti i progetti",
-			"browseAll": "Sfoglia tutte le attività"
+			"browseAll": "Sfoglia tutte le attività",
+			"firstResults": "Vengono mostrati i primi {{limit}} risultati. Aggiungi una parola per restringere la ricerca."
 		},
 		"create": {
 			"pageTitle": "Crea workspace",
@@ -13786,7 +13818,8 @@
 			"tooLarge": "Questa pagina è troppo grande per continuare la sincronizzazione. Copia le tue modifiche recenti, poi ricarica.",
 			"reload": "Ricarica",
 			"storedCopy": "Viene mostrata l'ultima versione salvata. La modifica in tempo reale riprende quando la connessione torna.",
-			"retry": "Riprova"
+			"retry": "Riprova",
+			"lockedForYou": "Questa pagina è bloccata. Può sbloccarla il proprietario o un amministratore."
 		},
 		"sync": {
 			"saved": "Salvata",
@@ -13966,7 +13999,8 @@
 				"rename": "Rinomina",
 				"duplicate": "Duplica",
 				"delete": "Elimina vista",
-				"copyName": "{{name}} (copia)"
+				"copyName": "{{name}} (copia)",
+				"deleted": "Vista {{name}} eliminata"
 			},
 			"numberFormat": {
 				"label": "Formato numerico",
@@ -14106,7 +14140,11 @@
 				"delete": "Elimina proprietà",
 				"add": "Aggiungi una proprietà",
 				"menu": "Opzioni di {{name}}",
-				"resize": "Ridimensiona {{name}}"
+				"resize": "Ridimensiona {{name}}",
+				"deleted": "Proprietà {{name}} eliminata",
+				"valuesLost_one": "{{count}} valore non può essere mostrato come {{type}} ed è stato cancellato.",
+				"valuesLost_many": "{{count}} valori non possono essere mostrati come {{type}} e sono stati cancellati.",
+				"valuesLost_other": "{{count}} valori non possono essere mostrati come {{type}} e sono stati cancellati."
 			},
 			"options": {
 				"add": "Aggiungi un'opzione",
@@ -14116,7 +14154,8 @@
 				"name": "Nome dell'opzione",
 				"color": "Colore",
 				"delete": "Elimina",
-				"done": "Fatto"
+				"done": "Fatto",
+				"deleted": "Opzione {{name}} eliminata"
 			},
 			"cell": {
 				"edit": "Modifica cella",
@@ -14126,7 +14165,8 @@
 				"noPeople": "Nessuno corrisponde.",
 				"removeValue": "Rimuovi {{value}}",
 				"clearDate": "Cancella data",
-				"empty": "Vuoto"
+				"empty": "Vuoto",
+				"notANumber": "«{{text}}» non è un numero, quindi resta il valore precedente."
 			},
 			"row": {
 				"add": "Nuova riga",
@@ -14146,7 +14186,8 @@
 				"nameLabel": "Nome della riga",
 				"namePlaceholder": "Scrivi un nome",
 				"rename": "Rinomina",
-				"openOrRename": "Fai clic per aprire, doppio clic per rinominare"
+				"openOrRename": "Fai clic per aprire, doppio clic per rinominare",
+				"deleted": "Riga eliminata"
 			},
 			"kanban": {
 				"card": "Scheda",
@@ -14174,7 +14215,11 @@
 				"undatedHelp": "Apri una riga per assegnarle una data",
 				"showDay": "Mostra {{date}}",
 				"addOnDay": "Nuova riga",
-				"nothingOnDay": "Niente in questo giorno."
+				"nothingOnDay": "Niente in questo giorno.",
+				"more_one": "Mostra {{count}} in più",
+				"more_many": "Mostra {{count}} in più",
+				"more_other": "Mostra {{count}} in più",
+				"fewer": "Mostra meno"
 			},
 			"titleHint": "Fai clic per rinominare",
 			"rowPage": {
@@ -14186,7 +14231,8 @@
 				"menu": "Opzioni del database",
 				"delete": "Elimina database",
 				"deleted": "Database eliminato"
-			}
+			},
+			"full": "Un database può contenere fino a {{limit}} righe. Eliminane qualcuna o iniziane un altro."
 		},
 		"tags": {
 			"label": "Tag",
@@ -14268,7 +14314,8 @@
 				"noPeople": "Nessun membro da scegliere.",
 				"projects": "Nei progetti",
 				"noProjects": "Nessun progetto ha le pagine attive.",
-				"updated": "Aggiornata"
+				"updated": "Aggiornata",
+				"gone": "Non più disponibile"
 			},
 			"updated": {
 				"any": "Qualsiasi data",
@@ -14674,7 +14721,9 @@
 			"storedCopy": "Impossibile raggiungere la lavagna in tempo reale. Viene mostrata l'ultima copia salvata, in sola lettura.",
 			"retry": "Riprova",
 			"tooLarge": "Questa lavagna è troppo grande per salvare altre modifiche.",
-			"reload": "Ricarica"
+			"reload": "Ricarica",
+			"lockedForYou": "Questa lavagna è bloccata. Può sbloccarla il proprietario o un amministratore.",
+			"lockedByForYou": "{{name}} ha bloccato questa lavagna. Può sbloccarla il proprietario o un amministratore."
 		},
 		"collab": {
 			"offlineRejected": {
@@ -15863,7 +15912,9 @@
 					"loadError": "Impossibile caricare questa esecuzione.",
 					"inProgress": "In corso"
 				},
-				"noneReady": "Non si può ancora applicare nulla. Correggi o rimuovi le modifiche segnalate, oppure chiedi di nuovo."
+				"noneReady": "Non si può ancora applicare nulla. Correggi o rimuovi le modifiche segnalate, oppure chiedi di nuovo.",
+				"confirmedElsewhere": "Questo piano è stato confermato in un'altra scheda.",
+				"interrupted": "La pagina è stata ricaricata durante le modifiche. Alcune potrebbero essere già state fatte: controlla prima di chiedere di nuovo."
 			},
 			"context": {
 				"title": "Contesto ({{count}})",
@@ -16068,7 +16119,8 @@
 				"importHint": "Conversazioni salvate in questo browser: {{total}}",
 				"import": "Importa",
 				"imported": "Conversazioni importate: {{total}}",
-				"openError": "Impossibile aprire la conversazione."
+				"openError": "Impossibile aprire la conversazione.",
+				"deleted": "Conversazione eliminata"
 			},
 			"chartLabel": "Grafico: {{title}}",
 			"chartLoading": "Disegno del grafico…",
@@ -16123,7 +16175,8 @@
 				"type": "Impossibile allegare {{name}}. Usa un'immagine (PNG, JPEG, WebP, GIF) o un file di testo, Markdown o CSV.",
 				"size": "{{name}} non ci sta: gli allegati possono occupare al massimo 5 MB in totale.",
 				"count": "Allega al massimo 3 file.",
-				"readError": "Impossibile leggere il file."
+				"readError": "Impossibile leggere il file.",
+				"empty": "{{name}} è vuoto."
 			},
 			"voice": {
 				"start": "Detta",
@@ -16135,7 +16188,7 @@
 				"unavailable": "Nessun microfono disponibile. Collegane uno o chiudi le altre app che lo stanno usando.",
 				"discard": "Scarta",
 				"empty": "Non ho sentito nulla. Riprova un po' più vicino al microfono.",
-				"blocked": "L'input vocale è disattivato perché «Modalità solo locale» è attivo: le registrazioni non possono andare al servizio vocale nel cloud. Un amministratore può disattivarlo in Impostazioni > Istanza > IA; se i dati privati vanno al modello locale, le risposte continuano ad arrivare da lì."
+				"blocked": "Qui l'input vocale è disattivato: le registrazioni non possono andare al servizio vocale di questo server, a causa della modalità solo locale o dei provider e modelli consentiti. Un amministratore può cambiarlo nelle impostazioni IA."
 			},
 			"voiceMode": {
 				"start": "Modalità vocale",
@@ -16182,7 +16235,7 @@
 			},
 			"commands": {
 				"summarize": "Riassumi",
-				"summarizeHint": "Il progetto, il ciclo o la pagina in uso",
+				"summarizeHint": "L'attività, la pagina, il ciclo o il progetto aperto",
 				"chart": "Grafico",
 				"chartHint": "Disegna un grafico dai tuoi dati",
 				"chartPrefill": "Grafico",
@@ -16197,7 +16250,7 @@
 				"skill": "Competenza salvata",
 				"summarizeTurn": "Riassumi {{name}}",
 				"briefTurn": "Report su {{name}}",
-				"summarizeNeedsScope": "Apri un progetto, un ciclo o una pagina, oppure aggiungilo con @, per riassumerlo.",
+				"summarizeNeedsScope": "Apri un'attività, una pagina, un ciclo o un progetto, oppure aggiungilo con @, per un riassunto.",
 				"briefNeedsScope": "Apri un progetto, un ciclo o un modulo, oppure aggiungilo con @, per un report.",
 				"buildUnavailable": "La modalità Crea non è disponibile qui.",
 				"translatePrompt": "Traduci la tua ultima risposta in {{language}}.",
@@ -16206,7 +16259,8 @@
 					"page": "questa pagina",
 					"cycle": "questo ciclo",
 					"module": "questo modulo",
-					"project": "questo progetto"
+					"project": "questo progetto",
+					"task": "questa attività"
 				}
 			},
 			"conversation": {
@@ -16227,7 +16281,9 @@
 				"saved": "Salvato come pagina",
 				"open": "Apri pagina",
 				"error": "Impossibile salvare la pagina"
-			}
+			},
+			"openItemHint": "Aperto sul tuo schermo. Viene inviato insieme alla domanda.",
+			"atLimit": "Un messaggio non può essere più lungo di così ({{max}} caratteri). Il resto è stato tralasciato."
 		},
 		"writing": {
 			"aiButton": "IA",
@@ -16274,7 +16330,8 @@
 				"retry": "Riprova",
 				"empty": "L'IA non ha restituito nulla. Riprova o riformula.",
 				"note": "L'IA può sbagliare. Controlla prima di usare il risultato.",
-				"incomplete": "La bozza si è interrotta prima della fine. Controllala o riprova."
+				"incomplete": "La bozza si è interrotta prima della fine. Controllala o riprova.",
+				"tooLong": "Questo testo è troppo lungo per l'IA in una volta sola. Scegline una parte più breve."
 			},
 			"summary": {
 				"button": "Riassumi",
@@ -16372,7 +16429,8 @@
 			"AI_REFUSED": "Il modello di IA ha rifiutato questa richiesta.",
 			"AI_PROVIDER_ERROR": "Il servizio di IA non ha risposto. Riprova tra un momento.",
 			"unknown": "Qualcosa è andato storto con l'IA. Riprova.",
-			"AI_HISTORY_OFF": "Questo workspace non conserva le conversazioni con l'IA sul server. La cronologia resta in questo browser."
+			"AI_HISTORY_OFF": "Questo workspace non conserva le conversazioni con l'IA sul server. La cronologia resta in questo browser.",
+			"APP_DISABLED": "Questo modulo è stato disattivato per il workspace."
 		},
 		"features": {
 			"connection_test": "Test di connessione",
@@ -16452,7 +16510,7 @@
 			"tokens": "Token",
 			"tokensSplit": "{{input}} in entrata · {{output}} in uscita",
 			"cost": "Costo",
-			"costHint": "In base al prezzo di listino; i modelli locali contano come $0.",
+			"costHint": "In base al prezzo di listino. I modelli senza un prezzo noto contano come 0 $.",
 			"day": "Giorno",
 			"byDay": "Chiamate al giorno",
 			"byFeature": "Per funzionalità",
@@ -16647,7 +16705,8 @@
 			"allowAutopilotHint": "La modalità Crea può applicare modifiche senza conferma. Ogni modifica viene comunque registrata e può essere annullata.",
 			"storesPrompts": "Prompt conservati",
 			"appsTitle": "IA nei moduli",
-			"appsDescription": "Scegli dove l'IA può aiutare. Quando un modulo è disattivato qui, i suoi pulsanti IA sono nascosti e l'IA non legge più i suoi record."
+			"appsDescription": "Scegli dove l'IA può aiutare. Quando un modulo è disattivato qui, i suoi pulsanti IA sono nascosti e l'IA non legge più i suoi record.",
+			"monthlyCapUnpriced": "Margaya non conosce il prezzo di {{model}}, quindi le sue richieste contano come 0 $ e questo budget non può fermarle. Usa invece i token giornalieri per persona."
 		},
 		"governance": {
 			"navLabel": "Governance dell'IA",
@@ -16681,7 +16740,7 @@
 			"notOffered": "Non offerto da questo server",
 			"nothingOffered": "Questo server non offre ancora nulla tra cui scegliere.",
 			"chooseOne": "Spuntane almeno uno, oppure disattiva il limite.",
-			"allowScope": "La trascrizione vocale e la ricerca web usano servizi propri e non rientrano in questi elenchi.",
+			"allowScope": "Anche la conversione da voce a testo segue questi elenchi: finché il suo modello non è spuntato, nella chat non c'è il microfono. La ricerca web usa un proprio servizio e non rientra in questi limiti.",
 			"retentionTitle": "Per quanto tempo si conservano i dati dell'IA",
 			"retentionDescription": "Lascia vuoto un campo per conservare i dati. Una pulizia viene eseguita ogni ora e rimuove ciò che supera i giorni impostati.",
 			"runDays": "Esecuzioni degli agenti",
@@ -16748,7 +16807,7 @@
 				"providerDefault": "Predefinito del workspace",
 				"providerLocal": "Solo modello locale",
 				"budget": "Budget mensile (USD)",
-				"budgetHint": "Le esecuzioni si fermano quando la spesa di questo mese lo raggiunge. Lascia vuoto per nessun limite dell'agente; i limiti del workspace restano validi.",
+				"budgetHint": "Le esecuzioni si fermano quando la spesa di questo mese lo raggiunge. I modelli senza un prezzo noto contano come 0 $. Lascia vuoto per non dare limiti all'agente; i limiti del workspace valgono comunque.",
 				"projects": "Progetti",
 				"projectsAll": "Tutti i progetti raggiungibili dal suo ruolo",
 				"projectsSome": "Solo questi progetti",
@@ -16976,7 +17035,8 @@
 				"workedSeconds": "Ha lavorato {{count}} s",
 				"workedMinutes": "Ha lavorato {{count}} min",
 				"request": "Richiesta",
-				"selectRunTitle": "Guarda cosa hanno fatto i tuoi agenti"
+				"selectRunTitle": "Guarda cosa hanno fatto i tuoi agenti",
+				"backToRuns": "Torna alle esecuzioni"
 			},
 			"connectors": {
 				"title": "Connettori",
@@ -17823,7 +17883,9 @@
 				"uploadFailed": "Impossibile caricare il file.",
 				"unfinished": "Non ancora finito",
 				"remove": "Rimuovi {{name}}",
-				"cancel": "Chiudi"
+				"cancel": "Chiudi",
+				"readingPart": "Lettura del documento, parte {{part}} di {{total}}…",
+				"tooLarge": "Il file supera i 20 MB."
 			},
 			"file": {
 				"action": "Leggi con l'IA",
@@ -17893,7 +17955,9 @@
 				"noAccessTitle": "Nessun accesso",
 				"noAccessDescription": "Qui non puoi leggere documenti.",
 				"notFoundTitle": "Documento non trovato",
-				"notFoundDescription": "È stato rimosso, oppure l'ha caricato qualcun altro."
+				"notFoundDescription": "È stato rimosso, oppure l'ha caricato qualcun altro.",
+				"missingLots": "Scegli da chi proviene e almeno un lotto.",
+				"missingSite": "Scegli dove è arrivata la merce e tieni almeno una riga."
 			},
 			"create": {
 				"supplier_bill": "Crea bozza della fattura",
@@ -17930,7 +17994,8 @@
 				"number": "Inserisci un numero come 1234,50",
 				"date": "Inserisci una data",
 				"days": "Inserisci giorni interi",
-				"currency": "Inserisci un codice di tre lettere come EUR"
+				"currency": "Inserisci un codice di tre lettere come EUR",
+				"positive": "Inserisci un numero maggiore di 0"
 			},
 			"totals": {
 				"title": "Totali",
@@ -17942,8 +18007,9 @@
 				"tax_total": "Imposte",
 				"total": "Totale",
 				"differs": "Differenza:",
-				"check": "Un totale stampato non corrisponde alle righe. Controlla quantità e prezzi.",
-				"lineDiffers": "Quantità × prezzo dà {{computed}}, non l'importo stampato."
+				"check": "Un totale stampato non corrisponde alle righe. Controlla quantità, prezzi e imposta.",
+				"lineDiffers": "Quantità × prezzo dà {{computed}}, non l'importo stampato.",
+				"noTaxCode": "La fattura non riceve l'imposta per {{rates}}: in Acquisti non c'è un unico codice imposta con quell'aliquota. Aggiungine uno nelle impostazioni di Acquisti oppure indica l'imposta sulla fattura."
 			},
 			"field": {
 				"party_name": "Nome sul documento",
@@ -17982,6 +18048,12 @@
 				"note": "Nota",
 				"discount_percent": "Sconto %",
 				"lot_number": "Numero di lotto"
+			},
+			"leave": {
+				"title": "Uscire senza creare la bozza?",
+				"description": "Le modifiche fatte a questo documento andranno perse. Il documento resta in «Non ancora finito».",
+				"stay": "Continua a modificare",
+				"leave": "Esci"
 			}
 		}
 	},
@@ -29236,7 +29308,8 @@
 				"supplier_return": "Resi ai fornitori",
 				"tool": "Attrezzature",
 				"supplier_credit": "Note di credito dei fornitori"
-			}
+			},
+			"nextTooHigh": "Il contatore può avere al massimo 12 cifre."
 		},
 		"page": {
 			"properties": "Proprietà",
@@ -29419,6 +29492,12 @@
 				"owner": "Responsabile",
 				"updated": "Aggiornato"
 			}
+		},
+		"editConflict": {
+			"merged": "Qualcun altro ha fatto modifiche qui mentre lo tenevi aperto. Ora sono nel modulo, accanto alle tue. Controlla e salva di nuovo.",
+			"clash": "Qualcun altro ha modificato gli stessi campi mentre lo tenevi aperto. I tuoi valori sono ancora nel modulo; i suoi: {{values}}. Controlla e salva di nuovo.",
+			"clashPlain": "Qualcun altro ha modificato gli stessi campi mentre lo tenevi aperto. I tuoi valori sono ancora nel modulo. Controlla e salva di nuovo.",
+			"replaced": "Nel frattempo qualcun altro aveva fatto una modifica. Il tuo testo ha sostituito: {{value}}"
 		}
 	},
 	"costing": {
@@ -29820,7 +29899,9 @@
 			"expenseBlocked": "Così {{project}} supererebbe il suo budget per le spese. Aumenta prima il budget.",
 			"material": "Così {{project}} supera il suo budget per i materiali.",
 			"materialBlocked": "Così {{project}} supererebbe il suo budget per i materiali. Aumenta prima il budget.",
-			"accepted": "Rilasciato oltre il budget del progetto"
+			"accepted": "Rilasciato oltre il budget del progetto",
+			"notChecked": "Manca il tasso di cambio per {{currency}}, quindi il budget di {{project}} non è stato controllato. Aggiungi il tasso in Costi per farlo controllare.",
+			"acceptedNotChecked": "Rilasciato senza controllare il budget del progetto"
 		},
 		"audit": {
 			"category": "Finanza",
@@ -31941,7 +32022,9 @@
 			"operationOptional": "Fase (facoltativa)",
 			"wholeItem": "L'intero articolo",
 			"missingTitle": "Non trovato",
-			"missingDescription": "È stato eliminato oppure non puoi vederlo."
+			"missingDescription": "È stato eliminato oppure non puoi vederlo.",
+			"noAccessTitle": "Non puoi aprire questo contenuto",
+			"noAccessDescription": "Il tuo ruolo non comprende questa parte di Qualità. Se ti serve, rivolgiti a un amministratore del workspace."
 		},
 		"documents": {
 			"search": "Cerca documenti",
@@ -36595,7 +36678,8 @@
 				"lotExpiryMissing": "{{item}}: inserisci la data di scadenza.",
 				"lotExpiresBeforeMade": "{{item}}: la scadenza sarebbe precedente alla produzione.",
 				"lotPropertyMissing": "{{item}}: inserisci «{{property}}».",
-				"lotPropertyInvalid": "{{item}}: controlla «{{property}}»."
+				"lotPropertyInvalid": "{{item}}: controlla «{{property}}».",
+				"postingDateOld": "La data risale a più di un anno fa. Controlla l'anno."
 			},
 			"warnings": {
 				"negativeStock": "Le scorte scendono sotto zero.",
@@ -38476,7 +38560,8 @@
 				"confirmedPromise": "La merce arriverà il {{date}}.",
 				"closedNote": "Al momento questo ordine non può essere confermato.",
 				"changed": "L'ordine è cambiato da quando avete aperto questa pagina. Ecco la versione attuale.",
-				"failed": "La conferma non è stata inviata. Vi preghiamo di riprovare."
+				"failed": "La conferma non è stata inviata. Vi preghiamo di riprovare.",
+				"tooEarly": "Scegliete un giorno a partire dal {{date}}, data in cui è stato fatto l'ordine."
 			}
 		},
 		"requests": {
@@ -40399,7 +40484,8 @@
 				"costWrittenOff": "Quanto speso per questo ordine viene portato a perdita.",
 				"recordMissing": "Il dossier di produzione non è ancora stato preparato.",
 				"recordNotConfirmed": "Il dossier di produzione non è ancora confermato.",
-				"recordOutOfDate": "Il dossier di produzione è cambiato dopo la conferma."
+				"recordOutOfDate": "Il dossier di produzione è cambiato dopo la conferma.",
+				"finalInspectionOpen": "L'ispezione finale {{lot}} è ancora aperta. I prodotti finiti restano in attesa, anche dopo la chiusura dell'ordine."
 			},
 			"history": {
 				"methodCopied": "ha copiato la versione {{version}} del metodo",
@@ -40712,6 +40798,12 @@
 				"softHint": "Il piano può finire più tardi; l'ordine risulta in ritardo.",
 				"hardHint": "Deve essere completato entro quella data, per esempio per una consegna promessa a un cliente.",
 				"hardShort": "Vincolante"
+			},
+			"finalInspection": {
+				"label": "Ispezione finale",
+				"openTitle": "L'ispezione finale è ancora aperta",
+				"openDescription": "I prodotti finiti restano in attesa finché qualcuno non accetta o respinge {{lot}}, anche a ordine chiuso.",
+				"open": "Apri l'ispezione"
 			}
 		},
 		"settings": {
@@ -40905,7 +40997,8 @@
 				"notPublishedYet": "Questa è una bozza. Pubblicala perché le persone possano seguirla.",
 				"oldVersion": "Questa versione è stata sostituita. È in uso la versione {{version}}.",
 				"limit": "È il numero massimo di passaggi per un'istruzione.",
-				"archivedNotice": "Questa istruzione è archiviata. Il nuovo lavoro non può usarla. Gli ordini già rilasciati la mantengono."
+				"archivedNotice": "Questa istruzione è archiviata. Il nuovo lavoro non può usarla. Gli ordini già rilasciati la mantengono.",
+				"noneInUse": "Questa istruzione non è ancora in uso. I suoi passaggi compariranno qui quando verrà pubblicata una versione."
 			},
 			"stepDialog": {
 				"addTitle": "Aggiungi un passaggio",
@@ -41212,7 +41305,9 @@
 					"keep": "Mantieni il mio ordine",
 					"used": "Passaggi riordinati"
 				}
-			}
+			},
+			"noAccessTitle": "Non puoi aprire le istruzioni",
+			"noAccessDescription": "Il tuo ruolo non comprende le istruzioni di lavoro. Se ti servono, rivolgiti a un amministratore del workspace."
 		},
 		"floor": {
 			"timers": {
@@ -41255,7 +41350,9 @@
 				"inspectionLotOpen": "Prima bisogna decidere sul lotto di ispezione {{number}}.",
 				"inspectionLotRejected": "Il lotto di ispezione {{number}} è stato respinto.",
 				"inspectionLotMissing": "Questo lavoro va ispezionato prima di essere terminato. Avvialo o dichiara prima i suoi pezzi: così si apre l'ispezione.",
-				"outside": "Questo lavoro lo esegue {{supplier}}. Ricevendo l'ordine d'acquisto vengono dichiarati i pezzi."
+				"outside": "Questo lavoro lo esegue {{supplier}}. Ricevendo l'ordine d'acquisto vengono dichiarati i pezzi.",
+				"tooMuchScrap": "Così i pezzi scartati diventano {{scrapped}}, mentre quelli pianificati sono solo {{target}}.",
+				"moreThanPassedOn": "Così qui i pezzi diventano {{used}}, mentre la fase precedente ne ha passati solo {{arrived}}."
 			},
 			"savedOnDevice": "Salvato su questo dispositivo. Verrà inviato quando torni online.",
 			"failed": "Operazione non riuscita. Riprova.",
@@ -44047,7 +44144,8 @@
 				"binMissing": "{{item}} richiede un'ubicazione. Scegline una oppure imposta un'ubicazione di ispezione per la sede.",
 				"binAvailable": "{{item}}: {{bin}} è una normale ubicazione di magazzino. Scegli un'ubicazione per la merce in sospeso.",
 				"tooLate": "{{line}} torna dopo {{days}} giorni; i resi si accettano entro {{limit}} giorni.",
-				"tooMany": "Tornano {{asked}} di {{item}}; se ne accettano al massimo {{limit}}."
+				"tooMany": "Tornano {{asked}} di {{item}}; se ne accettano al massimo {{limit}}.",
+				"lotUnknown": "{{item}} non ha mai avuto qui il lotto o numero di serie {{lot}}. Controllalo sulla merce. Se continui, verrà creato come nuovo."
 			},
 			"actions": {
 				"create": "Nuovo reso",
@@ -45181,7 +45279,8 @@
 				"hours": "Ore di funzionamento",
 				"last": "Ultima lettura: {{hours}}",
 				"lower": "Inferiore all'ultima lettura ({{hours}}).",
-				"save": "Salva lettura"
+				"save": "Salva lettura",
+				"correction": "L'ultima lettura era sbagliata o il contatore è stato sostituito"
 			},
 			"history": {
 				"created": "ha aggiunto il piano {{plan}}",
@@ -47857,7 +47956,8 @@
 			"tooShort_other": "Usate almeno {{count}} caratteri.",
 			"mismatch": "Le password non corrispondono.",
 			"submit": "Salva e apri il portale",
-			"gone": "Questo link di invito non funziona più. Chiedetene uno nuovo."
+			"gone": "Questo link di invito non funziona più. Chiedetene uno nuovo.",
+			"tooCommon": "Questa password è troppo facile da indovinare. Sceglietene un'altra."
 		},
 		"home": {
 			"signedInAs": "Accesso effettuato come {{name}}",

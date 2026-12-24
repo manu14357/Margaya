@@ -134,6 +134,10 @@
 				"title": "This page wandered off",
 				"description": "The link may be old, or the page was moved or deleted."
 			},
+			"noAccess": {
+				"title": "You can't open this",
+				"description": "Your role doesn't include reading it. Ask a workspace admin if you need it."
+			},
 			"offline": {
 				"title": "You're offline",
 				"description": "Check your connection. Margaya catches up once you're back online."
@@ -3940,6 +3944,8 @@
 			"createSuccess": "Custom field created.",
 			"createError": "Failed to create custom field.",
 			"deleteButton": "Delete",
+			"deleteConfirmTitle": "Delete the field {{name}}?",
+			"deleteConfirmDescription": "Its value is removed from every task of this project. This can't be undone.",
 			"deleteSuccess": "Custom field deleted.",
 			"deleteError": "Failed to delete custom field.",
 			"types": {
@@ -5787,7 +5793,9 @@
 			"lock": "Switch person",
 			"lockLabel": "Switch person and lock this device",
 			"lockingSoon_one": "Locking in {{count}} second",
-			"lockingSoon_other": "Locking in {{count}} seconds"
+			"lockingSoon_other": "Locking in {{count}} seconds",
+			"lockedTitle": "This device is locked",
+			"lockedOffline": "There is no connection. The names to choose from show again as soon as it is back."
 		},
 		"sharedDeviceSetup": {
 			"title": "Set up a shared device",
@@ -6367,6 +6375,7 @@
 		}
 	},
 	"navigation": {
+		"skipToContent": "Skip to content",
 		"customize": {
 			"open": "Customize sidebar",
 			"title": "Customize sidebar",
@@ -7738,7 +7747,29 @@
 			"saveError": {
 				"title": "Your title didn't save. It's still in the field, so you can try again.",
 				"description": "Your description didn't save. It's still in the editor, so you can try again.",
+				"offline": "You're offline. Your description is saved when you're back, so keep this window open.",
 				"retry": "Try again"
+			},
+			"conflict": {
+				"title": "{{name}} changed this description while you were writing",
+				"titleOwn": "You changed this description in another window",
+				"titleUnknown": "This description was changed while you were writing",
+				"body": "Your text isn't saved yet. Choose which one stays. If you keep yours, the other one stays in the history.",
+				"seeBoth": "See both",
+				"keepMine": "Keep mine",
+				"takeTheirs": "Take theirs",
+				"compareTitle": "Two versions of this description",
+				"mine": "Your text",
+				"notSaved": "Not saved yet",
+				"theirs": "{{name}}'s text",
+				"saved": "The saved text",
+				"empty": "No text",
+				"copyMine": "Copy my text",
+				"copied": "Text copied",
+				"copyError": "Couldn't copy the text",
+				"putAside": "Your text was put aside. You can still bring it back.",
+				"elsewhere": "Someone else changed the description of \"{{title}}\". Yours isn't saved yet.",
+				"open": "Open the task"
 			}
 		},
 		"entity": {
@@ -8867,6 +8898,7 @@
 			"placeholder": "Search tasks by title or short ID (e.g. DEP-23)...",
 			"hint": "Search across all projects in this workspace. Use short IDs like DEP-23 to find specific tasks.",
 			"searching": "Searching...",
+			"firstResults": "Showing the first {{limit}} results. Add a word to narrow them down.",
 			"resultsFound_one": "{{count}} result found",
 			"resultsFound_other": "{{count}} results found",
 			"noResultsTitle": "No results found",
@@ -13527,6 +13559,7 @@
 		},
 		"banners": {
 			"locked": "This page is locked. Unlock it to make changes.",
+			"lockedForYou": "This page is locked. Its owner or an admin can unlock it.",
 			"unlock": "Unlock",
 			"archived": "This page is archived. Restore it to edit.",
 			"restore": "Restore",
@@ -13673,6 +13706,7 @@
 			"titlePlaceholder": "Untitled database",
 			"empty": "No rows match this view.",
 			"noRows": "No rows yet.",
+			"full": "A database holds up to {{limit}} rows. Delete some, or start another one.",
 			"slash": {
 				"table": "Table view",
 				"kanban": "Kanban view",
@@ -13703,6 +13737,7 @@
 				"createdTime": "Created time"
 			},
 			"views": {
+				"deleted": "View {{name}} deleted",
 				"label": "Views",
 				"table": "Table",
 				"kanban": "Kanban",
@@ -13831,6 +13866,9 @@
 				"add": "Add sort"
 			},
 			"property": {
+				"deleted": "Property {{name}} deleted",
+				"valuesLost_one": "{{count}} value can't be shown as {{type}} and was cleared.",
+				"valuesLost_other": "{{count}} values can't be shown as {{type}} and were cleared.",
 				"name": "Property name",
 				"type": "Type: {{type}}",
 				"changeType": "Change type",
@@ -13854,6 +13892,7 @@
 				"resize": "Resize {{name}}"
 			},
 			"options": {
+				"deleted": "Option {{name}} deleted",
 				"add": "Add an option",
 				"create": "Create “{{name}}”",
 				"edit": "Edit {{option}}",
@@ -13864,6 +13903,7 @@
 				"done": "Done"
 			},
 			"cell": {
+				"notANumber": "\"{{text}}\" isn't a number, so the old value stays.",
 				"edit": "Edit cell",
 				"editNamed": "Edit {{name}}",
 				"searchOrCreate": "Search or create an option",
@@ -13874,6 +13914,7 @@
 				"empty": "Empty"
 			},
 			"row": {
+				"deleted": "Row deleted",
 				"add": "New row",
 				"menu": "Row options",
 				"expand": "Open row details",
@@ -13915,6 +13956,9 @@
 				"endDateProperty": "End date",
 				"noEndDate": "None (one-day entries)",
 				"addEndDate": "Add an End date property",
+				"more_one": "Show {{count}} more",
+				"more_other": "Show {{count}} more",
+				"fewer": "Show fewer",
 				"undatedHelp": "Open a row to give it a date",
 				"showDay": "Show {{date}}",
 				"addOnDay": "New row",
@@ -14011,6 +14055,7 @@
 				"noPeople": "No members to choose from.",
 				"projects": "In projects",
 				"noProjects": "No projects have Pages turned on.",
+				"gone": "Not available anymore",
 				"updated": "Updated"
 			},
 			"updated": {
@@ -14407,6 +14452,8 @@
 		"banners": {
 			"locked": "This board is locked. Unlock it to make changes.",
 			"lockedBy": "{{name}} locked this board. Unlock it to make changes.",
+			"lockedForYou": "This board is locked. Its owner or an admin can unlock it.",
+			"lockedByForYou": "{{name}} locked this board. Its owner or an admin can unlock it.",
 			"unlock": "Unlock",
 			"archived": "This board is archived and read-only.",
 			"restore": "Restore",
@@ -15533,6 +15580,8 @@
 				"undone": "Undone",
 				"undoFailed": "Couldn't undo this change.",
 				"forbidden": "You can't make changes with AI here.",
+				"confirmedElsewhere": "This plan was confirmed in another tab.",
+				"interrupted": "The page was reloaded while the changes were being made. Some may be done already: check before you ask again.",
 				"pickCandidate": "Did you mean:",
 				"fields": {
 					"name": "Name",
@@ -15765,6 +15814,7 @@
 				"clear": "Clear history",
 				"clearConfirm": "Delete all saved conversations in this browser? This can't be undone.",
 				"search": "Search conversations",
+				"deleted": "Conversation deleted",
 				"noMatches": "No conversation matches.",
 				"loading": "Loading conversations…",
 				"pin": "Pin conversation",
@@ -15784,6 +15834,8 @@
 			"chartLoading": "Drawing the chart…",
 			"chartInvalid": "This chart couldn't be drawn.",
 			"placeholderBuild": "Describe what to create or change…",
+			"openItemHint": "Open on your screen. It goes along with your question.",
+			"atLimit": "This is the longest a message can be ({{max}} characters). Anything after it was left out.",
 			"modelLabel": "Model: {{model}}",
 			"more": "More",
 			"moreActions": "More actions",
@@ -15833,6 +15885,7 @@
 				"type": "{{name}} can't be attached. Use an image (PNG, JPEG, WebP, GIF) or a text, Markdown or CSV file.",
 				"size": "{{name}} doesn't fit: attachments can be at most 5 MB together.",
 				"count": "Attach at most 3 files.",
+				"empty": "{{name}} is empty.",
 				"readError": "Couldn't read the file."
 			},
 			"voice": {
@@ -15845,7 +15898,7 @@
 				"unavailable": "No microphone is available. Connect one, or close other apps that are using it.",
 				"discard": "Discard",
 				"empty": "I didn't catch anything. Try again a little closer to the microphone.",
-				"blocked": "Voice input is off because Local-only mode is on: recordings can't go to the cloud speech service. An admin can turn Local only off under Settings > Instance > AI; with private data routed to the local model, answers still come from it."
+				"blocked": "Voice input is off here: recordings may not go to this server's speech service, because of Local-only mode or the allowed providers and models. An admin can change this in the AI settings."
 			},
 			"voiceMode": {
 				"start": "Voice mode",
@@ -15892,7 +15945,7 @@
 			},
 			"commands": {
 				"summarize": "Summarize",
-				"summarizeHint": "The project, cycle or page in scope",
+				"summarizeHint": "The task, page, cycle or project in scope",
 				"chart": "Chart",
 				"chartHint": "Draw a chart from your data",
 				"chartPrefill": "Chart",
@@ -15907,12 +15960,13 @@
 				"skill": "Saved skill",
 				"summarizeTurn": "Summarize {{name}}",
 				"briefTurn": "Brief on {{name}}",
-				"summarizeNeedsScope": "Open a project, cycle or page, or add one with @, to summarize it.",
+				"summarizeNeedsScope": "Open a task, page, cycle or project, or add one with @, to summarize it.",
 				"briefNeedsScope": "Open a project, cycle or module, or add one with @, for a brief.",
 				"buildUnavailable": "Build mode isn't available here.",
 				"translatePrompt": "Translate your last answer into {{language}}.",
 				"translatePrefill": "Translate into {{language}}:",
 				"this": {
+					"task": "this task",
 					"page": "this page",
 					"cycle": "this cycle",
 					"module": "this module",
@@ -15984,7 +16038,8 @@
 				"retry": "Try again",
 				"empty": "AI returned nothing. Try again or rephrase.",
 				"note": "AI can make mistakes. Review before using.",
-				"incomplete": "The draft stopped before it finished. Review it or try again."
+				"incomplete": "The draft stopped before it finished. Review it or try again.",
+				"tooLong": "This text is too long for AI in one go. Pick a shorter part of it."
 			},
 			"summary": {
 				"button": "Summarize",
@@ -16075,6 +16130,7 @@
 		},
 		"errors": {
 			"AI_DISABLED": "AI is turned off here.",
+			"APP_DISABLED": "This module was turned off for the workspace.",
 			"AI_NOT_CONFIGURED": "AI isn't set up correctly, or the AI provider account needs attention (for example, it's out of credit). Ask an admin to check the AI settings.",
 			"AI_ROUTE_BLOCKED": "This data can't be sent to an AI model under your privacy settings.",
 			"AI_BUDGET_EXCEEDED": "The AI limit has been reached. Try again later or ask an admin to raise it.",
@@ -16161,7 +16217,7 @@
 			"tokens": "Tokens",
 			"tokensSplit": "{{input}} in · {{output}} out",
 			"cost": "Cost",
-			"costHint": "By list price; local models count as $0.",
+			"costHint": "By list price. Models without a known price count as $0.",
 			"day": "Day",
 			"byDay": "Calls per day",
 			"byFeature": "By feature",
@@ -16293,6 +16349,7 @@
 			"limitsDescription": "Spent this month: {{spent}}. Requests stop when a limit is reached.",
 			"monthlyCap": "Monthly budget (USD)",
 			"monthlyCapHint": "By list price, for the whole workspace. Leave empty for no limit.",
+			"monthlyCapUnpriced": "Margaya does not know the price of {{model}}, so its requests count as $0 and this budget cannot stop them. Use the daily tokens per person instead.",
 			"dailyTokens": "Daily tokens per person",
 			"dailyTokensHint": "Input and output tokens each person may use per day (UTC). Leave empty for no limit.",
 			"noLimit": "No limit",
@@ -16389,7 +16446,7 @@
 			"notOffered": "Not offered by this server",
 			"nothingOffered": "This server offers nothing to choose from yet.",
 			"chooseOne": "Tick at least one, or turn the limit off.",
-			"allowScope": "Speech-to-text and web search use their own services and are not covered by these lists.",
+			"allowScope": "Speech to text follows these lists too: while its model isn't ticked, there is no microphone in the chat. Web search uses its own service and is not covered.",
 			"retentionTitle": "How long AI data is kept",
 			"retentionDescription": "Leave a field empty to keep the data. A clean-up runs every hour and removes what is older than the days you set.",
 			"runDays": "Agent runs",
@@ -16456,7 +16513,7 @@
 				"providerDefault": "Workspace default",
 				"providerLocal": "Local model only",
 				"budget": "Monthly budget (USD)",
-				"budgetHint": "Runs stop once this month's spend reaches it. Leave empty for no agent limit; workspace limits still apply.",
+				"budgetHint": "Runs stop once this month's spend reaches it. Models without a known price count as $0. Leave empty for no agent limit; workspace limits still apply.",
 				"projects": "Projects",
 				"projectsAll": "All projects its role can reach",
 				"projectsSome": "Only these projects",
@@ -16655,6 +16712,7 @@
 				"filterStatus": "Filter by status",
 				"approvalsTitle": "Waiting for you",
 				"selectRun": "Select a run to see its steps and changes.",
+				"backToRuns": "Back to the runs",
 				"runMissing": "This run isn't available.",
 				"deletedAgent": "Deleted agent",
 				"deletedAgents": "Deleted agents",
@@ -17502,8 +17560,10 @@
 				"choose": "Choose a file or drop it here",
 				"limits": "PDF, PNG, JPEG or WebP, up to 20 MB. The first 10 pages are read.",
 				"reading": "Reading the document…",
+				"readingPart": "Reading the document, part {{part}} of {{total}}…",
 				"readFailed": "The document couldn't be read. Try again from its page.",
 				"uploadFailed": "The file couldn't be uploaded.",
+				"tooLarge": "The file is larger than 20 MB.",
 				"unfinished": "Not finished yet",
 				"remove": "Remove {{name}}",
 				"cancel": "Close"
@@ -17563,6 +17623,8 @@
 				"printed": "Printed: {{text}}",
 				"fixFields": "Fix the marked fields first.",
 				"missing": "Choose who it is from and keep at least one line.",
+				"missingLots": "Choose who it is from and at least one lot.",
+				"missingSite": "Choose where the goods came in and keep at least one line.",
 				"created": "Draft made",
 				"createFailed": "The draft couldn't be made.",
 				"notRead": "This document hasn't been read yet.",
@@ -17584,6 +17646,12 @@
 				"customer_order": "Create order draft",
 				"certificate": "File on lots",
 				"packing_slip": "Create receipt draft"
+			},
+			"leave": {
+				"title": "Leave without making the draft?",
+				"description": "What you changed on this document will be lost. The document itself stays under “Not finished yet”.",
+				"stay": "Keep editing",
+				"leave": "Leave"
 			},
 			"done": {
 				"title": "Draft made",
@@ -17610,6 +17678,7 @@
 			},
 			"problem": {
 				"number": "Enter a number like 1234.50",
+				"positive": "Enter a number above 0",
 				"date": "Enter a date",
 				"days": "Enter whole days",
 				"currency": "Enter a three-letter code like EUR"
@@ -17624,7 +17693,8 @@
 				"tax_total": "Tax",
 				"total": "Total",
 				"differs": "Differs:",
-				"check": "A printed total differs from the lines. Check the quantities and prices.",
+				"check": "A printed total differs from the lines. Check the quantities, prices and tax.",
+				"noTaxCode": "The bill gets no tax for {{rates}}: Purchasing has no single tax code with that rate. Add one in its settings, or set the tax on the bill.",
 				"lineDiffers": "Quantity × price is {{computed}}, not the printed amount."
 			},
 			"field": {
@@ -28674,6 +28744,12 @@
 		}
 	},
 	"records": {
+		"editConflict": {
+			"merged": "Someone else changed this while you had it open. Their changes are in the form now, beside yours. Check it and save again.",
+			"clash": "Someone else changed the same fields while you had this open. Yours are still in the form; theirs: {{values}}. Check it and save again.",
+			"clashPlain": "Someone else changed the same fields while you had this open. Yours are still in the form. Check it and save again.",
+			"replaced": "Someone else had changed this meanwhile. Your text replaced: {{value}}"
+		},
 		"cad": {
 			"saveImage": "Save image"
 		},
@@ -28801,6 +28877,7 @@
 			"next": "Next counter",
 			"nextHint": "The counter can only move up.",
 			"nextTooLow": "The counter can't go below {{next}}: those numbers may already be in use.",
+			"nextTooHigh": "The counter can have at most 12 digits.",
 			"badTemplate": "Use only the listed tokens, and no other braces.",
 			"preview": "Example:",
 			"save": "Save",
@@ -29415,7 +29492,9 @@
 			"expenseBlocked": "This would take {{project}} over its expense budget. Raise the budget first.",
 			"material": "This takes {{project}} over its material budget.",
 			"materialBlocked": "This would take {{project}} over its material budget. Raise the budget first.",
-			"accepted": "Released over the project's budget"
+			"accepted": "Released over the project's budget",
+			"notChecked": "There is no exchange rate for {{currency}}, so the budget of {{project}} was not checked. Add the rate in Costing to have it checked.",
+			"acceptedNotChecked": "Released without a check of the project's budget"
 		},
 		"audit": {
 			"category": "Finance",
@@ -31497,6 +31576,8 @@
 			"operationOptional": "Operation (optional)",
 			"wholeItem": "The whole item",
 			"missingTitle": "Not found",
+			"noAccessTitle": "You can't open this",
+			"noAccessDescription": "Your role does not include this part of Quality. Ask a workspace admin if you need it.",
 			"missingDescription": "It was deleted, or you can't see it."
 		},
 		"documents": {
@@ -36007,6 +36088,7 @@
 				"itemNeedsLots": "{{item}} is tracked by batch or serial number. Turn on the Lots module to move it.",
 				"documentEmpty": "Add at least one line first.",
 				"postingDateFuture": "The date is in the future.",
+				"postingDateOld": "The date is more than a year ago. Check the year.",
 				"siteArchived": "{{site}} is archived and takes no new stock.",
 				"sameBin": "{{item}}: choose two different locations.",
 				"reasonMissing": "{{item}}: choose a reason.",
@@ -37863,6 +37945,7 @@
 				"promisedDate": "Arrives on",
 				"perLine": "Some lines arrive on another day",
 				"linePromised": "Arrival of {{line}}",
+				"tooEarly": "Choose a day from {{date}} on, when the order was placed.",
 				"confirmNote": "Note to the buyer (optional)",
 				"confirm": "Confirm order",
 				"confirmAgain": "Send new dates",
@@ -39733,6 +39816,12 @@
 				"files": "Files",
 				"history": "History"
 			},
+			"finalInspection": {
+				"label": "Final inspection",
+				"openTitle": "The final inspection is still open",
+				"openDescription": "The finished goods wait until somebody accepts or rejects {{lot}}, also when the order is closed.",
+				"open": "Open the inspection"
+			},
 			"newMethod": {
 				"title": "The item has a newer method",
 				"description": "This order still uses the method it was created with. Version {{version}} is the current one."
@@ -39747,6 +39836,7 @@
 				"operationsRunning": "Someone is still working on this order. Their timers stop.",
 				"completeShort": "Only {{completed}} of {{quantity}} are done.",
 				"outputNotReceived": "{{quantity}} finished pieces are not in stock yet.",
+				"finalInspectionOpen": "The final inspection {{lot}} is still open. The finished goods wait for it, also after the order is closed.",
 				"materialStillOut": "Material given to this order is not used up or returned.",
 				"materialNotIssued_one": "One material has less issued than the finished pieces used. It can't be issued any more once the order is closed.",
 				"materialNotIssued_other": "{{count}} materials have less issued than the finished pieces used. They can't be issued any more once the order is closed.",
@@ -40148,6 +40238,8 @@
 			"noMatchDescription": "Try other words or clear the filters.",
 			"back": "Back to instructions",
 			"missingTitle": "Instruction not found",
+			"noAccessTitle": "You can't open instructions",
+			"noAccessDescription": "Your role does not include work instructions. Ask a workspace admin if you need them.",
 			"missingDescription": "It was deleted, or you can't see it.",
 			"status": {
 				"draft": "Draft",
@@ -40249,6 +40341,7 @@
 				"photoAlt": "Picture for {{title}}",
 				"notPublished": "This is the draft. People still follow version {{version}}.",
 				"notPublishedYet": "This is a draft. Publish it so people can follow it.",
+				"noneInUse": "This instruction is not in use yet. Its steps show here once a version is published.",
 				"oldVersion": "This version was replaced. Version {{version}} is in use.",
 				"limit": "That is the most steps an instruction can have.",
 				"archivedNotice": "This instruction is archived. New work cannot use it. Orders released before keep it."
@@ -40584,6 +40677,8 @@
 				"unitReported": "{{number}} is reported good here already.",
 				"reasonRequired": "Say why: choose a reason or write a note.",
 				"tooMany": "That makes {{good}} good, and {{target}} are planned.",
+				"tooMuchScrap": "That makes {{scrapped}} scrapped, and only {{target}} are planned.",
+				"moreThanPassedOn": "That makes {{used}} here, and the operation before passed on only {{arrived}}.",
 				"alreadyReceived": "{{received}} of it is in stock already.",
 				"nothingReported": "Nothing is reported yet.",
 				"short": "{{short}} short of {{target}}.",
@@ -43332,6 +43427,7 @@
 			"problems": {
 				"lineDecided": "Line {{line}} is decided already. Take the decision back to change it.",
 				"overAuthorized": "Line {{line}}: {{authorized}} may come back, and you enter {{received}}.",
+				"lotUnknown": "{{item}} never had the batch or serial number {{lot}} here. Check it on the goods. If you go on, it becomes a new one.",
 				"overShipped": "{{item}}: {{shipped}} went out on the order, and {{asked}} would come back.",
 				"binMissing": "{{item}} needs a location. Choose one, or set an inspection location for the site.",
 				"binAvailable": "{{item}}: {{bin}} is a normal stock location. Choose a location for goods on hold.",
@@ -44457,6 +44553,7 @@
 				"hours": "Running hours",
 				"last": "Last reading: {{hours}}",
 				"lower": "Lower than the last reading ({{hours}}).",
+				"correction": "The last reading was wrong, or the counter was replaced",
 				"save": "Save reading"
 			},
 			"history": {
@@ -47091,6 +47188,7 @@
 			"hint_other": "At least {{count}} characters.",
 			"tooShort_one": "Use at least {{count}} character.",
 			"tooShort_other": "Use at least {{count}} characters.",
+			"tooCommon": "This password is too easy to guess. Choose another one.",
 			"mismatch": "The passwords don't match.",
 			"submit": "Save and open the portal",
 			"gone": "This invite link doesn't work any more. Ask for a new one."

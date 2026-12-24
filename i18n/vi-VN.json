@@ -140,6 +140,10 @@
 				"title": "Không thể làm mới.",
 				"description": "Những gì bạn đang thấy có thể đã cũ.",
 				"retry": "Thử lại"
+			},
+			"noAccess": {
+				"title": "Bạn không thể mở nội dung này",
+				"description": "Vai trò của bạn không cho phép xem nội dung này. Hãy hỏi quản trị viên không gian làm việc nếu bạn cần."
 			}
 		},
 		"error": {
@@ -3981,7 +3985,9 @@
 			"saveButton": "Lưu",
 			"cancelButton": "Hủy",
 			"updateSuccess": "Đã cập nhật trường tùy chỉnh.",
-			"updateError": "Không thể cập nhật trường tùy chỉnh."
+			"updateError": "Không thể cập nhật trường tùy chỉnh.",
+			"deleteConfirmTitle": "Xóa trường {{name}}?",
+			"deleteConfirmDescription": "Giá trị của trường này sẽ bị gỡ khỏi mọi công việc trong dự án. Không thể hoàn tác thao tác này."
 		},
 		"githubIntegration": {
 			"validation": {
@@ -5681,7 +5687,9 @@
 			"on": "trên {{device}}",
 			"lock": "Đổi người",
 			"lockLabel": "Đổi người và khóa thiết bị này",
-			"lockingSoon_other": "Khóa sau {{count}} giây"
+			"lockingSoon_other": "Khóa sau {{count}} giây",
+			"lockedTitle": "Thiết bị này đang khóa",
+			"lockedOffline": "Không có kết nối. Danh sách tên để chọn sẽ hiện lại ngay khi có kết nối."
 		},
 		"sharedDeviceSetup": {
 			"title": "Thiết lập thiết bị dùng chung",
@@ -6561,7 +6569,8 @@
 			"maximize": "Phóng to",
 			"restore": "Khôi phục",
 			"close": "Đóng"
-		}
+		},
+		"skipToContent": "Chuyển đến nội dung"
 	},
 	"notifications": {
 		"title": "Thông báo",
@@ -7599,7 +7608,29 @@
 			"saveError": {
 				"title": "Tiêu đề của bạn chưa được lưu. Nội dung vẫn còn trong ô nhập nên bạn có thể thử lại.",
 				"description": "Mô tả của bạn chưa được lưu. Nội dung vẫn còn trong trình soạn thảo nên bạn có thể thử lại.",
-				"retry": "Thử lại"
+				"retry": "Thử lại",
+				"offline": "Bạn đang ngoại tuyến. Mô tả sẽ được lưu khi có kết nối trở lại, vì vậy hãy giữ cửa sổ này mở."
+			},
+			"conflict": {
+				"title": "{{name}} đã thay đổi mô tả này trong lúc bạn viết",
+				"titleOwn": "Bạn đã thay đổi mô tả này ở một cửa sổ khác",
+				"titleUnknown": "Mô tả này đã bị thay đổi trong lúc bạn viết",
+				"body": "Nội dung của bạn chưa được lưu. Hãy chọn bản muốn giữ. Nếu bạn giữ bản của mình, bản kia vẫn còn trong lịch sử.",
+				"seeBoth": "Xem cả hai",
+				"keepMine": "Giữ bản của tôi",
+				"takeTheirs": "Lấy bản kia",
+				"compareTitle": "Hai phiên bản của mô tả này",
+				"mine": "Nội dung của bạn",
+				"notSaved": "Chưa lưu",
+				"theirs": "Nội dung của {{name}}",
+				"saved": "Nội dung đã lưu",
+				"empty": "Không có nội dung",
+				"copyMine": "Sao chép nội dung của tôi",
+				"copied": "Đã sao chép nội dung",
+				"copyError": "Không thể sao chép nội dung",
+				"putAside": "Nội dung của bạn đã được để sang một bên. Bạn vẫn có thể lấy lại.",
+				"elsewhere": "Người khác đã thay đổi mô tả của “{{title}}”. Bản của bạn chưa được lưu.",
+				"open": "Mở công việc"
 			}
 		},
 		"entity": {
@@ -8696,7 +8727,8 @@
 			"noResultsDescription": "Hãy thử điều chỉnh từ khóa tìm kiếm hoặc tìm nội dung khác",
 			"startTitle": "Bắt đầu tìm kiếm",
 			"startDescription": "Nhập từ khóa để tìm công việc trong tất cả dự án",
-			"browseAll": "Xem tất cả công việc"
+			"browseAll": "Xem tất cả công việc",
+			"firstResults": "Đang hiển thị {{limit}} kết quả đầu tiên. Hãy thêm từ để thu hẹp."
 		},
 		"create": {
 			"pageTitle": "Tạo không gian làm việc",
@@ -13285,7 +13317,8 @@
 			"tooLarge": "Trang này quá lớn để tiếp tục đồng bộ. Hãy sao chép các thay đổi gần đây của bạn rồi tải lại.",
 			"reload": "Tải lại",
 			"storedCopy": "Đang hiển thị phiên bản đã lưu gần nhất. Chỉnh sửa trực tiếp sẽ tiếp tục khi có lại kết nối.",
-			"retry": "Thử lại"
+			"retry": "Thử lại",
+			"lockedForYou": "Trang này đã bị khóa. Chủ sở hữu trang hoặc quản trị viên có thể mở khóa."
 		},
 		"sync": {
 			"saved": "Đã lưu",
@@ -13463,7 +13496,8 @@
 				"rename": "Đổi tên",
 				"duplicate": "Nhân bản",
 				"delete": "Xóa chế độ xem",
-				"copyName": "Bản sao của {{name}}"
+				"copyName": "Bản sao của {{name}}",
+				"deleted": "Đã xóa chế độ xem {{name}}"
 			},
 			"numberFormat": {
 				"label": "Định dạng số",
@@ -13599,7 +13633,9 @@
 				"delete": "Xóa thuộc tính",
 				"add": "Thêm thuộc tính",
 				"menu": "Tùy chọn {{name}}",
-				"resize": "Đổi kích thước {{name}}"
+				"resize": "Đổi kích thước {{name}}",
+				"deleted": "Đã xóa thuộc tính {{name}}",
+				"valuesLost_other": "{{count}} giá trị không thể hiển thị dưới dạng {{type}} và đã bị xóa."
 			},
 			"options": {
 				"add": "Thêm tùy chọn",
@@ -13609,7 +13645,8 @@
 				"name": "Tên tùy chọn",
 				"color": "Màu",
 				"delete": "Xóa",
-				"done": "Xong"
+				"done": "Xong",
+				"deleted": "Đã xóa tùy chọn {{name}}"
 			},
 			"cell": {
 				"edit": "Sửa ô",
@@ -13619,7 +13656,8 @@
 				"noPeople": "Không có ai khớp.",
 				"removeValue": "Gỡ {{value}}",
 				"clearDate": "Xóa ngày",
-				"empty": "Trống"
+				"empty": "Trống",
+				"notANumber": "“{{text}}” không phải là số nên giá trị cũ được giữ nguyên."
 			},
 			"row": {
 				"add": "Hàng mới",
@@ -13639,7 +13677,8 @@
 				"nameLabel": "Tên hàng",
 				"namePlaceholder": "Nhập tên",
 				"rename": "Đổi tên",
-				"openOrRename": "Nhấp để mở, nhấp đúp để đổi tên"
+				"openOrRename": "Nhấp để mở, nhấp đúp để đổi tên",
+				"deleted": "Đã xóa hàng"
 			},
 			"kanban": {
 				"card": "Thẻ",
@@ -13665,7 +13704,9 @@
 				"undatedHelp": "Mở một hàng để gán ngày cho nó",
 				"showDay": "Hiển thị {{date}}",
 				"addOnDay": "Hàng mới",
-				"nothingOnDay": "Không có gì trong ngày này."
+				"nothingOnDay": "Không có gì trong ngày này.",
+				"more_other": "Hiện thêm {{count}}",
+				"fewer": "Ẩn bớt"
 			},
 			"titleHint": "Nhấp để đổi tên",
 			"rowPage": {
@@ -13677,7 +13718,8 @@
 				"menu": "Tùy chọn cơ sở dữ liệu",
 				"delete": "Xóa cơ sở dữ liệu",
 				"deleted": "Đã xóa cơ sở dữ liệu"
-			}
+			},
+			"full": "Một cơ sở dữ liệu chứa tối đa {{limit}} hàng. Hãy xóa bớt hoặc tạo một cơ sở dữ liệu khác."
 		},
 		"tags": {
 			"label": "Thẻ",
@@ -13757,7 +13799,8 @@
 				"noPeople": "Không có thành viên nào để chọn.",
 				"projects": "Trong các dự án",
 				"noProjects": "Chưa có dự án nào bật Trang.",
-				"updated": "Cập nhật"
+				"updated": "Cập nhật",
+				"gone": "Không còn khả dụng"
 			},
 			"updated": {
 				"any": "Mọi thời điểm",
@@ -14157,7 +14200,9 @@
 			"storedCopy": "Không thể kết nối tới bảng trực tiếp. Đang hiển thị bản sao đã lưu gần nhất ở chế độ chỉ đọc.",
 			"retry": "Thử lại",
 			"tooLarge": "Bảng này quá lớn nên không thể lưu thêm thay đổi.",
-			"reload": "Tải lại"
+			"reload": "Tải lại",
+			"lockedForYou": "Bảng này đã bị khóa. Chủ sở hữu bảng hoặc quản trị viên có thể mở khóa.",
+			"lockedByForYou": "{{name}} đã khóa bảng này. Chủ sở hữu bảng hoặc quản trị viên có thể mở khóa."
 		},
 		"collab": {
 			"offlineRejected": {
@@ -15294,7 +15339,9 @@
 					"loadError": "Không thể tải lượt chạy này.",
 					"inProgress": "Đang chạy"
 				},
-				"noneReady": "Chưa có gì để áp dụng. Hãy sửa hoặc xóa các thay đổi bị đánh dấu, hoặc hỏi lại."
+				"noneReady": "Chưa có gì để áp dụng. Hãy sửa hoặc xóa các thay đổi bị đánh dấu, hoặc hỏi lại.",
+				"confirmedElsewhere": "Kế hoạch này đã được xác nhận ở một thẻ khác.",
+				"interrupted": "Trang đã được tải lại trong khi các thay đổi đang được thực hiện. Một số thay đổi có thể đã xong: hãy kiểm tra trước khi yêu cầu lại."
 			},
 			"context": {
 				"title": "Ngữ cảnh ({{count}})",
@@ -15491,7 +15538,8 @@
 				"importHint": "Cuộc trò chuyện được lưu trong trình duyệt này: {{total}}",
 				"import": "Nhập",
 				"imported": "Đã nhập cuộc trò chuyện: {{total}}",
-				"openError": "Không thể mở cuộc trò chuyện."
+				"openError": "Không thể mở cuộc trò chuyện.",
+				"deleted": "Đã xóa cuộc trò chuyện"
 			},
 			"chartLabel": "Biểu đồ: {{title}}",
 			"chartLoading": "Đang vẽ biểu đồ…",
@@ -15546,7 +15594,8 @@
 				"type": "Không thể đính kèm {{name}}. Hãy dùng hình ảnh (PNG, JPEG, WebP, GIF) hoặc tệp văn bản, Markdown hay CSV.",
 				"size": "Không thể thêm {{name}}: tổng dung lượng tệp đính kèm tối đa là 5 MB.",
 				"count": "Chỉ đính kèm tối đa 3 tệp.",
-				"readError": "Không thể đọc tệp."
+				"readError": "Không thể đọc tệp.",
+				"empty": "{{name}} trống."
 			},
 			"voice": {
 				"start": "Đọc chính tả",
@@ -15558,7 +15607,7 @@
 				"unavailable": "Không có micrô nào khả dụng. Hãy kết nối một micrô hoặc đóng các ứng dụng khác đang dùng nó.",
 				"discard": "Bỏ",
 				"empty": "Không nghe thấy gì. Hãy thử lại gần micrô hơn một chút.",
-				"blocked": "Nhập bằng giọng nói đang tắt vì bật “Chế độ chỉ cục bộ”: bản ghi âm không được gửi đến dịch vụ giọng nói trên đám mây. Quản trị viên có thể tắt mục này trong Cài đặt > Phiên bản > AI; nếu dữ liệu riêng tư được chuyển đến mô hình cục bộ, câu trả lời vẫn đến từ mô hình đó."
+				"blocked": "Nhập bằng giọng nói đang tắt ở đây: bản ghi âm không được gửi đến dịch vụ giọng nói của máy chủ này, do Chế độ chỉ cục bộ hoặc do danh sách nhà cung cấp và mô hình được phép. Quản trị viên có thể thay đổi điều này trong cài đặt AI."
 			},
 			"voiceMode": {
 				"start": "Chế độ giọng nói",
@@ -15605,7 +15654,7 @@
 			},
 			"commands": {
 				"summarize": "Tóm tắt",
-				"summarizeHint": "Dự án, chu kỳ hoặc trang đang xem",
+				"summarizeHint": "Công việc, trang, chu kỳ hoặc dự án đang xem",
 				"chart": "Biểu đồ",
 				"chartHint": "Vẽ biểu đồ từ dữ liệu của bạn",
 				"chartPrefill": "Biểu đồ",
@@ -15620,7 +15669,7 @@
 				"skill": "Kỹ năng đã lưu",
 				"summarizeTurn": "Tóm tắt {{name}}",
 				"briefTurn": "Báo cáo về {{name}}",
-				"summarizeNeedsScope": "Hãy mở một dự án, chu kỳ hoặc trang, hoặc thêm bằng @, để tóm tắt.",
+				"summarizeNeedsScope": "Hãy mở một công việc, trang, chu kỳ hoặc dự án, hoặc thêm bằng @, để tóm tắt.",
 				"briefNeedsScope": "Hãy mở một dự án, chu kỳ hoặc mô-đun, hoặc thêm bằng @, để tạo báo cáo.",
 				"buildUnavailable": "Chế độ Xây dựng không khả dụng ở đây.",
 				"translatePrompt": "Dịch câu trả lời gần nhất của bạn sang {{language}}.",
@@ -15629,7 +15678,8 @@
 					"page": "trang này",
 					"cycle": "chu kỳ này",
 					"module": "mô-đun này",
-					"project": "dự án này"
+					"project": "dự án này",
+					"task": "công việc này"
 				}
 			},
 			"conversation": {
@@ -15650,7 +15700,9 @@
 				"saved": "Đã lưu thành trang",
 				"open": "Mở trang",
 				"error": "Không thể lưu trang"
-			}
+			},
+			"openItemHint": "Đang mở trên màn hình của bạn. Mục này được gửi kèm câu hỏi.",
+			"atLimit": "Tin nhắn đã đạt độ dài tối đa ({{max}} ký tự). Phần sau đó đã bị bỏ."
 		},
 		"writing": {
 			"aiButton": "AI",
@@ -15697,7 +15749,8 @@
 				"retry": "Thử lại",
 				"empty": "AI không trả về gì. Hãy thử lại hoặc diễn đạt khác.",
 				"note": "AI có thể mắc lỗi. Hãy kiểm tra trước khi dùng.",
-				"incomplete": "Bản nháp đã dừng trước khi hoàn tất. Hãy xem lại hoặc thử lại."
+				"incomplete": "Bản nháp đã dừng trước khi hoàn tất. Hãy xem lại hoặc thử lại.",
+				"tooLong": "Văn bản này quá dài để AI xử lý trong một lần. Hãy chọn một phần ngắn hơn."
 			},
 			"summary": {
 				"button": "Tóm tắt",
@@ -15795,7 +15848,8 @@
 			"AI_REFUSED": "Mô hình AI đã từ chối yêu cầu này.",
 			"AI_PROVIDER_ERROR": "Dịch vụ AI không phản hồi. Hãy thử lại sau giây lát.",
 			"unknown": "Đã xảy ra lỗi với AI. Hãy thử lại.",
-			"AI_HISTORY_OFF": "Không gian làm việc này không lưu các cuộc trò chuyện AI trên máy chủ. Lịch sử của bạn vẫn ở trong trình duyệt này."
+			"AI_HISTORY_OFF": "Không gian làm việc này không lưu các cuộc trò chuyện AI trên máy chủ. Lịch sử của bạn vẫn ở trong trình duyệt này.",
+			"APP_DISABLED": "Mô-đun này đã bị tắt trong không gian làm việc."
 		},
 		"features": {
 			"connection_test": "Kiểm tra kết nối",
@@ -15873,7 +15927,7 @@
 			"tokens": "Token",
 			"tokensSplit": "{{input}} vào · {{output}} ra",
 			"cost": "Chi phí",
-			"costHint": "Theo giá niêm yết; mô hình cục bộ được tính là $0.",
+			"costHint": "Theo giá niêm yết. Mô hình chưa rõ giá được tính là $0.",
 			"day": "Ngày",
 			"byDay": "Lệnh gọi mỗi ngày",
 			"byFeature": "Theo tính năng",
@@ -16067,7 +16121,8 @@
 			"allowAutopilotHint": "Chế độ Xây dựng có thể áp dụng thay đổi mà không cần xác nhận. Mọi thay đổi vẫn được ghi lại và có thể hoàn tác.",
 			"storesPrompts": "Đang lưu prompt",
 			"appsTitle": "AI trong các mô-đun",
-			"appsDescription": "Chọn nơi AI được phép hỗ trợ. Khi một mô-đun bị tắt ở đây, các nút AI của nó bị ẩn và AI không còn đọc bản ghi của nó nữa."
+			"appsDescription": "Chọn nơi AI được phép hỗ trợ. Khi một mô-đun bị tắt ở đây, các nút AI của nó bị ẩn và AI không còn đọc bản ghi của nó nữa.",
+			"monthlyCapUnpriced": "Margaya không biết giá của {{model}}, nên các yêu cầu đến mô hình này được tính là $0 và ngân sách này không thể chặn chúng. Hãy dùng giới hạn token mỗi ngày cho mỗi người."
 		},
 		"governance": {
 			"navLabel": "Quản trị AI",
@@ -16101,7 +16156,7 @@
 			"notOffered": "Máy chủ này không cung cấp",
 			"nothingOffered": "Máy chủ này chưa cung cấp gì để chọn.",
 			"chooseOne": "Hãy đánh dấu ít nhất một mục, hoặc tắt giới hạn.",
-			"allowScope": "Chuyển giọng nói thành văn bản và tìm kiếm web dùng dịch vụ riêng và không thuộc phạm vi các danh sách này.",
+			"allowScope": "Chuyển giọng nói thành văn bản cũng tuân theo các danh sách này: khi mô hình của tính năng đó chưa được đánh dấu, khung trò chuyện sẽ không có micrô. Tìm kiếm web dùng dịch vụ riêng và không thuộc phạm vi này.",
 			"retentionTitle": "Dữ liệu AI được lưu trong bao lâu",
 			"retentionDescription": "Để trống một ô để giữ dữ liệu. Việc dọn dẹp chạy mỗi giờ và xóa những gì cũ hơn số ngày bạn đặt.",
 			"runDays": "Lượt chạy của tác tử",
@@ -16168,7 +16223,7 @@
 				"providerDefault": "Mặc định của không gian làm việc",
 				"providerLocal": "Chỉ mô hình cục bộ",
 				"budget": "Ngân sách hằng tháng (USD)",
-				"budgetHint": "Các lượt chạy sẽ dừng khi chi tiêu tháng này đạt mức này. Để trống nếu không giới hạn cho tác tử; giới hạn của không gian làm việc vẫn được áp dụng.",
+				"budgetHint": "Các lượt chạy sẽ dừng khi chi tiêu tháng này đạt mức này. Mô hình chưa rõ giá được tính là $0. Để trống nếu không giới hạn cho tác tử; giới hạn của không gian làm việc vẫn được áp dụng.",
 				"projects": "Dự án",
 				"projectsAll": "Mọi dự án mà vai trò của nó tiếp cận được",
 				"projectsSome": "Chỉ các dự án này",
@@ -16396,7 +16451,8 @@
 				"workedSeconds": "Đã làm việc {{count}} giây",
 				"workedMinutes": "Đã làm việc {{count}} phút",
 				"request": "Yêu cầu",
-				"selectRunTitle": "Xem các tác tử của bạn đã làm gì"
+				"selectRunTitle": "Xem các tác tử của bạn đã làm gì",
+				"backToRuns": "Quay lại các lượt chạy"
 			},
 			"connectors": {
 				"title": "Trình kết nối",
@@ -17193,7 +17249,9 @@
 				"uploadFailed": "Không tải lên được tệp.",
 				"unfinished": "Chưa hoàn tất",
 				"remove": "Xóa {{name}}",
-				"cancel": "Đóng"
+				"cancel": "Đóng",
+				"readingPart": "Đang đọc tài liệu, phần {{part}}/{{total}}…",
+				"tooLarge": "Tệp lớn hơn 20 MB."
 			},
 			"file": {
 				"action": "Đọc bằng AI",
@@ -17261,7 +17319,9 @@
 				"noAccessTitle": "Không có quyền truy cập",
 				"noAccessDescription": "Bạn không thể đọc tài liệu ở đây.",
 				"notFoundTitle": "Không tìm thấy tài liệu",
-				"notFoundDescription": "Tài liệu đã bị xóa hoặc do người khác tải lên."
+				"notFoundDescription": "Tài liệu đã bị xóa hoặc do người khác tải lên.",
+				"missingLots": "Chọn bên gửi và ít nhất một lô.",
+				"missingSite": "Chọn nơi nhận hàng và giữ lại ít nhất một dòng."
 			},
 			"create": {
 				"supplier_bill": "Tạo bản nháp hóa đơn",
@@ -17298,7 +17358,8 @@
 				"number": "Nhập một số như 1234.50",
 				"date": "Nhập ngày",
 				"days": "Nhập số ngày nguyên",
-				"currency": "Nhập mã ba chữ cái như EUR"
+				"currency": "Nhập mã ba chữ cái như EUR",
+				"positive": "Nhập một số lớn hơn 0"
 			},
 			"totals": {
 				"title": "Tổng cộng",
@@ -17310,8 +17371,9 @@
 				"tax_total": "Thuế",
 				"total": "Tổng",
 				"differs": "Chênh lệch:",
-				"check": "Một tổng in trên tài liệu khác với các dòng. Hãy kiểm tra số lượng và giá.",
-				"lineDiffers": "Số lượng × giá là {{computed}}, không phải số tiền in trên tài liệu."
+				"check": "Một tổng in trên tài liệu khác với các dòng. Hãy kiểm tra số lượng, giá và thuế.",
+				"lineDiffers": "Số lượng × giá là {{computed}}, không phải số tiền in trên tài liệu.",
+				"noTaxCode": "Hóa đơn sẽ không có thuế cho mức {{rates}}: Mua hàng không có đúng một mã thuế với thuế suất đó. Hãy thêm mã trong cài đặt Mua hàng, hoặc nhập thuế trên hóa đơn."
 			},
 			"field": {
 				"party_name": "Tên trên tài liệu",
@@ -17350,6 +17412,12 @@
 				"note": "Ghi chú",
 				"discount_percent": "Chiết khấu %",
 				"lot_number": "Số lô"
+			},
+			"leave": {
+				"title": "Rời đi mà không tạo bản nháp?",
+				"description": "Những gì bạn đã thay đổi trên tài liệu này sẽ bị mất. Bản thân tài liệu vẫn nằm trong mục “Chưa hoàn tất”.",
+				"stay": "Tiếp tục chỉnh sửa",
+				"leave": "Rời đi"
 			}
 		}
 	},
@@ -28456,7 +28524,8 @@
 				"supplier_return": "Trả hàng nhà cung cấp",
 				"tool": "Dụng cụ",
 				"supplier_credit": "Phiếu ghi có từ nhà cung cấp"
-			}
+			},
+			"nextTooHigh": "Bộ đếm có tối đa 12 chữ số."
 		},
 		"page": {
 			"properties": "Thuộc tính",
@@ -28629,6 +28698,12 @@
 				"owner": "Người phụ trách",
 				"updated": "Cập nhật"
 			}
+		},
+		"editConflict": {
+			"merged": "Người khác đã thay đổi mục này trong lúc bạn đang mở. Thay đổi của họ hiện đã có trong biểu mẫu, bên cạnh thay đổi của bạn. Hãy kiểm tra rồi lưu lại.",
+			"clash": "Người khác đã thay đổi cùng các trường này trong lúc bạn đang mở. Giá trị của bạn vẫn còn trong biểu mẫu; giá trị của họ: {{values}}. Hãy kiểm tra rồi lưu lại.",
+			"clashPlain": "Người khác đã thay đổi cùng các trường này trong lúc bạn đang mở. Giá trị của bạn vẫn còn trong biểu mẫu. Hãy kiểm tra rồi lưu lại.",
+			"replaced": "Trong lúc đó, người khác đã thay đổi mục này. Nội dung của bạn đã thay thế: {{value}}"
 		}
 	},
 	"costing": {
@@ -29014,7 +29089,9 @@
 			"expenseBlocked": "Khoản này sẽ làm {{project}} vượt ngân sách khoản chi. Hãy tăng ngân sách trước.",
 			"material": "Khoản này làm {{project}} vượt ngân sách vật tư.",
 			"materialBlocked": "Khoản này sẽ làm {{project}} vượt ngân sách vật tư. Hãy tăng ngân sách trước.",
-			"accepted": "Đã phát hành dù vượt ngân sách dự án"
+			"accepted": "Đã phát hành dù vượt ngân sách dự án",
+			"notChecked": "Chưa có tỷ giá cho {{currency}} nên ngân sách của {{project}} chưa được kiểm tra. Hãy thêm tỷ giá trong Chi phí để ngân sách được kiểm tra.",
+			"acceptedNotChecked": "Đã phát hành mà không kiểm tra ngân sách dự án"
 		},
 		"audit": {
 			"category": "Tài chính",
@@ -31057,7 +31134,9 @@
 			"operationOptional": "Công đoạn (không bắt buộc)",
 			"wholeItem": "Toàn bộ mặt hàng",
 			"missingTitle": "Không tìm thấy",
-			"missingDescription": "Mục này đã bị xóa, hoặc bạn không thể xem."
+			"missingDescription": "Mục này đã bị xóa, hoặc bạn không thể xem.",
+			"noAccessTitle": "Bạn không thể mở nội dung này",
+			"noAccessDescription": "Vai trò của bạn không bao gồm phần này của Chất lượng. Hãy hỏi quản trị viên không gian làm việc nếu bạn cần."
 		},
 		"documents": {
 			"search": "Tìm tài liệu",
@@ -35497,7 +35576,8 @@
 				"lotExpiryMissing": "{{item}}: hãy nhập ngày hết hạn.",
 				"lotExpiresBeforeMade": "{{item}} có ngày hết hạn trước ngày sản xuất.",
 				"lotPropertyMissing": "{{item}}: hãy nhập “{{property}}”.",
-				"lotPropertyInvalid": "{{item}}: hãy kiểm tra “{{property}}”."
+				"lotPropertyInvalid": "{{item}}: hãy kiểm tra “{{property}}”.",
+				"postingDateOld": "Ngày này đã cách đây hơn một năm. Hãy kiểm tra lại năm."
 			},
 			"warnings": {
 				"negativeStock": "Tồn kho xuống dưới không.",
@@ -37274,7 +37354,8 @@
 				"confirmedPromise": "Đơn hàng sẽ đến vào ngày {{date}}.",
 				"closedNote": "Hiện không thể xác nhận đơn hàng này.",
 				"changed": "Đơn hàng đã thay đổi kể từ khi Quý vị mở trang này. Đây là nội dung hiện tại.",
-				"failed": "Chưa gửi được xác nhận. Vui lòng thử lại."
+				"failed": "Chưa gửi được xác nhận. Vui lòng thử lại.",
+				"tooEarly": "Chọn một ngày từ {{date}} trở đi, là ngày đặt hàng."
 			}
 		},
 		"requests": {
@@ -39121,7 +39202,8 @@
 				"costWrittenOff": "Chi phí đã bỏ vào lệnh này sẽ được xóa sổ.",
 				"recordMissing": "Hồ sơ sản xuất chưa được lập.",
 				"recordNotConfirmed": "Hồ sơ sản xuất chưa được xác nhận.",
-				"recordOutOfDate": "Hồ sơ sản xuất đã thay đổi sau khi được xác nhận."
+				"recordOutOfDate": "Hồ sơ sản xuất đã thay đổi sau khi được xác nhận.",
+				"finalInspectionOpen": "Lần kiểm tra cuối cùng {{lot}} vẫn chưa xong. Thành phẩm phải chờ kết quả, kể cả sau khi lệnh đã đóng."
 			},
 			"history": {
 				"methodCopied": "đã sao chép phiên bản {{version}} của phương pháp",
@@ -39412,6 +39494,12 @@
 				"softHint": "Kế hoạch có thể xong muộn hơn; lệnh sẽ hiển thị là trễ hạn.",
 				"hardHint": "Phải xong trước ngày đó, ví dụ một lần giao hàng đã hứa với khách hàng.",
 				"hardShort": "Cố định"
+			},
+			"finalInspection": {
+				"label": "Kiểm tra cuối cùng",
+				"openTitle": "Lần kiểm tra cuối cùng vẫn chưa xong",
+				"openDescription": "Thành phẩm phải chờ đến khi có người chấp nhận hoặc từ chối {{lot}}, kể cả khi lệnh đã đóng.",
+				"open": "Mở phần kiểm tra"
 			}
 		},
 		"settings": {
@@ -39603,7 +39691,8 @@
 				"notPublishedYet": "Đây là bản nháp. Hãy xuất bản để mọi người có thể làm theo.",
 				"oldVersion": "Phiên bản này đã được thay thế. Phiên bản {{version}} đang được dùng.",
 				"limit": "Đây là số bước tối đa của một hướng dẫn.",
-				"archivedNotice": "Hướng dẫn này đã được lưu trữ. Công việc mới không thể dùng. Các lệnh đã phát hành trước đó vẫn giữ hướng dẫn này."
+				"archivedNotice": "Hướng dẫn này đã được lưu trữ. Công việc mới không thể dùng. Các lệnh đã phát hành trước đó vẫn giữ hướng dẫn này.",
+				"noneInUse": "Hướng dẫn này chưa được sử dụng. Các bước sẽ hiện ở đây khi một phiên bản được xuất bản."
 			},
 			"stepDialog": {
 				"addTitle": "Thêm một bước",
@@ -39906,7 +39995,9 @@
 					"keep": "Giữ thứ tự của tôi",
 					"used": "Đã sắp xếp lại các bước"
 				}
-			}
+			},
+			"noAccessTitle": "Bạn không thể mở hướng dẫn",
+			"noAccessDescription": "Vai trò của bạn không bao gồm hướng dẫn công việc. Hãy hỏi quản trị viên không gian làm việc nếu bạn cần."
 		},
 		"floor": {
 			"timers": {
@@ -39949,7 +40040,9 @@
 				"inspectionLotOpen": "Cần quyết định lô kiểm tra {{number}} trước.",
 				"inspectionLotRejected": "Lô kiểm tra {{number}} đã bị từ chối.",
 				"inspectionLotMissing": "Công việc này phải được kiểm tra trước khi hoàn tất. Hãy bắt đầu công việc hoặc báo cáo số sản phẩm trước: khi đó phần kiểm tra sẽ được mở.",
-				"outside": "{{supplier}} làm việc này. Khi nhận hàng của đơn mua, số sản phẩm sẽ được báo cáo."
+				"outside": "{{supplier}} làm việc này. Khi nhận hàng của đơn mua, số sản phẩm sẽ được báo cáo.",
+				"tooMuchScrap": "Như vậy sẽ có {{scrapped}} phế phẩm, trong khi kế hoạch chỉ là {{target}}.",
+				"moreThanPassedOn": "Như vậy ở đây sẽ có {{used}}, trong khi công đoạn trước chỉ chuyển sang {{arrived}}."
 			},
 			"savedOnDevice": "Đã lưu trên thiết bị này. Dữ liệu sẽ được gửi khi bạn trực tuyến trở lại.",
 			"failed": "Thao tác không thành công. Hãy thử lại.",
@@ -42631,7 +42724,8 @@
 				"binMissing": "{{item}} cần một vị trí. Hãy chọn một vị trí, hoặc đặt vị trí kiểm tra cho địa điểm.",
 				"binAvailable": "{{item}}: {{bin}} là vị trí tồn kho thông thường. Hãy chọn vị trí dành cho hàng đang giữ lại.",
 				"tooLate": "{{line}} được trả lại sau {{days}} ngày; chỉ nhận trả hàng trong vòng {{limit}} ngày.",
-				"tooMany": "{{asked}} {{item}} được trả lại; chỉ nhận tối đa {{limit}}."
+				"tooMany": "{{asked}} {{item}} được trả lại; chỉ nhận tối đa {{limit}}.",
+				"lotUnknown": "{{item}} chưa từng có số lô hoặc số sê-ri {{lot}} ở đây. Hãy kiểm tra trên hàng. Nếu bạn tiếp tục, số này sẽ được thêm mới."
 			},
 			"actions": {
 				"create": "Phiếu trả hàng mới",
@@ -43739,7 +43833,8 @@
 				"hours": "Số giờ chạy",
 				"last": "Lần đọc trước: {{hours}}",
 				"lower": "Thấp hơn lần đọc trước ({{hours}}).",
-				"save": "Lưu chỉ số"
+				"save": "Lưu chỉ số",
+				"correction": "Lần đọc trước bị sai, hoặc đồng hồ đã được thay"
 			},
 			"history": {
 				"created": "đã thêm kế hoạch {{plan}}",
@@ -46338,7 +46433,8 @@
 			"tooShort_other": "Hãy dùng ít nhất {{count}} ký tự.",
 			"mismatch": "Mật khẩu không khớp.",
 			"submit": "Lưu và mở cổng",
-			"gone": "Liên kết mời này không còn hiệu lực. Hãy yêu cầu liên kết mới."
+			"gone": "Liên kết mời này không còn hiệu lực. Hãy yêu cầu liên kết mới.",
+			"tooCommon": "Mật khẩu này quá dễ đoán. Hãy chọn mật khẩu khác."
 		},
 		"home": {
 			"signedInAs": "Đã đăng nhập với tên {{name}}",

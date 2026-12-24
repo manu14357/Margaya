@@ -140,6 +140,10 @@
 				"title": "Tidak dapat menyegarkan data.",
 				"description": "Yang Anda lihat mungkin sudah usang.",
 				"retry": "Coba lagi"
+			},
+			"noAccess": {
+				"title": "Anda tidak dapat membuka ini",
+				"description": "Peran Anda tidak mencakup izin untuk melihatnya. Hubungi admin ruang kerja jika Anda memerlukannya."
 			}
 		},
 		"error": {
@@ -3981,7 +3985,9 @@
 			"saveButton": "Simpan",
 			"cancelButton": "Batal",
 			"updateSuccess": "Field kustom diperbarui.",
-			"updateError": "Gagal memperbarui field kustom."
+			"updateError": "Gagal memperbarui field kustom.",
+			"deleteConfirmTitle": "Hapus field {{name}}?",
+			"deleteConfirmDescription": "Nilainya akan dihapus dari semua tugas di proyek ini. Tindakan ini tidak dapat dibatalkan."
 		},
 		"githubIntegration": {
 			"validation": {
@@ -5681,7 +5687,9 @@
 			"on": "di {{device}}",
 			"lock": "Ganti orang",
 			"lockLabel": "Ganti orang dan kunci perangkat ini",
-			"lockingSoon_other": "Mengunci dalam {{count}} detik"
+			"lockingSoon_other": "Mengunci dalam {{count}} detik",
+			"lockedTitle": "Perangkat ini terkunci",
+			"lockedOffline": "Tidak ada koneksi. Nama-nama untuk dipilih akan muncul lagi begitu koneksi pulih."
 		},
 		"sharedDeviceSetup": {
 			"title": "Siapkan perangkat bersama",
@@ -6561,7 +6569,8 @@
 			"maximize": "Maksimalkan",
 			"restore": "Pulihkan",
 			"close": "Tutup"
-		}
+		},
+		"skipToContent": "Langsung ke konten"
 	},
 	"notifications": {
 		"title": "Notifikasi",
@@ -7599,7 +7608,29 @@
 			"saveError": {
 				"title": "Judul Anda tidak tersimpan. Judulnya masih ada di kolom, jadi Anda dapat mencoba lagi.",
 				"description": "Deskripsi Anda tidak tersimpan. Deskripsinya masih ada di editor, jadi Anda dapat mencoba lagi.",
-				"retry": "Coba lagi"
+				"retry": "Coba lagi",
+				"offline": "Anda sedang offline. Deskripsi Anda akan disimpan saat Anda kembali online, jadi biarkan jendela ini terbuka."
+			},
+			"conflict": {
+				"title": "{{name}} mengubah deskripsi ini saat Anda sedang menulis",
+				"titleOwn": "Anda mengubah deskripsi ini di jendela lain",
+				"titleUnknown": "Deskripsi ini diubah saat Anda sedang menulis",
+				"body": "Teks Anda belum disimpan. Pilih yang akan dipakai. Jika Anda mempertahankan teks Anda, teks yang lain tetap ada di riwayat.",
+				"seeBoth": "Lihat keduanya",
+				"keepMine": "Pakai milik saya",
+				"takeTheirs": "Pakai yang lain",
+				"compareTitle": "Dua versi deskripsi ini",
+				"mine": "Teks Anda",
+				"notSaved": "Belum disimpan",
+				"theirs": "Teks dari {{name}}",
+				"saved": "Teks yang tersimpan",
+				"empty": "Tidak ada teks",
+				"copyMine": "Salin teks saya",
+				"copied": "Teks disalin",
+				"copyError": "Teks tidak dapat disalin",
+				"putAside": "Teks Anda disisihkan. Anda masih dapat mengembalikannya.",
+				"elsewhere": "Orang lain mengubah deskripsi “{{title}}”. Deskripsi Anda belum disimpan.",
+				"open": "Buka tugas"
 			}
 		},
 		"entity": {
@@ -8696,7 +8727,8 @@
 			"noResultsDescription": "Coba sesuaikan kata pencarian atau cari hal lain",
 			"startTitle": "Mulai mencari",
 			"startDescription": "Masukkan kata pencarian untuk menemukan tugas di semua proyek",
-			"browseAll": "Jelajahi semua tugas"
+			"browseAll": "Jelajahi semua tugas",
+			"firstResults": "Menampilkan {{limit}} hasil pertama. Tambahkan satu kata untuk mempersempitnya."
 		},
 		"create": {
 			"pageTitle": "Buat ruang kerja",
@@ -13285,7 +13317,8 @@
 			"tooLarge": "Halaman ini terlalu besar untuk terus disinkronkan. Salin perubahan terbaru Anda, lalu muat ulang.",
 			"reload": "Muat ulang",
 			"storedCopy": "Menampilkan versi tersimpan terakhir. Pengeditan langsung dilanjutkan saat koneksi kembali.",
-			"retry": "Coba lagi"
+			"retry": "Coba lagi",
+			"lockedForYou": "Halaman ini terkunci. Pemiliknya atau admin dapat membuka kuncinya."
 		},
 		"sync": {
 			"saved": "Tersimpan",
@@ -13463,7 +13496,8 @@
 				"rename": "Ganti nama",
 				"duplicate": "Duplikat",
 				"delete": "Hapus tampilan",
-				"copyName": "Salinan {{name}}"
+				"copyName": "Salinan {{name}}",
+				"deleted": "Tampilan {{name}} dihapus"
 			},
 			"numberFormat": {
 				"label": "Format angka",
@@ -13599,7 +13633,9 @@
 				"delete": "Hapus properti",
 				"add": "Tambahkan properti",
 				"menu": "Opsi {{name}}",
-				"resize": "Ubah ukuran {{name}}"
+				"resize": "Ubah ukuran {{name}}",
+				"deleted": "Properti {{name}} dihapus",
+				"valuesLost_other": "{{count}} nilai tidak dapat ditampilkan sebagai {{type}} dan telah dikosongkan."
 			},
 			"options": {
 				"add": "Tambahkan opsi",
@@ -13609,7 +13645,8 @@
 				"name": "Nama opsi",
 				"color": "Warna",
 				"delete": "Hapus",
-				"done": "Selesai"
+				"done": "Selesai",
+				"deleted": "Opsi {{name}} dihapus"
 			},
 			"cell": {
 				"edit": "Edit sel",
@@ -13619,7 +13656,8 @@
 				"noPeople": "Tidak ada yang cocok.",
 				"removeValue": "Hapus {{value}}",
 				"clearDate": "Hapus tanggal",
-				"empty": "Kosong"
+				"empty": "Kosong",
+				"notANumber": "“{{text}}” bukan angka, jadi nilai lama tetap dipakai."
 			},
 			"row": {
 				"add": "Baris baru",
@@ -13639,7 +13677,8 @@
 				"nameLabel": "Nama baris",
 				"namePlaceholder": "Ketik nama",
 				"rename": "Ganti nama",
-				"openOrRename": "Klik untuk membuka, klik dua kali untuk mengganti nama"
+				"openOrRename": "Klik untuk membuka, klik dua kali untuk mengganti nama",
+				"deleted": "Baris dihapus"
 			},
 			"kanban": {
 				"card": "Kartu",
@@ -13665,7 +13704,9 @@
 				"undatedHelp": "Buka baris untuk memberinya tanggal",
 				"showDay": "Tampilkan {{date}}",
 				"addOnDay": "Baris baru",
-				"nothingOnDay": "Tidak ada apa pun pada hari ini."
+				"nothingOnDay": "Tidak ada apa pun pada hari ini.",
+				"more_other": "Tampilkan {{count}} lagi",
+				"fewer": "Tampilkan lebih sedikit"
 			},
 			"titleHint": "Klik untuk mengganti nama",
 			"rowPage": {
@@ -13677,7 +13718,8 @@
 				"menu": "Opsi database",
 				"delete": "Hapus database",
 				"deleted": "Database dihapus"
-			}
+			},
+			"full": "Satu database memuat hingga {{limit}} baris. Hapus beberapa, atau buat database lain."
 		},
 		"tags": {
 			"label": "Tag",
@@ -13757,7 +13799,8 @@
 				"noPeople": "Tidak ada anggota untuk dipilih.",
 				"projects": "Di proyek",
 				"noProjects": "Tidak ada proyek yang mengaktifkan Halaman.",
-				"updated": "Diperbarui"
+				"updated": "Diperbarui",
+				"gone": "Tidak tersedia lagi"
 			},
 			"updated": {
 				"any": "Kapan saja",
@@ -14157,7 +14200,9 @@
 			"storedCopy": "Tidak dapat menjangkau papan langsung. Menampilkan salinan tersimpan terakhir, hanya-baca.",
 			"retry": "Coba lagi",
 			"tooLarge": "Papan ini terlalu besar untuk menyimpan perubahan lagi.",
-			"reload": "Muat ulang"
+			"reload": "Muat ulang",
+			"lockedForYou": "Papan ini terkunci. Pemiliknya atau admin dapat membuka kuncinya.",
+			"lockedByForYou": "{{name}} mengunci papan ini. Pemiliknya atau admin dapat membuka kuncinya."
 		},
 		"collab": {
 			"offlineRejected": {
@@ -15294,7 +15339,9 @@
 					"loadError": "Proses ini tidak dapat dimuat.",
 					"inProgress": "Sedang berjalan"
 				},
-				"noneReady": "Belum ada yang bisa diterapkan. Perbaiki atau hapus perubahan yang ditandai, atau tanyakan lagi."
+				"noneReady": "Belum ada yang bisa diterapkan. Perbaiki atau hapus perubahan yang ditandai, atau tanyakan lagi.",
+				"confirmedElsewhere": "Rencana ini sudah dikonfirmasi di tab lain.",
+				"interrupted": "Halaman dimuat ulang saat perubahan sedang dibuat. Sebagian mungkin sudah selesai: periksa dulu sebelum meminta lagi."
 			},
 			"context": {
 				"title": "Konteks ({{count}})",
@@ -15491,7 +15538,8 @@
 				"importHint": "Percakapan yang tersimpan di peramban ini: {{total}}",
 				"import": "Impor",
 				"imported": "Percakapan yang diimpor: {{total}}",
-				"openError": "Percakapan tidak dapat dibuka."
+				"openError": "Percakapan tidak dapat dibuka.",
+				"deleted": "Percakapan dihapus"
 			},
 			"chartLabel": "Grafik: {{title}}",
 			"chartLoading": "Menggambar grafik…",
@@ -15546,7 +15594,8 @@
 				"type": "{{name}} tidak dapat dilampirkan. Gunakan gambar (PNG, JPEG, WebP, GIF) atau file teks, Markdown, atau CSV.",
 				"size": "{{name}} tidak muat: total lampiran paling banyak 5 MB.",
 				"count": "Lampirkan paling banyak 3 file.",
-				"readError": "File tidak dapat dibaca."
+				"readError": "File tidak dapat dibaca.",
+				"empty": "{{name}} kosong."
 			},
 			"voice": {
 				"start": "Dikte",
@@ -15558,7 +15607,7 @@
 				"unavailable": "Tidak ada mikrofon yang tersedia. Sambungkan satu, atau tutup aplikasi lain yang sedang memakainya.",
 				"discard": "Buang",
 				"empty": "Tidak ada yang terdengar. Coba lagi sedikit lebih dekat ke mikrofon.",
-				"blocked": "Input suara mati karena «Mode khusus lokal» aktif: rekaman tidak boleh dikirim ke layanan suara di cloud. Admin bisa mematikannya di Pengaturan > Instans > AI; jika data pribadi diarahkan ke model lokal, jawaban tetap berasal darinya."
+				"blocked": "Input suara nonaktif di sini: rekaman tidak boleh dikirim ke layanan suara server ini, karena mode hanya lokal atau penyedia dan model yang diizinkan. Admin dapat mengubahnya di pengaturan AI."
 			},
 			"voiceMode": {
 				"start": "Mode suara",
@@ -15605,7 +15654,7 @@
 			},
 			"commands": {
 				"summarize": "Ringkas",
-				"summarizeHint": "Proyek, siklus, atau halaman yang sedang dibuka",
+				"summarizeHint": "Tugas, halaman, siklus, atau proyek yang sedang dibuka",
 				"chart": "Grafik",
 				"chartHint": "Gambar grafik dari data Anda",
 				"chartPrefill": "Grafik",
@@ -15620,7 +15669,7 @@
 				"skill": "Keterampilan tersimpan",
 				"summarizeTurn": "Ringkas {{name}}",
 				"briefTurn": "Laporan tentang {{name}}",
-				"summarizeNeedsScope": "Buka proyek, siklus, atau halaman, atau tambahkan dengan @, untuk meringkasnya.",
+				"summarizeNeedsScope": "Buka tugas, halaman, siklus, atau proyek, atau tambahkan dengan @, untuk meringkasnya.",
 				"briefNeedsScope": "Buka proyek, siklus, atau modul, atau tambahkan dengan @, untuk membuat laporan.",
 				"buildUnavailable": "Mode Bangun tidak tersedia di sini.",
 				"translatePrompt": "Terjemahkan jawaban terakhir Anda ke {{language}}.",
@@ -15629,7 +15678,8 @@
 					"page": "halaman ini",
 					"cycle": "siklus ini",
 					"module": "modul ini",
-					"project": "proyek ini"
+					"project": "proyek ini",
+					"task": "tugas ini"
 				}
 			},
 			"conversation": {
@@ -15650,7 +15700,9 @@
 				"saved": "Disimpan sebagai halaman",
 				"open": "Buka halaman",
 				"error": "Halaman tidak dapat disimpan"
-			}
+			},
+			"openItemHint": "Sedang terbuka di layar Anda. Ini ikut dikirim bersama pertanyaan Anda.",
+			"atLimit": "Pesan tidak bisa lebih panjang dari ini ({{max}} karakter). Bagian setelahnya tidak disertakan."
 		},
 		"writing": {
 			"aiButton": "AI",
@@ -15697,7 +15749,8 @@
 				"retry": "Coba lagi",
 				"empty": "AI tidak mengembalikan apa pun. Coba lagi atau ubah kalimatnya.",
 				"note": "AI bisa keliru. Periksa sebelum digunakan.",
-				"incomplete": "Draf berhenti sebelum selesai. Tinjau atau coba lagi."
+				"incomplete": "Draf berhenti sebelum selesai. Tinjau atau coba lagi.",
+				"tooLong": "Teks ini terlalu panjang untuk diproses AI sekaligus. Pilih bagian yang lebih pendek."
 			},
 			"summary": {
 				"button": "Ringkas",
@@ -15795,7 +15848,8 @@
 			"AI_REFUSED": "Model AI menolak permintaan ini.",
 			"AI_PROVIDER_ERROR": "Layanan AI tidak merespons. Coba lagi sebentar lagi.",
 			"unknown": "Terjadi masalah dengan AI. Coba lagi.",
-			"AI_HISTORY_OFF": "Ruang kerja ini tidak menyimpan percakapan AI di server. Riwayat Anda tetap di browser ini."
+			"AI_HISTORY_OFF": "Ruang kerja ini tidak menyimpan percakapan AI di server. Riwayat Anda tetap di browser ini.",
+			"APP_DISABLED": "Modul ini dimatikan untuk ruang kerja ini."
 		},
 		"features": {
 			"connection_test": "Uji koneksi",
@@ -15873,7 +15927,7 @@
 			"tokens": "Token",
 			"tokensSplit": "{{input}} masuk · {{output}} keluar",
 			"cost": "Biaya",
-			"costHint": "Berdasarkan harga daftar; model lokal dihitung $0.",
+			"costHint": "Berdasarkan harga daftar. Model yang harganya tidak diketahui dihitung $0.",
 			"day": "Hari",
 			"byDay": "Panggilan per hari",
 			"byFeature": "Per fitur",
@@ -16067,7 +16121,8 @@
 			"allowAutopilotHint": "Mode Bangun boleh menerapkan perubahan tanpa konfirmasi. Setiap perubahan tetap dicatat dan dapat diurungkan.",
 			"storesPrompts": "Prompt disimpan",
 			"appsTitle": "AI di modul",
-			"appsDescription": "Pilih di mana AI boleh membantu. Jika sebuah modul dinonaktifkan di sini, tombol AI-nya disembunyikan dan AI tidak lagi membaca catatannya."
+			"appsDescription": "Pilih di mana AI boleh membantu. Jika sebuah modul dinonaktifkan di sini, tombol AI-nya disembunyikan dan AI tidak lagi membaca catatannya.",
+			"monthlyCapUnpriced": "Margaya tidak mengetahui harga {{model}}, jadi permintaannya dihitung $0 dan anggaran ini tidak dapat menghentikannya. Gunakan token harian per orang sebagai gantinya."
 		},
 		"governance": {
 			"navLabel": "Tata kelola AI",
@@ -16101,7 +16156,7 @@
 			"notOffered": "Tidak ditawarkan server ini",
 			"nothingOffered": "Server ini belum menawarkan apa pun untuk dipilih.",
 			"chooseOne": "Centang setidaknya satu, atau nonaktifkan batasnya.",
-			"allowScope": "Ucapan ke teks dan pencarian web memakai layanannya sendiri dan tidak tercakup dalam daftar ini.",
+			"allowScope": "Ucapan ke teks juga mengikuti daftar ini: selama modelnya tidak dicentang, tidak ada mikrofon di obrolan. Pencarian web memakai layanannya sendiri dan tidak termasuk.",
 			"retentionTitle": "Berapa lama data AI disimpan",
 			"retentionDescription": "Kosongkan kolom untuk tetap menyimpan data. Pembersihan berjalan setiap jam dan menghapus yang lebih lama dari jumlah hari yang Anda tetapkan.",
 			"runDays": "Eksekusi agen",
@@ -16168,7 +16223,7 @@
 				"providerDefault": "Bawaan ruang kerja",
 				"providerLocal": "Hanya model lokal",
 				"budget": "Anggaran bulanan (USD)",
-				"budgetHint": "Eksekusi berhenti saat pengeluaran bulan ini mencapai jumlah tersebut. Biarkan kosong agar agen tanpa batas; batas ruang kerja tetap berlaku.",
+				"budgetHint": "Eksekusi berhenti saat pengeluaran bulan ini mencapai jumlah tersebut. Model yang harganya tidak diketahui dihitung $0. Biarkan kosong agar agen tanpa batas; batas ruang kerja tetap berlaku.",
 				"projects": "Proyek",
 				"projectsAll": "Semua proyek yang dijangkau perannya",
 				"projectsSome": "Hanya proyek ini",
@@ -16396,7 +16451,8 @@
 				"workedSeconds": "Bekerja {{count}} dtk",
 				"workedMinutes": "Bekerja {{count}} mnt",
 				"request": "Permintaan",
-				"selectRunTitle": "Lihat apa yang dikerjakan agen Anda"
+				"selectRunTitle": "Lihat apa yang dikerjakan agen Anda",
+				"backToRuns": "Kembali ke daftar eksekusi"
 			},
 			"connectors": {
 				"title": "Konektor",
@@ -17193,7 +17249,9 @@
 				"uploadFailed": "File tidak dapat diunggah.",
 				"unfinished": "Belum selesai",
 				"remove": "Hapus {{name}}",
-				"cancel": "Tutup"
+				"cancel": "Tutup",
+				"readingPart": "Membaca dokumen, bagian {{part}} dari {{total}}…",
+				"tooLarge": "File lebih besar dari 20 MB."
 			},
 			"file": {
 				"action": "Baca dengan AI",
@@ -17261,7 +17319,9 @@
 				"noAccessTitle": "Tidak ada akses",
 				"noAccessDescription": "Anda tidak dapat membaca dokumen di sini.",
 				"notFoundTitle": "Dokumen tidak ditemukan",
-				"notFoundDescription": "Dokumen ini telah dihapus, atau diunggah oleh orang lain."
+				"notFoundDescription": "Dokumen ini telah dihapus, atau diunggah oleh orang lain.",
+				"missingLots": "Pilih pengirimnya dan setidaknya satu lot.",
+				"missingSite": "Pilih tempat barang masuk dan pertahankan setidaknya satu baris."
 			},
 			"create": {
 				"supplier_bill": "Buat draf tagihan",
@@ -17298,7 +17358,8 @@
 				"number": "Masukkan angka seperti 1234.50",
 				"date": "Masukkan tanggal",
 				"days": "Masukkan jumlah hari bulat",
-				"currency": "Masukkan kode tiga huruf seperti EUR"
+				"currency": "Masukkan kode tiga huruf seperti EUR",
+				"positive": "Masukkan angka di atas 0"
 			},
 			"totals": {
 				"title": "Total",
@@ -17310,8 +17371,9 @@
 				"tax_total": "Pajak",
 				"total": "Total akhir",
 				"differs": "Berbeda:",
-				"check": "Total yang tercetak berbeda dari baris. Periksa jumlah dan harganya.",
-				"lineDiffers": "Jumlah × harga adalah {{computed}}, bukan nilai yang tercetak."
+				"check": "Ada total tercetak yang berbeda dari baris-barisnya. Periksa jumlah, harga, dan pajaknya.",
+				"lineDiffers": "Jumlah × harga adalah {{computed}}, bukan nilai yang tercetak.",
+				"noTaxCode": "Tagihan tidak mendapat pajak untuk {{rates}}: Pembelian tidak punya satu kode pajak yang pasti dengan tarif itu. Tambahkan di pengaturannya, atau isi pajaknya di tagihan."
 			},
 			"field": {
 				"party_name": "Nama di dokumen",
@@ -17350,6 +17412,12 @@
 				"note": "Catatan",
 				"discount_percent": "Diskon %",
 				"lot_number": "Nomor lot"
+			},
+			"leave": {
+				"title": "Keluar tanpa membuat draf?",
+				"description": "Perubahan Anda pada dokumen ini akan hilang. Dokumennya sendiri tetap ada di “Belum selesai”.",
+				"stay": "Lanjutkan mengedit",
+				"leave": "Keluar"
 			}
 		}
 	},
@@ -28456,7 +28524,8 @@
 				"supplier_return": "Retur pemasok",
 				"tool": "Perkakas",
 				"supplier_credit": "Nota kredit dari pemasok"
-			}
+			},
+			"nextTooHigh": "Penghitung maksimal 12 digit."
 		},
 		"page": {
 			"properties": "Properti",
@@ -28629,6 +28698,12 @@
 				"owner": "Penanggung jawab",
 				"updated": "Diperbarui"
 			}
+		},
+		"editConflict": {
+			"merged": "Orang lain mengubah ini saat Anda membukanya. Perubahannya kini ada di formulir, di samping perubahan Anda. Periksa lalu simpan lagi.",
+			"clash": "Orang lain mengubah kolom yang sama saat Anda membukanya. Isian Anda masih ada di formulir; isian mereka: {{values}}. Periksa lalu simpan lagi.",
+			"clashPlain": "Orang lain mengubah kolom yang sama saat Anda membukanya. Isian Anda masih ada di formulir. Periksa lalu simpan lagi.",
+			"replaced": "Sementara itu, orang lain sudah mengubah ini. Teks Anda menggantikan: {{value}}"
 		}
 	},
 	"costing": {
@@ -29014,7 +29089,9 @@
 			"expenseBlocked": "Ini akan membuat {{project}} melebihi anggaran pengeluarannya. Naikkan anggarannya dulu.",
 			"material": "Ini membuat {{project}} melebihi anggaran materialnya.",
 			"materialBlocked": "Ini akan membuat {{project}} melebihi anggaran materialnya. Naikkan anggarannya dulu.",
-			"accepted": "Dirilis melebihi anggaran proyek"
+			"accepted": "Dirilis melebihi anggaran proyek",
+			"notChecked": "Tidak ada kurs untuk {{currency}}, jadi anggaran {{project}} tidak diperiksa. Tambahkan kursnya di Kalkulasi biaya agar anggaran diperiksa.",
+			"acceptedNotChecked": "Dirilis tanpa pemeriksaan anggaran proyek"
 		},
 		"audit": {
 			"category": "Keuangan",
@@ -31057,7 +31134,9 @@
 			"operationOptional": "Operasi (opsional)",
 			"wholeItem": "Seluruh barang",
 			"missingTitle": "Tidak ditemukan",
-			"missingDescription": "Sudah dihapus, atau Anda tidak dapat melihatnya."
+			"missingDescription": "Sudah dihapus, atau Anda tidak dapat melihatnya.",
+			"noAccessTitle": "Anda tidak dapat membuka ini",
+			"noAccessDescription": "Peran Anda tidak mencakup bagian Mutu ini. Hubungi admin ruang kerja jika Anda memerlukannya."
 		},
 		"documents": {
 			"search": "Cari dokumen",
@@ -35497,7 +35576,8 @@
 				"lotExpiryMissing": "{{item}}: masukkan tanggal kedaluwarsa.",
 				"lotExpiresBeforeMade": "Tanggal kedaluwarsa {{item}} lebih awal dari tanggal pembuatannya.",
 				"lotPropertyMissing": "{{item}}: masukkan “{{property}}”.",
-				"lotPropertyInvalid": "{{item}}: periksa “{{property}}”."
+				"lotPropertyInvalid": "{{item}}: periksa “{{property}}”.",
+				"postingDateOld": "Tanggalnya sudah lebih dari setahun yang lalu. Periksa tahunnya."
 			},
 			"warnings": {
 				"negativeStock": "Stok turun di bawah nol.",
@@ -37274,7 +37354,8 @@
 				"confirmedPromise": "Pesanan tiba pada {{date}}.",
 				"closedNote": "Pesanan ini tidak dapat dikonfirmasi saat ini.",
 				"changed": "Pesanan telah berubah sejak Anda membuka halaman ini. Berikut keadaannya sekarang.",
-				"failed": "Konfirmasi tidak terkirim. Silakan coba lagi."
+				"failed": "Konfirmasi tidak terkirim. Silakan coba lagi.",
+				"tooEarly": "Pilih hari mulai {{date}}, yaitu tanggal pesanan dibuat."
 			}
 		},
 		"requests": {
@@ -39121,7 +39202,8 @@
 				"costWrittenOff": "Biaya yang sudah dikeluarkan untuk perintah ini dihapusbukukan.",
 				"recordMissing": "Catatan produksi belum disiapkan.",
 				"recordNotConfirmed": "Catatan produksi belum dikonfirmasi.",
-				"recordOutOfDate": "Catatan produksi berubah setelah dikonfirmasi."
+				"recordOutOfDate": "Catatan produksi berubah setelah dikonfirmasi.",
+				"finalInspectionOpen": "Inspeksi akhir {{lot}} masih terbuka. Barang jadi menunggu hasilnya, juga setelah perintah kerja ditutup."
 			},
 			"history": {
 				"methodCopied": "menyalin versi {{version}} dari metode",
@@ -39412,6 +39494,12 @@
 				"softHint": "Rencana boleh selesai lebih lambat; perintah akan ditandai terlambat.",
 				"hardHint": "Harus selesai pada tanggal itu, misalnya pengiriman yang dijanjikan kepada pelanggan.",
 				"hardShort": "Tetap"
+			},
+			"finalInspection": {
+				"label": "Inspeksi akhir",
+				"openTitle": "Inspeksi akhir masih terbuka",
+				"openDescription": "Barang jadi menunggu sampai seseorang menerima atau menolak {{lot}}, juga setelah perintah kerja ditutup.",
+				"open": "Buka inspeksi"
 			}
 		},
 		"settings": {
@@ -39603,7 +39691,8 @@
 				"notPublishedYet": "Ini draf. Terbitkan agar orang dapat mengikutinya.",
 				"oldVersion": "Versi ini sudah diganti. Versi yang digunakan adalah {{version}}.",
 				"limit": "Jumlah langkah maksimum untuk satu instruksi sudah tercapai.",
-				"archivedNotice": "Instruksi ini diarsipkan. Pekerjaan baru tidak dapat menggunakannya. Perintah yang sudah dirilis sebelumnya tetap memakainya."
+				"archivedNotice": "Instruksi ini diarsipkan. Pekerjaan baru tidak dapat menggunakannya. Perintah yang sudah dirilis sebelumnya tetap memakainya.",
+				"noneInUse": "Instruksi ini belum digunakan. Langkah-langkahnya muncul di sini setelah sebuah versi diterbitkan."
 			},
 			"stepDialog": {
 				"addTitle": "Tambah langkah",
@@ -39906,7 +39995,9 @@
 					"keep": "Pertahankan urutan saya",
 					"used": "Urutan langkah diubah"
 				}
-			}
+			},
+			"noAccessTitle": "Anda tidak dapat membuka instruksi",
+			"noAccessDescription": "Peran Anda tidak mencakup instruksi kerja. Hubungi admin ruang kerja jika Anda memerlukannya."
 		},
 		"floor": {
 			"timers": {
@@ -39949,7 +40040,9 @@
 				"inspectionLotOpen": "Lot inspeksi {{number}} harus diputuskan dulu.",
 				"inspectionLotRejected": "Lot inspeksi {{number}} ditolak.",
 				"inspectionLotMissing": "Pekerjaan ini harus diinspeksi sebelum diselesaikan. Mulai dulu atau laporkan unitnya: inspeksinya akan terbuka.",
-				"outside": "{{supplier}} mengerjakan ini. Menerima pesanan pembelian akan melaporkan hasilnya."
+				"outside": "{{supplier}} mengerjakan ini. Menerima pesanan pembelian akan melaporkan hasilnya.",
+				"tooMuchScrap": "Hasil afkir menjadi {{scrapped}}, sedangkan yang direncanakan hanya {{target}}.",
+				"moreThanPassedOn": "Jumlah di sini menjadi {{used}}, sedangkan operasi sebelumnya hanya meneruskan {{arrived}}."
 			},
 			"savedOnDevice": "Disimpan di perangkat ini. Akan dikirim saat Anda kembali online.",
 			"failed": "Tindakan itu tidak berhasil. Coba lagi.",
@@ -42631,7 +42724,8 @@
 				"binMissing": "{{item}} memerlukan lokasi. Pilih satu, atau tetapkan lokasi inspeksi untuk fasilitas ini.",
 				"binAvailable": "{{item}}: {{bin}} adalah lokasi stok biasa. Pilih lokasi untuk barang yang ditahan.",
 				"tooLate": "{{line}} kembali setelah {{days}} hari; retur diterima dalam {{limit}} hari.",
-				"tooMany": "{{asked}} {{item}} dikembalikan; paling banyak {{limit}} yang diterima."
+				"tooMany": "{{asked}} {{item}} dikembalikan; paling banyak {{limit}} yang diterima.",
+				"lotUnknown": "{{item}} tidak pernah punya batch atau nomor seri {{lot}} di sini. Periksa pada barangnya. Jika Anda lanjutkan, nomor ini dicatat sebagai baru."
 			},
 			"actions": {
 				"create": "Retur baru",
@@ -43739,7 +43833,8 @@
 				"hours": "Jam operasi",
 				"last": "Pembacaan terakhir: {{hours}}",
 				"lower": "Lebih rendah dari pembacaan terakhir ({{hours}}).",
-				"save": "Simpan pembacaan"
+				"save": "Simpan pembacaan",
+				"correction": "Pembacaan terakhir salah, atau penghitungnya sudah diganti"
 			},
 			"history": {
 				"created": "menambahkan rencana {{plan}}",
@@ -46338,7 +46433,8 @@
 			"tooShort_other": "Gunakan minimal {{count}} karakter.",
 			"mismatch": "Kata sandi tidak sama.",
 			"submit": "Simpan dan buka portal",
-			"gone": "Tautan undangan ini tidak berfungsi lagi. Minta yang baru."
+			"gone": "Tautan undangan ini tidak berfungsi lagi. Minta yang baru.",
+			"tooCommon": "Kata sandi ini terlalu mudah ditebak. Pilih yang lain."
 		},
 		"home": {
 			"signedInAs": "Masuk sebagai {{name}}",
