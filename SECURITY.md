@@ -2,7 +2,7 @@
 
 This page says how to report a security problem in Margaya, what happens next, and what we promise people who look for problems in good faith.
 
-Every Margaya install serves the short, machine-readable version of this page at `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)), and so does the project website.
+Every Margaya install serves the short, machine-readable version of this page at `/.well-known/security.txt` ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)).
 
 ## Reporting a vulnerability
 
@@ -10,7 +10,7 @@ Report security problems privately. Do not open a public issue, and do not put d
 
 Use [GitHub's private vulnerability reporting](https://github.com/manu14357/Margaya/security/advisories/new). It tells the maintainers directly and keeps the conversation private until a fix is released. You need a GitHub account; the project has no security mailbox.
 
-If you cannot use it, open a [GitHub Discussion](https://github.com/manu14357/Margaya/discussions) or an [issue](https://github.com/manu14357/Margaya/issues) that asks the maintainer for a private contact, with no details of the problem.
+If you cannot use it, open an [issue](https://github.com/manu14357/Margaya/issues) that asks the maintainer for a private contact, with no details of the problem.
 
 If the problem is in one particular Margaya instance, for example a weak setting or a leaked key, and not in Margaya's code, report it to the people who run that instance. Its own `/.well-known/security.txt` says where, if they have set a contact.
 
@@ -75,6 +75,7 @@ In scope:
 - the web app (`apps/web`)
 - the desktop app (`apps/desktop`) and its updater
 - the MCP package (`packages/mcp`)
+- the geometry service (`services/geometry`)
 - the Helm chart and the published Docker images
 - the release pipeline in this repository: a way to change a released image, chart, installer or package
 
@@ -96,7 +97,7 @@ Fixes land on the latest release. Self-hosted instances should track the most re
 
 | Version | Supported |
 | ------- | --------- |
-| Latest release | Yes |
+| 1.x, latest release | Yes |
 | Older releases | No |
 
 ### Support period
@@ -110,7 +111,7 @@ A release is supported from the day it ships until the next release replaces it.
 | Desktop app | The latest release | The app updates itself. Linux `.deb` and `.rpm` installs need the new package. |
 | MCP package (`@margaya/mcp`) | The latest published version | Update the package. |
 
-Database migrations run at startup and apply every step since your version, so an unsupported install can usually upgrade straight to the latest release. Read the release notes in between for breaking changes, and follow the [upgrade guide](https://manu14357.github.io/Margaya/docs/core/installation/migration).
+Database migrations run at startup and apply every step since your version, so an unsupported install can usually upgrade straight to the latest release. Read the release notes in between for breaking changes, and follow the [upgrade guide](apps/docs/core/installation/migration.mdx).
 
 Security fixes are free of charge for every edition. A commercial agreement may add a longer support period or a patch SLA; when it does, the agreement states it.
 
@@ -137,7 +138,7 @@ Every release publishes:
 - Desktop installers with a `SHA256SUMS.txt` file and build provenance.
 - SBOMs (CycloneDX and SPDX) for the source dependencies and for each image, attached to the GitHub Release with their own checksum file.
 
-The [verify a release](https://manu14357.github.io/Margaya/docs/core/installation/verify-a-release) guide shows how to check each of these.
+The [verify a release](apps/docs/core/installation/verify-a-release.mdx) guide shows how to check each of these.
 
 ## API key format
 
@@ -151,6 +152,6 @@ mgy_ + 64 random characters + 6 checksum characters
 - Pattern for scanners: `\bmgy_[0-9A-Za-z]{70}\b`
 - The last six characters are a checksum of the 64 random ones: their CRC-32 (the one zlib and PNG use), written as a base-62 number with the digits `0-9`, `A-Z`, `a-z` in that order, and padded on the left with `0` to six characters. A scanner can check it offline, so a random string that only looks like a key is not reported.
 
-Keys created before this format are 64 letters with no prefix; they keep working and cannot be recognised this way. The [API authentication guide](https://manu14357.github.io/Margaya/docs/api-reference/authentication) describes the format in full.
+Keys created before this format are 64 letters with no prefix; they keep working and cannot be recognised this way. The [API authentication guide](apps/docs/api-reference/authentication.mdx) describes the format in full.
 
 Margaya is self-hosted, so the project cannot revoke anyone's key. If you find a key in a public place, tell its owner or the operator of the instance it belongs to. The owner revokes it under **Settings** > **Account** > **API keys**.

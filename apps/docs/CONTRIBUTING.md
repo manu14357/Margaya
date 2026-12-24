@@ -1,5 +1,3 @@
-> **Customize this file**: Tailor this template to your project by noting specific contribution types you're looking for, adding a Code of Conduct, or adjusting the writing guidelines to match your style.
-
 # Contribute to the documentation
 
 Thank you for your interest in contributing to our documentation! This guide will help you get started.
@@ -21,6 +19,8 @@ Thank you for your interest in contributing to our documentation! This guide wil
 5. From the repository root, run `pnpm --filter @margaya/site dev`
 6. Preview your changes at `http://localhost:3001/docs`
 7. Commit your changes and submit a pull request
+
+The commit message and the pull request title follow the [commit rules](../../CONTRIBUTING.md#commit-messages), for example `docs(api): explain read-only keys`.
 
 For more details on local development, see the [docs README](README.md).
 

@@ -26,6 +26,7 @@ Fixes #
 
 ## Checklist
 <!-- Mark the appropriate options with an "x" -->
+- [ ] The title follows the [commit rules](https://github.com/manu14357/Margaya/blob/main/CONTRIBUTING.md#commit-messages), such as `fix(web): keep the filter after a reload`
 - [ ] My code follows the style guidelines of this project
 - [ ] I have performed a self-review of my own code
 - [ ] I understand and take responsibility for every change, and I wrote this pull request description in my own words

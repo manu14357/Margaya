@@ -4,9 +4,9 @@ Thanks for using Margaya. Pick the channel that fits your question so it reaches
 
 ## Questions and ideas
 
-Ask questions, share setups and suggest ideas in [GitHub Discussions](https://github.com/manu14357/Margaya/discussions). Search there first: someone may already have answered it.
+The [documentation](apps/docs/core/index.mdx) covers installation, configuration and every feature. For a plant, start with [common questions](apps/docs/core/manufacturing/common-questions.mdx).
 
-The [documentation](https://manu14357.github.io/Margaya/docs/core) covers installation, configuration and every feature.
+Still stuck? Search the [issues](https://github.com/manu14357/Margaya/issues) first: someone may already have asked. If not, open a new one with the [question form](https://github.com/manu14357/Margaya/issues/new/choose).
 
 ## Bugs and feature requests
 
