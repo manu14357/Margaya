@@ -19,7 +19,11 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { formatEstimateValue } from "@/lib/estimate/format";
-import { formatDateShort, formatRelativeTime } from "@/lib/format";
+import {
+  formatDateShort,
+  formatRelativeTime,
+  formatTaskDate,
+} from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { columnOfRow, rowToTask } from "@/lib/task-query/row-task";
@@ -230,7 +234,7 @@ export default function SpreadsheetCell({
         <LazyEditor
           display={
             row.startDate ? (
-              <span>{formatDateShort(row.startDate)}</span>
+              <span>{formatTaskDate(row.startDate)}</span>
             ) : (
               <Muted>{t("tasks:properties.noDate")}</Muted>
             )

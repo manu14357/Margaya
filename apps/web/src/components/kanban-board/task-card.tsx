@@ -44,7 +44,7 @@ import {
   isTaskCompleted,
 } from "@/lib/due-date-status";
 import { getExternalWebUrl, openExternalWebUrl } from "@/lib/external-url";
-import { formatDateShort } from "@/lib/format";
+import { formatTaskDate } from "@/lib/format";
 import { getTaskItemStats } from "@/lib/get-task-item-stats";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
@@ -431,7 +431,7 @@ function TaskCard({
                       "far-future" ||
                       getDueDateStatus(task.dueDate, taskIsCompleted) ===
                         "no-due-date") && <Calendar className="w-3 h-3" />}
-                    <span>{formatDateShort(new Date(task.dueDate))}</span>
+                    <span>{formatTaskDate(new Date(task.dueDate))}</span>
                   </div>
                 )}
 

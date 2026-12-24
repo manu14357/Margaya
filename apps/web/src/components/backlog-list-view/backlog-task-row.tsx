@@ -37,7 +37,7 @@ import {
   getDueDateStatus,
   isTaskCompleted,
 } from "@/lib/due-date-status";
-import { formatDateShort } from "@/lib/format";
+import { formatTaskDate } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { getPriorityIcon } from "@/lib/priority";
 import { TaskPropertySlotOutlet } from "@/lib/task-property-slots";
@@ -269,7 +269,7 @@ export default function BacklogTaskRow({
                   "far-future" ||
                   getDueDateStatus(task.dueDate, taskIsCompleted) ===
                     "no-due-date") && <Calendar className="w-3 h-3" />}
-                <span>{formatDateShort(new Date(task.dueDate))}</span>
+                <span>{formatTaskDate(new Date(task.dueDate))}</span>
               </div>
             )}
 

@@ -57,6 +57,24 @@ export function formatDateShort(value: DateInput, locale?: string) {
   );
 }
 
+const NEAR_DAYS = 183;
+
+/**
+ * A task's start or due date in a tight spot: "Jan 5", and with its year when
+ * the day is in another year and too far off for the year to be obvious.
+ */
+export function formatTaskDate(
+  value: DateInput,
+  locale?: string,
+  now: Date = new Date(),
+) {
+  const date = toDate(value);
+  const daysAway = Math.abs(date.getTime() - now.getTime()) / 86_400_000;
+  return date.getFullYear() === now.getFullYear() || daysAway <= NEAR_DAYS
+    ? formatDateShort(date, locale)
+    : formatDateMedium(date, locale);
+}
+
 export function formatDateMedium(value: DateInput, locale?: string) {
   return formatDate(
     value,

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import EstimateCardChip from "@/components/estimate/estimate-card-chip";
 import { makeEstimate } from "@/components/estimate/test-fixtures";
 import { getEstimateValueMap } from "@/lib/estimate/totals";
-import { formatDateShort } from "@/lib/format";
+import { formatTaskDate } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import { registerTaskPropertySlot } from "@/lib/task-property-slots";
 import useBacklogBulkSelectionStore from "@/store/backlog-bulk-selection";
@@ -129,7 +129,7 @@ describe("BacklogTaskRow", () => {
     try {
       render(<BacklogTaskRow task={{ ...task, dueDate }} />);
       expect(
-        screen.getByText(formatDateShort(new Date(dueDate), "de-DE")),
+        screen.getByText(formatTaskDate(new Date(dueDate), "de-DE")),
       ).toBeTruthy();
       expect(screen.queryByText("Oct 5")).toBeNull();
     } finally {

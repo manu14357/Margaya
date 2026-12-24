@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import AssigneeAvatarStack from "@/components/task/assignee-avatar-stack";
 import icons from "@/constants/project-icons";
 import { cn } from "@/lib/cn";
-import { formatDateShort, formatRelativeTime } from "@/lib/format";
+import { formatRelativeTime, formatTaskDate } from "@/lib/format";
 import { getStatusLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
@@ -110,7 +110,7 @@ export default function DraftRow({
       {draft.dueDate && (
         <span className="hidden shrink-0 items-center gap-1 text-muted-foreground text-xs sm:inline-flex">
           <CalendarIcon className="size-3" />
-          {formatDateShort(draft.dueDate)}
+          {formatTaskDate(draft.dueDate)}
         </span>
       )}
       {assignees.length > 0 && (

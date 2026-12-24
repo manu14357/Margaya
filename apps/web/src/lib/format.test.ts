@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatDate, formatNumber, formatRelativeTime } from "./format";
+import {
+  formatDate,
+  formatNumber,
+  formatRelativeTime,
+  formatTaskDate,
+} from "./format";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -30,6 +35,16 @@ describe("format helpers", () => {
         new Date("2026-08-10T12:00:00Z"),
       ),
     ).toBe("yesterday");
+  });
+
+  it("names the year of a task date only when it isn't obvious", () => {
+    const now = new Date(2026, 11, 24);
+    const text = (year: number, month: number, day: number) =>
+      formatTaskDate(new Date(year, month, day), "en-US", now);
+    expect(text(2026, 2, 2)).toBe("Mar 2");
+    expect(text(2027, 0, 5)).toBe("Jan 5");
+    expect(text(2028, 1, 29)).toBe("Feb 29, 2028");
+    expect(text(2025, 11, 31)).toBe("Dec 31, 2025");
   });
 
   it("reads a timestamp a few seconds ahead of this clock as now", () => {

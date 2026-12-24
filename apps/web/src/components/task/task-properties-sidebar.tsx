@@ -38,7 +38,7 @@ import {
   getDueDateStatus,
   isTaskCompleted,
 } from "@/lib/due-date-status";
-import { formatDateShort, formatDateTime } from "@/lib/format";
+import { formatDateTime, formatTaskDate } from "@/lib/format";
 import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
@@ -352,7 +352,7 @@ export default function TaskPropertiesSidebar({
                   className={cn(!task.startDate && "text-muted-foreground")}
                 >
                   {task.startDate
-                    ? formatDateShort(task.startDate)
+                    ? formatTaskDate(task.startDate)
                     : t("tasks:properties.noDate")}
                 </span>
               </Button>
@@ -378,7 +378,7 @@ export default function TaskPropertiesSidebar({
                 />
                 <span className={cn(!task.dueDate && "text-muted-foreground")}>
                   {task.dueDate
-                    ? formatDateShort(task.dueDate)
+                    ? formatTaskDate(task.dueDate)
                     : t("tasks:properties.noDate")}
                 </span>
               </Button>
