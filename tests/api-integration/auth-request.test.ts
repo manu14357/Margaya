@@ -78,13 +78,13 @@ describe("the same thing made twice at once", () => {
       .where(eq(workspaceRoleTable.workspaceId, s.workspaceId));
     expect(rows.filter((row) => row.role === "planner")).toHaveLength(1);
 
-    // Later it is the same plain answer, and no lease stays behind.
+    // One that comes later gets Better Auth's own answer, and no lease stays.
     const again = await s.call(
       "/organization/create-role",
       role,
       s.owner.cookie,
     );
-    expect(again.status).toBe(409);
+    expect(again.status).toBe(400);
     expect(
       await db
         .select()

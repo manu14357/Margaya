@@ -13,26 +13,26 @@ const LEASE_MS = 30_000;
 type UniqueWrite = {
   /** What must be one of its kind, from the request's body. */
   subject: (body: Record<string, unknown>) => unknown;
-  /** Better Auth's codes for "there is one already". */
-  taken: readonly string[];
+  /** Better Auth's code for "there is one already". */
+  code: string;
   message: string;
 };
 
 const UNIQUE_WRITES: Record<string, UniqueWrite> = {
   "/api/auth/organization/create-role": {
     subject: (body) => body.role,
-    taken: ["ROLE_NAME_IS_ALREADY_TAKEN"],
+    code: "ROLE_NAME_IS_ALREADY_TAKEN",
     message: "This workspace already has a role with this name.",
   },
   "/api/auth/organization/invite-member": {
     subject: (body) => body.email,
-    taken: ["USER_IS_ALREADY_INVITED_TO_THIS_ORGANIZATION"],
+    code: "USER_IS_ALREADY_INVITED_TO_THIS_ORGANIZATION",
     message:
       "This person already has an open invitation. Send it again or cancel it first.",
   },
   "/api/auth/organization/create": {
     subject: (body) => body.slug,
-    taken: ["ORGANIZATION_ALREADY_EXISTS", "ORGANIZATION_SLUG_ALREADY_TAKEN"],
+    code: "ORGANIZATION_ALREADY_EXISTS",
     message: "A workspace with this short name already exists.",
   },
 };
@@ -94,15 +94,10 @@ async function writeOnce(
     typeof body.organizationId === "string" ? body.organizationId : "";
   const id = `once:${path}:${workspace}:${subject.trim().toLowerCase()}`;
   if (!(await takeLease(id))) {
-    return answer(409, rule.taken[0] ?? "CONFLICT", rule.message);
+    return answer(409, rule.code, rule.message);
   }
   try {
-    const response = await auth.handler(request);
-    if (response.status !== 400) return response;
-    const { code } = await readBody(response);
-    return typeof code === "string" && rule.taken.includes(code)
-      ? answer(409, code, rule.message)
-      : response;
+    return await auth.handler(request);
   } finally {
     await db
       .delete(verificationTable)
