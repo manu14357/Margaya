@@ -24,13 +24,20 @@ vi.mock("@/components/editor/ai/ai-feedback-buttons", () => ({
 vi.mock("@/hooks/queries/ai/use-ai", () => ({
   useAiAvailability: () => ({ available: m.available }),
 }));
-vi.mock("@/fetchers/insight/insight", () => ({
+vi.mock("@/fetchers/insight/insight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/fetchers/insight/insight")>()),
   streamInboxDigest: async (
     body: Record<string, unknown>,
-    handlers: { onDelta?: (text: string) => void },
+    handlers: {
+      onMeta?: (meta: unknown) => void;
+      onDelta?: (text: string) => void;
+      onDone?: (done: unknown) => void;
+    },
   ) => {
     m.calls.push(body);
+    handlers.onMeta?.({ citations: [{ key: "WEB-1", url: "/task/web-1" }] });
     handlers.onDelta?.("**Ada** mentioned you on [WEB-1].");
+    handlers.onDone?.({ stop: "end_turn" });
     return "";
   },
 }));
@@ -61,7 +68,12 @@ describe("inbox digest", () => {
     const panel = await screen.findByRole("region", {
       name: "notifications:inbox.digest.title",
     });
-    expect(panel).toHaveTextContent("Ada mentioned you on [WEB-1].");
+    expect(panel).toHaveTextContent("Ada mentioned you on WEB-1.");
+    // The task a line is about opens from it.
+    expect(screen.getByRole("link", { name: "WEB-1" })).toHaveAttribute(
+      "href",
+      "/task/web-1",
+    );
     fireEvent.click(
       screen.getByRole("button", { name: "notifications:inbox.digest.close" }),
     );
