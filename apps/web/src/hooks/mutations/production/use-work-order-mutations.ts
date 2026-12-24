@@ -14,6 +14,7 @@ import {
   duplicateWorkOrder,
   moveWorkOrder,
   type OrderRef,
+  type ProductionSettings,
   type ReasonKind,
   releaseWorkOrders,
   removeOrderOperation,
@@ -164,11 +165,28 @@ export function useWorkOrderMutations({ workspaceId, orderId }: OrderRef) {
 /** The Settings tab: the rules, the columns and the reasons. */
 export function useProductionSettingsMutations(workspaceId: string) {
   const changed = useChanged(workspaceId);
+  const queryClient = useQueryClient();
   const onSettled = () => changed();
+  const settingsKey = workOrderKeys.settings(workspaceId);
   return {
     save: useMutation({
       mutationFn: (input: UpdateSettingsInput) =>
         updateProductionSettings(workspaceId, input),
+      // A switch that only turns once the server answered gets pressed twice.
+      onMutate: async (input) => {
+        await queryClient.cancelQueries({ queryKey: settingsKey });
+        const before =
+          queryClient.getQueryData<ProductionSettings>(settingsKey);
+        if (before) {
+          queryClient.setQueryData(settingsKey, { ...before, ...input });
+        }
+        return { before };
+      },
+      onError: (_error, _input, context) => {
+        if (context?.before) {
+          queryClient.setQueryData(settingsKey, context.before);
+        }
+      },
       onSettled,
     }),
     saveColumns: useMutation({
