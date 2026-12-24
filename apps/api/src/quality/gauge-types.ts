@@ -31,7 +31,7 @@ function selectTypes(where: SQL | undefined) {
     })
     .from(gaugeTypeTable)
     .where(where)
-    .orderBy(asc(gaugeTypeTable.name));
+    .orderBy(asc(sql`lower(${gaugeTypeTable.name})`));
 }
 
 export async function listGaugeTypes(
