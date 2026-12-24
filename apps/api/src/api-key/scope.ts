@@ -261,17 +261,35 @@ export function readOnlyKeyAllows(method: string, path: string): boolean {
 }
 
 // Reads every member may make, whatever their role: these routes check no
-// permission, so a custom key's areas are held here. The project list, a
-// project's own details and the member list stay open, as a key needs them to
-// find its way.
-const OPEN_READS: readonly (readonly [RegExp, ApiKeyArea])[] = [
-  [
-    /^\/api\/(?:task|task-query|task-relation|task-link|task-attachment|task-approval|task-recurrence|task-draft|task-export|column|comment|activity|notification|external-link|import-run|reaction|subscription|time-entry|custom-field|workflow-rule)(?:\/|$)/,
-    "task",
-  ],
-  [/^\/api\/label(?:\/|$)/, "label"],
-  [/^\/api\/[a-z-]+-integration(?:\/|$)/, "project"],
+// permission, so a custom key's areas are held here (any of the ones named).
+// A route that checks its own right stays out, as it may ask for another
+// one: tests/api/authz/route-inventory.test.ts holds the list to that. The
+// project list, a project's own details and the member list stay open, as a
+// key needs them to find its way.
+const OPEN_READS: readonly (readonly [RegExp, readonly ApiKeyArea[]])[] = [
+  [/^\/api\/task\/(?:tasks|export|description-matches)\/[^/]+$/, ["task"]],
+  [/^\/api\/task\/by-key\/[^/]+\/[^/]+$/, ["task"]],
+  [/^\/api\/task\/[^/]+(?:\/description)?$/, ["task"]],
+  [/^\/api\/(?:task-link|task-attachment)\/[^/]+$/, ["task"]],
+  [/^\/api\/task-relation\/(?:project\/)?[^/]+$/, ["task"]],
+  [/^\/api\/task-draft(?:\/[^/]+)?$/, ["task"]],
+  [/^\/api\/comment\/[^/]+(?:\/page)?$/, ["task"]],
+  [/^\/api\/activity\/(?!mine$)[^/]+$/, ["task"]],
+  [/^\/api\/external-link\/task\/[^/]+$/, ["task"]],
+  [/^\/api\/time-entry\/(?!(?:running|report)$)(?:task\/)?[^/]+$/, ["task"]],
+  [/^\/api\/notification(?:\/|$)/, ["task"]],
+  [/^\/api\/import-run\/[^/]+$/, ["task", "project"]],
+  // A board's statuses and their rules describe the project.
+  [/^\/api\/(?:column|workflow-rule)\/[^/]+$/, ["project", "task"]],
+  [/^\/api\/[a-z-]+-integration\/project\/[^/]+$/, ["project"]],
+  [/^\/api\/label\/(?:(?:task|workspace)\/)?[^/]+$/, ["label"]],
 ];
+
+/** The areas that open a read whose route checks none, or null for the rest. */
+export function openReadAreas(path: string): readonly ApiKeyArea[] | null {
+  const plain = path.length > 1 ? path.replace(/\/$/, "") : path;
+  return OPEN_READS.find(([route]) => route.test(plain))?.[1] ?? null;
+}
 
 /** Whether a custom key's areas cover this read; writes check their own right. */
 export function customKeyMayRead(
@@ -280,8 +298,10 @@ export function customKeyMayRead(
   path: string,
 ): boolean {
   if (!SAFE_METHODS.has(method.toUpperCase())) return true;
-  const area = OPEN_READS.find(([route]) => route.test(path))?.[1];
-  return !area || Boolean(permissions[area]?.includes("read"));
+  const areas = openReadAreas(path);
+  return (
+    !areas || areas.some((area) => Boolean(permissions[area]?.includes("read")))
+  );
 }
 
 // Workspace-wide routes that a project-limited key may still call; their

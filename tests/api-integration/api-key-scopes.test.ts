@@ -378,11 +378,15 @@ describe("scoped API keys", () => {
         `/api/task/tasks/${s.other.id}`,
         `/api/task/${s.task.id}`,
         `/api/task/export/${s.other.id}`,
-        `/api/column/${s.other.id}`,
         "/api/notification",
       ],
       label: [`/api/label/workspace/${s.workspace.id}`],
-      project: [`/api/slack-integration/project/${s.other.id}`],
+      project: [
+        `/api/slack-integration/project/${s.other.id}`,
+        `/api/column/${s.other.id}`,
+        // Checks project:read itself.
+        `/api/custom-field/project/${s.other.id}`,
+      ],
     };
     const tool = await keyWith({ tool: "read" });
     for (const path of Object.values(reads).flat()) {
