@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import CommentEditor from "@/components/activity/comment-editor";
 import { Button } from "@/components/ui/button";
 import { useIsOnline } from "@/hooks/use-is-online";
+import { useSingleFlight } from "@/hooks/use-single-flight";
 import { toast } from "@/lib/toast";
 
 export const COMPOSER_CLASS =
@@ -35,7 +36,7 @@ export default function ThreadComposer({
   // lost with the tab.
   const online = useIsOnline();
 
-  const submit = async () => {
+  const submit = useSingleFlight(async () => {
     if (!online) return;
     const content = draft.trim();
     if (!content) {
@@ -43,7 +44,7 @@ export default function ThreadComposer({
       return;
     }
     if (await onSubmit(content)) setDraft("");
-  };
+  });
 
   return (
     <div className="rounded-lg border border-border/80 bg-card/70 focus-within:border-ring/60">

@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/tooltip";
 import useCreateComment from "@/hooks/mutations/comment/use-create-comment";
 import { getModifierKeyText } from "@/hooks/use-keyboard-shortcuts";
+import { useSingleFlight } from "@/hooks/use-single-flight";
 import { getInitials } from "@/lib/get-initials";
 import { isQueuedComment } from "@/lib/offline-tasks/optimistic";
 import { toast } from "@/lib/toast";
@@ -225,8 +226,8 @@ function ReplyComposer({
   const queryClient = useQueryClient();
   const hasContent = content.trim().length > 0;
 
-  const handleSubmit = useCallback(async () => {
-    if (!content.trim() || isPending) return;
+  const handleSubmit = useSingleFlight(async () => {
+    if (!content.trim()) return;
     try {
       const created = await createComment({
         taskId,
@@ -248,18 +249,7 @@ function ReplyComposer({
       // The draft stays, so nothing typed is lost.
       toast.error(t("activity:comment.thread.failedToAdd"));
     }
-  }, [
-    content,
-    createComment,
-    isPending,
-    onDone,
-    parentId,
-    publicReplies,
-    queryClient,
-    t,
-    taskId,
-    visibility,
-  ]);
+  });
 
   // An empty composer folds back once focus leaves it.
   const handleBlur = (event: FocusEvent<HTMLElement>) => {
