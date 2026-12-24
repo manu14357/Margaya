@@ -136,6 +136,22 @@ export async function run(ctx) {
     ],
   ]);
 
+  // What the parts cost to make, now that rates and bought costs are known.
+  await ctx.scene("costs.rollups", async (s) => {
+    for (const key of [
+      "impeller",
+      "shaft",
+      "housing",
+      "sealkit",
+      "cp200",
+      "filter",
+      "bs400",
+    ]) {
+      const { id } = ctx.need(`item.${key}`);
+      await s.post("elena", `/items/item/${id}/cost-rollups`, { lotSize: 10 });
+    }
+  });
+
   // By now one machine runs, one waits and one is down.
   await ctx.scene("signals.now", async (s) => {
     const { lathe, booth } = ctx.need("signals");

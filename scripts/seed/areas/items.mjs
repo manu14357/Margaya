@@ -894,20 +894,6 @@ export async function run(ctx) {
     await s.post("maya", `/items/item/${ctx.need("item.oldpump").id}/release`);
     await s.post("maya", `/items/item/${ctx.need("item.oldpump").id}/obsolete`);
   });
-  await ctx.scene("items.cost", async (s) => {
-    for (const key of [
-      "impeller",
-      "shaft",
-      "housing",
-      "sealkit",
-      "cp200",
-      "filter",
-      "bs400",
-    ]) {
-      const { id } = ctx.need(`item.${key}`);
-      await s.post("elena", `/items/item/${id}/cost-rollups`, { lotSize: 10 });
-    }
-  });
   await ctx.scene("items.record", async (s) => {
     const { id } = ctx.need("item.cp200");
     const record = `/workspace/${ctx.id}/records/item/${id}`;
