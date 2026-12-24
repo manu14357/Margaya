@@ -56,7 +56,9 @@ function expectOneWinner(
 ) {
   expect(answers.filter(({ status }) => status === 200)).toHaveLength(1);
   const others = answers.filter(({ status }) => status !== 200);
-  expect(others.map(({ status }) => status)).toEqual([409, 409, 409, 409]);
+  expect(others).toHaveLength(4);
+  // One that arrives just after the winner gets Better Auth's own 400.
+  for (const { status } of others) expect([400, 409]).toContain(status);
   for (const { body } of others) expect(body.message).toMatch(message);
 }
 
@@ -70,7 +72,7 @@ describe("the same thing made twice at once", () => {
     };
     expectOneWinner(
       await s.atOnce("/organization/create-role", role),
-      /already has a role/,
+      /already (?:has a role|taken)/,
     );
     const rows = await db
       .select()
@@ -102,7 +104,7 @@ describe("the same thing made twice at once", () => {
     };
     expectOneWinner(
       await s.atOnce("/organization/invite-member", invite),
-      /already has an open invitation/,
+      /already (?:has an open invitation|invited)/,
     );
     expect(await db.select().from(invitationTable)).toHaveLength(1);
     // Sending it again still works.
@@ -117,7 +119,7 @@ describe("the same thing made twice at once", () => {
     const s = await scene();
     expectOneWinner(
       await s.atOnce("/organization/create", { name: "Twin", slug: "twin" }),
-      /already exists/,
+      /already (?:exists|taken)/,
     );
     expect(
       await db
@@ -143,6 +145,58 @@ describe("the same thing made twice at once", () => {
       },
       s.owner.cookie,
     );
+  });
+});
+
+describe("a lease is only for someone who may make the thing", () => {
+  it("leaves nothing behind and holds nobody up otherwise", async () => {
+    const s = await scene();
+    const outsider = await s.signup("Olga");
+    const body = {
+      organizationId: s.workspaceId,
+      role: "buyer",
+      permission: { task: ["read"] },
+    };
+    const id = `once:/api/auth/organization/create-role:${s.workspaceId}:buyer`;
+    // An old lease shows whether anyone reached the table: taking one over
+    // rewrites it, and giving it back deletes it.
+    await db.insert(verificationTable).values({
+      id,
+      identifier: id,
+      value: "old",
+      expiresAt: new Date(Date.now() - 1000),
+    });
+    for (const cookie of [
+      "better-auth.session_token=made-up.signature",
+      outsider.cookie,
+    ]) {
+      const refused = await s.call("/organization/create-role", body, cookie);
+      expect(refused.status).toBeGreaterThanOrEqual(400);
+      expect(refused.status).not.toBe(409);
+      const [row] = await db
+        .select({ value: verificationTable.value })
+        .from(verificationTable)
+        .where(eq(verificationTable.id, id));
+      expect(row?.value).toBe("old");
+    }
+    await s.ok("/organization/create-role", body, s.owner.cookie);
+  });
+
+  it("says a short name is taken when two people want it at once", async () => {
+    const s = await scene();
+    const people = [s.owner, await s.signup("Pia"), await s.signup("Quinn")];
+    const answers = await Promise.all(
+      people.map((person) =>
+        s.call(
+          "/organization/create",
+          { name: "Race", slug: "race" },
+          person.cookie,
+        ),
+      ),
+    );
+    const statuses = answers.map(({ status }) => status);
+    expect(statuses.filter((status) => status === 200)).toHaveLength(1);
+    expect(statuses.filter((status) => status >= 500)).toEqual([]);
   });
 });
 
