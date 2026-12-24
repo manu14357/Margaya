@@ -1,4 +1,4 @@
-import { compareDecimal } from "@margaya/apps";
+import { addDecimal, compareDecimal } from "@margaya/apps";
 import { and, eq, max } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
@@ -21,6 +21,7 @@ import {
   lockMaterials,
   MATERIAL_NOT_FOUND,
   orderHistory,
+  spoiledParts,
 } from "./common";
 
 // Changing what one order needs. The item's own method never changes from
@@ -185,10 +186,17 @@ export function updateMaterial(
       throw new HTTPException(404, { message: MATERIAL_NOT_FOUND });
     const { fields } = call;
     await assertReferences(tx, order, fields);
-    const { item, required } = await requiredNow(tx, order, material.itemId, {
-      quantityPer: fields.quantityPer ?? material.quantityPer,
-      scrapPercent: fields.scrapPercent ?? material.scrapPercent,
-    });
+    const { item, required: planned } = await requiredNow(
+      tx,
+      order,
+      material.itemId,
+      {
+        quantityPer: fields.quantityPer ?? material.quantityPer,
+        scrapPercent: fields.scrapPercent ?? material.scrapPercent,
+      },
+    );
+    const spoiled = await spoiledParts(tx, order.id);
+    const required = addDecimal(planned, spoiled.get(material.id) ?? "0");
     await tx
       .update(workOrderMaterialTable)
       .set({

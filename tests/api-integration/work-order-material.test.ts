@@ -780,6 +780,31 @@ describe("finished goods", () => {
     expect((await material(order.materialId)).issued).toBe(2);
   });
 
+  it("takes the parts spoiled at an operation from stock with the rest", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    const [cut] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position);
+    await ok(
+      await s.request(
+        s.user,
+        "POST",
+        `/production/${s.workspaceId}/operations/${cut?.id}/part-scrap`,
+        { materialId: order.materialId, quantity: "3", note: "Bent" },
+      ),
+    );
+    await s.finish(order.id, "6");
+    await ok(await s.post(order.id, "output/receive"));
+    // Six pieces of two each, and the three that were spoiled.
+    expect((await material(order.materialId)).issued).toBe(15);
+    expect(await onHand(s.materialId)).toBe(35);
+  });
+
   it("posts material and finished goods of earlier work on the day of the work", async () => {
     const s = await scene();
     await setBackflush(s);

@@ -23,6 +23,7 @@ import { postLocked } from "../inventory-document/post";
 import { publishProductionChange } from "../production/platform";
 import { WORK_ORDER_RECORD_TYPE } from "../production/types";
 import { remember } from "../production-floor/notes";
+import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingContext } from "../utils/posting";
 import {
   lockOperation,
@@ -97,6 +98,9 @@ export async function scrapParts(
     .for("update");
   if (!material)
     throw new HTTPException(404, { message: "Material not found" });
+  const items = await loadStockItems(tx, input.workspaceId, [material.itemId]);
+  const item = items.get(material.itemId);
+  if (item) assertQuantityFitsItem(input.quantity, item);
   let reason: string | null = null;
   if (input.reasonId) {
     const [found] = await tx
@@ -132,10 +136,6 @@ export async function scrapParts(
       requiredQuantity: addDecimal(material.requiredQuantity, input.quantity),
     })
     .where(eq(workOrderMaterialTable.id, material.id));
-  const [item] = await tx
-    .select({ number: itemTable.number })
-    .from(itemTable)
-    .where(eq(itemTable.id, material.itemId));
   await remember(context, order, input.userId, "parts_scrapped", {
     operation: operation.name,
     item: item?.number ?? null,

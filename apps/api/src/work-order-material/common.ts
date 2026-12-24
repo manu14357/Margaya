@@ -1,8 +1,9 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
   type WorkOrderStatus,
   workOrderMaterialTable,
+  workOrderPartScrapTable,
   workOrderTable,
 } from "../database/schema";
 import type { Executor, StockItem } from "../inventory/catalog";
@@ -75,6 +76,22 @@ export async function lockMaterials(
     throw new HTTPException(404, { message: MATERIAL_NOT_FOUND });
   }
   return new Map(rows.map((row) => [row.id, row]));
+}
+
+/** Parts spoiled at an operation, per material; ones taken back don't count. */
+export async function spoiledParts(
+  executor: Executor,
+  orderId: string,
+): Promise<Map<string, string>> {
+  const rows = await executor
+    .select({
+      materialId: workOrderPartScrapTable.materialId,
+      quantity: sql<string>`sum(${workOrderPartScrapTable.quantity})::text`,
+    })
+    .from(workOrderPartScrapTable)
+    .where(eq(workOrderPartScrapTable.workOrderId, orderId))
+    .groupBy(workOrderPartScrapTable.materialId);
+  return new Map(rows.map((row) => [row.materialId, row.quantity]));
 }
 
 /** The order's counters now: the caller's row may be older than its writes. */

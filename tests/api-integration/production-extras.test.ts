@@ -147,6 +147,11 @@ describe("outside work", () => {
     // An operator works; they don't buy.
     const operator = await addPerson(s.workspaceId, "P Olga", "operator");
     expect((await send(operator)).status).toBe(403);
+    // Never part of a piece, nor more than the ten of the order.
+    for (const quantity of ["0.5", "11"]) {
+      const refused = await send(s.owner, { supplierId, quantity });
+      expect([quantity, refused.status]).toEqual([quantity, 400]);
+    }
 
     const sent = await ok(await send(s.owner));
     expect(sent.purchaseOrderNumber).toBeTruthy();
@@ -652,6 +657,18 @@ describe("part scrap and rework routings", () => {
       return Number(row?.requiredQuantity);
     };
     expect(await required()).toBe(before + 3);
+    // Half a part can't be spoiled where parts are counted whole.
+    const half = { ...body, quantity: "0.5", note: "bent" };
+    expect((await s.request(operator, "POST", path, half)).status).toBe(400);
+    // Another quantity of the order keeps the parts that were lost.
+    const orderPath = `/production/${s.workspaceId}/orders/${s.first.id}`;
+    const change = (quantity: string) =>
+      s.request(s.owner, "PATCH", orderPath, { quantity });
+    await ok(await change("20"));
+    // 44.4 rounded up to whole parts, and the three.
+    expect([before, await required()]).toEqual([23, 45 + 3]);
+    await ok(await change("10"));
+    expect(await required()).toBe(before + 3);
 
     const reverse = `/production/${s.workspaceId}/orders/${s.first.id}/part-scrap/${scrap.id}/reverse`;
     expect((await s.request(operator, "POST", reverse, {})).status).toBe(403);
@@ -762,6 +779,10 @@ describe("material requests", () => {
     expect(await stocked()).toBe(false);
     expect((await s.request(operator, "POST", path, body)).status).toBe(400);
     await track("quantity");
+    expect(
+      (await s.request(s.owner, "POST", path, { ...body, quantity: "0.5" }))
+        .status,
+    ).toBe(400);
     expect(await stocked()).toBe(true);
     expect((await s.request(viewer, "POST", path, body)).status).toBe(403);
     const asked = await ok(await s.request(operator, "POST", path, body));

@@ -39,6 +39,7 @@ import {
   type MaterialRow,
   orderHistory,
   siteOf,
+  spoiledParts,
   writesStock,
 } from "./common";
 import { receivedLots, settleMadeExpiry } from "./expiry";
@@ -63,28 +64,26 @@ const decimalsOf = (
   material: MaterialRow,
 ) => items.get(material.itemId)?.unitDecimals ?? 6;
 
-/** How many pieces used a material: the same for all, or for each its own. */
-type PiecesUsing = string | ((material: MaterialRow) => string);
-const piecesUsing = (pieces: PiecesUsing, material: MaterialRow) =>
-  typeof pieces === "string" ? pieces : pieces(material);
+/** What was used of a material: for a number of pieces, or worked out. */
+type Used = string | ((material: MaterialRow, unitDecimals: number) => string);
+const usedOf = (used: Used, material: MaterialRow, unitDecimals: number) =>
+  typeof used === "string"
+    ? materialFor(material, used, unitDecimals)
+    : used(material, unitDecimals);
 
 /**
- * What the backflush lines lack for the pieces that used them. A line
+ * What the backflush lines lack of the material that was used. A line
  * someone issued by hand already takes only the difference.
  */
 export function backflushLines(
   materials: readonly MaterialRow[],
   items: ReadonlyMap<string, StockItem>,
-  pieces: PiecesUsing,
+  used: Used,
 ): MaterialMoveLine[] {
   return materials.flatMap((material) => {
     if (material.consume !== "backflush") return [];
     const quantity = remaining(
-      materialFor(
-        material,
-        piecesUsing(pieces, material),
-        decimalsOf(items, material),
-      ),
+      usedOf(used, material, decimalsOf(items, material)),
       material.issuedQuantity,
     );
     return compareDecimal(quantity, "0") > 0
@@ -94,20 +93,32 @@ export function backflushLines(
 }
 
 /**
- * The pieces automatic material is taken for: the good ones received and,
- * unless the settings say otherwise, the scrapped ones that got as far as the
- * operation the material belongs to. A piece lost before it never used any.
+ * What the order used of a material once `received` pieces are in stock:
+ * theirs and, unless the settings say otherwise, that of the scrapped pieces
+ * that got as far as its operation (one lost before it never used any). Parts
+ * spoiled at an operation are used up on top.
  */
-export async function backflushBasis(
+export async function materialUsed(
   context: Pick<PostingContext, "tx">,
   order: Pick<WorkOrderRow, "id" | "workspaceId">,
   received: string,
-): Promise<(material: Pick<MaterialRow, "operationId">) => string> {
-  const settings = await loadProductionSettings(context.tx, order.workspaceId);
-  if (!settings.backflushScrap) return () => received;
-  const { operations, links } = await loadOrderOperations(context.tx, order.id);
-  return ({ operationId }) =>
-    addDecimal(received, scrappedPast(operations, links, operationId));
+): Promise<Exclude<Used, string>> {
+  const { tx } = context;
+  const settings = await loadProductionSettings(tx, order.workspaceId);
+  const { operations, links } = await loadOrderOperations(tx, order.id);
+  const spoiled = await spoiledParts(tx, order.id);
+  return (material, unitDecimals) => {
+    const pieces = settings.backflushScrap
+      ? addDecimal(
+          received,
+          scrappedPast(operations, links, material.operationId),
+        )
+      : received;
+    return addDecimal(
+      materialFor(material, pieces, unitDecimals),
+      spoiled.get(material.id) ?? "0",
+    );
+  };
 }
 
 /**
@@ -151,7 +162,7 @@ export async function backflushScrapped(
             (material) => !postStock || !isTracked(items.get(material.itemId)),
           ),
           items,
-          await backflushBasis(inner, order, counters.received),
+          await materialUsed(inner, order, counters.received),
         ),
         automatic: true,
         history: "material_backflushed",
@@ -168,13 +179,13 @@ export async function backflushScrapped(
 function untracedProblems(
   materials: readonly MaterialRow[],
   items: ReadonlyMap<string, StockItem>,
-  pieces: PiecesUsing,
+  used: Used,
 ): PostingProblem[] {
   return materials.flatMap((material): PostingProblem[] => {
     const item = items.get(material.itemId);
     if (!item || !isTracked(item)) return [];
     const missing = remaining(
-      materialFor(material, piecesUsing(pieces, material), item.unitDecimals),
+      usedOf(used, material, item.unitDecimals),
       material.issuedQuantity,
     );
     if (compareDecimal(missing, "0") === 0) return [];
@@ -242,7 +253,7 @@ export async function postOutput(
   });
 
   const total = addDecimal(counters.received, quantity);
-  const basis = await backflushBasis(context, order, total);
+  const used = await materialUsed(context, order, total);
   const problems: PostingProblem[] = [];
   if (compareDecimal(quantity, waiting) > 0) {
     problems.push({
@@ -253,7 +264,7 @@ export async function postOutput(
       target: { type: WORK_ORDER_RECORD_TYPE, id: order.id },
     });
   }
-  if (postStock) problems.push(...untracedProblems(materials, items, basis));
+  if (postStock) problems.push(...untracedProblems(materials, items, used));
 
   const lots =
     postStock && isTracked(item) && problems.every((p) => p.severity === "warn")
@@ -321,7 +332,7 @@ export async function postOutput(
         (material) => !postStock || !isTracked(items.get(material.itemId)),
       ),
       items,
-      basis,
+      used,
     ),
     reference: receipt.number,
     automatic: true,
@@ -363,7 +374,7 @@ export async function takeBackOutput(
   const { received } = await currentQuantities(tx, order.id);
   const after = remaining(received, quantity);
   // What scrapped pieces used stays used: only the received ones give back.
-  const keeps = await backflushBasis(context, order, after);
+  const keeps = await materialUsed(context, order, after);
   await tx
     .update(workOrderTable)
     .set({ receivedQuantity: after, updatedAt: new Date() })
@@ -390,7 +401,7 @@ export async function takeBackOutput(
     // Never below what the pieces still received took.
     const surplus = remaining(
       material.issuedQuantity,
-      materialFor(material, keeps(material), decimalsOf(items, material)),
+      keeps(material, decimalsOf(items, material)),
     );
     const back = smaller(smaller(net, surplus), material.issuedQuantity);
     if (compareDecimal(back, "0") > 0)
