@@ -198,6 +198,14 @@ function portOf(protocol: string, port: string | number | undefined) {
   return explicit > 0 ? explicit : (DEFAULT_PORTS[protocol] ?? 0);
 }
 
+function privateAddressMessage(label: string) {
+  return `${label} address is private or local. This server only connects to public addresses`;
+}
+
+function unknownAddressMessage(label: string) {
+  return `${label} address can't be found. Check the spelling`;
+}
+
 export async function assertPublicDestination(
   destinationUrl: string,
   label: string,
@@ -215,7 +223,7 @@ export async function assertPublicDestination(
   }
 
   if (isDisallowedAddress(url.hostname)) {
-    throw new Error(`${label} destination resolves to a non-routable address`);
+    throw new Error(privateAddressMessage(label));
   }
 
   const port = portOf(url.protocol, url.port);
@@ -223,13 +231,16 @@ export async function assertPublicDestination(
     throw new DisallowedPortError(label, port);
   }
 
-  const addresses = await lookup(url.hostname, { all: true, verbatim: true });
-  if (addresses.length === 0) {
-    throw new Error(`${label} destination could not be resolved`);
-  }
+  const addresses = await lookup(url.hostname, {
+    all: true,
+    verbatim: true,
+  }).catch((cause) => {
+    throw new Error(unknownAddressMessage(label), { cause });
+  });
+  if (addresses.length === 0) throw new Error(unknownAddressMessage(label));
 
   if (addresses.some((entry) => isDisallowedAddress(entry.address))) {
-    throw new Error(`${label} destination resolves to a non-routable address`);
+    throw new Error(privateAddressMessage(label));
   }
 }
 

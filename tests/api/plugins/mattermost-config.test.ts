@@ -22,7 +22,7 @@ describe("validateMattermostConfig", () => {
     });
 
     expect(result.valid).toBe(false);
-    expect(result.errors?.join(" ")).toContain("non-routable address");
+    expect(result.errors?.join(" ")).toContain("private or local");
   });
 
   it("allows private destinations when the self-hosting override is enabled", async () => {

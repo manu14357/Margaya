@@ -186,6 +186,22 @@ async function assertWorkspaceMembership(userId: string, workspaceId: string) {
   }
 }
 
+async function assertReachableChannel(address: string, label: string) {
+  if (!URL.canParse(address)) {
+    throw new HTTPException(400, {
+      message: `${label} needs a full web address, starting with https://`,
+    });
+  }
+  try {
+    await assertPublicWebhookDestination(address, label);
+  } catch (error) {
+    throw new HTTPException(400, {
+      message:
+        error instanceof Error ? error.message : `${label} address is invalid`,
+    });
+  }
+}
+
 export async function validateProjectSelection(
   workspaceId: string,
   selectedProjectIds: string[],
@@ -372,15 +388,7 @@ export async function updateNotificationPreferences(
       });
     }
 
-    try {
-      new URL(ntfyServerUrl);
-      await assertPublicWebhookDestination(ntfyServerUrl);
-    } catch (error) {
-      throw new HTTPException(400, {
-        message:
-          error instanceof Error ? error.message : "Invalid ntfy server URL",
-      });
-    }
+    await assertReachableChannel(ntfyServerUrl, "ntfy server");
   }
 
   if (shouldValidateGotify) {
@@ -390,15 +398,7 @@ export async function updateNotificationPreferences(
       });
     }
 
-    try {
-      new URL(gotifyServerUrl);
-      await assertPublicWebhookDestination(gotifyServerUrl);
-    } catch (error) {
-      throw new HTTPException(400, {
-        message:
-          error instanceof Error ? error.message : "Invalid Gotify server URL",
-      });
-    }
+    await assertReachableChannel(gotifyServerUrl, "Gotify server");
   }
 
   if (shouldValidateWebhook) {
@@ -408,14 +408,7 @@ export async function updateNotificationPreferences(
       });
     }
 
-    try {
-      new URL(webhookUrl);
-      await assertPublicWebhookDestination(webhookUrl);
-    } catch (error) {
-      throw new HTTPException(400, {
-        message: error instanceof Error ? error.message : "Invalid webhook URL",
-      });
-    }
+    await assertReachableChannel(webhookUrl, "Webhook");
   }
 
   const data = {

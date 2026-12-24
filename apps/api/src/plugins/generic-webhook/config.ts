@@ -3,8 +3,9 @@ import { assertPublicDestination } from "../../utils/assert-public-destination";
 
 export async function assertPublicWebhookDestination(
   webhookUrl: string,
+  label = "Webhook",
 ): Promise<void> {
-  await assertPublicDestination(webhookUrl, "Generic webhook");
+  await assertPublicDestination(webhookUrl, label);
 }
 
 export const genericWebhookEventKeys = [
