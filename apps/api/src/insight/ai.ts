@@ -159,7 +159,7 @@ function withoutLabels(
   return {
     ...result,
     similar: result.similar.map((task) => ({ ...task, sharedLabels: [] })),
-  };
+  } as EstimateSuggestionResult;
 }
 
 const estimateRoute = createRoute({

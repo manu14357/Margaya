@@ -102,8 +102,10 @@ async function leaseOwner(
   if (!signedIn) return null;
   const userId = signedIn.user.id;
   if (!rule.right) return userId;
-  const workspaceId =
-    organizationId ?? signedIn.session.activeOrganizationId ?? null;
+  const { activeOrganizationId } = signedIn.session as {
+    activeOrganizationId?: string | null;
+  };
+  const workspaceId = organizationId ?? activeOrganizationId ?? null;
   return typeof workspaceId === "string" &&
     (await memberMay(userId, workspaceId, rule.right))
     ? workspaceId
