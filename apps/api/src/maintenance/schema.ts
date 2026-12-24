@@ -1,5 +1,5 @@
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { reportDay } from "./report-period";
 import {
   FAILURE_MODE_TYPES,
@@ -26,10 +26,15 @@ const id = z.string().min(1).max(64);
 const name = z.string().max(MAX_NAME * 2);
 const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine(isValidDateString, { message: "Not a calendar date" })
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const instant = z.iso.datetime({ offset: true });
+const title = z
+  .string()
+  .trim()
+  .min(1, "Say what is wrong or what to do")
+  .max(500);
 
 export const workspaceIdParam = z.object({ workspaceId: z.string() });
 export const idParam = z.object({ id: z.string() });
@@ -187,7 +192,7 @@ export const createOrderBody = z
     projectId: id.openapi({
       description: "The project the order's task is created in.",
     }),
-    title: z.string().min(1).max(500),
+    title,
     description: z.string().max(MAX_DESCRIPTION).optional(),
     priority: z
       .enum(["no-priority", "low", "medium", "high", "urgent"])
@@ -200,7 +205,7 @@ export const createOrderBody = z
 
 export const floorRequestBody = z
   .object({
-    title: z.string().min(1).max(500),
+    title,
     description: z.string().max(MAX_DESCRIPTION).optional(),
     workCenterId: id.nullable().optional(),
     assetId: id.nullable().optional(),

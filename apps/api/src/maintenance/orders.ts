@@ -2,6 +2,7 @@ import {
   and,
   desc,
   eq,
+  gt,
   ilike,
   inArray,
   isNotNull,
@@ -18,6 +19,7 @@ import {
   failureModeTable,
   maintenanceOrderTable,
   maintenanceOrderWorkCenterTable,
+  maintenancePartTable,
   projectTable,
   registerItemTable,
   taskAssigneeTable,
@@ -391,6 +393,9 @@ export type OrderFieldsInput = {
 
 const toDate = (value: string | null | undefined) =>
   value === undefined ? undefined : value === null ? null : new Date(value);
+
+/** A browser's clock may run a little ahead of the server's. */
+const CLOCK_AHEAD_MS = 5 * 60_000;
 
 /** Pure: refuses windows that end before they start. */
 export function windowProblem(
@@ -768,6 +773,11 @@ export async function updateOrder(
   if (planned) bad(planned);
   const actual = windowProblem(merged.actualStart, merged.actualEnd, "actual");
   if (actual) bad(actual);
+  // What happened can't lie ahead: a wrong year would count years of downtime.
+  const latest = Date.now() + CLOCK_AHEAD_MS;
+  if ([set.actualStart, set.actualEnd].some((at) => at && +at > latest)) {
+    bad("The actual start and end can't be in the future");
+  }
   const extraIds =
     input.extraWorkCenterIds !== undefined
       ? [...new Set(input.extraWorkCenterIds)].filter(
@@ -871,6 +881,29 @@ function diff(
 export async function deleteOrder(order: OrderRow, userId: string) {
   const workCenterIds = await workCentersOfOrders([order.id]);
   await db.transaction(async (tx) => {
+    await tx
+      .select({ id: maintenanceOrderTable.id })
+      .from(maintenanceOrderTable)
+      .where(eq(maintenanceOrderTable.id, order.id))
+      .for("update");
+    const [out] = await tx
+      .select({ id: maintenancePartTable.id })
+      .from(maintenancePartTable)
+      .where(
+        and(
+          eq(maintenancePartTable.orderId, order.id),
+          gt(maintenancePartTable.issuedQuantity, "0"),
+        ),
+      )
+      .limit(1);
+    // Without the order nobody could bring them back, and what the repair
+    // used would be gone from the machine's history.
+    if (out) {
+      throw new HTTPException(409, {
+        message:
+          "Parts were issued to this order. Bring them back first, or complete or cancel the order instead.",
+      });
+    }
     await tx
       .delete(maintenanceOrderTable)
       .where(eq(maintenanceOrderTable.id, order.id));
