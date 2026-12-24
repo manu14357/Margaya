@@ -119,7 +119,7 @@ function scope(overrides: Partial<AiScope> = {}): AiScope {
     projectIds: new Set(["p-1"]),
     restrictedProjectIds: new Set(),
     excludedProjectIds: new Set(),
-    can: { readTasks: true, readPages: true },
+    can: { readTasks: true, readPages: true, readLabels: true },
     ...overrides,
   };
 }
@@ -370,7 +370,9 @@ describe("whiteboard AI proposals on the fake provider", () => {
     expect(lastUserText()).toContain("Task WEB-7: Secret task");
     expect(lastUserText()).not.toContain("Outside note");
 
-    state.scope = scope({ can: { readTasks: false, readPages: true } });
+    state.scope = scope({
+      can: { readTasks: false, readPages: true, readLabels: true },
+    });
     await proposeSummary(ctx, "wb-1", { elementIds: ["f"] });
     expect(lastUserText()).not.toContain("Secret task");
   });

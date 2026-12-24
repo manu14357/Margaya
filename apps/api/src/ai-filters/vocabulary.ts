@@ -42,7 +42,7 @@ export async function loadFilterVocabulary(
 ): Promise<FilterVocabulary> {
   const projectIds = [...scope.projectIds];
   const [labels, people, projects] = await Promise.all([
-    workspaceLabels(scope.workspaceId),
+    workspaceLabels(scope),
     db
       .select({ id: userTable.id, name: userTable.name })
       .from(workspaceUserTable)

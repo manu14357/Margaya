@@ -101,7 +101,7 @@ describe("Ask facts", () => {
       projectIds: new Set(["p1", "p2"]),
       restrictedProjectIds: new Set(["p2"]),
       excludedProjectIds: new Set<string>(),
-      can: { readTasks: true, readPages: true },
+      can: { readTasks: true, readPages: true, readLabels: true },
     } satisfies AiScope;
     const single = factsItem(scope, facts, ["p1"]);
     expect(single.ref).toBeNull();

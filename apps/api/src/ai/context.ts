@@ -42,11 +42,18 @@ export type AiScope = {
   /** Of those, the restricted ones (their data is `restricted`). */
   restrictedProjectIds: ReadonlySet<string>;
   /**
-   * Visible to the caller but kept out of AI (restricted, AI off, or a
-   * project role that withholds AI or a read the caller otherwise has).
+   * Visible to the caller but kept out of AI (restricted, AI off, no
+   * project:read, or a project role that withholds AI or a read the caller
+   * otherwise has).
    */
   excludedProjectIds: ReadonlySet<string>;
-  can: { readTasks: boolean; readPages: boolean; readWhiteboards?: boolean };
+  can: {
+    readTasks: boolean;
+    readPages: boolean;
+    readWhiteboards?: boolean;
+    /** Label names; without it no prompt holds one. */
+    readLabels: boolean;
+  };
   /**
    * Projects whose project role withholds whiteboard:read (as search and the
    * workspace board list leave them out). Set for request scopes.
@@ -123,13 +130,18 @@ export async function resolveAiScopeFor(input: {
     readTasks: input.can({ task: ["read"] }),
     readPages: input.can({ page: ["read"] }),
     readWhiteboards: input.can({ whiteboard: ["read"] }),
+    readLabels: input.can({ label: ["read"] }),
   };
+  // Everything a prompt says of a project starts with its name, so without
+  // this read (the role's, or an API key's area) every project stays out.
+  const readsProjects = input.can({ project: ["read"] });
   // In a restricted project the project role caps the workspace role. AI
   // reads tasks and pages across a project, so a project whose role
   // withholds AI, or one of those reads, is left out whole.
   const capped = new Set(
     await projectsCappedForUser(userId, workspaceId, [
       { ai: ["use"] },
+      { project: ["read"] },
       ...(can.readTasks ? [{ task: ["read"] }] : []),
       ...(can.readPages ? [{ page: ["read"] }] : []),
     ]),
@@ -141,6 +153,7 @@ export async function resolveAiScopeFor(input: {
     if (hiddenSet.has(project.id)) continue;
     const restricted = project.visibility === "restricted";
     if (
+      !readsProjects ||
       !project.aiEnabled ||
       (restricted && !includeRestricted) ||
       capped.has(project.id)

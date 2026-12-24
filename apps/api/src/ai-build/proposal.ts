@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import {
   type AiContextItem,
+  type AiScope,
   assertProjectInScope,
   projectDataTier,
   renderContext,
@@ -377,7 +378,10 @@ export function normalizeProposal(
 
 // --- Context: what the model may know about the target project. ---
 
-async function projectFacts(projectId: string, workspaceId: string) {
+async function projectFacts(
+  projectId: string,
+  { workspaceId, can }: Pick<AiScope, "workspaceId" | "can">,
+) {
   const [[project], columns, labels, cycles, modules] = await Promise.all([
     db
       .select({
@@ -395,13 +399,18 @@ async function projectFacts(projectId: string, workspaceId: string) {
       .from(columnTable)
       .where(eq(columnTable.projectId, projectId))
       .orderBy(asc(columnTable.position)),
-    db
-      .selectDistinct({ name: labelTable.name })
-      .from(labelTable)
-      .where(
-        and(eq(labelTable.workspaceId, workspaceId), isNull(labelTable.taskId)),
-      )
-      .limit(40),
+    can.readLabels
+      ? db
+          .selectDistinct({ name: labelTable.name })
+          .from(labelTable)
+          .where(
+            and(
+              eq(labelTable.workspaceId, workspaceId),
+              isNull(labelTable.taskId),
+            ),
+          )
+          .limit(40)
+      : [],
     db
       .select({
         name: cycleTable.name,
@@ -435,7 +444,7 @@ async function loadBuildProjectContext(
   scope: Awaited<ReturnType<typeof resolveAiScopeFor>>,
   projectId: string,
 ): Promise<{ item: AiContextItem; name: string }> {
-  const facts = await projectFacts(projectId, scope.workspaceId);
+  const facts = await projectFacts(projectId, scope);
   if (!facts.project) {
     throw new HTTPException(404, { message: "Project not found" });
   }

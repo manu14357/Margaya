@@ -389,7 +389,7 @@ export async function suggestTriage(
     comments: 5,
     maxChars: 6000,
   });
-  const task = await loadTriageTask(taskId);
+  const task = await loadTriageTask(scope, taskId);
   const can = await workspacePermissionChecker(c);
   const needed: Record<string, string[]> = task.isIntake
     ? { intake: ["triage"] }

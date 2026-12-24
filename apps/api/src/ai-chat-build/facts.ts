@@ -288,16 +288,18 @@ export async function loadPlanFacts(
             )
             .limit(LIMITS.modules)
         : [],
-      db
-        .selectDistinct({ name: labelTable.name, color: labelTable.color })
-        .from(labelTable)
-        .where(
-          and(
-            eq(labelTable.workspaceId, workspaceId),
-            isNull(labelTable.taskId),
-          ),
-        )
-        .limit(LIMITS.labels),
+      scope.can.readLabels
+        ? db
+            .selectDistinct({ name: labelTable.name, color: labelTable.color })
+            .from(labelTable)
+            .where(
+              and(
+                eq(labelTable.workspaceId, workspaceId),
+                isNull(labelTable.taskId),
+              ),
+            )
+            .limit(LIMITS.labels)
+        : [],
       db
         .select({ id: userTable.id, name: userTable.name })
         .from(workspaceUserTable)

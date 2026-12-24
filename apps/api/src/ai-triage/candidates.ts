@@ -76,7 +76,10 @@ function taskKey(slug: string | null, number: number | null | undefined) {
 }
 
 /** The task being triaged (access already checked by loadTaskContext). */
-export async function loadTriageTask(taskId: string): Promise<TriageTask> {
+export async function loadTriageTask(
+  scope: AiScope,
+  taskId: string,
+): Promise<TriageTask> {
   const [task] = await db
     .select({
       id: taskTable.id,
@@ -95,10 +98,12 @@ export async function loadTriageTask(taskId: string): Promise<TriageTask> {
     .limit(1);
   if (!task) throw new HTTPException(404, { message: "Task not found" });
   const [labels, assignees] = await Promise.all([
-    db
-      .select({ name: labelTable.name })
-      .from(labelTable)
-      .where(eq(labelTable.taskId, taskId)),
+    scope.can.readLabels
+      ? db
+          .select({ name: labelTable.name })
+          .from(labelTable)
+          .where(eq(labelTable.taskId, taskId))
+      : [],
     assigneesOfTasks([taskId]),
   ]);
   return {
@@ -126,7 +131,12 @@ export function keywordQuery(text: string, maxWords = 8): string {
   return [...seen].join(" or ");
 }
 
-export async function workspaceLabels(workspaceId: string) {
+/** The workspace's labels to choose from; none to who may not read them. */
+export async function workspaceLabels({
+  workspaceId,
+  can,
+}: Pick<AiScope, "workspaceId" | "can">): Promise<CandidateLabel[]> {
+  if (!can.readLabels) return [];
   return db
     .select({
       id: labelTable.id,
@@ -236,10 +246,12 @@ export async function similarTasks(
   const ids = [...byId.keys()];
   if (ids.length === 0) return [];
   const [labels, assignees] = await Promise.all([
-    db
-      .select({ taskId: labelTable.taskId, name: labelTable.name })
-      .from(labelTable)
-      .where(inArray(labelTable.taskId, ids)),
+    scope.can.readLabels
+      ? db
+          .select({ taskId: labelTable.taskId, name: labelTable.name })
+          .from(labelTable)
+          .where(inArray(labelTable.taskId, ids))
+      : [],
     assigneesOfTasks(ids),
   ]);
   const labelsByTask = new Map<string, string[]>();
@@ -270,7 +282,7 @@ export async function loadTriageCandidates(
   const preferred = new Set(similar.flatMap((item) => item.assigneeIds));
   const projectIds = [...scope.projectIds];
   const [labels, people, projects] = await Promise.all([
-    workspaceLabels(scope.workspaceId),
+    workspaceLabels(scope),
     // Triage suggests people: no project setting asks for agents as
     // assignees, and their work history isn't evidence of who should own it.
     assignablePeople(scope.workspaceId, task.projectId, preferred, {

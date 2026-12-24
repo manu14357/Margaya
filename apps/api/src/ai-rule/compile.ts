@@ -91,7 +91,10 @@ async function connectedIntegrations(projectId: string): Promise<string[]> {
 }
 
 /** What automation rules may name: people, labels, cycles, modules, fields. */
-async function taskRuleVocabulary(projectId: string): Promise<string> {
+async function taskRuleVocabulary(
+  projectId: string,
+  readLabels: boolean,
+): Promise<string> {
   const [project] = await db
     .select({ workspaceId: projectTable.workspaceId })
     .from(projectTable)
@@ -111,11 +114,13 @@ async function taskRuleVocabulary(projectId: string): Promise<string> {
       people.push(`${member.id}: ${member.name}`);
     }
   }
-  const labels = await db
-    .selectDistinct({ name: labelTable.name })
-    .from(labelTable)
-    .where(eq(labelTable.workspaceId, project.workspaceId))
-    .limit(200);
+  const labels = readLabels
+    ? await db
+        .selectDistinct({ name: labelTable.name })
+        .from(labelTable)
+        .where(eq(labelTable.workspaceId, project.workspaceId))
+        .limit(200)
+    : [];
   const cycles = await db
     .select({ id: cycleTable.id, name: cycleTable.name })
     .from(cycleTable)
@@ -210,7 +215,7 @@ export async function compileRule(
     "The project's columns (id: name (group)):",
     wrapUntrusted({ source: "columns", text: columnLines || "(none)" }),
     current,
-    await taskRuleVocabulary(projectId),
+    await taskRuleVocabulary(projectId, scope.can.readLabels),
     "The request, written by the person asking:",
     `<request>\n${neutralizeTags(input.prompt)}\n</request>`,
     "Return the rules and the unsupported parts as JSON.",

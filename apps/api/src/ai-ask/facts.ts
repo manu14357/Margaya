@@ -301,26 +301,28 @@ export async function loadAskFacts(input: {
       .groupBy(userTable.id, userTable.name)
       .orderBy(desc(countSql), userTable.name)
       .limit(limit),
-    db
-      .select({
-        name: labelTable.name,
-        total: countSql,
-        open: openCountSql,
-      })
-      .from(taskTable)
-      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-      .innerJoin(
-        labelTable,
-        and(
-          eq(labelTable.taskId, taskTable.id),
-          isNull(labelTable.deletionStartedAt),
-        ),
-      )
-      .leftJoin(columnTable, taskColumnJoin)
-      .where(where)
-      .groupBy(labelTable.name)
-      .orderBy(desc(countSql), labelTable.name)
-      .limit(limit),
+    scope.can.readLabels
+      ? db
+          .select({
+            name: labelTable.name,
+            total: countSql,
+            open: openCountSql,
+          })
+          .from(taskTable)
+          .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+          .innerJoin(
+            labelTable,
+            and(
+              eq(labelTable.taskId, taskTable.id),
+              isNull(labelTable.deletionStartedAt),
+            ),
+          )
+          .leftJoin(columnTable, taskColumnJoin)
+          .where(where)
+          .groupBy(labelTable.name)
+          .orderBy(desc(countSql), labelTable.name)
+          .limit(limit)
+      : [],
     cycleProjects.length > 0
       ? db
           .select({
@@ -559,7 +561,7 @@ export async function loadAskFacts(input: {
     byGroup,
     byPriority,
     byAssignee: withNone(assignees.rows, unassigned),
-    byLabel: withNone(labels.rows, noLabel),
+    byLabel: scope.can.readLabels ? withNone(labels.rows, noLabel) : [],
     byCycle: cycles ? withNone(cycles.rows, noCycle) : null,
     byModule: modules ? withNone(modules.rows, noModule) : null,
     more: {

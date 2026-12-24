@@ -15,6 +15,7 @@ AI is off by default. Nothing is sent to any model until an instance admin allow
 - **Projects with AI off** are never read, by any feature.
 - **Modules with AI off** are not read either. A workspace admin switches AI off per module under [AI in modules](/core/functional/ai-setup#turn-on-ai-for-a-workspace).
 - **Restricted projects** stay out, even for their members, until a workspace admin turns on **Include restricted projects**.
+- Projects are left out for a role, or an API key, that may not read projects, and label names for one that may not read labels.
 - **Content is data, not instructions.** Task descriptions, comments, pages, whiteboard text, search results and attachments are passed to the model inside marked blocks, and the model is told never to follow instructions found there.
 
 <Screenshot src="ai/workspace-settings" alt="The workspace AI settings: Turn on AI is on, Auto-translate comments and Semantic search are off, data goes to Anthropic (Claude), a Test connection button, and limits of 50 US dollars a month and 200,000 tokens per person a day" caption="The AI settings of a workspace" />

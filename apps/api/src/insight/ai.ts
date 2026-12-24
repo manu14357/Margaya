@@ -152,6 +152,16 @@ export function estimatePrompt(result: EstimateSuggestionResult): string {
   ].join("\n\n");
 }
 
+/** For who may not read labels: the similar tasks without the shared ones. */
+function withoutLabels(
+  result: EstimateSuggestionResult,
+): EstimateSuggestionResult {
+  return {
+    ...result,
+    similar: result.similar.map((task) => ({ ...task, sharedLabels: [] })),
+  };
+}
+
 const estimateRoute = createRoute({
   method: "post",
   operationId: "aiExplainEstimate",
@@ -554,12 +564,19 @@ const insightAi = apiRouter<BaseVariables & { workspaceId: string }>()
         instructions: ESTIMATE_INSTRUCTIONS,
         locale,
       }),
-      messages: [{ role: "user", content: estimatePrompt(result) }],
+      messages: [
+        {
+          role: "user",
+          content: estimatePrompt(
+            scope.can.readLabels ? result : withoutLabels(result),
+          ),
+        },
+      ],
       maxTokens: 1000,
       effort: "low",
     });
     return respond(c, stream, {
-      suggestion: result,
+      suggestion: scope.can.readLabels ? result : withoutLabels(result),
       citations: citationsOf(workspaceId, result.similar),
     });
   })

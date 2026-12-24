@@ -106,7 +106,7 @@ export async function suggestDraftLabels(
   const scope = await resolveAiScope(c);
   assertProjectInScope(scope, input.projectId);
 
-  const all = await workspaceLabels(workspaceId);
+  const all = await workspaceLabels(scope);
   if (all.length === 0) return { labels: [] };
   const existing = new Set(input.labelIds ?? []);
   const table = new Map(all.map((label, i) => [`L${i + 1}`, label]));

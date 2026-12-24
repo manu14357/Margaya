@@ -36,6 +36,7 @@ function scope(overrides: Partial<Scope["can"]> = {}): Scope {
     can: {
       readTasks: true,
       readPages: true,
+      readLabels: true,
       readWhiteboards: true,
       ...overrides,
     },
