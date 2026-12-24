@@ -249,7 +249,7 @@ const aiWriting = apiRouter<BaseVariables & { workspaceId: string }>()
           }),
         },
       ],
-      maxTokens: editorMaxTokens(body.action),
+      maxTokens: editorMaxTokens(body.action, body.text.length),
     });
     return respondWithAi(c, stream);
   })
