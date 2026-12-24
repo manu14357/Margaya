@@ -515,6 +515,14 @@ function LimitsSection({ settings, onSave, pending }: SectionProps) {
   const dailyInvalid =
     dailyTokens !== null && (!Number.isInteger(dailyTokens) || dailyTokens < 0);
   const dirty = cap !== initialCap || daily !== initialDaily;
+  // The model this workspace's requests go to has no known price.
+  const unpriced = settings.policy.models.find(
+    (row) =>
+      row.allowed &&
+      row.priced === false &&
+      row.provider !== "local" &&
+      row.uses.includes("balanced"),
+  );
 
   const handleSave = async () => {
     if (capInvalid || dailyInvalid) return;
@@ -536,7 +544,15 @@ function LimitsSection({ settings, onSave, pending }: SectionProps) {
           label={t("ai:workspace.monthlyCap")}
           htmlFor="ai-monthly-cap"
           description={t("ai:workspace.monthlyCapHint")}
-          note={capInvalid ? t("ai:workspace.invalidNumber") : undefined}
+          note={
+            capInvalid
+              ? t("ai:workspace.invalidNumber")
+              : unpriced
+                ? t("ai:workspace.monthlyCapUnpriced", {
+                    model: unpriced.model,
+                  })
+                : undefined
+          }
         >
           <Input
             id="ai-monthly-cap"

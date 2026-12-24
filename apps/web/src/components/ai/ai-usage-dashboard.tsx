@@ -121,6 +121,13 @@ function FeedbackTable({ feedback }: { feedback: UsageFeedback }) {
         )}
       </div>
       <table className="w-full table-fixed text-xs">
+        {/* The hidden header can't set the widths of a fixed table. */}
+        <colgroup>
+          <col className="w-[45%]" />
+          <col />
+          <col />
+          <col />
+        </colgroup>
         <thead className="sr-only">
           <tr>
             <th>{t("ai:usage.byFeature")}</th>
@@ -134,7 +141,7 @@ function FeedbackTable({ feedback }: { feedback: UsageFeedback }) {
             const share = positiveShare(row.up, row.down);
             return (
               <tr key={row.id} className="align-middle">
-                <td className="w-[45%] py-1 pr-2">
+                <td className="py-1 pr-2">
                   <span className="block break-words text-foreground">
                     {row.label}
                   </span>
@@ -271,6 +278,13 @@ function RankedTable({ title, rows }: { title: string; rows: UsageRow[] }) {
     <div className="min-w-0 space-y-2">
       <h3 className="font-medium text-foreground text-xs">{title}</h3>
       <table className="w-full table-fixed text-xs">
+        {/* The hidden header can't set the widths of a fixed table. */}
+        <colgroup>
+          <col className="w-[45%]" />
+          <col />
+          <col />
+          <col />
+        </colgroup>
         <thead className="sr-only">
           <tr>
             <th>{title}</th>
@@ -282,7 +296,7 @@ function RankedTable({ title, rows }: { title: string; rows: UsageRow[] }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.id} className="align-middle">
-              <td className="w-[45%] py-1 pr-2">
+              <td className="py-1 pr-2">
                 <span className="block break-words text-foreground">
                   {row.label}
                 </span>

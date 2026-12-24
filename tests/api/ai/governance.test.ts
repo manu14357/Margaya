@@ -278,15 +278,34 @@ describe("the effective policy shown to admins", () => {
       { id: "local", offered: true, allowed: false },
     ]);
     expect(result.models).toEqual([
-      { model: "small", provider: "anthropic", uses: ["fast"], allowed: false },
+      {
+        model: "small",
+        provider: "anthropic",
+        uses: ["fast"],
+        allowed: false,
+        priced: false,
+      },
       {
         model: "medium",
         provider: "anthropic",
         uses: ["balanced"],
         allowed: true,
+        priced: false,
       },
-      { model: "large", provider: "anthropic", uses: ["deep"], allowed: false },
-      { model: "llama", provider: "local", uses: ["local"], allowed: false },
+      {
+        model: "large",
+        provider: "anthropic",
+        uses: ["deep"],
+        allowed: false,
+        priced: false,
+      },
+      {
+        model: "llama",
+        provider: "local",
+        uses: ["local"],
+        allowed: false,
+        priced: false,
+      },
     ]);
     expect(result.embeddingsAllowed).toBeNull();
   });
@@ -309,6 +328,7 @@ describe("the effective policy shown to admins", () => {
       provider: null,
       uses: [],
       allowed: true,
+      priced: false,
     });
   });
 

@@ -84,7 +84,7 @@ Open **Settings** > **Workspace** > **AI settings** (needs **Manage AI**).
 
 - **Turn on AI**: the workspace opt-in. It is only available once the server allows AI.
 - **Limits**:
-  - a **monthly budget** in US dollars for the whole workspace, by list price;
+  - a **monthly budget** in US dollars for the whole workspace, by list price. A model whose price Margaya does not know counts as $0, so this budget cannot stop it; the field says so, and the daily tokens below work for every model;
   - a **daily token limit** per person (input plus output tokens, per UTC day).
 
   Once a limit is reached, AI requests are refused until the next month or day.

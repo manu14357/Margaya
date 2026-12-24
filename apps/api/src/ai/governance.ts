@@ -7,6 +7,7 @@ import {
 } from "./allow-list";
 import { embeddingRoute } from "./embedding-endpoint";
 import { type AiInstanceConfig, hasLocalEndpoint } from "./instance-config";
+import { priceOf } from "./pricing";
 import {
   type AiDestination,
   allowedTarget,
@@ -43,6 +44,8 @@ export type PolicyModel = {
   provider: AllowListProvider | null;
   uses: ModelUse[];
   allowed: boolean;
+  /** Its cost is known; otherwise it counts as $0 and no budget stops it. */
+  priced: boolean;
 };
 
 export type PolicyRoute = {
@@ -153,6 +156,7 @@ export function aiPolicyView(input: {
         provider,
         uses: [use],
         allowed: modelAllowed(workspace, destination.model),
+        priced: priceOf(destination.model) !== null,
       });
     }
   }
@@ -165,7 +169,13 @@ export function aiPolicyView(input: {
   }
   for (const model of workspace.allowedModels ?? []) {
     if (!models.has(model)) {
-      models.set(model, { model, provider: null, uses: [], allowed: true });
+      models.set(model, {
+        model,
+        provider: null,
+        uses: [],
+        allowed: true,
+        priced: priceOf(model) !== null,
+      });
     }
   }
 

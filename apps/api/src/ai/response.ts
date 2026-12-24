@@ -37,6 +37,10 @@ const aiPolicySchema = z
                 "What the instance uses the model for: a model tier, the local model or embeddings.",
             }),
           allowed: z.boolean(),
+          priced: z.boolean().openapi({
+            description:
+              "Margaya knows the model's list price. False: its calls count as $0, so a monthly budget never stops them.",
+          }),
         }),
       )
       .openapi({
