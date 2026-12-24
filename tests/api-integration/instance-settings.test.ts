@@ -310,6 +310,24 @@ describe("validation", () => {
     );
   });
 
+  // A driver that parses JSON text twice turns these into other types.
+  it.each([
+    ["oauth.discord.clientId", "123456789012345678"],
+    ["general.instanceName", "2026"],
+    ["general.instanceName", "true"],
+    ["general.instanceName", "null"],
+    ["general.instanceName", '"Acme"'],
+    ["smtp.user", "12345"],
+    ["auth.allowedEmailDomains", "example.xn--p1ai"],
+  ])("keeps %s = %j exactly as typed", async (key, value) => {
+    const { entry } = await settingsOf(await patch({ [key]: value }));
+    expect(entry(key)).toMatchObject({ value, source: "database" });
+    const reread = await settingsOf(
+      await adminRequest(app, "GET", "/settings", admin.cookie),
+    );
+    expect(reread.entry(key)).toMatchObject({ value, source: "database" });
+  });
+
   it("rejects unknown keys and empty or oversized bodies", async () => {
     const unknown = await patch({ "auth.nope": true });
     expect(unknown.status).toBe(400);

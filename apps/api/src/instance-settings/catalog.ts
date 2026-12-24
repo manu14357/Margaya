@@ -191,8 +191,9 @@ function oauthGroup(
 }
 
 // A bare domain such as example.com: labels of letters, digits and hyphens.
+// The last label may be an encoded one, such as xn--p1ai.
 const DOMAIN =
-  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{0,58}[a-z0-9])$/;
 
 /** Comma- or space-separated domains, normalized to "a.com,b.org". */
 const emailDomains = z
@@ -649,7 +650,7 @@ const githubPrivateKey = z
     message: "must be the PEM private key GitHub generated for the App",
   });
 
-// The value column is JSON: a saved "123456" reads back as the number 123456.
+// An App ID or slug of digits only may be sent as a number.
 function digitsAsText(value: unknown) {
   return typeof value === "number" ? String(value) : value;
 }
