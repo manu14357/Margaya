@@ -6,6 +6,7 @@ import {
 } from "../mcp/connection-reads";
 import { findLegacyMcpSession, verifyMcpCallToken } from "../mcp/tokens";
 import { gateSharedDeviceAuthRequest } from "../shared-device/auth-gate";
+import { handleAuthRequest } from "./auth-request";
 import {
   isMcpCallToken,
   isMcpClientToken,
@@ -148,13 +149,13 @@ export async function forwardToAuth(request: Request): Promise<Response> {
   }
 
   if (!bearerToken || apiKeyHeader) {
-    return auth.handler(request);
+    return handleAuthRequest(request);
   }
 
   // Preserve Better Auth bearer session tokens on auth routes.
   const session = await auth.api.getSession({ headers: request.headers });
   if (session?.session && session.user) {
-    return auth.handler(request);
+    return handleAuthRequest(request);
   }
 
   const answer = await answerApiKey(request, bearerToken);
@@ -163,5 +164,5 @@ export async function forwardToAuth(request: Request): Promise<Response> {
   const headers = new Headers(request.headers);
   headers.set("x-api-key", bearerToken);
   headers.delete("authorization");
-  return auth.handler(new Request(request, { headers }));
+  return handleAuthRequest(new Request(request, { headers }));
 }
