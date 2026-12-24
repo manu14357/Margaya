@@ -1,23 +1,20 @@
 import type { AppKey } from "@margaya/apps";
-import { and, eq, isNull } from "drizzle-orm";
 import type { Context, Next } from "hono";
-import db from "../database";
-import { projectTable } from "../database/schema";
-import { canSeeProject } from "../project/visibility";
 import {
   requireWorkspacePermission,
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { assertPolicyAllowsApp } from "./apps";
+import { resolveAiScopeFor } from "./context";
 import { AiError } from "./errors";
 import {
   type AiInstanceConfig,
   getAiInstanceConfig,
   hasLocalEndpoint,
-  speechConfigured,
   webSearchConfigured,
 } from "./instance-config";
 import { routeAiCall } from "./router";
+import { resolveSpeechDestination, speechRefusal } from "./speech-endpoint";
 import {
   DEFAULT_WORKSPACE_AI_POLICY,
   loadWorkspaceAi,
@@ -83,7 +80,7 @@ export type AiAvailability = {
   workspaceEnabled: boolean;
   /** Apps the workspace switched AI off for: hide AI in them. */
   disabledApps: AppKey[];
-  /** The project's switch; null when no project was asked about. */
+  /** AI may read the project for the caller; null when none was asked about. */
   projectEnabled: boolean | null;
   canUse: boolean;
   canManage: boolean;
@@ -100,6 +97,8 @@ export type AiAvailability = {
     storeConversations: boolean;
     autopilot: boolean;
     speech: boolean;
+    /** Speech is set up, but this workspace's policy refuses it. */
+    speechBlocked: boolean;
     showReasoning: boolean;
   };
 };
@@ -119,21 +118,11 @@ export async function aiAvailability(
   const policy = workspace.policy;
   let projectEnabled: boolean | null = null;
   if (projectId) {
-    const [project] = await db
-      .select({ aiEnabled: projectTable.aiEnabled })
-      .from(projectTable)
-      .where(
-        and(
-          eq(projectTable.id, projectId),
-          eq(projectTable.workspaceId, workspaceId),
-          isNull(projectTable.deletedAt),
-        ),
-      )
-      .limit(1);
-    // A project the caller can't see answers like a missing one: off.
-    projectEnabled = Boolean(
-      project?.aiEnabled && (await canSeeProject(userId, projectId)),
-    );
+    // The scope every AI route checks: AI on for the project, restricted
+    // ones only where the workspace includes them, and a project role that
+    // allows it. One the caller can't see answers like a missing one: off.
+    const scope = await resolveAiScopeFor({ workspaceId, userId, can });
+    projectEnabled = scope.projectIds.has(projectId);
   }
   const instanceEnabled = config.enabled;
   const route = instanceEnabled
@@ -145,6 +134,11 @@ export async function aiAvailability(
         tier: "balanced",
       })
     : null;
+  const speech = instanceEnabled
+    ? await resolveSpeechDestination(config)
+    : null;
+  const speechBlocked =
+    speech !== null && speechRefusal(speech, config, policy) !== null;
   const canUse = can({ ai: ["use"] });
   const canManage = can({ ai: ["manage"] });
   const configured = Boolean(route?.ok);
@@ -172,7 +166,8 @@ export async function aiAvailability(
       webSearch: webSearchConfigured(config) && policy.webSearchEnabled,
       storeConversations: policy.storeConversations,
       autopilot: policy.allowAutopilot,
-      speech: speechConfigured(config),
+      speech: speech !== null && !speechBlocked,
+      speechBlocked,
       showReasoning: config.showReasoning,
     },
   };

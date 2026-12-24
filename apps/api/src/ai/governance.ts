@@ -29,7 +29,7 @@ import type { WorkspaceAiPolicy } from "./workspace-settings";
 // same functions the gateway routes with, so the page cannot drift from
 // what is enforced.
 
-export type ModelUse = ModelTier | "local" | "embeddings";
+export type ModelUse = ModelTier | "local" | "embeddings" | "speech";
 
 export type PolicyProvider = {
   id: string;
@@ -83,6 +83,7 @@ function offeredDestinations(input: {
   workspace: WorkspaceAiPolicy;
   workspaceApiKey: string | null;
   embeddings: AiDestination | null;
+  speech: AiDestination | null;
 }): Offered[] {
   const { instance, workspace } = input;
   // Without the workspace's own narrowing: what it could allow.
@@ -124,6 +125,10 @@ function offeredDestinations(input: {
   if (input.embeddings) {
     offered.push({ destination: input.embeddings, use: "embeddings" });
   }
+  // Under "Local only" a cloud speech service is no choice to offer.
+  if (input.speech && (input.speech.kind === "local" || !instance.localOnly)) {
+    offered.push({ destination: input.speech, use: "speech" });
+  }
   return offered;
 }
 
@@ -133,6 +138,8 @@ export function aiPolicyView(input: {
   workspaceApiKey: string | null;
   /** resolveEmbeddingDestination(instance). */
   embeddings: AiDestination | null;
+  /** resolveSpeechDestination(instance). */
+  speech: AiDestination | null;
 }): AiPolicyView {
   const { instance, workspace } = input;
   const offered = offeredDestinations(input);

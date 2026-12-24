@@ -31,10 +31,10 @@ const aiPolicySchema = z
           model: z.string(),
           provider: z.enum(ALLOW_LIST_PROVIDERS).nullable(),
           uses: z
-            .array(z.enum([...MODEL_TIERS, "local", "embeddings"]))
+            .array(z.enum([...MODEL_TIERS, "local", "embeddings", "speech"]))
             .openapi({
               description:
-                "What the instance uses the model for: a model tier, the local model or embeddings.",
+                "What the instance uses the model for: a model tier, the local model, embeddings or speech-to-text.",
             }),
           allowed: z.boolean(),
           priced: z.boolean().openapi({
@@ -134,7 +134,11 @@ export const aiAvailabilitySchema = z
         }),
         speech: z.boolean().openapi({
           description:
-            "Server speech-to-text is set up (/ai/speech/transcribe).",
+            "Server speech-to-text is set up and this workspace may use it (/ai/speech/transcribe).",
+        }),
+        speechBlocked: z.boolean().openapi({
+          description:
+            "Speech-to-text is set up, but local-only mode or the allowed providers and models leave it out. Hide voice input.",
         }),
         showReasoning: z.boolean().openapi({
           description:
