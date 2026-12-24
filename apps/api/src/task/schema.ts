@@ -267,6 +267,14 @@ export const updateDatesBody = z
 export const updateTitleBody = z.object({ title: newTitle });
 export const updateDescriptionBody = z.object({
   description: z.string(),
+  basedOn: z.string().optional().openapi({
+    description:
+      "The description this edit started from, exactly as it was read. When the stored one is different by now, nothing is saved and the answer is 409 with the stored text and who saved it. Omit it to replace whatever is there.",
+  }),
+  newVersion: z.boolean().optional().openapi({
+    description:
+      "Keep the replaced text as its own entry in the history, even when the same person saved it within the last 10 minutes.",
+  }),
   aiAssist: aiAssistInput,
 });
 

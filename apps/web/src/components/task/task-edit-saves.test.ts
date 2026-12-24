@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   discardTaskEdit,
+  resolveTaskEdit,
   saveTaskEdit,
+  setStoredText,
   taskEditKey,
   unsavedTaskEdit,
 } from "./task-edit-saves";
@@ -49,7 +51,7 @@ describe("task edit saves", () => {
     expect(unsavedTaskEdit(KEY)).toBe("typed");
 
     await vi.advanceTimersByTimeAsync(100);
-    expect(edit.send).toHaveBeenCalledWith("typed");
+    expect(edit.send).toHaveBeenCalledWith("typed", expect.anything());
     expect(closingTheTabIsBlocked()).toBe(true);
 
     finish();
@@ -74,7 +76,7 @@ describe("task edit saves", () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(edit.send).toHaveBeenCalledTimes(2);
-    expect(edit.send).toHaveBeenLastCalledWith("typed");
+    expect(edit.send).toHaveBeenLastCalledWith("typed", expect.anything());
     expect(unsavedTaskEdit(KEY)).toBeUndefined();
     expect(closingTheTabIsBlocked()).toBe(false);
   });
@@ -98,7 +100,7 @@ describe("task edit saves", () => {
     expect(unsavedTaskEdit(KEY)).toBe("second");
 
     await vi.advanceTimersByTimeAsync(100);
-    expect(second.send).toHaveBeenCalledWith("second");
+    expect(second.send).toHaveBeenCalledWith("second", expect.anything());
     expect(unsavedTaskEdit(KEY)).toBeUndefined();
   });
 
@@ -123,7 +125,109 @@ describe("task edit saves", () => {
     saveTaskEdit(otherKey, "two", other, 100);
     await vi.advanceTimersByTimeAsync(100);
 
-    expect(edit.send).toHaveBeenCalledWith("one");
-    expect(other.send).toHaveBeenCalledWith("two");
+    expect(edit.send).toHaveBeenCalledWith("one", expect.anything());
+    expect(other.send).toHaveBeenCalledWith("two", expect.anything());
+  });
+
+  it("sends one save at a time, each based on the one before", async () => {
+    let finish: (value?: unknown) => void = () => {};
+    const edit = handlers(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    setStoredText(KEY, "stored");
+    saveTaskEdit(KEY, "one", edit);
+    saveTaskEdit(KEY, "two", edit);
+    expect(edit.send).toHaveBeenCalledTimes(1);
+    expect(edit.send.mock.lastCall).toEqual([
+      "one",
+      { basedOn: "stored", replacesConflict: false },
+    ]);
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(edit.send.mock.lastCall).toEqual([
+      "two",
+      { basedOn: "one", replacesConflict: false },
+    ]);
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(unsavedTaskEdit(KEY)).toBeUndefined();
+  });
+
+  it("sends a failed save again once the connection is back", async () => {
+    const edit = handlers(() => Promise.reject(new Error("offline")));
+    saveTaskEdit(KEY, "typed", edit);
+    await vi.advanceTimersByTimeAsync(0);
+    edit.send.mockResolvedValueOnce({});
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(edit.send).toHaveBeenCalledTimes(2);
+    expect(unsavedTaskEdit(KEY)).toBeUndefined();
+  });
+});
+
+describe("a text someone else changed", () => {
+  const theirs = { theirs: "theirs", by: null, at: null };
+  const refused = Object.assign(new Error("changed"), { conflict: theirs });
+  const withConflicts = (send: (value: string) => Promise<unknown>) => ({
+    ...handlers(send),
+    conflictOf: (error: unknown) =>
+      (error as { conflict?: typeof theirs }).conflict ?? null,
+    notifyConflict: vi.fn(() => "conflict-toast"),
+  });
+
+  it("waits for a decision, whatever is typed meanwhile", async () => {
+    const edit = withConflicts(() => Promise.reject(refused));
+    setStoredText(KEY, "stored");
+    saveTaskEdit(KEY, "mine", edit);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(edit.notifyFailed).not.toHaveBeenCalled();
+    expect(edit.notifyConflict).toHaveBeenCalledTimes(1);
+
+    saveTaskEdit(KEY, "mine, longer", edit, 100);
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(edit.send).toHaveBeenCalledTimes(1);
+    expect(closingTheTabIsBlocked()).toBe(true);
+
+    edit.send.mockResolvedValueOnce({});
+    expect(resolveTaskEdit(KEY, "mine")).toEqual({
+      mine: "mine, longer",
+      theirs: "theirs",
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(edit.dismissFailed).toHaveBeenCalledWith("conflict-toast");
+    expect(edit.send.mock.lastCall).toEqual([
+      "mine, longer",
+      { basedOn: "theirs", replacesConflict: true },
+    ]);
+    expect(unsavedTaskEdit(KEY)).toBeUndefined();
+  });
+
+  it("drops the edit when the other text is taken", async () => {
+    const edit = withConflicts(() => Promise.reject(refused));
+    saveTaskEdit(KEY, "mine", edit);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(resolveTaskEdit(KEY, "theirs")?.mine).toBe("mine");
+    expect(unsavedTaskEdit(KEY)).toBeUndefined();
+    expect(edit.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("is no conflict when it is this edit's own save, its answer lost", async () => {
+    const edit = withConflicts(() => Promise.reject(new Error("offline")));
+    setStoredText(KEY, "stored");
+    saveTaskEdit(KEY, "theirs", edit);
+    await vi.advanceTimersByTimeAsync(0);
+    edit.send.mockRejectedValueOnce(refused).mockResolvedValueOnce({});
+    saveTaskEdit(KEY, "theirs and more", edit);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(edit.notifyConflict).not.toHaveBeenCalled();
+    expect(edit.send.mock.lastCall).toEqual([
+      "theirs and more",
+      { basedOn: "theirs", replacesConflict: false },
+    ]);
+    expect(unsavedTaskEdit(KEY)).toBeUndefined();
   });
 });
