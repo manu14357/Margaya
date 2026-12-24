@@ -31,10 +31,12 @@ import {
   type Executor,
   loadStockItems,
   type StockItem,
+  stockItemLabel,
 } from "../inventory/catalog";
 import { checkedPrice } from "../purchase-order/lines";
+import { isLineTooLarge } from "../sales/money";
 import { salesRuleProblems } from "../sales/rules";
-import { assertQuantityFitsUnit } from "../unit/service";
+import { assertNotTooLarge, assertQuantityFitsUnit } from "../unit/service";
 import type { PostingProblem, Transaction } from "../utils/posting";
 import { itemCostsIn } from "../work-order-cost/estimate";
 import type { QuoteLineRow } from "./core";
@@ -128,6 +130,7 @@ function bad(message: string): never {
 const text = (value: string | null | undefined) => value?.trim() || null;
 
 function checkedQuantity(value: string, unit: StockItem | UnitRow | null) {
+  assertNotTooLarge(value);
   if (!isDecimalString(value) || value.startsWith("-")) {
     bad("quantity: a number above zero");
   }
@@ -321,7 +324,7 @@ async function prepareBreaks(
         ),
       })
     : new Map<string, null>();
-  return rows
+  const priced = rows
     .map(({ typed, keptSource, ...row }) => {
       const price = listed.get(row.quantity) ?? null;
       if (
@@ -349,6 +352,8 @@ async function prepareBreaks(
       };
     })
     .sort((a, b) => compareDecimal(a.quantity, b.quantity));
+  if (priced.some(isLineTooLarge)) bad("The quote's total is too large");
+  return priced;
 }
 
 /**
@@ -377,6 +382,10 @@ export async function prepareQuoteLine(
   if (itemId && !item) bad("itemId: item not found");
   if (item && !item.active && freshItem) {
     bad("itemId: this item is not in use");
+  }
+  // Refused, not ignored: 5 boxes would become 5 pieces.
+  if (item && input.unitId && input.unitId !== item.unitId) {
+    bad(`unitId: ${stockItemLabel(item)} is sold in ${item.unitCode}`);
   }
 
   const keep = <T>(value: T | undefined, saved: T | undefined, other: T): T =>

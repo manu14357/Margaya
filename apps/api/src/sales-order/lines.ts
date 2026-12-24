@@ -22,8 +22,13 @@ import {
   unitTable,
 } from "../database/schema";
 import { taxForLine } from "../finance/tax-codes";
-import { type Executor, loadStockItems } from "../inventory/catalog";
-import { assertQuantityFitsUnit } from "../unit/service";
+import {
+  type Executor,
+  loadStockItems,
+  stockItemLabel,
+} from "../inventory/catalog";
+import { isLineTooLarge } from "../sales/money";
+import { assertNotTooLarge, assertQuantityFitsUnit } from "../unit/service";
 
 // What a typed order line becomes before it is saved. An item is sold in its
 // own unit. A price left out comes from the customer's price list; a price
@@ -92,6 +97,7 @@ export function checkedDecimal(
   options: { aboveZero?: boolean; scale?: number; max?: string } = {},
 ): string {
   const scale = options.scale ?? 6;
+  assertNotTooLarge(value, field);
   if (
     !isDecimalString(value) ||
     value.startsWith("-") ||
@@ -234,6 +240,10 @@ export async function prepareLines(
     }
     const item = items.get(itemId);
     if (!item) bad("itemId: item not found");
+    // Refused, not ignored: 5 boxes would become 5 pieces.
+    if (input.unitId && input.unitId !== item.unitId && !input.quoteLineId) {
+      bad(`unitId: ${stockItemLabel(item)} is sold in ${item.unitCode}`);
+    }
     assertQuantityFitsUnit(quantity, {
       code: item.unitCode,
       decimals: item.unitDecimals,
@@ -275,7 +285,7 @@ export async function prepareLines(
     workspaceId,
     unpriced.flatMap(({ key }) => inputs[Number(key)]?.configurationId ?? []),
   );
-  return lines.map((line, index) => {
+  const priced = lines.map((line, index) => {
     const found = prices.get(String(index));
     const configuration = configurations.get(
       inputs[index]?.configurationId ?? "",
@@ -313,4 +323,6 @@ export async function prepareLines(
       ? { ...line, pricingRuleId: null, priceTrace: null }
       : line;
   });
+  if (priced.some(isLineTooLarge)) bad("The order's total is too large");
+  return priced;
 }
