@@ -1,3 +1,4 @@
+import { compareDecimal } from "@margaya/apps";
 import { and, eq, sql } from "drizzle-orm";
 import { projectProductionMinor } from "../costing/production-costs";
 import { getCostingSettings, workspaceTimezone } from "../costing/settings";
@@ -195,8 +196,21 @@ export async function purchaseBudgetProblems(
     to: found.currency,
     date: today,
   });
-  // No rate to compare it with: nothing to say about the budget.
-  if (amount === null || amount <= 0) return [];
+  if (amount === null) {
+    // Never blocks: the buyer may not be able to add a rate.
+    return compareDecimal(order.total, "0") > 0
+      ? [
+          {
+            code: "budget_not_checked",
+            severity: "warn",
+            message: `There is no exchange rate for ${order.currency}, so the budget of ${found.project.name} was not checked.`,
+            values: { project: found.project.name, currency: order.currency },
+            target: { type: "project", id: found.project.id },
+          },
+        ]
+      : [];
+  }
+  if (amount <= 0) return [];
   const spent = await spentOn(
     executor,
     order.workspaceId,

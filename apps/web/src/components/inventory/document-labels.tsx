@@ -254,6 +254,8 @@ export function useDescribeStockProblem() {
         return t("inventory:documents.problems.documentEmpty");
       case "posting_date_future":
         return t("inventory:documents.problems.postingDateFuture");
+      case "posting_date_old":
+        return t("inventory:documents.problems.postingDateOld");
       case "site_archived":
         return t("inventory:documents.problems.siteArchived", {
           site: text("site"),

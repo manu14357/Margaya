@@ -6,11 +6,13 @@ import {
   inventoryLocationTable,
   inventoryReasonTable,
   itemTable,
+  projectBudgetTable,
   registerItemTable,
   salesOrderLineTable,
   siteTable,
 } from "../../apps/api/src/database/schema";
 import { resetTestDatabase } from "./helpers/database";
+import { createProjectFixture } from "./helpers/fixtures";
 import type { Json } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 
@@ -24,7 +26,16 @@ beforeEach(async () => {
 
 async function scene() {
   const s = await sellingScene({
-    apps: ["items", "sales", "purchasing", "inventory", "lots", "planning"],
+    apps: [
+      "items",
+      "sales",
+      "service",
+      "purchasing",
+      "inventory",
+      "lots",
+      "planning",
+      "costing",
+    ],
   });
   const { workspaceId, owner } = s;
   const itemId = await s.item("E-BOLT");
@@ -67,7 +78,16 @@ async function scene() {
       .where(eq(inventoryBalanceTable.itemId, itemId));
     return rows.reduce((sum, row) => sum + Number(row.onHand), 0);
   };
-  return { ...s, itemId, siteId, binId, stock, adjust, onHand };
+  return {
+    ...s,
+    itemId,
+    siteId,
+    binId,
+    reasonId: reason?.id,
+    stock,
+    adjust,
+    onHand,
+  };
 }
 
 const WHOLE = "A quantity in EA has at most 0 decimal places";
@@ -279,5 +299,144 @@ describe("numbers and dates out of range", () => {
       expect((await save({ [field]: "5" })).status).toBe(200);
       expect((await save({ [field]: null })).status).toBe(200);
     }
+  });
+});
+
+const codes = (res: Json) =>
+  (res.json.problems ?? []).map((row: Json) => [row.severity, row.code]);
+
+describe("questions a person can answer", () => {
+  it("asks about a receipt dated more than a year back", async () => {
+    const s = await scene();
+    const supplierId = await s.supplier("Acme");
+    const { id } = await s.ok(s.owner, "POST", `${s.p}/orders`, {
+      supplierId,
+      lines: [{ itemId: s.itemId, quantity: "5", unitPrice: "1" }],
+    });
+    const orders = `${s.p}/orders/${id}`;
+    await s.ok(s.owner, "POST", `${orders}/release`, {
+      acknowledgedWarnings: ["item_draft"],
+    });
+    const { lines } = await s.ok(s.owner, "GET", orders);
+    const receive = (postingDate: string, acknowledgedWarnings: string[]) =>
+      s.request(s.owner, "POST", `${orders}/receive`, {
+        siteId: s.siteId,
+        postingDate,
+        lines: [{ lineId: lines[0].id, quantity: "1", binId: s.binId }],
+        acknowledgedWarnings,
+      });
+    const asked = await receive("2016-12-24", ["item_draft"]);
+    expect([asked.status, codes(asked)]).toEqual([
+      409,
+      [["warn", "posting_date_old"]],
+    ]);
+    const lastMonth = new Date(Date.now() - 30 * 86_400_000);
+    expect(
+      (await receive(lastMonth.toISOString().slice(0, 10), ["item_draft"]))
+        .status,
+    ).toBe(200);
+    const meant = await receive("2016-12-24", [
+      "item_draft",
+      "posting_date_old",
+    ]);
+    expect(meant.status, meant.text).toBe(200);
+    expect(await s.onHand()).toBe(2);
+  });
+
+  it("says when a budget could not be checked for want of a rate", async () => {
+    const s = await scene();
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+    });
+    const supplierId = await s.supplier("Acme");
+    await db.insert(projectBudgetTable).values({
+      workspaceId: s.workspaceId,
+      projectId: project.id,
+      kind: "total",
+      amountMinor: 1_000,
+    });
+    await s.ok(s.owner, "PUT", `/finance/workspace/${s.workspaceId}/settings`, {
+      budgetControl: "block",
+    });
+    const order = async (currency: string) =>
+      (
+        await s.ok(s.owner, "POST", `${s.p}/orders`, {
+          supplierId,
+          currency,
+          projectId: project.id,
+          lines: [{ itemId: s.itemId, quantity: "100", unitPrice: "1" }],
+        })
+      ).id;
+    const release = (id: string, acknowledgedWarnings: string[] = []) =>
+      s.request(s.owner, "POST", `${s.p}/orders/${id}/release`, {
+        acknowledgedWarnings: ["item_draft", ...acknowledgedWarnings],
+      });
+    expect(codes(await release(await order("USD")))).toContainEqual([
+      "block",
+      "budget_total_exceeded",
+    ]);
+    const pounds = await order("GBP");
+    const asked = await release(pounds);
+    expect(asked.status, asked.text).toBe(409);
+    expect(codes(asked)).toContainEqual(["warn", "budget_not_checked"]);
+    const done = await release(pounds, ["budget_not_checked"]);
+    expect(done.status, done.text).toBe(200);
+  });
+
+  it("asks about a returned batch that was never here", async () => {
+    const s = await scene();
+    await db
+      .update(itemTable)
+      .set({ tracking: "batch" })
+      .where(eq(itemTable.id, s.itemId));
+    await s.ok(s.owner, "POST", `${s.stock}/adjustments`, {
+      itemId: s.itemId,
+      siteId: s.siteId,
+      binId: s.binId,
+      mode: "add",
+      quantity: "5",
+      lots: [{ number: "B-1", quantity: "5" }],
+      reasonId: s.reasonId,
+      acknowledgedWarnings: ["item_draft"],
+    });
+    const customerId = await s.customer("Acme");
+    const returns = `/service/${s.workspaceId}/returns`;
+    const { id } = await s.ok(s.owner, "POST", returns, {
+      customerId,
+      siteId: s.siteId,
+      lines: [{ itemId: s.itemId, quantity: "4" }],
+    });
+    const { lines } = await s.ok(
+      s.owner,
+      "POST",
+      `${returns}/${id}/authorize`,
+      { acknowledgedWarnings: ["item_draft"] },
+    );
+    const hold = await s.ok(s.owner, "POST", `${s.stock}/locations`, {
+      siteId: s.siteId,
+      code: "HOLD",
+      name: "Hold",
+      nettable: false,
+    });
+    const receive = (number: string, acknowledgedWarnings: string[] = []) =>
+      s.request(s.owner, "POST", `${returns}/${id}/receive`, {
+        lines: [
+          {
+            lineId: lines[0].id,
+            quantity: "2",
+            binId: hold.id,
+            lots: [{ number, quantity: "2" }],
+          },
+        ],
+        acknowledgedWarnings: ["item_draft", ...acknowledgedWarnings],
+      });
+    const typo = await receive("B-9");
+    expect([typo.status, codes(typo)], typo.text).toEqual([
+      409,
+      [["warn", "return_lot_unknown"]],
+    ]);
+    // A batch that is known comes back without a question.
+    expect((await receive("b-1")).status).toBe(200);
+    expect((await receive("B-9", ["return_lot_unknown"])).status).toBe(200);
   });
 });

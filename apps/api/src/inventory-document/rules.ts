@@ -20,6 +20,7 @@ import {
   stockItemLabel,
 } from "../inventory/catalog";
 import { loadLots } from "../lot/service";
+import { shiftDate } from "../utils/calendar-date";
 import type { PostingProblem } from "../utils/posting";
 import {
   type DocumentRow,
@@ -65,6 +66,25 @@ export function postingDateProblem(
     code: "posting_date_future",
     severity: "block",
     message: `The posting date ${postingDate} is in the future.`,
+    values: { date: postingDate },
+  };
+}
+
+/** Past this a date is more likely a wrong year than a late entry. */
+const OLD_POSTING_DAYS = 365;
+
+/** The same check with a question about a day long past, for typed dates. */
+export function typedPostingDateProblem(
+  postingDate: string,
+  today: string,
+): PostingProblem | null {
+  if (postingDate >= shiftDate(today, -OLD_POSTING_DAYS)) {
+    return postingDateProblem(postingDate, today);
+  }
+  return {
+    code: "posting_date_old",
+    severity: "warn",
+    message: `The posting date ${postingDate} is more than a year ago. Check the year.`,
     values: { date: postingDate },
   };
 }
@@ -303,7 +323,7 @@ export async function documentProblems(
       message: "Add at least one line first.",
     });
   }
-  const date = postingDateProblem(postingDate, today);
+  const date = typedPostingDateProblem(postingDate, today);
   if (date) problems.push(date);
   const sites = await loadStockSites(
     executor,

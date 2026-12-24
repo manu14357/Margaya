@@ -246,7 +246,7 @@ A return is what a customer sends back, with its own number from the `RMA-` sequ
 
 1. On the **Returns** tab, select **New return**. Choose the **Customer**, and the **Sales order** the goods went out on if there is one. Under **What comes back**, add a line per unit or product, with the **Quantity** and the **Reason**. A unit is always one piece.
 2. Select **Authorize**. The customer gets its number. **Download return slip** gives the paper that goes in the box, and **Email return slip** sends it to the return's contact (with **Cc** for copies), for people who can edit returns.
-3. When the goods arrive, select **Receive goods**. Enter what arrived, and for each line **Hold it and decide later** or **Repair it**.
+3. When the goods arrive, select **Receive goods**. Enter what arrived, and for each line **Hold it and decide later** or **Repair it**. A batch or serial number that never existed here asks you to confirm it.
 4. For each line, select **Decide** and choose what happens.
 5. Select **Close return** when every line is done.
 
@@ -267,7 +267,7 @@ With Inventory on, received goods wait on hold at the site's **Inspection locati
 
 For a replacement, a credit or nothing to do, also say what happens with the goods: **Put it in stock**, **Scrap it** or **Send it back to the customer**. A repair job goes to the **Project for jobs**, or asks for a **Project for the repair job**.
 
-For lines decided **Credit**, **Make credit note** makes a credit note in [Sales](/core/manufacturing/sales) with the order's prices, as negative lines. For lines decided **Replace**, **Make replacement order** makes a sales order at no charge. Each is made once, and the line links to it. These need Sales on, and the rights to make invoices and see prices, or to make orders.
+For lines decided **Credit**, **Make credit note** makes a credit note in [Sales](/core/manufacturing/sales) with the order's prices and taxes, as negative lines. When the order sold the same item on several lines, they are credited from the first one on, each no further than it shipped. For lines decided **Replace**, **Make replacement order** makes a sales order at no charge. Each is made once, and the line links to it. These need Sales on, and the rights to make invoices and see prices, or to make orders.
 
 ### Reasons and restocking fee
 
