@@ -37,7 +37,7 @@ import { jobLink, unitAllows } from "./unit-ui";
 type UnitProps = { workspaceId: string; unit: UnitDetail };
 
 const ROW =
-  "flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2";
+  "wrap-anywhere flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2";
 
 /** Every service job of the unit, newest first. */
 export function UnitJobs({

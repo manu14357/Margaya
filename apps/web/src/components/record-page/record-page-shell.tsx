@@ -217,7 +217,7 @@ export function RecordPageShell({
                 {(number || revision || status) && (
                   <div className="flex flex-wrap items-center gap-2">
                     {number && (
-                      <span className="font-mono text-muted-foreground text-xs">
+                      <span className="wrap-anywhere min-w-0 font-mono text-muted-foreground text-xs">
                         {number}
                       </span>
                     )}
@@ -232,7 +232,7 @@ export function RecordPageShell({
                   {heading ?? title}
                 </h1>
                 {meta && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 wrap-anywhere text-muted-foreground text-xs">
                     {meta}
                   </div>
                 )}
