@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   projects: [] as Array<{ id: string; whiteboardsEnabled?: boolean }>,
   workspaceIds: [] as string[],
   can: { analytics: true, whiteboards: true },
+  cannot: { projects: false, tasks: false },
   checking: false,
   guest: false,
   layout: null as Record<string, unknown> | null,
@@ -23,6 +24,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canReadAnalytics: () => m.can.analytics,
     canReadWhiteboards: () => m.can.whiteboards,
+    cannotReadProjects: () => m.cannot.projects,
+    cannotReadTasks: () => m.cannot.tasks,
     isCheckingPermissions: m.checking,
     isGuest: m.guest,
   }),
@@ -51,6 +54,7 @@ beforeEach(() => {
   m.projects = [{ id: "p1", whiteboardsEnabled: true }];
   m.workspaceIds = [];
   m.can = { analytics: true, whiteboards: true };
+  m.cannot = { projects: false, tasks: false };
   m.checking = false;
   m.guest = false;
   m.layout = null;
@@ -63,6 +67,14 @@ afterEach(() => {
 });
 
 describe("useRailDestinations", () => {
+  it("leaves out Your work and Projects for a role that can't read them", () => {
+    m.cannot = { projects: false, tasks: true };
+    expect(rail()).not.toContain("my-work");
+    expect(rail()).toContain("projects");
+    m.cannot = { projects: true, tasks: true };
+    expect(rail()).not.toContain("projects");
+  });
+
   it("places Whiteboards right after Pages", () => {
     expect(rail()).toEqual([
       "home",

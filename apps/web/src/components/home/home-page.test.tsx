@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     isError?: boolean;
   },
   kind: "projects" as "projects" | "manufacturing" | "both",
+  tasksOff: false,
   plantSummary: undefined as Record<string, unknown> | undefined,
 }));
 
@@ -19,6 +20,9 @@ vi.mock("react-i18next", async (importOriginal) => ({
 }));
 vi.mock("@/components/common/header/top-bar", () => ({
   TopBar: ({ actions }: { actions?: ReactNode }) => <header>{actions}</header>,
+}));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ cannotReadTasks: () => mocks.tasksOff }),
 }));
 vi.mock("./home-focus", () => ({ default: () => null }));
 vi.mock("@/hooks/queries/home/use-get-home-preferences", () => ({

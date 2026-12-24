@@ -52,6 +52,8 @@ export function useRailDestinations(): ShellDestination[] {
   const {
     canReadAnalytics,
     canReadWhiteboards,
+    cannotReadProjects,
+    cannotReadTasks,
     isCheckingPermissions,
     isGuest,
   } = useWorkspacePermission();
@@ -88,6 +90,8 @@ export function useRailDestinations(): ShellDestination[] {
           item,
         );
       }
+      if (item === "projects") return !cannotReadProjects();
+      if (item === "my-work") return !cannotReadTasks();
       if (item === "analytics") return showAnalytics;
       if (item === "whiteboards") return showWhiteboards;
       if (isModuleDestination(item)) return modules.has(item);

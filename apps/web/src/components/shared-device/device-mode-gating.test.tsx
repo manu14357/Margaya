@@ -7,7 +7,8 @@ import { setSharedDeviceMode } from "@/lib/shared-device";
 // On a shared device the shell shows task work only: no Home, Inbox, Your
 // work or Create, and no favorites (the API refuses them there).
 
-const { destinations, favoriteToggle } = vi.hoisted(() => ({
+const { destinations, favoriteToggle, noTasks } = vi.hoisted(() => ({
+  noTasks: vi.fn(() => false),
   destinations: vi.fn(() => ["projects"]),
   favoriteToggle: vi.fn(() => ({
     isFavorite: false,
@@ -35,6 +36,9 @@ vi.mock("@/components/app-rail", () => ({
 vi.mock("@/components/ui/sidebar", () => ({
   useSidebar: () => ({ openMobile: false, setOpenMobile: vi.fn() }),
 }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ cannotReadTasks: noTasks }),
+}));
 vi.mock("@/hooks/use-favorite-toggle", () => ({
   useFavoriteToggle: favoriteToggle,
 }));
@@ -60,6 +64,17 @@ describe("shared device mode", () => {
     expect(tabNames()).toEqual([
       "navigation:shell.home",
       "navigation:shell.myWork",
+      "navigation:shell.create",
+      "navigation:shell.inbox",
+      "navigation:shell.menu",
+    ]);
+  });
+
+  it("leaves Your work out for a role without task Read", () => {
+    noTasks.mockReturnValueOnce(true);
+    render(<MobileTabBar />);
+    expect(tabNames()).toEqual([
+      "navigation:shell.home",
       "navigation:shell.create",
       "navigation:shell.inbox",
       "navigation:shell.menu",

@@ -9,6 +9,7 @@ import {
 import { CreateMenu } from "@/components/common/shell-menus";
 import { useInboxBadge } from "@/components/common/use-shell-badges";
 import { useSidebar } from "@/components/ui/sidebar";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 
 const tab =
@@ -58,12 +59,16 @@ export default function MobileTabBar() {
   // A shared device: Projects, its floor modules, and the drawer.
   const onDevice = useSharedDeviceMode();
   const destinations = useRailDestinations();
+  // A role without task Read has no work of its own to open.
+  const showWork = !useWorkspacePermission().cannotReadTasks();
+  // The tabs beside Menu.
+  const tabs = onDevice ? destinations.length : showWork ? 4 : 3;
   const columns =
-    !onDevice || destinations.length > 3
+    tabs > 3
       ? "grid-cols-5"
-      : destinations.length > 2
+      : tabs > 2
         ? "grid-cols-4"
-        : destinations.length > 1
+        : tabs > 1
           ? "grid-cols-3"
           : "grid-cols-2";
 
@@ -79,7 +84,7 @@ export default function MobileTabBar() {
       ) : (
         <>
           <DestinationTab id="home" />
-          <DestinationTab id="my-work" />
+          {showWork && <DestinationTab id="my-work" />}
           <div className="flex justify-center">
             <CreateMenu
               side="top"

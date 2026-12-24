@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import useGetHomePreferences from "@/hooks/queries/home/use-get-home-preferences";
 import usePlantSummary from "@/hooks/queries/home/use-plant-summary";
 import { useWorkspaceKind } from "@/hooks/use-workspace-kind";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import DueTodaySection from "./due-today-section";
 import GetStarted from "./get-started";
 import HomeFocus from "./home-focus";
@@ -96,6 +97,7 @@ export default function HomePage({
 }: HomePageProps) {
   const { t } = useTranslation();
   const [manageOpen, setManageOpen] = useState(false);
+  const tasksOff = useWorkspacePermission().cannotReadTasks();
   const { data: preferences, isLoading } = useGetHomePreferences({
     workspaceId,
   });
@@ -165,10 +167,15 @@ export default function HomePage({
           <SamplePlantNotice workspaceId={workspaceId} />
           {plantHome ? (
             <PlantHomeSection workspaceId={workspaceId} />
-          ) : (
+          ) : tasksOff ? null : (
             <HomeFocus workspaceId={workspaceId} />
           )}
-          <DueTodaySection workspaceId={workspaceId} onOpenTask={onOpenTask} />
+          {!tasksOff && (
+            <DueTodaySection
+              workspaceId={workspaceId}
+              onOpenTask={onOpenTask}
+            />
+          )}
           <GetStarted workspaceId={workspaceId} />
           {isLoading ? (
             <WidgetsSkeleton />

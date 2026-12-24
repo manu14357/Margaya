@@ -282,6 +282,8 @@ export function CustomizeSidebarDialog() {
   const {
     canReadAnalytics,
     canReadWhiteboards,
+    cannotReadProjects,
+    cannotReadTasks,
     isCheckingPermissions,
     isGuest,
   } = useWorkspacePermission();
@@ -291,6 +293,8 @@ export function CustomizeSidebarDialog() {
   const mayShow = (id: RailItem) => {
     if (isGuest) return (GUEST_DESTINATIONS as readonly string[]).includes(id);
     if (isModuleDestination(id)) return navigableModules.has(id);
+    if (id === "projects") return !cannotReadProjects();
+    if (id === "my-work") return !cannotReadTasks();
     if (id === "analytics") return !isCheckingPermissions && canReadAnalytics();
     if (id === "whiteboards")
       return !isCheckingPermissions && canReadWhiteboards();

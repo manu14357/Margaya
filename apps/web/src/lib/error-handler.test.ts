@@ -53,7 +53,7 @@ describe("parseApiError", () => {
       "server",
     );
     const forbidden = parseApiError(new HttpError(403, "Failed to fetch"));
-    expect(forbidden.type).toBe("unknown");
+    expect(forbidden.type).toBe("forbidden");
     expect(forbidden.status).toBe(403);
   });
 });

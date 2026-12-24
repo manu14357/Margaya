@@ -30,6 +30,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import { TopBarCollapsible } from "@/components/common/header/top-bar-overflow";
+import { NoReadAccess } from "@/components/common/no-read-access";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
@@ -163,7 +164,7 @@ function RouteComponent() {
     }
   }, [projects, droppedOrder]);
 
-  const { canCreateProjects, canUpdateProjects, isGuest } =
+  const { canCreateProjects, canUpdateProjects, cannotReadProjects, isGuest } =
     useWorkspacePermission();
   const canCreate = canCreateProjects();
   // Matches the API, which gates /project/reorder on `project: ["update"]`
@@ -324,6 +325,17 @@ function RouteComponent() {
               ))}
             </TableBody>
           </Table>
+        </WorkspaceLayout>
+      </>
+    );
+  }
+
+  if (cannotReadProjects()) {
+    return (
+      <>
+        <PageTitle title={t("workspace:projects.pageTitle")} />
+        <WorkspaceLayout title={t("workspace:projects.pageTitle")}>
+          <NoReadAccess />
         </WorkspaceLayout>
       </>
     );

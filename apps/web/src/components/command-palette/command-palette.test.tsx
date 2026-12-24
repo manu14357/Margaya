@@ -26,6 +26,7 @@ const m = vi.hoisted(() => ({
   openBuild: vi.fn(),
   modules: new Set(["quality"]) as ReadonlySet<string>,
   canCreate: true,
+  noReads: false,
 }));
 
 vi.mock("../settings/use-settings-commands", () => ({
@@ -174,6 +175,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canReadAnalytics: () => true,
     canCreateProjects: () => m.canCreate,
     canCreateTasks: () => m.canCreate,
+    cannotReadProjects: () => m.noReads,
+    cannotReadTasks: () => m.noReads,
     isCheckingPermissions: false,
   }),
 }));
@@ -265,6 +268,7 @@ afterEach(() => {
   m.searchQueries = [];
   m.pathname = "/dashboard/workspace/w1";
   m.canCreate = true;
+  m.noReads = false;
   useOpenTaskStore.setState({ taskId: null, title: null, commands: [] });
 });
 
@@ -460,6 +464,21 @@ describe("CommandPalette", () => {
     ).toBeInTheDocument();
     // Places are not actions.
     expect(screen.queryByRole("option", { name: "Members" })).toBeNull();
+  });
+
+  it("offers no list a role can't read", () => {
+    const listed = (name: RegExp) => screen.queryByRole("option", { name });
+    render(<CommandPalette />);
+    openPalette();
+    typeQuery("/all");
+    expect(listed(/navigation:sidebar.allTasks/)).toBeTruthy();
+    cleanup();
+
+    m.noReads = true;
+    render(<CommandPalette />);
+    openPalette();
+    typeQuery("/all");
+    expect(listed(/navigation:sidebar.allTasks/)).toBeNull();
   });
 
   it("offers no create commands to people who may not create", () => {

@@ -1657,6 +1657,13 @@ function toSelection(permissions: Partial<Record<string, string[]>>) {
   return out;
 }
 
+/** Without these a role opens no project and no task: an empty one gets them. */
+const NEW_ROLE_PERMISSIONS = {
+  project: ["read"],
+  task: ["read"],
+  label: ["read"],
+};
+
 export function DraftEditor({
   workspaceId,
   existingNames,
@@ -1684,7 +1691,7 @@ export function DraftEditor({
     return candidate;
   });
   const [permissions, setPermissions] = useState<Record<string, Set<string>>>(
-    () => (template ? toSelection(template.permissions) : {}),
+    () => toSelection(template?.permissions ?? NEW_ROLE_PERMISSIONS),
   );
   const { mutateAsync: createRole, isPending } = useCreateWorkspaceRole();
 

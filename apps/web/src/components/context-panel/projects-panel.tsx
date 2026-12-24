@@ -25,7 +25,7 @@ export function ProjectsPanel({ workspaceId }: { workspaceId: string }) {
   const [filter, setFilter] = useState("");
   // Archives are not reachable from a shared device.
   const onDevice = useSharedDeviceMode();
-  const { canReadAssets } = useWorkspacePermission();
+  const { canReadAssets, cannotReadTasks } = useWorkspacePermission();
   const sidebarLayout = useUserPreferencesStore((state) => state.sidebarLayout);
   const visible = visiblePanelSections(sidebarLayout);
   // A filter always searches the projects, even when the user hid them.
@@ -65,12 +65,14 @@ export function ProjectsPanel({ workspaceId }: { workspaceId: string }) {
         if (section === "favorites") return <NavFavorites key={section} />;
         return (
           <PanelSection key={section}>
-            <PanelLink
-              label={t("navigation:sidebar.allTasks")}
-              icon={Rows3}
-              active={pathname === `${base}/views/all`}
-              onSelect={() => navigate({ to: `${base}/views/all` })}
-            />
+            {!cannotReadTasks() && (
+              <PanelLink
+                label={t("navigation:sidebar.allTasks")}
+                icon={Rows3}
+                active={pathname === `${base}/views/all`}
+                onSelect={() => navigate({ to: `${base}/views/all` })}
+              />
+            )}
             <PanelLink
               label={t("views:nav.title")}
               icon={Layers}

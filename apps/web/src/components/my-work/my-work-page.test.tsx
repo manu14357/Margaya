@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MyWorkPage from "./my-work-page";
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ navigate: vi.fn(), cannotRead: false }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ cannotReadTasks: () => mocks.cannotRead }),
+}));
 
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
@@ -61,6 +64,17 @@ afterEach(() => {
 });
 
 describe("MyWorkPage", () => {
+  it("says so, and asks for nothing, when the role can't read tasks", () => {
+    mocks.cannotRead = true;
+    render(<MyWorkPage workspaceId="ws" tab="assigned" />);
+    mocks.cannotRead = false;
+    expect(
+      screen.getByText("common:states.noAccess.title"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("list:my-work:assigned")).toBeNull();
+    expect(screen.queryByText("to summary")).toBeNull();
+  });
+
   it("keeps the summary statistics one tab away", () => {
     render(<MyWorkPage workspaceId="ws" tab="assigned" />);
     expect(screen.getByText("list:my-work:assigned")).toBeInTheDocument();

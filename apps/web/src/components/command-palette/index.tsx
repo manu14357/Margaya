@@ -207,6 +207,8 @@ function CommandPalette() {
     canReadAnalytics,
     canCreateProjects,
     canCreateTasks,
+    cannotReadProjects,
+    cannotReadTasks,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const canNewProject = !isCheckingPermissions && canCreateProjects();
@@ -458,7 +460,9 @@ function CommandPalette() {
       : null;
   }, [open, openTaskCommands, t]);
 
-  const groupedItems = useMemo<PaletteGroup[]>(
+  const projectsOff = cannotReadProjects();
+  const tasksOff = cannotReadTasks();
+  const everyItem = useMemo<PaletteGroup[]>(
     () => [
       {
         value: "suggestions",
@@ -904,6 +908,20 @@ function CommandPalette() {
       return [];
     });
   }, [searchData?.results, workspaceId, navigate, mode]);
+
+  // No command for a list the person's role can't read.
+  const groupedItems = useMemo(
+    () =>
+      everyItem.map((group) => ({
+        ...group,
+        items: group.items.filter(
+          ({ value }) =>
+            !(projectsOff && value === "projects") &&
+            !(tasksOff && (value === "my-work" || value === "all-tasks")),
+        ),
+      })),
+    [everyItem, projectsOff, tasksOff],
+  );
 
   const visibleGroups = useMemo<PaletteGroup[]>(() => {
     const filterItems = (items: PaletteActionItem[]) =>

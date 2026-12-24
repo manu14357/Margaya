@@ -29,8 +29,9 @@ export function useProjectSections({
     projectId,
     workspaceId,
   });
-  const { canReadAnalytics, isCheckingPermissions, isGuest } =
+  const { canReadAnalytics, cannotReadTasks, isCheckingPermissions, isGuest } =
     useWorkspacePermission();
+  const tasksOff = cannotReadTasks();
   // Capability-gated sections wait for the permission check, so they never
   // flash in and out.
   const canReadAnalyticsNow = !isCheckingPermissions && canReadAnalytics();
@@ -46,9 +47,9 @@ export function useProjectSections({
             capability === "readAnalytics"
               ? canReadAnalyticsNow
               : capability === "projectExtensions" && hasExtensions,
-          )
+          ).filter((section) => section.id !== "tasks" || !tasksOff)
         : [],
-    [project, isEnabled, canReadAnalyticsNow, hasExtensions],
+    [project, isEnabled, canReadAnalyticsNow, hasExtensions, tasksOff],
   );
 
   return {
