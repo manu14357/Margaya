@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import { TaxCodeField } from "@/components/finance/tax-code-field";
 import { QuantityInput } from "@/components/inventory/pickers";
 import { isQuantity } from "@/components/inventory/quantity";
@@ -12,6 +13,7 @@ import type {
   OrderLine,
   OrderLineInput,
 } from "@/fetchers/purchasing/orders";
+import { getOrder } from "@/fetchers/purchasing/orders";
 import type { OrderMutations } from "@/hooks/mutations/purchasing/use-order-mutations";
 import { useLineDefaults } from "@/hooks/queries/purchasing/use-orders";
 import { useUnits } from "@/hooks/queries/unit/use-units";
@@ -95,12 +97,16 @@ export function OrderLineDialog({
   const units = useUnits(open ? workspaceId : undefined);
   const { addLines, updateLine } = mutations;
   const [draft, setDraft] = useState<Draft>(() => draftOf(line));
+  const [opened, setOpened] = useState<Draft>(draft);
   const [error, setError] = useState<string | null>(null);
+  const others = useEditConflict();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refilled when the dialog opens, not when the order refetches under it
   useEffect(() => {
     if (!open) return;
-    setDraft(draftOf(line));
+    const fresh = draftOf(line);
+    setOpened(fresh);
+    setDraft(fresh);
     setError(null);
   }, [open]);
 
@@ -138,7 +144,7 @@ export function OrderLineDialog({
       ? trimZeros(offered.unitPrice)
       : null;
   const price = draft.unitPrice ?? listPrice ?? "";
-  const pending = addLines.isPending || updateLine.isPending;
+  const pending = others.checking || addLines.isPending || updateLine.isPending;
   const ready =
     isQuantity(draft.quantity) &&
     (draft.kind === "item"
@@ -146,8 +152,21 @@ export function OrderLineDialog({
       : draft.description.trim() !== "") &&
     !(factorUnknown && !draft.factor.trim());
 
-  const submit = () => {
+  const submit = async () => {
     setError(null);
+    if (line) {
+      const met = await others.check(opened, draft, async () => {
+        const now = await getOrder({ workspaceId, orderId: order.id });
+        const saved = now.lines.find((one) => one.id === line.id);
+        return saved ? draftOf(saved) : null;
+      });
+      if (met) {
+        setOpened(met.latest);
+        setDraft(met.draft);
+        setError(met.message);
+        return;
+      }
+    }
     const input: OrderLineInput = {
       kind:
         draft.kind === "item"
@@ -210,7 +229,7 @@ export function OrderLineDialog({
       submitDisabled={!ready}
       pending={pending}
       error={error}
-      onSubmit={submit}
+      onSubmit={() => void submit()}
     >
       {!arrived && (
         <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">

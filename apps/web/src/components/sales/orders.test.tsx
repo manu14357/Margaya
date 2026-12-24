@@ -20,6 +20,7 @@ import { getSalesOrderTarget } from "@/lib/notification-text";
 import { DashboardTab, dashboardCsv, salesCurrencies } from "./dashboard-tab";
 import { SalesDemandSection } from "./order-demand";
 import { salesOrderPatch } from "./order-edit-dialog";
+import { SalesOrderLineDialog } from "./order-line-dialog";
 import { SalesOrderLinkDialog } from "./order-link-dialog";
 import { stillToMake, waysToMake } from "./order-make-dialog";
 import { SalesOrderPage } from "./order-page";
@@ -371,6 +372,63 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+describe("two people changing the same line", () => {
+  it("tells the second one, keeps both changes, and saves on the next press", async () => {
+    const updateLine = { mutateAsync: vi.fn(), isPending: false };
+    updateLine.mutateAsync.mockResolvedValue(order());
+    const mine = order({
+      status: "draft",
+      allowedActions: ["edit"],
+      lines: [line({ item: null, note: "Red box" })],
+    });
+    show(
+      <SalesOrderLineDialog
+        workspaceId="w1"
+        order={mine}
+        line={mine.lines[0]}
+        mutations={
+          {
+            updateLine,
+            addLines: { isPending: false },
+          } as unknown as Parameters<
+            typeof SalesOrderLineDialog
+          >[0]["mutations"]
+        }
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+    // Meanwhile somebody else changed the amount and the note.
+    m.orders.getSalesOrder.mockResolvedValue({
+      ...mine,
+      lines: [{ ...mine.lines[0], quantity: "25", note: "Blue box" }],
+    });
+    fireEvent.change(screen.getByLabelText("sales:orders.lines.note"), {
+      target: { value: "Green box" },
+    });
+    const save = screen.getByRole("button", {
+      name: "sales:orders.lines.save",
+    });
+    fireEvent.click(save);
+    expect(
+      await screen.findByText(/records:editConflict\.clash.*Blue box/),
+    ).toBeInTheDocument();
+    expect(updateLine.mutateAsync).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("25")).toBeInTheDocument();
+    expect(screen.getByLabelText("sales:orders.lines.note")).toHaveValue(
+      "Green box",
+    );
+
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(updateLine.mutateAsync).toHaveBeenCalledWith({
+        lineId: "l1",
+        input: expect.objectContaining({ quantity: "25", note: "Green box" }),
+      }),
+    );
+  });
 });
 
 describe("small rules", () => {

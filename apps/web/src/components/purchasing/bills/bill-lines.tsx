@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { PackagePlus, Pencil, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { Fragment, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import { formatQuantity } from "@/components/inventory/quantity";
 import {
   LoadError,
@@ -14,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Bill, BillLine } from "@/fetchers/finance/bills";
+import { getBill } from "@/fetchers/finance/bills";
 import type { BillMutations } from "@/hooks/mutations/finance/use-bill-mutations";
 import {
   useBill,
@@ -357,6 +359,17 @@ function BillTotals({ bill }: { bill: Bill }) {
 }
 
 /** Adds a line by hand, or changes one. */
+/** What the line's form holds. */
+const lineDraft = (line: BillLine | null) => ({
+  description: line?.description ?? "",
+  quantity: line ? trimZeros(line.quantity) : "",
+  price: line ? trimZeros(line.unitPrice) : "",
+  taxCodeId: line?.taxCodeId ?? null,
+  receiptId: line?.receiptId ?? null,
+  reason: line?.creditReason ?? ("price" as CreditReason),
+});
+type LineDraft = ReturnType<typeof lineDraft>;
+
 function LineDialog({
   workspaceId,
   bill,
@@ -400,17 +413,25 @@ function LineDialog({
   );
   const [error, setError] = useState<string | null>(null);
 
+  const [opened, setOpened] = useState(() => lineDraft(line));
+  const others = useEditConflict();
+  const fill = (draft: LineDraft) => {
+    setDescription(draft.description);
+    setQuantity(draft.quantity);
+    setPrice(draft.price);
+    setTaxCodeId(draft.taxCodeId);
+    setReceiptId(draft.receiptId);
+    setReason(draft.reason);
+  };
+
   // Filled in when it opens; what loads again meanwhile leaves the typing.
   const [wasOpen, setWasOpen] = useState(false);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setDescription(line?.description ?? "");
-      setQuantity(line ? trimZeros(line.quantity) : "");
-      setPrice(line ? trimZeros(line.unitPrice) : "");
-      setTaxCodeId(line?.taxCodeId ?? null);
-      setReceiptId(line?.receiptId ?? null);
-      setReason(line?.creditReason ?? "price");
+      const fresh = lineDraft(line);
+      setOpened(fresh);
+      fill(fresh);
       setOrderLineId(null);
       setError(null);
     }
@@ -423,7 +444,9 @@ function LineDialog({
     !DECIMAL.test(typedQuantity) || Number(typedQuantity) <= 0;
   const badPrice = !DECIMAL.test(typedPrice);
   const pending =
-    mutations.addLines.isPending || mutations.updateLine.isPending;
+    others.checking ||
+    mutations.addLines.isPending ||
+    mutations.updateLine.isPending;
   const orderReceipts = (receipts.data?.receipts ?? []).filter(
     (receipt) => receipt.orderId === line?.orderId,
   );
@@ -443,8 +466,25 @@ function LineDialog({
     });
   }
 
-  const submit = () => {
+  const submit = async () => {
     setError(null);
+    if (line) {
+      const met = await others.check(
+        opened,
+        { description, quantity, price, taxCodeId, receiptId, reason },
+        async () => {
+          const now = await getBill(workspaceId, bill.id);
+          const saved = now.lines.find((one) => one.id === line.id);
+          return saved ? lineDraft(saved) : null;
+        },
+      );
+      if (met) {
+        setOpened(met.latest);
+        fill(met.draft);
+        setError(met.message);
+        return;
+      }
+    }
     const done = {
       onSuccess: () => onOpenChange(false),
       onError: (caught: unknown) => setError(explain(caught)),
@@ -505,7 +545,7 @@ function LineDialog({
       submitDisabled={badQuantity || badPrice || (!line && !description.trim())}
       pending={pending}
       error={error}
-      onSubmit={submit}
+      onSubmit={() => void submit()}
     >
       {credit && (
         <FormField

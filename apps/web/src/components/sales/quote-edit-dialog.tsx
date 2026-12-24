@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AiWords } from "@/components/ai-commercial/ai-words";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import {
   AddressSelect,
@@ -15,6 +16,7 @@ import { FormField } from "@/components/purchasing/supplier-ui";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Quote, UpdateQuoteInput } from "@/fetchers/sales/quotes";
+import { getQuote } from "@/fetchers/sales/quotes";
 import type { QuoteMutations } from "@/hooks/mutations/sales/use-quote-mutations";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -88,6 +90,7 @@ export function QuoteEditDialog({
   const [before, setBefore] = useState<Draft>(() => draftOf(quote));
   const [draft, setDraft] = useState<Draft>(before);
   const [error, setError] = useState<string | null>(null);
+  const others = useEditConflict();
   const asked = useAskedSave<Quote>((caught) => setError(explain(caught)));
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refilled when the dialog opens, not when the quote refetches under it
@@ -103,13 +106,22 @@ export function QuoteEditDialog({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
-  const submit = () => {
+  const submit = async () => {
     const patch = quotePatch(before, draft);
     if (Object.keys(patch).length === 0) {
       onOpenChange(false);
       return;
     }
     setError(null);
+    const met = await others.check(before, draft, async () =>
+      draftOf(await getQuote({ workspaceId, quoteId: quote.id })),
+    );
+    if (met) {
+      setBefore(met.latest);
+      setDraft(met.draft);
+      setError(met.message);
+      return;
+    }
     void asked.save(async (acknowledgedWarnings) => {
       const saved = await update.mutateAsync({
         ...patch,
@@ -168,9 +180,9 @@ export function QuoteEditDialog({
         title={t("sales:quotes.form.title", { quote: nameOf(quote) })}
         description={editable ? undefined : t("sales:quotes.form.sentNote")}
         submitLabel={t("sales:quotes.form.save")}
-        pending={update.isPending}
+        pending={others.checking || update.isPending}
         error={error}
-        onSubmit={submit}
+        onSubmit={() => void submit()}
       >
         {editable && (
           <>

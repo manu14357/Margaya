@@ -1,6 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { useDeferredValue, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useAskedSave } from "@/components/customers/customer-ui";
 import { TaxCodeField } from "@/components/finance/tax-code-field";
@@ -22,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Quote, QuoteLine } from "@/fetchers/sales/quotes";
+import { getQuote } from "@/fetchers/sales/quotes";
 import type { QuoteMutations } from "@/hooks/mutations/sales/use-quote-mutations";
 import { useCustomerPrice } from "@/hooks/queries/customers/use-price-lists";
 import { useSalesReasonOptions } from "@/hooks/queries/sales/use-quotes";
@@ -67,9 +69,12 @@ export function QuoteLineDialog({
   const units = useUnits(open ? workspaceId : undefined);
   const { addLines, updateLine } = mutations;
   // Mounted anew for each line, so a refetched quote never overwrites typing.
-  const [before] = useState(() => quoteLineDraft(line, canReadItems()));
+  const [before, setBefore] = useState(() =>
+    quoteLineDraft(line, canReadItems()),
+  );
   const [draft, setDraft] = useState<LineDraft>(before);
   const [error, setError] = useState<string | null>(null);
+  const others = useEditConflict();
   const reasons = useSalesReasonOptions(
     workspaceId,
     "no_quote",
@@ -114,8 +119,21 @@ export function QuoteLineDialog({
             readDays(entry.leadTime) !== undefined,
         )));
 
-  const submit = () => {
+  const submit = async () => {
     setError(null);
+    if (line) {
+      const met = await others.check(before, draft, async () => {
+        const now = await getQuote({ workspaceId, quoteId: quote.id });
+        const saved = now.lines.find((one) => one.id === line.id);
+        return saved ? quoteLineDraft(saved, canReadItems()) : null;
+      });
+      if (met) {
+        setBefore(met.latest);
+        setDraft(met.draft);
+        setError(met.message);
+        return;
+      }
+    }
     const input = quoteLineInput(draft, before, sees);
     void asked.save(async (acknowledgedWarnings) => {
       const saved = line
@@ -170,9 +188,9 @@ export function QuoteLineDialog({
             : t("sales:quotes.lineForm.add")
         }
         submitDisabled={!ready}
-        pending={addLines.isPending || updateLine.isPending}
+        pending={others.checking || addLines.isPending || updateLine.isPending}
         error={error}
-        onSubmit={submit}
+        onSubmit={() => void submit()}
       >
         <div className="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
           <FormField id={id("kind")} label={t("sales:quotes.lineForm.kind")}>

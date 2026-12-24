@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import { PreflightDialog } from "@/components/app-record/preflight-dialog";
 import { useAskedSave } from "@/components/customers/customer-ui";
 import { TaxCodeField } from "@/components/finance/tax-code-field";
@@ -27,6 +28,7 @@ import type {
   SalesOrderLine,
   SalesOrderLineInput,
 } from "@/fetchers/sales/orders";
+import { getSalesOrder } from "@/fetchers/sales/orders";
 import type { SalesOrderMutations } from "@/hooks/mutations/sales/use-sales-order-mutations";
 import { useSalesOrderLineDefaults } from "@/hooks/queries/sales/use-sales-orders";
 import { useUnits } from "@/hooks/queries/unit/use-units";
@@ -124,7 +126,9 @@ export function SalesOrderLineDialog({
   const [draft, setDraft] = useState<Draft>(() =>
     draftOf(line, canReadItems()),
   );
+  const [opened, setOpened] = useState<Draft>(draft);
   const [error, setError] = useState<string | null>(null);
+  const others = useEditConflict();
   const asked = useAskedSave<SalesOrder>((caught) => setError(explain(caught)));
   // One key per opening: a double click adds one line.
   const key = useRef(submissionKey());
@@ -133,7 +137,9 @@ export function SalesOrderLineDialog({
   useEffect(() => {
     if (!open) return;
     key.current = submissionKey();
-    setDraft(draftOf(line, canReadItems()));
+    const fresh = draftOf(line, canReadItems());
+    setOpened(fresh);
+    setDraft(fresh);
     setError(null);
   }, [open]);
 
@@ -169,8 +175,21 @@ export function SalesOrderLineDialog({
         ? itemId !== null
         : draft.description.trim() !== ""));
 
-  const submit = () => {
+  const submit = async () => {
     setError(null);
+    if (line) {
+      const met = await others.check(opened, draft, async () => {
+        const now = await getSalesOrder({ workspaceId, orderId: order.id });
+        const saved = now.lines.find((one) => one.id === line.id);
+        return saved ? draftOf(saved, canReadItems()) : null;
+      });
+      if (met) {
+        setOpened(met.latest);
+        setDraft(met.draft);
+        setError(met.message);
+        return;
+      }
+    }
     const own: SalesOrderLineInput = {
       promisedDate: draft.promisedDate || null,
       note: orNull(draft.note),
@@ -304,9 +323,9 @@ export function SalesOrderLineDialog({
           line ? t("sales:orders.lines.save") : t("sales:orders.lines.add")
         }
         submitDisabled={!ready}
-        pending={addLines.isPending || updateLine.isPending}
+        pending={others.checking || addLines.isPending || updateLine.isPending}
         error={error}
-        onSubmit={submit}
+        onSubmit={() => void submit()}
       >
         {fixed ? (
           <div className="grid gap-4 sm:grid-cols-2">{own}</div>

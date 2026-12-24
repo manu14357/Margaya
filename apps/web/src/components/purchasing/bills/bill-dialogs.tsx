@@ -1,11 +1,13 @@
 import { TriangleAlert, UserCheck } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import { useSignatureStep } from "@/components/signatures/use-signature-step";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Bill } from "@/fetchers/finance/bills";
+import { getBill } from "@/fetchers/finance/bills";
 import type { BillMutations } from "@/hooks/mutations/finance/use-bill-mutations";
 import { toast } from "@/lib/toast";
 import { ReasonDialog } from "../order-step-dialogs";
@@ -45,7 +47,12 @@ export function BillDialogs({
   });
   return (
     <>
-      <BillEditDialog bill={bill} mutations={mutations} {...dialog("edit")} />
+      <BillEditDialog
+        workspaceId={workspaceId}
+        bill={bill}
+        mutations={mutations}
+        {...dialog("edit")}
+      />
       <ApproveDialog
         workspaceId={workspaceId}
         bill={bill}
@@ -307,13 +314,25 @@ function PaidDialog({
   );
 }
 
+const detailsOf = (bill: Bill) => ({
+  reference: bill.supplierReference ?? "",
+  billDate: bill.billDate,
+  dueDate: bill.dueDate ?? "",
+  notes: bill.notes ?? "",
+});
+
 /** The supplier's reference, the dates and the notes. */
 function BillEditDialog({
+  workspaceId,
   bill,
   mutations,
   open,
   onOpenChange,
-}: DialogProps & { bill: Bill; mutations: BillMutations }) {
+}: DialogProps & {
+  workspaceId: string;
+  bill: Bill;
+  mutations: BillMutations;
+}) {
   const { t } = useTranslation();
   const baseId = useId();
   const id = (field: string) => `${baseId}-${field}`;
@@ -323,18 +342,51 @@ function BillEditDialog({
   const [dueDate, setDueDate] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [opened, setOpened] = useState(() => detailsOf(bill));
+  const others = useEditConflict();
+  const fill = (details: ReturnType<typeof detailsOf>) => {
+    setReference(details.reference);
+    setBillDate(details.billDate);
+    setDueDate(details.dueDate);
+    setNotes(details.notes);
+  };
   // Filled in when it opens; what loads again meanwhile leaves the typing.
   const [wasOpen, setWasOpen] = useState(false);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setReference(bill.supplierReference ?? "");
-      setBillDate(bill.billDate);
-      setDueDate(bill.dueDate ?? "");
-      setNotes(bill.notes ?? "");
+      const fresh = detailsOf(bill);
+      setOpened(fresh);
+      fill(fresh);
       setError(null);
     }
   }
+  const submit = async () => {
+    setError(null);
+    const met = await others.check(
+      opened,
+      { reference, billDate, dueDate, notes },
+      async () => detailsOf(await getBill(workspaceId, bill.id)),
+    );
+    if (met) {
+      setOpened(met.latest);
+      fill(met.draft);
+      setError(met.message);
+      return;
+    }
+    mutations.update.mutate(
+      {
+        supplierReference: orNull(reference),
+        billDate,
+        dueDate: dueDate || null,
+        notes: orNull(notes),
+      },
+      {
+        onSuccess: () => onOpenChange(false),
+        onError: (caught) => setError(explain(caught)),
+      },
+    );
+  };
   return (
     <FormDialog
       open={open}
@@ -342,22 +394,9 @@ function BillEditDialog({
       title={t("purchasing:bills.edit.title", { number: bill.number })}
       submitLabel={t("purchasing:bills.edit.submit")}
       submitDisabled={!billDate}
-      pending={mutations.update.isPending}
+      pending={others.checking || mutations.update.isPending}
       error={error}
-      onSubmit={() =>
-        mutations.update.mutate(
-          {
-            supplierReference: orNull(reference),
-            billDate,
-            dueDate: dueDate || null,
-            notes: orNull(notes),
-          },
-          {
-            onSuccess: () => onOpenChange(false),
-            onError: (caught) => setError(explain(caught)),
-          },
-        )
-      }
+      onSubmit={() => void submit()}
     >
       <FormField
         id={id("reference")}

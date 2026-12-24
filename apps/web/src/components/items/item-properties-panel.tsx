@@ -1,6 +1,7 @@
 import { ExternalLink, Lock, Pencil } from "lucide-react";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import {
   PreflightDialog,
   usePreflight,
@@ -10,6 +11,7 @@ import {
   PropertyRow,
   RecordSection,
 } from "@/components/maintenance/maintenance-common";
+import { FormError } from "@/components/purchasing/supplier-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -20,6 +22,7 @@ import type {
   ItemTracking,
   UpdateItemInput,
 } from "@/fetchers/item/item";
+import { getItem } from "@/fetchers/item/item";
 import { useUpdateItem } from "@/hooks/mutations/item/use-item-mutations";
 import { useItemCategories } from "@/hooks/queries/item/use-items";
 import { useUnits } from "@/hooks/queries/unit/use-units";
@@ -136,12 +139,15 @@ function InlineText({
   const opener = useRef<HTMLButtonElement>(null);
   // Enter and Escape close the field, which also blurs it: only one ends it.
   const done = useRef(false);
+  // The text when the field was opened: another person may save meanwhile.
+  const opened = useRef(value);
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
 
   const open = () => {
     done.current = false;
     setInvalid(false);
+    opened.current = value;
     setDraft(value);
   };
   const close = (backToOpener: boolean) => {
@@ -157,8 +163,13 @@ function InlineText({
       return;
     }
     close(backToOpener);
-    if (next === value || (required && !next)) return;
+    // Left as it was found: what somebody else saved meanwhile stays.
+    if (next === opened.current || next === value) return;
+    if (required && !next) return;
     onSave(next || null);
+    if (value !== opened.current) {
+      toast.info(t("records:editConflict.replaced", { value: value || "–" }));
+    }
   };
 
   if (draft !== null) {
@@ -662,6 +673,14 @@ export function ItemDescription({
   const { t } = useTranslation();
   const { save, saving, pending, dialog } = useSaveItem(workspaceId, item.id);
   const [draft, setDraft] = useState<string | null>(null);
+  const [opened, setOpened] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const others = useEditConflict();
+  const edit = (start: string | null) => {
+    setOpened(start ?? "");
+    setNote(null);
+    setDraft(start);
+  };
   const text =
     (saving?.description !== undefined
       ? saving.description
@@ -670,6 +689,22 @@ export function ItemDescription({
   const submit = async () => {
     if (draft === null) return;
     const next = draft.trim() || null;
+    if (next === (opened.trim() || null)) {
+      setDraft(null);
+      return;
+    }
+    const met = await others.check(
+      { description: opened },
+      { description: draft },
+      async () => ({
+        description: (await getItem(item.id)).description ?? "",
+      }),
+    );
+    if (met) {
+      setOpened(met.latest.description);
+      setNote(met.message);
+      return;
+    }
     // The field stays open when the save fails, so nothing typed is lost.
     if (
       next === (item.description ?? null) ||
@@ -691,7 +726,7 @@ export function ItemDescription({
             aria-label={t("items:item.changeValue", {
               label: t("items:fields.description"),
             })}
-            onClick={() => setDraft(item.description ?? "")}
+            onClick={() => edit(item.description ?? "")}
           >
             <Pencil aria-hidden className="size-3" />
             {t("items:actions.edit")}
@@ -727,6 +762,7 @@ export function ItemDescription({
               }
             }}
           />
+          <FormError>{note}</FormError>
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -736,7 +772,11 @@ export function ItemDescription({
             >
               {t("items:actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" loading={pending}>
+            <Button
+              type="submit"
+              size="sm"
+              loading={others.checking || pending}
+            >
               {t("items:actions.save")}
             </Button>
           </div>
@@ -747,7 +787,7 @@ export function ItemDescription({
         <button
           type="button"
           className="rounded-md border border-border border-dashed px-3 py-2.5 text-start text-muted-foreground text-sm hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11"
-          onClick={() => setDraft("")}
+          onClick={() => edit("")}
         >
           {t("items:item.addDescription")}
         </button>

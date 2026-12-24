@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import {
   AddressSelect,
   ContactSelect,
@@ -20,6 +21,7 @@ import type {
   SalesOrder,
   UpdateSalesOrderInput,
 } from "@/fetchers/sales/orders";
+import { getSalesOrder } from "@/fetchers/sales/orders";
 import type { SalesOrderMutations } from "@/hooks/mutations/sales/use-sales-order-mutations";
 import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -91,6 +93,7 @@ export function SalesOrderEditDialog({
   const [before, setBefore] = useState<Draft>(() => draftOf(order));
   const [draft, setDraft] = useState<Draft>(before);
   const [error, setError] = useState<string | null>(null);
+  const others = useEditConflict();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refilled when the dialog opens, not when the order refetches under it
   useEffect(() => {
@@ -114,7 +117,7 @@ export function SalesOrderEditDialog({
     owners.push({ value: owner.id, label: owner.name });
   }
 
-  const submit = () => {
+  const submit = async () => {
     const patch = salesOrderPatch(before, draft);
     if (patch.currency !== undefined && !/^[A-Z]{3}$/.test(patch.currency)) {
       setError(t("sales:orders.edit.currencyInvalid"));
@@ -125,6 +128,15 @@ export function SalesOrderEditDialog({
       return;
     }
     setError(null);
+    const met = await others.check(before, draft, async () =>
+      draftOf(await getSalesOrder({ workspaceId, orderId: order.id })),
+    );
+    if (met) {
+      setBefore(met.latest);
+      setDraft(met.draft);
+      setError(met.message);
+      return;
+    }
     update.mutate(patch, {
       onSuccess: () => {
         toast.success(t("sales:orders.toast.saved"));
@@ -168,9 +180,9 @@ export function SalesOrderEditDialog({
       title={t("sales:orders.edit.title", { number: order.number })}
       description={agreed ? undefined : t("sales:orders.edit.confirmedNote")}
       submitLabel={t("sales:orders.edit.save")}
-      pending={update.isPending}
+      pending={others.checking || update.isPending}
       error={error}
-      onSubmit={submit}
+      onSubmit={() => void submit()}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {agreed && !order.quote && canReadCustomers() && (
