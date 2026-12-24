@@ -41,6 +41,36 @@ describe("API integration: account deletion", () => {
     await resetTestDatabase();
   });
 
+  it("keeps the server's last admin while other people have accounts", async () => {
+    const owner = await createWorkspaceMember({ role: "owner" });
+    const makeAdmin = (id: string) =>
+      db
+        .update(schema.userTable)
+        .set({ role: "admin" })
+        .where(eq(schema.userTable.id, id));
+    await makeAdmin(owner.user.id);
+    const other = await createWorkspaceMember({ role: "owner" });
+
+    await expect(deleteAccountData(owner.user.id)).rejects.toThrow(
+      /only instance admin/,
+    );
+    expect(await db.select().from(schema.workspaceTable)).toHaveLength(2);
+
+    await makeAdmin(other.user.id);
+    await deleteAccountData(owner.user.id);
+    expect(await db.select().from(schema.workspaceTable)).toHaveLength(1);
+  });
+
+  it("lets the only person on the server go, admin or not", async () => {
+    const owner = await createWorkspaceMember({ role: "owner" });
+    await db
+      .update(schema.userTable)
+      .set({ role: "admin" })
+      .where(eq(schema.userTable.id, owner.user.id));
+    await deleteAccountData(owner.user.id);
+    expect(await db.select().from(schema.workspaceTable)).toHaveLength(0);
+  });
+
   it("deletes a workspace the account is the only member of", async () => {
     const owner = await createWorkspaceMember({ role: "owner" });
 
