@@ -6,10 +6,12 @@ import {
   salesInvoiceLineTable,
   salesInvoiceTable,
   serviceJobSignatureTable,
+  serviceJobTable,
   servicePlanTable,
   serviceVanTable,
   siteTable,
   workspaceRoleTable,
+  workspaceTable,
   workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { buildReport } from "../../apps/api/src/service-job/report-pdf";
@@ -125,6 +127,42 @@ describe("contracts", () => {
     const gone = await s.request(s.owner, "DELETE", one);
     expect(gone.status).toBe(204);
     expect((await s.request(s.owner, "GET", one)).status).toBe(404);
+  });
+
+  it("counts a term's visits and hours on the workspace's days", async () => {
+    const s = await jobScene();
+    await db
+      .update(workspaceTable)
+      .set({ timezone: "Asia/Kolkata" })
+      .where(eq(workspaceTable.id, s.workspaceId));
+    const unit = await s.unit({ customerId: s.acme, name: "Pump" });
+    const contract = await newContract(s, {
+      startsOn: "2026-01-01",
+      includedVisits: 3,
+      unitIds: [unit.id],
+    });
+    // Half past one on 1 January there is 31 December in UTC; half an hour
+    // before midnight on the 31st there is still the day before the contract.
+    for (const [at, visits] of [
+      ["2025-12-31T20:00:00Z", 1],
+      ["2025-12-31T18:00:00Z", 0],
+    ] as const) {
+      const job = await s.job({ unitId: unit.id });
+      await db
+        .update(serviceJobTable)
+        .set({ createdAt: new Date(at) })
+        .where(eq(serviceJobTable.id, job.id));
+      const { used } = await s.ok(
+        s.owner,
+        "GET",
+        `${contracts(s)}/${contract.id}`,
+      );
+      expect(used.visits, at).toBe(visits);
+      await db
+        .update(serviceJobTable)
+        .set({ status: "cancelled" })
+        .where(eq(serviceJobTable.id, job.id));
+    }
   });
 
   it("covers a unit's jobs and asks before billing past what it includes", async () => {
@@ -291,6 +329,18 @@ describe("service plans", () => {
     ).toBe(422);
     const unitNow = await s.ok(s.owner, "GET", `${s.units}/${unit.id}`);
     expect(unitNow.meterHours).toBe("260.5");
+
+    // A reading of tomorrow, or a typing mistake that could never be undone.
+    const ahead = { hours: "300", readOn: "2999-01-01" };
+    expect((await s.request(s.member, "POST", hours, ahead)).status).toBe(400);
+    await s.ok(s.member, "POST", hours, { hours: "90000" });
+    const right = await s.ok(s.member, "POST", hours, {
+      hours: "270",
+      correction: true,
+    });
+    expect(right.meterHours).toBe("270");
+    const { plans } = await s.ok(s.viewer, "GET", `${s.base}/plans`);
+    expect(Number(plans[0].lastServiceHours)).toBeLessThanOrEqual(270);
   });
 
   it("leaves a plan of a project the reader can't see to the hourly check", async () => {

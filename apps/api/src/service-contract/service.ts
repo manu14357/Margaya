@@ -12,6 +12,8 @@ import {
 import type { Executor } from "../inventory/catalog";
 import { shiftDate } from "../utils/calendar-date";
 import type { Transaction } from "../utils/posting";
+import { getWorkspaceTimezone } from "../utils/timezone";
+import { localDateString } from "../utils/zoned-date";
 
 // Service contracts as the other folders use them: which contract covers a
 // unit today, and how much of it is used. A contract covers the units and
@@ -146,12 +148,22 @@ export async function contractUse(
   executor: Executor,
   contracts: readonly Pick<
     ContractRow,
-    "id" | "startsOn" | "endsOn" | "nextTermStartsOn" | "projectId"
+    | "id"
+    | "workspaceId"
+    | "startsOn"
+    | "endsOn"
+    | "nextTermStartsOn"
+    | "projectId"
   >[],
   today: string,
 ): Promise<Map<string, ContractUse>> {
   const out = new Map<string, ContractUse>();
-  if (contracts.length === 0) return out;
+  const [first] = contracts;
+  if (!first) return out;
+  // A term's days are the workspace's: a visit just after midnight on its
+  // first day is still the day before in UTC. All are of one workspace.
+  const timezone = await getWorkspaceTimezone(first.workspaceId, executor);
+  const startedOn = sql`(${timeEntryTable.startTime} at time zone 'UTC' at time zone ${timezone})::date`;
   const ids = contracts.map((contract) => contract.id);
   const jobs = await executor
     .select({
@@ -174,7 +186,7 @@ export async function contractUse(
     const mine = jobs.filter(
       (job) =>
         job.contractId === contract.id &&
-        within(job.createdAt.toISOString().slice(0, 10)),
+        within(localDateString(job.createdAt, timezone)),
     );
     const taskIds = mine.map((job) => job.taskId);
     const [total] =
@@ -196,10 +208,8 @@ export async function contractUse(
                     ? eq(taskTable.projectId, contract.projectId)
                     : undefined,
                 ),
-                sql`${timeEntryTable.startTime}::date >= ${term.startsOn}`,
-                term.endsOn
-                  ? sql`${timeEntryTable.startTime}::date <= ${term.endsOn}`
-                  : undefined,
+                sql`${startedOn} >= ${term.startsOn}`,
+                term.endsOn ? sql`${startedOn} <= ${term.endsOn}` : undefined,
               ),
             )
         : [{ seconds: "0" }];

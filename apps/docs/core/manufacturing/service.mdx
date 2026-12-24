@@ -133,7 +133,7 @@ On the contract's page, **Renew** sets a new end. The next term starts the day a
 
 A contract can also bill a fixed fee each period. In the contract's form, set the **Fee per period** in the customer's currency, how often it is **Billed** (**Monthly**, **Quarterly** or **Yearly**) and the **Next billing day**, the first day of the next period to invoice. Leave the fee empty for no fee.
 
-On its billing day, each period becomes a draft [invoice](/core/manufacturing/sales#invoices) with one line for the period. Margaya makes it within the hour, in the name of the person who last changed the contract, and moves the **Next billing day** on; the contract's history notes it. Check the draft and send it from Sales. To bill the next period early, select **Invoice now** on the contract's page.
+On its billing day, each period becomes a draft [invoice](/core/manufacturing/sales#invoices) with one line for the period. Margaya makes it within the hour, in the name of the person who last changed the contract, and moves the **Next billing day** on (a fee billed on the 31st falls on the last day of a shorter month, then on the 31st again); the contract's history notes it. Check the draft and send it from Sales. To bill the next period early, select **Invoice now** on the contract's page.
 
 The contract's page shows the fee under **Recurring fee**: what is **Invoiced so far**, the **Contract value** when the contract has an end, the next **Planned invoices** and the **Invoices** made, with voided ones marked **Voided**. Voiding an invoice doesn't bill its period again; use **Invoice now** for that. A cancelled contract isn't billed. The **Contracts** tab shows how much of each contract is invoiced.
 
@@ -148,7 +148,7 @@ A plan is planned service on one customer unit, every few months, every so many 
 1. On the **Plans** tab, or under **Service plans** on a unit, select **New plan**.
 2. Choose the **Unit**, a **Name**, and **Every how many months** and/or **Every how many running hours**. **Make the job days before** makes it ahead of the due day.
 
-Every hour Margaya makes a job for each plan that falls due, never a second one while the last is open. **Make job now** makes it at once. For plans by running hours, select **Read hours** on the unit and enter its counter; a reading lower than the last one is refused. A reading makes the jobs that fall due in the projects where you may make jobs; the others follow at the next hourly check. **Pause** stops a plan; the jobs it made stay.
+Every hour Margaya makes a job for each plan that falls due, never a second one while the last is open. **Make job now** makes it at once. For plans by running hours, select **Read hours** on the unit and enter its counter; a reading lower than the last one is refused, unless you tick **The last reading was wrong, or the counter was replaced**. A reading makes the jobs that fall due in the projects where you may make jobs; the others follow at the next hourly check. **Pause** stops a plan; the jobs it made stay.
 
 ## Estimates
 

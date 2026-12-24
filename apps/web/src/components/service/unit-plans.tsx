@@ -12,7 +12,9 @@ import { FormDialog } from "@/components/purchasing/quote-forms";
 import { useDay } from "@/components/purchasing/quote-ui";
 import { FormField } from "@/components/purchasing/supplier-ui";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { UnitDetail } from "@/fetchers/service/units";
 import { usePlanMutations } from "@/hooks/mutations/service/use-contract-mutations";
 import { usePlans } from "@/hooks/queries/service/use-contracts";
@@ -112,10 +114,12 @@ function MeterDialog({
   const id = useId();
   const { meter } = usePlanMutations(workspaceId);
   const [hours, setHours] = useState("");
+  const [correction, setCorrection] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
     setHours("");
+    setCorrection(false);
     setError(null);
   }, [open]);
   const value = typedDecimal(hours);
@@ -130,12 +134,15 @@ function MeterDialog({
       title={t("service:plans.meter.title")}
       description={t("service:plans.meter.description")}
       submitLabel={t("service:plans.meter.save")}
-      submitDisabled={!HOURS.test(value) || lower}
+      submitDisabled={!HOURS.test(value) || (lower && !correction)}
       pending={meter.isPending}
       error={error}
       onSubmit={() =>
         meter.mutate(
-          { unitId: unit.id, input: { hours: value } },
+          {
+            unitId: unit.id,
+            input: { hours: value, ...(lower && { correction }) },
+          },
           {
             onSuccess: (result) => {
               toast.success(
@@ -169,10 +176,25 @@ function MeterDialog({
           id={id}
           inputMode="decimal"
           value={hours}
-          aria-invalid={lower || undefined}
+          aria-invalid={(lower && !correction) || undefined}
           onChange={(event) => setHours(event.target.value)}
         />
       </FormField>
+      {lower && (
+        <div className="flex min-h-9 items-center gap-2 pointer-coarse:min-h-11">
+          <Checkbox
+            id={`${id}-correction`}
+            checked={correction}
+            onCheckedChange={(checked) => setCorrection(checked === true)}
+          />
+          <Label
+            htmlFor={`${id}-correction`}
+            className="min-w-0 break-words font-normal"
+          >
+            {t("service:plans.meter.correction")}
+          </Label>
+        </div>
+      )}
     </FormDialog>
   );
 }

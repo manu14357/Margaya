@@ -1,5 +1,15 @@
 import { compareDecimal, roundDecimal } from "@margaya/apps";
-import { and, count, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  isNull,
+  or,
+} from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
@@ -200,17 +210,25 @@ export async function deletePlan(call: Call, planId: string): Promise<void> {
 export async function readMeter(
   call: Call,
   unitId: string,
-  input: { hours: string; readOn?: string },
+  input: { hours: string; readOn?: string; correction?: boolean },
 ) {
   const { workspaceId } = call;
   const unit = await loadServiceUnit(db, workspaceId, unitId);
   const hours = roundDecimal(input.hours, 1);
-  if (unit.meterHours !== null && compareDecimal(hours, unit.meterHours) < 0) {
+  const lower =
+    unit.meterHours !== null && compareDecimal(hours, unit.meterHours) < 0;
+  if (lower && !input.correction) {
     throw new HTTPException(422, {
       message: `The last reading was ${roundDecimal(unit.meterHours, 1)} hours. A new one can't be lower.`,
     });
   }
-  const readOn = input.readOn ?? (await workspaceToday(workspaceId));
+  const today = await workspaceToday(workspaceId);
+  const readOn = input.readOn ?? today;
+  if (readOn > today) {
+    throw new HTTPException(400, {
+      message: "readOn: not a day in the future",
+    });
+  }
   await db.transaction(async (tx) => {
     await tx
       .update(serviceUnitTable)
@@ -221,9 +239,22 @@ export async function readMeter(
         updatedAt: new Date(),
       })
       .where(eq(serviceUnitTable.id, unit.id));
+    if (lower) {
+      // The hours to the next service count from the counter as it is now.
+      await tx
+        .update(servicePlanTable)
+        .set({ lastServiceHours: hours })
+        .where(
+          and(
+            eq(servicePlanTable.unitId, unit.id),
+            gt(servicePlanTable.lastServiceHours, hours),
+          ),
+        );
+    }
     await unitHistory(tx, call, unit.id, "meter_read", {
       hours,
       day: readOn,
+      ...(lower && { corrected: roundDecimal(unit.meterHours ?? "0", 1) }),
     });
   });
   void publishServiceChange({

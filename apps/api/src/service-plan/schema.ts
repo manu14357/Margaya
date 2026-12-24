@@ -53,6 +53,12 @@ export const meterReadingBody = z
     hours: z
       .string()
       .regex(/^\d{1,10}(\.\d)?$/, "Hours: a number with at most one decimal"),
-    readOn: day.optional().openapi({ description: "Left out: today." }),
+    readOn: day
+      .optional()
+      .openapi({ description: "Left out: today. Never a day ahead." }),
+    correction: z.boolean().optional().openapi({
+      description:
+        "The last reading was wrong, or the counter was replaced: takes a lower number.",
+    }),
   })
   .openapi("ServiceUnitMeterReading");
