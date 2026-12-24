@@ -509,6 +509,43 @@ describe("WallboardScreen", () => {
     );
   });
 
+  it.each([
+    [4, 4],
+    [5, 5],
+    [6, 3],
+    [8, 4],
+  ])("sets %i tiles %i in a row on a wall", (count, columns) => {
+    const [tile] = DATA.tiles;
+    setScreen({ data: { ...DATA, tiles: Array(count).fill(tile) } });
+    render(<WallboardScreen token="mgwb_x" />);
+    const tiles = screen.getByRole("list", { name: "wallboard:screen.tiles" });
+    expect(tiles.style.getPropertyValue("--wallboard-tiles-wide")).toBe(
+      `repeat(${columns}, minmax(0, 1fr))`,
+    );
+  });
+
+  it("counts the cards a column has no room for", () => {
+    // The second card wrapped into a column out of sight.
+    const left = vi
+      .spyOn(HTMLElement.prototype, "offsetLeft", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return this.previousElementSibling ? 400 : 0;
+      });
+    const slide = content(0);
+    const [group] = slide.groups;
+    const [task] = group?.tasks ?? [];
+    m.content = {
+      ...slide,
+      groups: [{ ...group, count: 5, tasks: [task, task] }],
+    } as WallboardSlideContent;
+    render(<WallboardScreen token="mgwb_x" />);
+    expect(screen.getByText(/wallboard:screen\.more/).textContent).toContain(
+      '"count":4',
+    );
+    m.content = null;
+    left.mockRestore();
+  });
+
   it("applies the wallboard's theme to the page and restores it", () => {
     document.documentElement.classList.add("light");
     const { unmount } = render(<WallboardScreen token="mgwb_x" />);

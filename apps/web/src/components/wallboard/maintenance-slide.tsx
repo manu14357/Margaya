@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { WallboardSlideContent } from "@/fetchers/wallboard/wallboards";
 import { cn } from "@/lib/cn";
 import { formatTileValue } from "@/lib/wallboard/rotation";
+import { fitText } from "./fit-rows";
 
 type Scoreboard = NonNullable<WallboardSlideContent["scoreboard"]>;
 type Center = Scoreboard["workCenters"][number];
@@ -24,7 +25,7 @@ function Count({
       <dt className="truncate text-[0.75em] text-muted-foreground">{label}</dt>
       <dd
         className={cn(
-          "font-semibold text-[1.4em] tabular-nums lg:text-[2.4em]",
+          "font-semibold text-[1.4em] tabular-nums lg:text-[2.4em] lg:leading-tight",
           alert && value > 0 && "text-destructive",
         )}
       >
@@ -54,65 +55,70 @@ function CenterCard({
   return (
     <li
       className={cn(
-        // A wall gives each card a share of the screen: the figures sit in
-        // the middle of it, large enough to read across the room.
-        "flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-xl border-2 border-border bg-card px-3 py-2 lg:justify-center lg:gap-[0.8vw] lg:px-[0.8vw] lg:py-[0.6vw]",
+        "min-h-0 min-w-0 overflow-hidden rounded-xl border-2 border-border bg-card px-3 py-2 lg:px-[0.8vw] lg:py-[0.6vw] lg:[container-type:size]",
         alert && "border-destructive",
       )}
     >
-      <h2 className="flex items-center justify-between gap-2 font-semibold text-[1.15em]">
-        <span className="min-w-0 truncate">{center.name}</span>
-        {/* Words next to the colour: never colour alone. */}
-        <span
-          className={cn(
-            "flex shrink-0 items-center gap-1 text-[0.8em]",
-            alert ? "text-destructive" : "text-success-foreground",
-          )}
-        >
-          {center.down ? (
-            <Wrench className="size-[1em]" aria-hidden />
-          ) : alert ? (
-            <CircleAlert className="size-[1em]" aria-hidden />
-          ) : (
-            <CircleCheck className="size-[1em]" aria-hidden />
-          )}
-          {center.down
-            ? t("wallboard:screen.scoreboard.down")
-            : alert
-              ? t("wallboard:screen.scoreboard.overdue")
-              : t("wallboard:screen.scoreboard.ok")}
-        </span>
-      </h2>
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">
-        <Count
-          label={t("wallboard:screen.scoreboard.overdueCount")}
-          value={center.overdue}
-          alert
-          locale={locale}
-        />
-        <Count
-          label={t("wallboard:screen.scoreboard.dueToday")}
-          value={center.dueToday}
-          locale={locale}
-        />
-        <Count
-          label={t("wallboard:screen.scoreboard.dueSoon")}
-          value={center.dueSoon}
-          locale={locale}
-        />
-        <Count
-          label={t("wallboard:screen.scoreboard.repairs")}
-          value={center.unplanned}
-          locale={locale}
-        />
-      </dl>
-      <p className="truncate text-[0.8em] text-muted-foreground">
-        {center.lastCompletedAt
-          ? t("wallboard:screen.scoreboard.lastDone", {
-              date: day(center.lastCompletedAt),
-            })
-          : t("wallboard:screen.scoreboard.neverDone")}
-      </p>
+      {/* A wall gives each card a share of the screen: the figures sit in the
+         middle of it, large enough to read across the room. */}
+      <div
+        className="flex h-full min-h-0 flex-col gap-2 lg:justify-center lg:gap-[0.4em] lg:text-(length:--fit)"
+        style={{ "--fit": fitText(8) } as CSSProperties}
+      >
+        <h2 className="flex items-center justify-between gap-2 font-semibold text-[1.15em]">
+          <span className="min-w-0 truncate">{center.name}</span>
+          {/* Words next to the colour: never colour alone. */}
+          <span
+            className={cn(
+              "flex shrink-0 items-center gap-1 text-[0.8em]",
+              alert ? "text-destructive" : "text-success-foreground",
+            )}
+          >
+            {center.down ? (
+              <Wrench className="size-[1em]" aria-hidden />
+            ) : alert ? (
+              <CircleAlert className="size-[1em]" aria-hidden />
+            ) : (
+              <CircleCheck className="size-[1em]" aria-hidden />
+            )}
+            {center.down
+              ? t("wallboard:screen.scoreboard.down")
+              : alert
+                ? t("wallboard:screen.scoreboard.overdue")
+                : t("wallboard:screen.scoreboard.ok")}
+          </span>
+        </h2>
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-[repeat(4,minmax(0,auto))]">
+          <Count
+            label={t("wallboard:screen.scoreboard.overdueCount")}
+            value={center.overdue}
+            alert
+            locale={locale}
+          />
+          <Count
+            label={t("wallboard:screen.scoreboard.dueToday")}
+            value={center.dueToday}
+            locale={locale}
+          />
+          <Count
+            label={t("wallboard:screen.scoreboard.dueSoon")}
+            value={center.dueSoon}
+            locale={locale}
+          />
+          <Count
+            label={t("wallboard:screen.scoreboard.repairs")}
+            value={center.unplanned}
+            locale={locale}
+          />
+        </dl>
+        <p className="truncate text-[0.8em] text-muted-foreground">
+          {center.lastCompletedAt
+            ? t("wallboard:screen.scoreboard.lastDone", {
+                date: day(center.lastCompletedAt),
+              })
+            : t("wallboard:screen.scoreboard.neverDone")}
+        </p>
+      </div>
     </li>
   );
 }
