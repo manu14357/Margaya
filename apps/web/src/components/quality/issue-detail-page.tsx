@@ -162,7 +162,7 @@ function IssueDetailContent({
     />
   );
 
-  if (issue.data) {
+  if (issue.data && !notFound) {
     // The NCR's project rules what may be done here, as on its task.
     return (
       <ProjectScope projectId={issue.data.projectId}>

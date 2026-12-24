@@ -130,7 +130,7 @@ function GaugeDetailContent({
     />
   );
 
-  if (gauge.data) {
+  if (gauge.data && !notGauge) {
     return (
       <GaugeView workspaceId={workspaceId} gauge={gauge.data} back={back} />
     );

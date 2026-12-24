@@ -127,7 +127,9 @@ function InstructionDetail({
       }
     />
   );
-  if (instruction.data) {
+  const status =
+    instruction.error instanceof HttpError ? instruction.error.status : 0;
+  if (instruction.data && status !== 404 && status !== 403) {
     return (
       <InstructionView
         // Another instruction never inherits an open dialog.
@@ -139,8 +141,6 @@ function InstructionDetail({
       />
     );
   }
-  const status =
-    instruction.error instanceof HttpError ? instruction.error.status : 0;
   return (
     <WorkspaceLayout title={t("production:title")} back={back}>
       {instruction.isPending ? (

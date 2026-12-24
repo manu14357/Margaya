@@ -53,8 +53,11 @@ export function QualityRecordFrame<T>({
   children: (record: T) => ReactNode;
 }) {
   const { t } = useTranslation();
-  if (query.data !== undefined) return <>{children(query.data)}</>;
   const status = query.error instanceof HttpError ? query.error.status : 0;
+  // A failed refresh keeps the page; a record that is gone doesn't stay open.
+  if (query.data !== undefined && status !== 404 && status !== 403) {
+    return <>{children(query.data)}</>;
+  }
   return (
     <>
       <PageTitle title={t("quality:title")} />

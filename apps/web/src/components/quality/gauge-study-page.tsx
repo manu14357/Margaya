@@ -98,7 +98,8 @@ function StudyContent({
       }
     />
   );
-  if (study.data) {
+  const status = study.error instanceof HttpError ? study.error.status : 0;
+  if (study.data && status !== 404) {
     return (
       <StudyView
         workspaceId={workspaceId}
@@ -108,7 +109,6 @@ function StudyContent({
       />
     );
   }
-  const status = study.error instanceof HttpError ? study.error.status : 0;
   return (
     <>
       <PageTitle title={t("quality:msa.title")} />
