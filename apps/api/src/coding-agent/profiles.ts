@@ -190,6 +190,11 @@ export async function deleteProfile(
   return profile;
 }
 
+/** A mention is one line of the issue: line breaks become spaces. */
+export function oneLine(text: string): string {
+  return text.replace(/\s*[\r\n\u2028\u2029]+\s*/g, " ").trim();
+}
+
 /**
  * The mention line of an issue. A bare handle ("@claude") gets a short
  * request after it; a longer template is used as written, with `{task}` and
@@ -199,7 +204,8 @@ export function renderMention(
   mention: string,
   values: { task: string; branch: string },
 ): string {
-  const text = mention.trim();
+  // Profiles saved before this rule may still hold line breaks.
+  const text = oneLine(mention);
   if (!text) return "";
   if (/^@[\w.[\]-]+$/.test(text)) {
     return `${text} Please work on this issue and open a pull request that references it.`;

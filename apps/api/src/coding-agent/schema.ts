@@ -1,5 +1,6 @@
 import { answerLocale } from "../ai-translate/schema";
 import { z } from "../openapi";
+import { oneLine } from "./profiles";
 
 // Request schemas of the coding-agent handoff routes (coding-agent/index.ts).
 
@@ -8,9 +9,9 @@ const profileName = z.string().trim().min(1).max(80).openapi({
     "Shown when choosing a profile, e.g. “Claude Code (GitHub Action)”.",
 });
 
-const mention = z.string().trim().max(300).openapi({
+const mention = z.string().trim().max(300).overwrite(oneLine).openapi({
   description:
-    "The first line of the issue. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only.",
+    "The first line of the issue; line breaks become spaces. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only.",
 });
 
 const assignee = z
