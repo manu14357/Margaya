@@ -190,6 +190,9 @@ async function ensureItems({ press, id }) {
     "Hydraulic oil HLP 46, 5 l": "21.90",
     "Seal set, press cylinder": "44.00",
     "Steel bar, 20 mm": "4.10",
+    "Roller tube, steel 60 mm": "14.20",
+    "Coating compound": "9.60",
+    "End cap, 60 mm": "1.15",
   };
   for (const [name, unitCost] of Object.entries(COSTS)) {
     const item = items.find((entry) => entry.name === name);
@@ -204,21 +207,8 @@ async function ensureItems({ press, id }) {
     const item = items.find((entry) => entry.name === name);
     const rollups = `/items/item/${item.id}/cost-rollups`;
     if (rolledUp(await press.get(rollups))) continue;
-    // What one of each bought part costs is typed in before the roll-up.
-    const parts = [
-      ["Roller tube, steel 60 mm", 1420],
-      ["Coating compound", 960],
-      ["End cap, 60 mm", 115],
-      ["Pump housing casting", 3850],
-      ["Shaft seal kit, 32 mm", 630],
-    ];
-    await press.call("POST", rollups, {
-      lotSize: 24,
-      assumedCosts: parts.map(([part, unitCostMinor]) => ({
-        itemId: items.find((entry) => entry.name === part).id,
-        unitCostMinor,
-      })),
-    });
+    // Nothing typed in: every bought part has a cost of its own.
+    await press.call("POST", rollups, { lotSize: 24, assumedCosts: [] });
   }
   return {};
 }
