@@ -25,6 +25,8 @@ export type PlantReader = {
   workspaceId: string;
   userId: string;
   scope: AiScope;
+  /** Ends the model call when the person leaves. */
+  signal?: AbortSignal;
   can: (permissions: Permissions) => boolean;
   /**
    * Projects to leave out of a read for AI: hidden from the caller, kept out
@@ -43,6 +45,7 @@ export async function plantReader(c: Context): Promise<PlantReader> {
     workspaceId: scope.workspaceId,
     userId: scope.userId,
     scope,
+    signal: c.req.raw.signal,
     can,
     leftOut: async (permissions) => [
       ...new Set([
@@ -145,6 +148,7 @@ export async function askPlant<S extends z.ZodType>(
     jsonSchema: modelJsonSchema(input.answer),
     maxTokens: input.maxTokens ?? 4_096,
     effort: "low",
+    signal: reader.signal,
   });
   const parsed = input.answer.safeParse(value);
   if (!parsed.success) {
@@ -154,6 +158,24 @@ export async function askPlant<S extends z.ZodType>(
     );
   }
   return { value: parsed.data, evidence, locale };
+}
+
+/**
+ * The ids an answer names that were really sent, each once. Models drop the
+ * kind ("MO-12" for "order:MO-12") or keep the tag's brackets; that still
+ * names one block, unless two end the same.
+ */
+export function citedIds(
+  sent: ReadonlySet<string>,
+  named: readonly string[],
+): string[] {
+  const found = named.flatMap((raw) => {
+    const id = raw.replace(/^[["'\s]+|[\]"'\s]+$/g, "");
+    if (sent.has(id)) return [id];
+    const ends = id ? [...sent].filter((one) => one.endsWith(`:${id}`)) : [];
+    return ends.length === 1 ? ends : [];
+  });
+  return [...new Set(found)];
 }
 
 /** One line, cut to what a field holds; null when nothing is left. */

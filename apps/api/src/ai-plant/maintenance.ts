@@ -10,6 +10,7 @@ import { shiftDate } from "../utils/calendar-date";
 import { workspaceToday } from "../utils/timezone";
 import {
   askPlant,
+  citedIds,
   type Evidence,
   factLines,
   line,
@@ -240,8 +241,8 @@ export async function likelyCauses(
     causes: value.causes.slice(0, 5).flatMap((entry) => {
       const cause = line(entry.cause, 400);
       if (!cause) return [];
-      const orders = [...new Set(entry.orders.map((id) => id.trim()))].flatMap(
-        (id) => (ids.has(id) ? (byId.get(id) ?? []) : []),
+      const orders = citedIds(ids, entry.orders).flatMap(
+        (id) => byId.get(id) ?? [],
       );
       return [
         {
@@ -349,9 +350,7 @@ export async function draftChecklist(
           item.kind === "number" &&
           ((item.min !== null && min === null) ||
             (item.max !== null && max === null));
-        const basis = [...new Set(item.basis.map((id) => id.trim()))].filter(
-          (id) => ids.has(id),
-        );
+        const basis = citedIds(ids, item.basis);
         return [
           {
             label,

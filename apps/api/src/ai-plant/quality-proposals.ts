@@ -7,7 +7,7 @@ import {
 
 import { z } from "../openapi";
 import { fmeaDetail } from "../risk/service";
-import { askPlant, line, type PlantReader, prose } from "./ask";
+import { askPlant, citedIds, line, type PlantReader, prose } from "./ask";
 import { numbersIn } from "./numbers";
 import { qualityEvidence } from "./quality-evidence";
 import { CONFIDENCE } from "./types";
@@ -42,11 +42,6 @@ const sameText = (text: string) =>
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
-
-/** The ids an answer names that were really sent. */
-const known = (ids: ReadonlySet<string>, named: readonly string[]) => [
-  ...new Set(named.map((id) => id.trim()).filter((id) => ids.has(id))),
-];
 
 const NOTHING =
   "There is nothing to propose from yet. Choose an item with a routing, past NCRs or a drawing first.";
@@ -89,7 +84,7 @@ export async function proposeFmeaRows(
   return {
     rows: value.rows.slice(0, 12).flatMap((row) => {
       const failureMode = line(row.failureMode, 500);
-      const basis = known(ids, row.basis);
+      const basis = citedIds(ids, row.basis);
       if (!failureMode || taken.has(sameText(failureMode))) return [];
       taken.add(sameText(failureMode));
       const field = (text: string | null) => prose(text, 1_000) || null;
@@ -173,7 +168,7 @@ export function checkedCharacteristic(
   // A list of one is a yes or no check.
   const kind =
     raw.kind === "choice" && choices.length < 2 ? "pass_fail" : raw.kind;
-  const basis = known(sources.ids, raw.basis);
+  const basis = citedIds(sources.ids, raw.basis);
   return {
     name,
     kind,

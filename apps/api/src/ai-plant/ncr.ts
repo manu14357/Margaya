@@ -24,6 +24,7 @@ import { ACTION_KINDS } from "../quality/types";
 import { searchWorkspace } from "../search/search-workspace";
 import {
   askPlant,
+  citedIds,
   type Evidence,
   factLines,
   line,
@@ -355,9 +356,7 @@ export async function investigateIssue(
     maxTokens: 4_000,
   });
   const ids = new Set(sent.map(({ id }) => id));
-  const basis = (named: readonly string[]) => [
-    ...new Set(named.map((id) => id.trim()).filter((id) => ids.has(id))),
-  ];
+  const basis = (named: readonly string[]) => citedIds(ids, named);
   const taken = new Set(actionTitles.map((title) => title.toLocaleLowerCase()));
   return {
     questions: value.questions.slice(0, 8).flatMap((question) => {

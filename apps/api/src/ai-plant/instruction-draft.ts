@@ -19,6 +19,7 @@ import {
 } from "../work-instruction/versions";
 import {
   askPlant,
+  citedIds,
   type Evidence,
   factLines,
   line,
@@ -93,10 +94,9 @@ export function checkedStep(
       : null;
   const cited = /^photo:(\d+)$/.exec(step.source.trim());
   const source =
-    sources.ids.has(step.source.trim()) ||
-    (cited && Number(cited[1]) >= 1 && Number(cited[1]) <= photos)
+    cited && Number(cited[1]) >= 1 && Number(cited[1]) <= photos
       ? step.source.trim()
-      : null;
+      : (citedIds(sources.ids, [step.source])[0] ?? null);
   // What a photo shows can't be checked against text, so a person looks.
   const fromPhoto = Boolean(source?.startsWith("photo:"));
   const min = fromPhoto ? step.min : knownLimit(step.min, sources.known);

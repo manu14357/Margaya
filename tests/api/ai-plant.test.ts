@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { citedIds } from "../../apps/api/src/ai-plant/ask";
 import { groundedPoints } from "../../apps/api/src/ai-plant/facts";
 import { checkedStep } from "../../apps/api/src/ai-plant/instruction-draft";
 import { scrubNames } from "../../apps/api/src/ai-plant/names";
@@ -90,7 +91,33 @@ describe("runsOf", () => {
   });
 });
 
+describe("citedIds", () => {
+  it("knows a block by its number alone, unless two end the same", () => {
+    const sent = new Set(["order:MO-4", "ncr:QI-1", "plan:7", "order:7"]);
+    expect(citedIds(sent, ["MO-4", "[order:MO-4]", " ncr:QI-1 "])).toEqual([
+      "order:MO-4",
+      "ncr:QI-1",
+    ]);
+    expect(citedIds(sent, ["7", "MO-9", "O-4", ""])).toEqual([]);
+  });
+});
+
 describe("groundedPoints", () => {
+  it("takes fact numbers out of the text and reads them in brackets", () => {
+    const { summary, points } = groundedPoints(
+      {
+        summary: "Down 5 minutes. [1][2]",
+        points: [{ text: "Down 5 minutes [1, 2].", facts: ["[1]"] }],
+        next: [],
+      },
+      [{ id: "1", text: "Down for 5 minutes" }],
+    );
+    expect(summary).toEqual({ text: "Down 5 minutes.", unsure: false });
+    expect(points).toEqual([
+      { text: "Down 5 minutes.", facts: ["1"], unsure: false },
+    ]);
+  });
+
   it("keeps points that name a fact and marks strange numbers", () => {
     const point = (text: string, facts: string[]) => ({ text, facts });
     expect(
