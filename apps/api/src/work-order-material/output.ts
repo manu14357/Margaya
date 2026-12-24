@@ -121,19 +121,31 @@ export async function materialUsed(
   };
 }
 
-/**
- * Takes the automatic material of pieces scrapped since: what the basis now
- * needs minus what is on the order already, so a repeat or a replay takes
- * nothing twice. Stock that refuses (none in the bin) never refuses the
- * scrap report: the next receipt takes it with its own checks.
- */
+type Taking = { order: WorkOrderRow; userId: string; postingDate: string };
+
+/** Takes the automatic material of pieces scrapped since. */
 export async function backflushScrapped(
   context: PostingContext,
-  input: { order: WorkOrderRow; userId: string; postingDate: string },
+  input: Taking,
+): Promise<void> {
+  const settings = await loadProductionSettings(
+    context.tx,
+    input.order.workspaceId,
+  );
+  if (settings.backflushScrap) await backflushUsed(context, input);
+}
+
+/**
+ * Takes the automatic material that was used and is not on the order yet, so
+ * a repeat or a replay takes nothing twice. Stock that refuses (none in the
+ * bin) never refuses what somebody reported: the next receipt takes it with
+ * its own checks.
+ */
+export async function backflushUsed(
+  context: PostingContext,
+  input: Taking,
 ): Promise<void> {
   const { order, userId } = input;
-  const settings = await loadProductionSettings(context.tx, order.workspaceId);
-  if (!settings.backflushScrap) return;
   const steps: (() => unknown)[] = [];
   try {
     await context.tx.transaction(async (tx) => {

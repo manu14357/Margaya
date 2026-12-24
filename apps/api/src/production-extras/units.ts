@@ -25,11 +25,13 @@ import { WORK_ORDER_RECORD_TYPE } from "../production/types";
 import { remember } from "../production-floor/notes";
 import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingContext } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import {
   lockOperation,
   lockWorkOrder,
   type WorkOrderRow,
 } from "../work-order/service";
+import { backflushUsed } from "../work-order-material/output";
 
 // Part scrap (components spoiled at an operation, so the order needs
 // more of them) and turning a finished unit into another item.
@@ -141,6 +143,13 @@ export async function scrapParts(
     item: item?.number ?? null,
     quantity: roundDecimal(input.quantity),
     reason: reason ?? note,
+  });
+  // Parts that are taken automatically are gone from the shelf now, not
+  // with a receipt that may never come.
+  await backflushUsed(context, {
+    order,
+    userId: input.userId,
+    postingDate: await workspaceToday(input.workspaceId, tx),
   });
   changed(context, order, operation.id);
   return row;

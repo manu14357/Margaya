@@ -21,6 +21,7 @@ import {
   workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import { utcDateOf } from "../../apps/api/src/utils/calendar-date";
 import {
   changeWorkOrderStatus,
   createWorkOrder,
@@ -798,11 +799,66 @@ describe("finished goods", () => {
         { materialId: order.materialId, quantity: "3", note: "Bent" },
       ),
     );
+    // Gone from the shelf at once; the order needs three more.
+    expect(await material(order.materialId)).toMatchObject({
+      issued: 3,
+      required: 23,
+    });
     await s.finish(order.id, "6");
-    await ok(await s.post(order.id, "output/receive"));
+    const first = await ok(await s.post(order.id, "output/receive"));
     // Six pieces of two each, and the three that were spoiled.
     expect((await material(order.materialId)).issued).toBe(15);
     expect(await onHand(s.materialId)).toBe(35);
+
+    // Fewer or more pieces: the parts that were lost stay in the count.
+    const change = async (quantity: string) => {
+      await ok(
+        await s.request(
+          s.user,
+          "PATCH",
+          `/production/${s.workspaceId}/orders/${order.id}`,
+          { quantity },
+        ),
+      );
+      return (await material(order.materialId)).required;
+    };
+    expect(await change("6")).toBe(15);
+    expect(await change("8")).toBe(19);
+
+    // The receipt is voided and booked again: what was spoiled stays used.
+    await ok(await s.voidDocument(first.documentId));
+    expect((await material(order.materialId)).issued).toBe(3);
+    expect(await onHand(s.materialId)).toBe(47);
+    await ok(await s.post(order.id, "output/receive"));
+    expect((await material(order.materialId)).issued).toBe(15);
+
+    // Taken back: it was no loss. The parts are on the order already, so
+    // the last two pieces take only what is still missing.
+    const extras = await s.read(order.id, "extras");
+    await ok(
+      await s.post(order.id, `part-scrap/${extras.partScraps[0].id}/reverse`),
+    );
+    expect((await material(order.materialId)).required).toBe(16);
+    await s.finish(order.id, "8");
+    await ok(await s.post(order.id, "output/receive"));
+    expect((await material(order.materialId)).issued).toBe(16);
+    expect(await onHand(s.materialId)).toBe(34);
+
+    // Closing leaves nothing of the material in progress.
+    await db
+      .update(workOrderOperationTable)
+      .set({ status: "done" })
+      .where(eq(workOrderOperationTable.workOrderId, order.id));
+    await db
+      .update(workOrderTable)
+      .set({ status: "completed" })
+      .where(eq(workOrderTable.id, order.id));
+    await ok(await s.post(order.id, "close"));
+    const cost = await s.read(order.id, "cost");
+    expect(Number(cost.totals.inProgress)).toBe(0);
+    expect(cost.materials.map((row: Json) => Number(row.quantity))).toEqual([
+      16,
+    ]);
   });
 
   it("posts material and finished goods of earlier work on the day of the work", async () => {
@@ -1053,7 +1109,7 @@ describe("finished goods", () => {
       receiveOutput(context, {
         order: await lockWorkOrder(context, s.workspaceId, order.id),
         userId: s.user.id,
-        postingDate: "2026-12-11",
+        postingDate: utcDateOf(new Date()),
       }),
     );
     expect(result.quantity).toBe("8");
