@@ -24,6 +24,7 @@ import {
 } from "../database/schema";
 import { readCsvTable } from "../external-import/csv-table";
 import { linePromised } from "../sales-order/queries";
+import { escapeLikePattern } from "../search/like-pattern";
 import { assertQuantityFitsUnit } from "../unit/service";
 import { workspaceToday } from "../utils/timezone";
 import { addDays, isDay, isoWeek, mondayOf } from "./dates";
@@ -123,8 +124,8 @@ export async function readForecast(workspaceId: string, query: ForecastQuery) {
         query.siteId ? eq(demandForecastTable.siteId, query.siteId) : undefined,
         q
           ? or(
-              ilike(itemTable.number, `%${q}%`),
-              ilike(itemTable.name, `%${q}%`),
+              ilike(itemTable.number, `%${escapeLikePattern(q)}%`),
+              ilike(itemTable.name, `%${escapeLikePattern(q)}%`),
             )
           : undefined,
       ),

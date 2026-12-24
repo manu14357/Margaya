@@ -17,6 +17,7 @@ import {
   workOrderTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { escapeLikePattern } from "../search/like-pattern";
 import { updateOrder } from "../work-order/edit";
 import {
   type ConvertOutcome,
@@ -144,8 +145,8 @@ export async function listActions(
         filter.itemId ? eq(actions.itemId, filter.itemId) : undefined,
         q
           ? or(
-              ilike(itemTable.number, `%${q}%`),
-              ilike(itemTable.name, `%${q}%`),
+              ilike(itemTable.number, `%${escapeLikePattern(q)}%`),
+              ilike(itemTable.name, `%${escapeLikePattern(q)}%`),
             )
           : undefined,
       ),

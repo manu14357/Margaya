@@ -23,6 +23,7 @@ import {
 import { replayAverage } from "../item-cost/average";
 import { companyCurrency } from "../item-cost/service";
 import { currencyDigits } from "../purchase-order/money";
+import { escapeLikePattern } from "../search/like-pattern";
 import { localDateString } from "../utils/zoned-date";
 import { type DatedCostEntry, entriesOn } from "./cost-history";
 import { getFinanceSettings } from "./settings";
@@ -151,8 +152,8 @@ export async function stockValuation(input: {
           : undefined,
         search
           ? or(
-              ilike(itemTable.number, `%${search}%`),
-              ilike(itemTable.name, `%${search}%`),
+              ilike(itemTable.number, `%${escapeLikePattern(search)}%`),
+              ilike(itemTable.name, `%${escapeLikePattern(search)}%`),
             )
           : undefined,
       ),

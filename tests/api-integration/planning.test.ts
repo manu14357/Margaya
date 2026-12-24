@@ -280,6 +280,13 @@ describe("a planning run", () => {
     ).toBe(403);
 
     // Delete the buy order; the next run suggests it again.
+    // "%" and "_" are looked for as they are typed.
+    for (const text of ["%25", "_"]) {
+      for (const path of ["/planned-orders", "/actions"]) {
+        const res = await s.ok(s.owner, "GET", `${path}?q=${text}`);
+        expect(res.plannedOrders ?? res.actions, path).toEqual([]);
+      }
+    }
     const afterRun = (await s.ok(s.owner, "GET", "/planned-orders?kind=buy"))
       .plannedOrders as Json[];
     const buyNow = afterRun.find((row) => row.item.id === s.materialId);
