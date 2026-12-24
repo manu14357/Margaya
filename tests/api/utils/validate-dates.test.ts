@@ -17,6 +17,29 @@ describe("validateAndParseDate", () => {
     expect(Number.isNaN(result.getTime())).toBe(false);
   });
 
+  it("refuses a day the calendar doesn't have", () => {
+    for (const day of ["2026-02-30", "2026-02-29", "2026-04-31T10:00:00Z"]) {
+      expect(() => validateAndParseDate(day, "dueDate"), day).toThrowError(
+        /Invalid dueDate/,
+      );
+    }
+    expect(validateAndParseDate("2028-02-29", "dueDate").toISOString()).toBe(
+      "2028-02-29T00:00:00.000Z",
+    );
+  });
+
+  it("refuses years a date can't be stored or read back with", () => {
+    for (const day of [
+      "0001-01-01",
+      "0026-12-24",
+      "+275760-09-13T00:00:00.000Z",
+    ]) {
+      expect(() => validateAndParseDate(day, "dueDate"), day).toThrowError(
+        /Invalid dueDate/,
+      );
+    }
+  });
+
   it("should throw on an invalid date string", () => {
     expect(() => validateAndParseDate("not-a-date", "dueDate")).toThrowError(
       /Invalid dueDate/,

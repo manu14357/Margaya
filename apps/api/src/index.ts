@@ -329,6 +329,7 @@ import { clientIpMiddleware } from "./utils/client-ip";
 import { corsPolicy, listenHost } from "./utils/cors-policy";
 import { csrfGuard } from "./utils/csrf-guard";
 import { isDatabaseReady } from "./utils/database-ready";
+import { databaseValueMessage } from "./utils/database-value-error";
 import {
   downloadHostGuard,
   downloadOrigin,
@@ -456,6 +457,8 @@ export function createApp() {
     // The ID ties the answer to the server log line (observability/).
     const requestId = currentRequestId();
     console.error("Unhandled API error:", err);
+    const refusedValue = databaseValueMessage(err);
+    if (refusedValue) return c.text(refusedValue, 400);
     return c.json(
       { message: "Internal Server Error", ...(requestId ? { requestId } : {}) },
       500,
