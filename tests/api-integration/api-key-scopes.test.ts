@@ -366,6 +366,46 @@ describe("scoped API keys", () => {
     ).toBe(403);
   });
 
+  it("refuses a custom key the reads outside its areas", async () => {
+    const s = await seed();
+    const keyWith = (areas: Record<string, "read" | "write">) =>
+      createApiKey(
+        s.user,
+        encodeScope({ access: "custom", areas }) ?? undefined,
+      );
+    const reads = {
+      task: [
+        `/api/task/tasks/${s.other.id}`,
+        `/api/task/${s.task.id}`,
+        `/api/task/export/${s.other.id}`,
+        `/api/column/${s.other.id}`,
+        "/api/notification",
+      ],
+      label: [`/api/label/workspace/${s.workspace.id}`],
+      project: [`/api/slack-integration/project/${s.other.id}`],
+    };
+    const tool = await keyWith({ tool: "read" });
+    for (const path of Object.values(reads).flat()) {
+      expect((await call(s.app, "GET", path, tool.headers)).status, path).toBe(
+        403,
+      );
+    }
+    // A key still finds its way: the project list names what it may work on.
+    const list = `/api/project?workspaceId=${s.workspace.id}`;
+    expect((await call(s.app, "GET", list, tool.headers)).status).toBe(200);
+    for (const [area, paths] of Object.entries(reads)) {
+      for (const level of ["read", "write"] as const) {
+        const key = await keyWith({ [area]: level });
+        for (const path of paths) {
+          expect(
+            (await call(s.app, "GET", path, key.headers)).status,
+            `${area}:${level} ${path}`,
+          ).toBe(200);
+        }
+      }
+    }
+  });
+
   it("answers 404 for projects outside a project-scoped key", async () => {
     const s = await seed();
     const key = await createApiKey(

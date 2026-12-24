@@ -260,6 +260,30 @@ export function readOnlyKeyAllows(method: string, path: string): boolean {
   );
 }
 
+// Reads every member may make, whatever their role: these routes check no
+// permission, so a custom key's areas are held here. The project list, a
+// project's own details and the member list stay open, as a key needs them to
+// find its way.
+const OPEN_READS: readonly (readonly [RegExp, ApiKeyArea])[] = [
+  [
+    /^\/api\/(?:task|task-query|task-relation|task-link|task-attachment|task-approval|task-recurrence|task-draft|task-export|column|comment|activity|notification|external-link|import-run|reaction|subscription|time-entry|custom-field|workflow-rule)(?:\/|$)/,
+    "task",
+  ],
+  [/^\/api\/label(?:\/|$)/, "label"],
+  [/^\/api\/[a-z-]+-integration(?:\/|$)/, "project"],
+];
+
+/** Whether a custom key's areas cover this read; writes check their own right. */
+export function customKeyMayRead(
+  permissions: Record<string, string[]>,
+  method: string,
+  path: string,
+): boolean {
+  if (!SAFE_METHODS.has(method.toUpperCase())) return true;
+  const area = OPEN_READS.find(([route]) => route.test(path))?.[1];
+  return !area || Boolean(permissions[area]?.includes("read"));
+}
+
 // Workspace-wide routes that a project-limited key may still call; their
 // handlers narrow the answer to the key's projects.
 const PROJECT_SCOPED_WORKSPACE_ROUTES = new Set([

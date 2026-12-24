@@ -3,7 +3,7 @@ import { APIError } from "better-auth/api";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { resolveAgentVia } from "../ai-agent/attribution";
-import { readOnlyKeyAllows } from "../api-key/scope";
+import { customKeyMayRead, readOnlyKeyAllows } from "../api-key/scope";
 import { auth } from "../auth";
 import { isFloorOperatorEmail } from "../floor-operator/identity";
 import { MCP_READ_ONLY_PERMISSIONS } from "../mcp/scopes";
@@ -169,6 +169,12 @@ async function useApiKey(c: Context, key: VerifiedApiKey) {
   // A read-only key never changes anything, whatever the route checks.
   if (key.readOnly && !readOnlyKeyAllows(c.req.method, c.req.path)) {
     throw new HTTPException(403, { message: "This API key is read-only" });
+  }
+  if (
+    key.permissions &&
+    !customKeyMayRead(key.permissions, c.req.method, c.req.path)
+  ) {
+    throw new HTTPException(403, { message: "Insufficient API key scope" });
   }
 }
 

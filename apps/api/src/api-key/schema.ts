@@ -9,9 +9,13 @@ export const createScopedApiKeyBody = z
     expiresIn: z
       .number()
       .int()
-      .positive()
+      .min(86_400, "choose at least one day")
+      .max(31_536_000, "choose at most 365 days")
       .nullable()
-      .openapi({ description: "Seconds until the key expires; null never." }),
+      .openapi({
+        description:
+          "Seconds until the key expires, from one day to 365 days; null never.",
+      }),
     access: z.enum(API_KEY_ACCESS).default("full").openapi({
       description:
         "full: everything its owner can do. read: reads only, and no other method. custom: the chosen areas only.",
