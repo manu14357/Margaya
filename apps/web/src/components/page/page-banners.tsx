@@ -67,7 +67,11 @@ export default function PageBanners({
       {isLocked && !isArchived && (
         <Alert variant="warning">
           <Lock />
-          <AlertTitle>{t("pages:banners.locked")}</AlertTitle>
+          <AlertTitle>
+            {canLock
+              ? t("pages:banners.locked")
+              : t("pages:banners.lockedForYou")}
+          </AlertTitle>
           {canLock && (
             <AlertAction>
               <Button size="xs" variant="outline" onClick={onUnlock}>
