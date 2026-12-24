@@ -37,6 +37,26 @@ export async function roleStatements(
   );
 }
 
+/** Whether the person's role in the workspace grants `permissions`. */
+export async function memberMay(
+  userId: string,
+  workspaceId: string,
+  permissions: PermissionStatements,
+): Promise<boolean> {
+  const [member] = await db
+    .select({ role: schema.workspaceUserTable.role })
+    .from(schema.workspaceUserTable)
+    .where(
+      and(
+        eq(schema.workspaceUserTable.workspaceId, workspaceId),
+        eq(schema.workspaceUserTable.userId, userId),
+      ),
+    )
+    .limit(1);
+  const granted = member && (await roleStatements(workspaceId, member.role));
+  return Boolean(granted && grantsWithin(permissions, granted));
+}
+
 /** The merged statements of the roles, or the first unknown name. */
 async function statementsOf(
   workspaceId: string,

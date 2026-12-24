@@ -7,10 +7,9 @@ import {
   projectMemberTable,
   projectTable,
   workspaceRoleTable,
-  workspaceUserTable,
 } from "../database/schema";
 import { roleNameProblem } from "./check-role-name";
-import { splitRoles } from "./role-ceiling";
+import { memberMay, splitRoles } from "./role-ceiling";
 
 type RoleChange = {
   path: string;
@@ -41,18 +40,6 @@ async function deletionProblem(change: RoleChange): Promise<string | null> {
   if ((DEFAULT_ROLE_NAMES as readonly string[]).includes(role)) {
     return "This role comes with every workspace and can't be deleted.";
   }
-  // Someone outside gets the endpoint's own refusal, not who was invited.
-  const [member] = await db
-    .select({ id: workspaceUserTable.id })
-    .from(workspaceUserTable)
-    .where(
-      and(
-        eq(workspaceUserTable.workspaceId, change.workspaceId),
-        eq(workspaceUserTable.userId, change.userId ?? ""),
-      ),
-    )
-    .limit(1);
-  if (!member) return null;
   const open = await db
     .select({ role: invitationTable.role })
     .from(invitationTable)
@@ -109,7 +96,16 @@ export async function customRoleProblem(
   if (path === "/organization/create-role") {
     return typeof body?.role === "string" ? roleNameProblem(body.role) : null;
   }
-  if (path === "/organization/delete-role") return deletionProblem(change);
+  const deleting = path === "/organization/delete-role";
+  // Anyone who may not do it gets the endpoint's own refusal, not where the
+  // role is used.
+  const may =
+    change.userId &&
+    (await memberMay(change.userId, change.workspaceId, {
+      ac: [deleting ? "delete" : "update"],
+    }));
+  if (!may) return null;
+  if (deleting) return deletionProblem(change);
   const renamed = (body?.data as { roleName?: unknown } | undefined)?.roleName;
   if (typeof renamed !== "string") return null;
   return renamed.toLowerCase() === (await namedRole(change))

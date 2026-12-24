@@ -4,6 +4,7 @@ import db from "../../apps/api/src/database";
 import {
   approvalPolicyTable,
   projectMemberTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { auditEntry, auditRows, authClient } from "./helpers/audit-log";
 import { resetTestDatabase } from "./helpers/database";
@@ -282,6 +283,27 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
     expect(
       await refused("/organization/delete-role", { roleName: role }),
     ).toContain('approval policy \\"Big changes\\"');
+
+    // Someone who may not delete roles hears that, not where this one is used.
+    const viewer = await s.signup("Vera");
+    await db.insert(workspaceUserTable).values({
+      workspaceId: s.workspaceId,
+      userId: viewer.id,
+      role: "viewer",
+      joinedAt: new Date(),
+    });
+    for (const [path, body] of [
+      ["/organization/delete-role", { roleName: role }],
+      [
+        "/organization/update-role",
+        { roleName: role, data: { roleName: "reviewer" } },
+      ],
+    ] as const) {
+      const turned = await s.call(path, { ...body, ...at }, viewer.cookie);
+      expect(turned.status, path).toBe(403);
+      expect(await turned.text()).not.toMatch(/Big changes|be changed/);
+    }
+
     await db
       .delete(approvalPolicyTable)
       .where(eq(approvalPolicyTable.id, policy?.id ?? ""));
