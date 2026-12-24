@@ -174,6 +174,47 @@ describe("bill lifecycle", () => {
     expect((await enter("R-1")).status).toBe(200);
   });
 
+  it("asks for a new bill number only of the same supplier and kind", async () => {
+    const s = await scene();
+    const lines = [{ description: "Rent", quantity: "1", unitPrice: "10" }];
+    const enter = (body: Json) => s.createBill({ lines, ...body });
+    const first = await enter({ supplierReference: "INV 100" });
+    expect(first.status, first.text).toBe(200);
+    for (const supplierReference of ["inv 100", " INV 100 ", "Inv100"]) {
+      expect((await enter({ supplierReference })).status).toBe(409);
+    }
+    // Another supplier, a credit and bills without a number are no clash.
+    const other = await s.supplier("Other");
+    for (const body of [
+      { supplierId: other, supplierReference: "INV 100" },
+      { kind: "credit", supplierReference: "INV 100" },
+      {},
+      {},
+    ]) {
+      const res = await enter(body);
+      expect(res.status, res.text).toBe(200);
+    }
+
+    // Entered twice before this rule: both can still be corrected.
+    const twice = (await enter({ supplierReference: "INV 200" })).json;
+    await db
+      .update(supplierBillTable)
+      .set({ supplierReference: "INV 100" })
+      .where(eq(supplierBillTable.id, twice.id));
+    const path = `${s.bills}/${twice.id}`;
+    // The form sends every field, the number too.
+    await s.ok(s.owner, "PATCH", path, {
+      supplierReference: "INV 100",
+      notes: "Entered twice",
+    });
+    await s.ok(s.owner, "POST", `${path}/lines`, { lines });
+    await s.ok(s.owner, "PATCH", path, { supplierReference: "INV 200" });
+    const back = await s.request(s.owner, "PATCH", path, {
+      supplierReference: "INV 100",
+    });
+    expect(back.status).toBe(409);
+  });
+
   it("fills from receipts, matches, approves, is paid, cleared and voided", async () => {
     const s = await scene();
     const order = await s.released();

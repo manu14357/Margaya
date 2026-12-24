@@ -874,6 +874,10 @@ async function billToCredit(
   return bill;
 }
 
+/** "INV 100" and "inv100" are the same paper. */
+const plainReference = (reference: string | null) =>
+  reference?.toLowerCase().replace(/\s/g, "") ?? "";
+
 /**
  * The same paper entered twice would be paid twice, and a bill of typed-in
  * lines has no receipt to be matched with. A void one frees its reference.
@@ -893,7 +897,7 @@ async function assertNewReference(
         eq(supplierBillTable.supplierId, bill.supplierId),
         eq(supplierBillTable.kind, bill.kind),
         ne(supplierBillTable.status, "void"),
-        sql`lower(${supplierBillTable.supplierReference}) = ${reference.toLowerCase()}`,
+        sql`regexp_replace(lower(${supplierBillTable.supplierReference}), '\\s', '', 'g') = ${plainReference(reference)}`,
         bill.id ? ne(supplierBillTable.id, bill.id) : undefined,
       ),
     )
@@ -1046,18 +1050,20 @@ export async function updateBill(
           : null;
     if (dueDate && dueDate < billDate)
       bad("dueDate: on or after the bill date");
-    if (patch.supplierReference !== undefined) {
-      await assertNewReference(
-        tx,
-        current,
-        trimmed(patch.supplierReference, 120),
-      );
+    const reference = trimmed(patch.supplierReference, 120);
+    // Only a reference that changes: bills entered twice before this rule
+    // can still be corrected.
+    if (
+      patch.supplierReference !== undefined &&
+      plainReference(reference) !== plainReference(current.supplierReference)
+    ) {
+      await assertNewReference(tx, current, reference);
     }
     const set: Partial<BillRow> = {
       billDate,
       dueDate,
       ...(patch.supplierReference !== undefined
-        ? { supplierReference: trimmed(patch.supplierReference, 120) }
+        ? { supplierReference: reference }
         : {}),
       ...(patch.notes !== undefined ? { notes: trimmed(patch.notes) } : {}),
     };
