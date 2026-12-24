@@ -61,7 +61,10 @@ export function PortalAccept() {
       ? t("supplierPortal:accept.gone")
       : accept.error instanceof HttpError && accept.error.status === 429
         ? t("supplierPortal:errors.tooMany")
-        : accept.error && t("supplierPortal:errors.generic");
+        : // The length was checked here already.
+          accept.error instanceof HttpError && accept.error.status === 400
+          ? t("supplierPortal:accept.tooCommon")
+          : accept.error && t("supplierPortal:errors.generic");
 
   return (
     <PortalFrame

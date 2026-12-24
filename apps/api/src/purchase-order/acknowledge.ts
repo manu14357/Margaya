@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { purchaseOrderLineTable } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import type { PostingContext } from "../utils/posting";
 import { publishOrderEvent } from "./action";
 import {
@@ -133,10 +133,26 @@ export async function supplierOrderView(
   };
 }
 
-function checkedDate(value: string | null | undefined): string | null {
+/**
+ * `order` for the supplier's own answer: nothing arrives before it was
+ * ordered. A day the order says already may stand, however odd.
+ */
+function checkedDate(
+  value: string | null | undefined,
+  order: OrderRow | null,
+  saved: string | null = null,
+): string | null {
   if (!value) return null;
-  if (!isValidDateString(value)) {
-    throw new HTTPException(400, { message: "promisedDate: use YYYY-MM-DD" });
+  if (!isInputDay(value)) {
+    throw new HTTPException(400, {
+      message: `promisedDate: ${INPUT_DAY_MESSAGE}`,
+    });
+  }
+  const known = [saved, order?.promisedDate, order?.requiredDate];
+  if (order?.orderDate && value < order.orderDate && !known.includes(value)) {
+    throw new HTTPException(400, {
+      message: "promisedDate: choose a day from the order date on",
+    });
   }
   return value;
 }
@@ -183,7 +199,9 @@ export async function acknowledgeOrder(
   const name = input.name.trim().slice(0, MAX_TEXT);
   if (!name) throw new HTTPException(400, { message: "name: required" });
   const note = input.note?.trim().slice(0, MAX_NOTES) || null;
-  const promisedDate = checkedDate(input.promisedDate);
+  // The buyer may write down whatever was agreed on the phone.
+  const answered = input.userId ? null : order;
+  const promisedDate = checkedDate(input.promisedDate, answered);
   const lines = new Map(
     (await loadOrderLines(tx, order.id)).map((line) => [line.id, line]),
   );
@@ -198,7 +216,11 @@ export async function acknowledgeOrder(
     await tx
       .update(purchaseOrderLineTable)
       .set({
-        promisedDate: checkedDate(answer.promisedDate),
+        promisedDate: checkedDate(
+          answer.promisedDate,
+          answered,
+          line.promisedDate,
+        ),
         updatedAt: new Date(),
       })
       .where(
