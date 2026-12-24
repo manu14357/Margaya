@@ -79,6 +79,8 @@ import {
   useEditorEditable,
 } from "./use-database-store";
 import { useRowPageTitles } from "./use-row-page-titles";
+import { useRowRoom } from "./use-row-room";
+import { useUndoableUpdate } from "./use-undoable-update";
 
 function ViewTab({
   viewId,
@@ -91,6 +93,7 @@ function ViewTab({
 }) {
   const { t } = useTranslation();
   const { data, update, editable } = useDatabase();
+  const undoable = useUndoableUpdate();
   const view = data.views.find((v) => v.id === viewId);
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState("");
@@ -179,7 +182,12 @@ function ViewTab({
             <MenuItem
               variant="destructive"
               disabled={data.views.length <= 1}
-              onClick={() => update((current) => deleteView(current, view.id))}
+              onClick={() =>
+                undoable(
+                  (current) => deleteView(current, view.id),
+                  t("pages:database.views.deleted", { name: view.name }),
+                )
+              }
             >
               <Trash2 aria-hidden />
               {t("pages:database.views.delete")}
@@ -238,6 +246,8 @@ function DatabaseBody() {
     expandRow(titleEditRowId);
   }, [titleEditRowId, rows, data.rows, editRowTitle, expandRow]);
 
+  const hasRowRoom = useRowRoom();
+
   if (!view) return null;
 
   const addViewOfType = (type: DatabaseViewType) => {
@@ -247,6 +257,7 @@ function DatabaseBody() {
   };
 
   const addRowAtEnd = () => {
+    if (!hasRowRoom()) return;
     const id = newDatabaseId();
     // A calendar row gets today, so it shows where its name is typed.
     const dateProperty =

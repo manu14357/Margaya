@@ -21,6 +21,7 @@ import { deleteRows, setCell } from "@/lib/page-database/ops";
 import { CellDisplay, CellEditor, editsInline } from "./database-cells";
 import { useDatabase } from "./database-context";
 import { PROPERTY_ICONS, propertyTypeLabel } from "./database-labels";
+import { useUndoableUpdate } from "./use-undoable-update";
 
 /** One property of a row with its value, edited in place. */
 export function DatabaseRowField({
@@ -114,6 +115,7 @@ export function DatabaseRowDialog({
 }) {
   const { t } = useTranslation();
   const { data, update, editable, openRowPage, canOpenRowPage } = useDatabase();
+  const undoable = useUndoableUpdate();
   const row = data.rows.find((r) => r.id === rowId) ?? null;
   const [title, ...rest] = data.properties;
   const titleValue = row && title ? rowValue(row, title) : null;
@@ -199,7 +201,10 @@ export function DatabaseRowDialog({
                 variant="ghost"
                 className="me-auto text-destructive-foreground"
                 onClick={() => {
-                  update((current) => deleteRows(current, [row.id]));
+                  undoable(
+                    (current) => deleteRows(current, [row.id]),
+                    t("pages:database.row.deleted"),
+                  );
                   onClose();
                 }}
               >

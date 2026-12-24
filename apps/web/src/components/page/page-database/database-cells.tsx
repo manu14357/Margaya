@@ -32,8 +32,11 @@ import {
   setCell,
   updateOption,
 } from "@/lib/page-database/ops";
+import { numberText, typedNumber } from "@/lib/page-database/typed-number";
+import { toast } from "@/lib/toast";
 import { useDatabase } from "./database-context";
 import { colorLabel, optionStyle, optionSwatch } from "./database-labels";
+import { useUndoableUpdate } from "./use-undoable-update";
 
 // How each property type shows a value, and how it is edited.
 
@@ -296,7 +299,12 @@ function TextCellEditor({ property, row, initialText, onDone }: EditorProps) {
   const current = rowValue(row, property);
   const numeric = property.type === "number" || property.type === "progress";
   const [text, setText] = useState(
-    initialText ?? (current === null ? "" : String(current)),
+    initialText ??
+      (typeof current === "number"
+        ? numberText(current)
+        : current === null
+          ? ""
+          : String(current)),
   );
   const done = useRef(false);
 
@@ -305,12 +313,17 @@ function TextCellEditor({ property, row, initialText, onDone }: EditorProps) {
     done.current = true;
     let value: DatabaseCellValue = text.trim() === "" ? null : text;
     if (numeric && value !== null) {
-      const number = Number(String(value).replace(",", "."));
-      value = Number.isFinite(number)
-        ? property.type === "progress"
-          ? Math.min(100, Math.max(0, number))
-          : number
-        : current;
+      const number = typedNumber(String(value));
+      if (number === null) {
+        // The old value stays; say why the typed one is gone.
+        toast.error(t("pages:database.cell.notANumber", { text }));
+      }
+      value =
+        number !== null
+          ? property.type === "progress"
+            ? Math.min(100, Math.max(0, number))
+            : number
+          : current;
     }
     if (property.type === "url" && typeof value === "string") {
       value = value.trim();
@@ -589,6 +602,7 @@ export function OptionEditor({
 }) {
   const { t } = useTranslation();
   const { update } = useDatabase();
+  const undoable = useUndoableUpdate();
   const [name, setName] = useState(option.name);
   const save = () => {
     const trimmed = name.trim();
@@ -648,7 +662,10 @@ export function OptionEditor({
           type="button"
           className="margaya-db-text-button text-destructive-foreground"
           onClick={() => {
-            update((data) => deleteOption(data, property.id, option.id));
+            undoable(
+              (data) => deleteOption(data, property.id, option.id),
+              t("pages:database.options.deleted", { name: option.name }),
+            );
             onClose();
           }}
         >

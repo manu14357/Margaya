@@ -1049,6 +1049,10 @@
     position: relative;
   }
 
+  .margaya-db-week-more {
+    margin: 0 4px 4px;
+  }
+
   .margaya-db-week-spans {
     position: absolute;
     top: 1.75rem;

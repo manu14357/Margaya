@@ -229,6 +229,33 @@ describe("database block", () => {
     ).toBeGreaterThanOrEqual(28);
   });
 
+  it("draws a crowded week in part until asked for all of it", async () => {
+    const data = createDatabase("calendar", LABELS);
+    const date = data.properties.find((property) => property.type === "date");
+    const today = new Date();
+    const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-15`;
+    await mount({
+      content: documentWith({
+        ...data,
+        rows: Array.from({ length: 30 }, (_, index) => ({
+          id: `r${index}`,
+          position: index + 1,
+          createdAt: today.toISOString(),
+          createdBy: null,
+          pageId: null,
+          cells: { [date?.id ?? ""]: day },
+        })),
+      }),
+    });
+    const bars = () => document.querySelectorAll(".margaya-db-span").length;
+    const more = await screen.findByText("pages:database.calendar.more");
+    expect(bars()).toBe(8);
+    fireEvent.click(more);
+    expect(bars()).toBe(30);
+    fireEvent.click(screen.getByText("pages:database.calendar.fewer"));
+    expect(bars()).toBe(8);
+  });
+
   it("opens a row as a child page and links it", async () => {
     createPage.mockImplementation((_variables, { onSuccess }) =>
       onSuccess({ id: "pg_new" }),
