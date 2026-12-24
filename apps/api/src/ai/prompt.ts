@@ -55,12 +55,25 @@ export function wrapUntrusted(item: UntrustedSource): string {
   return `<untrusted source="${escapeAttribute(item.source)}"${author}>\n${body}\n</untrusted>`;
 }
 
+/** Whether a locale names a language there is ("de-DE", not "xx"). */
+export function isKnownLanguage(locale: string): boolean {
+  try {
+    const names = new Intl.DisplayNames(["en"], {
+      type: "language",
+      fallback: "none",
+    });
+    return Boolean(names.of(locale.split(/[-_]/)[0] ?? ""));
+  } catch {
+    return false;
+  }
+}
+
 /** The English name of a locale's language ("de-DE" → "German"). */
 export function languageName(locale: string | null | undefined): string {
   const tag = (locale || "en-US").trim();
   try {
     const names = new Intl.DisplayNames(["en"], { type: "language" });
-    return names.of(tag.split("-")[0] ?? "en") ?? "English";
+    return names.of(tag.split(/[-_]/)[0] ?? "en") ?? "English";
   } catch {
     return "English";
   }

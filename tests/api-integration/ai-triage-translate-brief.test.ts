@@ -407,6 +407,13 @@ describe("Translate-on-read", () => {
       targetLocale: "en-US",
     };
 
+    // A code that names no language never reaches the model.
+    const unknown = await s.as(s.mia)("POST", "/ai/translate", {
+      ...body,
+      targetLocale: "xx",
+    });
+    expect(unknown.status).toBe(400);
+
     const first = await s.ok<Translation>(s.mia, "POST", "/ai/translate", body);
     expect(first).toMatchObject({
       status: "translated",
