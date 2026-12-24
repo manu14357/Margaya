@@ -48,6 +48,7 @@ function reading(
     earlier: [],
     result: null,
     canUndo: false,
+    progress: null,
     createdAt: "2026-12-22T00:00:00.000Z",
     updatedAt: "2026-12-22T00:00:00.000Z",
   } as DocumentReading;
