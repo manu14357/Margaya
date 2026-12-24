@@ -201,7 +201,7 @@ Took the wrong quantity or batch? For an hour after you issue material by hand, 
 
 For screws or glue it isn't worth issuing each piece by hand. Turn on **Take from stock by itself** on the line in the item's [make method](/core/manufacturing/item-methods#material-that-is-taken-by-itself), or **Take automatically** on the material of one order.
 
-The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first. By default scrapped pieces count too, because they used material; turn off **Take material for scrapped pieces** in the [settings](#on-the-floor) to take material only for the good pieces received.
+The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first. By default scrapped pieces count too, because they used material: a piece scrapped at an operation took the material of that operation and of the ones before it, never of later ones. Turn off **Take material for scrapped pieces** in the [settings](#on-the-floor) to take material only for the good pieces received.
 
 <Warning>
 Material tracked by batch or serial number is never taken automatically, because nobody said which number was used. Issue it by hand or with a scan. Margaya warns you on receiving when it is missing.

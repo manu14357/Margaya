@@ -49,6 +49,7 @@ import { announce, remember, rememberWarnings } from "./notes";
 import {
   lastOperations,
   overCompletionProblem,
+  pieceCountProblems,
   plain,
   shortBy,
   subtract,
@@ -447,6 +448,16 @@ export async function reportQuantity(
       settings,
     );
     if (over) problems.push(over);
+  }
+  if (open) {
+    const { operations, links } = await loadOrderOperations(tx, order.id);
+    problems.push(
+      ...pieceCountProblems(
+        { kind: input.kind, quantity: input.quantity, operation },
+        operations,
+        links,
+      ),
+    );
   }
   const { acknowledged } = assertPreflight(
     problems,

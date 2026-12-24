@@ -9,6 +9,7 @@ import type {
   StepAnswer,
   WithinToleranceMode,
   WorkOrderOperationStatus,
+  WorkOrderQuantityKind,
 } from "../database/schema";
 import type { PostingProblem } from "../utils/posting";
 
@@ -171,6 +172,116 @@ export function overCompletionProblem(
     values: { good: input.good, target: input.target, over },
     target: { type: "work_order_operation", id: input.operationId },
   };
+}
+
+/**
+ * Scrapped pieces that were at this operation or came past it: material that
+ * goes on here was used by them, and by no piece lost at an earlier one.
+ * Null: material of the whole order, which every scrapped piece used.
+ */
+export function scrappedPast(
+  operations: readonly ProgressOperation[],
+  links: readonly OperationLink[],
+  operationId: string | null,
+): string {
+  if (!operationId || !operations.some(({ id }) => id === operationId)) {
+    return scrappedPieces(operations);
+  }
+  const past = new Set([operationId]);
+  // Forward to what comes after it, and to the work that redoes any of them.
+  for (let before = 0; before !== past.size; ) {
+    before = past.size;
+    for (const link of links) {
+      if (past.has(link.dependsOnId)) past.add(link.operationId);
+    }
+    for (const one of operations) {
+      if (one.reworkOfId && past.has(one.reworkOfId)) past.add(one.id);
+    }
+  }
+  return scrappedPieces(operations.filter(({ id }) => past.has(id)));
+}
+
+/**
+ * How many pieces the finished operations before this one passed on. Null
+ * while one of them still runs, or when none of them reported any.
+ */
+export function passedOn(
+  operations: readonly ProgressOperation[],
+  links: readonly OperationLink[],
+  operation: Pick<ProgressOperation, "id" | "reworkOfId">,
+): string | null {
+  // Pieces that are redone come from the operation they were sent back at.
+  if (operation.reworkOfId) return null;
+  const before = operations.filter(
+    (one) =>
+      counts(one) &&
+      links.some(
+        (link) =>
+          link.operationId === operation.id && link.dependsOnId === one.id,
+      ),
+  );
+  if (
+    before.length === 0 ||
+    before.some(
+      (one) =>
+        one.status !== "done" ||
+        one.reworkOfId !== null ||
+        compareDecimal(sum([one.goodQuantity, one.scrappedQuantity]), "0") ===
+          0,
+    )
+  ) {
+    return null;
+  }
+  return before.map((one) => goodWithRework(operations, one)).reduce(smaller);
+}
+
+/**
+ * Pieces that can't be there: more than the operation before passed on, or
+ * more scrap than was ever planned. A typing mistake more often than not, and
+ * sometimes true, so it is asked and never refused.
+ */
+export function pieceCountProblems(
+  input: {
+    kind: WorkOrderQuantityKind;
+    quantity: string;
+    operation: ProgressOperation & { name: string };
+  },
+  operations: readonly ProgressOperation[],
+  links: readonly OperationLink[],
+): PostingProblem[] {
+  const { kind, quantity, operation } = input;
+  if (kind === "rework") return [];
+  const target = { type: "work_order_operation", id: operation.id };
+  const problems: PostingProblem[] = [];
+  const scrapped = addDecimal(operation.scrappedQuantity, quantity);
+  if (
+    kind === "scrap" &&
+    compareDecimal(scrapped, operation.targetQuantity) > 0
+  ) {
+    problems.push({
+      code: "scrap_above_planned",
+      severity: "warn",
+      message: `That makes ${plain(scrapped)} scrapped, and only ${plain(operation.targetQuantity)} are planned.`,
+      values: { scrapped, target: operation.targetQuantity },
+      target,
+    });
+  }
+  const arrived = passedOn(operations, links, operation);
+  const used = sum([
+    operation.goodQuantity,
+    operation.scrappedQuantity,
+    quantity,
+  ]);
+  if (arrived !== null && compareDecimal(used, arrived) > 0) {
+    problems.push({
+      code: "more_than_passed_on",
+      severity: "warn",
+      message: `That makes ${plain(used)} pieces at "${operation.name}", and the operation before passed on ${plain(arrived)}.`,
+      values: { operation: operation.name, used, arrived },
+      target,
+    });
+  }
+  return problems;
 }
 
 export type StepRule = {

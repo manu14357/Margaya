@@ -298,6 +298,55 @@ describe("what is refused", () => {
     ).toMatchObject({ status: 422, codes: ["over_completion"] });
   });
 
+  it("asks about more pieces than came here, and more scrap than was planned", async () => {
+    const s = await floorScene();
+    const { cut, weld, paint } = s.first;
+    const scrap = (operation: string, quantity: string, more: Json = {}) =>
+      s.act(s.owner, operation, "reports", {
+        kind: "scrap",
+        quantity,
+        note: "Bent",
+        ...more,
+      });
+    // 10 are planned: 1000 is a typing mistake, or somebody says it is not.
+    expect(await refused(await scrap(cut, "1000"))).toMatchObject({
+      status: 409,
+      codes: ["scrap_above_planned"],
+    });
+    await ok(await scrap(cut, "2"));
+    await rules(s.workspaceId, { finishShort: "warn" });
+    await ok(
+      await s.act(s.owner, cut, "finish", {
+        good: "8",
+        shortReason: "Two bent",
+        acknowledgedWarnings: ["finish_short"],
+      }),
+    );
+    // 8 came here, so 9 can't leave.
+    expect(await refused(await s.good(s.owner, weld, "9"))).toMatchObject({
+      status: 409,
+      codes: ["more_than_passed_on"],
+    });
+    await ok(await scrap(weld, "1"));
+    expect(await refused(await s.good(s.owner, weld, "8"))).toMatchObject({
+      codes: ["more_than_passed_on"],
+    });
+    await ok(await s.good(s.owner, weld, "7"));
+    // Somebody found another piece: said once, it counts.
+    await ok(
+      await s.act(s.owner, weld, "reports", {
+        kind: "good",
+        quantity: "1",
+        acknowledgedWarnings: ["more_than_passed_on"],
+      }),
+    );
+    // Cut passes to Paint too, straight.
+    await ok(await s.good(s.owner, paint, "8"));
+    expect(await refused(await s.good(s.owner, paint, "1"))).toMatchObject({
+      codes: ["more_than_passed_on"],
+    });
+  });
+
   it("asks why it is finished short, and needs a right to skip the checks", async () => {
     const s = await floorScene();
     const olga = await addPerson(s.workspaceId, "Olga", "operator");

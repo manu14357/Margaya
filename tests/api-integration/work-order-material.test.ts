@@ -740,6 +740,46 @@ describe("finished goods", () => {
     expect(await onHand(s.materialId)).toBe(34);
   });
 
+  it("takes material of a later operation only for pieces that got there", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    const [cut, , paint] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position);
+    // The material goes on at the last operation.
+    await db
+      .update(workOrderMaterialTable)
+      .set({ operationId: paint?.id })
+      .where(eq(workOrderMaterialTable.id, order.materialId));
+    const scrap = async (operationId: string | undefined, quantity: string) =>
+      ok(
+        await s.request(
+          s.user,
+          "POST",
+          `/production/${s.workspaceId}/floor/operations/${operationId}/reports`,
+          { kind: "scrap", quantity, note: "Bent" },
+        ),
+      );
+    await scrap(cut?.id, "3");
+    expect((await material(order.materialId)).issued).toBe(0);
+    await db
+      .update(workOrderOperationTable)
+      .set({ status: "ready" })
+      .where(eq(workOrderOperationTable.id, paint?.id ?? ""));
+    await scrap(paint?.id, "1");
+    expect((await material(order.materialId)).issued).toBe(2);
+    await s.finish(order.id, "6");
+    const receipt = await ok(await s.post(order.id, "output/receive"));
+    expect((await material(order.materialId)).issued).toBe(14);
+    expect(await onHand(s.materialId)).toBe(36);
+    await ok(await s.voidDocument(receipt.documentId));
+    expect((await material(order.materialId)).issued).toBe(2);
+  });
+
   it("posts material and finished goods of earlier work on the day of the work", async () => {
     const s = await scene();
     await setBackflush(s);

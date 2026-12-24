@@ -127,6 +127,16 @@ export function useDescribeFloorProblem(unit?: string) {
             good: pieces("good"),
             target: pieces("target"),
           });
+        case "scrap_above_planned":
+          return t("production:floor.problems.tooMuchScrap", {
+            scrapped: pieces("scrapped"),
+            target: pieces("target"),
+          });
+        case "more_than_passed_on":
+          return t("production:floor.problems.moreThanPassedOn", {
+            used: pieces("used"),
+            arrived: pieces("arrived"),
+          });
         case "already_received":
           return t("production:floor.problems.alreadyReceived", {
             received: pieces("received"),
