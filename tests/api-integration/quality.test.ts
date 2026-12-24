@@ -533,7 +533,7 @@ describe("an NCR with its material and actions", () => {
         issueTypeId: type.id,
         assigneeIds: [s.member.id],
         dueDate: yesterday,
-        lines: [{ itemId, description: "Flange FLG-010", quantity: 6.5 }],
+        lines: [{ itemId, description: "Flange FLG-010", quantity: 6 }],
         actions: [
           { kind: "containment", title: "Quarantine the lot" },
           { kind: "verification", title: "Check the next lot" },
@@ -559,7 +559,7 @@ describe("an NCR with its material and actions", () => {
       containment: "uncontained",
       lines: { total: 1, pending: 1 },
       task: { assignees: [{ id: s.member.id }] },
-      lineItems: [{ itemId: item?.id, quantity: 6.5 }],
+      lineItems: [{ itemId: item?.id, quantity: 6 }],
     });
     expect(issue.actions.map((action) => action.kind).sort()).toEqual([
       "containment",

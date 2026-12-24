@@ -320,6 +320,12 @@ export async function carryOutLine(
       if (row.status && row.status !== "voided") {
         throw conflict("This line was carried out already");
       }
+      // The decision covers the line's pieces, no more.
+      if (row.quantity !== null && Number(input.quantity) > row.quantity) {
+        throw conflict(
+          `This line is about ${row.quantity}. Carry out no more than that, or correct its quantity first.`,
+        );
+      }
       // The number first: every posting takes it before it locks stock.
       const number = await takeNextNumber(tx, {
         workspaceId,
@@ -340,16 +346,6 @@ export async function carryOutLine(
         if (kept.rejectedByOthers) {
           throw conflict(
             "This lot was rejected outside this NCR. Someone who may hold lots must accept it again first.",
-          );
-        }
-        // They give way only to what the line decides about.
-        if (
-          kept.byIssue &&
-          row.quantity !== null &&
-          Number(input.quantity) > row.quantity
-        ) {
-          throw conflict(
-            "This lot is on hold or rejected. Return no more than the quantity on this line.",
           );
         }
         await releaseHoldsOf(context, {

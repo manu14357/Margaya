@@ -518,7 +518,7 @@ describe("goods-in lots", () => {
     // Sorting answers failed readings, not missing ones.
     const missing = await s.request(s.member, "POST", `${lotPath}/decide`, {
       result: "accepted",
-      acceptedQuantity: "9.999999",
+      acceptedQuantity: "9",
       note: "Sorted",
     });
     expect(missing.status, missing.text).toBe(409);

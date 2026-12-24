@@ -1,3 +1,4 @@
+import { addDecimal } from "@margaya/apps";
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { isClosedGroup } from "../column/groups";
@@ -7,7 +8,6 @@ import {
   inspectionChecklistTable,
   inspectionRunTable,
   inventoryDocumentTable,
-  itemTable,
   projectTable,
   qualityActionTable,
   qualityIssueLineTable,
@@ -20,6 +20,7 @@ import {
 } from "../database/schema";
 import { publishEvent } from "../events";
 import type { TaskCreateProbe } from "../inspection/follow-up";
+import { type Executor, loadStockItems } from "../inventory/catalog";
 import { notHiddenProject } from "../project/visibility";
 import type { SigningStep } from "../signature/service";
 import { archivedTaskLanding } from "../task/archive";
@@ -28,6 +29,7 @@ import createTask from "../task/controllers/create-task";
 import updateTaskStatus from "../task/controllers/update-task-status";
 import reopenLockedTask from "../task-approval/controllers/reopen-task";
 import { assertTaskUnlocked, lockedTaskIds } from "../task-approval/guards";
+import { assertQuantityFitsItem } from "../unit/service";
 import { acknowledgementChanges } from "../utils/posting/preflight";
 import {
   type PostingContext,
@@ -137,25 +139,27 @@ function writeIssue(
 }
 
 /** Every item of the Items app named on a line belongs to the workspace. */
-async function assertItems(
+/**
+ * The items named are the workspace's, and each quantity is one its item's
+ * unit can have: half a piece could never be reworked, scrapped or sent back.
+ */
+async function assertMaterial(
   workspaceId: string,
-  itemIds: readonly (string | null | undefined)[],
+  lines: readonly { itemId?: string | null; quantity?: number | null }[],
+  executor: Executor = db,
 ) {
-  const wanted = [
-    ...new Set(itemIds.filter((id): id is string => Boolean(id))),
-  ];
-  if (wanted.length === 0) return;
-  const rows = await db
-    .select({ id: itemTable.id })
-    .from(itemTable)
-    .where(
-      and(
-        eq(itemTable.workspaceId, workspaceId),
-        inArray(itemTable.id, wanted),
-      ),
-    );
-  if (rows.length !== wanted.length) {
-    throw new HTTPException(404, { message: "Item not found" });
+  const items = await loadStockItems(
+    executor,
+    workspaceId,
+    lines.flatMap(({ itemId }) => itemId ?? []),
+  );
+  for (const { itemId, quantity } of lines) {
+    if (!itemId) continue;
+    const item = items.get(itemId);
+    if (!item) throw new HTTPException(404, { message: "Item not found" });
+    if (quantity === null || quantity === undefined) continue;
+    // Six decimals, as stock quantities.
+    assertQuantityFitsItem(addDecimal(quantity.toFixed(6), "0"), item);
   }
 }
 
@@ -324,8 +328,10 @@ async function insertIssue(
         .returning();
       if (!issue) throw new HTTPException(500, { message: "Failed to create" });
       if (lines.length > 0) {
+        // Lines are listed by their time: these keep the order they came in.
+        const now = Date.now();
         await tx.insert(qualityIssueLineTable).values(
-          lines.map((line) => ({
+          lines.map((line, index) => ({
             issueId: issue.id,
             workspaceId: issue.workspaceId,
             itemId: line.itemId ?? null,
@@ -334,6 +340,7 @@ async function insertIssue(
             lotOrSerial: line.lotOrSerial || null,
             quantity: line.quantity ?? null,
             createdBy: input.userId,
+            createdAt: new Date(now + index),
           })),
         );
         await settleIssueLots(context, {
@@ -388,10 +395,7 @@ export async function createIssue(input: {
   const { workspaceId, caller, body } = input;
   await assertIssueType(workspaceId, body.issueTypeId);
   const lines = await fillLots(workspaceId, body.lines ?? []);
-  await assertItems(
-    workspaceId,
-    lines.map((line) => line.itemId),
-  );
+  await assertMaterial(workspaceId, lines);
   if (body.taskId && (body.assigneeIds || body.dueDate)) {
     throw new HTTPException(400, {
       message: "assigneeIds and dueDate are for a new task only",
@@ -943,7 +947,7 @@ export async function addLine(
 ) {
   await assertIssueOpen(issue);
   const [body = input] = await fillLots(issue.workspaceId, [input]);
-  await assertItems(issue.workspaceId, [body.itemId]);
+  await assertMaterial(issue.workspaceId, [body]);
   await writeIssue(issue, caller, "quality.line_add", async (context) => {
     const { tx } = context;
     const [line] = await tx
@@ -1010,8 +1014,10 @@ export async function updateLine(
         "This material has a disposition. Set it back to pending before changing what it covers.",
     });
   }
-  if (body.itemId !== line.itemId) {
-    await assertItems(issue.workspaceId, [body.itemId]);
+  const itemId = body.itemId === undefined ? line.itemId : body.itemId;
+  const quantity = body.quantity === undefined ? line.quantity : body.quantity;
+  if (itemId !== line.itemId || quantity !== line.quantity) {
+    await assertMaterial(issue.workspaceId, [{ itemId, quantity }]);
   }
   const changes: Partial<typeof qualityIssueLineTable.$inferInsert> = {};
   if (body.itemId !== undefined) changes.itemId = body.itemId;
@@ -1121,6 +1127,11 @@ export async function splitLine(
           "The part split off must be above zero and below the line's quantity",
       });
     }
+    await assertMaterial(
+      issue.workspaceId,
+      [part, rest].map((quantity) => ({ itemId: line.itemId, quantity })),
+      tx,
+    );
     await tx
       .update(qualityIssueLineTable)
       .set({ quantity: rest })

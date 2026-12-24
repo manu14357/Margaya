@@ -45,6 +45,7 @@ import {
   INSPECTION_LOT_RECORD_TYPE,
   type InspectionLotEvent,
 } from "../inspection-plan/types";
+import { type Executor, loadStockItems } from "../inventory/catalog";
 import { takeNextNumber } from "../numbering/service";
 import {
   PRODUCTION_CHANGED_EVENT,
@@ -55,6 +56,7 @@ import { createIssue } from "../quality/issues";
 import { qualitySettings } from "../quality/settings";
 import { recordEvent } from "../record-event";
 import type { SigningStep } from "../signature/service";
+import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingContext } from "../utils/posting";
 import { releaseFinalOutput, settleFinalOutput } from "./final-hold";
 import { lotInView, lotProjectId } from "./project";
@@ -345,6 +347,20 @@ async function lotOfSource(
   return lot ?? null;
 }
 
+/** Quantities in the item's unit: a piece can't be half inspected. */
+async function assertPieces(
+  executor: Executor,
+  workspaceId: string,
+  itemId: string | null,
+  quantities: readonly string[],
+) {
+  if (!itemId) return;
+  const items = await loadStockItems(executor, workspaceId, [itemId]);
+  const item = items.get(itemId);
+  if (!item) return;
+  for (const quantity of quantities) assertQuantityFitsItem(quantity, item);
+}
+
 /** A lot someone opens by hand on an active plan. */
 export async function openManualLot(input: {
   workspaceId: string;
@@ -369,6 +385,9 @@ export async function openManualLot(input: {
     if (plan.status !== "active") {
       throw conflict("Only an active plan opens lots");
     }
+    await assertPieces(context.tx, input.workspaceId, plan.itemId, [
+      input.lotSize,
+    ]);
     return openLot(context, {
       workspaceId: input.workspaceId,
       userId: input.userId,
@@ -1142,6 +1161,9 @@ export async function decideLot(input: DecideInput): Promise<{
   check(input.lot);
   const accepted = input.acceptedQuantity?.trim() || null;
   assertPart(input.lot, input.result, accepted, note);
+  if (accepted !== null) {
+    await assertPieces(db, input.lot.workspaceId, input.lot.itemId, [accepted]);
+  }
   const partial = accepted !== null;
   const { verdict } = await currentVerdict(input.lot);
   assertDecision(verdict, input.result, note, partial);
