@@ -231,6 +231,120 @@ describe("return reasons and restocking fee", () => {
     });
   });
 
+  it("credits an order in parts at what each of its lines was sold for", async () => {
+    const s = await jobScene();
+    const [taxed, small] = await db
+      .insert(itemTable)
+      .values(
+        ["P-3", "P-4"].map((number) => ({
+          workspaceId: s.workspaceId,
+          number,
+          kind: "part" as const,
+          name: number,
+          unitId: s.unitId,
+        })),
+      )
+      .returning();
+    const codes = await db
+      .insert(taxCodeTable)
+      .values(
+        [
+          ["STD", "20"],
+          ["FREE", "0"],
+        ].map(([code = "", ratePercent = ""]) => ({
+          workspaceId: s.workspaceId,
+          code,
+          name: code,
+          ratePercent,
+        })),
+      )
+      .returning();
+    const codeOf = (code: string) =>
+      codes.find((row) => row.code === code)?.id ?? "";
+    // The same item twice, taxed and tax-free, and one of odd cents at the
+    // order's own 7.5%.
+    const order = await s.newOrder(
+      s.acme,
+      [
+        { itemId: taxed?.id, quantity: "3", unitPrice: "40", shipped: "3" },
+        { itemId: taxed?.id, quantity: "5", unitPrice: "30", shipped: "5" },
+        { itemId: small?.id, quantity: "5", unitPrice: "0.333", shipped: "5" },
+      ],
+      { taxPercent: "7.5" },
+    );
+    for (const [index, code, taxRate] of [
+      [0, "STD", "20"],
+      [1, "FREE", "0"],
+    ] as const) {
+      await db
+        .update(salesOrderLineTable)
+        .set({ taxCodeId: codeOf(code), taxRate })
+        .where(eq(salesOrderLineTable.id, order.lineIds[index] ?? ""));
+    }
+    const credit = async (lines: Json[], restockFeePercent = "0") => {
+      const draft = await s.newReturn({
+        customerId: s.acme,
+        orderId: order.id,
+        restockFeePercent,
+        lines,
+      });
+      const one = `${s.returns}/${draft.id}`;
+      const back = await s.ok(s.owner, "POST", `${one}/authorize`, {
+        acknowledgedWarnings: ["item_draft"],
+      });
+      const rows = back.lines as Json[];
+      await s.ok(s.owner, "POST", `${one}/receive`, {
+        lines: rows.map(({ id, quantity }) => ({ lineId: id, quantity })),
+      });
+      for (const { id } of rows) {
+        await s.ok(s.owner, "POST", `${one}/lines/${id}/decide`, {
+          disposition: "credit",
+        });
+      }
+      const note = await s.ok(s.owner, "POST", `${one}/credit-note`, {});
+      return s.ok(
+        s.owner,
+        "GET",
+        `/sales/${s.workspaceId}/invoices/${note.id}`,
+      );
+    };
+    const linesOf = (note: Json) =>
+      (note.lines as Json[]).map((line) => [
+        Number(line.quantity),
+        Number(line.unitPrice),
+        line.taxRate === null ? null : Number(line.taxRate),
+      ]);
+
+    // 2 of the 3 sold at 40: 80, and 20% tax.
+    const first = await credit([{ itemId: taxed?.id, quantity: "2" }]);
+    expect(first).toMatchObject({ subtotal: "-80", tax: "-16", total: "-96" });
+
+    // Then 4 more: the last one at 40 and 3 of the tax-free ones at 30, with
+    // 10% kept of each. 5 × 0.333 is 1.665, billed as 1.67 and so given back
+    // as 1.67, less a fee of 0.17: 7.5% of 1.50 is 0.11.
+    const second = await credit(
+      [
+        { itemId: taxed?.id, quantity: "4" },
+        { itemId: small?.id, quantity: "5" },
+      ],
+      "10",
+    );
+    expect(linesOf(second)).toEqual([
+      [1, -40, 20],
+      [3, -30, 0],
+      [5, -0.333, null],
+      [1, 4, 20],
+      [1, 9, 0],
+      [1, 0.1665, null],
+    ]);
+    // 40 - 4 at 20% is 7.20, nothing on 90 - 9, 0.11 on 1.50.
+    expect(second).toMatchObject({
+      subtotal: "-118.5",
+      tax: "-7.31",
+      total: "-125.81",
+    });
+  });
+
   it("makes no fee line without a fee", async () => {
     const s = await jobScene();
     const draft = await s.newReturn({

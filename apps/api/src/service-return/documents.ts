@@ -5,7 +5,7 @@ import {
   multiplyDecimal,
   roundDecimal,
 } from "@margaya/apps";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { configurationsOf } from "../configurator/uses";
 import { loadCustomer, pricesFor } from "../customer/service";
@@ -13,6 +13,8 @@ import {
   salesInvoiceTable,
   salesOrderLineTable,
   salesOrderTable,
+  serviceReturnLineTable,
+  serviceReturnTable,
 } from "../database/schema";
 import { pdfTranslator } from "../pdf/text";
 import { insertInvoice } from "../sales-invoice/service";
@@ -45,7 +47,9 @@ const negative = (price: string) =>
       ? price.slice(1)
       : `-${price}`;
 
-const quantityOf = (line: ReturnLineRow) =>
+const quantityOf = (
+  line: Pick<ReturnLineRow, "quantity" | "receivedQuantity">,
+) =>
   compareDecimal(line.receivedQuantity, "0") > 0
     ? line.receivedQuantity
     : line.quantity;
@@ -59,21 +63,67 @@ function assertDecidable(row: ReturnRow) {
 }
 
 type Credit = {
+  quantity: string;
   unitPrice: string;
   /** The code and rate the order's line was sold with. */
   taxCodeId?: string | null;
   taxRate?: string | null;
 };
 
-/** The price and tax a line is credited at: its order's, else the customer's. */
+/** How many of each item other returns of this order gave money back for. */
+async function creditedBefore(
+  { tx }: PostingContext,
+  orderId: string,
+): Promise<Map<string, string>> {
+  const rows = await tx
+    .select({
+      itemId: serviceReturnLineTable.itemId,
+      quantity: serviceReturnLineTable.quantity,
+      receivedQuantity: serviceReturnLineTable.receivedQuantity,
+    })
+    .from(serviceReturnLineTable)
+    .innerJoin(
+      serviceReturnTable,
+      eq(serviceReturnTable.id, serviceReturnLineTable.returnId),
+    )
+    .innerJoin(
+      salesInvoiceTable,
+      eq(salesInvoiceTable.id, serviceReturnLineTable.creditInvoiceId),
+    )
+    .where(
+      and(
+        eq(serviceReturnTable.orderId, orderId),
+        ne(salesInvoiceTable.status, "voided"),
+      ),
+    );
+  const out = new Map<string, string>();
+  for (const row of rows) {
+    if (!row.itemId) continue;
+    out.set(
+      row.itemId,
+      addDecimal(out.get(row.itemId) ?? "0", quantityOf(row)),
+    );
+  }
+  return out;
+}
+
+const less = (a: string, b: string) => addDecimal(a, `-${b}`);
+const least = (a: string, b: string) => (compareDecimal(a, b) <= 0 ? a : b);
+
+/**
+ * The prices and taxes a line is credited at: its order's, else the
+ * customer's. An item the order sold on several lines comes back from the
+ * first one on, each no further than it shipped, so never more is given back
+ * than was charged.
+ */
 async function creditPrices(
   context: PostingContext,
   row: ReturnRow,
   lines: readonly ReturnLineRow[],
   currency: string,
-): Promise<Map<string, Credit>> {
+): Promise<Map<string, Credit[]>> {
   const { tx } = context;
-  const out = new Map<string, Credit>();
+  const out = new Map<string, Credit[]>();
   const items = lines.filter((line) => line.itemId);
   if (row.orderId && items.length > 0) {
     const ordered = await tx
@@ -81,6 +131,7 @@ async function creditPrices(
         itemId: salesOrderLineTable.itemId,
         unitPrice: salesOrderLineTable.unitPrice,
         discountPercent: salesOrderLineTable.discountPercent,
+        shipped: salesOrderLineTable.shippedQuantity,
         taxCodeId: salesOrderLineTable.taxCodeId,
         taxRate: salesOrderLineTable.taxRate,
       })
@@ -95,17 +146,49 @@ async function creditPrices(
         ),
       )
       .orderBy(asc(salesOrderLineTable.position));
-    for (const line of items) {
-      const hit = ordered.find((entry) => entry.itemId === line.itemId);
-      if (hit) {
-        const share = addDecimal("100", `-${hit.discountPercent}`);
-        const net = divideDecimal(multiplyDecimal(hit.unitPrice, share), "100");
-        out.set(line.id, {
-          unitPrice: roundDecimal(net),
-          taxCodeId: hit.taxCodeId,
-          taxRate: hit.taxRate,
-        });
+    const left = ordered.map(({ discountPercent, unitPrice, ...entry }) => ({
+      ...entry,
+      unitPrice: roundDecimal(
+        divideDecimal(
+          multiplyDecimal(unitPrice, less("100", discountPercent)),
+          "100",
+        ),
+      ),
+    }));
+    /** Takes a quantity of an item off the order's lines, in their order. */
+    const take = (itemId: string | null, quantity: string): Credit[] => {
+      const sold = left.filter((entry) => entry.itemId === itemId);
+      const taken: Credit[] = [];
+      let open = quantity;
+      for (const [index, entry] of sold.entries()) {
+        if (compareDecimal(open, "0") <= 0) break;
+        // More than the lines account for: at the last one's price.
+        const part =
+          index === sold.length - 1 ? open : least(open, entry.shipped);
+        if (compareDecimal(part, "0") <= 0) continue;
+        entry.shipped = less(entry.shipped, part);
+        open = less(open, part);
+        const { unitPrice, taxCodeId, taxRate } = entry;
+        const same = taken.find(
+          (one) =>
+            compareDecimal(one.unitPrice, unitPrice) === 0 &&
+            one.taxCodeId === taxCodeId &&
+            one.taxRate === taxRate,
+        );
+        if (same) same.quantity = addDecimal(same.quantity, part);
+        else taken.push({ quantity: part, unitPrice, taxCodeId, taxRate });
       }
+      return taken;
+    };
+    for (const [itemId, quantity] of await creditedBefore(
+      context,
+      row.orderId,
+    )) {
+      take(itemId, quantity);
+    }
+    for (const line of items) {
+      const parts = take(line.itemId, quantityOf(line));
+      if (parts.length > 0) out.set(line.id, parts);
     }
   }
   const rest = items.filter((line) => !out.has(line.id));
@@ -122,7 +205,12 @@ async function creditPrices(
       })),
     });
     for (const line of rest) {
-      out.set(line.id, { unitPrice: prices.get(line.id)?.unitPrice ?? "0" });
+      out.set(line.id, [
+        {
+          quantity: quantityOf(line),
+          unitPrice: prices.get(line.id)?.unitPrice ?? "0",
+        },
+      ]);
     }
   }
   return out;
@@ -199,16 +287,16 @@ export function creditNoteForReturn(
     const order = await soldOn(context, row);
     const currency = order?.currency ?? customer.currency;
     const prices = await creditPrices(context, row, open, currency);
-    const credited = open.map((line) => {
-      const credit = prices.get(line.id);
-      return {
+    const credited = open.flatMap((line) => {
+      const none: Credit = { quantity: quantityOf(line), unitPrice: "0" };
+      return (prices.get(line.id) ?? [none]).map((credit) => ({
         itemId: line.itemId,
         description: line.description,
-        quantity: quantityOf(line),
-        unitPrice: negative(credit?.unitPrice ?? "0"),
-        taxCodeId: credit?.taxCodeId ?? null,
-        taxRate: credit?.taxRate ?? null,
-      };
+        quantity: credit.quantity,
+        unitPrice: negative(credit.unitPrice),
+        taxCodeId: credit.taxCodeId ?? null,
+        taxRate: credit.taxRate ?? null,
+      }));
     });
     const t = pdfTranslator(call.locale ?? "en-US");
     // The fee comes off with the tax of the lines it is kept back from, so
