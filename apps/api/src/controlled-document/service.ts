@@ -39,6 +39,7 @@ import { recordEvent } from "../record-event";
 import { removeRecordData } from "../record-link/service";
 import { escapeLikePattern } from "../search/like-pattern";
 import { filterAssignableUsers } from "../utils/assert-assignable-user";
+import { earliestTime } from "../utils/clock";
 import { workspaceToday } from "../utils/timezone";
 import { REVISION_UPDATED, wroteRevision } from "./authors";
 import {
@@ -564,6 +565,7 @@ export async function createDocument(input: {
       changeSummary: input.changeSummary?.trim() || null,
       bodyPageId: input.bodyPageId ?? null,
       createdBy: input.userId,
+      createdAt: earliestTime(),
     });
     await history(
       tx,
@@ -790,6 +792,7 @@ export async function startRevision(document: DocumentRow, userId: string) {
         bodyPageId: newest?.bodyPageId ?? null,
         bodyFileId: newest?.bodyFileId ?? null,
         createdBy: userId,
+        createdAt: earliestTime(),
       })
       .returning();
     await history(tx, document, userId, "revision_started", { revision });

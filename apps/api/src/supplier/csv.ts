@@ -22,7 +22,7 @@ import {
   thrownProblem,
 } from "../record-import";
 import type { CellValue } from "../task-export/encoders/cell";
-import { latestTime } from "../utils/clock";
+import { changedAfter } from "../utils/clock";
 import { bad, cleanLine } from "./clean";
 import {
   ADDRESS_FIELDS,
@@ -515,12 +515,13 @@ async function commitRows(input: {
     .sort((a, b) =>
       (a.value.existing?.id ?? "").localeCompare(b.value.existing?.id ?? ""),
     );
+  const isChanged = await changedAfter(input.checkedAt);
   let updated = 0;
   await db.transaction(async (tx) => {
     for (const { value } of updates) {
       if (!value.existing) continue;
       const supplier = await lockSupplier(tx, workspaceId, value.existing.id);
-      if (supplier.updatedAt > input.checkedAt) {
+      if (isChanged(supplier)) {
         throw new CodedError(
           "changed_since_check",
           { name: `${supplier.number} ${supplier.name}` },
@@ -583,7 +584,7 @@ export async function importSuppliers(input: {
   existing?: ImportMode;
   checkedAt?: string;
 }): Promise<SupplierImportReport> {
-  const now = await latestTime();
+  const now = new Date();
   const asked = input.checkedAt ? new Date(input.checkedAt) : now;
   const extra = {
     existing: input.existing ?? ("skip" as const),

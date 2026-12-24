@@ -26,7 +26,7 @@ import {
 import { bad, cleanLine } from "../supplier/clean";
 import { identityKeys } from "../supplier/names";
 import type { CellValue } from "../task-export/encoders/cell";
-import { latestTime } from "../utils/clock";
+import { changedAfter } from "../utils/clock";
 import {
   type CustomerFields,
   type CustomerInput,
@@ -485,12 +485,13 @@ async function commitRows(input: {
         : [],
     )
     .sort((a, b) => a.id.localeCompare(b.id));
+  const isChanged = await changedAfter(input.checkedAt);
   let updated = 0;
   let lastId = "";
   await db.transaction(async (tx) => {
     for (const { id, fields } of updates) {
       const customer = await lockCustomer(tx, workspaceId, id);
-      if (customer.updatedAt > input.checkedAt) {
+      if (isChanged(customer)) {
         throw new CodedError(
           "changed_since_check",
           { name: `${customer.number} ${customer.name}` },
@@ -552,7 +553,7 @@ export async function importCustomers(input: {
   existing?: ImportMode;
   checkedAt?: string;
 }): Promise<CustomerImportReport> {
-  const now = await latestTime();
+  const now = new Date();
   const asked = input.checkedAt ? new Date(input.checkedAt) : now;
   const extra: Extra = {
     existing: input.existing ?? "skip",
