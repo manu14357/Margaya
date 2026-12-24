@@ -4,6 +4,7 @@ import WorkflowEditor from "./workflow-editor";
 
 const mocks = vi.hoisted(() => ({
   rules: vi.fn(),
+  canEdit: true,
   deleteRule: vi.fn(),
   success: vi.fn(),
   error: vi.fn(),
@@ -32,6 +33,9 @@ vi.mock("@/hooks/mutations/workflow-rule/use-delete-workflow-rule", () => ({
     mutateAsync: mocks.deleteRule,
     isPending: false,
   }),
+}));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({ canUpdateProjects: () => mocks.canEdit }),
 }));
 vi.mock("@/lib/toast", () => ({
   toast: { success: mocks.success, error: mocks.error },
@@ -82,6 +86,20 @@ describe("WorkflowEditor", () => {
       id: "rule-1",
       projectId: "p-1",
     });
+  });
+
+  it("only shows the rules to people who can't change the project", () => {
+    mocks.canEdit = false;
+    try {
+      mocks.rules.mockReturnValue([RULE]);
+      render(<WorkflowEditor projectId="p-1" />);
+      expect(screen.queryByRole("button", { name: /removeRule/ })).toBeNull();
+      for (const select of screen.getAllByRole("combobox")) {
+        expect(select).toHaveAttribute("data-disabled");
+      }
+    } finally {
+      mocks.canEdit = true;
+    }
   });
 
   it("reports a failed removal", async () => {

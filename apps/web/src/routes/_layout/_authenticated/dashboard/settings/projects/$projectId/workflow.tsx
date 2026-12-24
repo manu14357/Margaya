@@ -9,8 +9,13 @@ import CustomFieldEditor from "@/components/project/custom-field-editor";
 import ScheduledAutomations from "@/components/project/scheduled-automations/scheduled-automations";
 import TaskTemplates from "@/components/project/task-templates/task-templates";
 import WorkflowEditor from "@/components/project/workflow-editor";
-import { SettingsPage, SettingsSection } from "@/components/settings-layout";
+import {
+  SettingsPage,
+  SettingsReadOnlyNotice,
+  SettingsSection,
+} from "@/components/settings-layout";
 import ApprovalSettings from "@/components/task-approval/approval-settings";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/settings/projects/$projectId/workflow",
@@ -21,12 +26,20 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { t } = useTranslation();
   const { projectId } = Route.useParams();
+  const { canUpdateProjects, isCheckingPermissions } = useWorkspacePermission();
 
   return (
     <SettingsPage
       title={t("settings:projectWorkflow.title")}
       documentTitle={t("settings:projectWorkflow.pageTitle")}
       description={t("settings:projectWorkflow.subtitle")}
+      notice={
+        !isCheckingPermissions && !canUpdateProjects() ? (
+          <SettingsReadOnlyNotice>
+            {t("settings:readOnly.project")}
+          </SettingsReadOnlyNotice>
+        ) : undefined
+      }
     >
       <SettingsSection
         title={t("settings:projectWorkflow.columnsTitle")}

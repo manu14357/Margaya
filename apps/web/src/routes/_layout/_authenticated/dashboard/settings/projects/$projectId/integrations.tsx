@@ -23,6 +23,7 @@ import { TelegramIntegrationSettings } from "@/components/project/telegram-integ
 import {
   SettingsGroup,
   SettingsPage,
+  SettingsReadOnlyNotice,
   SettingsSection,
 } from "@/components/settings-layout";
 import {
@@ -30,6 +31,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/settings/projects/$projectId/integrations",
@@ -40,12 +42,21 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { t } = useTranslation();
   const { projectId } = Route.useParams();
+  const { canManageWebhooks, isCheckingPermissions } = useWorkspacePermission();
+  const canManage = canManageWebhooks();
 
   return (
     <SettingsPage
       title={t("settings:projectIntegrations.title")}
       documentTitle={t("settings:projectIntegrations.pageTitle")}
       description={t("settings:projectIntegrations.subtitle")}
+      notice={
+        !isCheckingPermissions && !canManage ? (
+          <SettingsReadOnlyNotice>
+            {t("settings:readOnly.project")}
+          </SettingsReadOnlyNotice>
+        ) : undefined
+      }
     >
       <SettingsSection title={t("settings:projectIntegrations.codeGroupTitle")}>
         <SettingsGroup>
@@ -54,7 +65,9 @@ function RouteComponent() {
             subtitle={t("settings:projectIntegrations.githubSectionSubtitle")}
             title={t("settings:projectIntegrations.githubSectionTitle")}
           >
-            <GitHubIntegrationSettings projectId={projectId} />
+            <fieldset disabled={!canManage} className="min-w-0">
+              <GitHubIntegrationSettings projectId={projectId} />
+            </fieldset>
           </IntegrationSection>
 
           <IntegrationSection
@@ -62,7 +75,9 @@ function RouteComponent() {
             subtitle={t("settings:projectIntegrations.giteaSectionSubtitle")}
             title={t("settings:projectIntegrations.giteaSectionTitle")}
           >
-            <GiteaIntegrationSettings projectId={projectId} />
+            <fieldset disabled={!canManage} className="min-w-0">
+              <GiteaIntegrationSettings projectId={projectId} />
+            </fieldset>
           </IntegrationSection>
 
           <IntegrationSection
@@ -82,7 +97,9 @@ function RouteComponent() {
             subtitle={t("settings:projectIntegrations.discordSectionSubtitle")}
             title={t("settings:projectIntegrations.discordSectionTitle")}
           >
-            <DiscordIntegrationSettings projectId={projectId} />
+            <fieldset disabled={!canManage} className="min-w-0">
+              <DiscordIntegrationSettings projectId={projectId} />
+            </fieldset>
           </IntegrationSection>
 
           <IntegrationSection
@@ -92,7 +109,9 @@ function RouteComponent() {
             )}
             title={t("settings:projectIntegrations.genericWebhookSectionTitle")}
           >
-            <GenericWebhookIntegrationSettings projectId={projectId} />
+            <fieldset disabled={!canManage} className="min-w-0">
+              <GenericWebhookIntegrationSettings projectId={projectId} />
+            </fieldset>
           </IntegrationSection>
 
           <IntegrationSection
@@ -100,7 +119,9 @@ function RouteComponent() {
             subtitle={t("settings:projectIntegrations.slackSectionSubtitle")}
             title={t("settings:projectIntegrations.slackSectionTitle")}
           >
-            <SlackIntegrationSettings projectId={projectId} />
+            <fieldset disabled={!canManage} className="min-w-0">
+              <SlackIntegrationSettings projectId={projectId} />
+            </fieldset>
           </IntegrationSection>
 
           <IntegrationSection
@@ -110,7 +131,9 @@ function RouteComponent() {
             )}
             title={t("settings:projectIntegrations.mattermostSectionTitle")}
           >
-            <MattermostIntegrationSettings projectId={projectId} />
+            <fieldset disabled={!canManage} className="min-w-0">
+              <MattermostIntegrationSettings projectId={projectId} />
+            </fieldset>
           </IntegrationSection>
 
           <IntegrationSection
@@ -118,7 +141,9 @@ function RouteComponent() {
             subtitle={t("settings:projectIntegrations.telegramSectionSubtitle")}
             title={t("settings:projectIntegrations.telegramSectionTitle")}
           >
-            <TelegramIntegrationSettings projectId={projectId} />
+            <fieldset disabled={!canManage} className="min-w-0">
+              <TelegramIntegrationSettings projectId={projectId} />
+            </fieldset>
           </IntegrationSection>
         </SettingsGroup>
       </SettingsSection>

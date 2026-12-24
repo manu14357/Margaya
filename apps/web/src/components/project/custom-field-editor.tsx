@@ -17,6 +17,15 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -42,6 +51,7 @@ import useCreateCustomField from "@/hooks/mutations/custom-field/use-create-cust
 import useDeleteCustomField from "@/hooks/mutations/custom-field/use-delete-custom-field";
 import { useReorderCustomFields } from "@/hooks/mutations/custom-field/use-reorder-custom-field";
 import useGetCustomFieldsByProject from "@/hooks/queries/custom-field/use-get-custom-fields-by-project";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import {
   emptyDraft,
   expressionOfDraft,
@@ -128,6 +138,9 @@ export default function CustomFieldEditor({
       isLoading: boolean;
     };
 
+  const { canUpdateProjects } = useWorkspacePermission();
+  const canEdit = canUpdateProjects();
+
   const { mutateAsync: createCustomField, isPending: savingField } =
     useCreateCustomField();
   const { mutateAsync: deleteCustomField, isPending: deletingField } =
@@ -142,7 +155,12 @@ export default function CustomFieldEditor({
   const [formulaDraft, setFormulaDraft] = useState<FormulaDraft>(() =>
     emptyDraft("addDays"),
   );
-  const [deletingFieldId, setDeletingFieldId] = useState<string | null>(null);
+  const [confirmingFieldId, setConfirmingFieldId] = useState<string | null>(
+    null,
+  );
+  const confirmingField = customFields.find(
+    (field) => field.id === confirmingFieldId,
+  );
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
   const editingField = customFields.find(
     (field) => field.id === editingFieldId,
@@ -223,8 +241,8 @@ export default function CustomFieldEditor({
 
   async function handleDelete(id: string) {
     try {
-      setDeletingFieldId(id);
       await deleteCustomField({ id });
+      setConfirmingFieldId(null);
       toast.success(t("settings:customFields.deleteSuccess"));
     } catch (error) {
       toast.error(
@@ -232,8 +250,6 @@ export default function CustomFieldEditor({
           ? error.message
           : t("settings:customFields.deleteError"),
       );
-    } finally {
-      setDeletingFieldId(null);
     }
   }
 
@@ -385,22 +401,25 @@ export default function CustomFieldEditor({
               <div
                 key={field.id}
                 role="listitem"
-                draggable={!isReordering}
+                draggable={canEdit && !isReordering}
                 onDragStart={(e) => handleDragStart(e, index)}
                 onDragOver={(e) => handleDragOver(e, index)}
                 onDragEnd={handleDragEnd}
                 className={cn(
-                  "flex items-center gap-2 p-2 border border-border rounded-md bg-card transition-colors active:cursor-grabbing",
+                  "flex items-center gap-2 p-2 border border-border rounded-md bg-card transition-colors",
+                  canEdit && "active:cursor-grabbing",
                   isDragging && "opacity-50 cursor-grabbing",
                   isHovered && "bg-accent",
                   !isDragging && "hover:bg-accent/50",
                 )}
               >
-                <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab shrink-0" />
+                {canEdit && (
+                  <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab shrink-0" />
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <FieldIcon className="w-4 h-4 text-muted-foreground" />
-                    <span className="truncate text-sm font-medium">
+                    <FieldIcon className="w-4 h-4 shrink-0 text-muted-foreground" />
+                    <span className="max-w-full truncate text-sm font-medium">
                       {field.name}
                     </span>
                     <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -472,287 +491,299 @@ export default function CustomFieldEditor({
                     )}
                   </div>
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditingFieldId(field.id)}
-                  className="h-7 w-7 p-0 text-muted-foreground shrink-0"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span className="sr-only">
-                    {t("settings:customFields.editButton")}: {field.name}
-                  </span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={deletingField || deletingFieldId === field.id}
-                  onClick={() => void handleDelete(field.id)}
-                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span className="sr-only">
-                    {t("settings:customFields.deleteButton")}
-                  </span>
-                </Button>
+                {canEdit && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setEditingFieldId(field.id)}
+                      className="h-7 w-7 p-0 text-muted-foreground shrink-0"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span className="sr-only">
+                        {t("settings:customFields.editButton")}: {field.name}
+                      </span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={deletingField}
+                      onClick={() => setConfirmingFieldId(field.id)}
+                      className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span className="sr-only">
+                        {t("settings:customFields.deleteButton")}: {field.name}
+                      </span>
+                    </Button>
+                  </>
+                )}
               </div>
             );
           })
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 w-full">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 w-8 p-0 shrink-0"
-              title={t("settings:customFields.typePlaceholder")}
-              aria-label={`${t("settings:customFields.typePlaceholder")}: ${t(typeLabelKey(type))}`}
-            >
-              <CurrentIcon className="h-4 w-4" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-48" align="start">
-            <div className="space-y-1 px-0.5 py-1">
-              {CUSTOM_FIELD_TYPES.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Button
-                    key={item.value}
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setType(item.value);
-                      setDefaultValue("");
-                      if (!allowsDefault(item.value)) setRequired(false);
-                    }}
-                    className={cn(
-                      "w-full justify-start gap-2 text-sm rounded-sm",
-                      type === item.value &&
-                        "bg-sidebar-accent text-sidebar-accent-foreground",
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {t(`settings:customFields.types.${item.value}`)}
-                  </Button>
-                );
-              })}
-            </div>
-          </PopoverContent>
-        </Popover>
-
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          aria-label={t("settings:customFields.namePlaceholder")}
-          placeholder={t("settings:customFields.namePlaceholder")}
-          className={cn(
-            "h-8 text-sm",
-            // The minimum width lets the row wrap on a phone instead of
-            // squeezing the name to a few letters.
-            hasExtraInput ? "w-32 min-w-32 flex-[2_0_0]" : "min-w-32 flex-1",
-          )}
-        />
-
-        {hasOptions(type) && (
-          <Input
-            value={optionsText}
-            aria-label={t("settings:customFields.optionsPlaceholder")}
-            onChange={(e) => setOptionsText(e.target.value)}
-            placeholder={t("settings:customFields.optionsPlaceholder")}
-            className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
-          />
-        )}
-
-        {type === "date" && (
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  "h-8 w-48 min-w-32 flex-[2_0_0] justify-start bg-background text-left text-sm font-normal",
-                  !defaultValue && "text-muted-foreground",
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4 opacity-70" />
-                {defaultValue && isValid(parseISO(defaultValue))
-                  ? formatDateMedium(parseISO(defaultValue))
-                  : t("tasks:detail.pickDate", "Pick a date")}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent side="bottom" align="start" className="w-auto p-0">
-              <Calendar
-                mode="single"
-                selected={
-                  defaultValue && isValid(parseISO(defaultValue))
-                    ? parseISO(defaultValue)
-                    : undefined
-                }
-                onSelect={(date) => {
-                  setDefaultValue(date ? format(date, "yyyy-MM-dd") : "");
-                }}
-                captionLayout="dropdown"
-              />
-            </PopoverContent>
-          </Popover>
-        )}
-
-        {type === "boolean" ? (
-          <Select
-            value={defaultValue ?? "false"}
-            onValueChange={(value) => setDefaultValue(value as string)}
-          >
-            <SelectTrigger className="h-8 w-48 min-w-32 flex-[2_0_0] text-sm">
-              <SelectValue
-                placeholder={t("settings:customFields.defaultValuePlaceholder")}
-              />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="true">{t("common:true", "True")}</SelectItem>
-              <SelectItem value="false">
-                {t("common:false", "False")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        ) : type === "dropdown" ? (
-          <Select
-            value={defaultValue}
-            onValueChange={(value) => setDefaultValue(value as string)}
-            disabled={dropdownOptions.length === 0}
-          >
-            <SelectTrigger className="h-8 w-48 min-w-32 flex-[2_0_0] text-sm disabled:opacity-50">
-              <SelectValue
-                placeholder={
-                  dropdownOptions.length === 0
-                    ? t(
-                        "settings:customFields.noOptionsPlaceholder",
-                        "No options",
-                      )
-                    : t(
-                        "settings:customFields.defaultValuePlaceholder",
-                        "Default value",
-                      )
-                }
-              />
-            </SelectTrigger>
-            <SelectContent>
-              {dropdownOptions.map((option) => (
-                <SelectItem key={`field_option_${option}`} value={option}>
-                  {option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : type === "multi_select" ? (
+      {canEdit && (
+        <div className="flex flex-wrap items-center gap-2 w-full">
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 type="button"
                 variant="outline"
-                disabled={dropdownOptions.length === 0}
-                className={cn(
-                  "h-8 w-48 min-w-32 flex-[2_0_0] justify-start truncate bg-background text-left text-sm font-normal",
-                  !defaultValue && "text-muted-foreground",
-                )}
+                size="sm"
+                className="h-8 w-8 p-0 shrink-0"
+                title={t("settings:customFields.typePlaceholder")}
+                aria-label={`${t("settings:customFields.typePlaceholder")}: ${t(typeLabelKey(type))}`}
               >
-                <span className="truncate">
-                  {defaultValue
-                    ? customFieldValueLabel(type, defaultValue, t)
-                    : t("settings:customFields.defaultValuePlaceholder")}
-                </span>
+                <CurrentIcon className="h-4 w-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-56 p-0" align="start">
-              <CustomFieldValuePicker
-                field={{
-                  type,
-                  required: false,
-                  options: dropdownOptions,
-                }}
-                value={defaultValue}
-                onSelect={setDefaultValue}
-              />
+            <PopoverContent className="w-48" align="start">
+              <div className="space-y-1 px-0.5 py-1">
+                {CUSTOM_FIELD_TYPES.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Button
+                      key={item.value}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setType(item.value);
+                        setDefaultValue("");
+                        if (!allowsDefault(item.value)) setRequired(false);
+                      }}
+                      className={cn(
+                        "w-full justify-start gap-2 text-sm rounded-sm",
+                        type === item.value &&
+                          "bg-sidebar-accent text-sidebar-accent-foreground",
+                      )}
+                    >
+                      <Icon className="h-4 w-4" />
+                      {t(`settings:customFields.types.${item.value}`)}
+                    </Button>
+                  );
+                })}
+              </div>
             </PopoverContent>
           </Popover>
-        ) : type === "datetime" ? (
+
           <Input
-            type="datetime-local"
-            value={datetimeToLocalInput(defaultValue)}
-            aria-label={t("settings:customFields.defaultValuePlaceholder")}
-            onChange={(e) =>
-              setDefaultValue(datetimeFromLocalInput(e.target.value))
-            }
-            className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            aria-label={t("settings:customFields.namePlaceholder")}
+            placeholder={t("settings:customFields.namePlaceholder")}
+            className={cn(
+              "h-8 text-sm",
+              // The minimum width lets the row wrap on a phone instead of
+              // squeezing the name to a few letters.
+              hasExtraInput ? "w-32 min-w-32 flex-[2_0_0]" : "min-w-32 flex-1",
+            )}
           />
-        ) : !allowsDefault(type) ? null : type === "number" ? (
-          <Input
-            value={defaultValue}
-            type="number"
-            onChange={(e) => setDefaultValue(e.target.value)}
-            placeholder={t("settings:customFields.defaultValuePlaceholder")}
-            className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
-          />
-        ) : (
-          type !== "date" && (
+
+          {hasOptions(type) && (
             <Input
-              value={defaultValue}
-              type={type === "url" ? "url" : "text"}
-              onChange={(e) => setDefaultValue(e.target.value)}
-              placeholder={
-                type === "url"
-                  ? "https://"
-                  : t("settings:customFields.defaultValuePlaceholder")
-              }
-              aria-label={t("settings:customFields.defaultValuePlaceholder")}
+              value={optionsText}
+              aria-label={t("settings:customFields.optionsPlaceholder")}
+              onChange={(e) => setOptionsText(e.target.value)}
+              placeholder={t("settings:customFields.optionsPlaceholder")}
               className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
             />
-          )
-        )}
-
-        <div
-          className={cn(
-            "flex items-center gap-2 shrink-0",
-            !allowsDefault(type) && "hidden",
           )}
-        >
-          <Checkbox
-            id="required-field"
-            checked={required}
-            onCheckedChange={(checked) => setRequired(Boolean(checked))}
-            className="h-4 w-4"
-          />
-          <label
-            htmlFor="required-field"
-            className="text-xs text-muted-foreground whitespace-nowrap"
-          >
-            {t("settings:customFields.required")}
-          </label>
-        </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleCreate}
-          disabled={
-            !name.trim() ||
-            savingField ||
-            (hasOptions(type) && !optionsText.trim()) ||
-            (required && !defaultValue) ||
-            Boolean(formulaParse && !formulaParse.ok)
-          }
-          className="h-8 gap-1 shrink-0"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          {t("settings:customFields.addButton")}
-        </Button>
-      </div>
+          {type === "date" && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "h-8 w-48 min-w-32 flex-[2_0_0] justify-start bg-background text-left text-sm font-normal",
+                    !defaultValue && "text-muted-foreground",
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4 opacity-70" />
+                  {defaultValue && isValid(parseISO(defaultValue))
+                    ? formatDateMedium(parseISO(defaultValue))
+                    : t("tasks:detail.pickDate", "Pick a date")}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                side="bottom"
+                align="start"
+                className="w-auto p-0"
+              >
+                <Calendar
+                  mode="single"
+                  selected={
+                    defaultValue && isValid(parseISO(defaultValue))
+                      ? parseISO(defaultValue)
+                      : undefined
+                  }
+                  onSelect={(date) => {
+                    setDefaultValue(date ? format(date, "yyyy-MM-dd") : "");
+                  }}
+                  captionLayout="dropdown"
+                />
+              </PopoverContent>
+            </Popover>
+          )}
+
+          {type === "boolean" ? (
+            <Select
+              value={defaultValue ?? "false"}
+              onValueChange={(value) => setDefaultValue(value as string)}
+            >
+              <SelectTrigger className="h-8 w-48 min-w-32 flex-[2_0_0] text-sm">
+                <SelectValue
+                  placeholder={t(
+                    "settings:customFields.defaultValuePlaceholder",
+                  )}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="true">{t("common:true", "True")}</SelectItem>
+                <SelectItem value="false">
+                  {t("common:false", "False")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          ) : type === "dropdown" ? (
+            <Select
+              value={defaultValue}
+              onValueChange={(value) => setDefaultValue(value as string)}
+              disabled={dropdownOptions.length === 0}
+            >
+              <SelectTrigger className="h-8 w-48 min-w-32 flex-[2_0_0] text-sm disabled:opacity-50">
+                <SelectValue
+                  placeholder={
+                    dropdownOptions.length === 0
+                      ? t(
+                          "settings:customFields.noOptionsPlaceholder",
+                          "No options",
+                        )
+                      : t(
+                          "settings:customFields.defaultValuePlaceholder",
+                          "Default value",
+                        )
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {dropdownOptions.map((option) => (
+                  <SelectItem key={`field_option_${option}`} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : type === "multi_select" ? (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={dropdownOptions.length === 0}
+                  className={cn(
+                    "h-8 w-48 min-w-32 flex-[2_0_0] justify-start truncate bg-background text-left text-sm font-normal",
+                    !defaultValue && "text-muted-foreground",
+                  )}
+                >
+                  <span className="truncate">
+                    {defaultValue
+                      ? customFieldValueLabel(type, defaultValue, t)
+                      : t("settings:customFields.defaultValuePlaceholder")}
+                  </span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-56 p-0" align="start">
+                <CustomFieldValuePicker
+                  field={{
+                    type,
+                    required: false,
+                    options: dropdownOptions,
+                  }}
+                  value={defaultValue}
+                  onSelect={setDefaultValue}
+                />
+              </PopoverContent>
+            </Popover>
+          ) : type === "datetime" ? (
+            <Input
+              type="datetime-local"
+              value={datetimeToLocalInput(defaultValue)}
+              aria-label={t("settings:customFields.defaultValuePlaceholder")}
+              onChange={(e) =>
+                setDefaultValue(datetimeFromLocalInput(e.target.value))
+              }
+              className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
+            />
+          ) : !allowsDefault(type) ? null : type === "number" ? (
+            <Input
+              value={defaultValue}
+              type="number"
+              onChange={(e) => setDefaultValue(e.target.value)}
+              placeholder={t("settings:customFields.defaultValuePlaceholder")}
+              className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
+            />
+          ) : (
+            type !== "date" && (
+              <Input
+                value={defaultValue}
+                type={type === "url" ? "url" : "text"}
+                onChange={(e) => setDefaultValue(e.target.value)}
+                placeholder={
+                  type === "url"
+                    ? "https://"
+                    : t("settings:customFields.defaultValuePlaceholder")
+                }
+                aria-label={t("settings:customFields.defaultValuePlaceholder")}
+                className="h-8 text-sm w-48 min-w-32 flex-[2_0_0]"
+              />
+            )
+          )}
+
+          <div
+            className={cn(
+              "flex items-center gap-2 shrink-0",
+              !allowsDefault(type) && "hidden",
+            )}
+          >
+            <Checkbox
+              id="required-field"
+              checked={required}
+              onCheckedChange={(checked) => setRequired(Boolean(checked))}
+              className="h-4 w-4"
+            />
+            <label
+              htmlFor="required-field"
+              className="text-xs text-muted-foreground whitespace-nowrap"
+            >
+              {t("settings:customFields.required")}
+            </label>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleCreate}
+            disabled={
+              !name.trim() ||
+              savingField ||
+              (hasOptions(type) && !optionsText.trim()) ||
+              (required && !defaultValue) ||
+              Boolean(formulaParse && !formulaParse.ok)
+            }
+            className="h-8 gap-1 shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            {t("settings:customFields.addButton")}
+          </Button>
+        </div>
+      )}
 
       {type === "formula" && (
         <FormulaBuilder
@@ -770,6 +801,42 @@ export default function CustomFieldEditor({
           onClose={() => setEditingFieldId(null)}
         />
       )}
+
+      <AlertDialog
+        open={Boolean(confirmingField)}
+        onOpenChange={(open) => !open && setConfirmingFieldId(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("settings:customFields.deleteConfirmTitle", {
+                name: confirmingField?.name ?? "",
+              })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("settings:customFields.deleteConfirmDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose
+              render={<Button type="button" variant="outline" size="sm" />}
+            >
+              {t("common:actions.cancel")}
+            </AlertDialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              loading={deletingField}
+              onClick={() =>
+                confirmingField && void handleDelete(confirmingField.id)
+              }
+            >
+              {t("settings:customFields.deleteButton")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

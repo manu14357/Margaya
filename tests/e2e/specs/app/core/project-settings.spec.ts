@@ -433,6 +433,9 @@ test.describe("workflow", () => {
     await expect(tier).toBeVisible();
 
     await customer.getByRole("button", { name: "Delete" }).click();
+    const confirm = page.getByRole("alertdialog");
+    await expect(confirm).toContainText("every task of this project");
+    await confirm.getByRole("button", { name: "Delete" }).click();
     await expect(page.getByText("Custom field deleted.")).toBeVisible();
     await expect(customer).toHaveCount(0);
     await expect(tier).toBeVisible();

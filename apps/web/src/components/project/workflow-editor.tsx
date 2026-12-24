@@ -12,6 +12,7 @@ import { useDeleteWorkflowRule } from "@/hooks/mutations/workflow-rule/use-delet
 import { useUpsertWorkflowRule } from "@/hooks/mutations/workflow-rule/use-upsert-workflow-rule";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { useGetWorkflowRules } from "@/hooks/queries/workflow-rule/use-get-workflow-rules";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 
 const GITHUB_EVENT_TYPES = [
@@ -34,6 +35,9 @@ export default function WorkflowEditor({ projectId }: WorkflowEditorProps) {
   const { mutateAsync: upsertRule } = useUpsertWorkflowRule();
   const { mutateAsync: deleteRule, isPending: isRemoving } =
     useDeleteWorkflowRule();
+
+  const { canUpdateProjects } = useWorkspacePermission();
+  const canEdit = canUpdateProjects();
 
   if (columnsLoading || rulesLoading) {
     return (
@@ -96,7 +100,7 @@ export default function WorkflowEditor({ projectId }: WorkflowEditorProps) {
                 {t(`settings:workflowEditor.events.${eventType}`)}
               </span>
               <div className="flex shrink-0 items-center gap-1">
-                {currentRule && (
+                {currentRule && canEdit && (
                   <Button
                     type="button"
                     variant="ghost"
@@ -111,6 +115,7 @@ export default function WorkflowEditor({ projectId }: WorkflowEditorProps) {
                   </Button>
                 )}
                 <Select
+                  disabled={!canEdit}
                   value={currentRule?.columnId ?? ""}
                   onValueChange={async (value) => {
                     if (!value) return;
