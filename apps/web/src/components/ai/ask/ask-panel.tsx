@@ -71,6 +71,7 @@ import {
 import {
   type AskExtra,
   clearAllBuilds,
+  forgetOtherBuilds,
   readBuild,
   writeBuild,
 } from "./ask-build-store";
@@ -80,6 +81,7 @@ import {
   AskComposer,
   type AskComposerPayload,
   type AskMode,
+  MAX_CONTEXT,
 } from "./ask-composer";
 import {
   type AskConversation,
@@ -94,6 +96,7 @@ import "./ask-panel.css";
 import { AskSaveDialog } from "./ask-save-dialog";
 import { useAskPanel } from "./ask-store";
 import { AskAvatar, AskTurnView, sourceMap } from "./ask-turn";
+import { useAskAvailability } from "./use-ask-availability";
 import type { AskConversationSummary } from "./use-ask-history";
 import { useAskHistory } from "./use-ask-history";
 import {
@@ -101,6 +104,7 @@ import {
   type AskStreamer,
   useAskSession,
 } from "./use-ask-session";
+import { openItemOf, useOpenItem, withOpenItem } from "./use-open-item";
 import { useVoiceMode } from "./use-voice-mode";
 
 // Suggestions on an empty conversation; a project gets project questions.
@@ -212,6 +216,26 @@ export default function AskPanel() {
   const startRun = useStartAgentRun();
   const { canCreatePages, canCreateTasks } = useWorkspacePermission();
   const project = projects?.find((item) => item.id === projectId);
+  const returnTo = useAskPanel((state) => state.returnTo);
+  // The full page covers what it was opened from.
+  const openPath = fullPage ? (returnTo ?? "") : pathname;
+  const { projectId: readableProjectId } = useAskAvailability(
+    openItemOf(openPath)?.projectId ?? null,
+  );
+  const openItem = useOpenItem({
+    path: openPath,
+    readableProjectId,
+    scopeProjectId: projectId,
+    projects: projects ?? [],
+  });
+  /** What was picked with "@", plus what is open on screen. */
+  const alongWith = (picked: readonly AskContextItem[]) =>
+    withOpenItem(picked, openItem.item, MAX_CONTEXT);
+  const removeOpenItem = () => {
+    // The project's chip and the chat's scope are one thing to the reader.
+    if (openItem.item?.kind === "project") setProjectId(null);
+    openItem.dismiss();
+  };
   const [draft, setDraft] = useState("");
   const [view, setView] = useState<"chat" | "history">("chat");
   const [expanded, setExpanded] = useState(false);
@@ -232,6 +256,14 @@ export default function AskPanel() {
   // called after it, so editing that question renames it too.
   const namedAfterRef = useRef("");
   const createdAtRef = useRef(0);
+  // The chat on screen: where it is saved and how many turns were, so a
+  // second tab that went on with it is noticed. Another chat, another object.
+  const chatRef = useRef<{
+    id: string | null;
+    saved: number;
+    deleted: boolean;
+    saving: Promise<void>;
+  }>({ id: null, saved: 0, deleted: false, saving: Promise.resolve() });
   // Where the chat on screen was started, until another one is opened.
   const askedInRef = useRef<string | null>(null);
 
@@ -263,6 +295,12 @@ export default function AskPanel() {
     (conversation: AskConversation | null) => {
       setExtras([]);
       askedInRef.current = null;
+      chatRef.current = {
+        id: conversation?.id ?? null,
+        saved: conversation?.turns.length ?? 0,
+        deleted: false,
+        saving: Promise.resolve(),
+      };
       // Never carried into another conversation or workspace.
       resetBuild();
       if (conversation) {
@@ -285,6 +323,7 @@ export default function AskPanel() {
   const userId = user?.id;
   /** What this tab still had open in the conversation, after a reload. */
   const restoreBuild = (id: string | null) => {
+    if (userId) forgetOtherBuilds(userId);
     const kept = readBuild(userId, workspaceId);
     if (!kept || kept.conversationId !== id) return;
     buildKeptRef.current = true;
@@ -338,11 +377,12 @@ export default function AskPanel() {
 
   // A question sent with the open request (palette "Ask AI: …").
   const handledRequest = useRef<number | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one ask per request, with what is open then
   useEffect(() => {
     if (!open || !request || request.id === handledRequest.current) return;
     handledRequest.current = request.id;
     setView("chat");
-    void ask(request.question);
+    void ask(request.question, { context: alongWith([]) });
   }, [open, request, ask]);
 
   // Save settled conversations; streaming text is saved once it settles. A
@@ -366,19 +406,40 @@ export default function AskPanel() {
     const now = Date.now();
     const namedAfter = namedAfterRef.current.slice(0, MAX_TITLE_CHARS);
     namedAfterRef.current = turns[0]?.question ?? "";
-    const id = conversationId ?? newConversationId();
-    if (!conversationId) {
-      createdAtRef.current = now;
-      setConversationId(id);
+    const chat = chatRef.current;
+    const known = chat.saved;
+    chat.saved = turns.length;
+    const title = customTitle === namedAfter ? null : customTitle;
+    const pinned = current?.pinned ?? false;
+    const write = (forked: boolean) => {
+      if (chat.deleted) return;
+      if (!chat.id || forked) {
+        chat.id = newConversationId();
+        createdAtRef.current = now;
+      }
+      if (chatRef.current === chat) setConversationId(chat.id);
+      history.save({
+        id: chat.id,
+        projectId,
+        createdAt: createdAtRef.current || now,
+        updatedAt: now,
+        title: forked ? null : title,
+        pinned: !forked && pinned,
+        turns,
+      });
+    };
+    // Went on in another tab since: this tab's chat becomes one of its own
+    // instead of replacing what was asked there.
+    const wentOn = (stored: AskConversation | null) =>
+      session.streaming && (stored?.turns.length ?? 0) > known;
+    if (history.mode === "local") {
+      write(wentOn(chat.id ? history.find(chat.id) : null));
+      return;
     }
-    history.save({
-      id,
-      projectId,
-      createdAt: createdAtRef.current || now,
-      updatedAt: now,
-      title: customTitle === namedAfter ? null : customTitle,
-      pinned: current?.pinned ?? false,
-      turns,
+    chat.saving = chat.saving.then(async () => {
+      const stored =
+        chat.id && session.streaming ? await history.open(chat.id) : null;
+      write(wentOn(stored));
     });
   }, [session.turns, session.streaming, history.enabled]);
 
@@ -463,14 +524,14 @@ export default function AskPanel() {
     setDraft("");
     if (mode === "ask") {
       void ask(text, {
-        context: payload.context,
+        context: alongWith(payload.context),
         attachments: payload.attachments,
         webSearch: payload.webSearch,
         skill: payload.skill,
       });
       return;
     }
-    planInBuild(text, payload.context, mode === "autopilot");
+    planInBuild(text, alongWith(payload.context), mode === "autopilot");
   };
 
   /**
@@ -514,6 +575,7 @@ export default function AskPanel() {
   const voice = useVoiceMode({
     workspaceId,
     server: features?.speech === true,
+    blocked: features?.speechBlocked === true,
     lang: i18n.resolvedLanguage ?? i18n.language ?? "en-US",
     mode,
     askTurns: session.turns,
@@ -547,7 +609,7 @@ export default function AskPanel() {
   const sendQuestion = (question: string) => {
     if (streaming) return;
     if (mode !== "ask") setMode("ask");
-    void ask(question);
+    void ask(question, { context: alongWith([]) });
   };
 
   /** What a summary or a brief is about: a chip, the page, or the scope. */
@@ -694,6 +756,7 @@ export default function AskPanel() {
 
   const newConversation = () => {
     restore(null);
+    openItem.reset();
     history.setCurrent(null);
     setView("chat");
     setRenaming(false);
@@ -718,6 +781,7 @@ export default function AskPanel() {
     const conversation =
       history.mode === "local" ? history.find(id) : await history.open(id);
     const wasOpen = id === conversationId;
+    if (wasOpen) chatRef.current.deleted = true;
     history.remove(id);
     if (wasOpen) restore(null);
     toast.success(
@@ -834,7 +898,7 @@ export default function AskPanel() {
               workspaceId={workspaceId}
               onOpen={openSource}
               onAnswer={(option, autopilot) =>
-                planInBuild(option, [], autopilot)
+                planInBuild(option, alongWith([]), autopilot)
               }
             />
           </li>
@@ -936,7 +1000,10 @@ export default function AskPanel() {
                   className="rounded-sm p-0.5 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   aria-label={t("ai:ask.removeScope")}
                   title={t("ai:ask.removeScope")}
-                  onClick={() => setProjectId(null)}
+                  onClick={() => {
+                    setProjectId(null);
+                    if (openItem.item?.kind === "project") openItem.dismiss();
+                  }}
                 >
                   <X aria-hidden className="size-3" />
                 </button>
@@ -1225,6 +1292,7 @@ export default function AskPanel() {
               features={{
                 webSearch: features?.webSearch === true,
                 speech: features?.speech === true,
+                speechBlocked: features?.speechBlocked === true,
                 attachments: true,
               }}
               skills={(skillsQuery.data ?? []).map((skill) => ({
@@ -1236,6 +1304,8 @@ export default function AskPanel() {
               onSend={send}
               voice={voice}
               onCommand={runCommand}
+              openItem={openItem.item}
+              onRemoveOpenItem={removeOpenItem}
               onSendToAgent={(payload) => void sendToAgent(payload)}
             />
             <p className="mt-1.5 px-1 text-center text-[11px] text-muted-foreground leading-4">

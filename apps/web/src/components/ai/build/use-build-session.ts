@@ -32,6 +32,10 @@ export type BuildUndoState = "pending" | "done" | "error";
 
 export type BuildTurn = {
   id: string;
+  /** The same in every tab that shows this plan (a duplicated tab does). */
+  uid: string;
+  /** Asked for with Autopilot: applied by the server without a Confirm. */
+  autopilotAsked: boolean;
   prompt: string;
   status: BuildTurnStatus;
   plan: BuildPlan["status"] | null;
@@ -55,6 +59,19 @@ export type BuildTurn = {
   /** How long it thought (or, without reasoning, planned); set when done. */
   reasoningMs: number | null;
 };
+
+/** Tells this browser's other tabs that a plan was confirmed. */
+export const CONFIRMED_KEY = "margaya:ask-build-confirmed";
+
+function announceConfirmed(uid: string) {
+  try {
+    // The write is the message; nothing needs to stay.
+    window.localStorage.setItem(CONFIRMED_KEY, uid);
+    window.localStorage.removeItem(CONFIRMED_KEY);
+  } catch {
+    // Storage is unavailable: there is no copy of the plan either.
+  }
+}
 
 const MAX_HISTORY_TURNS = 6;
 const MAX_HISTORY_ANSWER_CHARS = 8_000;
@@ -121,6 +138,26 @@ export function useBuildSession(input: {
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
+  // A duplicated tab shows the same plan: confirmed there, not here again.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== CONFIRMED_KEY || !event.newValue) return;
+      setTurns((current) =>
+        current.map((turn) =>
+          turn.uid === event.newValue && turn.status === "ready"
+            ? {
+                ...turn,
+                status: "error",
+                errorKey: "ai:build.chat.confirmedElsewhere",
+              }
+            : turn,
+        ),
+      );
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const update = useCallback(
     (id: string, patch: (turn: BuildTurn) => Partial<BuildTurn>) => {
       setTurns((current) =>
@@ -154,6 +191,8 @@ export function useBuildSession(input: {
         ...current,
         {
           id,
+          uid: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+          autopilotAsked: options.autopilot === true,
           prompt: text,
           status: "planning",
           plan: null,
@@ -228,6 +267,7 @@ export function useBuildSession(input: {
       if (!workspaceId || !turn || turn.status !== "ready") return;
       const actions = turn.actions;
       if (actions.length === 0) return;
+      announceConfirmed(turn.uid);
       update(turnId, () => ({ status: "applying", errorKey: null }));
       try {
         const { results } = await applyBuildChanges({

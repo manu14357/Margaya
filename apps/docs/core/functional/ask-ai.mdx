@@ -97,6 +97,10 @@ If the model runs out of room before it writes anything (this can happen with lo
 
 Ask keeps the conversation going: "Who owns it?" after "What's blocking cycle 12?" uses the earlier questions and answers. A follow-up that doesn't name its subject, such as "And what is its description?" after an answer about WEB-2, is about the tasks the previous answer cited (when it cited only a few), or else the project and people the previous question named.
 
+## What you have open goes along
+
+When you ask from a task, page, cycle, module or project, that item shows as a chip above the question box and goes along with your question, so "Why is this late?" works. It is read with the same checks as anything you add with @. Select the **×** on the chip to leave it out; it stays out until you open something else or start a new conversation. Removing a project's chip also widens the chat to the whole workspace. There is no chip where AI may not read the project.
+
 ## Point at things with @
 
 Type **@** in the question box to pick tasks, pages, projects, cycles, modules, people or agents (up to 10). Ask reads each one fresh, checks your access as everywhere else, and puts it first:
@@ -186,7 +190,7 @@ Voice mode never listens while it speaks. Your browser's echo cancellation keeps
 
 In Build mode, voice mode reads the proposed changes and asks you to say **confirm** or **cancel** (or select the same buttons). Anything else you say is taken as a new request, and the proposal stays on screen. Deleting a task always needs a click on its card. See [Build mode](/core/functional/build-mode#build-by-voice).
 
-Voice mode uses the same speech-to-text as dictation, so it follows the same privacy rules: with the server's **Local-only mode** or the workspace's **Local model only** on, recordings never go to a cloud speech service. Spoken answers use the voices built into your browser and never leave your device.
+Voice mode uses the same speech-to-text as dictation, so it follows the same privacy rules: with the server's **Local-only mode** or the workspace's **Local model only** on, recordings never go to a cloud speech service, and a workspace whose [allowed providers and models](/core/functional/ai-governance#providers-and-models) leave the speech model out has no microphone and no voice mode. Spoken answers use the voices built into your browser and never leave your device.
 
 ## History
 

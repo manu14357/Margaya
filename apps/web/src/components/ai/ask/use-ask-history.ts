@@ -137,6 +137,18 @@ export function useAskHistory(input: {
     setState({ key, history: key ? readHistory(key) : EMPTY });
   }, [key]);
 
+  // Another tab saved, deleted or cleared: go on from what is stored now, or
+  // the next save here would bring back or drop its conversations.
+  useEffect(() => {
+    if (!key) return;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== key) return;
+      setState({ key, history: readHistory(key) });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [key]);
+
   const change = useCallback(
     (update: (history: AskHistory) => AskHistory) => {
       const current = stateRef.current;

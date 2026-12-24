@@ -297,6 +297,11 @@ export function useVoiceMode(input: {
 
   useEffect(() => () => hush(), [hush]);
 
+  // The button to end it goes away with the policy, so it ends by itself.
+  useEffect(() => {
+    if (input.blocked && phaseRef.current !== "off") stop();
+  }, [input.blocked, stop]);
+
   // While it listens, the recorder's own state says when it transcribes.
   const shown: VoicePhase =
     (phase === "listening" || phase === "confirming") &&

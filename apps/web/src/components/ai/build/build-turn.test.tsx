@@ -96,6 +96,8 @@ function turnOf(patch: Partial<BuildTurnState> = {}): BuildTurnState {
     undo: {},
     autopilot: null,
     errorKey: null,
+    uid: "plan-1",
+    autopilotAsked: false,
     startedAt: 0,
     context: null,
     reasoning: "",

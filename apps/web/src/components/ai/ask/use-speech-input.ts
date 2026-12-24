@@ -309,10 +309,10 @@ export function useSpeechInput(input: {
       stop();
       return;
     }
-    if (state !== "idle") return;
+    if (state !== "idle" || !supported) return;
     if (useServer) void startServer();
     else startBrowser();
-  }, [state, stop, useServer, startServer, startBrowser]);
+  }, [state, stop, supported, useServer, startServer, startBrowser]);
 
   /** Stops without transcribing: the recording is thrown away. */
   const cancel = useCallback(() => {
@@ -327,12 +327,17 @@ export function useSpeechInput(input: {
     }
   }, []);
 
+  // Left out by the policy while it listens: what was heard is thrown away.
+  useEffect(() => {
+    if (input.blocked) cancel();
+  }, [input.blocked, cancel]);
+
   /** Starts listening (voice mode); does nothing unless idle. */
   const start = useCallback(() => {
-    if (state !== "idle") return;
+    if (state !== "idle" || !supported) return;
     if (useServer) void startServer();
     else startBrowser();
-  }, [state, useServer, startServer, startBrowser]);
+  }, [state, supported, useServer, startServer, startBrowser]);
 
   return { supported, state, startedAt, level, toggle, start, stop, cancel };
 }

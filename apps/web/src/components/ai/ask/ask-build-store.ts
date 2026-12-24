@@ -29,8 +29,11 @@ function storage(): Storage | null {
 
 /** A turn as it can be shown after a reload cut off what was running. */
 function settled(turn: AskBuildTurn): AskBuildTurn {
-  if (turn.status === "planning") return { ...turn, status: "cancelled" };
-  if (turn.status === "applying") {
+  // With Autopilot the changes may follow the plan without another step.
+  if (turn.status === "planning" && !turn.autopilotAsked) {
+    return { ...turn, status: "cancelled" };
+  }
+  if (turn.status === "planning" || turn.status === "applying") {
     // Some changes may be made already: never offer Confirm again.
     return {
       ...turn,
@@ -42,6 +45,21 @@ function settled(turn: AskBuildTurn): AskBuildTurn {
     Object.entries(turn.undo).filter(([, state]) => state !== "pending"),
   );
   return { ...turn, undo };
+}
+
+/** Drops what a person who used this tab before left in it. */
+export function forgetOtherBuilds(userId: string) {
+  try {
+    const store = storage();
+    if (!store) return;
+    for (const key of Object.keys(store)) {
+      if (key.startsWith(PREFIX) && !key.startsWith(`${PREFIX}${userId}:`)) {
+        store.removeItem(key);
+      }
+    }
+  } catch {
+    // Storage is unavailable: nothing was saved.
+  }
 }
 
 export function readBuild(
