@@ -78,6 +78,7 @@ const USE_KEYS = {
   ...AI_TIER_KEYS,
   local: AI_DESTINATION_KEYS.local,
   embeddings: "ai:workspace.semanticSearch",
+  speech: "ai:features.speech",
 } as const satisfies Record<Policy["models"][number]["uses"][number], string>;
 
 const MAX_RETENTION_DAYS = 3650;

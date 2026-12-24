@@ -79,6 +79,11 @@ export function useSpeechInput(input: {
   workspaceId: string | undefined;
   /** The instance transcribes (availability.features.speech). */
   server: boolean;
+  /**
+   * The workspace's policy leaves speech out (features.speechBlocked): no
+   * microphone at all, not the browser's own service instead.
+   */
+  blocked?: boolean;
   /** BCP 47, the UI's language. */
   lang: string;
   onText: (text: string) => void;
@@ -112,7 +117,7 @@ export function useSpeechInput(input: {
   autoStopRef.current = input.autoStop === true;
   const useServer = input.server && canRecord();
   const Recognizer = useServer ? null : recognitionConstructor();
-  const supported = useServer || Recognizer !== null;
+  const supported = !input.blocked && (useServer || Recognizer !== null);
 
   const stopMeter = useCallback(() => {
     const meter = meterRef.current;
