@@ -127,14 +127,18 @@ export async function computeScorecard(input: {
   const inWindow = (column: ReturnType<typeof sql>) =>
     sql`(${column} at time zone ${tz})::date >= ${input.start}::date and (${column} at time zone ${tz})::date < ${input.end}::date`;
 
+  // The day everywhere else on an order: a line's own date before the whole
+  // order's, a promise before a wish. Compared with the day the goods arrived,
+  // not the day somebody typed the receipt in.
+  const dueDay = sql`coalesce(pol.promised_date, po.promised_date, pol.required_date, po.required_date)`;
   const [receipts, lots, issues, scars] = await Promise.all([
     rowsOf(sql`
       select po.supplier_id as "supplierId",
         count(*)::int as "lines",
         coalesce(sum(case when l.inspection in ('passed', 'failed') then coalesce(l.corrected_quantity, l.quantity) end), 0)::float8 as "inspected",
         coalesce(sum(case when l.inspection = 'failed' then coalesce(l.corrected_quantity, l.quantity) end), 0)::float8 as "rejected",
-        count(*) filter (where coalesce(pol.promised_date, pol.required_date) is not null)::int as "dueLines",
-        count(*) filter (where (d.posted_at at time zone ${tz})::date <= coalesce(pol.promised_date, pol.required_date))::int as "onTime"
+        count(*) filter (where ${dueDay} is not null)::int as "dueLines",
+        count(*) filter (where d.posting_date <= ${dueDay})::int as "onTime"
       from inventory_document_line l
       join inventory_document d on d.id = l.document_id
       join purchase_order po on po.id = d.source_id
