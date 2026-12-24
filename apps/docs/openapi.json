@@ -8740,6 +8740,57 @@
           "url"
         ]
       },
+      "TaskDescriptionConflict": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "DESCRIPTION_CHANGED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "The description as it is stored now."
+          },
+          "changedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Who saved it; null when that isn't known."
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "description",
+          "changedBy",
+          "changedAt"
+        ]
+      },
       "Column": {
         "type": "object",
         "properties": {
@@ -28965,6 +29016,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "number only: lowest accepted value (inclusive)."
           },
           "max": {
@@ -28972,6 +29025,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "number only: highest accepted value (inclusive)."
           },
           "unit": {
@@ -28986,6 +29041,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "number only (Quality app): the nominal value. With tolPlus and tolMinus it sets the accepted range (nominal - tolMinus to nominal + tolPlus); leave min and max out then."
           },
           "tolPlus": {
@@ -29886,7 +29943,9 @@
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "textValue": {
                   "type": [
@@ -30029,7 +30088,9 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "textValue": {
             "type": [
@@ -30112,7 +30173,9 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "textValue": {
             "type": [
@@ -38104,13 +38167,17 @@
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "reading": {
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "unit": {
                   "type": [
@@ -38140,13 +38207,17 @@
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "reading": {
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "unit": {
                   "type": [
@@ -39028,19 +39099,25 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "lowerLimit": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "upperLimit": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "unit": {
             "type": [
@@ -39634,12 +39711,26 @@
               },
               "number": {
                 "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "released",
+                  "in_progress",
+                  "paused",
+                  "completed",
+                  "closed",
+                  "cancelled"
+                ]
               }
             },
             "required": [
               "id",
-              "number"
-            ]
+              "number",
+              "status"
+            ],
+            "description": "The work order whose pieces it is about."
           },
           "operation": {
             "type": [
@@ -39881,12 +39972,26 @@
               },
               "number": {
                 "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "released",
+                  "in_progress",
+                  "paused",
+                  "completed",
+                  "closed",
+                  "cancelled"
+                ]
               }
             },
             "required": [
               "id",
-              "number"
-            ]
+              "number",
+              "status"
+            ],
+            "description": "The work order whose pieces it is about."
           },
           "operation": {
             "type": [
@@ -40394,6 +40499,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "Number characteristics: the measured value."
           },
           "result": {
@@ -42693,6 +42800,10 @@
           "scarsAnswered": {
             "type": "number"
           },
+          "scarsDue": {
+            "type": "number",
+            "description": "SCARs that are answered, or whose due date has passed."
+          },
           "scarsAnsweredOnTime": {
             "type": "number"
           },
@@ -42721,7 +42832,7 @@
               "number",
               "null"
             ],
-            "description": "SCARs answered by their due date (0 to 1)."
+            "description": "SCARs answered by their due date (0 to 1), of those that are due."
           },
           "score": {
             "type": [
@@ -42743,6 +42854,7 @@
           "ncrs",
           "scarsSent",
           "scarsAnswered",
+          "scarsDue",
           "scarsAnsweredOnTime",
           "averageResponseDays",
           "rejectRate",
@@ -48956,6 +49068,11 @@
             },
             "maxItems": 50,
             "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -62753,6 +62870,10 @@
               "scarsSent": {
                 "type": "integer"
               },
+              "scarsDue": {
+                "type": "integer",
+                "description": "SCARs that are answered, or whose due date has passed."
+              },
               "scarsAnsweredOnTime": {
                 "type": "integer"
               },
@@ -62781,6 +62902,7 @@
               "lotsRejected",
               "ncrs",
               "scarsSent",
+              "scarsDue",
               "scarsAnsweredOnTime",
               "responseRate",
               "averageResponseDays",
@@ -64762,6 +64884,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -64972,6 +65099,11 @@
             "minLength": 1,
             "maxLength": 40,
             "description": "A decimal number as text, for example 12.5."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -69716,7 +69848,7 @@
               "next": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 9007199254740991,
+                "maximum": 999999999999,
                 "description": "The next counter value. It can only move up; numbers are never given back."
               }
             }
@@ -88002,6 +88134,11 @@
             },
             "maxItems": 50,
             "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -88064,6 +88201,11 @@
                 },
                 "maxItems": 50,
                 "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+              },
+              "readAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
               }
             }
           }
@@ -90481,6 +90623,11 @@
             ],
             "maxLength": 5000,
             "description": "Never printed or shared."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -90679,6 +90826,11 @@
             "minLength": 1,
             "maxLength": 40,
             "description": "A decimal number as text, for example 12.5."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -94354,7 +94506,11 @@
           "readOn": {
             "type": "string",
             "format": "date",
-            "description": "Left out: today."
+            "description": "Left out: today. Never a day ahead."
+          },
+          "correction": {
+            "type": "boolean",
+            "description": "The last reading was wrong, or the counter was replaced: takes a lower number."
           }
         },
         "required": [
@@ -109239,6 +109395,11 @@
               "null"
             ],
             "maxLength": 2000
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -109329,6 +109490,11 @@
             "minLength": 1,
             "maxLength": 40,
             "description": "A decimal number as text, for example 12.5."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -111648,6 +111814,25 @@
           "canUndo": {
             "type": "boolean"
           },
+          "progress": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "done": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "done",
+              "total"
+            ],
+            "description": "While it is being read: the parts that are done, of how many. A long document is read in parts."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -111673,6 +111858,7 @@
           "earlier",
           "result",
           "canUndo",
+          "progress",
           "createdAt",
           "updatedAt"
         ]
@@ -127556,7 +127742,11 @@
           },
           "speech": {
             "type": "boolean",
-            "description": "Server speech-to-text is set up (/ai/speech/transcribe)."
+            "description": "Server speech-to-text is set up and this workspace may use it (/ai/speech/transcribe)."
+          },
+          "speechBlocked": {
+            "type": "boolean",
+            "description": "Speech-to-text is set up, but local-only mode or the allowed providers and models leave it out. Hide voice input."
           },
           "showReasoning": {
             "type": "boolean",
@@ -127568,6 +127758,7 @@
           "storeConversations",
           "autopilot",
           "speech",
+          "speechBlocked",
           "showReasoning"
         ]
       },
@@ -127950,20 +128141,26 @@
                       "balanced",
                       "deep",
                       "local",
-                      "embeddings"
+                      "embeddings",
+                      "speech"
                     ]
                   },
-                  "description": "What the instance uses the model for: a model tier, the local model or embeddings."
+                  "description": "What the instance uses the model for: a model tier, the local model, embeddings or speech-to-text."
                 },
                 "allowed": {
                   "type": "boolean"
+                },
+                "priced": {
+                  "type": "boolean",
+                  "description": "Margaya knows the model's list price. False: its calls count as $0, so a monthly budget never stops them."
                 }
               },
               "required": [
                 "model",
                 "provider",
                 "uses",
-                "allowed"
+                "allowed",
+                "priced"
               ]
             },
             "description": "The models the instance offers this workspace and whether the allow-list lets each through."
@@ -139386,7 +139583,7 @@
           "mention": {
             "type": "string",
             "maxLength": 300,
-            "description": "The first line of the issue. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
+            "description": "The first line of the issue; line breaks become spaces. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
           },
           "assignee": {
             "type": [
@@ -139419,7 +139616,7 @@
           "mention": {
             "type": "string",
             "maxLength": 300,
-            "description": "The first line of the issue. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
+            "description": "The first line of the issue; line breaks become spaces. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
           },
           "assignee": {
             "type": [
@@ -153173,7 +153370,8 @@
                     "type": "string"
                   },
                   "slug": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The project key, the first part of task keys (WEB in WEB-12): letters, numbers, - and _. Unique in the workspace, ignoring case."
                   },
                   "visibility": {
                     "type": "string",
@@ -155370,7 +155568,9 @@
                 "type": "object",
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
                   },
                   "description": {
                     "type": "string"
@@ -157394,7 +157594,9 @@
                 "type": "object",
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
                   }
                 },
                 "required": [
@@ -157683,7 +157885,7 @@
           "Tasks"
         ],
         "summary": "Update task description",
-        "description": "Replace a task's description.",
+        "description": "Replace a task's description. Send basedOn to be told, instead of overwriting, when somebody else saved in the meantime.",
         "parameters": [
           {
             "schema": {
@@ -157703,6 +157905,14 @@
                 "properties": {
                   "description": {
                     "type": "string"
+                  },
+                  "basedOn": {
+                    "type": "string",
+                    "description": "The description this edit started from, exactly as it was read. When the stored one is different by now, nothing is saved and the answer is 409 with the stored text and who saved it. Omit it to replace whatever is there."
+                  },
+                  "newVersion": {
+                    "type": "boolean",
+                    "description": "Keep the replaced text as its own entry in the history, even when the same person saved it within the last 10 minutes."
                   },
                   "aiAssist": {
                     "$ref": "#/components/schemas/AiAssistInput"
@@ -157755,6 +157965,16 @@
               "text/plain": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The description is no longer the one in basedOn; nothing was saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDescriptionConflict"
                 }
               }
             }
@@ -157868,7 +158088,9 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "icon": {
                     "type": "string"
@@ -158084,7 +158306,9 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "icon": {
                     "type": [
@@ -160005,10 +160229,13 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50,
+                    "pattern": "^[#\\w\\s(),.%/-]*$"
                   },
                   "workspaceId": {
                     "type": "string"
@@ -160163,10 +160390,13 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50,
+                    "pattern": "^[#\\w\\s(),.%/-]*$"
                   }
                 },
                 "required": [
@@ -161811,7 +162041,7 @@
           "Search"
         ],
         "summary": "Global search",
-        "description": "Search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views, intake requests and app records in one workspace. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Whiteboards need whiteboard:read and match by title and the text on the board; archived boards, boards in the trash, projects with Whiteboards off and projects whose project role withholds whiteboard:read are left out. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. App records (quality issues, maintenance orders, ...) match by number and title, only for apps that are on and whose read permission the caller holds, and never for guests; their results carry `recordType` and `path`, and an exact number scores 10. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment, page and whiteboard results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
+        "description": "Search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views, intake requests and app records in one workspace. Tasks, comments and activities need task:read, projects need project:read. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Whiteboards need whiteboard:read and match by title and the text on the board; archived boards, boards in the trash, projects with Whiteboards off and projects whose project role withholds whiteboard:read are left out. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. App records (quality issues, maintenance orders, ...) match by number and title, only for apps that are on and whose read permission the caller holds, and never for guests; their results carry `recordType` and `path`, and an exact number scores 10. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment, page and whiteboard results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
         "parameters": [
           {
             "schema": {
@@ -162792,7 +163022,7 @@
                 "properties": {
                   "baseUrl": {
                     "type": "string",
-                    "minLength": 1
+                    "format": "uri"
                   },
                   "accessToken": {
                     "type": "string",
@@ -170933,7 +171163,9 @@
                     "type": "string"
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "type": {
                     "type": "string",
@@ -177507,7 +177739,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "No workspace access, or the Estimates feature is turned off for this project",
+            "description": "No workspace access, missing task:read permission, or the Estimates feature is turned off for this project",
             "content": {
               "text/plain": {
                 "schema": {
@@ -194293,7 +194525,7 @@
                   "next": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 9007199254740991,
+                    "maximum": 999999999999,
                     "description": "The next counter value. It can only move up; numbers are never given back."
                   }
                 }
@@ -284439,7 +284671,7 @@
             }
           },
           "409": {
-            "description": "The bill to credit is not approved, or the return was not shipped",
+            "description": "The bill to credit is not approved, the return was not shipped, or the supplier's reference is on another bill that is not void",
             "content": {
               "text/plain": {
                 "schema": {
@@ -316283,8 +316515,9 @@
                       "integer",
                       "null"
                     ],
-                    "exclusiveMinimum": 0,
-                    "description": "Seconds until the key expires; null never."
+                    "minimum": 86400,
+                    "maximum": 31536000,
+                    "description": "Seconds until the key expires, from one day to 365 days; null never."
                   },
                   "access": {
                     "type": "string",
@@ -318577,7 +318810,7 @@
           "AI"
         ],
         "summary": "Transcribe speech",
-        "description": "Turn a short recording (multipart field `audio`: WebM, Ogg, MP3, MP4/M4A, WAV or FLAC, at most 10 MB) into text with the instance's speech-to-text endpoint, for the person to edit before sending. Nothing is stored; the call counts in AI usage as feature `speech`. Optional `language` (ISO 639-1, e.g. de) hints the spoken language. Needs ai:use and AI on for the instance and the workspace; 409 AI_NOT_CONFIGURED when no speech endpoint is set up, 403 AI_ROUTE_BLOCKED when the workspace's data may only go to local models and the endpoint is not local.",
+        "description": "Turn a short recording (multipart field `audio`: WebM, Ogg, MP3, MP4/M4A, WAV or FLAC, at most 10 MB) into text with the instance's speech-to-text endpoint, for the person to edit before sending. Nothing is stored; the call counts in AI usage as feature `speech`. Optional `language` (ISO 639-1, e.g. de) hints the spoken language. Needs ai:use and AI on for the instance and the workspace; 409 AI_NOT_CONFIGURED when no speech endpoint is set up, 403 AI_ROUTE_BLOCKED when the workspace's data may only go to local models and the endpoint is not local, or its allowed providers and models leave the speech model out.",
         "parameters": [
           {
             "schema": {
@@ -322105,7 +322338,7 @@
           "AI"
         ],
         "summary": "Generate a stakeholder brief",
-        "description": "Write a status brief for a cycle, module or project for an audience. The model writes only from facts computed by the server (progress, changes since the last shared brief, completed and added tasks, risks and the delivery forecast) and cites tasks by key. The facts are kept so the next brief can show what changed; the text is not. Needs ai:use and task:read on a visible project with AI on (and cycles or modules on).",
+        "description": "Write a status brief for a cycle, module or project for an audience. The model writes only from facts computed by the server (progress, changes since the last shared brief, completed and added tasks, risks and the delivery forecast) and cites tasks by key. The facts are kept so the next brief can show what changed; the text is not. Needs ai:use and task:read on a visible project with AI on; a cycle or module also needs cycle:read or module:read and its feature on. Without analytics:read the forecast is null and the risks are empty.",
         "requestBody": {
           "required": true,
           "content": {
