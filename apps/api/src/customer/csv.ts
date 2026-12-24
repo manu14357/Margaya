@@ -108,7 +108,7 @@ export const COLUMNS: readonly ImportColumn<Column>[] = [
   { key: "payment_terms", aliases: ["terms"] },
   { key: "payment_days", aliases: ["due_days"] },
   { key: "tax_id", aliases: ["vat", "vat_number", "tax_number", "gstin"] },
-  { key: "tax_percent", aliases: ["tax_rate", "vat_rate"] },
+  { key: "tax_percent", decimal: true, aliases: ["tax_rate", "vat_rate"] },
   { key: "external_ref", aliases: ["external_id", "external_reference"] },
   { key: "notes", aliases: ["comment", "comments"] },
   { key: "contact_name", aliases: ["contact", "contact_person"] },

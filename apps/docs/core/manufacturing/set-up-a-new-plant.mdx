@@ -48,7 +48,7 @@ Decide about **Lots** before you enter stock. An item's tracking and unit can't 
 
 ## 4. Bring in your data
 
-Most lists come in with a CSV file. Every import has a check first: it lists the problems by row and saves nothing until the file is right. Most import dialogs have **Download a template**, a file with the right columns to start from.
+Most lists come in with a CSV file. Every import has a check first: it lists the problems by row and saves nothing until the file is right. In the files for customers, suppliers' items, prices, stock, counts, bills of materials, routings and open orders, a decimal comma works too (`1,5`). A number like `1,234` could mean two things, so it is only read in a file split by semicolons; otherwise the check asks for a point. Most import dialogs have **Download a template**, a file with the right columns to start from.
 
 <Screenshot src="setup/item-import-check" alt="The Import items from CSV dialog with five pasted rows and the check result: Checked 5 rows, New: 4, and Row 5, unit: SHEETS was not found" caption="The check finds one row to fix before anything is imported" />
 

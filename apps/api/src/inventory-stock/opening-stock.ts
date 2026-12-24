@@ -72,7 +72,12 @@ export const COLUMNS = [
   { key: "kind", aliases: ["item_kind"] },
   { key: "site", aliases: ["site_code"] },
   { key: "location", aliases: ["bin", "location_code"] },
-  { key: "quantity", aliases: ["qty", "on_hand"], required: true },
+  {
+    key: "quantity",
+    decimal: true,
+    aliases: ["qty", "on_hand"],
+    required: true,
+  },
   { key: "unit", aliases: ["uom", "unit_code"] },
   {
     key: "lot",

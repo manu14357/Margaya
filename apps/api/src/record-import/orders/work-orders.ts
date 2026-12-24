@@ -54,6 +54,7 @@ export const WORK_ORDER_IMPORT_COLUMNS = [
   },
   {
     key: "quantity",
+    decimal: true,
     required: true,
     aliases: ["qty", "open_quantity", "quantity_open", "to_make"],
   },

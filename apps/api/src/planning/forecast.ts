@@ -23,6 +23,7 @@ import {
   unitTable,
 } from "../database/schema";
 import { readCsvTable } from "../external-import/csv-table";
+import { decimalPoint } from "../record-import/decimal-comma";
 import { linePromised } from "../sales-order/queries";
 import { escapeLikePattern } from "../search/like-pattern";
 import { assertQuantityFitsUnit } from "../unit/service";
@@ -412,14 +413,6 @@ export function parseWeek(value: string): string | null {
 }
 
 /**
- * A decimal comma becomes a point. Null for a comma and exactly three
- * digits: "1,000" is a thousand to some and one to others, so nobody's
- * thousand is quietly read as one.
- */
-export const parseImportQuantity = (text: string): string | null =>
-  /,\d{3}$/.test(text) ? null : text.replace(",", ".");
-
-/**
  * Reads `item, site, week, quantity` rows (site may be left out: the
  * default site). Nothing is saved while any row is wrong; each wrong row is
  * named by its line.
@@ -491,7 +484,7 @@ export async function importForecast(input: {
     const siteText = columns.one(row.cells, "site");
     const weekText = columns.one(row.cells, "week");
     const typed = columns.one(row.cells, "quantity").trim();
-    const quantityText = parseImportQuantity(typed);
+    const quantityText = decimalPoint(typed);
     const item = itemOf.get(itemText.toLowerCase());
     const siteId = siteText ? siteOf.get(siteText.toLowerCase()) : fallbackSite;
     const week = parseWeek(weekText);

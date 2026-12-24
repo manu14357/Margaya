@@ -61,12 +61,13 @@ export const SALES_ORDER_IMPORT_COLUMNS = [
   { key: "description", aliases: ["line_description"] },
   {
     key: "quantity",
+    decimal: true,
     required: true,
     aliases: ["qty", "open_quantity", "quantity_open"],
   },
   { key: "unit", aliases: ["uom"] },
-  { key: "unit_price", aliases: ["price"] },
-  { key: "discount_percent", aliases: ["discount"] },
+  { key: "unit_price", decimal: true, aliases: ["price"] },
+  { key: "discount_percent", decimal: true, aliases: ["discount"] },
   { key: "promised_date", aliases: ["due_date", "delivery_date"] },
   { key: "note", aliases: ["line_note"] },
 ] as const satisfies readonly ImportColumn<string>[];

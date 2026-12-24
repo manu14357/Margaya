@@ -10,10 +10,7 @@ import {
   type TreeItem,
 } from "../../../apps/api/src/planning/build";
 import type { BomLine, PlanRow } from "../../../apps/api/src/planning/engine";
-import {
-  parseImportQuantity,
-  parseWeek,
-} from "../../../apps/api/src/planning/forecast";
+import { parseWeek } from "../../../apps/api/src/planning/forecast";
 import {
   availableToPromise,
   stockDate,
@@ -317,17 +314,6 @@ describe("stockDate", () => {
 
   it("is null when the horizon never has enough", () => {
     expect(stockDate(weeks, 9, TODAY)).toBeNull();
-  });
-});
-
-describe("parseImportQuantity", () => {
-  it("refuses a comma with exactly three digits and reads other decimals", () => {
-    for (const text of ["1,000", "12,500", "1,234,567", "0,125"]) {
-      expect(parseImportQuantity(text)).toBeNull();
-    }
-    expect(parseImportQuantity("1000")).toBe("1000");
-    expect(parseImportQuantity("1,5")).toBe("1.5");
-    expect(parseImportQuantity("2.125")).toBe("2.125");
   });
 });
 

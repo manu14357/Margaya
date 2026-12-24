@@ -1607,6 +1607,32 @@ describe("CSV import into a draft", () => {
     ]);
   });
 
+  it("reads decimal commas of a file split by semicolons", async () => {
+    const s = await scene();
+    const top = await s.item("Frame");
+    const steel = await s.item("Steel", {
+      kind: "material",
+      supply: "buy",
+      unitId: s.units.kilogram.id,
+    });
+    const methodId = await s.draft(top.id);
+    const csv = `component;quantity;scrap_percent\n${steel.number};0,125;2,5`;
+    await s.ok(send(s, s.member, methodId, "lines", csv));
+    const [line] = (await s.ok(s.call(s.owner, "GET", `/method/${methodId}`)))
+      .lines;
+    expect([line.quantity, line.scrapPercent].map(Number)).toEqual([
+      0.125, 2.5,
+    ]);
+    // In a file split by commas it could be a thousand: said, not guessed.
+    const unclear = `component,quantity\n${steel.number},"1,234"`;
+    const report = await s.ok(
+      send(s, s.member, methodId, "lines", unclear, true),
+    );
+    expect(report.problems).toEqual([
+      expect.objectContaining({ column: "quantity", code: "not_number" }),
+    ]);
+  });
+
   it("refuses an import into a method that is not a draft", async () => {
     const s = await scene();
     const top = await s.item("Frame");

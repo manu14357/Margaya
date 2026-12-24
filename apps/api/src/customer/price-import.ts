@@ -28,8 +28,12 @@ import { MAX_PRICE_BREAKS } from "./types";
 export const PRICE_COLUMNS = [
   { key: "item", aliases: ["number", "item_number", "part"], required: true },
   { key: "revision", aliases: ["rev"] },
-  { key: "min_quantity", aliases: ["quantity", "from_quantity", "min_qty"] },
-  { key: "price", aliases: ["unit_price"], required: true },
+  {
+    key: "min_quantity",
+    decimal: true,
+    aliases: ["quantity", "from_quantity", "min_qty"],
+  },
+  { key: "price", decimal: true, aliases: ["unit_price"], required: true },
 ] as const satisfies readonly ImportColumn<string>[];
 type Key = (typeof PRICE_COLUMNS)[number]["key"];
 
