@@ -26,6 +26,7 @@ import {
   toItemQuantity,
 } from "../inventory/catalog";
 import type { LotQuantity } from "../lot/service";
+import { assertNotTooLarge } from "../unit/service";
 import type { Transaction } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 import {
@@ -54,6 +55,11 @@ export type LineInput = {
   /** As typed, in `unitId` or the item's own unit. */
   quantity: string;
   unitId?: string | null;
+  /**
+   * The difference to a counted quantity, in the item's own unit, not a typed
+   * number: half a piece on hand must be possible to correct.
+   */
+  workedOut?: boolean;
   /** Adjustments only. */
   direction?: "in" | "out" | null;
   /** Left out: the usual bin is chosen. Null: at the site, in no bin. */
@@ -330,6 +336,7 @@ export async function prepareLines(
           workspaceId,
           item,
           lots: line.lots,
+          workedOut: line.workedOut,
           mode:
             kind === "receipt" || (kind === "adjustment" && to)
               ? "new"
@@ -380,20 +387,28 @@ export async function itemQuantity(
   executor: Executor,
   workspaceId: string,
   item: StockItem,
-  input: { quantity: string; unitId?: string | null },
+  input: { quantity: string; unitId?: string | null; workedOut?: boolean },
 ) {
+  assertNotTooLarge(input.quantity);
   if (
     !fitsQuantityColumn(input.quantity) ||
     compareDecimal(input.quantity, "0") <= 0
   ) {
     throw bad("quantity: a number above zero");
   }
-  const quantity = await toItemQuantity(executor, {
-    workspaceId,
-    item,
-    quantity: input.quantity,
-    unitId: input.unitId,
-  });
+  const quantity = input.workedOut
+    ? {
+        quantity: roundDecimal(input.quantity),
+        enteredQuantity: null,
+        enteredUnitId: null,
+        conversionFactor: "1",
+      }
+    : await toItemQuantity(executor, {
+        workspaceId,
+        item,
+        quantity: input.quantity,
+        unitId: input.unitId,
+      });
   if (
     !fitsQuantityColumn(quantity.quantity) ||
     compareDecimal(quantity.quantity, "0") <= 0

@@ -46,6 +46,7 @@ import { createPurchaseOrder } from "../purchase-order/create";
 import { publishPurchasingChange } from "../purchasing/platform";
 import { recordEvent } from "../record-event";
 import { escapeLikePattern } from "../search/like-pattern";
+import { assertQuantityFitsItem } from "../unit/service";
 import {
   type PostingContext,
   type Transaction,
@@ -365,9 +366,10 @@ async function itemLabels(
       name: itemTable.name,
       tracking: itemTable.tracking,
       unitCode: unitTable.code,
+      unitDecimals: unitTable.decimals,
     })
     .from(itemTable)
-    .leftJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+    .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
     .where(
       and(
         eq(itemTable.workspaceId, workspaceId),
@@ -470,6 +472,10 @@ async function prepareLines(
         });
       }
       const item = items.get(receipt.itemId);
+      // All that is left may go back, also a part piece received long ago.
+      if (item && compareDecimal(quantity, left) !== 0) {
+        assertQuantityFitsItem(quantity, item);
+      }
       return {
         receiptLineId: receipt.id,
         purchaseOrderLineId: receipt.purchaseOrderLineId,
@@ -495,6 +501,7 @@ async function prepareLines(
         `${item.number}: batch and serial items go back from a receipt line`,
       );
     }
+    assertQuantityFitsItem(quantity, item);
     return {
       receiptLineId: null,
       purchaseOrderLineId: null,

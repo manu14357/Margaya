@@ -18,6 +18,7 @@ import {
 import type { LotQuantity } from "../lot/service";
 import { SALES_ORDER_RECORD_TYPE } from "../sales/types";
 import { unitsFromShipment, unshipUnits } from "../service-unit/service";
+import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingProblem } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 import {
@@ -112,6 +113,7 @@ export async function shipOrder(
           `lines.${index}.quantity`,
           { aboveZero: true },
         );
+        if (item) assertQuantityFitsItem(quantity, item);
         if (line.closedShortAt && !leaving.has(line.id)) {
           problems.push({
             code: "line_closed_short",
