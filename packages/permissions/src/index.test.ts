@@ -764,6 +764,11 @@ describe("role templates", () => {
     }
   });
 
+  it("may use AI as a member does, and never manage it", () => {
+    for (const template of roleTemplates)
+      expect(template.permissions.ai, template.key).toEqual(["use"]);
+  });
+
   it("lets only the sales template edit price lists", () => {
     const editors = roleTemplates
       .filter((template) =>

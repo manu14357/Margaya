@@ -9,7 +9,7 @@ Margaya's AI features are optional and **off by default**. Nothing changes for a
 2. A **workspace admin** turns AI on for the workspace (**Settings** > **Workspace** > **AI settings**).
 3. Each **project** keeps AI on, or turns it off under **Settings** > **Projects** > **Features**.
 
-People also need the **Use AI** permission (`ai:use`). Members, Admins and Owners have it by default; Viewers do not. **Manage AI** (`ai:manage`) lets Admins and Owners change the workspace's AI settings and see its usage. Both can be granted to custom roles under **Settings** > **Workspace** > **Roles**.
+People also need the **Use AI** permission (`ai:use`). Members, Admins and Owners have it by default, and so do new roles made from a [role template](/core/functional/who-can-do-what#start-from-a-role-template); Viewers do not. A role made from a template before this was added keeps what it has: turn **Use AI** on in it if its people should use AI. **Manage AI** (`ai:manage`) lets Admins and Owners change the workspace's AI settings and see its usage. Both can be granted to custom roles under **Settings** > **Workspace** > **Roles**.
 
 <Info>
 AI only ever sees what the person asking can see. It reads through the same permission checks as everything else: restricted projects stay hidden from people who aren't members, and projects with AI turned off are left out entirely.

@@ -725,6 +725,9 @@ const TEMPLATE_WORK = {
   training: ["read"],
   printing: ["read"],
   suggestion: ["create", "read"],
+  // As a Member has it. Nothing shows until the server, the workspace, the
+  // app and the project have AI on, and a shared device never gets it.
+  ai: ["use"],
 } satisfies PermissionStatements;
 
 /** Every action of the resource, as the vocabulary lists them. */
