@@ -228,11 +228,14 @@ export async function readMeter(
   const { workspaceId } = call;
   const unit = await loadServiceUnit(db, workspaceId, unitId);
   const hours = roundDecimal(input.hours, 1);
-  const lower =
-    unit.meterHours !== null && compareDecimal(hours, unit.meterHours) < 0;
-  if (lower && !input.correction) {
+  // The last reading, when the new one is below it.
+  const higher =
+    unit.meterHours !== null && compareDecimal(hours, unit.meterHours) < 0
+      ? roundDecimal(unit.meterHours, 1)
+      : null;
+  if (higher !== null && !input.correction) {
     throw new HTTPException(422, {
-      message: `The last reading was ${roundDecimal(unit.meterHours, 1)} hours. A new one can't be lower.`,
+      message: `The last reading was ${higher} hours. A new one can't be lower.`,
     });
   }
   const today = await workspaceToday(workspaceId);
@@ -252,7 +255,7 @@ export async function readMeter(
         updatedAt: new Date(),
       })
       .where(eq(serviceUnitTable.id, unit.id));
-    if (lower) {
+    if (higher !== null) {
       // The hours to the next service count from the counter as it is now.
       await tx
         .update(servicePlanTable)
@@ -267,7 +270,7 @@ export async function readMeter(
     await unitHistory(tx, call, unit.id, "meter_read", {
       hours,
       day: readOn,
-      ...(lower && { corrected: roundDecimal(unit.meterHours ?? "0", 1) }),
+      ...(higher !== null && { corrected: higher }),
     });
   });
   void publishServiceChange({
