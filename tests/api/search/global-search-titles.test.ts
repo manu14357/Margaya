@@ -16,6 +16,7 @@ vi.mock("../../../apps/api/src/database", () => {
 
 vi.mock("../../../apps/api/src/project/visibility", () => ({
   hiddenForCurrentRequest: async () => [],
+  hiddenTasksForCurrentRequest: async () => [],
   notHiddenProject: () => undefined,
 }));
 
@@ -69,6 +70,7 @@ describe("global search titles of comments and activities", () => {
       query: "looks",
       userId: "u1",
       type: "comments",
+      canReadTasks: true,
     });
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({
@@ -88,6 +90,7 @@ describe("global search titles of comments and activities", () => {
       query: "login",
       userId: "u1",
       type: "activities",
+      canReadTasks: true,
     });
     expect(results.map((result) => result.title)).toEqual([
       "Fix the login page",
@@ -105,6 +108,7 @@ describe("global search titles of comments and activities", () => {
       query: "web",
       userId: "u1",
       type: "activities",
+      canReadTasks: true,
     });
     expect(results[0]?.title).toBe("WEB-12");
   });

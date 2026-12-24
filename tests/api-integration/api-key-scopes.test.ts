@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAiGatewayState } from "../../apps/api/src/ai/gateway";
 import { setFakeResponder } from "../../apps/api/src/ai/provider/fake";
 import type { ChatRequest } from "../../apps/api/src/ai/types";
@@ -407,6 +407,82 @@ describe("scoped API keys", () => {
           ).toBe(200);
         }
       }
+    }
+  });
+
+  it("finds and opens for a custom key only what its areas cover", async () => {
+    const s = await seed();
+    const full = await createApiKey(s.user);
+    const comment = await call(
+      s.app,
+      "POST",
+      `/api/comment/${s.task.id}`,
+      full.headers,
+      { content: "Elsewhere again" },
+    );
+    expect(comment.status).toBe(200);
+    await db
+      .update(schema.projectTable)
+      .set({ name: "Elsewhere too" })
+      .where(eq(schema.projectTable.id, s.other.id));
+    const found = async (headers: Record<string, string>) => {
+      const response = await call(
+        s.app,
+        "GET",
+        `/api/search?workspaceId=${s.workspace.id}&q=Elsewhere`,
+        headers,
+      );
+      expect(response.status).toBe(200);
+      const { results } = (await response.json()) as {
+        results: { type: string }[];
+      };
+      return [...new Set(results.map(({ type }) => type))].sort();
+    };
+    const project = async (headers: Record<string, string>) =>
+      (await (
+        await call(s.app, "GET", `/api/project/${s.other.id}`, headers)
+      ).json()) as { tasks?: { title: string }[] };
+    const keyWith = async (areas: Record<string, "read">) =>
+      (
+        await createApiKey(
+          s.user,
+          encodeScope({ access: "custom", areas }) ?? undefined,
+        )
+      ).headers;
+
+    expect(await found(full.headers)).toEqual(
+      expect.arrayContaining(["comment", "project", "task"]),
+    );
+    expect(await found(await keyWith({ tool: "read" }))).toEqual([]);
+    expect(await found(await keyWith({ project: "read" }))).toEqual([
+      "project",
+    ]);
+    const tasks = await found(await keyWith({ task: "read" }));
+    expect(tasks).toEqual(expect.arrayContaining(["comment", "task"]));
+    expect(tasks).not.toContain("project");
+
+    expect((await project(full.headers)).tasks).toHaveLength(1);
+    expect((await project(await keyWith({ tool: "read" }))).tasks).toEqual([]);
+    expect((await project(await keyWith({ project: "read" }))).tasks).toEqual(
+      [],
+    );
+  });
+
+  it("counts and holds a scoped key's own account reads like any request", async () => {
+    vi.stubEnv("API_KEY_RATE_LIMIT_PER_MINUTE", "2");
+    resetRateLimitMemory();
+    try {
+      const s = await seed();
+      const key = await createApiKey(
+        s.user,
+        encodeScope({ access: "read" }) ?? undefined,
+      );
+      const who = async () =>
+        (await call(s.app, "GET", "/api/auth/get-session", key.headers)).status;
+      expect([await who(), await who(), await who()]).toEqual([200, 200, 429]);
+    } finally {
+      vi.unstubAllEnvs();
+      resetRateLimitMemory();
     }
   });
 

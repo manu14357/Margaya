@@ -11,6 +11,7 @@ import {
 import { searchPages } from "../../page/search-pages";
 import {
   hiddenForCurrentRequest,
+  hiddenTasksForCurrentRequest,
   notHiddenProject,
 } from "../../project/visibility";
 import { taskDetailActivitySummary } from "../../task-activity/search-summary";
@@ -56,6 +57,9 @@ type SearchParams = {
   workspaceId?: string;
   projectId?: string;
   limit?: number;
+  /** task:read, for tasks, comments and activities. */
+  canReadTasks?: boolean;
+  canReadProjects?: boolean;
   /** The caller holds page:read in the workspace; pages are left out otherwise. */
   canReadPages?: boolean;
   /** The caller holds whiteboard:read in the workspace. */
@@ -280,13 +284,18 @@ async function globalSearch(params: SearchParams): Promise<{
   const hidden = (
     await Promise.all(workspaceIds.map((id) => hiddenForCurrentRequest(id)))
   ).flat();
+  const hiddenTasks = (
+    await Promise.all(
+      workspaceIds.map((id) => hiddenTasksForCurrentRequest(id)),
+    )
+  ).flat();
   if (projectId && hidden.includes(projectId)) {
     return { results: [], totalCount: 0, searchQuery: query };
   }
 
   const scope: SourceScope = {
     workspaceIds,
-    hidden,
+    hidden: hiddenTasks,
     projectId,
     query: text,
     limit,
@@ -299,7 +308,7 @@ async function globalSearch(params: SearchParams): Promise<{
     notHiddenProject(projectTable.id, hidden),
   );
 
-  if (type === "all" || type === "tasks") {
+  if ((type === "all" || type === "tasks") && params.canReadTasks) {
     sections.push(
       (async () => {
         const [byKey, byText] = await Promise.all([
@@ -314,7 +323,7 @@ async function globalSearch(params: SearchParams): Promise<{
     );
   }
 
-  if (type === "all" || type === "projects") {
+  if ((type === "all" || type === "projects") && params.canReadProjects) {
     sections.push(
       (async () => {
         const { match, score } = computedScore(
@@ -397,11 +406,11 @@ async function globalSearch(params: SearchParams): Promise<{
     );
   }
 
-  if (type === "all" || type === "comments") {
+  if ((type === "all" || type === "comments") && params.canReadTasks) {
     sections.push(findComments(scope).then((rows) => rows.map(activityResult)));
   }
 
-  if (type === "all" || type === "activities") {
+  if ((type === "all" || type === "activities") && params.canReadTasks) {
     sections.push(
       findActivities(scope).then((rows) => rows.map(activityResult)),
     );
