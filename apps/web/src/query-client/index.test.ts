@@ -1,3 +1,4 @@
+import { MutationObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError } from "@/lib/http-error";
 import queryClient from "./index";
@@ -132,5 +133,25 @@ describe("retrying a failed load", () => {
       expect(retry(2, new HttpError(status, "later"))).toBe(false);
     }
     expect(retry(0, new Error("Failed to fetch"))).toBe(false);
+  });
+});
+
+describe("a mutation that starts", () => {
+  it("is shown as pending before the next click can arrive", async () => {
+    vi.useFakeTimers();
+    try {
+      const observer = new MutationObserver(queryClient, {
+        mutationFn: () => new Promise<void>(() => {}),
+      });
+      const seen: boolean[] = [];
+      const stop = observer.subscribe((result) => seen.push(result.isPending));
+      void observer.mutate();
+      // Microtasks only: no timer has run.
+      await Promise.resolve();
+      expect(seen).toContain(true);
+      stop();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

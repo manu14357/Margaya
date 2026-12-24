@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/react";
 import {
   MutationCache,
+  notifyManager,
   type Query,
   QueryCache,
   QueryClient,
@@ -109,6 +110,12 @@ async function recoverFromUnauthorized() {
     predicate: (query) => isUnauthorizedError(query.state.error),
   });
 }
+
+// By default TanStack tells components about a change in a timer, and a second
+// click can come before it: "Save" was still enabled, and saved twice. In a
+// microtask the pending state is drawn before the browser hands out the next
+// click.
+notifyManager.setScheduler(queueMicrotask);
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
