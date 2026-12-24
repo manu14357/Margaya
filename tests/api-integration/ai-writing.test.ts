@@ -149,6 +149,35 @@ describe("editor assist", () => {
     });
   });
 
+  it("asks for text to go on with, never for a remark, and calls people by name", async () => {
+    const s = await aiScene();
+    const page = await insertPage(s, s.web.project.id, "Notes", "Hello");
+    let system = "";
+    let sent = "";
+    setFakeResponder((request) => {
+      system = request.system.join("\n");
+      sent = JSON.stringify(request.messages);
+      return { text: "and so on." };
+    });
+    await okJson(
+      await post(s, s.mia, "/assist", {
+        workspaceId: s.workspaceId,
+        target: { kind: "page", id: page.id },
+        action: "continue",
+        text: "First the technician",
+      }),
+    );
+    expect(sent).toContain("First the technician");
+    expect(sent).toContain(
+      "finish the sentence or thought in general words that hold for any team",
+    );
+    expect(sent).toContain(
+      "never write about the passage, about missing information or to the writer",
+    );
+    // Every AI answer starts from the same base rules.
+    expect(system).toContain("never guess whether someone is a he or a she");
+  });
+
   it("translates into the named UI language and needs one", async () => {
     const s = await aiScene();
     const page = await insertPage(s, s.web.project.id, "Notes", "Hello");

@@ -365,6 +365,38 @@ describe("natural-language filters", () => {
     expect(s.prompts.at(-1)).not.toContain("Statuses (key status)");
   });
 
+  it("tells the model that before and after a day leave the day out", async () => {
+    const s = await aiScene();
+    let system = "";
+    let sent = "";
+    setFakeResponder((request) => {
+      system = request.system.join("\n");
+      sent = JSON.stringify(request.messages);
+      return {
+        text: JSON.stringify({
+          op: "and",
+          conditions: [
+            { key: "dueDate", operator: "onOrBefore", date: "2026-12-29" },
+          ],
+          unmatched: [],
+        }),
+      };
+    });
+    const result = await okJson<{ filters: { children: unknown[] } }>(
+      await post(s, s.mia, "/ai/filters/parse", {
+        workspaceId: s.workspaceId,
+        text: "due before 30 December 2026",
+      }),
+    );
+    expect(sent).toContain("due before 30 December 2026");
+    expect(system).toContain('"before 10 May" is onOrBefore 9 May');
+    expect(system).toContain('"after 10 May" is onOrAfter 11 May');
+    expect(system).toContain('"by 10 May" is onOrBefore 10 May');
+    expect(result.filters.children).toEqual([
+      { key: "dueDate", operator: "onOrBefore", date: "2026-12-29" },
+    ]);
+  });
+
   it("needs ai:use and AI on", async () => {
     const s = await aiScene();
     const body = { workspaceId: s.workspaceId, text: "my tasks" };
