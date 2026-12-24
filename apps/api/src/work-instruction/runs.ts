@@ -575,6 +575,8 @@ export async function startRun(input: {
           ? { operationId: target.id, lotId }
           : { taskId: target.id }),
         startedBy: input.userId,
+        // The clock its answers are timed by (doneAt).
+        startedAt: new Date(),
       })
       .returning({ id: workInstructionRunTable.id });
     if (!run) throw new Error("The run was not written");
