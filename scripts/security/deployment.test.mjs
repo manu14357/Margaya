@@ -138,7 +138,6 @@ test(
 for (const file of [
   "compose.yml",
   "compose.coolify.yml",
-  "README.md",
   "apps/docs/core/installation/docker-compose.mdx",
   "apps/site/lib/guides/self-host-project-management-docker.ts",
 ]) {
@@ -149,6 +148,17 @@ for (const file of [
     assert.match(text, /^ +uploads_data:/m);
   });
 }
+
+// The README hands out compose.yml, checked above, instead of a copy that
+// could drift from it.
+test("README.md installs from the compose.yml of this repository", () => {
+  const text = readFileSync(path.join(root, "README.md"), "utf8");
+  assert.match(
+    text,
+    /curl -fsSLo compose\.yml https:\/\/raw\.githubusercontent\.com\/manu14357\/Margaya\/main\/compose\.yml/,
+  );
+  assert.doesNotMatch(text, /^services:/m);
+});
 
 test("minimal Compose configuration uses matching DB defaults without a published DB port", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "margaya-compose-test-"));
