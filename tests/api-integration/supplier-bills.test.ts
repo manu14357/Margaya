@@ -148,6 +148,32 @@ describe("receipt price snapshot", () => {
 });
 
 describe("bill lifecycle", () => {
+  it("takes a supplier's bill number once, until that bill is void", async () => {
+    const s = await scene();
+    const lines = [{ description: "Rent", quantity: "1", unitPrice: "10" }];
+    const enter = (supplierReference: string) =>
+      s.createBill({ supplierReference, lines });
+    const both = await Promise.all([enter("R-1"), enter("r-1 ")]);
+    expect(both.map((res) => res.status).sort()).toEqual([200, 409]);
+    const first = both.find((res) => res.status === 200)?.json;
+    const other = (await enter("R-2")).json;
+    const renamed = await s.request(
+      s.owner,
+      "PATCH",
+      `${s.bills}/${other.id}`,
+      { supplierReference: "R-1" },
+    );
+    expect(renamed.status).toBe(409);
+    expect(renamed.text).toContain("was entered already");
+    // Saving a bill with its own reference is no clash.
+    await s.ok(s.owner, "PATCH", `${s.bills}/${other.id}`, {
+      supplierReference: "R-2",
+      notes: "Checked",
+    });
+    await s.step(first?.id, "void", { reason: "Wrong month" });
+    expect((await enter("R-1")).status).toBe(200);
+  });
+
   it("fills from receipts, matches, approves, is paid, cleared and voided", async () => {
     const s = await scene();
     const order = await s.released();

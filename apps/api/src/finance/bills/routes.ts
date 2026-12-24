@@ -277,7 +277,7 @@ const createBillRoute = createRoute({
     403: denied("supplier_bill:create"),
     404: errorResponse("Supplier, order, bill or return not found"),
     409: errorResponse(
-      "The bill to credit is not approved, or the return was not shipped",
+      "The bill to credit is not approved, the return was not shipped, or the supplier's reference is on another bill that is not void",
     ),
   },
 });

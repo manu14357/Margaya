@@ -874,6 +874,37 @@ async function billToCredit(
   return bill;
 }
 
+/**
+ * The same paper entered twice would be paid twice, and a bill of typed-in
+ * lines has no receipt to be matched with. A void one frees its reference.
+ */
+async function assertNewReference(
+  tx: Transaction,
+  bill: Pick<BillRow, "workspaceId" | "supplierId" | "kind"> & { id?: string },
+  reference: string | null,
+) {
+  if (!reference) return;
+  const [same] = await tx
+    .select({ id: supplierBillTable.id })
+    .from(supplierBillTable)
+    .where(
+      and(
+        eq(supplierBillTable.workspaceId, bill.workspaceId),
+        eq(supplierBillTable.supplierId, bill.supplierId),
+        eq(supplierBillTable.kind, bill.kind),
+        ne(supplierBillTable.status, "void"),
+        sql`lower(${supplierBillTable.supplierReference}) = ${reference.toLowerCase()}`,
+        bill.id ? ne(supplierBillTable.id, bill.id) : undefined,
+      ),
+    )
+    .limit(1);
+  if (same) {
+    conflict(
+      `This supplier's ${bill.kind === "credit" ? "credit" : "bill"} ${reference} was entered already. Void that one first, or correct the reference.`,
+    );
+  }
+}
+
 export async function createBill(
   caller: BillCaller,
   input: {
@@ -943,6 +974,12 @@ export async function createBill(
           ? SUPPLIER_CREDIT_SEQUENCE
           : SUPPLIER_BILL_RECORD_TYPE,
     });
+    // After the number: two people entering the same paper take turns there.
+    await assertNewReference(
+      tx,
+      { workspaceId: caller.workspaceId, supplierId: input.supplierId, kind },
+      trimmed(input.supplierReference, 120),
+    );
     const [row] = await tx
       .insert(supplierBillTable)
       .values({
@@ -1009,6 +1046,13 @@ export async function updateBill(
           : null;
     if (dueDate && dueDate < billDate)
       bad("dueDate: on or after the bill date");
+    if (patch.supplierReference !== undefined) {
+      await assertNewReference(
+        tx,
+        current,
+        trimmed(patch.supplierReference, 120),
+      );
+    }
     const set: Partial<BillRow> = {
       billDate,
       dueDate,
