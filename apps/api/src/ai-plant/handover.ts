@@ -40,6 +40,7 @@ import { isWorkspaceAppEnabled } from "../workspace-app/gate";
 import type { PlantReader } from "./ask";
 import { explainFacts, type FactInput } from "./facts";
 import { nameScrubber } from "./names";
+import { duration } from "./numbers";
 
 // What the next shift needs to know, from what the floor recorded: pieces,
 // stops, machines down, NCRs and material asked for. Who recorded something
@@ -360,7 +361,7 @@ export async function handoverFacts(
       },
       record: order(row),
       projectId: row.projectId,
-      text: `Work stopped at ${row.workCenter ?? row.operation} (${row.operation}, work order ${row.order}) for ${minutes} minutes in the period, ${open ? "still stopped at the end" : "running again"}. Reason: ${row.reason ?? "not given"}.${note ? ` Note: ${note}` : ""}`,
+      text: `Work stopped at ${row.workCenter ?? row.operation} (${row.operation}, work order ${row.order}) for ${duration(minutes)} in the period, ${open ? "still stopped at the end" : "running again"}. Reason: ${row.reason ?? "not given"}.${note ? ` Note: ${note}` : ""}`,
     });
   }
 
