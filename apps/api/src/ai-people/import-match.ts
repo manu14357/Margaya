@@ -208,7 +208,7 @@ export function matchByCode(
 
 export const MATCH_INSTRUCTIONS = `You match the columns of a spreadsheet to the columns an import takes.
 The user message lists the import's free columns and the file's columns that are still open, each with a reference (C1, C2, …), its header and what it holds. Headers can be in any language or be abbreviations.
-- For each file column answer with the import column it means, or null when none fits. Each import column at most once.
+- For each file column answer with its reference in "column" (C1, not the header) and the import column it means in "target", or null when none fits. Each import column at most once.
 - "sure": true only when header and contents both point to it. Two likely choices, or a guess from the contents alone: false.
 - Never match because something is left over: null is a good answer.`;
 
@@ -248,6 +248,24 @@ export function matchMessage(
   return `The import's free columns:\n${wrapUntrusted({ source: "import columns", text: targets.join("\n"), maxChars: 12_000 })}\n\nThe file's open columns:\n${wrapUntrusted({ source: "file columns", text: columns.join("\n"), maxChars: 24_000 })}`;
 }
 
+/**
+ * What an answer names: its reference, or, as models do now and then, the
+ * text itself when only one entry has it.
+ */
+function named<T>(
+  refs: ReadonlyMap<string, T>,
+  raw: string,
+  textOf: (entry: T) => string | undefined,
+): T | undefined {
+  const ref = refs.get(raw.trim().toUpperCase());
+  if (ref !== undefined) return ref;
+  const text = token(raw);
+  const same = [...refs.values()].filter(
+    (entry) => text && token(textOf(entry) ?? "") === text,
+  );
+  return same.length === 1 ? same[0] : undefined;
+}
+
 /** Adds the model's matches; only free columns, each once. */
 export function applyMatches(
   value: unknown,
@@ -259,7 +277,7 @@ export function applyMatches(
   const left = new Set(free);
   const found = new Map<number, { target: string; sure: boolean }>();
   for (const one of answer.matches) {
-    const index = refs.get(one.column.trim().toUpperCase());
+    const index = named(refs, one.column, (at) => matches[at]?.header);
     if (index === undefined || !one.target || found.has(index)) continue;
     const target = token(one.target);
     if (!left.delete(target)) continue;
@@ -310,7 +328,7 @@ export function matchValues(
 
 export const VALUE_INSTRUCTIONS = `You translate the words of a spreadsheet into the fixed choices an import takes.
 The user message lists the import's columns with their choices, then the file's words, each with a reference (V1, V2, …) and its column. Words can be in any language, codes or abbreviations.
-- For each word answer with one of its column's choices, exactly as written, or null when none fits.
+- For each word answer with its reference in "value" (V1, not the word) and one of its column's choices in "choice", exactly as written, or null when none fits.
 - "sure": false when the word could mean another choice too, or is a code you only guess.`;
 
 const valueSchema = z.object({
@@ -334,7 +352,10 @@ export function valueMessage(
   const used = new Set(open.map(({ match }) => match.target));
   const columns = targets
     .filter((target) => used.has(target.key))
-    .map((target) => `- ${target.key}: ${choicesOf(target).join(" | ")}`);
+    .map(
+      (target) =>
+        `- ${target.key}${target.hint ? ` (${target.hint})` : ""}: ${choicesOf(target).join(" | ")}`,
+    );
   const words = open.map(
     ({ ref, match }) =>
       `${ref} ${match.target}: ${JSON.stringify(match.from.slice(0, 60))}`,
@@ -352,7 +373,7 @@ export function applyValues(
   const choices = new Map(targets.map((one) => [one.key, choicesOf(one)]));
   const found = new Map<ValueMatch, { to: string; sure: boolean }>();
   for (const one of answer.values) {
-    const match = refs.get(one.value.trim().toUpperCase());
+    const match = named(refs, one.value, (entry) => entry.from);
     if (!match || !one.choice || found.has(match)) continue;
     const to = token(one.choice);
     if (!choices.get(match.target)?.includes(to)) continue;
