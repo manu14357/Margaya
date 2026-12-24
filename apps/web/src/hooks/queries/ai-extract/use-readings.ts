@@ -14,6 +14,8 @@ export const readingKeys = {
     ["document-readings", workspaceId, "list"] as const,
   one: (workspaceId: string, readingId: string) =>
     ["document-readings", workspaceId, readingId] as const,
+  progress: (workspaceId: string, readingId: string) =>
+    ["document-readings", workspaceId, readingId, "progress"] as const,
   match: (workspaceId: string, readingId: string, input: MatchInput) =>
     ["document-readings", workspaceId, readingId, "match", input] as const,
   page: (workspaceId: string, readingId: string, page: number) =>
@@ -29,12 +31,38 @@ export function useUnfinishedReadings(workspaceId: string, enabled = true) {
   });
 }
 
+/** How often a document that is being read is asked how far it is. */
+const PROGRESS_MS = 2000;
+
 export function useReading(workspaceId: string, readingId: string) {
   return useQuery({
     queryKey: readingKeys.one(workspaceId, readingId),
     queryFn: () => getReading(workspaceId, readingId),
     retry: false,
+    // Being read since before this page opened: look until it is done.
+    refetchInterval: ({ state }) =>
+      state.data?.progress ? PROGRESS_MS : false,
   });
+}
+
+/**
+ * The parts read so far. Kept apart from the document itself, so a late
+ * answer never puts an unread document over the finished one.
+ */
+export function useReadingProgress(
+  workspaceId: string,
+  readingId: string | null,
+) {
+  const { data } = useQuery({
+    queryKey: readingKeys.progress(workspaceId, readingId ?? ""),
+    queryFn: async () =>
+      (await getReading(workspaceId, readingId ?? "")).progress,
+    enabled: readingId !== null,
+    refetchInterval: PROGRESS_MS,
+    gcTime: 0,
+    retry: false,
+  });
+  return data ?? null;
 }
 
 /**

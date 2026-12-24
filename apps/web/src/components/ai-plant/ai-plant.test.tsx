@@ -207,7 +207,14 @@ describe("Explain", () => {
       .mockRejectedValueOnce(
         new HttpError(402, JSON.stringify({ code: "AI_BUDGET_EXCEEDED" })),
       )
-      .mockRejectedValueOnce(new HttpError(409, "This shift has not started"));
+      .mockRejectedValueOnce(new HttpError(409, "This shift has not started"))
+      // Switched off for the workspace while the page stayed open.
+      .mockRejectedValueOnce(
+        new HttpError(
+          403,
+          JSON.stringify({ code: "APP_DISABLED", appKey: "maintenance" }),
+        ),
+      );
     show(explain(run));
     press("Explain");
     expect(await screen.findByText("Nothing here")).toBeTruthy();
@@ -217,6 +224,8 @@ describe("Explain", () => {
     ).toBeTruthy();
     press("ai:writing.preview.retry");
     expect(await screen.findByText("This shift has not started")).toBeTruthy();
+    press("ai:writing.preview.retry");
+    expect(await screen.findByText("ai:errors.APP_DISABLED")).toBeTruthy();
   });
 
   it("ends the question when it is closed or left", async () => {

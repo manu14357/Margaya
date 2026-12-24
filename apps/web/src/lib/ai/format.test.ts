@@ -21,6 +21,10 @@ describe("AI formatting", () => {
       "ai:errors.unknown",
     );
     expect(aiErrorKey({ code: "AI_REFUSED" })).toBe("ai:errors.AI_REFUSED");
+    // The module was switched off while its page stayed open.
+    expect(
+      aiErrorKey(new HttpError(403, JSON.stringify({ code: "APP_DISABLED" }))),
+    ).toBe("ai:errors.APP_DISABLED");
   });
 
   it("converts dollars and micro-dollars", () => {

@@ -10,6 +10,8 @@ export const AI_ERROR_CODES = [
   "AI_RATE_LIMITED",
   "AI_REFUSED",
   "AI_PROVIDER_ERROR",
+  // Not an AI refusal: the module was switched off while its page was open.
+  "APP_DISABLED",
 ] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];
 
