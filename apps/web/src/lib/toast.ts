@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { toastManager } from "@/components/ui/toast";
+import { plainFieldMessage } from "./field-message";
 
 type ToastVariant = "success" | "error" | "info" | "warning";
 
@@ -44,7 +45,7 @@ export function readableError(title: string): string {
       return title;
     }
   }
-  return title;
+  return plainFieldMessage(title);
 }
 
 function addToast(

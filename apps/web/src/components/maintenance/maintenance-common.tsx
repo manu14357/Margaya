@@ -55,6 +55,7 @@ import type {
   ProcessType,
 } from "@/fetchers/maintenance/maintenance";
 import { cn } from "@/lib/cn";
+import { plainFieldMessage } from "@/lib/field-message";
 import { HttpError } from "@/lib/http-error";
 
 /** Static i18n labels for the app's enums. */
@@ -264,7 +265,7 @@ export function EmptyState({
 /** The server's message for expected failures (400/409 text), else `fallback`. */
 export function errorText(caught: unknown, fallback: string) {
   return caught instanceof HttpError && caught.message && caught.status < 500
-    ? caught.message
+    ? plainFieldMessage(caught.message)
     : fallback;
 }
 
@@ -542,7 +543,7 @@ export function MetaLine({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 overflow-x-clip text-muted-foreground text-xs",
+        "inline-flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 overflow-x-clip wrap-anywhere text-muted-foreground text-xs",
         className,
       )}
     >
@@ -678,7 +679,7 @@ export function PropertyRow({
   return (
     <div className="grid min-h-9 grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-3 py-0.5 pointer-coarse:min-h-11">
       <dt className="min-w-0 text-muted-foreground text-xs">{label}</dt>
-      <dd className="flex min-w-0 flex-wrap items-center gap-1.5 break-words text-sm">
+      <dd className="flex min-w-0 flex-wrap items-center gap-1.5 wrap-anywhere text-sm">
         {children}
       </dd>
     </div>

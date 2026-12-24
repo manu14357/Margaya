@@ -10,6 +10,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { plainFieldMessage } from "@/lib/field-message";
 import { formatDateMedium, formatDateShort } from "@/lib/format";
 import { HttpError } from "@/lib/http-error";
 import { typedDecimal } from "@/lib/typed-decimal";
@@ -114,9 +115,10 @@ export function errorText(error: unknown, fallback: string): string {
     // JSON bodies (preflight answers) carry a message field.
     try {
       const body = JSON.parse(error.message) as { message?: unknown };
-      if (typeof body.message === "string" && body.message) return body.message;
+      if (typeof body.message === "string" && body.message)
+        return plainFieldMessage(body.message);
     } catch {
-      return error.message;
+      return plainFieldMessage(error.message);
     }
   }
   return fallback;

@@ -36,5 +36,6 @@ describe("toast.error", () => {
     expect(shown("Enter a name").title).toBe("Enter a name");
     expect(shown('{"message":"Enter a name"}').title).toBe("Enter a name");
     expect(shown("{name} is taken").title).toBe("{name} is taken");
+    expect(shown("unitPrice: a number").title).toBe("Unit price: a number");
   });
 });
