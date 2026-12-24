@@ -113,22 +113,20 @@ export default function CollectionScreen({
   const notFound =
     query.error instanceof HttpError && query.error.status === 404;
 
+  const onError = (error: Error) =>
+    toast.error(pageErrorMessage(error) ?? t("pages:collections.saveError"));
+
   const removePage = (pageId: string) => {
     if (!collection) return;
     update.mutate(
       { collectionId, json: withoutPage(collection, pageId) },
-      {
-        onError: (error) =>
-          toast.error(
-            pageErrorMessage(error) ?? t("pages:collections.saveError"),
-          ),
-      },
+      { onError },
     );
   };
 
   const restoreAll = () => {
     if (!collection) return;
-    update.mutate({ collectionId, json: { excludedPageIds: [] } });
+    update.mutate({ collectionId, json: { excludedPageIds: [] } }, { onError });
   };
 
   const renderBody = () => {
