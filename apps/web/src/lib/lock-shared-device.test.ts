@@ -58,6 +58,23 @@ it("still has to lock after a reload, until somebody unlocks", async () => {
   expect(window.localStorage.getItem(PENDING)).toBeNull();
 });
 
+it.each([400, 403, 404, 409, 429, 500])(
+  "keeps the cover and tries again after a %i",
+  async (status) => {
+    m.signOut.mockResolvedValueOnce({ data: null, error: { status } });
+    m.signOut.mockResolvedValue({ data: { success: true }, error: null });
+    const { isLockWaiting, lockSharedDevice } = await import(
+      "./lock-shared-device"
+    );
+    const locked = lockSharedDevice();
+    await vi.waitFor(() => expect(isLockWaiting()).toBe(true));
+    expect(replace).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("online"));
+    await locked;
+    expect(replace).toHaveBeenCalledTimes(1);
+  },
+);
+
 it("takes a session the server no longer knows as ended", async () => {
   m.signOut.mockResolvedValue({ data: null, error: { status: 401 } });
   const { lockSharedDevice } = await import("./lock-shared-device");

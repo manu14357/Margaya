@@ -53,9 +53,9 @@ async function endedSession(): Promise<boolean> {
     const result = await authClient.signOut({
       fetchOptions: { disableSignal: true },
     });
-    const status = result?.error?.status;
-    // Refused because it is over already is over too.
-    return !result?.error || (Boolean(status) && Number(status) < 500);
+    // Refused because there is no session any more is over too. Any other
+    // refusal (too many tries, for one) leaves the person signed in.
+    return !result?.error || result.error.status === 401;
   } catch {
     return false;
   }
