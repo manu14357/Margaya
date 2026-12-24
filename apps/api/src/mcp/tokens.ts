@@ -524,21 +524,22 @@ export async function runMcpOauthCleanup(): Promise<{
   tokens: number;
   grants: number;
 }> {
+  // ARRAY(...) picks each batch once (see sweepExpired in oauth-store.ts).
   const tokens = await db.execute(sql`
-    DELETE FROM ${mcpOauthTokenTable} WHERE id IN (
+    DELETE FROM ${mcpOauthTokenTable} WHERE id = ANY(ARRAY(
       SELECT id FROM ${mcpOauthTokenTable}
       WHERE expires_at <= now()
       ORDER BY expires_at LIMIT ${CLEANUP_BATCH}
       FOR UPDATE SKIP LOCKED
-    )
+    ))
   `);
   const grants = await db.execute(sql`
-    DELETE FROM ${mcpOauthGrantTable} WHERE id IN (
+    DELETE FROM ${mcpOauthGrantTable} WHERE id = ANY(ARRAY(
       SELECT id FROM ${mcpOauthGrantTable}
       WHERE NOT (${grantInUse})
       LIMIT ${CLEANUP_BATCH}
       FOR UPDATE SKIP LOCKED
-    )
+    ))
   `);
   await db
     .delete(sessionTable)
