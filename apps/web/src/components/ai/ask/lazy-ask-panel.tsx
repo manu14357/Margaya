@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { onSignOut } from "@/lib/sign-out";
+import { clearAllBuilds } from "./ask-build-store";
 import { clearAllAskHistory } from "./ask-history";
 import { useAskPanel } from "./ask-store";
 
@@ -16,11 +17,14 @@ export default function LazyAskPanel() {
   const [mounted, setMounted] = useState(wanted);
   if (wanted && !mounted) setMounted(true);
 
-  // The panel clears this browser's saved conversations on sign-out; until
-  // it has loaded, this does.
+  // The panel clears this browser's saved conversations and the Build plans
+  // kept for the tab on sign-out; until it has loaded, this does.
   useEffect(() => {
     if (mounted) return;
-    return onSignOut(clearAllAskHistory);
+    return onSignOut(() => {
+      clearAllAskHistory();
+      clearAllBuilds();
+    });
   }, [mounted]);
 
   if (!mounted) return null;
