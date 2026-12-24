@@ -228,6 +228,8 @@ For goods-in lots, the decision settles the receipt line:
 
 A final inspection lot is accepted or rejected as a whole, so it has no **Accept only part of the lot**. When only some of the goods are bad, reject the lot. Someone with **Hold lots** (`lot:hold`) then opens each good batch or serial number and selects **Accept again**. When a batch is only partly good, [split off the good part](/core/manufacturing/lots#split-and-merge) first and accept that.
 
+Closing an order while its final inspection is open asks first. The goods still wait for the decision after that: the order's page says so and links to the lot, and the lot shows how the order stands.
+
 After a rejection or a partial acceptance, select **Open NCR** to record it as a nonconformance. The NCR links to the lot and its work order. Its severity is **Critical** when a critical characteristic failed, and **Major** otherwise. For a partial acceptance, the NCR's quantity is the rejected part.
 
 **Download report** makes a PDF with the lot, its characteristics, every reading and its signatures.
