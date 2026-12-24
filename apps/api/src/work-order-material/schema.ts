@@ -1,6 +1,6 @@
 import { WORK_ORDER_CONSUME_MODES } from "../database/schema";
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 
 const MAX_LINES = 200;
@@ -17,12 +17,9 @@ const percent = z
   .string()
   .regex(/^\d{1,2}(\.\d{1,3})?$/, { message: "0 to 99.999" })
   .openapi({ description: "0 up to 99.999, as text." });
-const day = z
-  .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" })
-  .openapi({
-    description: "A calendar date, YYYY-MM-DD. Today when left out.",
-  });
+const day = z.string().refine(isInputDay, INPUT_DAY_MESSAGE).openapi({
+  description: "A calendar date, YYYY-MM-DD. Today when left out.",
+});
 const note = z.string().trim().max(500).nullable();
 const idempotencyKey = z.string().min(8).max(200).openapi({
   description:

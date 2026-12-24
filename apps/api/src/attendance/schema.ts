@@ -1,11 +1,11 @@
 import { z } from "../openapi";
 import { isMonday } from "../time-week/week";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { MAX_ATTENDANCE_NOTE, MAX_BULK_ENTRIES } from "./types";
 
 const day = z
   .string()
-  .refine(isValidDateString, "Expected a date, YYYY-MM-DD")
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ format: "date", example: "2026-01-31" });
 const instant = z.iso
   .datetime({ offset: true })

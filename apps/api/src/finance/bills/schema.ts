@@ -5,7 +5,7 @@ import {
 } from "../../database/schema";
 import { z } from "../../openapi";
 import { signatureBodySchema } from "../../signature/schema";
-import { isValidDateString } from "../../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../../utils/calendar-date";
 
 // Request schemas of the supplier bill routes.
 
@@ -14,7 +14,7 @@ const decimal = z.string().trim().min(1).max(40).openapi({
 });
 const day = z
   .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" })
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const id = z.string().min(1).max(64);
 

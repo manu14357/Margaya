@@ -22,6 +22,22 @@ describe("requestIssueMessage", () => {
     expect(message(z.string(), undefined)).toBe("is missing");
   });
 
+  it("names the kind of value a field wants", () => {
+    expect(message(z.number().int(), 1.5)).toBe("must be a whole number");
+    expect(message(z.number(), "3")).toBe("must be a number");
+    expect(message(z.string(), null)).toBe("can't be empty");
+    expect(message(z.string(), 3)).toBe("must be text");
+    expect(message(z.enum(["add", "set"]), "x")).toBe(
+      "must be one of: add, set",
+    );
+    expect(message(z.string().regex(/^[a-z]+$/), "A 1")).toBe(
+      "isn't written the right way",
+    );
+    expect(message(z.iso.date(), "2026-02-30")).toBe(
+      "Use a date like 2026-12-31",
+    );
+  });
+
   it("keeps a schema's own message and any other", () => {
     expect(message(z.string().min(1, "Name the site"), "")).toBe(
       "Name the site",

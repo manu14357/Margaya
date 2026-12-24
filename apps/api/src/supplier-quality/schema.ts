@@ -1,9 +1,13 @@
 import { SCAR_SECTIONS } from "../database/schema";
 import { z } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { SCAR_TEXT_MAX } from "./types";
 
 const id = z.string().min(1).max(64);
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE);
 
 export const workspaceIdParam = z.object({ workspaceId: id });
 export const scarParam = z.object({ scarId: id });

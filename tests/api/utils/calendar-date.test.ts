@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   daySpan,
+  isInputDay,
   isValidDateString,
   listDays,
   shiftDate,
@@ -48,6 +49,19 @@ describe("isValidDateString", () => {
     "",
   ])("rejects %s", (value) => {
     expect(isValidDateString(value)).toBe(false);
+  });
+});
+
+describe("isInputDay", () => {
+  it("wants a real day from 1900 on", () => {
+    expect(isInputDay("2026-12-31")).toBe(true);
+    expect(isInputDay("1900-01-01")).toBe(true);
+    expect(isInputDay("9999-12-31")).toBe(true);
+    expect(isInputDay("2026-02-30")).toBe(false);
+    // "26" typed as a year.
+    expect(isInputDay("0026-05-01")).toBe(false);
+    expect(isInputDay("1899-12-31")).toBe(false);
+    expect(isInputDay("")).toBe(false);
   });
 });
 

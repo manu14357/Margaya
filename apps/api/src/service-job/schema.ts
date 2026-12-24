@@ -7,7 +7,7 @@ import {
   SERVICE_WORK_SITES,
 } from "../database/schema";
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
@@ -30,7 +30,7 @@ const decimal = z
   .openapi({ description: "A decimal number as text, for example 12.5." });
 const day = z
   .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" })
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const text = z.string().trim().max(MAX_TEXT).nullable().optional();
 const notes = z.string().max(MAX_NOTES).nullable().optional();

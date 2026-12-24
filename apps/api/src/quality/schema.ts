@@ -1,6 +1,7 @@
 import { z } from "../openapi";
 import { signatureBodySchema } from "../signature/schema";
 import { MAX_APPROVERS } from "../task-approval/state";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting/preflight";
 import {
   ACTION_KINDS,
@@ -300,7 +301,8 @@ export const reopenIssueBody = z
 
 const isoDate = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .optional();
 
 export const dashboardQuery = z.object({
@@ -583,7 +585,8 @@ const gaugeStudyFields = {
   }),
   studiedOn: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "A day as YYYY-MM-DD" })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+    .refine(isInputDay, INPUT_DAY_MESSAGE)
     .openapi({ description: "The day of the study; today by default." }),
   operators: operatorNames,
   partCount: z.number().int().min(MSA_LIMITS.parts[0]).max(MSA_LIMITS.parts[1]),

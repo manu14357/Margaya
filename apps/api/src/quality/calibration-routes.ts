@@ -7,6 +7,7 @@ import {
   responseTimestamp,
   z,
 } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { listWorkspaceCalibrations } from "./gauges";
@@ -24,7 +25,8 @@ type Variables = BaseVariables & { workspaceId: string };
 
 const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, { message: "A day as YYYY-MM-DD" });
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE);
 
 export const listWorkspaceCalibrationsQuery = z.object({
   from: day.optional().openapi({ description: "From this day (UTC)." }),

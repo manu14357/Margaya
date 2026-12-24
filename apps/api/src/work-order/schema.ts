@@ -7,7 +7,7 @@ import {
   WORK_ORDER_STATUSES,
 } from "../database/schema";
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   DEFAULT_LIST_LIMIT,
@@ -35,7 +35,7 @@ const signedDecimal = z
   .regex(/^-?\d{1,12}(\.\d{1,6})?$/, "A decimal number");
 const day = z
   .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" })
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const text = z.string().trim().max(MAX_TEXT).nullable().optional();
 const notes = z.string().max(MAX_NOTES).nullable().optional();

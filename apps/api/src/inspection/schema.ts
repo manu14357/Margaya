@@ -1,4 +1,5 @@
 import { z } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting/preflight";
 import {
   INSPECTION_FOLLOW_UP_MODES,
@@ -285,7 +286,8 @@ export const recordRunBody = z
 
 const isoDate = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .optional();
 
 export const listRunsQuery = z.object({

@@ -4,6 +4,7 @@ import {
   RISK_TARGET_TYPES,
 } from "../database/schema";
 import { z } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 
 const id = (description: string) => z.string().min(1).openapi({ description });
 
@@ -16,7 +17,8 @@ export const fmeaRowParam = fmeaIdParam.extend({ rowId: id("The row's id.") });
 
 const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({
     description: "A calendar day, YYYY-MM-DD.",
     example: "2027-03-31",

@@ -1,9 +1,32 @@
 import type { z } from "zod";
+import { INPUT_DAY_MESSAGE } from "./calendar-date";
 
 type Issue = z.core.$ZodIssue;
 
 /** Zod's own wording ("Too small: expected string to have >=1 characters"). */
-const LIBRARY_WORDING = /^(?:Too small|Too big|Invalid input): expected /u;
+const LIBRARY_WORDING =
+  /^(?:(?:Too small|Too big|Invalid input): expected |Invalid string: must match pattern |Invalid ISO date$|Invalid option: expected )/u;
+
+function wrongType(issue: Issue): string | null {
+  if (issue.code !== "invalid_type") return null;
+  if (issue.message.endsWith("undefined")) return "is missing";
+  if (issue.message.endsWith("received null")) return "can't be empty";
+  const expected: string = issue.expected;
+  if (expected === "int") return "must be a whole number";
+  if (expected === "number") return "must be a number";
+  if (expected === "string") return "must be text";
+  return null;
+}
+
+function wrongFormat(issue: Issue): string | null {
+  if (issue.code === "invalid_value") {
+    return `must be one of: ${issue.values.map(String).join(", ")}`;
+  }
+  if (issue.code !== "invalid_format") return null;
+  return issue.format === "date"
+    ? INPUT_DAY_MESSAGE
+    : "isn't written the right way";
+}
 
 function limit(issue: Issue): string | null {
   if (issue.code !== "too_small" && issue.code !== "too_big") return null;
@@ -34,8 +57,7 @@ function limit(issue: Issue): string | null {
  */
 export function requestIssueMessage(issue: Issue): string {
   if (!LIBRARY_WORDING.test(issue.message)) return issue.message;
-  if (issue.code === "invalid_type" && issue.message.endsWith("undefined")) {
-    return "is missing";
-  }
-  return limit(issue) ?? issue.message;
+  return (
+    wrongType(issue) ?? wrongFormat(issue) ?? limit(issue) ?? issue.message
+  );
 }

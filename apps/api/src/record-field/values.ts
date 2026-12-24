@@ -4,7 +4,7 @@ import {
   parseListValue,
   readListInput,
 } from "../custom-field/field-types";
-import { isValidDateString } from "../utils/calendar-date";
+import { isInputDay } from "../utils/calendar-date";
 
 // Custom fields on app records: the types (a subset of the task custom
 // field types, stored the same way: one text value, lists as a JSON array)
@@ -59,7 +59,7 @@ export function normalizeFieldValue(
         : { ok: false, error: "not a number" };
     }
     case "date":
-      return isValidDateString(value)
+      return isInputDay(value)
         ? { ok: true, value }
         : { ok: false, error: "not a date (YYYY-MM-DD)" };
     case "boolean":
