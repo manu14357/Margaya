@@ -1,6 +1,7 @@
 import { compareDecimal, isDecimalString, roundDecimal } from "@margaya/apps";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { isKnownCurrency } from "../costing/money";
 import db from "../database";
 import {
   customerTable,
@@ -128,6 +129,10 @@ function checkedNumber(value: string, field: string, max?: string) {
     bad(`${field}: zero or more, as a decimal number`);
   }
   const rounded = roundDecimal(value, 6);
+  // Refused, not rounded: a tiny price would be saved as 0.
+  if (compareDecimal(rounded, value, 40) !== 0) {
+    bad(`${field}: at most 6 decimal places`);
+  }
   if (max && compareDecimal(rounded, max) > 0) bad(`${field}: at most ${max}`);
   if (compareDecimal(rounded, "1000000000000") >= 0) bad(`${field}: too large`);
   return rounded;
@@ -208,8 +213,8 @@ function normalized(merged: Required<PricingRuleInput>) {
     if (!merged.unitPrice) bad("unitPrice: a price rule needs a price");
     unitPrice = checkedNumber(merged.unitPrice, "unitPrice");
     currency = text(merged.currency)?.toUpperCase() ?? null;
-    if (!currency || !/^[A-Z]{3}$/.test(currency)) {
-      bad("currency: a 3-letter code");
+    if (!currency || !isKnownCurrency(currency)) {
+      bad("currency: not a currency code");
     }
   } else if (kind === "discount") {
     if (!merged.discountPercent) {

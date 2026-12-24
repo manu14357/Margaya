@@ -27,6 +27,7 @@ import {
   writeSelfApproval,
 } from "../../approval-policy/self-approval";
 import { exchangeRateOn } from "../../costing/exchange";
+import { isKnownCurrency } from "../../costing/money";
 import db from "../../database";
 import {
   inventoryDocumentTable,
@@ -50,6 +51,7 @@ import { pdfTranslator } from "../../pdf/text";
 import type { AppLocale } from "../../project-template/text";
 import { currencyDigits } from "../../purchase-order/money";
 import { recordEvent } from "../../record-event";
+import { isLineTooLarge } from "../../sales/money";
 import { escapeLikePattern } from "../../search/like-pattern";
 import type { Transaction } from "../../utils/posting";
 import { workspaceToday } from "../../utils/timezone";
@@ -593,6 +595,9 @@ async function lineValues(
   const unitPrice = checkedPrice(
     input.unitPrice ?? orderLine?.unitPrice ?? "0",
   );
+  if (isLineTooLarge({ quantity, unitPrice, discountPercent: "0" })) {
+    bad("The bill's total is too large");
+  }
   const description =
     trimmed(input.description, 500) ?? orderLine?.description ?? "";
   if (!orderLine && !description) bad("description: say what is billed");
@@ -924,7 +929,7 @@ export async function createBill(
       supplier?.currency ??
       (await companyCurrency(tx, caller.workspaceId))
     ).toUpperCase();
-    if (!/^[A-Z]{3}$/.test(currency)) bad("currency: a 3-letter code");
+    if (!isKnownCurrency(currency)) bad("currency: not a currency code");
     const billDate = input.billDate
       ? checkedDay(input.billDate, "billDate")
       : await workspaceToday(caller.workspaceId, tx);
@@ -1492,6 +1497,9 @@ export async function markBillPaid(
       conflict("Only an approved bill can be marked paid.");
     }
     const day = paidOn ? checkedDay(paidOn, "paidOn") : null;
+    if (day && day > (await workspaceToday(caller.workspaceId, tx))) {
+      bad("paidOn: not a day still to come");
+    }
     const [saved] = await tx
       .update(supplierBillTable)
       .set({

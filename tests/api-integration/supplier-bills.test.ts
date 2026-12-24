@@ -181,6 +181,11 @@ describe("bill lifecycle", () => {
     });
     expect(edit.status).toBe(409);
 
+    const later = await s.step(bill.id, "paid", { paidOn: "2999-01-01" });
+    expect([later.status, later.text]).toEqual([
+      400,
+      "paidOn: not a day still to come",
+    ]);
     const paid = await s.step(bill.id, "paid", { paidOn: "2026-12-01" });
     expect(paid.json.paidOn).toBe("2026-12-01");
     // A paid bill can't be voided until the date is cleared.

@@ -18,7 +18,7 @@ import {
 } from "../inventory/catalog";
 import { loadWorkspaceTask } from "../record-link/service";
 import { bestSupplierPrice } from "../supplier/lookup";
-import { assertQuantityFitsUnit } from "../unit/service";
+import { assertNotTooLarge, assertQuantityFitsUnit } from "../unit/service";
 import type { OrderLineKind } from "./types";
 
 // What a typed order line becomes before it is saved: its item, the unit it
@@ -76,6 +76,7 @@ export function bad(message: string): never {
 }
 
 function decimal(value: string, field: string, options: { zero: boolean }) {
+  assertNotTooLarge(value, field);
   if (
     !isDecimalString(value) ||
     value.startsWith("-") ||

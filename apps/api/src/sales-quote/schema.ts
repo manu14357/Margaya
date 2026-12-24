@@ -1,6 +1,7 @@
+import { isCurrencyCode } from "../costing/money";
 import { SALES_QUOTE_STATUSES } from "../database/schema";
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
@@ -29,11 +30,12 @@ const percent = z
   .openapi({ description: "Percent as text, 0 to 100, for example 7.25." });
 const day = z
   .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" })
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const currency = z
   .string()
   .regex(/^[A-Za-z]{3}$/, { message: "Use a three-letter currency code" })
+  .refine(isCurrencyCode, "not a currency code")
   .openapi({ description: "ISO 4217, for example USD." });
 const idempotencyKey = z
   .string()

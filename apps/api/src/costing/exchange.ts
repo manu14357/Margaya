@@ -1,11 +1,18 @@
-import { divideDecimal, isDecimalString } from "@margaya/apps";
+import {
+  compareDecimal,
+  divideDecimal,
+  isDecimalString,
+  roundDecimal,
+} from "@margaya/apps";
 import { and, asc, desc, eq, lte } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { exchangeRateTable } from "../database/schema";
 import { companyCurrency } from "../item-cost/service";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { announceExchangeRatesChanged } from "../ws/settings-hints";
 import type { Executor } from "./db";
+import { isKnownCurrency } from "./money";
 
 // The workspace's exchange rates. A row says what one unit of a
 // currency was worth in the company currency from a day on. Conversions go
@@ -13,8 +20,8 @@ import type { Executor } from "./db";
 // so a rate added or removed later never changes a cost already written.
 
 export const RATE_SCALE = 10;
-const CURRENCY = /^[A-Z]{3}$/;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+// `numeric(20, 10)` holds ten digits before the point.
+const MAX_RATE = "10000000000";
 
 export type ExchangeRateRow = typeof exchangeRateTable.$inferSelect;
 
@@ -107,18 +114,24 @@ export async function addExchangeRate(input: {
   validFrom: string;
 }) {
   const currency = input.currency.trim().toUpperCase();
-  if (!CURRENCY.test(currency)) {
-    throw new HTTPException(422, { message: "currency: a 3-letter code" });
+  if (!isKnownCurrency(currency)) {
+    throw new HTTPException(422, { message: "currency: not a currency code" });
   }
+  // Rounded as stored: a rate that comes to 0 there would lose every cost.
   if (
     !isDecimalString(input.rate) ||
-    input.rate.startsWith("-") ||
-    Number(input.rate) <= 0
+    compareDecimal(input.rate, "0", RATE_SCALE) <= 0
   ) {
     throw new HTTPException(422, { message: "rate: a number above 0" });
   }
-  if (!DAY.test(input.validFrom)) {
-    throw new HTTPException(422, { message: "validFrom: a date" });
+  const rate = roundDecimal(input.rate, RATE_SCALE);
+  if (compareDecimal(rate, MAX_RATE, RATE_SCALE) >= 0) {
+    throw new HTTPException(422, { message: "rate: too large" });
+  }
+  if (!isInputDay(input.validFrom)) {
+    throw new HTTPException(422, {
+      message: `validFrom: ${INPUT_DAY_MESSAGE}`,
+    });
   }
   if (currency === (await companyCurrency(db, input.workspaceId))) {
     throw new HTTPException(422, {
@@ -130,7 +143,7 @@ export async function addExchangeRate(input: {
     .values({
       workspaceId: input.workspaceId,
       currency,
-      rate: input.rate,
+      rate,
       validFrom: input.validFrom,
       createdBy: input.userId,
     })
