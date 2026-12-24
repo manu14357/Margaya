@@ -57,6 +57,7 @@ import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { createSaveEchoGuard, sameFormValues } from "@/lib/form-autosave";
+import { projectKeyInput } from "@/lib/generate-project-id";
 import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project.ts";
@@ -557,6 +558,11 @@ function RouteComponent() {
                             )}
                             disabled={!canEdit}
                             {...field}
+                            onChange={(event) =>
+                              field.onChange(
+                                projectKeyInput(event.target.value),
+                              )
+                            }
                           />
                         </FormControl>
                         <FormMessage />

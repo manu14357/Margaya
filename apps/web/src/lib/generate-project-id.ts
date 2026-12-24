@@ -46,4 +46,9 @@ function firstLetterOrNumber(word: string) {
   return "";
 }
 
+/** A typed project key without the characters the API refuses in one. */
+export function projectKeyInput(value: string) {
+  return value.replace(/[^\p{L}\p{M}\p{N}_-]/gu, "");
+}
+
 export default generateProjectSlug;

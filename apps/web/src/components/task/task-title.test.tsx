@@ -151,6 +151,19 @@ describe("TaskTitle", () => {
     expect(afterRetry.defaultPrevented).toBe(false);
   });
 
+  it("never saves an empty title and brings the old one back", async () => {
+    render(<TaskTitle taskId="task-1" />);
+    const field = titleField();
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "Half" } });
+    fireEvent.change(field, { target: { value: "  " } });
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(m.mutateAsync).not.toHaveBeenCalled();
+    fireEvent.blur(field);
+    expect(field).toHaveValue(m.task.title);
+    expect(m.mutateAsync).not.toHaveBeenCalled();
+  });
+
   it("warns before the tab closes while a save is waiting", async () => {
     render(<TaskTitle taskId="task-1" />);
     fireEvent.change(titleField(), { target: { value: "Renamed" } });
