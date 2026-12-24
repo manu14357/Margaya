@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import db, { type schema } from "../../apps/api/src/database";
 import {
@@ -192,7 +192,13 @@ describe("outbound rule actions", () => {
     const [delivery] = await db
       .select()
       .from(webhookDeliveryTable)
-      .where(eq(webhookDeliveryTable.webhookId, s.hookId));
+      .where(
+        and(
+          eq(webhookDeliveryTable.webhookId, s.hookId),
+          // The hook may hear of the NCR's task as well.
+          eq(webhookDeliveryTable.event, "automation.rule_fired"),
+        ),
+      );
     expect(delivery?.event).toBe("automation.rule_fired");
     const envelope = JSON.parse(delivery?.body ?? "{}") as {
       data: { record: { number: string; title: string }; rule: unknown };

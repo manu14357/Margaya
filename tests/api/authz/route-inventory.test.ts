@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
+// Loading the whole app needs a secret; CI has no .env to read one from.
+vi.stubEnv("AUTH_SECRET", "route-inventory-secret-of-32-characters");
+
 vi.mock("../../../apps/api/src/database", async () => ({
   default: {},
   schema: await import("../../../apps/api/src/database/schema"),

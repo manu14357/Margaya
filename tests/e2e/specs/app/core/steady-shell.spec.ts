@@ -70,7 +70,7 @@ async function expectSteady(page: Page) {
     [width * 0.6, 24],
     [width * 0.4, 70],
     [Math.min(160, width / 3), height * 0.5],
-  ]) {
+  ] as const) {
     await page.mouse.move(x, y);
     // Past the bottom edge, then past the top one.
     for (const delta of [93, -93]) {

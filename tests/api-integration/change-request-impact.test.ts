@@ -186,9 +186,9 @@ describe("change request impact: open work", () => {
       sites: [{ siteId: s.siteId, name: "Main", onHand: "40" }],
     });
     expect(bracket.stock).toMatchObject({ onHand: "0", sites: [] });
+    // Whole values only: random ids hold any two digits.
     const text = JSON.stringify(body);
-    expect(text).not.toContain("3.5");
-    expect(text).not.toContain("99");
+    expect(text).not.toMatch(/"(?:3\.5|99)(?:\.0*)?"|:(?:3\.5|99)[,}\]]/);
   });
 
   it("leaves out a part without its read right or while its app is off", async () => {
