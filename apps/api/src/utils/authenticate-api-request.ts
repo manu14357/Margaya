@@ -131,7 +131,7 @@ type VerifiedApiKey = NonNullable<
  * Rate-limits an API-key request (429 over the limit) and records that the
  * key was used. Session and MCP connection callers never come through here.
  */
-async function admitApiKey(c: Context, keyId: string, ownerId: string) {
+export async function admitApiKey(c: Context, keyId: string, ownerId: string) {
   await enforceApiKeyRateLimit(c, keyId);
   if (await keyOwnerMustSetUpTwoFactor(ownerId)) throw twoFactorRequiredError();
   void touchApiKeyLastUsed(keyId);

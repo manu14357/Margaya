@@ -812,7 +812,7 @@ export function createApp() {
         },
       },
     }),
-    (c) => forwardToAuth(c.req.raw),
+    (c) => forwardToAuth(c),
   );
 
   api.openapi(
@@ -1253,7 +1253,7 @@ export function createApp() {
   );
 
   api.on(["POST", "GET", "PUT", "PATCH", "DELETE"], "/auth/*", (c) =>
-    forwardToAuth(c.req.raw),
+    forwardToAuth(c),
   );
 
   api.route("/", mcpRoutes);

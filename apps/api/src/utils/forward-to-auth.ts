@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { auth } from "../auth";
 import { handleScimRequest } from "../identity/scim-http";
 import {
@@ -7,6 +8,7 @@ import {
 import { findLegacyMcpSession, verifyMcpCallToken } from "../mcp/tokens";
 import { gateSharedDeviceAuthRequest } from "../shared-device/auth-gate";
 import { handleAuthRequest } from "./auth-request";
+import { admitApiKey } from "./authenticate-api-request";
 import {
   isMcpCallToken,
   isMcpClientToken,
@@ -61,9 +63,11 @@ async function answerOwnerRead(
 /**
  * Refuses an API key outside the read-only routes above. A scoped key (read
  * only, chosen areas or projects) never reaches Better Auth, which would turn
- * it into a full session of its owner: the two reads are answered here.
+ * it into a full session of its owner: the two reads are answered here. The
+ * key's rate limit and required two-factor hold as on every other route.
  */
 async function answerApiKey(
+  c: Context,
   request: Request,
   key: string,
 ): Promise<Response | null> {
@@ -71,7 +75,9 @@ async function answerApiKey(
     return refused("API keys can't be used for account or sign-in actions");
   }
   const verified = await verifyApiKey(key);
-  if (!verified?.key.scoped) return null;
+  if (!verified) return null;
+  await admitApiKey(c, verified.key.id, verified.key.userId);
+  if (!verified.key.scoped) return null;
   const { userId, projectIds } = verified.key;
   return answerOwnerRead(request, userId, projectIds);
 }
@@ -118,7 +124,8 @@ function withoutScimDeleteBody(request: Request): Request {
  * plugin would read the key as a session token, and get-session would answer
  * null for it.
  */
-export async function forwardToAuth(request: Request): Promise<Response> {
+export async function forwardToAuth(c: Context): Promise<Response> {
+  const request = c.req.raw;
   // Identity providers send their own bearer token, which is neither a session
   // nor an API key; the SCIM plugin checks it.
   if (new URL(request.url).pathname.startsWith("/api/auth/scim/v2/")) {
@@ -144,7 +151,7 @@ export async function forwardToAuth(request: Request): Promise<Response> {
 
   const apiKeyHeader = request.headers.get("x-api-key")?.trim();
   if (apiKeyHeader) {
-    const answer = await answerApiKey(request, apiKeyHeader);
+    const answer = await answerApiKey(c, request, apiKeyHeader);
     if (answer) return answer;
   }
 
@@ -158,7 +165,7 @@ export async function forwardToAuth(request: Request): Promise<Response> {
     return handleAuthRequest(request);
   }
 
-  const answer = await answerApiKey(request, bearerToken);
+  const answer = await answerApiKey(c, request, bearerToken);
   if (answer) return answer;
 
   const headers = new Headers(request.headers);

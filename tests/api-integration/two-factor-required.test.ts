@@ -1,6 +1,7 @@
 import * as email from "@margaya/email";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { encodeScope } from "../../apps/api/src/api-key/scope";
 import { runAdminCli } from "../../apps/api/src/cli/admin";
 import db, { schema } from "../../apps/api/src/database";
 import {
@@ -143,6 +144,10 @@ describe("turning it on", () => {
 describe("while it is on", () => {
   it("stops an account until it sets two-factor up, then lets it through", async () => {
     const key = await createApiKey(member.user);
+    const scoped = await createApiKey(
+      member.user,
+      encodeScope({ access: "read" }) ?? undefined,
+    );
     await requireTwoFactor();
 
     const cookie = { cookie: member.cookie };
@@ -162,6 +167,14 @@ describe("while it is on", () => {
     const viaKey = await get("/api/project/", key.headers);
     expect(viaKey.status).toBe(403);
     expect(await codeOf(viaKey)).toBe("TWO_FACTOR_REQUIRED");
+    for (const path of [
+      "/api/auth/get-session",
+      "/api/auth/organization/list",
+    ]) {
+      const viaScopedKey = await get(path, scoped.headers);
+      expect(viaScopedKey.status, path).toBe(403);
+      expect(await codeOf(viaScopedKey)).toBe("TWO_FACTOR_REQUIRED");
+    }
 
     // What setting it up needs stays open.
     const security = await get("/api/user/security", cookie);
