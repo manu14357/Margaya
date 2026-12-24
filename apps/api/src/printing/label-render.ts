@@ -1,6 +1,14 @@
 import PDFDocument from "pdfkit";
 import type { LabelElement } from "../database/schema";
-import { bundledFont } from "../pdf/fonts";
+import {
+  bundledFont,
+  cjkFaceFor,
+  cjkFont,
+  type FontScript,
+  type FontWeight,
+  printableText,
+  scriptRuns,
+} from "../pdf/fonts";
 import { qrMatrix } from "../pdf/qr";
 import { gs1ElementString, parseGs1 } from "../scan/gs1";
 import { code128FieldData, code128Runs, code128Width } from "./code128";
@@ -57,8 +65,6 @@ export async function renderLabelsPdf(
     autoFirstPage: false,
     info: { Creator: "Margaya", Producer: "Margaya" },
   });
-  doc.registerFont("label-regular", bundledFont("base", "regular"));
-  doc.registerFont("label-bold", bundledFont("base", "bold"));
   const chunks: Buffer[] = [];
   const done = new Promise<Buffer>((resolve, reject) => {
     doc.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -88,6 +94,93 @@ export async function renderLabelsPdf(
   return done;
 }
 
+type Doc = PDFKit.PDFDocument;
+
+/**
+ * The font that draws a script. Registered once per document by name, so it
+ * is embedded once however many labels use it.
+ */
+function useFont(
+  doc: Doc,
+  script: FontScript,
+  weight: FontWeight,
+  all: string,
+) {
+  const cjk = script === "cjk" ? cjkFont() : null;
+  if (cjk) {
+    const locale = /[\u3040-\u30ff]/.test(all)
+      ? "ja-JP"
+      : /[\uac00-\ud7af]/.test(all)
+        ? "ko-KR"
+        : "zh-CN";
+    const face = cjkFaceFor(locale);
+    doc.registerFont(face, cjk, face);
+    return doc.font(face);
+  }
+  const family = script === "deva" ? "deva" : "base";
+  const name = `label-${family}-${weight}`;
+  doc.registerFont(name, bundledFont(family, weight));
+  return doc.font(name);
+}
+
+type TextBox = {
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
+  size: number;
+  weight: FontWeight;
+  align: "left" | "center" | "right";
+};
+
+/**
+ * Text in the fonts it needs: item names come in every language of the app,
+ * and the base font has no Chinese, Japanese, Korean or Devanagari. The CJK
+ * font draws Latin letters too, so such a text is one run; Devanagari and
+ * Latin letters take turns.
+ */
+function drawText(doc: Doc, raw: string, box: TextBox) {
+  const text = printableText(raw);
+  const { x, y, w, h, size, weight, align } = box;
+  const options = {
+    width: w,
+    lineGap: 0,
+    ...(h === undefined ? { lineBreak: false } : { height: h, ellipsis: true }),
+  };
+  const found = scriptRuns(text);
+  const scripts = new Set(found.map((run) => run.script));
+  const only = scripts.size === 1 ? found[0]?.script : null;
+  const script = only ?? (scripts.has("deva") ? null : "cjk");
+  if (script) {
+    useFont(doc, script, weight, text).fontSize(size);
+    doc.text(text, x, y, { ...options, align });
+    return;
+  }
+  const runs = found.map((run) => {
+    useFont(doc, run.script, weight, text).fontSize(size);
+    return { ...run, width: doc.widthOfString(run.text) };
+  });
+  const total = runs.reduce((sum, run) => sum + run.width, 0);
+  const fits = total <= w;
+  let at =
+    !fits || align === "left"
+      ? x
+      : align === "center"
+        ? x + (w - total) / 2
+        : x + w - total;
+  runs.forEach((run, index) => {
+    useFont(doc, run.script, weight, text).fontSize(size);
+    if (fits) {
+      doc.text(run.text, at, y, { lineBreak: false });
+      at += run.width;
+    } else {
+      const continued = index < runs.length - 1;
+      if (index === 0) doc.text(run.text, x, y, { ...options, continued });
+      else doc.text(run.text, { continued });
+    }
+  });
+}
+
 function drawElement(
   doc: PDFKit.PDFDocument,
   element: LabelElement,
@@ -105,16 +198,15 @@ function drawElement(
     case "field": {
       const value = elementValue(element, data);
       if (!value) return;
-      doc
-        .font(element.bold ? "label-bold" : "label-regular")
-        .fontSize(element.size ?? 10)
-        .text(value, x, y, {
-          width: w,
-          height: h,
-          align: element.align ?? "left",
-          ellipsis: true,
-          lineGap: 0,
-        });
+      drawText(doc, value, {
+        x,
+        y,
+        w,
+        h,
+        size: element.size ?? 10,
+        weight: element.bold ? "bold" : "regular",
+        align: element.align ?? "left",
+      });
       return;
     }
     case "barcode": {
@@ -131,14 +223,14 @@ function drawElement(
         cursor += width * module;
       });
       if (withText) {
-        doc
-          .font("label-regular")
-          .fontSize(7)
-          .text(value, x, y + barHeight + 1, {
-            width: w,
-            align: "center",
-            lineBreak: false,
-          });
+        drawText(doc, value, {
+          x,
+          y: y + barHeight + 1,
+          w,
+          size: 7,
+          weight: "regular",
+          align: "center",
+        });
       }
       return;
     }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   cjkFaceFor,
   needsCjk,
+  printableText,
   scriptRuns,
 } from "../../../apps/api/src/pdf/fonts";
 import {
@@ -46,6 +47,19 @@ describe("scriptRuns", () => {
       { script: "cjk", text: "部品 " },
       { script: "base", text: "A-1" },
     ]);
+  });
+
+  it("draws signs the base font lacks with the font that has them", () => {
+    expect(scriptRuns("Ra ≤ 1.6")).toEqual([
+      { script: "base", text: "Ra " },
+      { script: "cjk", text: "≤ " },
+      { script: "base", text: "1.6" },
+    ]);
+    // The minus sign and ± are in the base font.
+    expect(scriptRuns("\u22125 ±0.1")).toEqual([
+      { script: "base", text: "\u22125 ±0.1" },
+    ]);
+    expect(printableText("⌀12 ☐")).toBe("Ø12 □");
   });
 
   it("keeps Devanagari clusters and spaces in one run", () => {

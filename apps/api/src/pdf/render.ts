@@ -6,6 +6,7 @@ import {
   cjkFont,
   type FontScript,
   type FontWeight,
+  printableText,
   scriptRuns,
 } from "./fonts";
 import { qrMatrix } from "./qr";
@@ -205,7 +206,7 @@ class Layout {
   /** Text in units: spaces, single CJK characters and words. */
   private units(text: string): Unit[] {
     const out: Unit[] = [];
-    for (const run of scriptRuns(text)) {
+    for (const run of scriptRuns(printableText(text))) {
       for (const part of run.text.split(/(\s+)/u)) {
         if (!part) continue;
         if (/^\s+$/u.test(part)) {
