@@ -24,7 +24,7 @@ import {
 import { shiftDate } from "../utils/calendar-date";
 import { type PostingContext, withSafePosting } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
-import { feePeriod } from "./billing-math";
+import { billingDay, feePeriod } from "./billing-math";
 import { announceContract } from "./contracts";
 import { type ContractRow, lockContract } from "./service";
 
@@ -63,7 +63,15 @@ async function billNextPeriod(
       message: "Every period of the contract is invoiced: renew it first",
     });
   }
-  const period = feePeriod(contract.nextBillingOn, contract.feeFrequency);
+  const billed = await contractBills(tx, contract.id);
+  const period = feePeriod(
+    contract.nextBillingOn,
+    contract.feeFrequency,
+    billingDay(contract.nextBillingOn, {
+      startsOn: contract.startsOn,
+      billed: billed.map(({ periodStart }) => periodStart),
+    }),
+  );
   const t = pdfTranslator(input.locale);
   const invoice = await draftBillingInvoice(context, {
     workspaceId: contract.workspaceId,
