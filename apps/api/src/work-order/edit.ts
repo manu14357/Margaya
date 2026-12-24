@@ -26,6 +26,8 @@ import { publishEvent } from "../events";
 import { type Executor, loadBins, loadStockItems } from "../inventory/catalog";
 import { removeRecordData } from "../production/platform";
 import { WORK_ORDER_EVENTS, WORK_ORDER_RECORD_TYPE } from "../production/types";
+import { shortBy } from "../production-floor/progress";
+import { loadOrderOperations } from "../production-floor/reports";
 import { diffFields } from "../record-event/service";
 import type { PreparedTaskCreate } from "../task/controllers/create-task";
 import { shiftDate } from "../utils/calendar-date";
@@ -46,6 +48,7 @@ import {
   assertOrderSite,
   assertOutputBin,
   createWorkOrder,
+  refreshOperationReadiness,
   statusConflict,
   type WorkOrderRow,
 } from "./service";
@@ -185,6 +188,9 @@ export async function updateOrder(
           ),
         );
       await recalculateRequirements(context, updated);
+      if (compareDecimal(quantity, order.quantity) > 0) {
+        await reopenShortOperations(context, updated, userId);
+      }
     }
     if (changes.priority || changes.startDate || changes.dueDate) {
       await tx
@@ -224,6 +230,45 @@ export async function updateOrder(
     await orderHistory(context, order, userId, "updated", changes);
     announce(context, updated, null, userId);
   });
+}
+
+/**
+ * More pieces are wanted now than finished operations made: they open again,
+ * or nobody on the floor would see that the rest is still to do.
+ */
+async function reopenShortOperations(
+  context: PostingContext,
+  order: WorkOrderRow,
+  userId: string,
+) {
+  const { operations } = await loadOrderOperations(context.tx, order.id);
+  const short = operations.filter(
+    (one) =>
+      one.status === "done" &&
+      !one.reworkOfId &&
+      compareDecimal(shortBy(operations, one, order.quantity), "0") > 0,
+  );
+  if (short.length === 0) return;
+  await context.tx
+    .update(workOrderOperationTable)
+    .set({
+      status: "paused",
+      finishedAt: null,
+      finishedBy: null,
+      shortReason: null,
+    })
+    .where(
+      inArray(
+        workOrderOperationTable.id,
+        short.map(({ id }) => id),
+      ),
+    );
+  for (const { name } of short) {
+    await orderHistory(context, order, userId, "operation_reopened", {
+      operation: name,
+    });
+  }
+  await refreshOperationReadiness(context, order.id);
 }
 
 async function siteCode(

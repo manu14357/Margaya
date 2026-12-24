@@ -496,6 +496,28 @@ describe("corrections", () => {
     ]);
   });
 
+  it("opens finished operations again when more pieces are ordered", async () => {
+    const s = await floorScene();
+    const { cut, weld } = s.first;
+    await ok(await s.act(s.owner, cut, "finish", { good: "10" }));
+    const order = `/production/${s.workspaceId}/orders/${s.first.id}`;
+    const change = async (body: Json) =>
+      ok(await s.request(s.owner, "PATCH", order, body));
+    await change({ notes: "Same number" });
+    await change({ quantity: "8" });
+    expect((await operationRow(cut)).status).toBe("done");
+    await change({ quantity: "10" });
+    expect((await operationRow(cut)).status).toBe("done");
+    await change({ quantity: "12" });
+    expect(await operationRow(cut)).toMatchObject({
+      status: "paused",
+      finishedAt: null,
+    });
+    expect((await operationRow(weld)).status).toBe("waiting");
+    await ok(await s.act(s.owner, cut, "finish", { good: "2" }));
+    expect((await operationRow(weld)).status).toBe("ready");
+  });
+
   it("opens a finished operation again, and what comes after waits", async () => {
     const s = await floorScene();
     await ok(await s.act(s.owner, s.first.cut, "finish", { good: "10" }));
