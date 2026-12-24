@@ -391,6 +391,7 @@ export type TaskRow = {
   priority: string;
   dueDate: Date | null;
   completedAt: Date | null;
+  createdAt: Date;
   updatedAt: Date;
   assignees: string[];
   cycle: string | null;
@@ -420,6 +421,7 @@ export async function loadTasks(
       priority: taskTable.priority,
       dueDate: taskTable.dueDate,
       completedAt: taskTable.completedAt,
+      createdAt: taskTable.createdAt,
       updatedAt: taskTable.updatedAt,
       cycle: cycleTable.name,
       cyclesEnabled: projectTable.cyclesEnabled,
@@ -463,6 +465,7 @@ export async function loadTasks(
       priority: row.priority,
       dueDate: row.dueDate,
       completedAt: row.completedAt,
+      createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       // Cycles of a project with cycles off read as none, as in task queries.
       cycle: row.cyclesEnabled ? row.cycle : null,
@@ -508,7 +511,7 @@ export function taskItem(
       ? `Blocked by (open): ${list(relations.blockedBy)}`
       : null,
     relations.blocks.length ? `Blocks: ${list(relations.blocks)}` : null,
-    `Last updated: ${day(task.updatedAt)}`,
+    `Created: ${day(task.createdAt)}. Last updated: ${day(task.updatedAt)}`,
     options.describe && task.description
       ? `Description:\n${truncateText(task.description, options.maxDescription ?? 1500)}`
       : null,
