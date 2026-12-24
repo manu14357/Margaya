@@ -70,8 +70,8 @@ export function QualityRecordFrame<T>({
         ) : status === 403 ? (
           <QualityEmpty
             icon={<FileQuestion aria-hidden />}
-            title={t("quality:noAccess.title")}
-            description={t("quality:noAccess.description")}
+            title={t("quality:record.noAccessTitle")}
+            description={t("quality:record.noAccessDescription")}
           />
         ) : (
           <QualityLoadError onRetry={() => void query.refetch()} />

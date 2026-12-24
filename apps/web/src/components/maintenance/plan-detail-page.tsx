@@ -99,15 +99,22 @@ function PlanDetail({
       </WorkspaceLayout>
     );
   }
-  const missing = plan.error instanceof HttpError && plan.error.status === 404;
+  const status = plan.error instanceof HttpError ? plan.error.status : 0;
+  const missing = status === 404;
+  const denied = status === 403;
   // A failed refresh keeps the page and what is typed in it.
-  if (plan.isError && (missing || !plan.data)) {
+  if (plan.isError && (missing || denied || !plan.data)) {
     return (
       <WorkspaceLayout title={t("maintenance:title")} back={back}>
         {missing ? (
           <EmptyState
             title={t("maintenance:detail.planMissingTitle")}
             description={t("maintenance:detail.planMissingDescription")}
+          />
+        ) : denied ? (
+          <EmptyState
+            title={t("maintenance:common.noAccessTitle")}
+            description={t("maintenance:common.noAccess")}
           />
         ) : (
           <LoadError onRetry={() => void plan.refetch()} />

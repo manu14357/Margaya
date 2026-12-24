@@ -139,16 +139,21 @@ function InstructionDetail({
       />
     );
   }
-  const missing =
-    instruction.error instanceof HttpError && instruction.error.status === 404;
+  const status =
+    instruction.error instanceof HttpError ? instruction.error.status : 0;
   return (
     <WorkspaceLayout title={t("production:title")} back={back}>
       {instruction.isPending ? (
         <RecordSkeleton />
-      ) : missing ? (
+      ) : status === 404 ? (
         <EmptyState
           title={t("production:instructions.missingTitle")}
           description={t("production:instructions.missingDescription")}
+        />
+      ) : status === 403 ? (
+        <EmptyState
+          title={t("production:instructions.noAccessTitle")}
+          description={t("production:instructions.noAccessDescription")}
         />
       ) : (
         <LoadError onRetry={() => void instruction.refetch()} />
@@ -189,8 +194,9 @@ function InstructionView({
   const archived = instruction.status === "archived";
   const canManage = canManageWorkInstructions();
   const canWrite = canManage && !archived;
-  // Writers open the draft, everyone else what is in use.
-  const standard = (canManage && draft) || published || draft;
+  // Writers open the draft, everyone else what is in use: the API keeps the
+  // steps of a draft to the people who write them.
+  const standard = (canManage && draft) || published;
   const shown =
     versions.find(
       (version) =>
@@ -465,22 +471,30 @@ function InstructionView({
       >
         {tab === "steps" && (
           <div className="flex flex-col gap-3">
-            {shown && (
-              <VersionNotice
-                status={shown.status}
-                published={published?.version ?? null}
-                archived={instruction.status === "archived"}
-                canManage={canManage}
-              />
+            {shown ? (
+              <>
+                <VersionNotice
+                  status={shown.status}
+                  published={published?.version ?? null}
+                  archived={archived}
+                  canManage={canManage}
+                />
+                <InstructionSteps
+                  key={shown.id}
+                  workspaceId={workspaceId}
+                  instructionId={instruction.id}
+                  versionId={shown.id}
+                  item={instruction.item}
+                  editable={canWrite && shown.status === "draft"}
+                />
+              </>
+            ) : (
+              <p className="rounded-md bg-muted/60 px-3 py-2 text-muted-foreground text-sm">
+                {archived
+                  ? t("production:instructions.steps.archivedNotice")
+                  : t("production:instructions.steps.noneInUse")}
+              </p>
             )}
-            <InstructionSteps
-              key={shown?.id}
-              workspaceId={workspaceId}
-              instructionId={instruction.id}
-              versionId={shown?.id ?? null}
-              item={instruction.item}
-              editable={canWrite && shown?.status === "draft"}
-            />
             <LinkedDocumentsSection
               workspaceId={workspaceId}
               query={{ workInstructionId: instruction.id }}
