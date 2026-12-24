@@ -138,7 +138,6 @@ function writeIssue(
   );
 }
 
-/** Every item of the Items app named on a line belongs to the workspace. */
 /**
  * The items named are the workspace's, and each quantity is one its item's
  * unit can have: half a piece could never be reworked, scrapped or sent back.

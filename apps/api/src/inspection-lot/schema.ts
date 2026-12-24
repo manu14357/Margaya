@@ -68,9 +68,16 @@ export const readingBody = z
     sampleIndex: z.number().int().min(1).max(100_000).openapi({
       description: "The sample, counted from 1.",
     }),
-    numberValue: z.number().finite().nullable().optional().openapi({
-      description: "Number characteristics: the measured value.",
-    }),
+    numberValue: z
+      .number()
+      .finite()
+      .min(-1e12)
+      .max(1e12)
+      .nullable()
+      .optional()
+      .openapi({
+        description: "Number characteristics: the measured value.",
+      }),
     result: z.enum(["pass", "fail"]).nullable().optional().openapi({
       description: "Pass/fail characteristics: the result.",
     }),

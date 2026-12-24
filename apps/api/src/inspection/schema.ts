@@ -48,7 +48,7 @@ const itemId = z
       "Stable item id (letters, digits, - and _). Omit for a new item; keep it when editing so results stay comparable across versions.",
   });
 
-const limit = z.number().finite().nullable().optional();
+const limit = z.number().finite().min(-1e12).max(1e12).nullable().optional();
 
 export const inspectionItemInput = z
   .object({
@@ -210,7 +210,7 @@ const answerFields = {
     description:
       "pass_fail items: pass, fail or na. number items: na only (a value decides pass or fail). null clears it.",
   }),
-  numberValue: z.number().finite().nullable().optional(),
+  numberValue: z.number().finite().min(-1e12).max(1e12).nullable().optional(),
   textValue: z.string().max(TEXT_MAX).nullable().optional(),
   photoIds: z
     .array(z.string().min(1))

@@ -12,7 +12,7 @@ import { MAX_CHARACTERISTICS } from "./service";
 const id = (description: string) => z.string().min(1).openapi({ description });
 const text = (max: number) => z.string().trim().max(max);
 const optionalText = (max: number) => text(max).nullable().optional();
-const finite = z.number().finite();
+const finite = z.number().finite().min(-1e12).max(1e12);
 
 export const workspaceIdParam = z.object({
   workspaceId: id("The workspace's id."),

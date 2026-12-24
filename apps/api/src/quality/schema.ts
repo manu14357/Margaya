@@ -479,8 +479,8 @@ export const upsertGaugeBody = z
 
 const reading = z.object({
   label: z.string().trim().min(1).max(SHORT_MAX),
-  nominal: z.number().finite().nullable().optional(),
-  reading: z.number().finite().nullable().optional(),
+  nominal: z.number().finite().min(-1e12).max(1e12).nullable().optional(),
+  reading: z.number().finite().min(-1e12).max(1e12).nullable().optional(),
   unit: z.string().trim().max(20).nullable().optional(),
 });
 
