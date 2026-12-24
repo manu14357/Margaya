@@ -1,5 +1,5 @@
 import { addDecimal } from "@margaya/apps";
-import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { isClosedGroup } from "../column/groups";
 import db from "../database";
