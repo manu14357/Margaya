@@ -1303,7 +1303,10 @@ function CreateTaskModalContent({
               handleCustomFieldChange(field.id, val as string)
             }
           >
-            <SelectTrigger className="h-9 w-full text-sm bg-background">
+            <SelectTrigger
+              id={`custom-field_${field.id}`}
+              className="h-9 w-full text-sm bg-background"
+            >
               <SelectValue
                 placeholder={t(
                   "common:modals.createTask.selectOptionPlaceholder",
@@ -1325,6 +1328,7 @@ function CreateTaskModalContent({
       case "date":
         return (
           <Input
+            id={`custom-field_${field.id}`}
             type="date"
             value={value}
             onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
@@ -1336,6 +1340,7 @@ function CreateTaskModalContent({
       case "number":
         return (
           <Input
+            id={`custom-field_${field.id}`}
             type="number"
             value={value}
             onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
@@ -1348,9 +1353,12 @@ function CreateTaskModalContent({
       case "boolean":
         return (
           <div className="flex h-9 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-sm">
-            <span className="text-sm text-foreground capitalize">{value}</span>
+            <span className="text-sm text-foreground">
+              {t(`common:boolean.${value || "notSet"}`)}
+            </span>
 
             <Switch
+              id={`custom-field_${field.id}`}
               checked={value === "true"}
               onCheckedChange={(checked) =>
                 handleCustomFieldChange(field.id, checked ? "true" : "false")
@@ -1362,6 +1370,7 @@ function CreateTaskModalContent({
       default:
         return (
           <Input
+            id={`custom-field_${field.id}`}
             type="text"
             value={value}
             onChange={(e) => handleCustomFieldChange(field.id, e.target.value)}
@@ -1437,6 +1446,7 @@ function CreateTaskModalContent({
             <Input
               unstyled
               value={title}
+              maxLength={500}
               onChange={(e) => setTitle(e.target.value)}
               autoFocus
               placeholder={t("common:modals.createTask.taskTitlePlaceholder")}
@@ -1511,13 +1521,15 @@ function CreateTaskModalContent({
                   {customFields.map((field) => (
                     <div
                       key={`custom-field_${field.id}`}
-                      className="space-y-1.5"
+                      className="min-w-0 space-y-1.5"
                     >
                       <label
                         htmlFor={`custom-field_${field.id}`}
                         className="text-xs font-medium text-muted-foreground flex items-center gap-1"
                       >
-                        {field.name}
+                        <span className="min-w-0 truncate" title={field.name}>
+                          {field.name}
+                        </span>
                         {field.required && (
                           <span className="text-destructive">*</span>
                         )}

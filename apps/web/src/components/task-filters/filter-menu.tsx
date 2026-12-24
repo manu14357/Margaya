@@ -170,8 +170,8 @@ export default function FilterMenu({
           return (
             <DropdownMenuSub key={subject.id}>
               <DropdownMenuSubTrigger className="h-8 rounded-md text-sm">
-                <span className="flex flex-1 items-center gap-2">
-                  <Icon className="size-3.5 text-muted-foreground" />
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  <Icon className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="truncate">{subject.label}</span>
                   <SelectedCount count={count} />
                 </span>
