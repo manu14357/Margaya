@@ -35,7 +35,10 @@ import {
   parseStatusInput,
   taskGroupOf,
 } from "../scope";
-import { assertValidTaskStatus } from "../validate-task-fields";
+import {
+  assertTaskTitle,
+  assertValidTaskStatus,
+} from "../validate-task-fields";
 import { assertTaskPosition } from "./next-task-position";
 
 /** Two nulls are equal; dates compare by instant. */
@@ -65,6 +68,7 @@ async function updateTask(
       id: taskTable.id,
       description:
         description === undefined ? sql<null>`null` : taskTable.description,
+      title: taskTable.title,
       status: taskTable.status,
       projectId: taskTable.projectId,
       startDate: taskTable.startDate,
@@ -89,6 +93,10 @@ async function updateTask(
       message: "Use the task move endpoint to move tasks between projects",
     });
   }
+
+  // A full update echoes the title back, so only a new one is judged: a task
+  // saved before titles had rules can still be edited.
+  if (title !== existingTask.title) assertTaskTitle(title);
 
   // A full update rewrites every field, so a locked task refuses it; a
   // status change also passes the approval gate (task-approval/guards.ts).

@@ -28,6 +28,7 @@ import {
 } from "../../database/schema";
 
 import { isRecurringSql } from "../../task-recurrence/queries";
+import { validateAndParseDate } from "../../utils/validate-dates";
 import { assigneeDetailsOfTasks, hasAnyAssignee } from "../assignees";
 import { boundedTaskRead, type TaskReadDatabase } from "../bounded-read";
 import {
@@ -193,11 +194,21 @@ async function getTasksPage(
   }
 
   if (options.dueBefore) {
-    conditions.push(lte(taskTable.dueDate, new Date(options.dueBefore)));
+    conditions.push(
+      lte(
+        taskTable.dueDate,
+        validateAndParseDate(options.dueBefore, "dueBefore"),
+      ),
+    );
   }
 
   if (options.dueAfter) {
-    conditions.push(gte(taskTable.dueDate, new Date(options.dueAfter)));
+    conditions.push(
+      gte(
+        taskTable.dueDate,
+        validateAndParseDate(options.dueAfter, "dueAfter"),
+      ),
+    );
   }
 
   if (options.estimatePointId) {

@@ -77,7 +77,7 @@ export function validateCustomFieldValue(
   if (type === "number") {
     const num = Number(value);
     if (!Number.isFinite(num)) {
-      return `Custom field "${fieldName}" expects a finite number, got "${value}".`;
+      return `Custom field "${fieldName}" expects a number, got "${value}".`;
     }
   }
 
@@ -238,6 +238,20 @@ export async function assertRequiredCustomFields(
         message: `Custom field "${field.name}" is required to create a task.`,
       });
     }
+  }
+}
+
+/** As long as an intake request's title, so accepting one never cuts it. */
+export const MAX_TASK_TITLE = 500;
+
+export function assertTaskTitle(title: string): void {
+  if (!title.trim()) {
+    throw new HTTPException(400, { message: "Give the task a title" });
+  }
+  if (title.length > MAX_TASK_TITLE) {
+    throw new HTTPException(400, {
+      message: `Keep the title under ${MAX_TASK_TITLE} characters`,
+    });
   }
 }
 

@@ -7,6 +7,7 @@ import {
   filterAssignableUsers,
   NOT_ASSIGNABLE,
 } from "../../utils/assert-assignable-user";
+import { parseDateInput } from "../../utils/validate-dates";
 import { archivedTaskLanding, type StatusLanding } from "../archive";
 import { resolveCreateAssignees } from "../assignee-rules";
 import { insertInitialAssignees } from "../assignee-writes";
@@ -27,6 +28,7 @@ import {
   coercePriority,
   coerceStatus,
   getValidTaskStatuses,
+  MAX_TASK_TITLE,
 } from "../validate-task-fields";
 import { claimTaskNumber } from "./claim-task-numbers";
 
@@ -46,8 +48,24 @@ export type ImportTask = ImportExtrasInput & {
 /** The archive time of an imported task: null, a valid instant, or invalid. */
 function importedArchivedAt(value: string | null | undefined) {
   if (!value) return null;
-  const at = new Date(value);
-  return Number.isNaN(at.getTime()) ? "invalid" : at;
+  return parseDateInput(value) ?? "invalid";
+}
+
+/** What an imported row can't be a task with, else null. */
+function importRowError(task: ImportTask): string | null {
+  if (!task.title.trim()) return "The task has no title";
+  if (task.title.trim().length > MAX_TASK_TITLE) {
+    return `The title has more than ${MAX_TASK_TITLE} characters`;
+  }
+  const start = task.startDate ? parseDateInput(task.startDate) : null;
+  if (task.startDate && !start) {
+    return `Invalid start date "${task.startDate}"`;
+  }
+  const due = task.dueDate ? parseDateInput(task.dueDate) : null;
+  if (task.dueDate && !due) return `Invalid due date "${task.dueDate}"`;
+  if (start && due && start > due)
+    return "The start date is after the due date";
+  return null;
 }
 
 async function importTasks(
@@ -99,6 +117,12 @@ async function importTasks(
 
   for (const [index, taskData] of tasksToImport.entries()) {
     const assigneeIds = assigneesPerTask[index] ?? [];
+
+    const rowError = importRowError(taskData);
+    if (rowError) {
+      results.push({ success: false, error: rowError, task: taskData });
+      continue;
+    }
 
     if (assigneeIds.some((id) => !assignableIds.has(id))) {
       results.push({
@@ -161,14 +185,16 @@ async function importTasks(
           .values({
             projectId,
             userId: assigneeIds[0] ?? null,
-            title: taskData.title,
+            title: taskData.title.trim(),
             status: landing.status,
             columnId: landing.columnId,
             completedAt: completedAtForInsert(landing.group, new Date()),
             archivedAt,
             createdBy: currentUserId || null,
-            startDate: taskData.startDate ? new Date(taskData.startDate) : null,
-            dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
+            startDate: taskData.startDate
+              ? parseDateInput(taskData.startDate)
+              : null,
+            dueDate: taskData.dueDate ? parseDateInput(taskData.dueDate) : null,
             description: taskData.description || "",
             priority,
             number: taskNumber,

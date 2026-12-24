@@ -4,6 +4,7 @@ import db from "../../database";
 import { taskReminderSentTable, taskTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { assertTaskUnlocked } from "../../task-approval/guards";
+import { validateDateRange } from "../../utils/validate-dates";
 import { withAssigneeIds } from "../assignees";
 
 async function updateTaskDueDate({
@@ -34,6 +35,8 @@ async function updateTaskDueDate({
   ) {
     return withAssigneeIds(existingTask);
   }
+
+  validateDateRange(existingTask.startDate, dueDate);
 
   // Clear sent reminders so new due date triggers fresh notifications
   await db

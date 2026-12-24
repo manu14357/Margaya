@@ -22,7 +22,7 @@ export const formulaInput = z
 
 export const createCustomFieldBody = z.object({
   projectId: z.string(),
-  name: z.string(),
+  name: z.string().trim().min(1).max(255),
   type: z.enum(CUSTOM_FIELD_TYPES).openapi({
     description:
       "multi_select keeps options like dropdown and stores a JSON array of them; person stores a JSON array of user ids (members who can see the project) and can't be required or have a default; url takes an http or https address; datetime takes ISO 8601 with a time zone offset and is stored in UTC; formula is calculated from `formula` and can't be set, required or given a default.",

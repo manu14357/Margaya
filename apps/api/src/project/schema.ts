@@ -47,10 +47,13 @@ export const listProjectsQuery = z.object({
 });
 
 export const createProjectBody = z.object({
-  name: z.string(),
+  name: z.string().trim(),
   workspaceId: z.string(),
   icon: z.string(),
-  slug: z.string(),
+  slug: z.string().trim().openapi({
+    description:
+      "The project key, the first part of task keys (WEB in WEB-12): letters, numbers, - and _. Unique in the workspace, ignoring case.",
+  }),
   visibility: projectVisibilitySchema.optional().openapi({
     description:
       "Defaults to open. A restricted project starts with its creator as its only member (besides workspace owners and admins).",
@@ -84,9 +87,9 @@ const projectMemberField = (description: string) =>
   z.string().min(1).nullable().optional().openapi({ description });
 
 export const updateProjectBody = z.object({
-  name: z.string(),
+  name: z.string().trim(),
   icon: z.string(),
-  slug: z.string(),
+  slug: z.string().trim(),
   description: z.string(),
   isPublic: z.boolean(),
   leadUserId: projectMemberField(

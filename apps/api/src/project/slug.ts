@@ -3,6 +3,39 @@ import { HTTPException } from "hono/http-exception";
 import type db from "../database";
 import { projectTable } from "../database/schema";
 
+const MAX_PROJECT_NAME = 255;
+const MAX_PROJECT_KEY = 50;
+// A key is typed, spoken and put in links and branch names as KEY-12, so it
+// has letters and digits of any script, "-" and "_", and nothing else.
+const PROJECT_KEY = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}_-]*$/u;
+
+export function assertProjectName(name: string) {
+  if (!name.trim()) {
+    throw new HTTPException(400, { message: "Give the project a name" });
+  }
+  if (name.length > MAX_PROJECT_NAME) {
+    throw new HTTPException(400, {
+      message: `Keep the project name under ${MAX_PROJECT_NAME} characters`,
+    });
+  }
+}
+
+export function assertProjectKey(slug: string) {
+  if (!slug) {
+    throw new HTTPException(400, { message: "Give the project a key" });
+  }
+  if (slug.length > MAX_PROJECT_KEY) {
+    throw new HTTPException(400, {
+      message: `Keep the project key under ${MAX_PROJECT_KEY} characters`,
+    });
+  }
+  if (!PROJECT_KEY.test(slug)) {
+    throw new HTTPException(400, {
+      message: "A project key can only have letters, numbers, - and _",
+    });
+  }
+}
+
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // Serializes project writes that depend on per-workspace state (ordering and
