@@ -14,7 +14,7 @@ export function AskFullPage() {
   const { t } = useTranslation();
   const setSlot = useAskPanel((state) => state.setSlot);
   const setOpen = useAskPanel((state) => state.setOpen);
-  const { available, isPending } = useAiAvailability();
+  const { available, isPending, data } = useAiAvailability();
   // Pending also covers the moment before the workspace is known, when
   // nothing is loading yet. A shared device never asks: AI is off there.
   const unavailable = !available && (!isPending || isSharedDeviceMode());
@@ -39,7 +39,12 @@ export function AskFullPage() {
       )}
       {unavailable && (
         <p className="m-auto max-w-sm px-6 text-center text-muted-foreground text-sm">
-          {t("ai:ask.fullPageUnavailable")}
+          {t(
+            // On here, but not for this person's role.
+            data?.workspaceEnabled && data.instanceEnabled && !data.canUse
+              ? "ai:off.noAccess"
+              : "ai:ask.fullPageUnavailable",
+          )}
         </p>
       )}
       {/* Without AI the slot stays empty: it must not take the room the

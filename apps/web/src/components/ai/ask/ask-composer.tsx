@@ -617,6 +617,11 @@ export function AskComposer({
           maxLength={MAX_QUESTION_CHARS}
           className="flex min-w-0 [&_textarea]:max-h-40 [&_textarea]:min-h-8 [&_textarea]:resize-none [&_textarea]:overflow-y-auto [&_textarea]:bg-transparent [&_textarea]:px-2 [&_textarea]:py-1.5 [&_textarea]:text-sm [&_textarea]:placeholder:text-muted-foreground"
         />
+        {draft.length >= MAX_QUESTION_CHARS && (
+          <p role="status" className="px-2 text-warning-foreground text-xs">
+            {t("ai:ask.atLimit", { max: MAX_QUESTION_CHARS })}
+          </p>
+        )}
         {voice && voice.phase !== "off" && <VoiceModeStrip voice={voice} />}
         {speech.state !== "idle" && (
           <VoiceStatus

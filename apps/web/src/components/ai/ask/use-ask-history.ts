@@ -180,9 +180,11 @@ export function useAskHistory(input: {
     [server, key, change],
   );
 
-  /** Saves `conversation` (new or updated) as the current one. */
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+
+  /** Saves `conversation` (new or updated), as the current one by default. */
   const save = useCallback(
-    (conversation: AskConversation) => {
+    (conversation: AskConversation, asCurrent = true) => {
       if (!server) {
         change((history) => ({
           conversations: [
@@ -191,12 +193,12 @@ export function useAskHistory(input: {
               (item) => item.id !== conversation.id,
             ),
           ],
-          currentId: conversation.id,
+          currentId: asCurrent ? conversation.id : history.currentId,
         }));
         return;
       }
       if (!workspaceId) return;
-      setCurrent(conversation.id);
+      if (asCurrent) setCurrent(conversation.id);
       const title = conversationTitle(conversation).slice(0, MAX_TITLE_CHARS);
       patchList((items) => [
         {
@@ -208,15 +210,19 @@ export function useAskHistory(input: {
         },
         ...items.filter((item) => record(item)?.id !== conversation.id),
       ]);
-      void saveConversation(conversation.id, {
-        workspaceId,
-        title,
-        ...(conversation.projectId
-          ? { projectId: conversation.projectId }
-          : {}),
-        pinned: conversation.pinned,
-        turns: conversation.turns,
-      })
+      // One after the other: a slow save never overwrites a newer one.
+      saving.current = saving.current
+        .then(() =>
+          saveConversation(conversation.id, {
+            workspaceId,
+            title,
+            ...(conversation.projectId
+              ? { projectId: conversation.projectId }
+              : {}),
+            pinned: conversation.pinned,
+            turns: conversation.turns,
+          }),
+        )
         .catch(() => undefined)
         .finally(() => {
           void queryClient.invalidateQueries({ queryKey: listKey });
@@ -294,7 +300,9 @@ export function useAskHistory(input: {
       if (!workspaceId) return;
       if (serverCurrent === id) setCurrent(null);
       patchList((items) => items.filter((item) => record(item)?.id !== id));
-      void deleteConversation(workspaceId, id)
+      // After a save still on its way, which would bring it back.
+      saving.current = saving.current
+        .then(() => deleteConversation(workspaceId, id))
         .catch(() => undefined)
         .finally(() => {
           void queryClient.invalidateQueries({ queryKey: listKey });

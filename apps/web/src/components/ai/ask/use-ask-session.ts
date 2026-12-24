@@ -1,7 +1,7 @@
 import type { AiStreamHandlers } from "@margaya/libs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type AskSource, readAskSources, streamAsk } from "@/fetchers/ai/ask";
-import { AI_ERROR_CODES } from "@/lib/ai/format";
+import { AI_ERROR_CODES, aiErrorKey } from "@/lib/ai/format";
 
 export type AskTurnStatus = "streaming" | "done" | "stopped" | "error";
 
@@ -367,11 +367,11 @@ export function useAskSession(input: {
               : { status: "done", thinkingSince: null },
           );
         }
-      } catch {
+      } catch (error) {
         if (live() && !controller.signal.aborted) {
           patchVersion(id, index, {
             status: "error",
-            errorKey: "ai:errors.unknown",
+            errorKey: aiErrorKey(error),
             thinkingSince: null,
           });
         }

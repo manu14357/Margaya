@@ -66,6 +66,7 @@ describe("attachments", () => {
     const none = { count: 0, bytes: 0 };
     expect(attachmentProblem(ok, none)).toBeNull();
     expect(attachmentProblem(ok, { count: 3, bytes: 30 })).toBe("count");
+    expect(attachmentProblem({ ...ok, size: 0 }, none)).toBe("empty");
     expect(
       attachmentProblem({ ...ok, size: MAX_ATTACHMENT_BYTES + 1 }, none),
     ).toBe("size");

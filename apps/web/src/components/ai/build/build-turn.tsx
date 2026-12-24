@@ -677,7 +677,7 @@ export function BuildTurn({
   const applying = turn.status === "applying";
 
   return (
-    <>
+    <div className="flex flex-col gap-3">
       <div className="flex justify-end">
         <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-ee-md bg-muted px-3.5 py-2 text-sm">
           <span className="sr-only">{t("ai:ask.you")}: </span>
@@ -837,6 +837,6 @@ export function BuildTurn({
           )}
         </section>
       </div>
-    </>
+    </div>
   );
 }

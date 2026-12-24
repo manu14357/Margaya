@@ -33,7 +33,9 @@ export function aiErrorCode(error: unknown): AiErrorCode | null {
 }
 
 /** The static i18n key for an AI failure (falls back to a generic one). */
-export function aiErrorKey(error: unknown): `ai:errors.${string}` {
+export function aiErrorKey(error: unknown): string {
+  // fetch() rejects with a TypeError when the server can't be reached.
+  if (error instanceof TypeError) return "common:error.messages.network";
   const code = aiErrorCode(error);
   return code ? `ai:errors.${code}` : "ai:errors.unknown";
 }

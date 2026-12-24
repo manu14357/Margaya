@@ -17,7 +17,8 @@ import { invalidateTaskQueries } from "@/lib/task-query/cache";
 
 // One Build conversation in memory: each turn is a request, the plan the
 // model proposed (edited by the person), and what applying it did. Nothing
-// is stored; Undo tokens live only as long as the turn (and an hour).
+// is stored on the server; the chat keeps the open turns for its own tab
+// (ask/ask-build-store.ts). Undo tokens work for an hour.
 
 export type BuildTurnStatus =
   | "planning"
@@ -338,6 +339,14 @@ export function useBuildSession(input: {
     setTurns([]);
   }, []);
 
+  /** Puts back turns kept for this tab, for example after a reload. */
+  const load = useCallback((saved: readonly BuildTurn[]) => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    nextId.current = saved.length;
+    setTurns(saved.map((turn, index) => ({ ...turn, id: `b${index + 1}` })));
+  }, []);
+
   return {
     turns,
     busy: turns.some(
@@ -351,6 +360,7 @@ export function useBuildSession(input: {
     removeAction,
     toggleConfirmed,
     reset,
+    load,
   };
 }
 

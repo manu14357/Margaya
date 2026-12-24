@@ -11,6 +11,7 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { beginSignOut, endSignOut } from "@/lib/sign-out";
+import { toast } from "@/lib/toast";
 import { AskButton } from "./ask-button";
 import AskPanel from "./ask-panel";
 import { openAsk, useAskPanel } from "./ask-store";
@@ -261,6 +262,7 @@ function saved() {
 }
 
 beforeEach(() => {
+  sessionStorage.clear();
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -645,6 +647,19 @@ describe("Ask history", () => {
     );
     expect(saved()?.conversations).toHaveLength(1);
     expect(screen.queryByText("Second question")).toBeNull();
+
+    // Undo puts it back; deleting it again is final.
+    const undo = vi.mocked(toast.success).mock.calls.at(-1)?.[1]?.action;
+    expect(undo?.label).toBe("common:actions.undo");
+    act(() => undo?.onClick?.());
+    expect(saved()?.conversations).toHaveLength(2);
+    fireEvent.click(
+      screen
+        .getAllByRole("listitem")
+        .find((item) => item.textContent?.includes("Second question"))
+        ?.querySelector('[aria-label="ai:ask.history.delete"]') as HTMLElement,
+    );
+    expect(saved()?.conversations).toHaveLength(1);
 
     // Clearing asks first.
     fireEvent.click(
@@ -1138,6 +1153,76 @@ describe("Ask answers", () => {
 });
 
 describe("Ask history: names, pins, search and the server", () => {
+  it("keeps a question asked just before a reload, ready to ask again", async () => {
+    m.reply = () => new Promise(() => {});
+    const { unmount } = render(<AskPanel />);
+    act(() => openAsk());
+    await ask("Long question");
+    await waitFor(() => expect(saved()?.conversations).toHaveLength(1));
+    unmount();
+
+    render(<AskPanel />);
+    expect(await screen.findByText("Long question")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "ai:ask.regenerate" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps the Build cards of the open chat for this tab, until it is left", async () => {
+    render(<AskPanel />);
+    act(() => openAsk());
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.modes.build" }));
+    fireEvent.change(composer(), { target: { value: "Add a task" } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    await screen.findByText("Raise WEB-18 to high.");
+    await waitFor(() => expect(sessionStorage.length).toBe(1));
+    cleanup();
+
+    render(<AskPanel />);
+    expect(await screen.findByText("Add a task")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.newChat" }));
+    expect(screen.queryByText("Add a task")).toBeNull();
+    await waitFor(() => expect(sessionStorage.length).toBe(0));
+  });
+
+  it("names a server conversation after its edited first question", async () => {
+    m.features = { ...m.features, storeConversations: true };
+    m.server.put.mockImplementation(async (id, body) => {
+      const {
+        title,
+        projectId = null,
+        pinned = false,
+      } = body as {
+        title: string;
+        projectId?: string | null;
+        pinned?: boolean;
+      };
+      m.server.list = [{ id, title, projectId, pinned }];
+    });
+    answerWith("Answer A");
+    render(<AskPanel />);
+    act(() => openAsk());
+    await ask("Question A");
+    await screen.findByText("Answer A");
+    await waitFor(() => expect(m.server.put).toHaveBeenCalled());
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "ai:ask.editQuestion" }),
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "ai:ask.editQuestion" }),
+      { target: { value: "Question A, edited" } },
+    );
+    answerWith("Answer A2");
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.resend" }));
+    await screen.findByText("Answer A2");
+    await waitFor(() =>
+      expect(m.server.put.mock.calls.at(-1)?.[1]).toMatchObject({
+        title: "Question A, edited",
+      }),
+    );
+  });
+
   it("renames, pins and searches conversations", async () => {
     answerWith("One");
     render(<AskPanel />);
