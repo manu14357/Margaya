@@ -149,7 +149,8 @@ beforeEach(() => {
     matches:
       (query.includes("pointer: coarse") && state.coarse) ||
       (query.includes("max-width: 639px") && state.narrow) ||
-      (query.includes("max-width: 767px") && state.narrow),
+      (query.includes("max-width: 767px") && state.narrow) ||
+      (query.includes("max-width: 1023px") && state.narrow),
     media: query,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),

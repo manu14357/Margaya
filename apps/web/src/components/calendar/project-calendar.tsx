@@ -60,9 +60,9 @@ const WEEK_LANES_MOBILE = 6;
 // as a strip of seven days) as a compact overview plus a day agenda: bars a
 // finger can hit would not fit in a day.
 const COMPACT_QUERY = "(pointer: coarse), (max-width: 639px)";
-// Below `sm` the toolbar takes a row of its own instead of crowding the
+// Below `lg` the toolbar takes a row of its own instead of crowding the
 // filter bar.
-const PHONE_QUERY = "(max-width: 639px)";
+const OWN_ROW_QUERY = "(max-width: 1023px)";
 
 type ProjectCalendarProps = {
   workspaceId: string;
@@ -109,7 +109,7 @@ export default function ProjectCalendar({
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const isMobile = useIsMobile();
   const isCompact = useMediaQuery(COMPACT_QUERY);
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const ownRow = useMediaQuery(OWN_ROW_QUERY);
   const mode = useScheduleViewPreferences((state) => state.calendarMode);
   const setMode = useScheduleViewPreferences((state) => state.setCalendarMode);
   const showWeekends = useScheduleViewPreferences(
@@ -309,8 +309,8 @@ export default function ProjectCalendar({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      {renderToolbar(isPhone ? null : calendarToolbar)}
-      {isPhone ? (
+      {renderToolbar(ownRow ? null : calendarToolbar)}
+      {ownRow ? (
         <div className="shrink-0 border-border/80 border-b px-2 py-1.5 pointer-coarse:py-2">
           {calendarToolbar}
         </div>
