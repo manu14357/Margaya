@@ -146,6 +146,9 @@ function RequestForm({
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
+  // Fields are marked from the first try on, and unmarked as they are filled.
+  const [tried, setTried] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const heading = form.title ?? t("intake:publicForm.defaultTitle");
   const locked = new Set(form.preset?.lockedFieldIds ?? []);
 
@@ -155,13 +158,23 @@ function RequestForm({
       custom: { ...current.custom, [id]: value },
     }));
 
+  const missing = missingRequestFields(form, {
+    ...values,
+    fileCount: files.length,
+  });
+  const invalid = (field: string) =>
+    (tried && missing.includes(field)) || undefined;
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const missing = missingRequestFields(form, {
-      ...values,
-      fileCount: files.length,
-    });
     if (missing.length > 0) {
+      setTried(true);
+      // After the marks are drawn: the first one may be far above the button.
+      requestAnimationFrame(() =>
+        formRef.current
+          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+          ?.focus(),
+      );
       setError(
         missing.includes("photos")
           ? t("intake:publicForm.photoMissing")
@@ -242,6 +255,7 @@ function RequestForm({
             setFiles([]);
             shownAt.current = Date.now();
             setSent(null);
+            setTried(false);
           }}
         >
           {t("intake:publicForm.another")}
@@ -253,7 +267,7 @@ function RequestForm({
   const required = (mode: string) => mode === "required";
 
   return (
-    <form className="space-y-5" onSubmit={onSubmit} noValidate>
+    <form ref={formRef} className="space-y-5" onSubmit={onSubmit} noValidate>
       <PageTitle title={heading} />
       <div className="space-y-1.5">
         <h1 className="font-heading font-semibold text-2xl">{heading}</h1>
@@ -278,6 +292,7 @@ function RequestForm({
         <Input
           id={ids.title}
           required
+          aria-invalid={invalid("title")}
           maxLength={255}
           value={values.title}
           onChange={(event) =>
@@ -296,6 +311,7 @@ function RequestForm({
           </Label>
           <Textarea
             id={ids.description}
+            aria-invalid={invalid("description")}
             rows={6}
             maxLength={10_000}
             required={required(form.fields.description)}
@@ -313,6 +329,7 @@ function RequestForm({
           field={field}
           value={values.custom[field.id] ?? ""}
           locked={locked.has(field.id)}
+          invalid={invalid(field.id)}
           onChange={(value) => setCustom(field.id, value)}
         />
       ))}
@@ -335,6 +352,7 @@ function RequestForm({
           </Label>
           <Input
             id={ids.name}
+            aria-invalid={invalid("name")}
             autoComplete="name"
             maxLength={200}
             required={required(form.fields.name)}
@@ -354,6 +372,7 @@ function RequestForm({
           </Label>
           <Input
             id={ids.email}
+            aria-invalid={invalid("email")}
             type="email"
             autoComplete="email"
             maxLength={320}
@@ -401,6 +420,7 @@ function RequestForm({
               </Label>
               <Input
                 id={ids.updatesEmail}
+                aria-invalid={invalid("updatesEmail")}
                 type="email"
                 autoComplete="email"
                 maxLength={320}
@@ -456,10 +476,13 @@ function CustomFieldInput({
   field,
   value,
   locked,
+  invalid,
   onChange,
 }: {
   field: PublicIntakeForm["customFields"][number];
   value: string;
+  /** Required and still empty after a try to send. */
+  invalid?: boolean;
   /** Set by a prefilled link: shown, not editable. */
   locked: boolean;
   onChange: (value: string) => void;
@@ -549,6 +572,7 @@ function CustomFieldInput({
         {label}
         <Input
           id={id}
+          aria-invalid={invalid}
           type="datetime-local"
           required={field.required}
           value={datetimeToLocalInput(value)}
@@ -561,7 +585,7 @@ function CustomFieldInput({
   }
 
   if (type === "url") {
-    const invalid = Boolean(value.trim()) && !safeLinkHref(value);
+    const badLink = Boolean(value.trim()) && !safeLinkHref(value);
     return (
       <div className="space-y-1.5">
         {label}
@@ -572,12 +596,12 @@ function CustomFieldInput({
           maxLength={2048}
           required={field.required}
           placeholder="https://"
-          aria-invalid={invalid}
-          aria-describedby={invalid ? `${id}-hint` : undefined}
+          aria-invalid={badLink || invalid}
+          aria-describedby={badLink ? `${id}-hint` : undefined}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
-        {invalid && (
+        {badLink && (
           <p id={`${id}-hint`} className="text-destructive text-xs">
             {t("intake:publicForm.invalidLink")}
           </p>
@@ -594,7 +618,7 @@ function CustomFieldInput({
           value={value || null}
           onValueChange={(next) => onChange(String(next ?? ""))}
         >
-          <SelectTrigger id={id} className="w-full">
+          <SelectTrigger id={id} aria-invalid={invalid} className="w-full">
             <SelectValue>{value || t("intake:publicForm.choose")}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -614,6 +638,7 @@ function CustomFieldInput({
       {label}
       <Input
         id={id}
+        aria-invalid={invalid}
         type={
           field.type === "number"
             ? "number"
