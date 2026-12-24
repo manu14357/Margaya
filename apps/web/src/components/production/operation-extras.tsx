@@ -25,6 +25,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MenuItem } from "@/components/ui/menu";
 import type { OperationExtras } from "@/fetchers/production/extras";
 import type { FloorOperation } from "@/fetchers/production/floor";
 import {
@@ -54,6 +55,78 @@ import { useWhen } from "./use-when";
 // may use it. A shared device asks for material and scraps parts; for the
 // rest it says how things are (apps/api/src/shared-device/scope.ts).
 
+/** Whether this person may send the operation's work to a supplier now. */
+function useMaySendOutside(
+  workspaceId: string,
+  status: string,
+  data: OperationExtras | undefined,
+): boolean {
+  const { canUpdateWorkOrders, canCreatePurchaseOrders } =
+    useWorkspacePermission();
+  const onDevice = useSharedDeviceMode();
+  const apps = useWorkspaceApps(workspaceId);
+  return Boolean(
+    data?.isOutside &&
+      (!data.outside || data.outside.status === "cancelled") &&
+      canUpdateWorkOrders() &&
+      !onDevice &&
+      canCreatePurchaseOrders() &&
+      apps.isEnabled("purchasing") &&
+      status !== "done" &&
+      status !== "cancelled",
+  );
+}
+
+/** "Send to supplier" in an operation's menu: looked up once it opens. */
+export function SendOutsideMenuItem({
+  workspaceId,
+  operation,
+  onSend,
+}: {
+  workspaceId: string;
+  operation: { id: string; status: string };
+  onSend: () => void;
+}) {
+  const { t } = useTranslation();
+  const extras = useOperationExtras(workspaceId, operation.id);
+  if (!useMaySendOutside(workspaceId, operation.status, extras.data)) {
+    return null;
+  }
+  return (
+    <MenuItem onClick={onSend}>
+      <Truck aria-hidden />
+      {t("production:extras.outside.send")}
+    </MenuItem>
+  );
+}
+
+/** The floor's dialog, for an operation of a work order's page. */
+export function SendOperationOutside({
+  workspaceId,
+  operation,
+  unit,
+  open,
+  onClose,
+}: {
+  workspaceId: string;
+  operation: { id: string; targetQuantity: string };
+  unit: string;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const extras = useOperationExtras(workspaceId, operation.id);
+  return (
+    <SendOutsideDialog
+      open={open}
+      onClose={onClose}
+      ref_={{ workspaceId, operationId: operation.id }}
+      processId={extras.data?.processId ?? null}
+      unit={unit}
+      target={operation.targetQuantity}
+    />
+  );
+}
+
 type Props = {
   workspaceId: string;
   operation: FloorOperation;
@@ -67,10 +140,10 @@ export function OperationExtrasPanel({
 }: Props) {
   const { t } = useTranslation();
   const extras = useOperationExtras(workspaceId, operation.id);
-  const { canUpdateWorkOrders, canReportWorkOrders, canCreatePurchaseOrders } =
-    useWorkspacePermission();
+  const { canUpdateWorkOrders, canReportWorkOrders } = useWorkspacePermission();
   const onDevice = useSharedDeviceMode();
   const apps = useWorkspaceApps(workspaceId);
+  const maySend = useMaySendOutside(workspaceId, operation.status, extras.data);
   const [dialog, setDialog] = useState<"outside" | "request" | "scrap" | null>(
     null,
   );
@@ -87,14 +160,6 @@ export function OperationExtrasPanel({
     stocked.length > 0;
   const mayScrap =
     working && canReportWorkOrders() && data.materials.length > 0;
-  const maySend =
-    data.isOutside &&
-    (!data.outside || data.outside.status === "cancelled") &&
-    maySupervise &&
-    canCreatePurchaseOrders() &&
-    apps.isEnabled("purchasing") &&
-    operation.status !== "done" &&
-    operation.status !== "cancelled";
   const nothing =
     !data.newerInstruction &&
     !data.isOutside &&

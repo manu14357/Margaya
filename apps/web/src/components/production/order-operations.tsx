@@ -41,6 +41,7 @@ import { useWorkOrderMutations } from "@/hooks/mutations/production/use-work-ord
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { EarlierWorkDialog } from "./earlier-work-dialog";
+import { SendOperationOutside, SendOutsideMenuItem } from "./operation-extras";
 import { OperationDialog } from "./order-operation-dialog";
 import { can, useOrderError } from "./order-ui";
 import { leftToSendBack, SendBackDialog } from "./send-back-dialog";
@@ -50,6 +51,7 @@ type Open =
   | { kind: "form"; operation: WorkOrderOperation | null }
   | { kind: "back"; operation: WorkOrderOperation }
   | { kind: "earlier"; operation: WorkOrderOperation }
+  | { kind: "outside"; operation: WorkOrderOperation }
   | { kind: "remove"; operation: WorkOrderOperation };
 
 /** The ids with `id` one place up or down; null at the end of the list. */
@@ -116,6 +118,7 @@ export function OrderOperationsSection({
               index={index}
               menu={
                 <OperationMenu
+                  workspaceId={workspaceId}
                   order={order}
                   operation={operation}
                   editable={editable}
@@ -129,6 +132,7 @@ export function OrderOperationsSection({
                   }}
                   onSendBack={() => setOpen({ kind: "back", operation })}
                   onEarlierWork={() => setOpen({ kind: "earlier", operation })}
+                  onSendOutside={() => setOpen({ kind: "outside", operation })}
                   onRemove={() => setOpen({ kind: "remove", operation })}
                 />
               }
@@ -155,6 +159,15 @@ export function OrderOperationsSection({
         operation={open?.kind === "earlier" ? open.operation : null}
         onClose={close}
       />
+      {open?.kind === "outside" && (
+        <SendOperationOutside
+          workspaceId={workspaceId}
+          operation={open.operation}
+          unit={order.item.unit}
+          open
+          onClose={close}
+        />
+      )}
       <ConfirmDelete
         name={open?.kind === "remove" ? open.operation.name : ""}
         description={t("production:orders.operations.removeDescription")}
@@ -261,9 +274,12 @@ function OperationRow({
   );
 }
 
+// Work can go out before the order is released, and no more once it is done.
+const OUTSIDE_STATUSES = ["draft", "released", "in_progress", "paused"];
 const OPEN_STATUSES = ["released", "in_progress", "paused", "completed"];
 
 function OperationMenu({
+  workspaceId,
   order,
   operation,
   editable,
@@ -274,8 +290,10 @@ function OperationMenu({
   onMove,
   onSendBack,
   onEarlierWork,
+  onSendOutside,
   onRemove,
 }: {
+  workspaceId: string;
   order: WorkOrder;
   operation: WorkOrderOperation;
   editable: boolean;
@@ -286,6 +304,7 @@ function OperationMenu({
   onMove: (by: -1 | 1) => void;
   onSendBack: () => void;
   onEarlierWork: () => void;
+  onSendOutside: () => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -343,6 +362,13 @@ function OperationMenu({
             <History aria-hidden />
             {t("production:orders.earlier.action")}
           </MenuItem>
+        )}
+        {OUTSIDE_STATUSES.includes(order.status) && unfinished && (
+          <SendOutsideMenuItem
+            workspaceId={workspaceId}
+            operation={operation}
+            onSend={onSendOutside}
+          />
         )}
         {removable && (
           <>
