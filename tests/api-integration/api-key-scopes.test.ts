@@ -921,6 +921,52 @@ describe("scoped API keys", () => {
     expect(response.status).toBe(403);
   });
 
+  it("tells a scoped key whose it is and which workspaces it reaches", async () => {
+    const s = await seed();
+    const { workspace: second } = await createWorkspaceMember({
+      role: "member",
+    });
+    await db.insert(schema.workspaceUserTable).values({
+      workspaceId: second.id,
+      userId: s.user.id,
+      role: "member",
+      joinedAt: new Date(),
+    });
+    const read = async (
+      scope: Parameters<typeof encodeScope>[0],
+      path: string,
+    ) => {
+      const key = await createApiKey(s.user, encodeScope(scope) ?? undefined);
+      const response = await s.app.request(`/api/auth/${path}`, {
+        headers: { authorization: `Bearer ${key.key}`, Origin: ORIGIN },
+      });
+      expect(response.status).toBe(200);
+      // Never a session: a leaked key must not become the account.
+      expect(response.headers.getSetCookie()).toEqual([]);
+      return response.json();
+    };
+    const who = (await read({ access: "read" }, "get-session")) as {
+      session: Record<string, unknown>;
+      user: { id: string };
+    };
+    expect(who.user.id).toBe(s.user.id);
+    expect(who.session).toEqual({ userId: s.user.id });
+
+    const ids = (list: unknown) =>
+      (list as { id: string }[]).map((entry) => entry.id).sort();
+    expect(ids(await read({ access: "read" }, "organization/list"))).toEqual(
+      [s.workspace.id, second.id].sort(),
+    );
+    expect(
+      ids(
+        await read(
+          { access: "full", projectIds: [s.allowed.id] },
+          "organization/list",
+        ),
+      ),
+    ).toEqual([s.workspace.id]);
+  });
+
   it("creates a scoped key for a session and lists its scope", async () => {
     const { app } = createApp();
     const { cookie, user } = await signUpWithSession(app, "owner@example.com");

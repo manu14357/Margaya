@@ -40,12 +40,29 @@ function refused(message: string): Response {
   });
 }
 
+/** The two reads above, answered here instead of through a session. */
+async function answerOwnerRead(
+  request: Request,
+  userId: string | null | undefined,
+  projectIds?: string[] | null,
+): Promise<Response> {
+  const body = !userId
+    ? null
+    : new URL(request.url).pathname === GET_SESSION_ROUTE
+      ? await connectionIdentity(userId)
+      : await connectionWorkspaces(userId, projectIds);
+  if (!body) {
+    return Response.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  return Response.json(body, { headers: { "cache-control": "no-store" } });
+}
+
 /**
- * Refuses an API key outside the read-only routes above. Scoped keys (read
- * only, chosen areas or projects) are for the REST API alone: Better Auth
- * would turn them into a full session of their owner.
+ * Refuses an API key outside the read-only routes above. A scoped key (read
+ * only, chosen areas or projects) never reaches Better Auth, which would turn
+ * it into a full session of its owner: the two reads are answered here.
  */
-async function refuseApiKey(
+async function answerApiKey(
   request: Request,
   key: string,
 ): Promise<Response | null> {
@@ -54,7 +71,8 @@ async function refuseApiKey(
   }
   const verified = await verifyApiKey(key);
   if (!verified?.key.scoped) return null;
-  return refused("This API key is limited to the REST API");
+  const { userId, projectIds } = verified.key;
+  return answerOwnerRead(request, userId, projectIds);
 }
 
 /**
@@ -76,15 +94,7 @@ async function answerMcpConnection(
   const userId = isMcpCallToken(token)
     ? (await verifyMcpCallToken(token))?.userId
     : (await findLegacyMcpSession(token))?.user.id;
-  const body = !userId
-    ? null
-    : new URL(request.url).pathname === GET_SESSION_ROUTE
-      ? await connectionIdentity(userId)
-      : await connectionWorkspaces(userId);
-  if (!body) {
-    return Response.json({ message: "Unauthorized" }, { status: 401 });
-  }
-  return Response.json(body, { headers: { "cache-control": "no-store" } });
+  return answerOwnerRead(request, userId);
 }
 
 /**
@@ -133,8 +143,8 @@ export async function forwardToAuth(request: Request): Promise<Response> {
 
   const apiKeyHeader = request.headers.get("x-api-key")?.trim();
   if (apiKeyHeader) {
-    const refusal = await refuseApiKey(request, apiKeyHeader);
-    if (refusal) return refusal;
+    const answer = await answerApiKey(request, apiKeyHeader);
+    if (answer) return answer;
   }
 
   if (!bearerToken || apiKeyHeader) {
@@ -147,8 +157,8 @@ export async function forwardToAuth(request: Request): Promise<Response> {
     return auth.handler(request);
   }
 
-  const refusal = await refuseApiKey(request, bearerToken);
-  if (refusal) return refusal;
+  const answer = await answerApiKey(request, bearerToken);
+  if (answer) return answer;
 
   const headers = new Headers(request.headers);
   headers.set("x-api-key", bearerToken);

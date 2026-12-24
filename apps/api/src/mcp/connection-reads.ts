@@ -1,14 +1,15 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import db from "../database";
 import {
+  projectTable,
   userTable,
   workspaceTable,
   workspaceUserTable,
 } from "../database/schema";
 
 // The two sign-in reads the "who am I" tools use, answered for an MCP or
-// A2A connection without Better Auth: a connection is not a session, and
-// must never be turned into one. Only the person and their workspaces; no
+// A2A connection and for a scoped API key without Better Auth: neither is a
+// session, and must never be turned into one. Only the person and their workspaces; no
 // token, no account or security fields.
 
 export async function connectionIdentity(userId: string) {
@@ -29,7 +30,11 @@ export async function connectionIdentity(userId: string) {
   return { session: { userId: user.id }, user };
 }
 
-export async function connectionWorkspaces(userId: string) {
+export async function connectionWorkspaces(
+  userId: string,
+  /** A project-limited key sees the workspaces of its projects only. */
+  projectIds?: string[] | null,
+) {
   return db
     .select({
       id: workspaceTable.id,
@@ -43,6 +48,19 @@ export async function connectionWorkspaces(userId: string) {
       workspaceTable,
       eq(workspaceTable.id, workspaceUserTable.workspaceId),
     )
-    .where(eq(workspaceUserTable.userId, userId))
+    .where(
+      and(
+        eq(workspaceUserTable.userId, userId),
+        projectIds
+          ? inArray(
+              workspaceTable.id,
+              db
+                .select({ id: projectTable.workspaceId })
+                .from(projectTable)
+                .where(inArray(projectTable.id, projectIds)),
+            )
+          : undefined,
+      ),
+    )
     .orderBy(asc(workspaceTable.createdAt));
 }
