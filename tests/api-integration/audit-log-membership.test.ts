@@ -199,6 +199,18 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
     });
   });
 
+  it("refuses a role name that would not work as one", async () => {
+    const s = await workspaceScene();
+    for (const role of ["", "  ", "planner,admin", "x".repeat(65)]) {
+      const refused = await s.call(
+        "/organization/create-role",
+        { role, permission: { task: ["read"] }, organizationId: s.workspaceId },
+        s.owner.cookie,
+      );
+      expect(refused.status, JSON.stringify(role)).toBe(400);
+    }
+  });
+
   it("records workspace settings changes as a before/after diff", async () => {
     const s = await workspaceScene();
     await s.ok(
@@ -222,6 +234,29 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
       s.owner.cookie,
     );
     expect(await auditRows(s.workspaceId, "workspace.updated")).toHaveLength(1);
+  });
+
+  it("checks a workspace's name, short name and logo when it changes", async () => {
+    const s = await workspaceScene();
+    for (const data of [
+      { name: "   " },
+      { name: "x".repeat(101) },
+      { slug: "../up" },
+      { logo: "javascript:alert(1)" },
+    ]) {
+      const refused = await s.call(
+        "/organization/update",
+        { organizationId: s.workspaceId, data },
+        s.owner.cookie,
+      );
+      expect(refused.status, JSON.stringify(data)).toBe(400);
+    }
+    const saved = await s.ok<{ name: string }>(
+      "/organization/update",
+      { organizationId: s.workspaceId, data: { name: "  שלום  " } },
+      s.owner.cookie,
+    );
+    expect(saved.name).toBe("שלום");
   });
 
   it("records API keys created and revoked in the owner's workspaces without the key", async () => {

@@ -1747,6 +1747,7 @@ export function DraftEditor({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("settings:workspaceRoles.namePlaceholder")}
+            maxLength={64}
             className="w-full sm:w-64"
             autoFocus
             disabled={isPending}

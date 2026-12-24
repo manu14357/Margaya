@@ -20,11 +20,13 @@ import {
 import { withoutOwnerDetails } from "../user/only-owner";
 import { publishSessionsEnded } from "../ws/credentials";
 import { instanceAdminApiKeysAllowed } from "./admin-api-keys";
+import { profileProblem } from "./check-profile";
 import { isMcpOAuthToken } from "./mcp-oauth-token";
 import { checkNewPassword } from "./password-policy";
 
 // Account-security rules applied in Better Auth's hooks (auth.ts):
 // - the password policy on every path that sets a new password;
+// - a name, picture and language that can be shown (check-profile.ts);
 // - the Better Auth admin endpoints: never through an API key (unless
 //   ALLOW_INSTANCE_ADMIN_API_KEYS=true), changes need a recent sign-in and
 //   are written to the instance audit trail;
@@ -41,6 +43,9 @@ export const EMAIL_CHANGE_PATHS = new Set([
   "/email-otp/request-email-change",
   "/email-otp/change-email",
 ]);
+
+/** Where people type their own name, picture and language. */
+const PROFILE_PATHS = new Set(["/sign-up/email", "/update-user"]);
 
 /** The routes about the caller's own passkeys (utils/passkey-options.ts). */
 const OWN_PASSKEY_PATHS = new Set([
@@ -233,6 +238,11 @@ export async function enforceAccountSecurityRules(
         ? await userOfEmail(ctx.body?.email)
         : null;
   if (resetFor) passwordResetUser.set(ctx.context, resetFor);
+
+  if (PROFILE_PATHS.has(ctx.path)) {
+    const problem = profileProblem(ctx.body ?? {});
+    if (problem) throw new APIError("BAD_REQUEST", { message: problem });
+  }
 
   const candidate = await newPasswordOf(ctx, loadSession);
   if (candidate) {

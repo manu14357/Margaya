@@ -118,7 +118,8 @@ import {
 import { authRateLimitConfig } from "./utils/auth-rate-limit";
 import { resolveAuthSecret } from "./utils/auth-secret";
 import { checkRegistrationAllowed } from "./utils/check-registration-allowed";
-import { checkWorkspaceName } from "./utils/check-workspace-name";
+import { roleNameProblem } from "./utils/check-role-name";
+import { checkWorkspaceDetails } from "./utils/check-workspace-details";
 import { clientIpFromHeaders } from "./utils/client-ip";
 import { mapCustomOAuthProfileToUser } from "./utils/custom-oauth-profile";
 import { desktopSignIn } from "./utils/desktop-sign-in";
@@ -692,10 +693,14 @@ function createAuthInstance(
         invitationExpiresIn: INVITATION_EXPIRES_IN_SECONDS,
         organizationHooks: {
           beforeCreateOrganization: async ({ organization }) => {
-            const check = checkWorkspaceName(organization.name ?? "");
+            const check = checkWorkspaceDetails({
+              ...organization,
+              name: organization.name ?? "",
+            });
             if (!check.ok) {
               throw new APIError("BAD_REQUEST", { message: check.reason });
             }
+            organization.name = organization.name?.trim();
             assertKindOnCreate(organization.kind, organization.slug);
           },
           afterCreateOrganization: async ({ organization, user }) => {
@@ -777,6 +782,13 @@ function createAuthInstance(
           // (The update hook's `organization` is the patch, without an id.)
           beforeUpdateOrganization: async ({ member, organization }) => {
             await assertOrganizationWritable(member?.organizationId);
+            const check = checkWorkspaceDetails(organization ?? {});
+            if (!check.ok) {
+              throw new APIError("BAD_REQUEST", { message: check.reason });
+            }
+            if (typeof organization?.name === "string") {
+              organization.name = organization.name.trim();
+            }
             await assertKindOnUpdate(
               member?.organizationId,
               organization?.kind,
@@ -794,6 +806,12 @@ function createAuthInstance(
           },
           beforeCreateInvitation: async ({ invitation }) => {
             await assertOrganizationWritable(invitation?.organizationId);
+            // The longest address mail servers take (RFC 5321).
+            if ((invitation?.email?.length ?? 0) > 254) {
+              throw new APIError("BAD_REQUEST", {
+                message: "This email address is too long.",
+              });
+            }
             await refuseAgentInvitation(invitation?.email);
             await refuseFloorOperatorInvitation(invitation?.email);
           },
@@ -1232,6 +1250,13 @@ function createAuthInstance(
         }
 
         if (CUSTOM_ROLE_WRITE_PATHS.has(ctx.path)) {
+          const name =
+            ctx.path === "/organization/create-role"
+              ? ctx.body?.role
+              : ctx.body?.data?.roleName;
+          const problem =
+            typeof name === "string" ? roleNameProblem(name) : null;
+          if (problem) throw new APIError("BAD_REQUEST", { message: problem });
           const session = await getSessionFromCtx(ctx, {
             disableRefresh: true,
           }).catch(() => null);
