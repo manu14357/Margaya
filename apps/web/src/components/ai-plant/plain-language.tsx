@@ -62,6 +62,7 @@ function PlainLanguageDialog({
   const queryClient = useQueryClient();
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const ask = useMutation({
+    networkMode: "always",
     mutationFn: () => rewritePlainly(versionRef),
     onSuccess: ({ steps }) =>
       // Other numbers than before: the person has to choose it.

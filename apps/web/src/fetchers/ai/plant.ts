@@ -108,16 +108,38 @@ export const listHandoverShifts = async (workspaceId: string) =>
 export const summarizeShift = async (
   workspaceId: string,
   json: HandoverInput,
+  signal?: AbortSignal,
 ) =>
   ok(
-    await workspace()["shift-handover"].$post({ param: { workspaceId }, json }),
+    await workspace()["shift-handover"].$post(
+      { param: { workspaceId }, json },
+      { init: { signal } },
+    ),
   );
 
-export const explainChart = async (workspaceId: string, json: SpcInput) =>
-  ok(await workspace().spc.$post({ param: { workspaceId }, json }));
+export const explainChart = async (
+  workspaceId: string,
+  json: SpcInput,
+  signal?: AbortSignal,
+) =>
+  ok(
+    await workspace().spc.$post(
+      { param: { workspaceId }, json },
+      { init: { signal } },
+    ),
+  );
 
-export const explainOee = async (workspaceId: string, json: OeeInput) =>
-  ok(await workspace().oee.$post({ param: { workspaceId }, json }));
+export const explainOee = async (
+  workspaceId: string,
+  json: OeeInput,
+  signal?: AbortSignal,
+) =>
+  ok(
+    await workspace().oee.$post(
+      { param: { workspaceId }, json },
+      { init: { signal } },
+    ),
+  );
 
 export const findSimilarCases = async (issueId: string) =>
   ok(await issue().similar.$post({ param: { issueId } }));
@@ -167,10 +189,14 @@ export const draftMaintenanceChecklist = async (
   );
 };
 
-export const describeMachineLife = async (id: string, locale: PlantLocale) =>
+export const describeMachineLife = async (
+  id: string,
+  locale: PlantLocale,
+  signal?: AbortSignal,
+) =>
   ok(
-    await plant()["work-center"][":id"].life.$post({
-      param: { id },
-      json: { locale },
-    }),
+    await plant()["work-center"][":id"].life.$post(
+      { param: { id }, json: { locale } },
+      { init: { signal } },
+    ),
   );

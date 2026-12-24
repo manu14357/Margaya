@@ -31,6 +31,7 @@ export function FmeaProposals({
   const locale = useAiLocale();
   const { available } = useAiAvailability(null, "quality");
   const ask = useMutation({
+    networkMode: "always",
     mutationFn: () => proposeFmeaRows(fmeaId, locale),
   });
   if (!available) return null;

@@ -89,16 +89,22 @@ function WorkCenterDetail({
       </WorkspaceLayout>
     );
   }
-  const missing =
-    center.error instanceof HttpError && center.error.status === 404;
+  const status = center.error instanceof HttpError ? center.error.status : 0;
+  const missing = status === 404;
+  const denied = status === 403;
   // A failed refresh keeps the page and what is typed in it.
-  if (center.isError && (missing || !center.data)) {
+  if (center.isError && (missing || denied || !center.data)) {
     return (
       <WorkspaceLayout title={t("maintenance:title")} back={back}>
         {missing ? (
           <EmptyState
             title={t("maintenance:detail.workCenterMissingTitle")}
             description={t("maintenance:detail.workCenterMissingDescription")}
+          />
+        ) : denied ? (
+          <EmptyState
+            title={t("maintenance:common.noAccessTitle")}
+            description={t("maintenance:common.noAccess")}
           />
         ) : (
           <LoadError onRetry={() => void center.refetch()} />
@@ -279,7 +285,9 @@ function WorkCenterView({
               app="maintenance"
               label={t("ai:plant.life.button")}
               empty={t("ai:plant.life.empty")}
-              run={(locale) => describeMachineLife(center.id, locale)}
+              run={(locale, signal) =>
+                describeMachineLife(center.id, locale, signal)
+              }
             />
           )}
           {center.description && (

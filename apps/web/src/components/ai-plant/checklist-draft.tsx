@@ -99,6 +99,7 @@ function ChecklistDraftDialog({
   const [name, setName] = useState("");
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const ask = useMutation({
+    networkMode: "always",
     mutationFn: () => draftMaintenanceChecklist(owner, locale),
     onSuccess: (draft) => setName(draft.name),
   });

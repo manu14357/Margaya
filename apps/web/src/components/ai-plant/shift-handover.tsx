@@ -8,6 +8,7 @@ import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { formatWhen } from "@/lib/maintenance/datetime";
 import { ExplanationCard } from "./explanation";
 import { AskButton } from "./plant-ui";
+import { useAskSignal } from "./use-ask-signal";
 
 const HOURS = [8, 12, 24] as const;
 const FIRST = "hours:8";
@@ -28,9 +29,15 @@ export function ShiftHandover({ workspaceId }: { workspaceId: string }) {
   const locale = useAiLocale();
   const { available } = useAiAvailability(null, "production");
   const [choice, setChoice] = useState(FIRST);
+  const signal = useAskSignal();
   const ask = useMutation({
+    networkMode: "always",
     mutationFn: (span: string) =>
-      summarizeShift(workspaceId, { ...handoverSpan(span), locale }),
+      summarizeShift(
+        workspaceId,
+        { ...handoverSpan(span), locale },
+        signal.next(),
+      ),
   });
   const shifts = useQuery({
     queryKey: ["ai", "plant", workspaceId, "handover-shifts"],
@@ -71,7 +78,10 @@ export function ShiftHandover({ workspaceId }: { workspaceId: string }) {
       error={ask.error}
       result={ask.data}
       onAgain={() => ask.mutate(choice)}
-      onClose={() => ask.reset()}
+      onClose={() => {
+        signal.stop();
+        ask.reset();
+      }}
       controls={
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <OptionSelect

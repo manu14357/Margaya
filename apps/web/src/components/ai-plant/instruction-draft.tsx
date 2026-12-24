@@ -129,6 +129,7 @@ export function InstructionDraftDialog({
     toast.error(errorText(caught, t("ai:plant.instruction.saveFailed")));
 
   const draft = useMutation({
+    networkMode: "always",
     mutationFn: () =>
       draftInstruction(workspaceId, {
         ...(item ? { itemId: item.id } : {}),
@@ -159,6 +160,7 @@ export function InstructionDraftDialog({
   const steps = draft.data?.steps ?? [];
   const kept = steps.filter((_, index) => !left.has(index));
 
+  const written = useRef(false);
   const addTo = async (ref: VersionRef, stepIds: readonly string[]) => {
     const added: string[] = [];
     const undo = () =>
@@ -169,6 +171,7 @@ export function InstructionDraftDialog({
     try {
       await addDraftedSteps(ref, stepIds, kept, images, added);
     } finally {
+      written.current = added.length > 0;
       refresh();
     }
     toast.success(t("ai:plant.instruction.added", { count: added.length }), {
@@ -182,6 +185,7 @@ export function InstructionDraftDialog({
       description: draft.data?.description || null,
       itemId: draft.data?.itemId ?? null,
     });
+    written.current = true;
     const ref = { workspaceId, instructionId: made.id };
     const open = () =>
       void navigate({
@@ -224,7 +228,8 @@ export function InstructionDraftDialog({
     onSuccess: onClose,
     onError: (caught) => {
       failed(caught);
-      onClose();
+      // With nothing written yet the checked steps stay here to try again.
+      if (written.current) onClose();
     },
   });
 

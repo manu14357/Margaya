@@ -106,13 +106,17 @@ export function SpcView({
               app="quality"
               label={t("ai:plant.spc.button")}
               empty={t("ai:plant.spc.empty")}
-              run={(locale) =>
-                explainChart(workspaceId, {
-                  familyId,
-                  key: characteristicKey,
-                  lots: Number(lots),
-                  locale,
-                })
+              run={(locale, signal) =>
+                explainChart(
+                  workspaceId,
+                  {
+                    familyId,
+                    key: characteristicKey,
+                    lots: Number(lots),
+                    locale,
+                  },
+                  signal,
+                )
               }
             />
           )}

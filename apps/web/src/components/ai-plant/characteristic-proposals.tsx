@@ -43,6 +43,7 @@ export function CharacteristicProposals({
   const locale = useAiLocale();
   const { available } = useAiAvailability(null, "quality");
   const ask = useMutation({
+    networkMode: "always",
     mutationFn: () =>
       proposeCharacteristics(planId, {
         current: current.filter((name) => name.trim()).slice(0, 100),
