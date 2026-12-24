@@ -27,6 +27,7 @@ import { OrderReceiveDialog } from "./order-receive-dialog";
 import { OrdersTab, orderFilters } from "./orders-tab";
 
 const m = vi.hoisted(() => ({
+  streamAiHelp: vi.fn(),
   can: {} as Record<string, boolean>,
   navigate: vi.fn(),
   toast: {
@@ -102,6 +103,13 @@ vi.mock("@/components/workspace-apps/app-gate", () => ({
 }));
 vi.mock("@/components/version-display", () => ({ APP_VERSION: "1.0.0" }));
 vi.mock("@/lib/toast", () => ({ toast: m.toast }));
+vi.mock("@/fetchers/ai/commercial", () => ({ streamAiHelp: m.streamAiHelp }));
+vi.mock("@/hooks/queries/ai/use-ai", () => ({
+  useAiAvailability: () => ({ available: true }),
+}));
+vi.mock("@/components/editor/ai/use-ai-locale", () => ({
+  useAiLocale: () => "en-US",
+}));
 vi.mock("@/fetchers/purchasing/orders", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...m.orders,
@@ -846,6 +854,54 @@ describe("sending", () => {
       mutate.mock.calls.map(([input]) => input.idempotencyKey),
     );
     expect(keys.size).toBe(1);
+  });
+});
+
+describe("a message about late lines", () => {
+  const text = "Hello Mia,\n\nPO-00001 was due on 2026-12-05.\n\nAna";
+  const open = async (available: boolean) => {
+    m.streamAiHelp.mockImplementation(
+      async (_id: string, _topic: unknown, _locale: unknown, on) => {
+        on.onDelta?.(text);
+        on.onDone?.({});
+        return text;
+      },
+    );
+    m.orders.getEmailDraft.mockResolvedValue({
+      available,
+      to: ["mia@acme.test"],
+      subject: "Order PO-00001",
+      message: "Hello",
+      sentAt: null,
+      sentTo: null,
+    });
+    show(
+      <OrderEmailDialog
+        workspaceId="w1"
+        order={order({ lines: [line({ late: true })] })}
+        email={{ mutateAsync: vi.fn(), isPending: false } as never}
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByText("ai:commercial.draftLate"));
+    await screen.findByText(/PO-00001 was due/);
+  };
+
+  it("goes into the email when the server sends one", async () => {
+    await open(true);
+    fireEvent.click(screen.getByText("ai:commercial.use"));
+    expect(
+      screen.getByLabelText<HTMLTextAreaElement>(
+        "purchasing:orders.send.message",
+      ).value,
+    ).toBe(text);
+  });
+
+  it("is there to copy when the server has no email", async () => {
+    await open(false);
+    expect(screen.getByText("ai:commercial.copy")).toBeTruthy();
+    expect(screen.queryByText("ai:commercial.use")).toBeNull();
   });
 });
 

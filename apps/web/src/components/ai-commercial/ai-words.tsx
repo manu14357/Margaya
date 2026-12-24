@@ -49,6 +49,8 @@ type AiWordsProps = {
   onUse?: (text: string) => void;
   /** Offers to copy the answer. */
   copy?: boolean;
+  /** Shown as it is written, for a message to send from elsewhere. */
+  plain?: boolean;
   /** The button is as low as a line of small text. */
   compact?: boolean;
 };
@@ -72,6 +74,7 @@ function Words({
   locale,
   onUse,
   copy,
+  plain,
   compact,
 }: AiWordsProps) {
   const { t } = useTranslation();
@@ -142,7 +145,7 @@ function Words({
           ) : (
             waiting
           )
-        ) : onUse ? (
+        ) : onUse || plain ? (
           <p className="whitespace-pre-line break-words">{text}</p>
         ) : (
           <Suspense fallback={waiting}>

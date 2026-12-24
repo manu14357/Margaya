@@ -223,6 +223,38 @@ describe("SupplierPerformanceView", () => {
 });
 
 describe("PerformanceFacts", () => {
+  it("does not call a request late that still has time", () => {
+    const quality = {
+      lotsAccepted: 1,
+      lotsRejected: 1,
+      ncrs: 1,
+      scarsSent: 1,
+      scarsDue: 0,
+      scarsAnsweredOnTime: 0,
+      responseRate: null,
+      averageResponseDays: null,
+      score: null,
+    };
+    const tile = () =>
+      screen.getByText("quality:scorecard.answered").closest("div")
+        ?.textContent;
+    const { unmount } = renderWith(
+      <PerformanceFacts data={performance({ quality })} />,
+    );
+    expect(tile()).toBe("quality:scorecard.answered–");
+    unmount();
+    // Its day has passed: now it counts.
+    renderWith(
+      <PerformanceFacts
+        data={performance({
+          quality: { ...quality, scarsDue: 1, responseRate: 0, score: 38 },
+        })}
+      />,
+    );
+    expect(tile()).toContain("0%");
+    expect(tile()).toContain("quality:scorecard.ofRequests");
+  });
+
   it("leaves the variance out when prices are withheld", () => {
     renderWith(<PerformanceFacts data={performance({ prices: null })} />);
     expect(
