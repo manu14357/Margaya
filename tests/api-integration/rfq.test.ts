@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { RecordViewer } from "../../apps/api/src/app-record/registry";
 import db from "../../apps/api/src/database";
 import {
+  exchangeRateTable,
   purchaseOrderLineTable,
   purchaseOrderTable,
   recordEventTable,
@@ -107,6 +108,36 @@ async function answer(
 }
 
 describe("requests for quote", () => {
+  it("compares a foreign quote at the workspace's exchange rate", async () => {
+    const s = await purchasingScene();
+    await db.insert(exchangeRateTable).values({
+      workspaceId: s.workspaceId,
+      currency: "EUR",
+      rate: "1.25",
+      validFrom: "2026-01-01",
+    });
+    const { rfq, token } = await sentRequest(s, ["EUR", "USD"]);
+    await answer(s, token("Alpha"), [["1.00", "0.80"], ["0.50"]]);
+    await answer(s, token("Beta"), [["1.10", "0.95"], ["0.70"]]);
+    const compared = await s.ok(
+      s.owner,
+      "GET",
+      `${s.p}/rfqs/${rfq.id}/compare`,
+    );
+    const euros = compared.quotes.find((row: Json) => row.currency === "EUR");
+    expect(euros).toMatchObject({ exchangeRate: "1.25", rateMissing: false });
+    // 100 at 1.00 EUR is 125 USD, so the 110 USD of the other one is lower.
+    expect(
+      compared.lines[0].cells
+        .filter((cell: Json) => cell.quantity === "100")
+        .map((cell: Json) => [cell.comparable, cell.best])
+        .sort(),
+    ).toEqual([
+      ["110", true],
+      ["125", false],
+    ]);
+  });
+
   it("goes from a draft to one order per chosen supplier, once", async () => {
     const s = await purchasingScene();
     const { rfq, alpha, beta, token } = await sentRequest(s);

@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { exchangeRateOn } from "../costing/exchange";
 import {
   rfqLineTable,
   rfqTable,
@@ -10,12 +11,14 @@ import {
   supplierTable,
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
+import { companyCurrency } from "../item-cost/service";
 import { publishPurchasingChange, recordEvent } from "../purchasing/platform";
 import {
   RFQ_RECORD_TYPE,
   SUPPLIER_QUOTE_RECORD_TYPE,
 } from "../purchasing/types";
 import type { PostingContext, Transaction } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import { QUOTE_NOT_FOUND, RFQ_NOT_FOUND } from "./types";
 
 // Loading and locking requests and quotes. Every write locks the request
@@ -163,6 +166,25 @@ export async function loadQuoteLines(
 }
 
 /** A quote of a supplier nobody may buy from is never asked for. */
+/**
+ * What a quote in `currency` is compared at: the workspace's exchange rate
+ * of today, so nobody types a rate the workspace keeps already. Empty
+ * without one; the buyer types it on the quote then.
+ */
+export async function comparisonRate(
+  tx: Transaction,
+  workspaceId: string,
+  currency: string,
+): Promise<{ exchangeRate?: string }> {
+  const rate = await exchangeRateOn(tx, {
+    workspaceId,
+    from: currency,
+    to: await companyCurrency(tx, workspaceId),
+    date: await workspaceToday(workspaceId, tx),
+  });
+  return rate ? { exchangeRate: rate } : {};
+}
+
 export async function assertUsableSupplier(
   executor: Executor,
   workspaceId: string,

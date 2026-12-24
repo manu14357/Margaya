@@ -3,9 +3,10 @@ import {
   fitsQuantityColumn,
   isDecimalString,
 } from "@margaya/apps";
+import { isCurrencyCode } from "../costing/money";
 import { RFQ_STATUSES, SUPPLIER_QUOTE_STATUSES } from "../database/schema";
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   MAX_DESCRIPTION,
@@ -47,13 +48,14 @@ export const zeroOrMore = z
 
 export const calendarDate = z
   .string()
-  .refine(isValidDateString, "Use a date like 2026-12-31")
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ example: "2026-12-31" });
 
 const text = (max: number) => z.string().trim().max(max).nullish();
 export const currencyCode = z
   .string()
   .regex(/^[A-Z]{3}$/, "Use a three-letter currency code")
+  .refine(isCurrencyCode, "not a currency code")
   .openapi({ example: "USD" });
 
 export const workspaceParam = z.object({ workspaceId: id });
