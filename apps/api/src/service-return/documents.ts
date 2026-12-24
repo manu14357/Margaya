@@ -58,15 +58,22 @@ function assertDecidable(row: ReturnRow) {
   }
 }
 
-/** The price a line is credited at: its order's, else the customer's. */
+type Credit = {
+  unitPrice: string;
+  /** The code and rate the order's line was sold with. */
+  taxCodeId?: string | null;
+  taxRate?: string | null;
+};
+
+/** The price and tax a line is credited at: its order's, else the customer's. */
 async function creditPrices(
   context: PostingContext,
   row: ReturnRow,
   lines: readonly ReturnLineRow[],
   currency: string,
-): Promise<Map<string, string>> {
+): Promise<Map<string, Credit>> {
   const { tx } = context;
-  const out = new Map<string, string>();
+  const out = new Map<string, Credit>();
   const items = lines.filter((line) => line.itemId);
   if (row.orderId && items.length > 0) {
     const ordered = await tx
@@ -74,6 +81,8 @@ async function creditPrices(
         itemId: salesOrderLineTable.itemId,
         unitPrice: salesOrderLineTable.unitPrice,
         discountPercent: salesOrderLineTable.discountPercent,
+        taxCodeId: salesOrderLineTable.taxCodeId,
+        taxRate: salesOrderLineTable.taxRate,
       })
       .from(salesOrderLineTable)
       .where(
@@ -91,7 +100,11 @@ async function creditPrices(
       if (hit) {
         const share = addDecimal("100", `-${hit.discountPercent}`);
         const net = divideDecimal(multiplyDecimal(hit.unitPrice, share), "100");
-        out.set(line.id, roundDecimal(net));
+        out.set(line.id, {
+          unitPrice: roundDecimal(net),
+          taxCodeId: hit.taxCodeId,
+          taxRate: hit.taxRate,
+        });
       }
     }
   }
@@ -109,22 +122,24 @@ async function creditPrices(
       })),
     });
     for (const line of rest) {
-      out.set(line.id, prices.get(line.id)?.unitPrice ?? "0");
+      out.set(line.id, { unitPrice: prices.get(line.id)?.unitPrice ?? "0" });
     }
   }
   return out;
 }
 
-async function currencyOf(context: PostingContext, row: ReturnRow) {
-  if (row.orderId) {
-    const [order] = await context.tx
-      .select({ currency: salesOrderTable.currency })
-      .from(salesOrderTable)
-      .where(eq(salesOrderTable.id, row.orderId));
-    if (order) return order.currency;
-  }
-  return (await loadCustomer(context.tx, row.workspaceId, row.customerId))
-    .currency;
+/** The money terms of the order the goods were sold on, null without one. */
+async function soldOn(context: PostingContext, row: ReturnRow) {
+  if (!row.orderId) return null;
+  const [order] = await context.tx
+    .select({
+      currency: salesOrderTable.currency,
+      exchangeRate: salesOrderTable.exchangeRate,
+      taxPercent: salesOrderTable.taxPercent,
+    })
+    .from(salesOrderTable)
+    .where(eq(salesOrderTable.id, row.orderId));
+  return order ?? null;
 }
 
 /**
@@ -180,24 +195,41 @@ export function creditNoteForReturn(
         message: "No line of this return is decided Credit",
       });
     }
-    const currency = await currencyOf(context, row);
-    const prices = await creditPrices(context, row, open, currency);
     const customer = await loadCustomer(tx, row.workspaceId, row.customerId);
-    const credited = open.map((line) => ({
-      itemId: line.itemId,
-      description: line.description,
-      quantity: quantityOf(line),
-      unitPrice: negative(prices.get(line.id) ?? "0"),
-    }));
+    const order = await soldOn(context, row);
+    const currency = order?.currency ?? customer.currency;
+    const prices = await creditPrices(context, row, open, currency);
+    const credited = open.map((line) => {
+      const credit = prices.get(line.id);
+      return {
+        itemId: line.itemId,
+        description: line.description,
+        quantity: quantityOf(line),
+        unitPrice: negative(credit?.unitPrice ?? "0"),
+        taxCodeId: credit?.taxCodeId ?? null,
+        taxRate: credit?.taxRate ?? null,
+      };
+    });
     const t = pdfTranslator(call.locale ?? "en-US");
-    const fee = restockFeeLine(
-      row.restockFeePercent,
-      credited.map((line) => ({
-        quantity: line.quantity,
-        unitPrice: negative(line.unitPrice),
-      })),
-      (percent) => t("service:returns.restockFeeLine", { percent }),
-    );
+    // The fee comes off with the tax of the lines it is kept back from, so
+    // lines of different tax codes each keep back their own.
+    const taxed = new Map<string, typeof credited>();
+    for (const line of credited) {
+      const key = `${line.taxCodeId ?? ""}|${line.taxRate ?? ""}`;
+      taxed.set(key, [...(taxed.get(key) ?? []), line]);
+    }
+    const fees = [...taxed.values()].flatMap((group) => {
+      const fee = restockFeeLine(
+        row.restockFeePercent,
+        group.map((line) => ({
+          quantity: line.quantity,
+          unitPrice: negative(line.unitPrice),
+        })),
+        (percent) => t("service:returns.restockFeeLine", { percent }),
+      );
+      const { taxCodeId = null, taxRate = null } = group[0] ?? {};
+      return fee ? [{ ...fee, taxCodeId, taxRate }] : [];
+    });
     const invoice = await insertInvoice(context, {
       workspaceId: row.workspaceId,
       userId: call.userId,
@@ -206,8 +238,12 @@ export function creditNoteForReturn(
       orderId: row.orderId,
       customerPo: row.reference ?? row.number,
       currency,
+      // What was charged is given back: the order's tax and kept rate.
+      ...(order
+        ? { taxPercent: order.taxPercent, exchangeRate: order.exchangeRate }
+        : {}),
       kind: "credit_note",
-      lines: fee ? [...credited, fee] : credited,
+      lines: [...credited, ...fees],
     });
     for (const line of open) {
       await saveLine(tx, line.id, { creditInvoiceId: invoice.id });
@@ -215,7 +251,7 @@ export function creditNoteForReturn(
     await returnHistory(tx, row, "credit_note_made", call.userId, {
       invoice: invoice.number,
       lines: open.length,
-      ...(fee
+      ...(fees.length > 0
         ? { restockFeePercent: plainPercent(row.restockFeePercent) }
         : {}),
     });
@@ -281,7 +317,9 @@ export function replacementForReturn(call: ReturnCall): Promise<Made> {
       customerId: row.customerId,
       contactId: row.contactId,
       customerPo: row.reference ?? row.number,
-      currency: await currencyOf(context, row),
+      currency:
+        (await soldOn(context, row))?.currency ??
+        (await loadCustomer(tx, row.workspaceId, row.customerId)).currency,
       lines: open.map((line) => ({
         kind: line.itemId ? ("item" as const) : ("charge" as const),
         itemId: line.itemId,

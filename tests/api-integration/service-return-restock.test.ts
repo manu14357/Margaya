@@ -7,6 +7,8 @@ import {
   priceListItemTable,
   priceListTable,
   salesInvoiceLineTable,
+  salesOrderLineTable,
+  taxCodeTable,
 } from "../../apps/api/src/database/schema";
 import { resetTestDatabase } from "./helpers/database";
 import type { Json } from "./helpers/purchasing";
@@ -149,6 +151,84 @@ describe("return reasons and restocking fee", () => {
     expect(
       events.find((event) => event.action === "updated")?.changes,
     ).toMatchObject({ restockFeePercent: { from: "15", to: "10" } });
+  });
+
+  it("gives back the tax the order charged, less the fee's", async () => {
+    const s = await jobScene();
+    const [part] = await db
+      .insert(itemTable)
+      .values({
+        workspaceId: s.workspaceId,
+        number: "P-2",
+        kind: "part",
+        name: "Taxed part",
+        unitId: s.unitId,
+      })
+      .returning();
+    const [code] = await db
+      .insert(taxCodeTable)
+      .values({
+        workspaceId: s.workspaceId,
+        code: "STD",
+        name: "Standard",
+        ratePercent: "20",
+      })
+      .returning();
+    // The customer's own percent is another one than the order's.
+    await db
+      .update(customerTable)
+      .set({ taxPercent: "0" })
+      .where(eq(customerTable.id, s.acme));
+    const order = await s.newOrder(
+      s.acme,
+      [
+        {
+          itemId: part?.id,
+          quantity: "10",
+          unitPrice: "40",
+          discountPercent: "5",
+          shipped: "10",
+        },
+        { description: "Hose", quantity: "1", unitPrice: "10", shipped: "1" },
+      ],
+      { taxPercent: "7.5" },
+    );
+    await db
+      .update(salesOrderLineTable)
+      .set({ taxCodeId: code?.id, taxRate: "20" })
+      .where(eq(salesOrderLineTable.id, order.lineIds[0] ?? ""));
+
+    const draft = await s.newReturn({
+      customerId: s.acme,
+      orderId: order.id,
+      restockFeePercent: "10",
+      lines: [{ itemId: part?.id, quantity: "2" }],
+    });
+    const one = `${s.returns}/${draft.id}`;
+    const authorized = await s.ok(s.owner, "POST", `${one}/authorize`, {
+      acknowledgedWarnings: ["item_draft"],
+    });
+    const lineId = authorized.lines[0].id;
+    await s.ok(s.owner, "POST", `${one}/receive`, {
+      lines: [{ lineId, quantity: "2" }],
+    });
+    await s.ok(s.owner, "POST", `${one}/lines/${lineId}/decide`, {
+      disposition: "credit",
+    });
+    const note = await s.ok(s.owner, "POST", `${one}/credit-note`, {});
+    const credit = await s.ok(
+      s.owner,
+      "GET",
+      `/sales/${s.workspaceId}/invoices/${note.id}`,
+    );
+    // 2 at 38.00 back, 10% of 76.00 kept, 20% tax on the 68.40 between them.
+    expect(credit).toMatchObject({
+      kind: "credit_note",
+      taxPercent: "7.5",
+      subtotal: "-68.4",
+      tax: "-13.68",
+      total: "-82.08",
+    });
   });
 
   it("makes no fee line without a fee", async () => {
