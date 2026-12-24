@@ -32,6 +32,7 @@ import {
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { moneyInputValue, parseMoneyInput } from "@/lib/costing/money";
 import { formatDateTime } from "@/lib/format";
+import { formatCalendarDate } from "@/lib/recurrence";
 import { toast } from "@/lib/toast";
 import { typedDecimal } from "@/lib/typed-decimal";
 import {
@@ -174,7 +175,7 @@ export function ItemCostRollupPanel({
             {rollup.lotSize}
           </PropertyRow>
           <PropertyRow label={t("itemMethods:rollup.rateDate")}>
-            {rollup.rateDate}
+            {formatCalendarDate(rollup.rateDate, i18n.language)}
           </PropertyRow>
           {rollup.methodVersion !== null && (
             <PropertyRow label={t("itemMethods:rollup.version")}>

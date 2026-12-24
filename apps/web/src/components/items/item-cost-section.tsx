@@ -97,7 +97,8 @@ export function ItemCostSection({
             <Money
               value={cost.unitCost}
               currency={cost.currency}
-              decimals={6}
+              // Six only where they tell something: a screw, not a pump.
+              decimals={Number(cost.unitCost) >= 1 ? 4 : 6}
               className="font-semibold text-lg"
             />
             <span className="text-muted-foreground text-sm">
