@@ -19,6 +19,7 @@ import {
   SERVICE_PLAN_RECORD_TYPE,
   SERVICE_UNIT_RECORD_TYPE,
 } from "../service/types";
+import { shiftMonths } from "../service-contract/billing-math";
 import {
   createServiceJob,
   newJobProject,
@@ -29,7 +30,6 @@ import {
   loadServiceUnit,
   type ServiceUnitRow,
   unitLabel,
-  warrantyEnd,
 } from "../service-unit/service";
 import { shiftDate } from "../utils/calendar-date";
 import { type Transaction, withSafePosting } from "../utils/posting";
@@ -109,13 +109,22 @@ export function dueReason(
   return null;
 }
 
-/** The next due day after a job for `day`: `everyMonths` on. */
+/**
+ * The next due day after a job for `day`: `everyMonths` on. With `dueDay`, on
+ * that day of the month again: 28 February is followed by 31 March when the
+ * plan is wanted on the 31st.
+ */
 export function nextDueAfter(
-  plan: Pick<PlanRow, "everyMonths">,
+  plan: Pick<PlanRow, "everyMonths"> & { dueDay?: number | null },
   day: string,
 ): string | null {
-  return plan.everyMonths ? warrantyEnd(day, plan.everyMonths) : null;
+  return plan.everyMonths
+    ? shiftMonths(day, plan.everyMonths, plan.dueDay ?? undefined)
+    : null;
 }
+
+/** The day of the month of a date, 1 to 31. */
+export const dayOfMonth = (day: string) => Number(day.slice(8, 10));
 
 async function openJobOf(executor: Executor, plan: PlanRow) {
   if (!plan.lastJobId) return null;
@@ -210,6 +219,9 @@ export async function runPlan(input: {
         reason === "months" && plan.nextDueOn && plan.nextDueOn >= today
           ? plan.nextDueOn
           : today;
+      // A plan that is late starts its months again from today, and from then
+      // on it is wanted on today's day.
+      const early = plan.nextDueOn !== null && plan.nextDueOn >= today;
       const job = await createServiceJob(context, {
         workspaceId,
         userId: actor,
@@ -230,14 +242,17 @@ export async function runPlan(input: {
         .set({
           lastJobId: job.id,
           lastServiceHours: unit.meterHours ?? plan.lastServiceHours,
-          nextDueOn: plan.everyMonths
-            ? nextDueAfter(
-                plan,
-                plan.nextDueOn && plan.nextDueOn > today
-                  ? plan.nextDueOn
-                  : today,
-              )
-            : plan.nextDueOn,
+          ...(plan.everyMonths
+            ? early
+              ? { nextDueOn: nextDueAfter(plan, plan.nextDueOn ?? today) }
+              : {
+                  nextDueOn: nextDueAfter(
+                    { everyMonths: plan.everyMonths },
+                    today,
+                  ),
+                  dueDay: dayOfMonth(today),
+                }
+            : {}),
           updatedAt: new Date(),
         })
         .where(eq(servicePlanTable.id, plan.id));

@@ -87,6 +87,23 @@ describe("due occurrences", () => {
     ).toEqual([]);
   });
 
+  it("comes back to the 31st after a short month", () => {
+    const monthly = plan({
+      frequency: "monthly",
+      anchorDate: "2027-01-31",
+      nextDueDate: "2027-01-31",
+    });
+    expect(dueOccurrences(monthly, "2027-05-31", allDays).days).toEqual([
+      "2027-01-31",
+      "2027-02-28",
+      "2027-03-31",
+      "2027-04-30",
+      "2027-05-31",
+    ]);
+    const quarterly = { ...monthly, frequency: "quarterly" as const };
+    expect(landingAfter(quarterly, "2027-04-30", allDays)).toBe("2027-07-31");
+  });
+
   it("respects the per-run limit", () => {
     const result = dueOccurrences(
       plan({ frequency: "daily" }),

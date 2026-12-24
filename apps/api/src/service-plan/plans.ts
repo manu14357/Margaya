@@ -30,6 +30,7 @@ import { loadServiceUnit } from "../service-unit/service";
 import type { Transaction } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 import {
+  dayOfMonth,
   dueReason,
   loadPlan,
   nextDueAfter,
@@ -128,6 +129,7 @@ export async function createPlan(
         nextDueOn: everyMonths
           ? (input.nextDueOn ?? nextDueAfter({ everyMonths }, today))
           : null,
+        dueDay: everyMonths ? dayOfMonth(input.nextDueOn ?? today) : null,
         // Counting starts at the reading of today.
         lastServiceHours: everyHours ? unit.meterHours : null,
         active: input.active ?? true,
@@ -162,6 +164,20 @@ export async function updatePlan(
   }
   const unit = await loadServiceUnit(db, workspaceId, plan.unitId);
   const today = await workspaceToday(workspaceId);
+  const nextDueOn = !everyMonths
+    ? null
+    : (input.nextDueOn ??
+      plan.nextDueOn ??
+      nextDueAfter({ everyMonths }, today));
+  const wantedDay = () => {
+    if (!everyMonths || !nextDueOn) return null;
+    // The date as it stands, sent again with another field, is no new wish:
+    // 28 February of a plan for the 31st stays a plan for the 31st.
+    if (nextDueOn === plan.nextDueOn) {
+      return plan.dueDay ?? (input.nextDueOn ? dayOfMonth(nextDueOn) : null);
+    }
+    return dayOfMonth(input.nextDueOn ?? today);
+  };
   const patch: Partial<typeof servicePlanTable.$inferInsert> = {
     ...(input.name === undefined ? {} : { name: input.name }),
     ...(input.instructions === undefined
@@ -172,11 +188,8 @@ export async function updatePlan(
     ...(input.active === undefined ? {} : { active: input.active }),
     everyMonths,
     everyHours,
-    nextDueOn: !everyMonths
-      ? null
-      : input.nextDueOn !== undefined && input.nextDueOn !== null
-        ? input.nextDueOn
-        : (plan.nextDueOn ?? nextDueAfter({ everyMonths }, today)),
+    nextDueOn,
+    dueDay: wantedDay(),
     lastServiceHours: !everyHours
       ? null
       : (plan.lastServiceHours ?? unit.meterHours),

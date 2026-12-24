@@ -22012,6 +22012,10 @@ export const servicePlanTable = pgTable(
     // A job is made this many days before the due day.
     leadDays: integer("lead_days").notNull().default(14),
     nextDueOn: p5Date("next_due_on"),
+    // The day of the month the plan is wanted on (1 to 31): due on 28
+    // February, a plan of the 31st goes on to 31 March. Null (a plan from
+    // before this was kept): the day of `next_due_on`.
+    dueDay: integer("due_day"),
     // The unit's hours when the last job was made.
     lastServiceHours: numeric("last_service_hours", {
       precision: 12,

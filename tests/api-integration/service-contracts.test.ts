@@ -307,6 +307,73 @@ describe("service plans", () => {
     expect((await s.get(run.jobId)).id).toBe(run.jobId);
   });
 
+  it("comes back to the 31st after a short month", async () => {
+    const s = await jobScene();
+    const unit = await s.unit({ customerId: s.acme, name: "Pump" });
+    const plans = `${s.base}/plans`;
+    const next = new Date().getUTCFullYear() + 2;
+    const february = new Date(Date.UTC(next, 2, 0)).toISOString().slice(0, 10);
+    const { id } = await s.ok(s.member, "POST", plans, {
+      unitId: unit.id,
+      name: "Monthly",
+      everyMonths: 1,
+      nextDueOn: `${next}-01-31`,
+    });
+    const read = async () => {
+      const [row] = await db
+        .select()
+        .from(servicePlanTable)
+        .where(eq(servicePlanTable.id, id));
+      return [row?.nextDueOn, row?.dueDay];
+    };
+    // Each job is done before the next one is made.
+    const run = async () => {
+      const { jobId } = await s.ok(s.member, "POST", `${plans}/${id}/run`, {});
+      await db
+        .update(serviceJobTable)
+        .set({ status: "completed" })
+        .where(eq(serviceJobTable.id, jobId));
+      return read();
+    };
+    const change = async (body: Json) => {
+      await s.ok(s.member, "PATCH", `${plans}/${id}`, body);
+      return read();
+    };
+    expect(await read()).toEqual([`${next}-01-31`, 31]);
+    expect(await run()).toEqual([february, 31]);
+    // The form sends the date back with every change: no new wish.
+    expect(await change({ name: "Oil", nextDueOn: february })).toEqual([
+      february,
+      31,
+    ]);
+    expect(await run()).toEqual([`${next}-03-31`, 31]);
+    expect(await run()).toEqual([`${next}-04-30`, 31]);
+    expect(await change({ nextDueOn: `${next}-05-12` })).toEqual([
+      `${next}-05-12`,
+      12,
+    ]);
+    expect(await run()).toEqual([`${next}-06-12`, 12]);
+
+    // A plan from before the wanted day was kept goes on as it did.
+    await db
+      .update(servicePlanTable)
+      .set({ nextDueOn: february, dueDay: null })
+      .where(eq(servicePlanTable.id, id));
+    expect(await run()).toEqual([`${next}-03-${february.slice(8)}`, null]);
+    // Late: the months start again from today, on today's day.
+    await db
+      .update(servicePlanTable)
+      .set({ nextDueOn: "2020-01-31", dueDay: 31 })
+      .where(eq(servicePlanTable.id, id));
+    const [after, day] = await run();
+    expect(after && after > "2020-12-31").toBe(true);
+    expect(day).toBe(new Date().getUTCDate());
+    expect(await change({ everyMonths: null, everyHours: 100 })).toEqual([
+      null,
+      null,
+    ]);
+  });
+
   it("makes jobs from running hours and refuses lower readings", async () => {
     const s = await jobScene();
     const unit = await s.unit({ customerId: s.acme, name: "Engine" });

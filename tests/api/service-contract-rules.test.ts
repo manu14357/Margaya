@@ -132,6 +132,23 @@ describe("service plans", () => {
   it("moves the next due day on by its months", () => {
     expect(nextDueAfter({ everyMonths: 6 }, "2027-01-15")).toBe("2027-07-15");
     expect(nextDueAfter({ everyMonths: null }, "2027-01-15")).toBeNull();
+    const months = (dueDay: number | null) => {
+      const days = ["2027-01-31"];
+      for (let i = 0; i < 4; i++) {
+        days.push(
+          nextDueAfter({ everyMonths: 1, dueDay }, days.at(-1) ?? "") ?? "",
+        );
+      }
+      return days.slice(1);
+    };
+    expect(months(31)).toEqual([
+      "2027-02-28",
+      "2027-03-31",
+      "2027-04-30",
+      "2027-05-31",
+    ]);
+    // A plan kept from before the wanted day was: as it always went on.
+    expect(months(null).at(-1)).toBe("2027-05-28");
   });
 });
 
