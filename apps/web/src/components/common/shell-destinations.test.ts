@@ -8,6 +8,17 @@ import {
 const ws = "/dashboard/workspace/w1";
 
 describe("resolveDestination", () => {
+  it("keeps a document being read in the app its draft is for", () => {
+    const path = "/dashboard/workspace/w1/read-document/r1";
+    expect(resolveDestination(path, "purchasing")).toBe("purchasing");
+    expect(resolveDestination(path, "settings")).toBe("home");
+    expect(resolveDestination(path)).toBe("home");
+    // Other pages have an address of their own.
+    expect(resolveDestination("/dashboard/workspace/w1/lots", "sales")).toBe(
+      "lots",
+    );
+  });
+
   it.each([
     [ws, "home"],
     [`${ws}/`, "home"],

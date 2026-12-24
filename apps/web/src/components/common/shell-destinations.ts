@@ -229,8 +229,16 @@ export const DESTINATION_META: Record<ShellDestination, ShellDestinationMeta> =
     },
   };
 
-/** The destination a pathname belongs to. Unknown paths belong to Home. */
-export function resolveDestination(pathname: string): ShellDestination {
+const READING_APPS = ["purchasing", "sales", "lots", "inventory"] as const;
+
+/**
+ * The destination a pathname belongs to. Unknown paths belong to Home. A
+ * document being read belongs to the app its draft is for (`?app=`).
+ */
+export function resolveDestination(
+  pathname: string,
+  app?: unknown,
+): ShellDestination {
   if (pathname.startsWith("/dashboard/settings")) return "settings";
   if (pathname.startsWith("/dashboard/invitations")) return "home";
 
@@ -297,6 +305,8 @@ export function resolveDestination(pathname: string): ShellDestination {
       return "people";
     case "training":
       return "training";
+    case "read-document":
+      return READING_APPS.find((one) => one === app) ?? "home";
     default:
       return "home";
   }

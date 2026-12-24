@@ -167,13 +167,13 @@ export function kindsForRecord(recordType: string): DocumentReadingKind[] {
   }
 }
 
-/** Only PDFs and pictures can be read. */
+/** Only PDFs, JPEGs and PNGs can be read. */
 export function isReadableFile(file: { fileName: string; mimeType?: string }) {
   const type = file.mimeType ?? "";
   return (
     type === "application/pdf" ||
-    /^image\/(png|jpe?g|webp)$/.test(type) ||
-    /\.(pdf|png|jpe?g|webp)$/i.test(file.fileName)
+    /^image\/(png|jpe?g)$/.test(type) ||
+    /\.(pdf|png|jpe?g)$/i.test(file.fileName)
   );
 }
 
@@ -194,6 +194,8 @@ export type ReadingForm = {
   notes: string;
   lines: LineForm[];
   lotIds: string[];
+  /** The rate of the totals was put on the lines, once. */
+  taxFilled: boolean;
 };
 
 /** The fields shown: prices only to people who may see them. */
@@ -223,6 +225,7 @@ export function initialForm(reading: DocumentReading): ReadingForm {
       values: valuesOf(line.cells),
     })),
     lotIds: [],
+    taxFilled: false,
   };
 }
 
@@ -231,8 +234,14 @@ export function withMatch(
   form: ReadingForm,
   match: DocumentMatch,
 ): ReadingForm {
+  // Many invoices print their one tax rate only beside the totals.
+  const rate =
+    form.taxFilled || form.lines.some((line) => clean(line.values.tax_percent))
+      ? null
+      : match.taxRate;
   return {
     ...form,
+    taxFilled: form.taxFilled || rate !== null,
     partyId: form.partyId ?? match.party.id,
     orderId: form.orderId ?? match.order.id,
     lines: form.lines.map((line, index) => {
@@ -242,6 +251,7 @@ export function withMatch(
         ...line,
         itemId: line.itemId ?? found.itemId,
         orderLineId: line.orderLineId ?? found.orderLineId,
+        values: rate ? { ...line.values, tax_percent: rate } : line.values,
       };
     }),
     lotIds:
@@ -258,13 +268,17 @@ export function valueProblem(
   type: ValueType,
   raw: string | undefined,
   key?: string,
-): "number" | "date" | "days" | "currency" | null {
+): "number" | "positive" | "date" | "days" | "currency" | null {
   const value = clean(raw);
   if (!value) return null;
   if (key === "currency")
     return /^[A-Za-z]{3}$/.test(value) ? null : "currency";
   if (type === "number" || type === "percent") {
-    return isDecimalString(value) ? null : "number";
+    if (!isDecimalString(value)) return "number";
+    // No record takes a line of nothing, or of less.
+    return key === "quantity" && compareDecimal(value, "0") <= 0
+      ? "positive"
+      : null;
   }
   if (type === "days") return /^\d{1,4}$/.test(value) ? null : "days";
   if (type === "date") {
@@ -287,7 +301,8 @@ export function formProblems(
     )
     .map((field) => field.key);
   form.lines.forEach((line, index) => {
-    if (!line.include) return;
+    // A certificate only goes on lots: its lines are not sent.
+    if (!line.include || kind === "certificate") return;
     for (const field of spec.lines) {
       if (valueProblem(field.type, line.values[field.key], field.key)) {
         problems.push(`${index}.${field.key}`);
@@ -295,6 +310,23 @@ export function formProblems(
     }
   });
   return problems;
+}
+
+/** What still has to be chosen, as the key of the sentence that says so. */
+export function missingPart(
+  kind: DocumentReadingKind,
+  form: ReadingForm,
+): "missing" | "missingLots" | "missingSite" | null {
+  const noLine = !form.lines.some((line) => line.include);
+  if (kind === "certificate") {
+    // It goes on lots as it is, also when no row of it was read.
+    return !form.partyId || form.lotIds.length === 0 ? "missingLots" : null;
+  }
+  if (kind === "packing_slip") {
+    // On an order the slip is only filed: the goods are received there.
+    return form.orderId || (form.siteId && !noLine) ? null : "missingSite";
+  }
+  return !form.partyId || noLine ? "missing" : null;
 }
 
 const number = (raw: string | undefined) => {
@@ -336,19 +368,38 @@ export function lineAmount(values: Record<string, string>): string | null {
   return multiplyDecimal(gross, multiplyDecimal(kept, "0.01", 6), 6);
 }
 
+/** Rates on the lines that no purchase tax code stands for, each once. */
+export function ratesWithoutCode(
+  form: ReadingForm,
+  taxRates: readonly string[],
+): string[] {
+  const rates = form.lines.flatMap((line) => {
+    const rate = line.include ? number(line.values.tax_percent) : null;
+    return rate !== null &&
+      compareDecimal(rate, "0") !== 0 &&
+      !taxRates.some((known) => compareDecimal(known, rate) === 0)
+      ? [rate]
+      : [];
+  });
+  return [...new Set(rates)];
+}
+
 /**
  * The totals worked out in code from the lines the person keeps, beside the
- * ones printed, so a misread figure shows before the draft exists.
+ * ones printed, so a misread figure shows before the draft exists. Only tax
+ * the draft will have is counted: a rate on the line, with a tax code for it.
  */
 export function checkTotals(
   kind: DocumentReadingKind,
   form: ReadingForm,
+  taxRates: readonly string[],
 ): TotalsCheck | null {
   const spec = KINDS[kind];
   if (!spec.lines.some((field) => field.key === "amount")) return null;
   let sum = "0";
   let tax = "0";
   let taxed = false;
+  const uncoded = new Set(ratesWithoutCode(form, taxRates));
   const lines = form.lines.map((line) => {
     const computed = lineAmount(line.values);
     const printed = number(line.values.amount);
@@ -356,7 +407,7 @@ export function checkTotals(
     if (line.include && amount !== null) {
       sum = addDecimal(sum, amount, 6);
       const rate = number(line.values.tax_percent);
-      if (rate !== null) {
+      if (rate !== null && !uncoded.has(rate)) {
         taxed = true;
         tax = addDecimal(
           tax,
@@ -385,14 +436,11 @@ export function checkTotals(
   const rows: TotalRow[] = [];
   if (kind === "supplier_bill") {
     const printedTax = number(form.values.tax_total);
-    const taxTotal = taxed ? tax : (printedTax ?? "0");
     rows.push(row("subtotal", number(form.values.subtotal), sum));
     if (taxed || printedTax !== null) {
-      rows.push(row("tax_total", printedTax, taxTotal));
+      rows.push(row("tax_total", printedTax, tax));
     }
-    rows.push(
-      row("total", number(form.values.total), addDecimal(sum, taxTotal, 6)),
-    );
+    rows.push(row("total", number(form.values.total), addDecimal(sum, tax, 6)));
   } else if (kind === "supplier_quote") {
     const shipping = number(form.values.shipping_cost) ?? "0";
     rows.push(row("lines", null, sum));

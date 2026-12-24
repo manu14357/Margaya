@@ -33,6 +33,7 @@ import { isSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
 import { isReadableFile, KINDS, kindsForRecord } from "./reading-form";
 
+const MAX_BYTES = 20 * 1024 * 1024;
 const ACCEPT = ".pdf,application/pdf,image/png,image/jpeg,image/webp";
 
 /** The kinds this person may read here: AI on for the app, and the right. */
@@ -66,10 +67,11 @@ export function useReadableKinds(
 
 function useOpenReview(workspaceId: string) {
   const navigate = useNavigate();
-  return (readingId: string) =>
+  return ({ id, kind }: { id: string; kind: DocumentReadingKind }) =>
     void navigate({
       to: "/dashboard/workspace/$workspaceId/read-document/$readingId",
-      params: { workspaceId, readingId },
+      params: { workspaceId, readingId: id },
+      search: { app: KINDS[kind].app },
     });
 }
 
@@ -133,8 +135,15 @@ function ReadDocumentDialog({
     (reading) => reading.kind === kind,
   );
 
+  const [tooLarge, setTooLarge] = useState(false);
   const pick = (file: File | undefined) => {
     if (!file) return;
+    // Not sent to be refused: the server takes no more either.
+    setTooLarge(file.size > MAX_BYTES);
+    if (file.size > MAX_BYTES) {
+      start.reset();
+      return;
+    }
     start.mutate(
       { kind, file },
       {
@@ -143,17 +152,16 @@ function ReadDocumentDialog({
             toast.error(errorText(readError, t("ai:extract.entry.readFailed")));
           }
           onClose();
-          openReview(reading.id);
+          openReview(reading);
         },
       },
     );
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(next) => !next && !start.isPending && onClose()}
-    >
+    // Closing does not stop the reading: a long document may take minutes,
+    // and it waits under "Not finished yet".
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("ai:extract.entry.title")}</DialogTitle>
@@ -203,9 +211,11 @@ function ReadDocumentDialog({
             </button>
           )}
           <FormError>
-            {start.error
-              ? errorText(start.error, t("ai:extract.entry.uploadFailed"))
-              : null}
+            {tooLarge
+              ? t("ai:extract.entry.tooLarge")
+              : start.error
+                ? errorText(start.error, t("ai:extract.entry.uploadFailed"))
+                : null}
           </FormError>
           {waiting.length > 0 && (
             <section className="space-y-1.5">
@@ -221,6 +231,7 @@ function ReadDocumentDialog({
                     <Link
                       to="/dashboard/workspace/$workspaceId/read-document/$readingId"
                       params={{ workspaceId, readingId: reading.id }}
+                      search={{ app: KINDS[reading.kind].app }}
                       className="min-w-0 flex-1 truncate text-sm underline-offset-4 hover:underline"
                     >
                       {reading.fileName}
@@ -251,11 +262,7 @@ function ReadDocumentDialog({
           )}
         </DialogPanel>
         <DialogFooter>
-          <Button
-            variant="outline"
-            disabled={start.isPending}
-            onClick={onClose}
-          >
+          <Button variant="outline" onClick={onClose}>
             {t("ai:extract.entry.cancel")}
           </Button>
         </DialogFooter>
@@ -359,17 +366,14 @@ function ReadFileDialog({
             toast.error(errorText(readError, t("ai:extract.entry.readFailed")));
           }
           onClose();
-          openReview(reading.id);
+          openReview(reading);
         },
       },
     );
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(next) => !next && !start.isPending && onClose()}
-    >
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("ai:extract.file.title")}</DialogTitle>
@@ -409,11 +413,7 @@ function ReadFileDialog({
           </FormError>
         </DialogPanel>
         <DialogFooter>
-          <Button
-            variant="outline"
-            disabled={start.isPending}
-            onClick={onClose}
-          >
+          <Button variant="outline" onClick={onClose}>
             {t("ai:extract.entry.cancel")}
           </Button>
           <Button loading={start.isPending} disabled={!chosen} onClick={read}>

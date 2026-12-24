@@ -26,6 +26,8 @@ function useStore(workspaceId: string) {
 export function useStartReading(workspaceId: string) {
   const store = useStore(workspaceId);
   return useMutation({
+    // Offline it says so at once, instead of waiting for the connection.
+    networkMode: "always",
     mutationFn: async (
       input:
         | { kind: DocumentReadingKind; file: File }
@@ -52,6 +54,7 @@ export function useStartReading(workspaceId: string) {
 export function useReadDocument(workspaceId: string, readingId: string) {
   const store = useStore(workspaceId);
   return useMutation({
+    networkMode: "always",
     mutationFn: () => readDocument(workspaceId, readingId),
     onSuccess: store,
   });

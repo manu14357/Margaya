@@ -75,6 +75,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 function ShellFrame({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
+  const app = useLocation({
+    select: (location) =>
+      (location.search as { app?: unknown } | undefined)?.app,
+  });
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
   const { data: projects } = useGetProjects({ workspaceId });
@@ -93,7 +97,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const destination =
     override && override.pathname === pathname
       ? override.destination
-      : resolveDestination(pathname);
+      : resolveDestination(pathname, app);
 
   const showPanel = useCallback(() => {
     if (isMobile) setOpenMobile(true);

@@ -36,7 +36,9 @@ import {
   formProblems,
   initialForm,
   KINDS,
+  missingPart,
   type ReadingForm,
+  ratesWithoutCode,
   shownFields,
   valueProblem,
   withMatch,
@@ -82,15 +84,16 @@ export function ReadingReview({
   const lineFields = shownFields(spec.lines, prices);
   const read = new Map(reading.fields.map((field) => [field.key, field]));
   const problems = formProblems(reading.kind, form);
-  const totals = prices ? checkTotals(reading.kind, form) : null;
+  const taxRates = match.data?.taxRates ?? [];
+  const totals = prices ? checkTotals(reading.kind, form, taxRates) : null;
+  const uncoded =
+    reading.kind === "supplier_bill" && match.data
+      ? ratesWithoutCode(form, taxRates)
+      : [];
   const order = match.data?.order;
   const orderLines = order?.details?.lines ?? [];
   const showSite = reading.kind === "packing_slip" && !form.orderId;
-  const missing =
-    (reading.kind === "packing_slip" && !form.orderId && !form.siteId) ||
-    (reading.kind === "certificate" && form.lotIds.length === 0) ||
-    (reading.kind !== "packing_slip" && !form.partyId) ||
-    !form.lines.some((line) => line.include);
+  const missing = missingPart(reading.kind, form);
 
   const show = (target: ReadPlace | null) => {
     setPlace(target);
@@ -394,7 +397,7 @@ export function ReadingReview({
                               label: [
                                 orderLine.itemNumber ?? orderLine.partNumber,
                                 orderLine.description,
-                                `× ${orderLine.outstanding ?? orderLine.quantity}`,
+                                `× ${Number(orderLine.outstanding) > 0 ? orderLine.outstanding : orderLine.quantity}`,
                               ]
                                 .filter(Boolean)
                                 .join(" · "),
@@ -484,6 +487,14 @@ export function ReadingReview({
                 ))}
               </tbody>
             </table>
+            {uncoded.length > 0 && (
+              <p className="flex items-start gap-1.5 text-warning-foreground text-xs">
+                <AlertTriangle aria-hidden className="mt-0.5 size-3.5" />
+                {t("ai:extract.totals.noTaxCode", {
+                  rates: uncoded.map((rate) => `${rate}%`).join(", "),
+                })}
+              </p>
+            )}
             {totals.rows.some((row) => row.differs) && (
               <p className="flex items-start gap-1.5 text-warning-foreground text-xs">
                 <AlertTriangle aria-hidden className="mt-0.5 size-3.5" />
@@ -510,13 +521,15 @@ export function ReadingReview({
             <p className="me-auto text-muted-foreground text-xs">
               {problems.length > 0
                 ? t("ai:extract.review.fixFields")
-                : t("ai:extract.review.missing")}
+                : t(`ai:extract.review.${missing ?? "missing"}`)}
             </p>
           )}
           <Button
             onClick={() => void create()}
             loading={draft.isPending}
-            disabled={problems.length > 0 || missing || match.isPending}
+            disabled={
+              problems.length > 0 || missing !== null || match.isPending
+            }
             data-testid="reading-create"
           >
             <Sparkles aria-hidden />
