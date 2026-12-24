@@ -10,10 +10,7 @@ import {
   type TableCell,
   type TableColumn,
 } from "@/lib/analytics/table-model";
-import {
-  GROUP_CHART_COLORS,
-  SINGLE_SERIES_COLOR,
-} from "@/lib/charts/series-colors";
+import { GROUP_CHART_COLORS } from "@/lib/charts/series-colors";
 import { useUserTimeZone } from "@/lib/task-query/request";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { AnalyticsIntake } from "@/types/analytics";
@@ -241,7 +238,8 @@ export default function IntakeTab() {
                 {
                   key: "submitted",
                   label: submittedLabel,
-                  color: SINGLE_SERIES_COLOR,
+                  // Not the first slot: in dark mode that is the green of "completed".
+                  color: GROUP_CHART_COLORS.unstarted,
                   values: data.series.map((point) => point.submitted),
                 },
                 {

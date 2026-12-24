@@ -6,10 +6,7 @@ import { useAnalyticsTrend } from "@/hooks/queries/analytics/use-analytics-trend
 import { formatBucketDay, periodTitle } from "@/lib/analytics/labels";
 import type { DateRange } from "@/lib/analytics/periods";
 import { trendTableModel } from "@/lib/analytics/table-model";
-import {
-  GROUP_CHART_COLORS,
-  SINGLE_SERIES_COLOR,
-} from "@/lib/charts/series-colors";
+import { GROUP_CHART_COLORS } from "@/lib/charts/series-colors";
 import { formatNumber } from "@/lib/format";
 import type {
   AnalyticsCountMetric,
@@ -158,7 +155,8 @@ export default function TrendCard({
               {
                 key: "created",
                 label: labels.created,
-                color: SINGLE_SERIES_COLOR,
+                // Not the first slot: in dark mode that is the green of "completed".
+                color: GROUP_CHART_COLORS.unstarted,
                 values: result.series.map((point) => point.created),
               },
               {
