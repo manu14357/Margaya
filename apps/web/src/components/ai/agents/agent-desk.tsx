@@ -1,5 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bot, Check, CircleStop, Sparkles, Undo2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Bot,
+  Check,
+  CircleStop,
+  Sparkles,
+  Undo2,
+  X,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import AiMarkdown from "@/components/ai/ai-markdown";
 import Layout from "@/components/common/layout";
@@ -241,7 +249,13 @@ export default function AgentDesk({
             {/* The columns are positioned so their sr-only labels stay inside
                 their scroll areas instead of stretching the whole page. */}
             <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:overflow-hidden">
-              <div className="relative min-h-0 border-border/80 lg:overflow-y-auto lg:border-r">
+              {/* On a phone or tablet: the list, or the run picked from it. */}
+              <div
+                className={cn(
+                  "relative border-border/80 lg:min-h-0 lg:overflow-y-auto lg:border-r",
+                  runId && "max-lg:hidden",
+                )}
+              >
                 {(approvals.data ?? []).length > 0 && (
                   <section
                     aria-label={t("ai:agents.desk.approvalsTitle")}
@@ -263,9 +277,26 @@ export default function AgentDesk({
                 )}
                 {list}
               </div>
-              <div className="relative min-h-0 border-border/80 border-t lg:overflow-y-auto lg:border-t-0">
+              <div
+                className={cn(
+                  "relative lg:min-h-0 lg:overflow-y-auto",
+                  !runId && "max-lg:hidden",
+                )}
+              >
                 {runId ? (
-                  <RunDetail workspaceId={workspaceId} runId={runId} />
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="mx-2 mt-2 lg:hidden"
+                      onClick={() => void setSearch({ runId: undefined })}
+                    >
+                      <ArrowLeft aria-hidden className="rtl:rotate-180" />
+                      {t("ai:agents.desk.backToRuns")}
+                    </Button>
+                    <RunDetail workspaceId={workspaceId} runId={runId} />
+                  </>
                 ) : (
                   <EmptyState
                     className="h-full py-16"

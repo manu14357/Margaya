@@ -180,7 +180,7 @@ function ConnectorRow({
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
       <PlugZap className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
         <p className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="truncate font-medium text-sm">{connector.name}</span>
           <Badge variant="outline" className="font-normal">

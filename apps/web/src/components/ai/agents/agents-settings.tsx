@@ -247,8 +247,9 @@ function AgentRow({
           <span className="sr-only">{getInitials(agent.name)}</span>
         </AvatarFallback>
       </Avatar>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex min-w-0 items-center gap-2">
+      {/* On a phone the name keeps its room and the buttons go below. */}
+      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span className="truncate font-medium text-sm">{agent.name}</span>
           <AgentBadge />
           {!agent.enabled && (
@@ -285,7 +286,7 @@ function AgentRow({
           </p>
         )}
       </div>
-      <div className="flex items-center gap-1">
+      <div className="ms-auto flex items-center gap-1">
         <Switch
           checked={agent.enabled}
           disabled={update.isPending}
@@ -589,13 +590,26 @@ export function AgentDialog({
                   inputMode="decimal"
                   value={budget}
                   aria-invalid={budgetInvalid || undefined}
+                  aria-describedby={
+                    budgetInvalid ? "agent-budget-error" : undefined
+                  }
                   onChange={(event) => setBudget(event.target.value)}
                 />
               </div>
             </div>
-            <p className="-mt-2 text-muted-foreground text-xs">
-              {t("ai:agents.fields.budgetHint")}
-            </p>
+            {budgetInvalid ? (
+              <p
+                id="agent-budget-error"
+                role="alert"
+                className="-mt-2 text-destructive-foreground text-xs"
+              >
+                {t("ai:workspace.invalidNumber")}
+              </p>
+            ) : (
+              <p className="-mt-2 text-muted-foreground text-xs">
+                {t("ai:agents.fields.budgetHint")}
+              </p>
+            )}
             <AgentAccessFields
               workspaceId={workspaceId}
               projectIds={projectIds}
