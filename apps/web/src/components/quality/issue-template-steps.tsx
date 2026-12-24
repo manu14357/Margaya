@@ -269,7 +269,7 @@ export function TemplateReviewersField({
       </p>
       {people.length > 8 && (
         <div className="relative">
-          <Search className="-translate-y-1/2 pointer-events-none absolute start-2.5 top-1/2 size-3.5 text-muted-foreground" />
+          <Search className="-translate-y-1/2 pointer-events-none absolute z-10 start-2.5 top-1/2 size-3.5 text-muted-foreground" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}

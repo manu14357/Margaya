@@ -264,7 +264,7 @@ function PersonStep({
             <div className="relative">
               <Search
                 aria-hidden
-                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute z-10 start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 type="search"
