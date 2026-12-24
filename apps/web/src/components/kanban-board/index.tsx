@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   type DragEndEvent,
   DragOverlay,
@@ -19,6 +18,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useUpdateTaskPosition } from "@/hooks/mutations/task/use-update-task-position";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
+import {
+  cardCollision,
+  cardKeyboardCoordinates,
+} from "@/lib/card-keyboard-drag";
 import { placementWrites } from "@/lib/placement-writes";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import useProjectStore from "@/store/project";
@@ -103,7 +106,7 @@ function KanbanBoard({
         tolerance: 10,
       },
     }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: cardKeyboardCoordinates }),
   );
 
   const dropAnimation: DropAnimation = {
@@ -251,7 +254,7 @@ function KanbanBoard({
     <DndContext
       accessibility={dndAccessibility}
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={cardCollision}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >

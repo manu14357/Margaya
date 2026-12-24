@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
@@ -34,6 +33,10 @@ import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useRenderWindow } from "@/hooks/use-render-window";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import {
+  cardCollision,
+  cardKeyboardCoordinates,
+} from "@/lib/card-keyboard-drag";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { COLUMN_GROUP_META, columnGroupOf } from "@/lib/column-groups";
@@ -331,7 +334,7 @@ function ListView({
         tolerance: 8,
       },
     }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: cardKeyboardCoordinates }),
   );
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -506,7 +509,7 @@ function ListView({
     <DndContext
       accessibility={dndAccessibility}
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={cardCollision}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}

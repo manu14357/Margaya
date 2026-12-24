@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppRail } from "@/components/app-rail";
 import { CustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import { FailedRefreshNote } from "@/components/common/failed-refresh-note";
@@ -73,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function ShellFrame({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const app = useLocation({
@@ -165,6 +167,24 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <ShellContext.Provider value={contextValue}>
+      <button
+        type="button"
+        className="sr-only z-50 rounded-lg bg-primary px-3 py-2 font-medium text-primary-foreground text-sm shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        onClick={() => {
+          if (!mainColumn) return;
+          // Focusable only for this jump: clicks on empty space stay as is.
+          mainColumn.tabIndex = -1;
+          mainColumn.style.outline = "none";
+          mainColumn.focus();
+          mainColumn.addEventListener(
+            "blur",
+            () => mainColumn.removeAttribute("tabindex"),
+            { once: true },
+          );
+        }}
+      >
+        {t("navigation:skipToContent")}
+      </button>
       <AppRail />
       <ContextPanel onSlotChange={setPanelSlot} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">

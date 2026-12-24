@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
@@ -29,6 +28,10 @@ import { useArchiveTask } from "@/hooks/mutations/task/use-archive-task";
 import { useUpdateTaskPosition } from "@/hooks/mutations/task/use-update-task-position";
 import { useUpdateTaskStatus } from "@/hooks/mutations/task/use-update-task-status";
 import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
+import {
+  cardCollision,
+  cardKeyboardCoordinates,
+} from "@/lib/card-keyboard-drag";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import useBacklogBulkSelectionStore from "@/store/backlog-bulk-selection";
@@ -246,7 +249,7 @@ function BacklogListView({
         tolerance: 8,
       },
     }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: cardKeyboardCoordinates }),
   );
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -418,7 +421,7 @@ function BacklogListView({
     <DndContext
       accessibility={dndAccessibility}
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={cardCollision}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
