@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { toastManager } from "@/components/ui/toast";
 
 type ToastVariant = "success" | "error" | "info" | "warning";
@@ -14,6 +15,37 @@ type ToastOptions = {
   /** Stays until dismissed: for something the user still has to act on. */
   persistent?: boolean;
 };
+
+/**
+ * Most screens show an error's own message. Some of those are not for people:
+ * an empty answer, the JSON of a crash, a proxy's HTML page, or the client's
+ * note to developers when the server can't be reached.
+ */
+export function readableError(title: string): string {
+  const text = title?.trim() ?? "";
+  if (
+    text.startsWith("Failed to connect to API server") ||
+    /^(Failed to fetch|Load failed|fetch failed|NetworkError\b)/.test(text)
+  ) {
+    return i18n.t("common:error.messages.cors");
+  }
+  if (
+    !text ||
+    text === "Internal Server Error" ||
+    /^<(!doctype|html)/i.test(text)
+  ) {
+    return i18n.t("common:error.messages.server");
+  }
+  if (text.startsWith("{")) {
+    try {
+      const { message } = JSON.parse(text) as { message?: unknown };
+      return readableError(typeof message === "string" ? message : "");
+    } catch {
+      return title;
+    }
+  }
+  return title;
+}
 
 function addToast(
   title: string,
@@ -48,7 +80,8 @@ type ToastId = string;
 
 const success: ToastFn = (title, options) =>
   addToast(title, "success", options);
-const error: ToastFn = (title, options) => addToast(title, "error", options);
+const error: ToastFn = (title, options) =>
+  addToast(readableError(title), "error", options);
 const info: ToastFn = (title, options) => addToast(title, "info", options);
 const warning: ToastFn = (title, options) =>
   addToast(title, "warning", options);
