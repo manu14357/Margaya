@@ -6,6 +6,7 @@ import {
   taskTable,
   userTable,
 } from "../database/schema";
+import { withUnreadTasks } from "../project/visibility";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import type { TaskCardData } from "./board";
 
@@ -23,6 +24,9 @@ export async function loadTaskCards(
   const publicView = options.publicView === true;
   const unique = [...new Set(taskIds)];
   const cards: Record<string, TaskCardData> = {};
+  if (!publicView && (await withUnreadTasks([])).includes(projectId)) {
+    return cards;
+  }
   for (let start = 0; start < unique.length; start += 500) {
     const chunk = unique.slice(start, start + 500);
     const rows = await db

@@ -1,6 +1,7 @@
 import { compareDecimal, isDecimalString } from "@margaya/apps";
 import { z } from "../openapi";
 import { recordImportBody } from "../record-import";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   BIN_VIEWS,
@@ -20,10 +21,8 @@ import {
 const id = z.string().min(1).max(64);
 const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)), {
-    message: "Enter a date as YYYY-MM-DD",
-  });
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE);
 
 /** numeric(18, 6): at most twelve digits before the point. */
 const quantity = (zero: boolean) =>

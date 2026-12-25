@@ -1,6 +1,10 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import HomeGreeting, { dayPeriodOf, greetingName } from "./home-greeting";
+import HomeGreeting, {
+  dayPeriodOf,
+  greetingName,
+  trimGreeting,
+} from "./home-greeting";
 
 const session = vi.hoisted(() => ({
   user: { name: "Ada Lovelace", email: "ada@example.com" } as {
@@ -69,5 +73,13 @@ describe("HomeGreeting", () => {
       vi.advanceTimersByTime(30_000);
     });
     expect(heading.textContent).toContain("home:greeting.afternoon");
+  });
+});
+
+describe("trimGreeting", () => {
+  it("drops the comma left by a missing name, wherever the language puts it", () => {
+    expect(trimGreeting("Good evening, ")).toBe("Good evening");
+    expect(trimGreeting("，晚上好")).toBe("晚上好");
+    expect(trimGreeting("Good evening, Ada")).toBe("Good evening, Ada");
   });
 });

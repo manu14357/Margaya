@@ -17,6 +17,7 @@ import {
   hasLocalEndpoint,
   webSearchConfigured,
 } from "../instance-config";
+import { resolveSpeechDestination } from "../speech-endpoint";
 import { workspaceMonthSpendMicros } from "../usage";
 import {
   loadWorkspaceAi,
@@ -60,12 +61,14 @@ export async function getWorkspaceAiSettings(workspaceId: string) {
     semantic,
     publicProjects,
     embeddings,
+    speech,
   ] = await Promise.all([
     loadWorkspaceAi(workspaceId),
     workspaceMonthSpendMicros(workspaceId),
     workspaceSemanticStatus(workspaceId),
     publicProjectCount(workspaceId),
     resolveEmbeddingDestination(instance),
+    resolveSpeechDestination(instance),
   ]);
   return {
     instance: {
@@ -115,6 +118,7 @@ export async function getWorkspaceAiSettings(workspaceId: string) {
       workspace: policy,
       workspaceApiKey: apiKey,
       embeddings,
+      speech,
     }),
     semantic,
     monthSpendMicros,

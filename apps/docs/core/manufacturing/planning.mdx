@@ -24,6 +24,8 @@ Only one run happens at a time. If one is already running, wait for it to finish
 
 To run planning every night, turn on **Run every night** on the **Settings** tab. It runs once a night in the workspace's time zone. It is off by default.
 
+<Screenshot src="planning/settings" alt="The Planning settings with the horizon, the default lead time, the time fence, the move tolerance and Run every night" caption="The Settings tab of Planning" />
+
 ### How an item is planned
 
 Lead times, the reorder point, the maximum and the reorder quantity come from the item's [inventory settings](/core/manufacturing/inventory) at that site, then from its supplier, then from **Default lead time (days)** in the settings.
@@ -38,9 +40,13 @@ On the item's page, the **Planning** section has **How it is planned at this sit
 
 **Safety stock**, **Minimum order** and **Order multiple** apply on top of any policy.
 
+<Screenshot src="planning/item" alt="The Planning section of an item: how many can be built from stock, the build order, and the reorder policy with safety stock and order multiple" caption="Planning on the page of an item" />
+
 ## Worklist
 
 The **Worklist** says what to **Order**, **Make**, **Expedite**, **Defer** or **Cancel**, with one line of why, for example "Short 40 in week 51: order SO-12".
+
+<Screenshot src="planning/worklist" alt="The Worklist with what to order, make and bring forward, one line of why for each, and the Create order, Apply and Dismiss buttons" caption="The Worklist says what to do and why" />
 
 On a line, select **Create order** (for **Order** and **Make**) or **Apply** (for the others), or select **Dismiss**. To decide on many at once, tick them first. **Create order** makes a draft purchase order or work order. Applying **Expedite** or **Defer** moves the dates of a planned order, or of a work order that is not started yet. Applying **Cancel** on a planned order deletes it. Purchase orders, and work orders to cancel, you change on the order itself; their lines say so. Dismissed lines stay out of the way until you select **Reopen**.
 
@@ -54,6 +60,8 @@ With AI on, **Explain** under a suggestion says in a few sentences why it is the
 
 **Planned orders** lists what the run planned. A planned order is a suggestion, not an order.
 
+<Screenshot src="planning/planned-orders" alt="The Planned orders tab with planned and firm orders, their quantity, due date and supplier" caption="Planned orders, with a lock on the firm ones" />
+
 - The lock button (**Firm it: runs keep it**) keeps it as it is across runs. Changing its quantity, due date or supplier with **Change** firms it as well.
 - On a firm one, the open lock (**Unfirm: the next run may change it**) hands it back to the next run.
 - **Delete** removes it. The next run may plan it again.
@@ -65,9 +73,13 @@ Planned orders due inside the **Time fence (days)** in the settings are left as 
 
 **Grids** shows **Production** (made items) or **Purchasing** (bought items) week by week: what is needed, what is coming, what is planned, and the projected stock at the end of each week. Red is short, amber is below safety stock. Turn on **Needs attention** to see only items that are short. Select a cell to see where its numbers come from.
 
+<Screenshot src="planning/grid-week" alt="The Grids tab with items week by week, short weeks in red, and the details of one week open" caption="Select a week to see what its numbers are made of" />
+
 ## Expected demand
 
 On **Expected demand**, type what you expect to sell of an item per week, or select **Import CSV**. The file has the columns `item`, `week` and `quantity`, and optionally `site`. A week is any day of it, or a week like `2026-W51`. Write quantities without a thousands separator: `1000`, not `1,000`. Nothing is saved while a line has a problem; each problem is listed with its line.
+
+<Screenshot src="planning/expected-demand" alt="The Expected demand tab with a row per item and a column per week" caption="What you expect to sell, per item and week" />
 
 Sales orders promised in a week use up that week's expected demand. Only the rest counts, so a sale is never counted twice.
 
@@ -129,3 +141,9 @@ No. It reserves nothing. It only tells you the earliest day the quantity could l
 
 </Accordion>
 </AccordionGroup>
+
+## Next
+
+- [Make to stock with planning](/core/manufacturing/guides/make-to-stock): one full round, from expected demand to finished goods
+- [Scheduling](/core/manufacturing/scheduling): when each work center has time
+- [Purchase orders](/core/manufacturing/purchasing#purchase-orders)

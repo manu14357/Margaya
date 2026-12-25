@@ -713,7 +713,13 @@ function InvoiceList({
               number={invoice.number}
               className="font-medium font-mono text-sm"
             />
-            <MetaLine parts={[<InvoiceDay key="day" invoice={invoice} />]} />
+            <MetaLine
+              parts={[
+                invoice.kind === "credit_note" &&
+                  t("sales:invoices.creditNote"),
+                <InvoiceDay key="day" invoice={invoice} />,
+              ]}
+            />
             <span className="ms-auto flex items-center gap-2">
               <SalesMoney
                 value={invoice.total}

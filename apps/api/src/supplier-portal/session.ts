@@ -11,6 +11,7 @@ import { publishEvent } from "../events";
 import { isPurchasingAppOn } from "../purchasing/platform";
 import { publicCompany } from "../share-link/company";
 import { hashPassword, verifyPasswordHash } from "../utils/password-hash";
+import { checkNewPassword } from "../utils/password-policy";
 import type { Transaction } from "../utils/posting";
 import { isWorkspacePendingDeletion } from "../workspace-deletion/lock";
 import { BLOCKED_SUPPLIER_STATUSES } from "./accounts";
@@ -362,6 +363,12 @@ export async function acceptInvite(input: {
   const passwordHash = await hashPassword(input.password);
   const { session, account } = await db.transaction(async (tx) => {
     const account = await inviteAccount(tx, input.token, true);
+    // The length is the route's; ten spaces or "password12" are refused as
+    // they are for members, since this account sees prices.
+    const weak = checkNewPassword(input.password, { email: account.email });
+    if (weak && weak.code !== "PASSWORD_TOO_LONG") {
+      throw new HTTPException(400, { message: weak.message });
+    }
     const now = new Date();
     await tx
       .delete(supplierPortalSessionTable)

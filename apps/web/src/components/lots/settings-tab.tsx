@@ -20,6 +20,7 @@ import type {
 import { useUpdateLotSettings } from "@/hooks/mutations/lot/use-lot-settings-mutations";
 import { useLotSettings } from "@/hooks/queries/lot/use-lot-settings";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type { ModuleTabProps } from "@/lib/module-search";
 import { toast } from "@/lib/toast";
 import { inventoryErrorText } from "../inventory/count-errors";
@@ -33,6 +34,7 @@ const SEQUENCES = ["lot_batch", "lot_serial", "lot_recall"] as const;
 export function SettingsTab({ workspaceId }: ModuleTabProps) {
   const { t } = useTranslation();
   const settings = useLotSettings(workspaceId);
+  const { canManageWebhooks } = useWorkspacePermission();
   return (
     <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-4 pb-12 md:px-6 md:pt-6"
@@ -54,13 +56,16 @@ export function SettingsTab({ workspaceId }: ModuleTabProps) {
       ) : (
         <Rules workspaceId={workspaceId} settings={settings.data} />
       )}
-      <NumberingSettings
-        workspaceId={workspaceId}
-        canManage
-        only={SEQUENCES}
-        title={t("lots:settings.numbersTitle")}
-        description={t("lots:settings.numbersDescription")}
-      />
+      {/* Number formats are workspace:manage_settings, more than this page. */}
+      {canManageWebhooks() && (
+        <NumberingSettings
+          workspaceId={workspaceId}
+          canManage
+          only={SEQUENCES}
+          title={t("lots:settings.numbersTitle")}
+          description={t("lots:settings.numbersDescription")}
+        />
+      )}
       <SettingsSection title={t("lots:settings.startTitle")}>
         <SettingsGroup>
           <SettingsRow

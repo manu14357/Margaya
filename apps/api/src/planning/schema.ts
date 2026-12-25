@@ -6,17 +6,21 @@ import {
   PLANNING_POLICIES,
 } from "../database/schema";
 import { z } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { MAX_BULK, MAX_FORECAST_BYTES, MAX_GRID_WEEKS } from "./types";
 
 // What the Planning routes accept.
 
 const id = z.string().min(1).max(64);
-const day = z.iso.date();
+const day = z.iso.date().refine(isInputDay, INPUT_DAY_MESSAGE);
 const quantity = z
   .string()
   .regex(/^\d{1,12}(\.\d{1,6})?$/, "a number like 12 or 12.5")
   .openapi({ example: "40" });
 const optionalQuantity = quantity.nullable();
+const optionalAboveZero = quantity
+  .refine((value) => Number(value) > 0, "a number above zero, or leave it out")
+  .nullable();
 
 export const workspaceParam = z.object({ workspaceId: z.string() });
 export const plannedParam = workspaceParam.extend({
@@ -51,8 +55,8 @@ export const updateSettingsBody = anyOf({
 export const updateItemPlanningBody = anyOf({
   policy: z.enum(PLANNING_POLICIES),
   safetyStock: optionalQuantity,
-  minOrderQuantity: optionalQuantity,
-  orderMultiple: optionalQuantity,
+  minOrderQuantity: optionalAboveZero,
+  orderMultiple: optionalAboveZero,
   periodWeeks: z.number().int().min(1).max(52).nullable(),
   timeFenceDays: z.number().int().min(0).max(365).nullable(),
 });

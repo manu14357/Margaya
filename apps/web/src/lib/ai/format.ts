@@ -10,6 +10,8 @@ export const AI_ERROR_CODES = [
   "AI_RATE_LIMITED",
   "AI_REFUSED",
   "AI_PROVIDER_ERROR",
+  // Not an AI refusal: the module was switched off while its page was open.
+  "APP_DISABLED",
 ] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];
 
@@ -33,7 +35,9 @@ export function aiErrorCode(error: unknown): AiErrorCode | null {
 }
 
 /** The static i18n key for an AI failure (falls back to a generic one). */
-export function aiErrorKey(error: unknown): `ai:errors.${string}` {
+export function aiErrorKey(error: unknown): string {
+  // fetch() rejects with a TypeError when the server can't be reached.
+  if (error instanceof TypeError) return "common:error.messages.network";
   const code = aiErrorCode(error);
   return code ? `ai:errors.${code}` : "ai:errors.unknown";
 }

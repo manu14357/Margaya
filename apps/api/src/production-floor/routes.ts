@@ -6,6 +6,7 @@ import { requireWorkspacePermission } from "../utils/require-workspace-permissio
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { operationAccess, workOrderAccess } from "../work-order/access";
 import {
+  earlierWorkSchema,
   explainedSchema,
   finishedSchema,
   floorOperationSchema,
@@ -27,6 +28,7 @@ import {
 } from "./response";
 import {
   dispatchBody,
+  earlierWorkBody,
   endShiftBody,
   finishBody,
   lotParam,
@@ -62,12 +64,12 @@ const reads = [
   requireWorkspacePermission({ work_order: ["read"] }),
   requireProductionApp(),
 ];
-const at = (permission: "read" | "report" | "update") => [
+const at = (permission: "read" | "report" | "update" | "supervise") => [
   operationAccess(),
   requireWorkspacePermission({ work_order: [permission] }),
   requireProductionApp(),
 ];
-const writes = (permission: "report" | "update" = "report") => [
+const writes = (permission: "report" | "update" | "supervise" = "report") => [
   ...at(permission),
   idempotent(),
 ];
@@ -279,6 +281,23 @@ export const reportRoute = createRoute({
   middleware: writes(),
   request: { params: operationParam, body: json(reportBody) },
   responses: { 200: jsonResponse("The counters", reportedSchema), ...refused },
+});
+
+export const earlierWorkRoute = createRoute({
+  method: "post",
+  operationId: "enterEarlierWork",
+  path: "/{workspaceId}/operations/{operationId}/earlier-work",
+  tags: TAGS,
+  summary: "Enter earlier work",
+  description:
+    "Work of the past 92 days that nobody recorded: a finished time entry for the person or the machine, and the pieces made in it, dated when it ended. Reporting rules apply as on the floor: the quantity, what comes before, reasons, units, skills. Material that is issued by itself and finished goods are posted on the day of the work. Starts and stops no timer. Refused for time that overlaps other time of the same person or machine, for a day that is locked in Costing and for a week that was handed in or approved. The person is notified. Correct it like other work: take the reports back, and change or delete the time entry. Send an Idempotency-Key header to make a repeat safe. Needs work_order:supervise.",
+  middleware: writes("supervise"),
+  request: { params: operationParam, body: json(earlierWorkBody) },
+  responses: {
+    200: jsonResponse("What was recorded", earlierWorkSchema),
+    ...refused,
+    403: denied("work_order:supervise"),
+  },
 });
 
 export const reverseRoute = createRoute({

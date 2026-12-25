@@ -68,10 +68,19 @@ export function historyLine(row: HistoryRow): string {
  * name another project; the prompt only names one AI may read for this caller.
  * The call takes its data tier from the task, so a restricted project is only
  * named in its own tasks: anywhere else it would go out as private data.
+ * Cycles, modules, labels and intake take their own read, as everywhere.
  */
 export async function taskHistoryLines(
   taskId: string,
-  scope: Pick<AiScope, "workspaceId" | "projectIds" | "restrictedProjectIds">,
+  scope: Pick<
+    AiScope,
+    | "workspaceId"
+    | "projectIds"
+    | "restrictedProjectIds"
+    | "cycleProjectIds"
+    | "moduleProjectIds"
+    | "can"
+  >,
 ): Promise<string[]> {
   const [rows, hidden] = await Promise.all([
     db
@@ -99,15 +108,34 @@ export async function taskHistoryLines(
     hiddenForCurrentRequest(scope.workspaceId),
   ]);
   const taskProjectId = rows[0]?.taskProjectId;
-  const redacted = await redactActivityRowsBy(
-    rows,
-    (projectId) =>
-      scope.projectIds.has(projectId) &&
-      !hidden.includes(projectId) &&
-      (!scope.restrictedProjectIds.has(projectId) ||
-        projectId === taskProjectId),
+  const mayName = (projectId: string) =>
+    scope.projectIds.has(projectId) &&
+    !hidden.includes(projectId) &&
+    (!scope.restrictedProjectIds.has(projectId) || projectId === taskProjectId);
+  const readable = rows.filter(
+    (row) =>
+      (scope.can.readLabels || !row.type.startsWith("label_")) &&
+      (scope.can.readIntake || !row.type.startsWith("intake_")),
   );
-  return redacted.reverse().map(historyLine);
+  const [redacted, cycles, modules] = await Promise.all([
+    redactActivityRowsBy(readable, mayName),
+    redactActivityRowsBy(
+      readable,
+      (id) => mayName(id) && scope.cycleProjectIds.has(id),
+    ),
+    redactActivityRowsBy(
+      readable,
+      (id) => mayName(id) && scope.moduleProjectIds.has(id),
+    ),
+  ]);
+  return redacted
+    .map((row, index) => {
+      if (row.type.startsWith("cycle_")) return cycles[index] ?? row;
+      if (row.type.startsWith("module_")) return modules[index] ?? row;
+      return row;
+    })
+    .reverse()
+    .map(historyLine);
 }
 
 export const TASK_SUMMARY_REQUEST =

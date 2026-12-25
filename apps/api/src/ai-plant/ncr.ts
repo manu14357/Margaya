@@ -24,6 +24,7 @@ import { ACTION_KINDS } from "../quality/types";
 import { searchWorkspace } from "../search/search-workspace";
 import {
   askPlant,
+  citedIds,
   type Evidence,
   factLines,
   line,
@@ -355,9 +356,7 @@ export async function investigateIssue(
     maxTokens: 4_000,
   });
   const ids = new Set(sent.map(({ id }) => id));
-  const basis = (named: readonly string[]) => [
-    ...new Set(named.map((id) => id.trim()).filter((id) => ids.has(id))),
-  ];
+  const basis = (named: readonly string[]) => citedIds(ids, named);
   const taken = new Set(actionTitles.map((title) => title.toLocaleLowerCase()));
   return {
     questions: value.questions.slice(0, 8).flatMap((question) => {
@@ -394,7 +393,7 @@ export const REPORT_SECTIONS = [
 
 const REPORT_INSTRUCTIONS = `You draft the parts of an 8D report from the record of a non-conformance. A person completes it.
 - Write only what the evidence says. Leave a part an empty string when the evidence says nothing about it: an empty part is right, a guess is wrong.
-- "problem": what is wrong, on what, how many, since when. "containment": what was done at once. "rootCause": only a cause the evidence states as found; a suspicion is written as one. "chosenActions": corrective actions that are planned. "implementedActions": corrective actions that are done. "prevention": what keeps it from coming back.
+- "problem": what is wrong, on what, how many, since when. "containment": the containment actions, each with whether it is done or still open. "rootCause": only a cause the evidence states as found; a suspicion is written as one. "chosenActions": corrective actions that are planned. "implementedActions": corrective actions that are done. "prevention": what keeps it from coming back.
 - Past cases are for comparison only: never report what was done there as done here.
 - Never name a person. Plain sentences or a short Markdown list.`;
 

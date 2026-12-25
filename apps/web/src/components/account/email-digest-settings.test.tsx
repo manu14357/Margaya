@@ -18,6 +18,7 @@ function preferences(
 ): NotificationPreferences {
   return {
     emailAddress: "mina@example.com",
+    mutedModules: [],
     emailEnabled: false,
     ntfyEnabled: false,
     ntfyConfigured: false,

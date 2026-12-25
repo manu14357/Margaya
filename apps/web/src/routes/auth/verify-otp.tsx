@@ -216,6 +216,7 @@ function VerifyOtp() {
                         onChange={field.onChange}
                         onBlur={field.onBlur}
                         pattern={REGEXP_ONLY_DIGITS}
+                        pasteTransformer={(text) => text.replace(/\D/g, "")}
                         autoComplete="one-time-code"
                         inputMode="numeric"
                         name="one-time-code"

@@ -42,6 +42,8 @@ const CAPABILITIES = {
   readIntake: { intake: ["read"] },
   triageIntake: { intake: ["triage"] },
   readAnalytics: { analytics: ["read"] },
+  readProjects: { project: ["read"] },
+  readTasks: { task: ["read"] },
   readPages: { page: ["read"] },
   createPages: { page: ["create"] },
   updatePages: { page: ["update"] },
@@ -498,6 +500,7 @@ export function useWorkspacePermission() {
     data: mine,
     isPending,
     isError,
+    refetch: refetchPermissions,
     isFetching,
   } = useQuery(permissionsQuery);
   const role = mine?.role;
@@ -544,6 +547,7 @@ export function useWorkspacePermission() {
     [capabilities, rightsData, rightsLoading],
   );
 
+  const known = Boolean(capabilities) && !rightsPending;
   const helpers = useMemo(() => {
     return {
       canManageProjects: () => can.manageProjects,
@@ -571,6 +575,11 @@ export function useWorkspacePermission() {
       canReadIntake: () => can.readIntake,
       canTriageIntake: () => can.triageIntake,
       canReadAnalytics: () => can.readAnalytics,
+      // Known to be without the read. Unlike the others these are false until
+      // the answer is in, and without one: nearly everyone has both, and a
+      // slow or lost connection must not take their work off the screen.
+      cannotReadProjects: () => known && !can.readProjects,
+      cannotReadTasks: () => known && !can.readTasks,
       canReadPages: () => can.readPages,
       canCreatePages: () => can.createPages,
       canUpdatePages: () => can.updatePages,
@@ -773,7 +782,7 @@ export function useWorkspacePermission() {
         }
       },
     };
-  }, [can, ceiling, permissionsQuery, queryClient]);
+  }, [can, known, ceiling, permissionsQuery, queryClient]);
 
   return {
     ...helpers,
@@ -794,5 +803,9 @@ export function useWorkspacePermission() {
       (Boolean(permissionsQuery.enabled) && isPending && !isError) ||
       rightsPending,
     isRefetchingPermissions: isFetching,
+    // The question itself failed: nothing is granted, but nothing is refused
+    // either, so a page says it didn't load instead of "no access".
+    permissionsFailed: isError && !mine,
+    retryPermissions: () => void refetchPermissions(),
   };
 }

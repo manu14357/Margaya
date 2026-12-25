@@ -13,7 +13,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatDateShort } from "@/lib/format";
+import { formatTaskDate } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import type Task from "@/types/task";
@@ -121,7 +121,7 @@ describe("TaskCard", () => {
     try {
       render(<TaskCard task={{ ...task, dueDate }} />);
       expect(
-        screen.getByText(formatDateShort(new Date(dueDate), "de-DE")),
+        screen.getByText(formatTaskDate(new Date(dueDate), "de-DE")),
       ).toBeTruthy();
       expect(screen.queryByText("Oct 5")).toBeNull();
     } finally {

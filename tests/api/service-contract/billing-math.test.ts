@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  billingDay,
   contractValue,
   feePeriod,
   plannedPeriods,
@@ -51,5 +52,36 @@ describe("contract fee periods", () => {
       "300",
     );
     expect(contractValue("100", "yearly", "2026-01-01", null)).toBeNull();
+  });
+
+  it("comes back to the 31st after a short month", () => {
+    const starts = (next: string, on: number) =>
+      plannedPeriods(next, "monthly", null, 4, on).map(
+        ({ periodStart }) => periodStart,
+      );
+    expect(starts("2026-01-31", 31)).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+    ]);
+    const startsOn = "2026-01-31";
+    expect(billingDay("2026-02-28", { startsOn, billed: ["2026-01-31"] })).toBe(
+      31,
+    );
+    expect(billingDay("2026-02-28", { startsOn, billed: [] })).toBe(31);
+    // Billed on the 28th from the first period on: it stays the 28th.
+    expect(billingDay("2026-02-28", { startsOn, billed: ["2026-01-28"] })).toBe(
+      28,
+    );
+    expect(billingDay("2026-03-15", { startsOn, billed: ["2026-01-31"] })).toBe(
+      15,
+    );
+  });
+
+  it("counts twelve monthly fees in a year that starts on a 31st", () => {
+    expect(contractValue("100", "monthly", "2026-01-31", "2027-01-30")).toBe(
+      "1200",
+    );
   });
 });

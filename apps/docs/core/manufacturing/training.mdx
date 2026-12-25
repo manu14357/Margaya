@@ -15,6 +15,10 @@ Training is one of the workspace [modules](/core/manufacturing/apps). When it is
 2. Answer every question and select **Hand in**. A course without a quiz has **Mark as read** instead.
 3. You see at once how many answers were right and whether you passed. If you didn't, try again: the page shows how many tries are left.
 
+<Screenshot src="training/my-training" alt="The My training tab with two courses to do, their due dates and the length of their quiz" caption="Your courses, the ones due first at the top" />
+
+<Screenshot src="training/learn-quiz" alt="A course open to take, with the page to read and the start of its quiz" caption="The quiz at the end of a course" />
+
 You can read a course again after you finish it.
 
 ## Build a course
@@ -30,6 +34,10 @@ You need **Create courses** and **Edit courses**.
     | **Minutes it takes** | A guide for the reader |
     | **Skill it gives** | The skill people get when they finish |
     | **Skill is valid for (days)** | Empty: as the skill itself says |
+
+<Screenshot src="training/course" alt="The page of a course with its pages to read, its quiz and its details on the side" caption="A published course" />
+
+<Screenshot src="training/edit-quiz" alt="The quiz editor with a question, its answers and the right one marked" caption="Write the questions and mark the right answers" />
 
 2. Under **Pages to read**, select **Add page** and pick a project and one of its pages. Only shared pages can be part of a course, not private ones.
 3. Under **Quiz**, select **Add quiz**. A question has **One right answer**, **Several right answers** or **True or false**. With several right answers, people must pick exactly those. Select **Save quiz**.
@@ -56,9 +64,13 @@ When [AI is on](/core/functional/ai-setup) for the workspace and for Training, a
 
 You need **Assign training**.
 
+<Screenshot src="training/courses" alt="The Courses tab with three published courses, their questions and how many people they are assigned to" caption="Your courses" />
+
 1. Open a published course and select **Assign**.
 2. Pick a **Person**, a **Department** or the **Holders of a skill**. You can add several.
 3. Set a **Due date** and a **Note** if you like, and select **Assign**.
+
+<Screenshot src="training/assign" alt="The Assign this course dialog with people, departments or holders of a skill to choose, a due date and a note" caption="Give the course to people, a department or the holders of a skill" />
 
 A department or a skill means the people in it now: somebody who joins later gets the course too, and somebody who leaves no longer has to take it.
 
@@ -67,6 +79,8 @@ Each person gets a notification when the course is assigned, three days before t
 ## See the results
 
 The **Assignments** tab of a course shows how many people are done and how many are late. Select **Results** to see each person, their score and their tries.
+
+<Screenshot src="guides/course-assignments" alt="The Assignments tab of a course about the new seal depth check, assigned to four people with a due date, two of them done" caption="Who is done, and with what score" />
 
 - **Mark as done** records training that was done in person. It counts like a pass and gives the skill too.
 - **Mark as not done** puts the course back on the person's list. A skill the course gave is taken back; a skill they already had stays.
@@ -91,3 +105,29 @@ Scores show only to the person themselves and to people with **Assign training**
 People with **View training** see a quiz's questions, but only people with **Edit courses** see the right answers.
 
 The [audit log](/core/functional/audit-log) records when a course is added, published, archived, deleted, assigned or taken back, and when a finished course is undone.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="I can't publish the course">
+
+A course needs at least one page or one question.
+
+</Accordion>
+<Accordion title="Somebody has no tries left">
+
+Edit the course and raise **Tries allowed**, or train them in person and select **Mark as done** in the results.
+
+</Accordion>
+<Accordion title="I can't delete a course">
+
+Only a course that is not assigned can be deleted. **Archive** takes it off everybody's list and keeps the results.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Change a procedure and train people](/core/manufacturing/guides/change-a-procedure-and-train)
+- [Skills](/core/manufacturing/people#skills)
+- [Controlled documents](/core/manufacturing/quality#controlled-documents)

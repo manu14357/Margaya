@@ -284,6 +284,34 @@ describe("workspace role permission editing", { timeout: 120_000 }, () => {
     expect(rolesCsvName(undefined)).toBe("workspace-roles.csv");
   });
 
+  it("starts an empty role with reading projects, tasks and labels on", async () => {
+    render(
+      <DraftEditor
+        workspaceId="workspace"
+        existingNames={[]}
+        onCreated={() => {}}
+        onDiscard={() => {}}
+        enabledApps={null}
+      />,
+    );
+    fireEvent.change(
+      screen.getByLabelText("settings:workspaceRoles.nameLabel"),
+      {
+        target: { value: "Reader" },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "settings:workspaceRoles.createRole",
+      }),
+    );
+    await waitFor(() => expect(m.create).toHaveBeenCalled());
+    expect(m.create.mock.calls[0][0]).toMatchObject({
+      role: "reader",
+      permission: { project: ["read"], task: ["read"], label: ["read"] },
+    });
+  });
+
   it("makes a normal custom role from a template, already filled in", async () => {
     const buyer = roleTemplates.find((template) => template.key === "buyer");
     if (!buyer) throw new Error("no buyer template");

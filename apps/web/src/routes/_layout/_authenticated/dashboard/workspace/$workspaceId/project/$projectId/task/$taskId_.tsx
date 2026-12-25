@@ -11,6 +11,10 @@ import TaskActionsMenu from "@/components/task/task-actions-menu";
 import TaskDeleteButton from "@/components/task/task-delete-button";
 import TaskDetailsContent from "@/components/task/task-details-content";
 import {
+  isTaskGone,
+  TaskLoadProblem,
+} from "@/components/task/task-load-problem";
+import {
   TaskDetailsSkeleton,
   TaskPropertiesSidebarSkeleton,
 } from "@/components/task/task-page-skeleton";
@@ -63,7 +67,8 @@ function RouteComponent() {
   const {
     data: task,
     isLoading: isTaskLoading,
-    isError: isTaskError,
+    error: taskError,
+    refetch: refetchTask,
   } = useGetTask(taskId);
   const { data: project, isLoading: isProjectLoading } = useGetProject({
     id: projectId,
@@ -149,7 +154,9 @@ function RouteComponent() {
       headerActions={
         !isLoading && task ? (
           <div className="flex items-center gap-0.5">
-            <TopBarRoomy>
+            {/* A laptop with the side panel open has a compact bar: stepping
+                and the way to the board stay until only the essentials fit. */}
+            <TopBarRoomy hideWhen="tight">
               <TaskStepper
                 projectId={projectId}
                 taskId={taskId}
@@ -185,8 +192,14 @@ function RouteComponent() {
               taskId={taskId}
               projectId={projectId}
               workspaceId={workspaceId}
-              extraItems={
-                canDelete
+              extraItems={[
+                {
+                  id: "open-on-board",
+                  label: t("tasks:detail.openOnBoard"),
+                  icon: <PanelRight className="size-4" />,
+                  onSelect: openOnBoard,
+                },
+                ...(canDelete
                   ? [
                       {
                         id: "delete",
@@ -196,8 +209,8 @@ function RouteComponent() {
                         destructive: true,
                       },
                     ]
-                  : []
-              }
+                  : []),
+              ]}
             />
             {canDelete && (
               // The confirm, and a target for the delete shortcut.
@@ -225,9 +238,11 @@ function RouteComponent() {
         title={
           isLoading
             ? t("tasks:common.loadingTask")
-            : isTaskError || !task
+            : isTaskGone(taskError)
               ? t("tasks:common.taskNotFound")
-              : `${project?.slug}-${task?.number} · ${task?.title}`
+              : !task
+                ? t("common:states.error.title")
+                : `${project?.slug}-${task?.number} · ${task?.title}`
         }
         hideAppName
       />
@@ -242,31 +257,19 @@ function RouteComponent() {
             <TaskPropertiesSidebarSkeleton className="w-72 shrink-0 border-border/80 border-l bg-card xl:w-80" />
           )}
         </div>
-      ) : isTaskError || !task ? (
-        <div className="flex h-full flex-col items-center justify-center gap-4 px-4 py-12 text-center">
-          <h1 className="text-2xl font-bold">
-            {t("tasks:common.taskNotFound")}
-          </h1>
-          <p className="text-muted-foreground max-w-md">
-            {t("tasks:common.taskNotFoundDescription", {
-              defaultValue:
-                "The task you are looking for does not exist or has been deleted.",
-            })}
-          </p>
-          <Button
-            variant="outline"
-            onClick={() =>
-              navigate({
-                to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
-                params: { workspaceId, projectId },
-              })
-            }
-          >
-            {t("navigation:sidebar.backToBoard", {
-              defaultValue: "Back to board",
-            })}
-          </Button>
-        </div>
+      ) : !task || isTaskGone(taskError) ? (
+        // A failed background refresh keeps the task that is on screen.
+        <TaskLoadProblem
+          error={taskError}
+          onRetry={() => void refetchTask()}
+          backLabel={t("navigation:sidebar.backToBoard")}
+          onBack={() =>
+            navigate({
+              to: "/dashboard/workspace/$workspaceId/project/$projectId/board",
+              params: { workspaceId, projectId },
+            })
+          }
+        />
       ) : (
         // Keyed: stepping to another task remounts the body, as the sheet does.
         <div className="flex min-h-full" key={taskId} data-task-surface="">

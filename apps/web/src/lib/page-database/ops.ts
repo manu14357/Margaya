@@ -19,6 +19,7 @@ import {
   positionAfterAll,
   positionBetween,
 } from "@margaya/editor-schema";
+import { numberText, typedNumber } from "./typed-number";
 
 // Pure changes to a database: each takes the current data and returns the
 // next. The block's store writes the result (into the page's Yjs document
@@ -346,7 +347,7 @@ function textOf(
     case "checkbox":
       return value === true ? "[x]" : "";
     default:
-      return String(value);
+      return typeof value === "number" ? numberText(value) : String(value);
   }
 }
 
@@ -416,15 +417,11 @@ export function changePropertyType(
       case "text":
       case "url":
         return text || null;
-      case "number": {
-        const number = Number(text.replace(/[^0-9.eE+-]/g, ""));
-        return text.trim() && Number.isFinite(number) ? number : null;
-      }
+      case "number":
+        return typedNumber(text);
       case "progress": {
-        const number = Number.parseFloat(text);
-        return Number.isFinite(number)
-          ? Math.min(100, Math.max(0, number))
-          : null;
+        const number = typedNumber(text);
+        return number === null ? null : Math.min(100, Math.max(0, number));
       }
       case "checkbox":
         return TRUE_WORDS.has(text.trim().toLowerCase());

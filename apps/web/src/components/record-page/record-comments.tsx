@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { RecordComment } from "@/fetchers/record-comment/record-comments";
 import { useRecordCommentMutations } from "@/hooks/mutations/record-file/use-record-service-mutations";
 import { useRecordComments } from "@/hooks/queries/record-file/use-record-services";
+import { useSingleFlight } from "@/hooks/use-single-flight";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import { toast } from "@/lib/toast";
 
@@ -57,18 +58,21 @@ function Composer({
   const { t } = useTranslation();
   const [content, setContent] = useState(initial);
   const trimmed = content.trim();
+  const submit = useSingleFlight(async () => {
+    if (!trimmed) return;
+    try {
+      await onSubmit(trimmed);
+      setContent("");
+    } catch {
+      // The caller's toast says why; the text stays for another try.
+    }
+  });
   return (
     <form
       className="flex flex-col gap-2"
-      onSubmit={async (event) => {
+      onSubmit={(event) => {
         event.preventDefault();
-        if (!trimmed) return;
-        try {
-          await onSubmit(trimmed);
-          setContent("");
-        } catch {
-          // The caller's toast says why; the text stays for another try.
-        }
+        void submit();
       }}
     >
       <Textarea

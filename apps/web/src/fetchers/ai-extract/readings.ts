@@ -46,19 +46,47 @@ export async function getReading(workspaceId: string, readingId: string) {
   return ok(response);
 }
 
+/**
+ * A WebP picture as a PNG, which the document reader takes. Anything else,
+ * and a picture the browser can't open, goes as it is.
+ */
+export async function readableUpload(file: File): Promise<File> {
+  const webp = file.type === "image/webp" || /\.webp$/i.test(file.name);
+  if (!webp || typeof createImageBitmap !== "function") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png"),
+    );
+    return blob
+      ? new File([blob], file.name.replace(/(\.webp)?$/i, ".png"), {
+          type: "image/png",
+        })
+      : file;
+  } catch {
+    return file;
+  }
+}
+
 /** The file is the raw request body, as the API reads it. */
 export async function uploadDocument(
   workspaceId: string,
-  input: { kind: DocumentReadingKind; file: File },
+  { kind, file: picked }: { kind: DocumentReadingKind; file: File },
 ) {
+  const file = await readableUpload(picked);
   const response = await readings().$post(
     {
       param: { workspaceId },
-      query: { kind: input.kind, fileName: input.file.name },
+      query: { kind, fileName: file.name },
     },
     {
       init: {
-        body: new Blob([input.file], { type: "application/octet-stream" }),
+        body: new Blob([file], { type: "application/octet-stream" }),
       },
     },
   );

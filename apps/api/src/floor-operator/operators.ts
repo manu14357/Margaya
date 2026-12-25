@@ -27,6 +27,7 @@ import {
   normalizeBadgeCode,
 } from "../shared-device/tokens";
 import { personLockoutKey } from "../shared-device/unlock";
+import { stopTimersOfAccount } from "../time-entry/removed-member";
 import { roleCeilingError, splitRoles } from "../utils/role-ceiling";
 import { clearSignInAttempts } from "../utils/sign-in-lockout";
 import { afterWorkspaceMemberRemoved } from "../utils/workspace-member-removed";
@@ -478,7 +479,13 @@ export async function setOperatorActive(input: {
       .update(floorOperatorTable)
       .set({ deactivatedAt: input.active ? null : new Date() })
       .where(eq(floorOperatorTable.userId, input.userId));
-    if (!input.active) await endSharedDeviceSessions({ userId: input.userId });
+    if (!input.active) {
+      await endSharedDeviceSessions({ userId: input.userId });
+      // They can't unlock a device to stop a timer themselves.
+      await stopTimersOfAccount(input.userId).catch((error) => {
+        console.error("Stopping an operator's timers failed:", error);
+      });
+    }
     await recordAudit({
       workspaceId: input.workspaceId,
       action: input.active

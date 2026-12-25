@@ -2,7 +2,7 @@ import { and, desc, eq, getTableColumns, ne, type SQL, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { taskExportTable } from "../../database/schema";
-import { hiddenProjectIds } from "../../project/visibility";
+import { hiddenTaskProjectIds } from "../../project/visibility";
 import { textArray } from "../../task-query/context";
 import { toTaskExportResponses } from "../serialize";
 
@@ -54,7 +54,7 @@ export async function listTaskExports(input: {
   const after = input.cursor ? decodeExportCursor(input.cursor) : null;
   // Exports of a restricted project the caller cannot see are left out,
   // their own too: its download answers 404 (task-export/access.ts).
-  const hidden = await hiddenProjectIds(input.userId, input.workspaceId);
+  const hidden = await hiddenTaskProjectIds(input.userId, input.workspaceId);
   const conditions: (SQL | undefined)[] = [
     eq(taskExportTable.workspaceId, input.workspaceId),
     input.scope === "mine"

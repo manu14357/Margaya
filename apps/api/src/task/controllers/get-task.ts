@@ -1,9 +1,10 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, exists, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import {
   cycleTable,
   cycleTaskTable,
+  intakeItemTable,
   projectTable,
   taskTable,
   userTable,
@@ -36,6 +37,12 @@ async function getTask(taskId: string) {
       cyclesEnabled: projectTable.cyclesEnabled,
       estimatePointId: taskTable.estimatePointId,
       aiProvenance: taskTable.aiProvenance,
+      fromIntake: sql<boolean>`${exists(
+        db
+          .select({ one: sql`1` })
+          .from(intakeItemTable)
+          .where(eq(intakeItemTable.taskId, taskTable.id)),
+      )}`,
     })
     .from(taskTable)
     .leftJoin(userTable, eq(taskTable.userId, userTable.id))

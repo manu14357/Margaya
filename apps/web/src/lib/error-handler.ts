@@ -2,7 +2,14 @@ import { HttpError } from "./http-error";
 
 export type ApiError = {
   message: string;
-  type: "network" | "cors" | "auth" | "server" | "notFound" | "unknown";
+  type:
+    | "network"
+    | "cors"
+    | "auth"
+    | "server"
+    | "notFound"
+    | "forbidden"
+    | "unknown";
   status?: number;
   originalError?: Error;
 };
@@ -25,6 +32,14 @@ export function parseApiError(error: unknown): ApiError {
       return {
         message: "common:states.notFound.description",
         type: "notFound",
+        status,
+        originalError: error,
+      };
+    }
+    if (status === 403) {
+      return {
+        message: "common:states.noAccess.description",
+        type: "forbidden",
         status,
         originalError: error,
       };

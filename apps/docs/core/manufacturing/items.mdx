@@ -13,6 +13,8 @@ What an item costs is on its **Cost** tab, which only people with **View costs**
 
 The **Items** tab lists the current revision of every active item, sorted by number. Search by number or name, and filter by kind, category, supply, status, or active and inactive items. **Show more** loads the next page. The search and filters are part of the page address, so they are still there when you come back from an item, and a copied link opens the same list. **Views** and **Columns** in the toolbar keep a set of filters under a name and choose what each row shows: see [saved views, columns and changing many rows](/core/manufacturing/app-records#saved-views-columns-and-changing-many-rows).
 
+<Screenshot src="items/list" alt="The Items tab with parts and materials, their picture, number, name, status, kind and supply, and the filters above" caption="The item list" />
+
 Each row shows the item's picture (when any item in the list has one), its number (and revision), its name, its status, and its kind, supply, unit and category. Marks show when an item is **Inactive**, **Superseded** or was created **From a change**.
 
 ### Add an item
@@ -30,6 +32,8 @@ Each row shows the item's picture (when any item in the list has one), its numbe
 | **Unit** | One of the workspace's [units of measure](/core/manufacturing/apps#units-of-measure); **Each** when left out |
 | **Outside reference** and **Outside link** | A reference in another system, and an `http` or `https` link to it |
 
+<Screenshot src="items/new-item" alt="The New item dialog with the name, the kind, the supply, the unit and the category" caption="Add an item" />
+
 The number and kind can't change after an item is created. A new item starts as a **Draft**.
 
 ### Change several items
@@ -43,6 +47,8 @@ Select rows with their checkboxes (or the checkbox above the list for every show
 
 If your file has other column names, see [A file with other column names](/core/manufacturing/set-up-a-new-plant#a-file-with-other-column-names).
 
+<Screenshot src="setup/item-import-check" alt="The Import items from CSV dialog with five pasted rows and the check result: Checked 5 rows, New: 4, and Row 5, unit: SHEETS was not found" caption="The check names each line with a problem before anything is saved" />
+
 An import always starts with **Check file**, which saves nothing and lists every problem by row and column, in your language. When the file has no problems, **Import** writes every row in one go, or none. Yes-or-no columns take `yes` and `no` (or `true` and `false`), and also the words for yes and no in the language you use Margaya in, such as `ja` and `nein` in German. Only a whole cell counts. A row whose number and revision already exist updates that item; a row with a new number adds one. An import never changes an item's status, and it can't add a new revision of an existing number: use **New revision** for that. An edit by import follows the same rules as an edit on the page: a change that is refused there, or frozen by an engineering change, is listed as a problem.
 
 When the file names a unit or a category that doesn't exist yet, the check lists it under **Not in this workspace yet**. Tick **Create them while importing** to make them as part of the import; the check runs again. A new unit gets the code from the file and counts whole pieces; change its name or decimals in the unit settings later. Making units needs **Manage workspace settings**, and making categories needs **Manage Items settings**. Without the right, those rows stay listed as problems.
@@ -54,8 +60,6 @@ Select items and choose **Print labels** to print QR codes on label sheets. Each
 ## An item's page
 
 Open an item to see its page. The tabs are:
-
-<Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
 
 - **Overview**: the item at a glance: its [3D model](/core/manufacturing/record-files#the-3d-model), its method (the materials and operations, with **Open method** for the rest), description, files and tasks, its **Suppliers** when [Purchasing](/core/manufacturing/purchasing#items-and-prices) is on, its **Quality** when [Quality](/core/manufacturing/quality) is on (the control plan, the inspection plans and the open nonconformances, each for people who can read them), then custom fields, what replaces it, tags and comments.
 - **3D**: the item's 3D model, large, for items that have one. See [The 3D tab](#the-3d-tab).
@@ -70,7 +74,9 @@ Open an item to see its page. The tabs are:
 - **Engineering**: the item's material, engineering BOM, compliance and formula. See [Configurator and engineering](/core/manufacturing/configurator-and-engineering).
 - **Cost**: what one unit costs, for people with **View costs**. See [What an item costs](/core/manufacturing/purchasing#what-an-item-costs).
 
-The item's **More** menu also has **Create change request**, which starts an [engineering change](/core/manufacturing/engineering-changes) with this item on it, and **Request a quote**, which starts a [quote request](/core/manufacturing/supplier-quotes) for a quantity of the item, sent to its suppliers if you tick **Ask its suppliers**. Each shows only with its app on and the right to create one.
+<Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="An item's page opens on its 3D model" />
+
+The item's **More** menu also has **Create change request**, which starts an [engineering change](/core/manufacturing/engineering-changes) with this item on it, and **Request a quote**, which starts a [quote request](/core/manufacturing/supplier-quotes) for a quantity of the item, sent to its suppliers if you tick **Ask the supplier that sells this item** (or **Ask the 3 suppliers that sell this item**). Each shows only with its app on and the right to create one.
 
 **Renumber** in the same menu gives the item a new number. Every revision of the item takes the new number, and each revision's history records the old and the new one. Tasks, bills of materials and orders keep pointing at the item, so they show the new number too. The number must not be in use by another item of the same kind. It needs **Edit items** (`item:update`), and it is refused while an [engineering change](/core/manufacturing/engineering-changes) in review or approved owns one of the revisions.
 
@@ -107,6 +113,8 @@ When your administrator runs the [geometry service](/core/installation/environme
 ## Revisions
 
 A revision is a version of an item. The first revision has no label; the next ones are **A**, **B** and so on (or the next number when you count with digits).
+
+<Screenshot src="items/revisions" alt="The Revisions tab of an item with its revisions and the New revision button" caption="Revisions of an item" />
 
 | Status | Meaning |
 | --- | --- |
@@ -149,6 +157,8 @@ The name, description, category and other descriptive details stay editable on r
 
 Categories group items and give new items their starting values: a default kind, supply, tracking and unit. Manage them in the **Categories** tab with **New category**. A category can be archived (it stays on its items but is no longer offered) and restored, or deleted, which removes it from its items. Managing categories needs **Manage Items settings** (`item_settings:manage`).
 
+<Screenshot src="items/categories" alt="The Categories tab with four categories and what a new item in each starts with" caption="Item categories" />
+
 ## Replacements
 
 On an item's **Overview**, **Replaced by** records what replaces the item:
@@ -182,6 +192,8 @@ The **Settings** tab (also under **Customize sidebar** → **Modules** → **Ite
 - **Changes to released items**: see above.
 - **Item numbers**: **Automatic** takes the next number unless one is typed; **Typed** needs a number on every new item.
 
+<Screenshot src="items/settings" alt="The Items settings with release control, item numbers and material numbers" caption="The Settings tab of Items" />
+
 ## Permissions
 
 | Permission | Viewer | Member | Admin and owner |
@@ -198,3 +210,10 @@ Guests have none of them. Custom roles can grant each one.
 ## API and MCP
 
 Everything here is available through the [API](/api-reference/endpoints/items/listItems). The CSV export is the shared [record export](/core/manufacturing/app-records). The [MCP server](/core/integrations/mcp) has read-only tools: `search_items`, `get_item`, `get_item_bom` and `list_item_used_in`. None of them returns a cost.
+
+## Next
+
+- [Make methods](/core/manufacturing/item-methods): what goes into an item and how it is made
+- [Engineering change requests](/core/manufacturing/engineering-changes)
+- [Stock of an item](/core/manufacturing/inventory)
+- [Files and 3D models](/core/manufacturing/record-files)

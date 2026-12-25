@@ -22,6 +22,7 @@ import {
   type LotRow,
   loadLots,
 } from "../lot/service";
+import { assertNotTooLarge, assertQuantityFitsItem } from "../unit/service";
 import { type Transaction, withSafePosting } from "../utils/posting";
 import { submitDocument } from "./approval";
 import { approvalProblem } from "./approval-rule";
@@ -179,6 +180,7 @@ export async function quickAdjust(
             message: "unitId: set a quantity in the item's own unit",
           });
         }
+        assertNotTooLarge(quantity);
         if (
           !fitsQuantityColumn(quantity) ||
           compareDecimal(quantity, "0") < 0
@@ -187,6 +189,7 @@ export async function quickAdjust(
             message: "quantity: a number, zero or above",
           });
         }
+        assertQuantityFitsItem(quantity, item);
         assertBinAt(
           await loadBins(tx, workspaceId, call.binId ? [call.binId] : []),
           call.binId,
@@ -253,6 +256,7 @@ export async function quickAdjust(
             itemId: call.itemId,
             quantity,
             unitId,
+            workedOut: call.mode === "set",
             direction,
             fromBinId: call.binId,
             toBinId: call.binId,

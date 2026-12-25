@@ -22,6 +22,8 @@ export type BatchItem = {
     projectName: string;
   } | null;
   workspaceName: string;
+  /** The page the notice opens; a task's own page unless it names a record. */
+  url: string;
 };
 
 /**
@@ -51,7 +53,7 @@ export function groupBatchItems(
         id: item.notificationId,
         title: item.title,
         context: item.workspaceName,
-        url: null,
+        url: item.url,
         changes: [change],
       });
       continue;
@@ -71,6 +73,12 @@ export function groupBatchItems(
     group.changes.push(change);
   }
   return groups;
+}
+
+/** One notification's subject, with the task it is about: "Task updated: Pump". */
+export function singleSubject(title: string, taskTitle?: string | null) {
+  const name = taskTitle?.replace(/\s+/gu, " ").trim();
+  return name && !title.includes(name) ? `${title}: ${name}` : title;
 }
 
 /** The subject of a batched email (two or more changes). */

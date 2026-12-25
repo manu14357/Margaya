@@ -79,6 +79,10 @@ export const taskApprovalsSchema = z
     lockedColumnName: z.string().nullable(),
     can: z.object({
       request: z.boolean(),
+      requestSelf: z.boolean().openapi({
+        description:
+          "On a change request: nobody else in the workspace may approve, so you may name yourself.",
+      }),
       decide: z.boolean(),
       cancel: z.boolean(),
       reopen: z.boolean(),

@@ -1,5 +1,5 @@
 /** Whether the locale writes a comma before the decimals ("2,5"). */
-function usesDecimalComma(locale: string): boolean {
+export function usesDecimalComma(locale: string): boolean {
   try {
     return new Intl.NumberFormat(locale || undefined)
       .formatToParts(1.1)

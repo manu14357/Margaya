@@ -15,7 +15,7 @@ export const verifyGiteaBody = z.object({
 });
 
 export const createGiteaBody = z.object({
-  baseUrl: z.string().min(1),
+  baseUrl: z.url(),
   accessToken: z.string().optional().openapi({
     description: "Omit to keep the token already stored for this project.",
   }),

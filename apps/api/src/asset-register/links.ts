@@ -12,6 +12,7 @@ import {
   taskTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { withUnreadTasks } from "../project/visibility";
 import { assertTaskUnlocked } from "../task-approval/guards";
 import { type ItemRow, openTaskCondition } from "./service";
 import { MAX_ASSETS_PER_TASK } from "./types";
@@ -108,7 +109,9 @@ async function checkLinkable(task: TaskRef, ids: string[]) {
  * Checks an asset picked for an inspection run on the task: in its
  * workspace and offered in its project. null clears it. Setting, changing
  * or clearing it needs asset:update (`canUpdate`), as linking an asset to
- * the task does; leaving it as it is (`current`) needs nothing.
+ * the task does; leaving it as it is (`current`) needs nothing, and neither
+ * does naming one the task links already: whoever records the inspection of
+ * a machine's task may say which machine it was.
  */
 export async function checkRunAsset(
   task: TaskRef,
@@ -120,7 +123,13 @@ export async function checkRunAsset(
 ) {
   if (assetId === undefined || (assetId || null) === current) return;
   if (!canUpdate) {
-    throw new HTTPException(403, { message: "Insufficient permissions" });
+    const linked = assetId ? await linkedItemsOf(task.id) : [];
+    if (!linked.some((item) => item.id === assetId)) {
+      throw new HTTPException(403, {
+        message:
+          "Only an asset linked to the task can be named without the right to edit assets",
+      });
+    }
   }
   if (assetId) await checkLinkable(task, [assetId]);
 }
@@ -240,14 +249,14 @@ export async function itemHistory(
   hiddenProjectIds: readonly string[],
   options: { includeRequests: boolean },
 ) {
-  const hidden = hiddenCondition(hiddenProjectIds);
   const base = and(
     eq(taskRegisterItemTable.registerItemId, item.id),
     sql`${taskTable.deletedAt} is null`,
     eq(projectTable.workspaceId, item.workspaceId),
     sql`${projectTable.deletedAt} is null`,
-    hidden,
+    hiddenCondition(hiddenProjectIds),
   );
+  const unread = hiddenCondition(await withUnreadTasks(hiddenProjectIds));
 
   const taskRows = await db
     .select({
@@ -272,7 +281,7 @@ export async function itemHistory(
     .innerJoin(taskTable, eq(taskTable.id, taskRegisterItemTable.taskId))
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .leftJoin(columnTable, eq(columnTable.id, taskTable.columnId))
-    .where(base)
+    .where(and(base, unread))
     .orderBy(
       desc(sql`(${openTaskCondition()})`),
       desc(taskTable.createdAt),
@@ -331,7 +340,7 @@ export async function itemHistory(
         sql`${taskTable.deletedAt} is null`,
         eq(projectTable.workspaceId, item.workspaceId),
         sql`${projectTable.deletedAt} is null`,
-        hidden,
+        unread,
       ),
     )
     .orderBy(

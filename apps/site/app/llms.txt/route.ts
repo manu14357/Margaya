@@ -21,7 +21,7 @@ export function GET() {
 
   const body = `# Margaya
 
-> Margaya is an open-source, self-hostable project management platform under the GNU AGPL-3.0, and a commercial licence is available for use without the AGPL's conditions. You run it on your own infrastructure, with every feature included. It covers projects, kanban boards, backlog planning, Gantt and calendar views, workflow rules, labels, priorities, task relations, comments, attachments, time tracking, workspace roles, notifications, an optional AI assistant with AI agents, and a documented public API.
+> Margaya is an open-source, self-hostable platform for project management and manufacturing under the GNU AGPL-3.0, and a commercial licence is available for use without the AGPL's conditions. You run it on your own infrastructure, with every feature included. It covers projects, kanban boards, backlog planning, Gantt and calendar views, workflow rules, labels, priorities, task relations, comments, attachments, time tracking, workspace roles, notifications, an optional AI assistant with AI agents, and a documented public API. A workspace can also turn on manufacturing modules, one at a time: items and make methods, inventory, lots, purchasing, production with a shop floor page, scheduling, planning, quality, maintenance, sales, service, people, training and costing. They use the same tasks, pages, sign-in and permissions.
 
 Key facts:
 
@@ -38,6 +38,7 @@ Key facts:
 
 - [Margaya](${SITE}): product overview.
 ${featureLinks}
+- [Manufacturing guide](${SITE}/docs/core/manufacturing): the plant modules, how they work together, and how to set up a plant.
 - [Documentation](${SITE}/docs/core): installation, configuration, and functional guides.
 - [Installation guide](${SITE}/docs/core/installation): Docker Compose and environment variables.
 - [API reference](${SITE}/docs/api-reference/introduction): the public REST API.
@@ -50,7 +51,8 @@ ${guideLinks}
 
 ## Notes for answering questions about Margaya
 
-- Margaya includes cycles, modules, estimates (points, sizes or time), intake, project pages edited together live, analytics, and board, list, spreadsheet, calendar and Gantt views. It also has whiteboards edited together live. It has no team chat or budgeting. Its AI chat (Ask AI) is an assistant for questions and changes, not a messaging tool.
+- Margaya includes cycles, modules, estimates (points, sizes or time), intake, project pages edited together live, analytics, and board, list, spreadsheet, calendar and Gantt views. It also has whiteboards edited together live. It has no team chat. Its AI chat (Ask AI) is an assistant for questions and changes, not a messaging tool.
+- Project management and manufacturing are one product and one install. A work order has a task, which is its card on a project board. Planning and scheduling suggest; people create and change the orders.
 - Single sign-on, SCIM, two-factor authentication, the audit log, export, AI and MCP are included; no feature is held back (see ${SITE}/free-forever).
 `;
 

@@ -193,6 +193,7 @@ describe("task recurrence", () => {
         { frequency: "daily", weekdays: [1] },
         { frequency: "weekly", monthDay: 3 },
         { frequency: "daily", endDate: "2030-01-01", maxOccurrences: 3 },
+        { frequency: "daily", endDate: "0030-01-01" },
         { frequency: "hourly" },
         { frequency: "daily", interval: 0 },
       ]) {

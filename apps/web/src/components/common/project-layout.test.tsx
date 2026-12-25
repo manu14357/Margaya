@@ -16,6 +16,13 @@ const projectSwitch = vi.hoisted(() => ({
   select: (_id: string) => {},
 }));
 
+const rights = vi.hoisted(() => ({ cannotReadTasks: false }));
+vi.mock("@/hooks/use-workspace-permission", () => ({
+  useWorkspacePermission: () => ({
+    cannotReadTasks: () => rights.cannotReadTasks,
+  }),
+}));
+
 const BOARD_PATH = "/dashboard/workspace/$workspaceId/project/$projectId/board";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -161,6 +168,16 @@ describe("ProjectLayout tabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "gantt" }));
     fireEvent.click(screen.getByRole("button", { name: "tasks" }));
     expect(setViewMode).not.toHaveBeenCalled();
+  });
+
+  it("keeps a project's tasks from a role that can't read them", () => {
+    rights.cannotReadTasks = true;
+    renderLayout();
+    rights.cannotReadTasks = false;
+    expect(
+      screen.getByText("common:states.noAccess.title"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("tabs")).not.toHaveAttribute("data-active");
   });
 
   it("stays on the list when switching to another project", () => {

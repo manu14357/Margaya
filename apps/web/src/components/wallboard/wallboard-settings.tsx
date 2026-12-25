@@ -436,8 +436,11 @@ export function WallboardDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-2xl">
-        <form onSubmit={(event) => void submit(event)}>
+      <DialogContent className="max-h-[90dvh] gap-0 p-0 sm:max-w-2xl">
+        <form
+          className="flex min-h-0 flex-col"
+          onSubmit={(event) => void submit(event)}
+        >
           <DialogHeader className="border-border border-b px-6 py-5">
             <DialogTitle>
               {t(
@@ -448,7 +451,7 @@ export function WallboardDialog({
             </DialogTitle>
             <DialogDescription>{t("wallboard:editor.hint")}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-5 px-6 py-5">
+          <div className="flex min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain px-6 py-5 *:shrink-0">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <Label htmlFor={`${id}-name`}>

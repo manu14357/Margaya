@@ -66,6 +66,8 @@ function parsePermissionStatements(
 export async function customRoleStatements(
   workspaceId: string,
   role: string,
+  /** Read in the caller's transaction, when the answer decides its write. */
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<Record<string, readonly string[]> | null> {
   // The guest role is compiled in; no stored row and no second role can
   // widen it.
@@ -75,13 +77,13 @@ export async function customRoleStatements(
     const sets: Record<string, readonly string[]>[] = [];
     for (const name of new Set(role.split(",").map((part) => part.trim()))) {
       const statements =
-        (await customRoleStatements(workspaceId, name)) ??
+        (await customRoleStatements(workspaceId, name, executor)) ??
         builtInRoleStatements(name);
       if (statements) sets.push(statements);
     }
     return sets.length > 0 ? mergeStatements(...sets) : null;
   }
-  const [row] = await db
+  const [row] = await executor
     .select({ permission: schema.workspaceRoleTable.permission })
     .from(schema.workspaceRoleTable)
     .where(

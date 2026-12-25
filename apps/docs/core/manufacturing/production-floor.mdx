@@ -105,7 +105,7 @@ The first start or report moves the order to **In progress**.
 3. For scrap, choose a reason or write a note. For rework, a reason is optional.
 4. Confirm with the big button. It repeats what you entered, so you can check it once more.
 
-Good pieces move on to the next operation. **Scrap** means the piece is lost. **Rework** means it stays here and needs more work. To plan the extra work as its own step, a planner uses [Send back for rework](/core/manufacturing/production#change-the-operations) on the order.
+Good pieces move on to the next operation. When you report more pieces than the operation before passed on, or more scrap than the order planned, Margaya asks first, because that is usually a typing mistake. **Scrap** means the piece is lost. **Rework** means it stays here and needs more work. To plan the extra work as its own step, a planner uses [Send back for rework](/core/manufacturing/production#change-the-operations) on the order.
 
 More good pieces than planned are refused, unless an admin allows some extra.
 
@@ -132,13 +132,13 @@ While you work on an operation, **Request material** asks the warehouse to bring
 
 If the operation has an [inspection checklist](/core/functional/inspections), select **Start the inspection**. It opens on the order's task. It has to be signed off and passed before you can finish. This needs inspections turned on in the order's project, and a checklist that belongs to that project.
 
-If the operation opened a [quality inspection lot](/core/manufacturing/quality), its card shows how many samples to check. Select **Record readings** to fill in the measurement grid right there, and save. Each characteristic uses its own gauge. Someone in quality accepts or rejects the lot on its page (**Open the lot to decide**), and the operation finishes once the lot is decided. Recording readings needs **Create quality issues** and **View inspection plans**.
+If the operation opened a [quality inspection lot](/core/manufacturing/quality), its card shows how many samples to check. Select **Record readings** to fill in the measurement grid right there, and save. Each characteristic uses its own gauge. Someone in quality accepts or rejects the lot on its page (**Open the lot to decide**), and the operation finishes once the lot is decided. The lot opens with the first start or the first report, so an operation that needs one can't be finished before either. Recording readings needs **Create quality issues** and **View inspection plans**.
 
 When the operation runs in a [batch](/core/manufacturing/outside-work-and-batches#run-a-batch), its card says so. Select **Start the batch** to start every order of it at once, and **Report and finish the batch** to enter the good pieces of each order and finish them together. Planning and cancelling a batch stay on the **Batches** tab.
 
 ## Finish an operation
 
-Select **Finish** when the pieces are done. Margaya stops the timers of the operation and tells you what comes next.
+Select **Finish** when the pieces are done. Margaya stops the timers of the operation and tells you what comes next. A button with **Open** and the name of the next operation takes you straight to it.
 
 When something is missing, you see **Not quite done** with the list. Depending on what it is, you can:
 
@@ -177,7 +177,7 @@ Pause your timer while you wait. Your time then says how long you really worked.
 
 On **My work**, **End my shift** stops all your running timers. It finishes nothing, so the next shift can carry on. **Today** shows how long you worked on orders today.
 
-With clocking in and out turned on, **End my shift** also [clocks you out](/core/manufacturing/attendance-and-weeks#clock-in-and-out) at that moment.
+When you are [clocked in](/core/manufacturing/attendance-and-weeks#clock-in-and-out), **End my shift** asks what you want: **End shift and clock out**, or **Only stop my work** when you stay a little longer.
 
 On a shared floor device, **End my shift** also locks the device once the server has it, so the next person unlocks it with their own PIN.
 
@@ -187,7 +187,43 @@ If the connection drops while you are on an operation, keep working. Starting, p
 
 A change can be refused later, for example when the order was paused in the meantime. The page then asks you to open the offline changes and settle it. See [Work offline](/core/functional/work-offline#when-a-change-needs-attention).
 
+If you need a skill that only warns, Margaya asks when you tap **Start**, not after the connection is back.
+
 Opening other orders, issuing material and taking back reports need a connection.
+
+An action can wait on the device for up to 24 hours. After that it is refused, and a supervisor adds the work [on the order](#enter-earlier-work).
+
+## Enter earlier work
+
+A plant that starts in the middle of a month, a day the network was down, a shift that forgot to report: a supervisor adds that work afterwards.
+
+1. Open the order and find the operation under **Operations**.
+2. In its menu, select **Enter earlier work**.
+3. Choose **Who did it**: a person, or the machine of the work center. For a person, choose if it was **Work** or **Setup**.
+4. Fill in **From** and **To**, in your own time zone. One entry is one shift: at most 24 hours.
+5. Enter the good and the scrapped pieces. Scrap needs a reason or a note, as on the floor. For serial numbers, choose the units.
+6. Turn on **The operation was finished with this work** when it was, then select **Save the work**.
+
+<Screenshot src="production/enter-earlier-work" alt="The Enter earlier work dialog with who did it, the kind of work, from and to, the good and scrapped pieces, a note and the switch for a finished operation" caption="Work of the past days, entered afterwards" />
+
+The time and the pieces count on the day they were made, so output, scrap, hours, costs and [OEE](/core/manufacturing/maintenance) are right for that day. A night shift belongs to the day it began. Material that Margaya takes by itself, and finished goods, are posted on the day of the work too. No timer starts or stops.
+
+The rules of the floor stay the same: earlier operations come first, not more pieces than planned, the skills of the person, steps and inspections before finishing. Margaya also refuses:
+
+| What | What to do |
+| --- | --- |
+| Work more than 92 days ago | Leave it out, or write it in the order's notes |
+| Time that overlaps other time of the same person or machine | Choose other times, or correct the time that is there |
+| A day that is locked in [Costing](/core/manufacturing/costing) | Ask the person who locks the books |
+| A week that was [handed in or approved](/core/manufacturing/attendance-and-weeks) | Have the week sent back or opened again |
+| An order that is a draft, on hold, completed, closed or cancelled | Release, resume or reopen the order first |
+| Finishing while somebody works on the operation | Save the work without finishing it |
+| Finishing an operation with an [inspection plan](/core/manufacturing/quality) that has no inspection yet | Save the work without finishing it. That opens the inspection. Finish the operation once the inspection is decided |
+| Scrap or a last operation whose stock was counted after the work | Save only the time, report the pieces on the shop floor, and count that stock again |
+
+The order's history says who entered it, for whom and for which time. The person sees the time in their own hours and gets a notification. To correct it, take the report back on the operation's **Reports** tab, and change or delete the time under **Time spent** on the order's task.
+
+This needs **Supervise work orders** (`work_order:supervise`).
 
 ## On a shared device
 
@@ -211,6 +247,7 @@ Time on the floor is ordinary [tracked time](/core/functional/time-tracking#time
 | Start, pause, report, answer steps, finish, issue and return material | **Report work** (`work_order:report`) | No | Yes | Yes | Yes |
 | Plan the queue, finish anyway, open again, take back other people's reports, explain other people's stops | **Edit work orders** (`work_order:update`) | No | Yes | Yes | Yes |
 | Finish with a work instruction's required steps open | **Supervise work orders** (`work_order:supervise`) | No | No | Yes | Yes |
+| Enter earlier work, and correct other people's time on an operation | **Supervise work orders** (`work_order:supervise`) | No | No | Yes | Yes |
 | Follow a work instruction | **Follow work instructions** (`work_instruction:run`) | No | Yes | Yes | Yes |
 
 You see only the operations of orders whose project you can see.

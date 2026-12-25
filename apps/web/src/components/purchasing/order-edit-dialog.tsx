@@ -1,10 +1,12 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useEditConflict } from "@/components/app-record/edit-conflict";
 import { SitePicker } from "@/components/inventory/pickers";
 import { OptionSelect } from "@/components/maintenance/maintenance-common";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Order, UpdateOrderInput } from "@/fetchers/purchasing/orders";
+import { getOrder } from "@/fetchers/purchasing/orders";
 import type { OrderMutations } from "@/hooks/mutations/purchasing/use-order-mutations";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import { useSupplier } from "@/hooks/queries/purchasing/use-suppliers";
@@ -93,6 +95,7 @@ export function OrderEditDialog({
   const [before, setBefore] = useState<Draft>(() => draftOf(order));
   const [draft, setDraft] = useState<Draft>(before);
   const [error, setError] = useState<string | null>(null);
+  const others = useEditConflict();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refilled when the dialog opens, not when the order refetches under it
   useEffect(() => {
@@ -118,20 +121,36 @@ export function OrderEditDialog({
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }));
 
-  const submit = () => {
+  const submit = async () => {
     const patch = orderPatch(before, draft);
     if (Object.keys(patch).length === 0) {
       onOpenChange(false);
       return;
     }
     setError(null);
-    update.mutate(patch, {
-      onSuccess: () => {
-        toast.success(t("purchasing:orders.toast.saved"));
-        onOpenChange(false);
-      },
-      onError: (caught) => setError(explain(caught)),
+    const met = await others.check(before, draft, async () => {
+      const now = await getOrder({ workspaceId, orderId: order.id });
+      return { form: draftOf(now), updatedAt: now.updatedAt };
     });
+    if (met) {
+      setBefore(met.latest);
+      setDraft(met.draft);
+      setError(met.message);
+      return;
+    }
+    update.mutate(
+      { ...patch, readAt: others.readAt() },
+      {
+        onSuccess: () => {
+          toast.success(t("purchasing:orders.toast.saved"));
+          onOpenChange(false);
+        },
+        onError: (caught) => {
+          if (others.late(caught, () => void submit())) return;
+          setError(explain(caught));
+        },
+      },
+    );
   };
 
   const date = (
@@ -174,9 +193,9 @@ export function OrderEditDialog({
         agreed ? undefined : t("purchasing:orders.form.releasedNote")
       }
       submitLabel={t("purchasing:orders.form.save")}
-      pending={update.isPending}
+      pending={others.checking || update.isPending}
       error={error}
-      onSubmit={submit}
+      onSubmit={() => void submit()}
     >
       {fresh && (
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">

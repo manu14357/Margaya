@@ -288,7 +288,9 @@ export async function openFilterSubmenu(
  */
 export async function openTaskPage(page: Page, path: string): Promise<void> {
   await page.goto(path);
-  await expect(page.getByRole("button", { name: "Add subtask" })).toBeVisible({
+  await expect(
+    page.getByRole("button", { name: "Add sub-task", exact: true }),
+  ).toBeVisible({
     timeout: 60_000,
   });
 }

@@ -1,14 +1,18 @@
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAiGatewayState } from "../../apps/api/src/ai/gateway";
 import { getAiInstanceConfig } from "../../apps/api/src/ai/instance-config";
 import { setFakeResponder } from "../../apps/api/src/ai/provider/fake";
+import {
+  resolveSpeechDestination,
+  type SpeechPolicy,
+  speechRefusal,
+} from "../../apps/api/src/ai/speech-endpoint";
 import type { ChatRequest } from "../../apps/api/src/ai/types";
 import { saveWorkspaceAiSettings } from "../../apps/api/src/ai/workspace-settings";
 import { memoryNotesFor } from "../../apps/api/src/ai-memory-notes/load";
 import {
   setSpeechFetch,
-  speechDestinationAllowed,
   testSpeechEndpoint,
 } from "../../apps/api/src/ai-speech";
 import { setWebSearchFetch, webSearch } from "../../apps/api/src/ai-web-search";
@@ -774,6 +778,7 @@ describe("AI settings and availability", () => {
       storeConversations: false,
       autopilot: false,
       speech: false,
+      speechBlocked: false,
       showReasoning: false,
     });
 
@@ -812,6 +817,7 @@ describe("AI settings and availability", () => {
       storeConversations: true,
       autopilot: true,
       speech: true,
+      speechBlocked: false,
       showReasoning: false,
     });
   });
@@ -875,6 +881,61 @@ describe("Speech to text", () => {
     const wrong = new FormData();
     wrong.set("audio", new File(["x"], "a.txt", { type: "text/plain" }));
     expect((await transcribe(s, s.mia, wrong)).status).toBe(400);
+  });
+
+  it("follows the workspace's allowed providers and models", async () => {
+    process.env.MARGAYA_AI_SPEECH_BASE_URL = "http://127.0.0.1:9000/v1";
+    process.env.MARGAYA_AI_SPEECH_MODEL = "whisper-1";
+    const s = await aiScene();
+    const sent = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ text: "Hello" }), {
+          headers: { "content-type": "application/json" },
+        }),
+    );
+    setSpeechFetch(sent);
+    const features = async () =>
+      (
+        await s.ok<{ features: Record<string, boolean> }>(
+          s.mia,
+          "GET",
+          `/ai/availability?workspaceId=${s.workspaceId}`,
+        )
+      ).features;
+    const save = (patch: Parameters<typeof saveWorkspaceAiSettings>[1]) =>
+      saveWorkspaceAiSettings(s.workspaceId, patch, s.owner.id);
+
+    await save({ allowedModels: ["fake-balanced"] });
+    const refused = await transcribe(s, s.mia, recording());
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: "AI_ROUTE_BLOCKED" });
+    expect(sent).not.toHaveBeenCalled();
+    expect(await features()).toMatchObject({
+      speech: false,
+      speechBlocked: true,
+    });
+    // The admin finds the speech model among those to tick.
+    const { policy } = await s.ok<{
+      policy: { models: { model: string; uses: string[]; allowed: boolean }[] };
+    }>(s.owner, "GET", `/ai/settings?workspaceId=${s.workspaceId}`);
+    expect(policy.models).toContainEqual(
+      expect.objectContaining({
+        model: "whisper-1",
+        uses: ["speech"],
+        allowed: false,
+      }),
+    );
+
+    await save({ allowedModels: ["fake-balanced", "whisper-1"] });
+    expect((await transcribe(s, s.mia, recording())).status).toBe(200);
+    expect(await features()).toMatchObject({
+      speech: true,
+      speechBlocked: false,
+    });
+    // An endpoint on your own network is the "local" provider.
+    await save({ allowedProviders: ["fake"] });
+    expect((await transcribe(s, s.mia, recording())).status).toBe(403);
+    expect(sent).toHaveBeenCalledTimes(1);
   });
 
   it("tests the speech endpoint with a second of silence", async () => {
@@ -989,24 +1050,20 @@ describe("Speech to text", () => {
     });
     // A public address: documentation ranges count as non-public, so local.
     const cloud = "https://93.184.216.34/v1";
-    expect(
-      await speechDestinationAllowed(at(cloud, false), { localOnly: false }),
-    ).toEqual({ ok: true, local: false });
-    expect(
-      (await speechDestinationAllowed(at(cloud, true), { localOnly: false }))
-        .ok,
-    ).toBe(false);
-    expect(
-      (await speechDestinationAllowed(at(cloud, false), { localOnly: true }))
-        .ok,
-    ).toBe(false);
+    const allowed = async (
+      instance: ReturnType<typeof at>,
+      policy: SpeechPolicy,
+    ) => {
+      const destination = await resolveSpeechDestination(instance);
+      if (!destination) throw new Error("no speech endpoint");
+      return speechRefusal(destination, instance, policy) === null;
+    };
+    expect(await allowed(at(cloud, false), { localOnly: false })).toBe(true);
+    expect(await allowed(at(cloud, true), { localOnly: false })).toBe(false);
+    expect(await allowed(at(cloud, false), { localOnly: true })).toBe(false);
     // An endpoint on your own network is always fine.
     expect(
-      (
-        await speechDestinationAllowed(at("http://10.0.0.5:8000/v1", true), {
-          localOnly: true,
-        })
-      ).ok,
+      await allowed(at("http://10.0.0.5:8000/v1", true), { localOnly: true }),
     ).toBe(true);
   });
 });

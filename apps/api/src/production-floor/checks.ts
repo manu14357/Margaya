@@ -11,7 +11,9 @@ import {
   workOrderTable,
   workOrderUnitTable,
 } from "../database/schema";
+import { productionPlanFor } from "../inspection-plan/service";
 import type { Executor } from "../inventory/catalog";
+import { isQualityAppOn } from "../quality/platform";
 import type { PostingProblem } from "../utils/posting";
 import type { WorkOrderOperationRow } from "../work-order/service";
 import { openSteps } from "./progress";
@@ -174,6 +176,71 @@ export async function operationLot(executor: Executor, operationId: string) {
   return lot ?? null;
 }
 
+/** Whether the operation ever had an inspection lot, a cancelled one too. */
+export async function hadOperationLot(
+  executor: Executor,
+  operationId: string,
+): Promise<boolean> {
+  const [lot] = await executor
+    .select({ id: inspectionLotTable.id })
+    .from(inspectionLotTable)
+    .where(
+      and(
+        eq(inspectionLotTable.operationId, operationId),
+        eq(inspectionLotTable.source, "operation"),
+      ),
+    )
+    .limit(1);
+  return Boolean(lot);
+}
+
+/** Whether its inspection plan asks for a lot that never opened. */
+export async function lacksInspectionLot(
+  executor: Executor,
+  operation: WorkOrderOperationRow,
+): Promise<boolean> {
+  if (
+    !operation.methodOperationId ||
+    !(await isQualityAppOn(operation.workspaceId)) ||
+    // Somebody cancelled its lot: that is their decision.
+    (await hadOperationLot(executor, operation.id))
+  ) {
+    return false;
+  }
+  const [order] = await executor
+    .select({ itemId: workOrderTable.itemId })
+    .from(workOrderTable)
+    .where(eq(workOrderTable.id, operation.workOrderId))
+    .limit(1);
+  const plan =
+    order &&
+    (await productionPlanFor(executor, operation.workspaceId, {
+      itemId: order.itemId,
+      methodOperationId: operation.methodOperationId,
+    }));
+  return Boolean(plan);
+}
+
+/**
+ * The lot opens after the first start or report is saved. Whoever finishes
+ * without either, or in the same step, would pass the inspection by.
+ */
+async function missingLotProblems(
+  executor: Executor,
+  operation: WorkOrderOperationRow,
+): Promise<PostingProblem[]> {
+  if (!(await lacksInspectionLot(executor, operation))) return [];
+  return [
+    {
+      code: "inspection_lot_missing",
+      severity: "block",
+      message: `"${operation.name}" has to be inspected before it is finished. Start it or report its pieces first: that opens the inspection.`,
+      values: { operation: operation.name },
+      target: { type: "work_order_operation", id: operation.id },
+    },
+  ];
+}
+
 /**
  * An open inspection lot keeps the operation open; a rejected one warns, so
  * a person decides what happens to the work (an NCR, rework, scrap).
@@ -183,7 +250,8 @@ async function lotProblems(
   operation: WorkOrderOperationRow,
 ): Promise<PostingProblem[]> {
   const lot = await operationLot(executor, operation.id);
-  if (!lot || lot.status === "accepted") return [];
+  if (!lot) return missingLotProblems(executor, operation);
+  if (lot.status === "accepted") return [];
   const rejected = lot.status === "rejected";
   return [
     {

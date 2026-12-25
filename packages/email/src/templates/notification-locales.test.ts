@@ -100,7 +100,6 @@ function renderAll(locale: string) {
 
 // English chrome from each template; none may leak into another locale.
 const englishChrome = [
-  "You have a new Margaya notification",
   "A notification matched your delivery preferences.",
   "Open in Margaya",
   "Margaya notification",

@@ -7,6 +7,7 @@ import TaskToolbar, {
 import { useDisplayConfig } from "@/components/task-filters/use-display-config";
 import { Toggle, ToggleGroup } from "@/components/ui/toggle-group";
 import type { TaskQueryStateHandle } from "@/hooks/use-task-query-state";
+import { isClassicDisplay } from "@/lib/task-query/display";
 import type { TaskQueryScope } from "@/lib/task-query/model";
 
 // The filter primitives moved to the task filter bar; planning screens still
@@ -97,13 +98,21 @@ export default function BoardToolbar({
     layout: viewMode,
     classicOnly,
   });
+  // The board by status always shows every status column, so the switch for
+  // empty groups would do nothing there.
+  const showsEveryColumn =
+    classicOnly || isClassicDisplay(handle.display, handle.archived);
 
   return (
     <TaskToolbar
       workspaceId={workspaceId}
       scope={scope}
       handle={handle}
-      displayConfig={displayConfig}
+      displayConfig={
+        showsEveryColumn
+          ? { ...displayConfig, allowEmptyGroups: false }
+          : displayConfig
+      }
       showArchived={!classicOnly}
       hiddenSubjects={hiddenSubjects}
       status={status}

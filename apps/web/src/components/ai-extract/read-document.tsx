@@ -3,7 +3,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { FileText, Sparkles, Trash2 } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { errorText } from "@/components/maintenance/maintenance-common";
 import { FormError } from "@/components/purchasing/supplier-ui";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +16,6 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
-import { Spinner } from "@/components/ui/spinner";
 import { getAiAvailability } from "@/fetchers/ai/ai";
 import type { DocumentReadingKind } from "@/fetchers/ai-extract/readings";
 import type { RecordFile } from "@/fetchers/record-file/record-files";
@@ -31,8 +29,11 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatRelativeTime } from "@/lib/format";
 import { isSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
+import { useReadingError } from "./reading-error";
 import { isReadableFile, KINDS, kindsForRecord } from "./reading-form";
+import { ReadingProgress } from "./reading-progress";
 
+const MAX_BYTES = 20 * 1024 * 1024;
 const ACCEPT = ".pdf,application/pdf,image/png,image/jpeg,image/webp";
 
 /** The kinds this person may read here: AI on for the app, and the right. */
@@ -66,10 +67,11 @@ export function useReadableKinds(
 
 function useOpenReview(workspaceId: string) {
   const navigate = useNavigate();
-  return (readingId: string) =>
+  return ({ id, kind }: { id: string; kind: DocumentReadingKind }) =>
     void navigate({
       to: "/dashboard/workspace/$workspaceId/read-document/$readingId",
-      params: { workspaceId, readingId },
+      params: { workspaceId, readingId: id },
+      search: { app: KINDS[kind].app },
     });
 }
 
@@ -124,6 +126,7 @@ function ReadDocumentDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const problemOf = useReadingError();
   const inputRef = useRef<HTMLInputElement>(null);
   const start = useStartReading(workspaceId);
   const unfinished = useUnfinishedReadings(workspaceId);
@@ -133,27 +136,35 @@ function ReadDocumentDialog({
     (reading) => reading.kind === kind,
   );
 
+  const [tooLarge, setTooLarge] = useState(false);
+  const [started, setStarted] = useState<string | null>(null);
   const pick = (file: File | undefined) => {
     if (!file) return;
+    // Not sent to be refused: the server takes no more either.
+    setTooLarge(file.size > MAX_BYTES);
+    if (file.size > MAX_BYTES) {
+      start.reset();
+      return;
+    }
+    setStarted(null);
     start.mutate(
-      { kind, file },
+      { kind, file, onStarted: setStarted },
       {
         onSuccess: ({ reading, readError }) => {
           if (readError) {
-            toast.error(errorText(readError, t("ai:extract.entry.readFailed")));
+            toast.error(problemOf(readError, t("ai:extract.entry.readFailed")));
           }
           onClose();
-          openReview(reading.id);
+          openReview(reading);
         },
       },
     );
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(next) => !next && !start.isPending && onClose()}
-    >
+    // Closing does not stop the reading: a long document may take minutes,
+    // and it waits under "Not finished yet".
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("ai:extract.entry.title")}</DialogTitle>
@@ -175,12 +186,8 @@ function ReadDocumentDialog({
             }}
           />
           {start.isPending ? (
-            <div
-              role="status"
-              className="flex items-center gap-2 rounded-lg border bg-card px-3 py-4 text-sm"
-            >
-              <Spinner className="size-4" />
-              {t("ai:extract.entry.reading")}
+            <div className="rounded-lg border bg-card px-3 py-4">
+              <ReadingProgress workspaceId={workspaceId} readingId={started} />
             </div>
           ) : (
             <button
@@ -203,9 +210,11 @@ function ReadDocumentDialog({
             </button>
           )}
           <FormError>
-            {start.error
-              ? errorText(start.error, t("ai:extract.entry.uploadFailed"))
-              : null}
+            {tooLarge
+              ? t("ai:extract.entry.tooLarge")
+              : start.error
+                ? problemOf(start.error, t("ai:extract.entry.uploadFailed"))
+                : null}
           </FormError>
           {waiting.length > 0 && (
             <section className="space-y-1.5">
@@ -221,6 +230,7 @@ function ReadDocumentDialog({
                     <Link
                       to="/dashboard/workspace/$workspaceId/read-document/$readingId"
                       params={{ workspaceId, readingId: reading.id }}
+                      search={{ app: KINDS[reading.kind].app }}
                       className="min-w-0 flex-1 truncate text-sm underline-offset-4 hover:underline"
                     >
                       {reading.fileName}
@@ -251,11 +261,7 @@ function ReadDocumentDialog({
           )}
         </DialogPanel>
         <DialogFooter>
-          <Button
-            variant="outline"
-            disabled={start.isPending}
-            onClick={onClose}
-          >
+          <Button variant="outline" onClick={onClose}>
             {t("ai:extract.entry.cancel")}
           </Button>
         </DialogFooter>
@@ -344,32 +350,32 @@ function ReadFileDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const problemOf = useReadingError();
   const [kind, setKind] = useState<DocumentReadingKind | null>(null);
   const start = useStartReading(workspaceId);
   const openReview = useOpenReview(workspaceId);
   const chosen = kind ?? kinds[0] ?? null;
 
+  const [started, setStarted] = useState<string | null>(null);
   const read = () => {
     if (!chosen) return;
+    setStarted(null);
     start.mutate(
-      { kind: chosen, fileId: file.id },
+      { kind: chosen, fileId: file.id, onStarted: setStarted },
       {
         onSuccess: ({ reading, readError }) => {
           if (readError) {
-            toast.error(errorText(readError, t("ai:extract.entry.readFailed")));
+            toast.error(problemOf(readError, t("ai:extract.entry.readFailed")));
           }
           onClose();
-          openReview(reading.id);
+          openReview(reading);
         },
       },
     );
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(next) => !next && !start.isPending && onClose()}
-    >
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("ai:extract.file.title")}</DialogTitle>
@@ -397,23 +403,16 @@ function ReadFileDialog({
             </RadioGroup>
           )}
           {start.isPending && (
-            <p role="status" className="flex items-center gap-2 text-sm">
-              <Spinner className="size-4" />
-              {t("ai:extract.entry.reading")}
-            </p>
+            <ReadingProgress workspaceId={workspaceId} readingId={started} />
           )}
           <FormError>
             {start.error
-              ? errorText(start.error, t("ai:extract.entry.uploadFailed"))
+              ? problemOf(start.error, t("ai:extract.entry.uploadFailed"))
               : null}
           </FormError>
         </DialogPanel>
         <DialogFooter>
-          <Button
-            variant="outline"
-            disabled={start.isPending}
-            onClick={onClose}
-          >
+          <Button variant="outline" onClick={onClose}>
             {t("ai:extract.entry.cancel")}
           </Button>
           <Button loading={start.isPending} disabled={!chosen} onClick={read}>

@@ -27,7 +27,7 @@ import {
   readStatusConflict,
 } from "@/lib/posting/preflight";
 import { formatCalendarDate } from "@/lib/recurrence";
-import { useDescribeMaterialProblem } from "./material-ui";
+import { useDescribeFloorProblem } from "./floor-ui";
 import {
   QuantityProgress,
   useWorkOrderStatusLabels,
@@ -230,14 +230,14 @@ export function OrderMeta({
       />
       {!show("quantity") ? null : STARTED.has(order.status) ? (
         <QuantityProgress
-          className="max-sm:order-2 max-sm:w-full sm:w-36"
+          className="max-sm:order-2 max-sm:w-full sm:w-36 sm:shrink-0"
           good={order.completedQuantity}
           scrapped={order.scrappedQuantity}
           target={order.quantity}
           unit={order.item.unit}
         />
       ) : (
-        <span className="text-xs tabular-nums max-sm:order-1 sm:w-36">
+        <span className="text-xs tabular-nums max-sm:order-1 sm:w-36 sm:shrink-0">
           {format(order.quantity, order.item.unit)}
         </span>
       )}
@@ -255,7 +255,8 @@ export function OrderMeta({
 export function useOrderProblem() {
   const { t } = useTranslation();
   const format = useFormatQuantity();
-  const describeMaterial = useDescribeMaterialProblem();
+  // What the floor asks before finishing keeps an order open too.
+  const describeFloor = useDescribeFloorProblem();
   return useCallback(
     (problem: PostingProblem): string => {
       const values = problem.values ?? {};
@@ -299,6 +300,14 @@ export function useOrderProblem() {
           return t("production:orders.problems.outputNotReceived", {
             quantity: quantity("quantity"),
           });
+        case "material_not_issued":
+          return t("production:orders.problems.materialNotIssued", {
+            count: Number(values.count) || 1,
+          });
+        case "final_inspection_open":
+          return t("production:orders.problems.finalInspectionOpen", {
+            lot: text("lot"),
+          });
         case "material_still_out":
           return t("production:orders.problems.materialStillOut");
         case "output_already_received":
@@ -326,10 +335,10 @@ export function useOrderProblem() {
         case "record_out_of_date":
           return t("production:orders.problems.recordOutOfDate");
         default:
-          return describeMaterial(problem);
+          return describeFloor(problem);
       }
     },
-    [describeMaterial, format, t],
+    [describeFloor, format, t],
   );
 }
 

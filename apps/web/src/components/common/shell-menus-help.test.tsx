@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useHintsStore } from "@/components/tips/hints-store";
 import { GITHUB_REPOSITORY_URL } from "@/constants/urls";
 import { HelpMenu } from "./shell-menus";
 
@@ -130,5 +131,27 @@ describe("HelpMenu About Margaya", () => {
     expect(
       screen.getByRole("link", { name: /navigation:shell.sourceCode/ }),
     ).toHaveAttribute("href", "https://git.example.com/acme/margaya");
+  });
+});
+
+describe("HelpMenu hints", () => {
+  const show = /^tips:bulb\.show/;
+  const hide = /^tips:bulb\.hide/;
+
+  it("is the one hint entry, and says what it will do", async () => {
+    useHintsStore.setState({ on: [], current: "u1:board" });
+    await openHelp();
+    fireEvent.click(screen.getByRole("menuitem", { name: show }));
+    expect(useHintsStore.getState().on).toEqual(["u1:board"]);
+    cleanup();
+    await openHelp();
+    fireEvent.click(screen.getByRole("menuitem", { name: hide }));
+    expect(useHintsStore.getState().on).toEqual([]);
+  });
+
+  it("is absent on a screen without hints", async () => {
+    useHintsStore.setState({ on: [], current: null });
+    await openHelp();
+    expect(screen.queryByRole("menuitem", { name: show })).toBeNull();
   });
 });

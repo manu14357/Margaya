@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import {
+  maintenanceOrderTable,
   notificationTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
@@ -170,5 +171,75 @@ describe("who is told", () => {
     expect(
       await notifyGroupRecipients(s.workspace.id, "work_order_completed"),
     ).toEqual([]);
+  });
+
+  it("tells who manages maintenance of a floor report while no group is chosen", async () => {
+    const s = await scene();
+    const admin = await addWorkspaceMember(s.workspace.id, "admin");
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspace.id,
+      appKey: "maintenance",
+      enabled: true,
+      enabledBy: s.owner.id,
+    });
+    const { project, columns } = await createProjectFixture({
+      workspaceId: s.workspace.id,
+    });
+    const raise = async (number: number, fromFloor: boolean) => {
+      const [task] = await db
+        .insert(schema.taskTable)
+        .values({
+          projectId: project.id,
+          title: "Beam lost",
+          status: "to-do",
+          columnId: columns.todo.id,
+          number,
+        })
+        .returning();
+      const [order] = await db
+        .insert(maintenanceOrderTable)
+        .values({
+          workspaceId: s.workspace.id,
+          number: `MO-${number}`,
+          taskId: task?.id ?? "",
+          fromFloor,
+        })
+        .returning();
+      await publishEvent(
+        "maintenance.order_created",
+        {
+          workspaceId: s.workspace.id,
+          projectId: project.id,
+          taskId: task?.id,
+          orderId: order?.id,
+          userId: s.member.id,
+          impact: "down",
+        },
+        { waitForHandlers: true },
+      );
+    };
+    const told = async () =>
+      (
+        await db
+          .select({ userId: notificationTable.userId })
+          .from(notificationTable)
+          .where(eq(notificationTable.type, "maintenance_order_created"))
+      )
+        .map((row) => row.userId)
+        .sort();
+
+    // An order raised in the office is seen in the list, as before.
+    await raise(1, false);
+    expect(await told()).toEqual([]);
+    await raise(2, true);
+    expect(await told()).toEqual([admin.id, s.owner.id].sort());
+
+    // Chosen groups decide alone.
+    await s.call(s.owner, "PUT", "/maintenance_order", {
+      groupIds: [s.group.id],
+    });
+    await db.delete(notificationTable);
+    await raise(3, true);
+    expect(await told()).toEqual([s.owner.id]);
   });
 });

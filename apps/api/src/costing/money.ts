@@ -1,6 +1,8 @@
 // Pure costing rules, kept free of the database so they are unit tested on
 // their own. Money is always an integer count of the currency's minor unit.
 
+import { isInputDay } from "../utils/calendar-date";
+
 export const COST_RATE_KINDS = [
   "labour",
   "machine",
@@ -28,23 +30,8 @@ export const MAX_RATE_MINOR = 1_000_000_000;
 /** The largest single expense, in minor units. */
 export const MAX_EXPENSE_MINOR = 100_000_000_000;
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Whether `value` is a real calendar date written `YYYY-MM-DD`. */
-export function isIsoDate(value: string): boolean {
-  if (!ISO_DATE.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number) as [
-    number,
-    number,
-    number,
-  ];
-  const probe = new Date(Date.UTC(year, month - 1, day));
-  return (
-    probe.getUTCFullYear() === year &&
-    probe.getUTCMonth() === month - 1 &&
-    probe.getUTCDate() === day
-  );
-}
+export const isIsoDate = isInputDay;
 
 /**
  * The cost of `seconds` of work at `rateMinor` per hour, rounded half away
@@ -195,6 +182,10 @@ export function isKnownCurrency(code: string): boolean {
     return true;
   }
 }
+
+/** The same for a code as typed: small letters are fine. */
+export const isCurrencyCode = (code: string): boolean =>
+  isKnownCurrency(code.toUpperCase());
 
 /** Minor units as a major-unit number for a file (12345 -> 123.45). */
 export function toMajor(minor: number, decimals: number): number {

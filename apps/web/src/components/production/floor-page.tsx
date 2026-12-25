@@ -8,7 +8,7 @@ import {
   MapPin,
   Wrench,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarBack } from "@/components/common/header/top-bar-back";
 import WorkspaceLayout from "@/components/common/workspace-layout";
@@ -28,6 +28,7 @@ import {
 } from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { ClockLink } from "@/components/people/clock-link";
+import { clockText } from "@/components/people/hours-ui";
 import { FloorSchedule } from "@/components/scheduling/floor-schedule";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,9 @@ import {
   type FloorWorkCenter,
   scanFloorLabel,
 } from "@/fetchers/production/floor";
+import { useClockMutation } from "@/hooks/mutations/people/use-attendance-mutations";
 import { useEndShift } from "@/hooks/mutations/production/use-floor-mutations";
+import { useClock } from "@/hooks/queries/people/use-attendance";
 import {
   useFloorQueue,
   useFloorWorkCenters,
@@ -49,7 +52,13 @@ import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import type { ModuleSearch } from "@/lib/module-search";
-import { isOpen, readStation, rememberStation } from "@/lib/production-floor";
+import {
+  isOpen,
+  readFloorView,
+  readStation,
+  rememberFloorView,
+  rememberStation,
+} from "@/lib/production-floor";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { formatLoggedTime } from "@/lib/time-entry/format";
 import { BIG_BUTTON, FloorCards } from "./floor-ui";
@@ -89,10 +98,15 @@ function FloorFrame({ workspaceId, search }: FloorPageProps) {
     ?.stationToday;
   const stationId =
     station ?? (onDevice || planDismissed ? null : (planned?.id ?? null));
-  // A device that knows its station opens there; a person opens at theirs.
+  // A device that knows its station opens there; a person opens at theirs, or
+  // where they were when they come back from an operation.
   const view =
     views.find((known) => known === search.view) ??
+    (onDevice
+      ? undefined
+      : views.find((known) => known === readFloorView(workspaceId))) ??
     (onDevice && station ? "station" : "mine");
+  useEffect(() => rememberFloorView(workspaceId, view), [workspaceId, view]);
   const open = (next: View) =>
     void navigate({
       to: "/dashboard/workspace/$workspaceId/production/floor",
@@ -289,7 +303,12 @@ export function MyWork({
   const { t } = useTranslation();
   const query = useMyWork(workspaceId);
   const endShift = useEndShift(workspaceId);
-  const { canReportWorkOrders } = useWorkspacePermission();
+  const { canReportWorkOrders, canReadPeople } = useWorkspacePermission();
+  const peopleOn = useWorkspaceApps(workspaceId).isEnabled("people");
+  const clock = useClock(workspaceId, peopleOn && canReadPeople()).data;
+  const clockOut = useClockMutation(workspaceId);
+  // Asked once, before the shift ends: a device locks right after it.
+  const [asking, setAsking] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   if (!query.data) {
@@ -302,9 +321,11 @@ export function MyWork({
   const { running, assigned, recent, todaySeconds, stationToday } = query.data;
   const above = new Set([...running, ...assigned].map(({ id }) => id));
   const lately = recent.filter(({ id }) => !above.has(id));
-  const stop = async () => {
+  const clockedIn = clock?.open && !clock.open.forgotten ? clock.open : null;
+  const stop = async (andClockOut = false) => {
     setNotice(null);
     try {
+      if (andClockOut) await clockOut.mutateAsync({ to: "out" });
       const { queued, data } = await endShift.mutateAsync(
         t("production:floor.shift.end"),
       );
@@ -314,6 +335,7 @@ export function MyWork({
           ? t("production:floor.savedOnDevice")
           : t("production:floor.shift.ended", { count: data?.stopped ?? 0 }),
       });
+      setAsking(false);
     } catch (caught) {
       setNotice({
         tone: "error",
@@ -377,7 +399,37 @@ export function MyWork({
           ...lately.filter((card) => !isOpen(card.status)),
         ]}
       />
-      {canReportWorkOrders() && (
+      {canReportWorkOrders() && asking && clock && clockedIn && (
+        <section
+          aria-label={t("production:floor.shift.end")}
+          className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+        >
+          <p className="text-base">
+            {t("people:clock.inSince", {
+              time: clockText(clockedIn.clockIn, clock.timeZone),
+            })}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button
+              className={BIG_BUTTON}
+              loading={clockOut.isPending || endShift.isPending}
+              onClick={() => void stop(true)}
+            >
+              <LogOut aria-hidden />
+              {t("production:floor.shift.endAndClockOut")}
+            </Button>
+            <Button
+              variant="outline"
+              className={BIG_BUTTON}
+              disabled={clockOut.isPending || endShift.isPending}
+              onClick={() => void stop()}
+            >
+              {t("production:floor.shift.endOnly")}
+            </Button>
+          </div>
+        </section>
+      )}
+      {canReportWorkOrders() && !(asking && clockedIn) && (
         <section className="flex flex-col gap-3 border-border border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-base">
             {t("production:floor.shift.today", {
@@ -389,7 +441,7 @@ export function MyWork({
             className="h-14 text-base sm:h-14 sm:w-auto sm:px-6 sm:text-base"
             disabled={running.length === 0}
             loading={endShift.isPending}
-            onClick={() => void stop()}
+            onClick={() => (clockedIn ? setAsking(true) : void stop())}
           >
             <LogOut aria-hidden />
             {t("production:floor.shift.end")}

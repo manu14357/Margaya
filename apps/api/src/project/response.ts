@@ -90,6 +90,10 @@ export const projectStatisticsSchema = z
   .object({
     completionPercentage: z.number(),
     totalTasks: z.number(),
+    hasStarted: z.boolean().openapi({
+      description:
+        "Whether any task has been started, completed or archived; false while everything still waits.",
+    }),
     dueDate: nullableResponseTimestamp.openapi({
       description:
         "The soonest due date among the project's open, non-archived tasks.",

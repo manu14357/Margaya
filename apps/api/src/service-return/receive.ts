@@ -7,6 +7,7 @@ import { serviceReturnTable, serviceUnitTable } from "../database/schema";
 import {
   type Executor,
   loadStockItems,
+  type StockItem,
   stockItemLabel,
 } from "../inventory/catalog";
 import { isInventoryAppOn } from "../inventory/platform";
@@ -15,7 +16,7 @@ import {
   registerDocumentSource,
   type SourceDocumentLine,
 } from "../inventory-document/post-source";
-import type { LotQuantity } from "../lot/service";
+import { findLotsByNumber, type LotQuantity } from "../lot/service";
 import { SERVICE_EVENTS, SERVICE_RETURN_RECORD_TYPE } from "../service/types";
 import { setUnitStatus } from "../service-unit/units";
 import {
@@ -70,6 +71,32 @@ async function serialLots(
     : [];
   const number = unit?.serialNumber ?? line.serialNumber;
   return number ? [{ number, quantity: "1" }] : [];
+}
+
+/**
+ * Batch and serial numbers that were never here. A receipt of new goods
+ * makes a lot for each; goods coming back should have one, so a number that
+ * makes a new one is asked about (a typo, or goods sold before lots).
+ */
+async function unknownLots(
+  tx: PostingContext["tx"],
+  item: StockItem,
+  lots: readonly LotQuantity[],
+  target: PostingProblem["target"],
+): Promise<PostingProblem[]> {
+  const numbers = lots.flatMap((lot) =>
+    lot.lotId ? [] : lot.number?.trim() || [],
+  );
+  const known = await findLotsByNumber(tx, item.id, numbers);
+  return numbers
+    .filter((number) => !known.has(number.toLowerCase()))
+    .map((number) => ({
+      code: "return_lot_unknown",
+      severity: "warn" as const,
+      message: `${stockItemLabel(item)} never had the number ${number} here. Check it on the goods; going on makes it a new one.`,
+      values: { item: stockItemLabel(item), lot: number },
+      target,
+    }));
 }
 
 export async function receiveReturn(
@@ -152,6 +179,9 @@ export async function receiveReturn(
           : intoStock && item.tracking === "serial"
             ? await serialLots(tx, line)
             : [];
+      if (intoStock && !line.unitId) {
+        problems.push(...(await unknownLots(tx, item, lots, target)));
+      }
       posted.push({
         // Without its item the line is on the paper only: the goods stay the
         // customer's.

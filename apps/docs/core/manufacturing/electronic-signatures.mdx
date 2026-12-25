@@ -24,7 +24,11 @@ Signatures are off until an admin turns them on, one kind of step at a time. Whi
 | **Calibration records** | Quality | Approved or reviewed |
 | **Inspection decisions** | Quality | Approved or reviewed |
 
+<Screenshot src="signatures/settings" alt="The Electronic signatures settings with a switch for each step that can need a signature, and your signature picture" caption="Choose where signatures are needed" />
+
 An MRB disposition is signed when you pick a decision for a line of material. Setting a line back to **Pending** or only changing its note is not signed. **Inspection decisions** covers accepting or rejecting a lot; the second person's review is the separate **Inspection reviews** step.
+
+With a signature on bills, documents or change requests, the approval always needs a second person. Without one, a person who is the only one allowed to approve [may approve their own](/core/manufacturing/purchasing#when-you-are-the-only-one-who-can-approve).
 
 A step is listed only while its app is on. Anyone in the workspace can see which steps need a signature, but changing them needs **workspace:manage_settings**, which admins and owners have. Each change is kept in the [audit log](/core/functional/audit-log).
 
@@ -35,6 +39,8 @@ When a step needs a signature, its dialog asks for:
 - **Meaning**: what your signature means, such as **Released**. If the step has only one meaning, it is filled in for you.
 - **Password**: your Margaya password. Or select **Sign with a passkey**, shown when you have added a passkey under **Account** > **Security** and your browser supports passkeys. Your device then asks for your PIN, fingerprint or face.
 - **Comment (optional)**: a short note kept with the signature.
+
+<Screenshot src="signatures/sign-step" alt="The Record calibration dialog with the signature at the end: the meaning, the password and a comment" caption="Signing a calibration with your password" />
 
 The step and the signature are saved together. If the password is wrong, or the passkey can't confirm it's you, nothing is saved, the record stays where it was, and the dialog says so. After five tries in a minute, Margaya asks you to wait a minute.
 
@@ -70,3 +76,29 @@ To print your handwritten signature next to your name on signed PDFs, open **Set
 - `GET /api/signatures/workspace/{workspaceId}/settings` lists every step and whether it needs a signature. `PUT` the same path with `{"kinds": ["change_request"]}` sets them.
 - `GET /api/signatures/workspace/{workspaceId}/records/{recordType}/{recordId}` lists a record's signatures.
 - A step that needs a signature takes `"signature": {"password": "…", "meaning": "released", "comment": "…"}` in its request body. To sign with a passkey instead, `POST /api/signatures/passkey/challenge` for WebAuthn options, pass them to `navigator.credentials.get()`, and send the answer as `"signature": {"passkey": {…}, "meaning": "released"}`; a refused passkey answers `403` with the code `SIGNATURE_PASSKEY_INVALID`. Without one, it answers `400` with the code `SIGNATURE_REQUIRED`. A wrong password answers `403` with the code `SIGNATURE_INVALID`. An API key answers `403` with the code `SIGNATURE_SESSION_REQUIRED`.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="The dialog doesn't ask me to sign">
+
+That step is off. An admin turns it on under **Where signatures are needed**.
+
+</Accordion>
+<Accordion title="I sign in with a provider and have no password">
+
+Set a password or add a passkey under **Account** > **Security** first. Either one can sign.
+
+</Accordion>
+<Accordion title="I signed by mistake">
+
+A signature is never edited or removed. Correct the record the usual way, for example with a new revision, and sign that one.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Controlled documents](/core/manufacturing/quality#controlled-documents)
+- [Close an NCR](/core/manufacturing/quality#close-an-ncr)
+- [The audit log](/core/functional/audit-log)

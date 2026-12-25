@@ -35,17 +35,59 @@ function canonical(raw: string): string {
   return trimmed ? `${whole}.${trimmed}` : whole;
 }
 
-/** Every number in a text, in one spelling, in order. */
+const DOTTED_DAY = /^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})$/;
+
+/**
+ * Every number in a text, in one spelling, in order. A day is its three
+ * numbers however it is written: "24.12.2026" like "2026-12-24".
+ */
 export function numbersIn(text: string): string[] {
-  return (asciiDigits(text).match(/\d+(?:[.,٫٬]\d+)*/g) ?? []).map(canonical);
+  return (asciiDigits(text).match(/\d+(?:[.,٫٬]\d+)*/g) ?? []).flatMap(
+    (raw) => {
+      const [, day, month, year] = DOTTED_DAY.exec(raw) ?? [];
+      if (!day || !month || !year || Number(day) > 31 || Number(month) > 12) {
+        return [canonical(raw)];
+      }
+      return [day, month, year.length === 2 ? `20${year}` : year].map(
+        canonical,
+      );
+    },
+  );
 }
 
-/** The numbers of a text that none of the sources holds. */
+/** "1 026" and "1'026" as one number, when a source holds that number. */
+const ungrouped = (text: string, known: ReadonlySet<string>) =>
+  asciiDigits(text).replace(
+    /(?<![\d.,])\d{1,3}(?:[ \u00a0\u202f'’]\d{3})+(?!\d)/g,
+    (grouped) => {
+      const whole = grouped.replace(/\D/g, "");
+      return known.has(whole) ? whole : grouped;
+    },
+  );
+
+/**
+ * The numbers of a text that none of the sources holds. "1,026" may be a
+ * thousand and more or one and a bit: it is known when either is.
+ */
 export function unknownNumbers(
   text: string,
   known: ReadonlySet<string>,
 ): string[] {
-  return [...new Set(numbersIn(text))].filter((number) => !known.has(number));
+  return [...new Set(numbersIn(ungrouped(text, known)))].filter(
+    (number) =>
+      !known.has(number) &&
+      !(/^\d{1,3}\.\d{3}$/.test(number) && known.has(number.replace(".", ""))),
+  );
+}
+
+/** Minutes as the page shows them beside the text: "17 h 6 min". */
+export function duration(minutes: number): string {
+  const whole = Math.round(minutes);
+  const hours = Math.floor(whole / 60);
+  const rest = whole % 60;
+  return [hours ? `${hours} h` : "", rest || !hours ? `${rest} min` : ""]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** Whether two texts name the same numbers, as often, in any order. */

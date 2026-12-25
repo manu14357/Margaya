@@ -135,6 +135,37 @@ describe("verifyGiteaAccess", () => {
     expect(result.message).toBe("The URL does not point to a Gitea instance.");
   });
 
+  it("blames the address, not this server, when it can't be reached", async () => {
+    const verify = (error: Error) => {
+      mockGiteaFetch.mockRejectedValue(error);
+      return verifyGiteaAccess({
+        baseUrl: "http://gitea.example",
+        accessToken: "token",
+        repositoryOwner: "owner",
+        repositoryName: "repo",
+      }).catch((caught: unknown) => caught);
+    };
+    await expect(
+      verify(
+        Object.assign(new Error("getaddrinfo ENOTFOUND gitea.example"), {
+          code: "ENOTFOUND",
+        }),
+      ),
+    ).resolves.toMatchObject({
+      status: 400,
+      message: expect.stringContaining("can't be reached"),
+    });
+    await expect(
+      verify(new Error("This address is private")),
+    ).resolves.toMatchObject({
+      status: 400,
+      message: "This address is private",
+    });
+    await expect(
+      verify(new GiteaApiError("Gitea API error 502", 502, "HTTP_ERROR")),
+    ).resolves.toMatchObject({ status: 400 });
+  });
+
   it("does not branch on the message string — INVALID_JSON must use the kind discriminator", async () => {
     // Same status and message as the redirect case, but with INVALID_JSON kind.
     // The controller must dispatch on kind, not message substring matching.

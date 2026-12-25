@@ -60,7 +60,10 @@ export function TruncatedText({
           />
         }
       >
-        <span ref={ref} className="min-w-0 truncate">
+        <span
+          ref={ref}
+          className={cn("min-w-0 truncate", tail && "whitespace-pre")}
+        >
           {head}
         </span>
         {tail && <span className="shrink-0 whitespace-pre">{tail}</span>}
@@ -85,7 +88,8 @@ export function MiddleTruncate({
   const { head, tail } = splitForMiddleTruncation(text);
   return (
     <span title={text} className={cn("flex min-w-0 max-w-full", className)}>
-      <span className="min-w-0 truncate">{head}</span>
+      {/* A cut after a space keeps it: "Floor operator, " + "no email". */}
+      <span className="min-w-0 truncate whitespace-pre">{head}</span>
       {tail && <span className="shrink-0 whitespace-pre">{tail}</span>}
     </span>
   );

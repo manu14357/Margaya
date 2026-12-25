@@ -67,10 +67,17 @@ import {
   useFocusAfterNaming,
   useOpenOrRename,
 } from "./database-row-title";
+import { useRowRoom } from "./use-row-room";
 
 type DragKind = "move" | "start" | "end";
 
 type DragData = { kind: DragKind; rowId: string; segmentStart: string };
+
+/**
+ * Lines of bars a week shows before "Show more": hundreds of bars make the
+ * month unreadable, and slow enough to lock the page.
+ */
+const WEEK_LANES = 8;
 
 /** What a drag in progress would make of an entry. */
 type Preview = { rowId: string; start: string; end: string };
@@ -492,6 +499,7 @@ export function DatabaseCalendar({
     editRowTitle,
     expandRow,
   } = useDatabase();
+  const hasRowRoom = useRowRoom();
   const weekStart = useUserPreferencesStore((state) => state.weekStartsOn);
   const todayDay = localDay(new Date());
   const [month, setMonth] = useState(monthOf(todayDay));
@@ -528,6 +536,8 @@ export function DatabaseCalendar({
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const compact = useCompact(root);
   const [selectedDay, setSelectedDay] = useState(todayDay);
+  // First days of the weeks shown whole although they are crowded.
+  const [openWeeks, setOpenWeeks] = useState<ReadonlySet<string>>(new Set());
   const goToMonth = (next: string) => {
     setMonth(next);
     setSelectedDay(monthOf(todayDay) === next ? todayDay : `${next}-01`);
@@ -707,6 +717,7 @@ export function DatabaseCalendar({
   };
 
   const onAdd = (day: string) => {
+    if (!hasRowRoom()) return;
     const id = newDatabaseId();
     update((current) =>
       addRow(current, { id, createdBy: userId, cells: { [property.id]: day } }),
@@ -798,11 +809,28 @@ export function DatabaseCalendar({
           {weeks.map((week, index) => {
             const first = week[0]?.day ?? "";
             const layout = layouts[index] ?? { segments: [], lanes: 0 };
+            const crowded = layout.lanes > WEEK_LANES;
+            // A row being named must not hide behind "more".
+            const whole =
+              !crowded ||
+              openWeeks.has(first) ||
+              layout.segments.some(
+                ({ entry, lane }) =>
+                  lane >= WEEK_LANES && entry.row.id === titleEditRowId,
+              );
+            const segments = whole
+              ? layout.segments
+              : layout.segments.filter(({ lane }) => lane < WEEK_LANES);
+            const hidden = layout.segments.length - segments.length;
             return (
               <div
                 key={first}
                 className="margaya-db-week-row"
-                style={{ "--db-lanes": layout.lanes } as CSSProperties}
+                style={
+                  {
+                    "--db-lanes": whole ? layout.lanes : WEEK_LANES,
+                  } as CSSProperties
+                }
               >
                 <div className="margaya-db-week">
                   {week.map((cell) => (
@@ -822,9 +850,9 @@ export function DatabaseCalendar({
                     />
                   ))}
                 </div>
-                {layout.segments.length > 0 && (
+                {segments.length > 0 && (
                   <div className="margaya-db-week-spans">
-                    {layout.segments.map((segment) => (
+                    {segments.map((segment) => (
                       <Bar
                         key={segment.entry.row.id}
                         segment={segment}
@@ -837,6 +865,26 @@ export function DatabaseCalendar({
                     ))}
                   </div>
                 )}
+                {crowded &&
+                  !compact &&
+                  (hidden > 0 || openWeeks.has(first)) && (
+                    <button
+                      type="button"
+                      className="margaya-db-text-button margaya-db-week-more"
+                      aria-expanded={hidden === 0}
+                      onClick={() =>
+                        setOpenWeeks((open) => {
+                          const next = new Set(open);
+                          if (!next.delete(first)) next.add(first);
+                          return next;
+                        })
+                      }
+                    >
+                      {hidden > 0
+                        ? t("pages:database.calendar.more", { count: hidden })
+                        : t("pages:database.calendar.fewer")}
+                    </button>
+                  )}
               </div>
             );
           })}

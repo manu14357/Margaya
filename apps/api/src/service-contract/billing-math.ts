@@ -13,31 +13,52 @@ export const FEE_MONTHS: Record<ContractFeeFrequency, number> = {
   yearly: 12,
 };
 
-/** `date` moved by whole months, kept within the target month. */
-export function shiftMonths(date: string, months: number): string {
-  const [year, month, day] = date.split("-").map(Number) as [
-    number,
-    number,
-    number,
-  ];
+const lastDayOf = (year: number, month: number) =>
+  new Date(Date.UTC(year, month, 0)).getUTCDate();
+const partsOf = (date: string) =>
+  date.split("-").map(Number) as [number, number, number];
+
+/**
+ * The day of the month a contract is billed on. A fee of the 31st is billed
+ * on 28 February and then on 31 March again: the day comes from the periods
+ * billed before, or from the start of the contract while there are none.
+ */
+export function billingDay(
+  next: string,
+  before: { startsOn: string; billed: readonly string[] },
+): number {
+  const [year, month, day] = partsOf(next);
+  if (day < lastDayOf(year, month)) return day;
+  const earlier = before.billed.length > 0 ? before.billed : [before.startsOn];
+  return Math.max(day, ...earlier.map((date) => partsOf(date)[2]));
+}
+
+/**
+ * `date` moved by whole months, kept within the target month. `on` is the
+ * day of the month to land on; left out, the date's own.
+ */
+export function shiftMonths(date: string, months: number, on?: number): string {
+  const [year, month, ownDay] = partsOf(date);
+  const day = on ?? ownDay;
   const index = year * 12 + (month - 1) + months;
   const targetYear = Math.floor(index / 12);
   const targetMonth = index - targetYear * 12;
-  const last = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const last = lastDayOf(targetYear, targetMonth + 1);
   const pad = (value: number, width = 2) => String(value).padStart(width, "0");
   return `${pad(targetYear, 4)}-${pad(targetMonth + 1)}-${pad(Math.min(day, last))}`;
 }
 
 export type FeePeriod = { periodStart: string; periodEnd: string };
 
-/** The period that starts on `start`. */
+/** The period that starts on `start` of a fee billed on day `on`. */
 export function feePeriod(
   start: string,
   frequency: ContractFeeFrequency,
+  on?: number,
 ): FeePeriod {
   return {
     periodStart: start,
-    periodEnd: shiftDate(shiftMonths(start, FEE_MONTHS[frequency]), -1),
+    periodEnd: shiftDate(shiftMonths(start, FEE_MONTHS[frequency], on), -1),
   };
 }
 
@@ -50,11 +71,12 @@ export function plannedPeriods(
   frequency: ContractFeeFrequency,
   endsOn: string | null,
   count: number,
+  on?: number,
 ): FeePeriod[] {
   const periods: FeePeriod[] = [];
   let start = next;
   while (periods.length < count && (endsOn === null || start <= endsOn)) {
-    const period = feePeriod(start, frequency);
+    const period = feePeriod(start, frequency, on);
     periods.push(period);
     start = shiftDate(period.periodEnd, 1);
   }
@@ -77,7 +99,7 @@ export function contractValue(
   // A thousand years of monthly fees is more than any contract runs.
   while (start <= endsOn && periods < 12_000) {
     periods += 1;
-    start = shiftDate(feePeriod(start, frequency).periodEnd, 1);
+    start = shiftMonths(startsOn, periods * FEE_MONTHS[frequency]);
   }
   return roundDecimal(multiplyDecimal(fee, String(periods), 12), 6);
 }

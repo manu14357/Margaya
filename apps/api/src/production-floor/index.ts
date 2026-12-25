@@ -23,6 +23,7 @@ import {
 } from "./cards";
 import { floorOperation, shortOperations } from "./detail";
 import { dispatchOperation } from "./dispatch";
+import { enterEarlierWork } from "./earlier-work";
 import { markMachineDown } from "./machine-down";
 import {
   endShift,
@@ -38,6 +39,7 @@ import { operationModels } from "./models";
 import { reportUnits } from "./report-units";
 import {
   dispatchRoute,
+  earlierWorkRoute,
   endShiftRoute,
   finishRoute,
   machineDownRoute,
@@ -90,7 +92,7 @@ function doneAt(occurredAt: string | undefined): Date | undefined {
   if (age > MAX_OFFLINE_MS) {
     throw new HTTPException(400, {
       message:
-        "occurredAt: more than a day ago. Enter the time and the pieces by hand.",
+        "occurredAt: more than a day ago. Ask a supervisor to add it with Enter earlier work on the order.",
     });
   }
   return age > 0 ? at : undefined;
@@ -288,6 +290,30 @@ const router = apiRouter<BaseVariables>()
       reportUnits(context, { ...call, ...body, at }, lotIds),
     );
     return c.json({ ids, ...(await countersOf(call.operationId)) }, 200);
+  })
+  .openapi(earlierWorkRoute, async (c) => {
+    const call = callOf(c, c.req.valid("param"));
+    const { userId, start, end, ...body } = c.req.valid("json");
+    const entered = await post(c, "earlier_work", call, (context) =>
+      enterEarlierWork(context, {
+        ...call,
+        ...body,
+        workerId: userId,
+        start: new Date(start),
+        end: new Date(end),
+      }),
+    );
+    const { operation, orderStatus } = await stateOf(call.operationId);
+    return c.json(
+      {
+        ...entered,
+        status: operation.status,
+        orderStatus,
+        goodQuantity: roundDecimal(operation.goodQuantity),
+        scrappedQuantity: roundDecimal(operation.scrappedQuantity),
+      },
+      200,
+    );
   })
   .openapi(reverseRoute, async (c) => {
     const { quantityId, ...place } = c.req.valid("param");

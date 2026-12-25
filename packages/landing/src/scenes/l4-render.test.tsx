@@ -14,7 +14,10 @@ import { createJiraScene } from "./jira/jira-scene";
 import { createMcpScene } from "./mcp/mcp-scene";
 import { createPlantScene } from "./plant/plant-scene";
 import { createPublicBoardScene } from "./public-board/public-board-scene";
+import { createTraceScene } from "./trace/trace-scene";
 import { createTrashScene } from "./trash/trash-scene";
+import { createScheduleViewScene } from "./view-schedule/view-schedule-scene";
+import { createWorklistScene } from "./worklist/worklist-scene";
 
 const copy = messages.landing;
 const demo = copy.demo;
@@ -53,6 +56,9 @@ const scenes: DemoScene<any, any>[] = [
   createJiraScene(),
   createPublicBoardScene(demo),
   createPlantScene(),
+  createScheduleViewScene(),
+  createWorklistScene(),
+  createTraceScene(),
 ];
 
 function show(node: React.ReactNode) {

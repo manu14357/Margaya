@@ -69,7 +69,7 @@ The page has the tabs **Job**, **Estimate**, **Costs**, **Customer**, **Files** 
 
 - **Work**: the **Problem**, the **Findings** and the **Resolution**. Select **Write** to fill them in.
 - **Parts and charges**: **Add part** for a part used on the job, **Add charge** for something to bill that isn't a part, such as travel.
-- **Time**: **Start timer**, **Stop** or **Log time**. This is the time of the job's task. Starting a timer also starts a job that waits.
+- **Time**: **Start timer**, **Stop** or **Log time**. This is the time of the job's task, billable when the customer pays for the job. Starting a timer also starts a job that waits.
 - **Costs**: what the job cost you. Labour is priced by [Costing](/core/manufacturing/costing#rates), parts at what they cost when they were used. Shows only with **View costs** (`cost:read`).
 - **Customer**: the message for the customer and the [status page links](#what-the-customer-sees).
 
@@ -111,6 +111,8 @@ The job moves its card to the matching column of the board. Dragging the card ne
 
 A contract says what a customer's service covers and until when. Each gets a number from the `SC-` sequence.
 
+<Screenshot src="service/contracts" alt="The Contracts tab with service contracts, their customer, their period and what is used" caption="Service contracts" />
+
 1. On the **Contracts** tab, select **New contract**. Choose the **Customer**, a **Name**, **Starts on** and, if it ends, **Ends on**.
 2. Set what it includes: a **Response time** in hours, **Included visits** and **Included hours**. Empty means no limit.
 3. Choose how **Covered work** is billed: **Included, not billed**, or **Billed at the contract rate** with a **Contract rate** per hour.
@@ -131,7 +133,7 @@ On the contract's page, **Renew** sets a new end. The next term starts the day a
 
 A contract can also bill a fixed fee each period. In the contract's form, set the **Fee per period** in the customer's currency, how often it is **Billed** (**Monthly**, **Quarterly** or **Yearly**) and the **Next billing day**, the first day of the next period to invoice. Leave the fee empty for no fee.
 
-On its billing day, each period becomes a draft [invoice](/core/manufacturing/sales#invoices) with one line for the period. Margaya makes it within the hour, in the name of the person who last changed the contract, and moves the **Next billing day** on; the contract's history notes it. Check the draft and send it from Sales. To bill the next period early, select **Invoice now** on the contract's page.
+On its billing day, each period becomes a draft [invoice](/core/manufacturing/sales#invoices) with one line for the period. Margaya makes it within the hour, in the name of the person who last changed the contract, and moves the **Next billing day** on (a fee billed on the 31st falls on the last day of a shorter month, then on the 31st again); the contract's history notes it. Check the draft and send it from Sales. To bill the next period early, select **Invoice now** on the contract's page.
 
 The contract's page shows the fee under **Recurring fee**: what is **Invoiced so far**, the **Contract value** when the contract has an end, the next **Planned invoices** and the **Invoices** made, with voided ones marked **Voided**. Voiding an invoice doesn't bill its period again; use **Invoice now** for that. A cancelled contract isn't billed. The **Contracts** tab shows how much of each contract is invoiced.
 
@@ -141,10 +143,12 @@ Drafts need [Sales](/core/manufacturing/sales) on. Setting a fee needs **View sa
 
 A plan is planned service on one customer unit, every few months, every so many running hours, or both (whichever comes first).
 
-1. On the **Plans** tab, or under **Service plans** on a unit, select **New plan**.
-2. Choose the **Unit**, a **Name**, and **Every how many months** and/or **Every how many running hours**. **Make the job days before** makes it ahead of the due day.
+<Screenshot src="service/plans" alt="The Plans tab with visits that come back, their unit and the next day" caption="Service plans" />
 
-Every hour Margaya makes a job for each plan that falls due, never a second one while the last is open. **Make job now** makes it at once. For plans by running hours, select **Read hours** on the unit and enter its counter; a reading lower than the last one is refused. A reading makes the jobs that fall due in the projects where you may make jobs; the others follow at the next hourly check. **Pause** stops a plan; the jobs it made stay.
+1. On the **Plans** tab, or under **Service plans** on a unit, select **New plan**.
+2. Choose the **Unit**, a **Name**, and **Every how many months** and/or **Every how many running hours**. **Make the job days before** makes it ahead of the due day. A plan due on the 29th, 30th or 31st falls on the last day of a shorter month and then on its own day again. A plan whose job is made late starts its months again from that day.
+
+Every hour Margaya makes a job for each plan that falls due, never a second one while the last is open. **Make job now** makes it at once. For plans by running hours, select **Read hours** on the unit and enter its counter; a reading lower than the last one is refused, unless you tick **The last reading was wrong, or the counter was replaced**. A reading makes the jobs that fall due in the projects where you may make jobs; the others follow at the next hourly check. **Pause** stops a plan; the jobs it made stay.
 
 ## Estimates
 
@@ -163,6 +167,15 @@ While the customer has the estimate, its lines and the job's prices can't change
 - When the customer answers by phone or email, select **The customer approved** or **The customer declined** and enter **Who answered**.
 - **New version** takes the estimate back to change it. The customer's link stops working, and an approval no longer counts. Send it again.
 - **PDF** downloads the estimate.
+
+The top of the tab shows where the estimate is:
+
+| Estimate | What it means |
+| --- | --- |
+| **Estimate draft** | It has lines, but the customer has not seen it |
+| **Estimate sent** | The customer has it, and you wait for the answer |
+| **Estimate approved** | The customer agreed. You can start |
+| **Estimate declined** | The customer said no. Make a **New version**, or cancel the job |
 
 ## Bill the customer
 
@@ -233,7 +246,7 @@ A return is what a customer sends back, with its own number from the `RMA-` sequ
 
 1. On the **Returns** tab, select **New return**. Choose the **Customer**, and the **Sales order** the goods went out on if there is one. Under **What comes back**, add a line per unit or product, with the **Quantity** and the **Reason**. A unit is always one piece.
 2. Select **Authorize**. The customer gets its number. **Download return slip** gives the paper that goes in the box, and **Email return slip** sends it to the return's contact (with **Cc** for copies), for people who can edit returns.
-3. When the goods arrive, select **Receive goods**. Enter what arrived, and for each line **Hold it and decide later** or **Repair it**.
+3. When the goods arrive, select **Receive goods**. Enter what arrived, and for each line **Hold it and decide later** or **Repair it**. A batch or serial number that never existed here asks you to confirm it.
 4. For each line, select **Decide** and choose what happens.
 5. Select **Close return** when every line is done.
 
@@ -254,7 +267,7 @@ With Inventory on, received goods wait on hold at the site's **Inspection locati
 
 For a replacement, a credit or nothing to do, also say what happens with the goods: **Put it in stock**, **Scrap it** or **Send it back to the customer**. A repair job goes to the **Project for jobs**, or asks for a **Project for the repair job**.
 
-For lines decided **Credit**, **Make credit note** makes a credit note in [Sales](/core/manufacturing/sales) with the order's prices, as negative lines. For lines decided **Replace**, **Make replacement order** makes a sales order at no charge. Each is made once, and the line links to it. These need Sales on, and the rights to make invoices and see prices, or to make orders.
+For lines decided **Credit**, **Make credit note** makes a credit note in [Sales](/core/manufacturing/sales) with the order's prices and taxes, as negative lines. When the order sold the same item on several lines, they are credited from the first one on, each no further than it shipped. For lines decided **Replace**, **Make replacement order** makes a sales order at no charge. Each is made once, and the line links to it. These need Sales on, and the rights to make invoices and see prices, or to make orders.
 
 ### Reasons and restocking fee
 

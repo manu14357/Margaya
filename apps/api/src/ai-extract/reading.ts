@@ -1,7 +1,7 @@
 import type { AppKey } from "@margaya/apps";
 import type { AiScope } from "../ai/context";
 import { AiError } from "../ai/errors";
-import { aiCompleteJson } from "../ai/gateway";
+import { aiCompleteJson, freeAiSlots } from "../ai/gateway";
 import { buildSystemPrompt, wrapUntrusted } from "../ai/prompt";
 import type { ChatContent, DataTier } from "../ai/types";
 import {
@@ -122,24 +122,71 @@ One entry in "lines" for each row of its table, in order, at most ${MAX_READ_LIN
 ${askFor(spec.lines)}`;
 }
 
-function promptOf(content: DocumentContent): {
-  parts: ChatContent[];
+/** Rows one answer has room for; a longer table is read in parts. */
+const MAX_PART_ROWS = 80;
+/** What a page without text may hold: nothing counts its rows beforehand. */
+const PICTURE_ROWS = 40;
+
+/** Prose has few numbers, a table's row at least two. */
+const looksLikeRow = (line: DocumentLine) =>
+  line.words.filter((word) => /\d/.test(word.text)).length >= 2;
+
+/**
+ * The document in parts whose rows fit one answer, cut between pages where
+ * that is possible, and only as much of it as is read at all.
+ */
+export function partsOf(content: DocumentContent): {
+  parts: DocumentPage[][];
   truncated: boolean;
 } {
-  const rows: string[] = [];
+  const parts: DocumentPage[][] = [[]];
+  let rows = 0;
   let left = MAX_PROMPT_CHARS;
   let truncated = false;
+  const next = () => {
+    if (parts.at(-1)?.length) parts.push([]);
+    rows = 0;
+  };
   for (const page of content.pages) {
+    const own =
+      page.lines.filter(looksLikeRow).length + (page.image ? PICTURE_ROWS : 0);
+    if (rows + own > MAX_PART_ROWS) next();
+    let lines: DocumentLine[] = [];
+    const push = (image: DocumentPage["image"]) => {
+      if (lines.length > 0 || image) {
+        parts.at(-1)?.push({ ...page, lines, image });
+      }
+      lines = [];
+    };
+    if (page.image) rows += PICTURE_ROWS;
     for (const line of page.lines) {
-      const row = `[${line.id}] ${line.text}`;
-      left -= row.length + 1;
+      left -= line.id.length + line.text.length + 4;
       if (left < 0) {
         truncated = true;
         break;
       }
-      rows.push(row);
+      if (looksLikeRow(line)) {
+        if (rows >= MAX_PART_ROWS && lines.length > 0) {
+          push(null);
+          next();
+        }
+        rows += 1;
+      }
+      lines.push(line);
     }
+    push(page.image);
   }
+  return { parts: parts.filter((part) => part.length > 0), truncated };
+}
+
+function promptOf(
+  pages: readonly DocumentPage[],
+  part: number,
+  count: number,
+): ChatContent[] {
+  const rows = pages.flatMap((page) =>
+    page.lines.map((line) => `[${line.id}] ${line.text}`),
+  );
   const parts: ChatContent[] = [];
   if (rows.length > 0) {
     parts.push({
@@ -151,7 +198,7 @@ function promptOf(content: DocumentContent): {
       })}`,
     });
   }
-  for (const page of content.pages) {
+  for (const page of pages) {
     if (!page.image) continue;
     parts.push({ type: "text", text: `Page ${page.page} as a picture:` });
     parts.push({
@@ -160,8 +207,46 @@ function promptOf(content: DocumentContent): {
       data: Buffer.from(page.image.bytes).toString("base64"),
     });
   }
-  parts.push({ type: "text", text: "Copy its fields and rows." });
-  return { parts, truncated };
+  parts.push({
+    type: "text",
+    text:
+      count === 1
+        ? "Copy its fields and rows."
+        : `This is part ${part} of ${count} of one document. Copy the rows of this part, and the fields that are printed in it.`,
+  });
+  return parts;
+}
+
+const TOTALS = new Set(["subtotal", "tax_total", "total", "shipping_cost"]);
+
+/**
+ * The answers about a document's parts as one: its head comes from the
+ * first part that has it, its totals from the last, its rows in order.
+ */
+export function joinAnswers(raws: readonly unknown[]): unknown {
+  const [only] = raws;
+  if (raws.length === 1) return only;
+  const answers = raws.flatMap((raw) => {
+    const answer = rawAnswerSchema.safeParse(raw);
+    return answer.success ? [answer.data] : [];
+  });
+  const [first] = answers;
+  // One part in another shape: rows would be missing without a word.
+  if (!first || answers.length < raws.length) return null;
+  const isTotal = (field: unknown) =>
+    TOTALS.has(String((field as { key?: unknown } | null)?.key));
+  const settled = <T extends string>(values: readonly T[]) =>
+    values.find((value) => value !== "unknown") ?? "unknown";
+  return {
+    documentType: first.documentType,
+    dateOrder: settled(answers.map(({ dateOrder }) => dateOrder)),
+    decimalMark: settled(answers.map(({ decimalMark }) => decimalMark)),
+    fields: [
+      ...answers.flatMap(({ fields }) => fields.filter((f) => !isTotal(f))),
+      ...[...answers].reverse().flatMap(({ fields }) => fields.filter(isTotal)),
+    ],
+    lines: answers.flatMap(({ lines }) => lines),
+  };
 }
 
 // A loose shape: one bad entry is dropped, not the whole reading.
@@ -397,29 +482,79 @@ export type AiCaller = {
   signal?: AbortSignal;
 };
 
+/** Parts of the document that are read, of how many. */
+export type ReadProgress = { done: number; total: number };
+
 export async function readFields(
   caller: AiCaller,
   kind: DocumentReadingKind,
   content: DocumentContent,
+  onProgress: (progress: ReadProgress) => void = () => {},
 ): Promise<DocumentAnswer> {
-  const { parts, truncated } = promptOf(content);
-  const { value } = await aiCompleteJson<unknown>({
-    workspaceId: caller.scope.workspaceId,
-    userId: caller.scope.userId,
-    feature: "document_extract",
-    app: caller.app,
-    tier: "balanced",
-    effort: "low",
-    dataTier: caller.dataTier,
-    projectIds: caller.projectIds,
-    system: buildSystemPrompt({ instructions: readingInstructions(kind) }),
-    messages: [{ role: "user", content: parts }],
-    maxTokens: MAX_ANSWER_TOKENS,
-    jsonSchema: answerSchema(kind),
-    signal: caller.signal,
-  });
-  const answer = checkAnswer(kind, content, value);
-  return { ...answer, truncated: answer.truncated || truncated };
+  const { parts, truncated } = partsOf(content);
+  const total = Math.max(1, parts.length);
+  const failed = new AbortController();
+  const signal = caller.signal
+    ? AbortSignal.any([caller.signal, failed.signal])
+    : failed.signal;
+  let done = 0;
+  onProgress({ done, total });
+  const ask = async (index: number): Promise<unknown> => {
+    const { value } = await aiCompleteJson<unknown>({
+      workspaceId: caller.scope.workspaceId,
+      userId: caller.scope.userId,
+      feature: "document_extract",
+      app: caller.app,
+      tier: "balanced",
+      effort: "low",
+      dataTier: caller.dataTier,
+      projectIds: caller.projectIds,
+      system: buildSystemPrompt({ instructions: readingInstructions(kind) }),
+      messages: [
+        {
+          role: "user",
+          content: promptOf(parts[index] ?? [], index + 1, total),
+        },
+      ],
+      maxTokens: MAX_ANSWER_TOKENS,
+      jsonSchema: answerSchema(kind),
+      signal,
+    });
+    done += 1;
+    onProgress({ done, total });
+    return value;
+  };
+
+  const raws: unknown[] = [];
+  let rows = 0;
+  // Everything after the last row that is kept would be paid for nothing.
+  while (raws.length < total && rows < MAX_READ_LINES) {
+    // Two at once only while the person has a call left for something else.
+    const count =
+      raws.length + 1 < total && freeAiSlots(caller.scope.userId) > 2 ? 2 : 1;
+    const asked = Array.from({ length: count }, (_, at) =>
+      ask(raws.length + at),
+    );
+    let values: unknown[];
+    try {
+      values = await Promise.all(asked);
+    } catch (error) {
+      // Half a document is no answer: the other part stops, one error stays.
+      failed.abort();
+      await Promise.allSettled(asked);
+      throw error;
+    }
+    raws.push(...values);
+    for (const value of values) {
+      const lines = (value as { lines?: unknown } | null)?.lines;
+      rows += Array.isArray(lines) ? lines.length : 0;
+    }
+  }
+  const answer = checkAnswer(kind, content, joinAnswers(raws));
+  return {
+    ...answer,
+    truncated: answer.truncated || truncated || raws.length < total,
+  };
 }
 
 /** One line the model may match to a record, with the records it may name. */

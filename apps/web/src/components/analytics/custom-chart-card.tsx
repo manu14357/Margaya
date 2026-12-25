@@ -308,7 +308,7 @@ export default function CustomChartCard({
         </>
       }
       isLoading={query.isLoading || waitingForFields}
-      error={query.error}
+      error={query.isError ? query.error : null}
       onRetry={() => void query.refetch()}
       isEmpty={!result || result.totalCount === 0}
       emptyTitle={t("analytics:states.noTasks")}

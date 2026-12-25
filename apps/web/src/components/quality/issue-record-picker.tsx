@@ -91,7 +91,7 @@ export function IssueRecordPicker({
       <div className="min-w-0 space-y-1.5">
         <Label htmlFor={ids.search}>{t("quality:links.recordSearch")}</Label>
         <div className="relative">
-          <Search className="-translate-y-1/2 pointer-events-none absolute start-2.5 top-1/2 size-3.5 text-muted-foreground" />
+          <Search className="-translate-y-1/2 pointer-events-none absolute z-10 start-2.5 top-1/2 size-3.5 text-muted-foreground" />
           <Input
             id={ids.search}
             value={text}

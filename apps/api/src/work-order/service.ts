@@ -558,6 +558,8 @@ export async function changeWorkOrderStatus(
     reason?: string | null;
     /** When the work began, for a start that was sent later from offline. */
     startedAt?: Date;
+    /** When its last operation was done, for work that is told later. */
+    completedAt?: Date;
   },
 ): Promise<WorkOrderRow> {
   const { tx } = context;
@@ -574,9 +576,9 @@ export async function changeWorkOrderStatus(
         ? { startedAt: order.startedAt ?? input.startedAt ?? now }
         : action === "complete"
           ? {
-              completedAt: now,
+              completedAt: input.completedAt ?? now,
               completedBy: userId,
-              startedAt: order.startedAt ?? now,
+              startedAt: order.startedAt ?? input.completedAt ?? now,
             }
           : action === "reopen"
             ? { completedAt: null, completedBy: null }

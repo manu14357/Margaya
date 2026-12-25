@@ -23,11 +23,15 @@ Open **Settings** > **Workspace** > **Approvals**. You need the workspace **Mana
 6. With more than one approver, choose **Approvals needed**: **Every approver**, or a number. Turn on **One at a time, in order** if each person should be asked only after the one before has approved.
 7. Leave **Policy on** turned on, and click **Create policy**.
 
-Up to 20 people, 10 roles, 10 departments and 10 groups fit in one policy. A policy needs at least one person, role, department or group. The person who asks for an approval is never asked to approve their own record; if that leaves nobody, the request is refused and says so.
+<Screenshot src="settings/new-approval-policy" alt="The New approval policy dialog with a name, what it applies to, the people who approve and how many approvals are needed" caption="A new approval policy" />
+
+Up to 20 people, 10 roles, 10 departments and 10 groups fit in one policy. A policy needs at least one person, role, department or group. The person who asks for an approval is not asked to approve their own record while the policy names anyone else, also through a role, department or group. When it names only them, they are asked themselves: the approval says so, and the record's history and the audit log show that they approved it alone. Change requests that need an [electronic signature](/core/manufacturing/electronic-signatures) always need a second person. If the others it names can't see the task's project or change its tasks, the request is refused and says so. This is checked again when the decision is made, with the policy as it is then. Whoever may edit people can also change who a policy names through a department.
 
 ## Which policy applies
 
 Each kind of record lists its policies on the page. For records with a total, a policy can start **From amount**, in a currency: the policy with the highest amount at or below the record's total applies, and a policy without an amount covers every record. Kinds of record without a total, such as change requests, use one policy for every record; when there are several, the oldest one that is turned on applies.
+
+<Screenshot src="settings/approval-policies" alt="The Approval policies page with a policy for change requests, one for purchase orders from an amount, and its approvers" caption="Policies, listed per kind of record" />
 
 A policy belongs to an app. While that app is off in **Customize sidebar**, the page says so and its policies don't apply.
 
@@ -71,3 +75,9 @@ The approval runs on a task, which never names the amount. Choose its project in
 ## API
 
 Manage policies with `GET` and `POST /api/workspace/{workspaceId}/approval-policies`, and `PATCH` and `DELETE /api/workspace/{workspaceId}/approval-policies/{policyId}`. See the [API reference](/api-reference/endpoints/approval-policies/listApprovalPolicies).
+
+## Next
+
+- [Approvals](/core/functional/approvals): what approvers see
+- [Groups](/core/functional/workspace-groups)
+- [Engineering change requests](/core/manufacturing/engineering-changes)

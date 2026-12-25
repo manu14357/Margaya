@@ -213,6 +213,7 @@ async function notify(
     ruleName: ctx.ruleName,
     recordType: ctx.record.hit.recordType,
     recordId: ctx.record.hit.recordId,
+    ...(ctx.record.path ? { recordPath: ctx.record.path } : {}),
     // The default text reads "<key> <title>": the record's.
     taskKey: ctx.record.number ?? "",
     taskTitle: ctx.record.title,

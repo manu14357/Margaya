@@ -17,6 +17,7 @@ const {
   MEMORY_STORE_MAX_KEYS,
   rateLimitMemorySize,
   resetRateLimitMemory,
+  waitText,
 } = await import("../../../apps/api/src/utils/rate-limit");
 
 const minute = 1_700_000_040_000; // a multiple of 60 s
@@ -106,6 +107,18 @@ describe("generic rate limiter", () => {
     expect(fallback).toMatchObject({ allowed: true, remaining: 2 });
   });
 
+  it("says a long wait in minutes or hours", () => {
+    expect([1, 45, 119, 120, 2862, 7200, 80_000].map(waitText)).toEqual([
+      "1 second",
+      "45 seconds",
+      "119 seconds",
+      "2 minutes",
+      "48 minutes",
+      "2 hours",
+      "23 hours",
+    ]);
+  });
+
   it("throws the friendly 429 for the first limit that is exceeded", async () => {
     const tight = createRateLimiter({ name: "t", windowSeconds: 60, max: 1 });
     await enforceRateLimits([[tight, "u1"]]);
@@ -118,7 +131,7 @@ describe("generic rate limiter", () => {
     expect(response.status).toBe(429);
     expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
     expect(await response.text()).toMatch(
-      /^You're doing that too often\. Try again in \d+ seconds\.$/,
+      /^You're doing that too often\. Try again in \d+ seconds?\.$/,
     );
   });
 });

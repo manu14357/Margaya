@@ -38,7 +38,7 @@ import {
   isTaskCompleted,
 } from "@/lib/due-date-status";
 import { getExternalWebUrl, openExternalWebUrl } from "@/lib/external-url";
-import { formatDateShort } from "@/lib/format";
+import { formatTaskDate } from "@/lib/format";
 import { taskPagePath } from "@/lib/task-key";
 import { TaskPropertySlotOutlet } from "@/lib/task-property-slots";
 import { toastTaskTrashed } from "@/lib/task-undo";
@@ -435,7 +435,7 @@ function TaskRow({
                   "far-future" ||
                   getDueDateStatus(task.dueDate, taskIsCompleted) ===
                     "no-due-date") && <Calendar className="w-3 h-3" />}
-                <span>{formatDateShort(new Date(task.dueDate))}</span>
+                <span>{formatTaskDate(new Date(task.dueDate))}</span>
               </div>
             )}
 

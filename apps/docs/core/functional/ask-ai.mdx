@@ -38,7 +38,7 @@ Ask about finished work with words like done, finished, completed, closed or shi
 
 Tasks and live counts are the current state of your workspace; pages are notes from some point in time. When a page (for example an older status summary) disagrees with the tasks, Ask goes by the tasks, and it sees when each page was last updated.
 
-When you ask whether a cycle is at risk or when it will finish, and you can read analytics, Ask also uses the cycle's [forecast and risk radar](/core/functional/forecast-and-risk).
+When you ask whether a cycle is at risk or when it will finish, and you can read analytics, Ask also uses the cycle's [forecast and risk radar](/core/functional/forecast-and-risk). Trends over time need the same right. Cycles and modules are only named to people whose role lets them read them.
 
 ## Counts and charts
 
@@ -97,15 +97,21 @@ If the model runs out of room before it writes anything (this can happen with lo
 
 Ask keeps the conversation going: "Who owns it?" after "What's blocking cycle 12?" uses the earlier questions and answers. A follow-up that doesn't name its subject, such as "And what is its description?" after an answer about WEB-2, is about the tasks the previous answer cited (when it cited only a few), or else the project and people the previous question named.
 
+## What you have open goes along
+
+When you ask from a task, page, cycle, module or project, that item shows as a chip above the question box and goes along with your question, so "Why is this late?" works. It is read with the same checks as anything you add with @. Select the **×** on the chip to leave it out; it stays out until you open something else or start a new conversation. Removing a project's chip also widens the chat to the whole workspace. There is no chip where AI may not read the project.
+
 ## Point at things with @
 
 Type **@** in the question box to pick tasks, pages, projects, cycles, modules, people or agents (up to 10). Ask reads each one fresh, checks your access as everywhere else, and puts it first:
 
-- a **task** or **page** is read in full and cited as usual;
+- a **task** or **page** is read in full and cited as usual. A task comes with its latest comments; with more than three tasks, only the start of each description is read;
 - a **project** brings its description and live counts, and narrows the search to that project;
 - a **cycle** or **module** brings its dates, its counts and up to 25 of its tasks (with the burn-up for a trend question);
 - a **person** or **agent** brings their open assigned tasks, earliest due first;
 - a **record** of a module, such as a work order or a supplier, brings its main fields and is cited as `R:` (see [Orders, stock and planning](#orders-stock-and-planning)).
+
+<Screenshot src="ai/ask-add-context" alt="The question box with an @ and a few letters typed, and a list of matching records and tasks" caption="Type @ to point at a task, page or person" />
 
 Anything you can't see, or that AI may not read, is quietly left out.
 
@@ -117,7 +123,7 @@ Add an **agent** and a **task** with @, write what the agent should do, and sele
 
 Type **/** at the start of the question box for commands:
 
-- **/summarize** summarizes the page, cycle or project you have open, or one you added with @.
+- **/summarize** summarizes the task, page, cycle or project you have open, or one you added with @.
 - **/brief** writes a stakeholder brief for the cycle, module or project in scope.
 - **/chart** starts a chart request for you to finish.
 - **/create** switches to **Build** mode, which proposes changes for you to confirm.
@@ -184,7 +190,7 @@ Voice mode never listens while it speaks. Your browser's echo cancellation keeps
 
 In Build mode, voice mode reads the proposed changes and asks you to say **confirm** or **cancel** (or select the same buttons). Anything else you say is taken as a new request, and the proposal stays on screen. Deleting a task always needs a click on its card. See [Build mode](/core/functional/build-mode#build-by-voice).
 
-Voice mode uses the same speech-to-text as dictation, so it follows the same privacy rules: with the server's **Local-only mode** or the workspace's **Local model only** on, recordings never go to a cloud speech service. Spoken answers use the voices built into your browser and never leave your device.
+Voice mode uses the same speech-to-text as dictation, so it follows the same privacy rules: with the server's **Local-only mode** or the workspace's **Local model only** on, recordings never go to a cloud speech service, and a workspace whose [allowed providers and models](/core/functional/ai-governance#providers-and-models) leave the speech model out has no microphone and no voice mode. Spoken answers use the voices built into your browser and never leave your device.
 
 ## History
 
@@ -212,3 +218,9 @@ An answer may contain a fenced code block with the language `chart` holding JSON
 Related routes: `GET`/`POST`/`PATCH`/`DELETE /api/ai/skills`, `/api/ai/memory` (memory notes), `POST /api/ai/feedback`, `/api/ai/conversations` (only while the workspace keeps conversations on the server; otherwise `403` with code `AI_HISTORY_OFF`) and `POST /api/ai/speech/transcribe` (multipart field `audio`, at most 10 MB).
 
 API keys need write access to the **AI** area.
+
+## Next
+
+- [Build mode in chat](/core/functional/build-mode): let the chat make changes
+- [Skills and memory](/core/functional/ai-skills-and-memory)
+- [AI privacy and data](/core/functional/ai-privacy-and-data)

@@ -3,6 +3,7 @@ import {
   compareDecimal,
   divideDecimal,
   multiplyDecimal,
+  roundDecimal,
 } from "@margaya/apps";
 import type { WithinToleranceMode } from "../database/schema";
 import type { PostingProblem } from "../utils/posting";
@@ -33,6 +34,8 @@ export function overQuantityProblem(
   input: OverQuantityInput,
 ): PostingProblem | null {
   const total = addDecimal(input.alreadyPosted, input.quantity);
+  // As stored it has all its places ("10.000000").
+  const ordered = roundDecimal(input.ordered);
   if (compareDecimal(total, input.ordered) <= 0) return null;
   const limit = addDecimal(
     input.ordered,
@@ -44,11 +47,11 @@ export function overQuantityProblem(
   return {
     code: input.code,
     severity: over ? "block" : "warn",
-    message: `${input.label}: ${total}${unit} in total, ${input.ordered}${unit} ordered${over && compareDecimal(input.tolerancePct, "0") > 0 ? `, ${limit}${unit} at most with the tolerance` : ""}.`,
+    message: `${input.label}: ${total}${unit} in total, ${ordered}${unit} ordered${over && compareDecimal(input.tolerancePct, "0") > 0 ? `, ${limit}${unit} at most with the tolerance` : ""}.`,
     values: {
       item: input.label,
       total,
-      ordered: input.ordered,
+      ordered,
       limit,
       unit: input.unitCode ?? null,
     },

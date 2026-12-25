@@ -162,6 +162,40 @@ describe("answers", () => {
     expect(mapped[4]).toMatchObject({ to: null });
   });
 
+  it("knows an entry that is named by its text instead of its reference", () => {
+    const kind = itemTargets.find((one) => one.key === "kind") as Target;
+    const values = matchValues(kind, ["Rohstoff", "Klein teil"], null);
+    const [raw, small] = values;
+    if (!raw || !small) throw new Error("values");
+    const mapped = applyValues(
+      {
+        values: [
+          { value: "Rohstoff", choice: "material", sure: true },
+          { value: "klein teil", choice: "part", sure: false },
+        ],
+      },
+      values,
+      new Map([
+        ["V1", raw],
+        ["V2", small],
+      ]),
+      itemTargets,
+    );
+    expect(mapped.map((one) => one.to)).toEqual(["material", "part"]);
+    // Two columns of one name: the text says too little.
+    const twins = matchByCode([column("Zzz"), column("Zzz")], []);
+    const byName = applyMatches(
+      { matches: [{ column: "Zzz", target: "name", sure: true }] },
+      twins,
+      new Map([
+        ["C1", 0],
+        ["C2", 1],
+      ]),
+      new Set(["name"]),
+    );
+    expect(byName.map((one) => one.target)).toEqual([null, null]);
+  });
+
   it("reads yes and no in the person's language", () => {
     const active = target("active", { yesNo: true });
     expect(

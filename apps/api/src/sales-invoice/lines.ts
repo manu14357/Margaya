@@ -10,6 +10,7 @@ import { type CustomerRow, pricesFor } from "../customer/service";
 import { type salesInvoiceLineTable, unitTable } from "../database/schema";
 import { taxForLine } from "../finance/tax-codes";
 import { type Executor, loadStockItems } from "../inventory/catalog";
+import { assertNotTooLarge } from "../unit/service";
 import { workspaceToday } from "../utils/timezone";
 
 // What a typed invoice line becomes before it is saved. Prices may be below
@@ -53,6 +54,7 @@ export function checkedDecimal(
   options: { scale?: number; min?: "positive" | "zero" | "any" } = {},
 ): string {
   const { scale = 6, min = "zero" } = options;
+  assertNotTooLarge(value, field);
   if (!isDecimalString(value) || !fitsQuantityColumn(value)) {
     bad(`${field}: a decimal number`);
   }

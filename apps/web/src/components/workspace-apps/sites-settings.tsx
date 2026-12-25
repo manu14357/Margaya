@@ -183,7 +183,9 @@ export function SitesSettings({
           <SettingsEmptyState
             icon={<MapPin aria-hidden />}
             title={t("apps:sites.emptyTitle")}
-            description={t("apps:sites.emptyDescription")}
+            description={
+              canManage ? t("apps:sites.emptyDescription") : undefined
+            }
             action={
               canManage ? (
                 <Button

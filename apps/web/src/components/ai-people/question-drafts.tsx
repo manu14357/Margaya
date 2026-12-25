@@ -81,6 +81,7 @@ function DraftsDialog({
   const [count, setCount] = useState<string>("5");
   const [answers, setAnswers] = useState<Record<number, boolean>>({});
   const draft = useMutation({
+    networkMode: "always",
     mutationFn: draftQuestions,
     onSuccess: () => setAnswers({}),
   });

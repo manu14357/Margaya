@@ -21,6 +21,8 @@ import {
 } from "./task-edit-saves";
 
 const TITLE_SAVE_DEBOUNCE_MS = 800;
+/** The API's MAX_TASK_TITLE. */
+const MAX_TITLE_LENGTH = 500;
 
 type TaskTitleProps = {
   taskId: string;
@@ -72,6 +74,13 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
 
       const editedTask = taskRef.current;
       if (!editedTask) return;
+
+      // A task keeps its title until there is another one: an emptied field
+      // saves nothing, and leaving it brings the title back.
+      if (!title.trim()) {
+        discardTaskEdit(taskEditKey("title", editedTask.id));
+        return;
+      }
 
       saveTaskEdit(
         taskEditKey("title", editedTask.id),
@@ -127,6 +136,14 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
   // The title as it was when editing began, for Escape.
   const titleAtFocusRef = useRef("");
 
+  const restoreTitle = () => {
+    discardTaskEdit(taskEditKey("title", taskId));
+    const original = titleAtFocusRef.current;
+    form.setValue("title", original);
+    // Undo a save the debounce already sent.
+    if (original !== taskRef.current?.title) saveTitle(original);
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.nativeEvent.isComposing) return;
     if (event.key === "Enter") {
@@ -140,11 +157,7 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
       // Escape leaves the field first, so it doesn't also close the panel.
       event.preventDefault();
       event.stopPropagation();
-      discardTaskEdit(taskEditKey("title", taskId));
-      const original = titleAtFocusRef.current;
-      form.setValue("title", original);
-      // Undo a save the debounce already sent.
-      if (original !== taskRef.current?.title) saveTitle(original);
+      restoreTitle();
       event.currentTarget.blur();
     }
   };
@@ -162,6 +175,7 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
               textareaRef.current = element;
             }}
             rows={1}
+            maxLength={MAX_TITLE_LENGTH}
             aria-multiline={false}
             placeholder={t("tasks:detail.titlePlaceholder")}
             readOnly={!canEdit}
@@ -169,6 +183,10 @@ export default function TaskTitle({ taskId }: TaskTitleProps) {
             className="block h-auto w-full resize-none appearance-none overflow-hidden break-words border-0 bg-transparent p-0 font-heading text-[2rem] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground outline-none placeholder:text-foreground/45"
             onFocus={() => {
               titleAtFocusRef.current = form.getValues("title");
+            }}
+            onBlur={() => {
+              field.onBlur();
+              if (!form.getValues("title").trim()) restoreTitle();
             }}
             onKeyDown={handleKeyDown}
             onChange={(e) => {

@@ -32,6 +32,25 @@ describe("Ask plan rules", () => {
     expect(plan.terms).toEqual([]);
   });
 
+  it("reads questions about my own work, not how-to questions, as mine", () => {
+    for (const question of [
+      "What am I working on this week?",
+      "what should I do next",
+      "What did I finish yesterday?",
+      "what do I have left",
+      "I'm working on what?",
+    ]) {
+      expect(heuristicPlan(question).intents.has("mine"), question).toBe(true);
+    }
+    for (const question of [
+      "How do I create a cycle?",
+      "Where can I find the invoices?",
+      "I need to know what is overdue",
+    ]) {
+      expect(heuristicPlan(question).intents.has("mine"), question).toBe(false);
+    }
+  });
+
   it("reads a cycle and blockers", () => {
     const plan = heuristicPlan("what's blocking cycle 12");
     expect(plan.intents.has("blocking")).toBe(true);

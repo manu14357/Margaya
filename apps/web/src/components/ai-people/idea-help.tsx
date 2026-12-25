@@ -40,6 +40,7 @@ export function GroupIdeasButton({
   const locale = useAiLocale();
   const [open, setOpen] = useState(false);
   const group = useMutation({
+    networkMode: "always",
     mutationFn: () => groupIdeas(workspaceId, locale),
     onSuccess: () => setOpen(true),
     onError: (error) => toast.error(t(aiErrorKey(error))),

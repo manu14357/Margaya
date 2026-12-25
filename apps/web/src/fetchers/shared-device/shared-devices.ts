@@ -166,6 +166,7 @@ export type UnlockResult = {
   user: { id: string; name: string };
   workspaceId: string;
   projectId: string | null;
+  floor: boolean;
 };
 
 export class SharedDeviceAuthError extends Error {

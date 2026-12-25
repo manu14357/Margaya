@@ -2,7 +2,10 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
 import { projectTable, taskExportTable } from "../../database/schema";
-import { hiddenProjectIds, notHiddenProject } from "../../project/visibility";
+import {
+  hiddenTaskProjectIds,
+  notHiddenProject,
+} from "../../project/visibility";
 import { textArray } from "../../task-query/context";
 import {
   LOCK_NAMESPACE,
@@ -83,7 +86,7 @@ export async function createTaskExport(input: {
   const projectIds = await resolveExportProjectIds(
     input.workspaceId,
     input.projectIds,
-    await hiddenProjectIds(input.userId, input.workspaceId),
+    await hiddenTaskProjectIds(input.userId, input.workspaceId),
   );
 
   const row = await db.transaction(async (tx) => {

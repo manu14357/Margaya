@@ -155,7 +155,11 @@ async function releasedOrder(
   );
   await db
     .update(purchaseOrderTable)
-    .set({ status: "released", internalNotes: "INTERNAL-ONLY" })
+    .set({
+      status: "released",
+      orderDate: "2026-12-01",
+      internalNotes: "INTERNAL-ONLY",
+    })
     .where(eq(purchaseOrderTable.id, order.id));
   const row = await loadOrder(db, s.workspaceId, order.id);
   const lines = await loadOrderLines(db, order.id);
@@ -321,6 +325,10 @@ describe("supplier portal: invites", () => {
         },
       );
     expect((await accept("short")).status).toBe(400);
+    // Long enough, and still the first thing anyone tries.
+    for (const easy of [" ".repeat(12), "password12", "ana@alpha.example"]) {
+      expect((await accept(easy)).status, easy).toBe(400);
+    }
     const done = await accept(PASSWORD);
     expect(done.status, done.text).toBe(200);
     // Replay: the invite is spent.
@@ -460,6 +468,15 @@ describe("supplier portal: sessions and scope", () => {
     });
     expect(stolen.status).toBe(404);
 
+    const early = await portal.post(`/orders/${mine.id}/confirm`, {
+      name: "Ana",
+      revision: page.json.revision,
+      promisedDate: "2020-01-01",
+    });
+    expect([early.status, early.text]).toEqual([
+      400,
+      "promisedDate: choose a day from the order date on",
+    ]);
     const confirmed = await portal.post(`/orders/${mine.id}/confirm`, {
       name: "Ana",
       revision: page.json.revision,

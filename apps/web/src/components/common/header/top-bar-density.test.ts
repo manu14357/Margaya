@@ -212,6 +212,13 @@ describe("clusterOverflow", () => {
     expect(clusterOverflow(bar(), null)).toBe(0);
   });
 
+  it("allows the touch outset the cluster takes back with its own padding", () => {
+    // The outset would keep every touch screen's bar tight.
+    const touch = cluster(700, 1136);
+    touch.style.margin = "-6px";
+    expect(clusterOverflow(bar(), touch)).toBe(0);
+  });
+
   it("measures from the start edge in right-to-left layouts", () => {
     expect(clusterOverflow(bar("rtl"), cluster(300, 600))).toBe(24);
   });

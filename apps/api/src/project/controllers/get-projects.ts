@@ -11,12 +11,14 @@ import { notHiddenProject } from "../visibility";
 type ProjectStatistics = {
   completionPercentage: number;
   totalTasks: number;
+  hasStarted: boolean;
   dueDate: Date | null;
 };
 
 const EMPTY_STATISTICS: ProjectStatistics = {
   completionPercentage: 0,
   totalTasks: 0,
+  hasStarted: false,
   dueDate: null,
 };
 
@@ -44,6 +46,9 @@ async function getProjectStatistics(
       ),
       cancelledTasks: count(
         sql`case when ${taskGroupSql} = 'cancelled' then 1 end`,
+      ),
+      startedTasks: count(
+        sql`case when ${taskGroupSql} in ('started', 'completed') or (${taskTable.archivedAt} is not null and ${taskGroupSql} in ('backlog', 'unstarted')) then 1 end`,
       ),
       // mapWith decodes like the column itself (stored as UTC wall time).
       dueDate:
@@ -76,6 +81,7 @@ async function getProjectStatistics(
         cancelled: Number(row.cancelledTasks),
         visible: totalTasks,
       }),
+      hasStarted: Number(row.startedTasks) > 0,
       dueDate: row.dueDate ?? null,
     });
   }

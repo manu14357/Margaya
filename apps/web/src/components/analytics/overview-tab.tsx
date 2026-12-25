@@ -129,7 +129,7 @@ export default function OverviewTab() {
 
   return (
     <div className="grid gap-3">
-      {query.error ? (
+      {query.isError ? (
         <Card className="p-4">
           <SectionError error={query.error} onRetry={retry} />
         </Card>
@@ -141,14 +141,14 @@ export default function OverviewTab() {
           workspaceId={scope.workspaceId}
           overview={query.data}
           isLoading={query.isLoading}
-          error={query.error}
+          error={query.isError ? query.error : null}
           onRetry={retry}
           className="lg:col-span-3"
         />
         <GroupDonutCard
           overview={query.data}
           isLoading={query.isLoading}
-          error={query.error}
+          error={query.isError ? query.error : null}
           onRetry={retry}
           className="lg:col-span-2"
         />

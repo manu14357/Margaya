@@ -74,6 +74,13 @@ async function boardForAi(
   const scope = await resolveAiScope(c);
   // 404 for a hidden project, AI_DISABLED when its AI is off or restricted.
   assertProjectInScope(scope, board.projectId);
+  // The board's text goes out, so changing it is not enough: it must be read.
+  if (
+    scope.can.readWhiteboards === false ||
+    scope.whiteboardCappedProjectIds?.has(board.projectId)
+  ) {
+    throw new HTTPException(403, { message: "Insufficient permissions" });
+  }
   const content = await currentBoardContent(board);
   return {
     elements: content.elements,

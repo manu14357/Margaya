@@ -6,7 +6,7 @@ import {
   jsonResponse,
   lookupNotFound,
 } from "../openapi";
-import { requestHiddenProjectIds } from "../project/visibility";
+import { requestHiddenTaskProjectIds } from "../project/visibility";
 import { includeBodyTaskProject } from "../utils/destination-project";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -236,7 +236,7 @@ const label = apiRouter()
     return c.json(
       await getLabelsByWorkspaceId(
         workspaceId,
-        await requestHiddenProjectIds(c),
+        await requestHiddenTaskProjectIds(c),
       ),
       200,
     );

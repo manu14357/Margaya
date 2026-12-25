@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   getFlowAnomalyTarget,
   getGaugeNotificationTarget,
+  getHoursTarget,
   getLotsExpiringTarget,
+  getNoticeLink,
   getNotificationActorName,
   getNotificationContent,
   getNotificationPreview,
@@ -440,5 +442,104 @@ describe("actors", () => {
     expect(getNotificationContent(item, t)).toBe(
       "The login timeout is set in auth.ts.",
     );
+  });
+});
+
+describe("getNoticeLink", () => {
+  const link = (type: string, eventData: unknown) =>
+    getNoticeLink({ type, title: null, content: null, eventData }, "ws")?.href;
+
+  it("opens what an automation, a stock notice or a rollover is about", () => {
+    expect(link("automation_notice", { recordPath: "quality/issues/q1" })).toBe(
+      "/dashboard/workspace/ws/quality/issues/q1",
+    );
+    expect(link("stock_adjustment_not_posted", { stockDocumentId: "d1" })).toBe(
+      "/dashboard/workspace/ws/inventory/documents/d1",
+    );
+    expect(
+      link("cycle_rollover", {
+        projectId: "p1",
+        cycleId: "c1",
+        targetCycleId: "c2",
+      }),
+    ).toBe("/dashboard/workspace/ws/project/p1/cycles/c2");
+    expect(link("ai_budget_warning", {})).toBe(
+      "/dashboard/settings/workspace/ai",
+    );
+  });
+
+  it("opens the rules when one was switched off, and never another site", () => {
+    expect(link("automation_notice", { ruleName: "Late orders" })).toBe(
+      "/dashboard/settings/workspace/automation",
+    );
+    expect(
+      link("automation_notice", {
+        recordId: "r1",
+        recordPath: "//evil.test/x",
+      }),
+    ).toBeUndefined();
+    // A project rule's notice opens its task.
+    expect(link("automation_notice", { projectId: "p1" })).toBeUndefined();
+  });
+});
+
+describe("getHoursTarget", () => {
+  it("shows a person all their own ideas when one is answered", () => {
+    expect(
+      getHoursTarget({
+        type: "suggestion_answered",
+        title: null,
+        content: null,
+        eventData: { outcome: "closed" },
+      }),
+    ).toEqual({
+      page: "tab",
+      search: { tab: "suggestions", view: "mine", status: "any" },
+    });
+  });
+});
+
+describe("hours somebody else changed", () => {
+  const said: [string, Record<string, unknown> | undefined][] = [];
+  const spy = (key: string, options?: Record<string, unknown>) => {
+    said.push([key, options]);
+    return key;
+  };
+  const times = {
+    taskTitle: "WO-1 Bracket",
+    from: "2026-01-05T06:00:00.000Z",
+    newFrom: "2026-01-05T07:00:00.000Z",
+  };
+
+  it("names the old and the new times, and who did it", () => {
+    const changed = notification(
+      "time_entry_changed",
+      { ...times, newTo: "2026-01-05T12:00:00.000Z" },
+      { name: "Sue" },
+    );
+    expect(getNotificationContent(changed, spy)).toBe(
+      "notifications:events.time_entry_changed.content",
+    );
+    const options = said.at(-1)?.[1];
+    expect(options?.taskTitle).toBe("WO-1 Bracket");
+    for (const key of ["from", "newFrom", "newTo"]) {
+      expect(options?.[key], key).toContain("2026");
+    }
+    expect(isSystemNotification(changed)).toBe(false);
+    expect(getNotificationVerb(changed, spy)).toBe(
+      "notifications:inbox.verbs.time_entry_changed",
+    );
+  });
+
+  it("tells a timer that still runs and a deleted entry apart", () => {
+    expect(
+      getNotificationContent(
+        notification("time_entry_changed", { ...times, newTo: null }),
+        spy,
+      ),
+    ).toBe("notifications:events.time_entry_changed.contentRunning");
+    expect(
+      getNotificationContent(notification("time_entry_deleted", times), spy),
+    ).toBe("notifications:events.time_entry_deleted.content");
   });
 });

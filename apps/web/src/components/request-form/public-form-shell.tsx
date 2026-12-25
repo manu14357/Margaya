@@ -4,7 +4,7 @@ import { MargayaBranding } from "@/components/public-project/margaya-branding";
 /** The frame of the public request form and status pages. */
 export function Shell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-background">
+    <div className="flex h-dvh w-full flex-col overflow-y-auto bg-background">
       <main className="flex flex-1 justify-center px-4 py-10">
         <div className="w-full max-w-xl">{children}</div>
       </main>

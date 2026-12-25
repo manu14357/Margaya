@@ -728,6 +728,21 @@ describe("inspection runs without asset rights", () => {
 
     // Setting, changing or clearing the asset needs asset:update.
     expect((await addRun({ assetId: truck.id }, inspector)).status).toBe(403);
+    // Unless the task links it: they only say which machine it was.
+    await db.insert(taskRegisterItemTable).values({
+      taskId: task.id,
+      registerItemId: truck.id,
+    });
+    const named = await addRun({ assetId: truck.id }, inspector);
+    expect(named.status, await named.clone().text()).toBe(200);
+    const [namedRow] = await db
+      .select({ assetId: inspectionRunTable.assetId })
+      .from(inspectionRunTable)
+      .where(eq(inspectionRunTable.id, ((await named.json()) as Run).id));
+    expect(namedRow?.assetId).toBe(truck.id);
+    await db
+      .delete(taskRegisterItemTable)
+      .where(eq(taskRegisterItemTable.taskId, task.id));
     const plain = await addRun({ assetId: null }, inspector);
     expect(plain.status, await plain.clone().text()).toBe(200);
     const cleared = await s.as(inspector)(

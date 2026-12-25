@@ -53,6 +53,8 @@ function taskLines(tasks: readonly BriefTaskRef[], total: number): string {
 export function briefPrompt(
   facts: BriefFacts,
   audience: BriefAudience,
+  /** False when the facts leave risks out: silence is not "no risks". */
+  risksKnown = true,
 ): string {
   const scopeLabel = `${facts.scope.type} "${facts.scope.name}"`;
   const dates = [
@@ -86,8 +88,9 @@ export function briefPrompt(
             ? "Forecast: no tasks in scope yet."
             : "Forecast: not enough completed work yet to forecast.",
   );
-  const riskText =
-    facts.risks.length === 0
+  const riskText = !risksKnown
+    ? "(unavailable)"
+    : facts.risks.length === 0
       ? "(none)"
       : facts.risks
           .map(
@@ -151,6 +154,9 @@ export async function generateBrief(
   assertProjectInScope(aiScope, scope.projectId);
   if (
     !aiScope.can.readTasks ||
+    (scope.type === "cycle" && !aiScope.cycleProjectIds.has(scope.projectId)) ||
+    (scope.type === "module" &&
+      !aiScope.moduleProjectIds.has(scope.projectId)) ||
     !(await hasWorkspacePermission(c, { ai: ["use"] }))
   ) {
     throw new HTTPException(403, { message: "Insufficient permissions" });
@@ -167,7 +173,12 @@ export async function generateBrief(
     });
   }
 
-  const { facts, snapshot } = await computeBriefFacts(scope, userId);
+  const readAnalytics = aiScope.analyticsProjectIds.has(scope.projectId);
+  const { facts, snapshot } = await computeBriefFacts(
+    scope,
+    userId,
+    readAnalytics,
+  );
   // One unshared draft per person and scope: a new one replaces it.
   await db
     .delete(aiBriefTable)
@@ -215,7 +226,12 @@ export async function generateBrief(
     tier: "balanced",
     context,
     system: buildSystemPrompt({ instructions: BRIEF_INSTRUCTIONS, locale }),
-    messages: [{ role: "user", content: briefPrompt(facts, input.audience) }],
+    messages: [
+      {
+        role: "user",
+        content: briefPrompt(facts, input.audience, readAnalytics),
+      },
+    ],
     maxTokens: 4000,
     effort: "low",
   });

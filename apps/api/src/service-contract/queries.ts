@@ -29,7 +29,7 @@ import { escapeLikePattern } from "../search/like-pattern";
 import { shiftDate } from "../utils/calendar-date";
 import { workspaceToday } from "../utils/timezone";
 import { contractBills, invoicedToDate } from "./billing";
-import { contractValue, plannedPeriods } from "./billing-math";
+import { billingDay, contractValue, plannedPeriods } from "./billing-math";
 import type { contractDetailSchema } from "./response";
 import type { CONTRACT_STATES } from "./schema";
 import {
@@ -360,6 +360,10 @@ export async function contractDetail(
           fee.frequency,
           contract.endsOn,
           12,
+          billingDay(fee.nextBillingOn, {
+            startsOn: contract.startsOn,
+            billed: bills.map(({ periodStart }) => periodStart),
+          }),
         ).map((period) => ({ ...period, amount: fee.amount }))
       : [],
     invoices: bills,

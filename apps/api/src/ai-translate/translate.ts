@@ -13,7 +13,12 @@ import {
 } from "../ai/context";
 import { AiError } from "../ai/errors";
 import { aiCompleteJson } from "../ai/gateway";
-import { buildSystemPrompt, languageName, wrapUntrusted } from "../ai/prompt";
+import {
+  buildSystemPrompt,
+  isKnownLanguage,
+  languageName,
+  wrapUntrusted,
+} from "../ai/prompt";
 import db from "../database";
 import {
   activityTable,
@@ -216,6 +221,13 @@ export async function translateContent(
   }
 
   const language = languageName(targetLocale);
+  // A code nobody speaks ("xx") has no name: the model would answer with a
+  // remark, and that would be kept as the translation.
+  if (!isKnownLanguage(targetLocale)) {
+    throw new HTTPException(400, {
+      message: "targetLocale: not a known language",
+    });
+  }
   const { value } = await aiCompleteJson<{
     sourceLanguage?: unknown;
     translation?: unknown;

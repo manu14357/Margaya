@@ -1,4 +1,5 @@
 import { z } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting/preflight";
 import {
   INSPECTION_FOLLOW_UP_MODES,
@@ -47,7 +48,7 @@ const itemId = z
       "Stable item id (letters, digits, - and _). Omit for a new item; keep it when editing so results stay comparable across versions.",
   });
 
-const limit = z.number().finite().nullable().optional();
+const limit = z.number().finite().min(-1e12).max(1e12).nullable().optional();
 
 export const inspectionItemInput = z
   .object({
@@ -181,7 +182,7 @@ const location = z
 
 const assetId = z.string().min(1).max(64).nullable().optional().openapi({
   description:
-    "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update.",
+    "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links.",
 });
 
 export const createRunBody = z
@@ -209,7 +210,7 @@ const answerFields = {
     description:
       "pass_fail items: pass, fail or na. number items: na only (a value decides pass or fail). null clears it.",
   }),
-  numberValue: z.number().finite().nullable().optional(),
+  numberValue: z.number().finite().min(-1e12).max(1e12).nullable().optional(),
   textValue: z.string().max(TEXT_MAX).nullable().optional(),
   photoIds: z
     .array(z.string().min(1))
@@ -285,7 +286,8 @@ export const recordRunBody = z
 
 const isoDate = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .optional();
 
 export const listRunsQuery = z.object({

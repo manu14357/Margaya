@@ -171,6 +171,8 @@ describe("useWorkspacePermission", () => {
     });
     expect(result.current.role).toBeUndefined();
     expect(result.current.canCreateTasks()).toBe(false);
+    // A page can tell "no answer" from "not allowed".
+    expect(result.current.permissionsFailed).toBe(true);
   });
 
   it("caps a project's capabilities by my viewer role there, and not the workspace's", async () => {

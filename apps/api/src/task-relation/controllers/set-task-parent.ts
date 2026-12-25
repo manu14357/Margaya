@@ -8,7 +8,7 @@ import {
 } from "../../database/schema";
 import { publishEvent } from "../../events";
 import {
-  hiddenForCurrentRequest,
+  hiddenTasksForCurrentRequest,
   notHiddenProject,
 } from "../../project/visibility";
 import { liveTaskCondition } from "../../task/scope";
@@ -42,7 +42,7 @@ async function parentExists(parentTaskId: string, workspaceId: string) {
         // Nor one in a restricted project the caller cannot see.
         notHiddenProject(
           projectTable.id,
-          await hiddenForCurrentRequest(workspaceId),
+          await hiddenTasksForCurrentRequest(workspaceId),
         ),
       ),
     )

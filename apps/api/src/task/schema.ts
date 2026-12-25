@@ -2,7 +2,7 @@ import { aiAssistInput } from "../ai/provenance";
 import { z } from "../openapi";
 import { MAX_TASK_ASSIGNEES, TOO_MANY_ASSIGNEES } from "./assignee-rules";
 import { MAX_TASK_POSITION } from "./controllers/next-task-position";
-import { VALID_PRIORITIES } from "./validate-task-fields";
+import { MAX_TASK_TITLE, VALID_PRIORITIES } from "./validate-task-fields";
 
 // A coarse guard; the exact limit is checked after trimming and
 // de-duplicating (assignee-rules.ts).
@@ -16,6 +16,12 @@ const pagingNumber = (min: number, max: number) =>
     .regex(/^\d+$/, "Expected a positive integer")
     .transform(Number)
     .pipe(z.number().int().min(min).max(max));
+
+const newTitle = z
+  .string()
+  .trim()
+  .min(1, "Give the task a title")
+  .max(MAX_TASK_TITLE, `Keep the title under ${MAX_TASK_TITLE} characters`);
 
 export const taskParam = z.object({ id: z.string() });
 
@@ -100,7 +106,7 @@ export const bulkUpdateBody = z.object({
 });
 
 export const createTaskBody = z.object({
-  title: z.string(),
+  title: newTitle,
   description: z.string(),
   startDate: z.string().optional(),
   dueDate: z.string().optional(),
@@ -258,9 +264,17 @@ export const updateDatesBody = z
     (body) => body.startDate !== undefined || body.dueDate !== undefined,
     { message: "Send startDate, dueDate or both" },
   );
-export const updateTitleBody = z.object({ title: z.string() });
+export const updateTitleBody = z.object({ title: newTitle });
 export const updateDescriptionBody = z.object({
   description: z.string(),
+  basedOn: z.string().optional().openapi({
+    description:
+      "The description this edit started from, exactly as it was read. When the stored one is different by now, nothing is saved and the answer is 409 with the stored text and who saved it. Omit it to replace whatever is there.",
+  }),
+  newVersion: z.boolean().optional().openapi({
+    description:
+      "Keep the replaced text as its own entry in the history, even when the same person saved it within the last 10 minutes.",
+  }),
   aiAssist: aiAssistInput,
 });
 

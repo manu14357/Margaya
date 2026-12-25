@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetAiGatewayState } from "../../apps/api/src/ai/gateway";
 import { setFakeResponder } from "../../apps/api/src/ai/provider/fake";
 import type { ChatRequest } from "../../apps/api/src/ai/types";
@@ -364,6 +364,126 @@ describe("scoped API keys", () => {
         })
       ).status,
     ).toBe(403);
+  });
+
+  it("refuses a custom key the reads outside its areas", async () => {
+    const s = await seed();
+    const keyWith = (areas: Record<string, "read" | "write">) =>
+      createApiKey(
+        s.user,
+        encodeScope({ access: "custom", areas }) ?? undefined,
+      );
+    const reads = {
+      task: [
+        `/api/task/tasks/${s.other.id}`,
+        `/api/task/${s.task.id}`,
+        `/api/task/export/${s.other.id}`,
+        "/api/notification",
+      ],
+      label: [`/api/label/workspace/${s.workspace.id}`],
+      project: [
+        `/api/slack-integration/project/${s.other.id}`,
+        `/api/column/${s.other.id}`,
+        // Checks project:read itself.
+        `/api/custom-field/project/${s.other.id}`,
+      ],
+    };
+    const tool = await keyWith({ tool: "read" });
+    for (const path of Object.values(reads).flat()) {
+      expect((await call(s.app, "GET", path, tool.headers)).status, path).toBe(
+        403,
+      );
+    }
+    // A key still finds its way: the project list names what it may work on.
+    const list = `/api/project?workspaceId=${s.workspace.id}`;
+    expect((await call(s.app, "GET", list, tool.headers)).status).toBe(200);
+    for (const [area, paths] of Object.entries(reads)) {
+      for (const level of ["read", "write"] as const) {
+        const key = await keyWith({ [area]: level });
+        for (const path of paths) {
+          expect(
+            (await call(s.app, "GET", path, key.headers)).status,
+            `${area}:${level} ${path}`,
+          ).toBe(200);
+        }
+      }
+    }
+  });
+
+  it("finds and opens for a custom key only what its areas cover", async () => {
+    const s = await seed();
+    const full = await createApiKey(s.user);
+    const comment = await call(
+      s.app,
+      "POST",
+      `/api/comment/${s.task.id}`,
+      full.headers,
+      { content: "Elsewhere again" },
+    );
+    expect(comment.status).toBe(200);
+    await db
+      .update(schema.projectTable)
+      .set({ name: "Elsewhere too" })
+      .where(eq(schema.projectTable.id, s.other.id));
+    const found = async (headers: Record<string, string>) => {
+      const response = await call(
+        s.app,
+        "GET",
+        `/api/search?workspaceId=${s.workspace.id}&q=Elsewhere`,
+        headers,
+      );
+      expect(response.status).toBe(200);
+      const { results } = (await response.json()) as {
+        results: { type: string }[];
+      };
+      return [...new Set(results.map(({ type }) => type))].sort();
+    };
+    const project = async (headers: Record<string, string>) =>
+      (await (
+        await call(s.app, "GET", `/api/project/${s.other.id}`, headers)
+      ).json()) as { tasks?: { title: string }[] };
+    const keyWith = async (areas: Record<string, "read">) =>
+      (
+        await createApiKey(
+          s.user,
+          encodeScope({ access: "custom", areas }) ?? undefined,
+        )
+      ).headers;
+
+    expect(await found(full.headers)).toEqual(
+      expect.arrayContaining(["comment", "project", "task"]),
+    );
+    expect(await found(await keyWith({ tool: "read" }))).toEqual([]);
+    expect(await found(await keyWith({ project: "read" }))).toEqual([
+      "project",
+    ]);
+    const tasks = await found(await keyWith({ task: "read" }));
+    expect(tasks).toEqual(expect.arrayContaining(["comment", "task"]));
+    expect(tasks).not.toContain("project");
+
+    expect((await project(full.headers)).tasks).toHaveLength(1);
+    expect((await project(await keyWith({ tool: "read" }))).tasks).toEqual([]);
+    expect((await project(await keyWith({ project: "read" }))).tasks).toEqual(
+      [],
+    );
+  });
+
+  it("counts and holds a scoped key's own account reads like any request", async () => {
+    vi.stubEnv("API_KEY_RATE_LIMIT_PER_MINUTE", "2");
+    resetRateLimitMemory();
+    try {
+      const s = await seed();
+      const key = await createApiKey(
+        s.user,
+        encodeScope({ access: "read" }) ?? undefined,
+      );
+      const who = async () =>
+        (await call(s.app, "GET", "/api/auth/get-session", key.headers)).status;
+      expect([await who(), await who(), await who()]).toEqual([200, 200, 429]);
+    } finally {
+      vi.unstubAllEnvs();
+      resetRateLimitMemory();
+    }
   });
 
   it("answers 404 for projects outside a project-scoped key", async () => {
@@ -879,6 +999,52 @@ describe("scoped API keys", () => {
       headers: { "x-api-key": scoped.key, Origin: ORIGIN },
     });
     expect(response.status).toBe(403);
+  });
+
+  it("tells a scoped key whose it is and which workspaces it reaches", async () => {
+    const s = await seed();
+    const { workspace: second } = await createWorkspaceMember({
+      role: "member",
+    });
+    await db.insert(schema.workspaceUserTable).values({
+      workspaceId: second.id,
+      userId: s.user.id,
+      role: "member",
+      joinedAt: new Date(),
+    });
+    const read = async (
+      scope: Parameters<typeof encodeScope>[0],
+      path: string,
+    ) => {
+      const key = await createApiKey(s.user, encodeScope(scope) ?? undefined);
+      const response = await s.app.request(`/api/auth/${path}`, {
+        headers: { authorization: `Bearer ${key.key}`, Origin: ORIGIN },
+      });
+      expect(response.status).toBe(200);
+      // Never a session: a leaked key must not become the account.
+      expect(response.headers.getSetCookie()).toEqual([]);
+      return response.json();
+    };
+    const who = (await read({ access: "read" }, "get-session")) as {
+      session: Record<string, unknown>;
+      user: { id: string };
+    };
+    expect(who.user.id).toBe(s.user.id);
+    expect(who.session).toEqual({ userId: s.user.id });
+
+    const ids = (list: unknown) =>
+      (list as { id: string }[]).map((entry) => entry.id).sort();
+    expect(ids(await read({ access: "read" }, "organization/list"))).toEqual(
+      [s.workspace.id, second.id].sort(),
+    );
+    expect(
+      ids(
+        await read(
+          { access: "full", projectIds: [s.allowed.id] },
+          "organization/list",
+        ),
+      ),
+    ).toEqual([s.workspace.id]);
   });
 
   it("creates a scoped key for a session and lists its scope", async () => {

@@ -16,6 +16,7 @@ import { templateOptionsFor } from "../project-template/create";
 import { hasSampleData } from "../project-template/sample";
 import {
   hasWorkspacePermission,
+  projectsCappedAgainst,
   requireWorkspacePermission,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -48,7 +49,11 @@ import {
   updateProjectFeaturesBody,
   workspaceIdQuery,
 } from "./schema";
-import { assertProjectVisible, requestHiddenProjectIds } from "./visibility";
+import {
+  assertProjectVisible,
+  requestHiddenProjectIds,
+  roleReads,
+} from "./visibility";
 
 const listProjectsRoute = createRoute({
   method: "get",
@@ -338,10 +343,18 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(listProjectsRoute, async (c) => {
     const workspaceId = c.get("workspaceId");
     const { includeArchived } = c.req.valid("query");
+    // Asked on every screen, so a role without project:read gets none
+    // instead of a refusal.
+    if (!(await roleReads(c.get("userId"), workspaceId, "project"))) {
+      return c.json([], 200);
+    }
     const projects = await getProjectsCtrl(
       workspaceId,
       includeArchived === "true",
-      await requestHiddenProjectIds(c),
+      [
+        ...(await requestHiddenProjectIds(c)),
+        ...(await projectsCappedAgainst(c, { project: ["read"] })),
+      ],
     );
     // A project-limited API key sees only its own projects.
     const scope = c.get("apiKey")?.projectIds;
@@ -432,8 +445,12 @@ const project = apiRouter<BaseVariables & { workspaceId: string }>()
     const { id } = c.req.valid("param");
     const workspaceId = c.get("workspaceId");
     const projectData = await getProjectCtrl(id, workspaceId);
+    // Its tasks come along only for a role, and a key, that may read them.
+    const tasks = (await hasWorkspacePermission(c, { task: ["read"] }))
+      ? projectData.tasks
+      : [];
     return c.json(
-      { ...projectData, hasSampleData: await hasSampleData(id) },
+      { ...projectData, tasks, hasSampleData: await hasSampleData(id) },
       200,
     );
   })

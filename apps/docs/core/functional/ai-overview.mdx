@@ -12,7 +12,7 @@ AI features appear only when every level allows them:
 1. **Instance.** An instance admin selects **Allow AI** and sets up a provider under **Settings** > **Instance** > **AI**.
 2. **Workspace.** A workspace admin turns on **Turn on AI** under **Settings** > **Workspace** > **AI settings**.
 3. **Project.** Each project keeps **AI** on, or turns it off under its **Features**. Off keeps the project out of AI entirely.
-4. **Person.** People need the **Use AI** permission. Members, Admins and Owners have it by default; Viewers do not.
+4. **Person.** People need the **Use AI** permission. Members, Admins and Owners have it by default, and so do new roles made from a [role template](/core/functional/who-can-do-what#start-from-a-role-template); Viewers do not.
 
 Some features need one more switch, listed in the tables below. See [AI Setup](/core/functional/ai-setup) for every setting, and [AI privacy and data](/core/functional/ai-privacy-and-data) for where data goes and what is kept.
 
@@ -31,6 +31,8 @@ Some features need one more switch, listed in the tables below. See [AI Setup](/
 | **Web search** | The globe next to the question box. Needs a search provider on the instance and **Web search** in the workspace. | [Ask AI](/core/functional/ask-ai#search-the-web) |
 | **Semantic search** | Ask and the duplicate check also find items by meaning. Needs an embeddings endpoint, pgvector and **Semantic search** in the workspace. | [AI Setup](/core/functional/ai-setup#enable-semantic-search) |
 
+<Screenshot src="ai/ask-answer" alt="The expanded Ask AI panel scoped to Website relaunch, with the model's name at the top and the question What's blocking Sprint 14?, an answer with citation chips for WEB-1, WEB-6, a comment on WEB-1 and WEB-2, and the Sources list with a closest match" caption="Ask AI answers with links to its sources" />
+
 ## Planning and writing
 
 | Feature | Where you find it | Read more |
@@ -48,6 +50,8 @@ Some features need one more switch, listed in the tables below. See [AI Setup](/
 | **Retrospective narrative** | **Write narrative** in a cycle's **Retro**. | [Cycles](/core/functional/cycles#retrospectives) |
 | **Whiteboard AI** | The **AI** button at the end of a whiteboard's toolbar, and the right-click menu of selected notes: brainstorm sticky notes or a mind map, group notes into titled frames, and summarize the board or the selection. Previewed first; one undo takes it back. | [Whiteboards](/core/functional/whiteboards#ai-on-a-board) |
 | **Rules from a description** | **Rule from a description** on a project's **Workflow** tab. Saved rules run without AI. | [Automations](/core/functional/automations#describe-a-rule-in-plain-words) |
+
+<Screenshot src="ai/build-review" alt="The review of a proposed Help center relaunch project: its name, key and description, two labels, two dated sprints, two modules, and the first tasks with priority, estimate, cycle, module and sub-tasks, with Back and Create 15 items" caption="Build with AI proposes; you decide" />
 
 ## Your day
 
@@ -75,6 +79,8 @@ Some features need one more switch, listed in the tables below. See [AI Setup](/
 | **A2A** | **Agent-to-agent (A2A)** in the workspace's general settings, off by default. Asking questions and running agents over A2A need AI. | [A2A](/core/integrations/a2a) |
 | **MCP server** | `/api/mcp` and the `@margaya/mcp` package let outside AI clients work in Margaya as you. Needs no AI settings. | [Margaya MCP Server](/core/integrations/mcp) |
 
+<Screenshot src="ai/agent-run" alt="A Triage Bot run on MOB-3 Crash when rotating the task sheet: cost, tokens and tool calls, the summary, a change set of a priority change, two sub-tasks and a comment, each with Undo, and the eight steps" caption="What an agent did, step by step" />
+
 ## AI transparency
 
 Margaya tells people when they are dealing with AI, as the EU AI Act's transparency rules (Article 50) ask. There is nothing to turn on.
@@ -90,3 +96,11 @@ Apps that write AI-generated text through the API label it by sending `aiAssist`
 ## Usage and limits
 
 Every AI request is counted by feature, person and model, with its tokens and cost. Workspace admins see it under **Settings** > **Workspace** > **AI settings** > **Usage** and can set a monthly budget and a daily token limit per person. See [AI Setup](/core/functional/ai-setup#usage-and-costs).
+
+<Screenshot src="ai/usage" alt="The Usage section for this month: 569 calls, 1.7M tokens and 6.42 US dollars, an Export CSV button, a calls-per-day chart, breakdowns by module, feature, person and model, and answer ratings, 90% positive" caption="AI usage" />
+
+## Next
+
+- [Set up AI](/core/functional/ai-setup)
+- [Ask AI](/core/functional/ask-ai)
+- [AI privacy and data](/core/functional/ai-privacy-and-data)

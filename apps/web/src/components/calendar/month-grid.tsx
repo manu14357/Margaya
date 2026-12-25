@@ -11,6 +11,7 @@ import {
 } from "@dnd-kit/core";
 import { format, isSameMonth, isToday } from "date-fns";
 import { type JSX, useMemo, useRef, useState } from "react";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { dayIndexAtPointer } from "@/lib/schedule-dates";
@@ -98,6 +99,7 @@ export default function MonthGrid({
   tones,
   field,
 }: MonthGridProps): JSX.Element {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   // Without a month to dim against, this is the week view: one tall row with
   // the dates in the column headers.
   const isWeekView = !visibleMonth;
@@ -157,6 +159,7 @@ export default function MonthGrid({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
       collisionDetection={pointerWithin}
       onDragStart={handleDragStart}

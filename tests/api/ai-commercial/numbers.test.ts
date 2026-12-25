@@ -32,6 +32,15 @@ describe("numbers an answer made up", () => {
     expect(numbersNotIn("Needed on 9 March 2027", FACTS)).toEqual(["9"]);
   });
 
+  it("reads a day and a time that stand side by side", () => {
+    const facts =
+      "Order WO-3 would finish 2026-12-25 12:10, now 2026-12-25 08:02";
+    expect(
+      numbersNotIn("It ends on 25 December at 12:10 instead of 08:02.", facts),
+    ).toEqual([]);
+    expect(numbersNotIn("It ends at 12:40.", facts)).toEqual(["40"]);
+  });
+
   it("leaves list markers out", () => {
     expect(numbersNotIn("1. Call\n2. Ask about week 7", FACTS)).toEqual([]);
   });

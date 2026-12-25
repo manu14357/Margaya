@@ -11,10 +11,12 @@ Some operations, such as plating or heat treatment, are done by a supplier. Add 
 
 **Say what a supplier does.** On the supplier's page in [Purchasing](/core/manufacturing/purchasing), open **Items and prices** and find **Outside processes**. Select **Add process**, pick the process, and give its price per piece, a minimum charge and the lead time in days. Only people who may see prices see and set the price fields.
 
-**Send the operation out.** On the operation's page on the shop floor, the **Outside work** card shows **Send to supplier**. Pick the supplier and, if you like, a quantity and a due date. Margaya writes a draft purchase order with one service line on the order's task:
+**Send the operation out.** On the operation's page on the shop floor, the **Outside work** card shows **Send to supplier**. It is also in the operation's menu on the work order. Pick the supplier and, if you like, a quantity and a due date. Margaya writes a draft purchase order with one service line on the order's task:
 
 - the price is the supplier's price per piece; when the total is below the minimum charge, the difference is added as a setup price;
 - the due date is today plus the supplier's lead time, unless you give one.
+
+<Screenshot src="guides/outside-processing-card" alt="A zinc plating operation on a tablet, with the card saying a supplier does this operation and a Send to supplier button below the Good, Scrap, Rework and Finish buttons" caption="Outside work on an operation" />
 
 While the supplier has the work, the operation leaves the floor queue. The order's page lists its outside work and the purchase order's number.
 
@@ -32,6 +34,8 @@ A batch runs the same operation for several orders at once, such as one oven cyc
 2. Pick an operation. The list shows operations that are open on two or more orders, grouped by name and process. Operations that are already in a batch are left out.
 3. Tick the orders that go in the batch (2 to 50), and select **Plan batch**.
 
+<Screenshot src="production/batches" alt="The Batches tab with a batch of three operations that share a step" caption="Operations of several orders, run together" />
+
 On the batch, **Start** starts the work on every order at once. **Finish** asks how many good pieces each order made, then reports them and finishes every operation in the batch. The time between start and finish is split over the orders by their pieces and booked as ordinary work time of the person who started the batch, so each order's cost carries its own share.
 
 Starting a batch checks every order the same way the floor does: an earlier operation that isn't done, a work center that is down, held units, missing skills. If one of them only warns, select **Start anyway** to go ahead. If an order makes fewer pieces than planned, fill in **Why fewer pieces were made** when you finish. The field shows only when the Production settings allow finishing short; otherwise the batch finishes once every order has all its pieces. An order that someone finished on its own in the meantime is left out.
@@ -46,11 +50,15 @@ On the shop floor, the operation of a batch shows **Start the batch** and **Repo
 
 **Ask for material.** On an operation's page, **Request material** asks the warehouse for an item and a quantity. It is brought to the staging location of the operation's work center unless you pick another one. This needs **Report work** and Inventory turned on.
 
+<Screenshot src="production/material-requests" alt="The Material requests tab with what the floor asked for, how much, for which operation and by whom" caption="What the floor asked the warehouse for" />
+
+<Screenshot src="production/ask-material" alt="The Request material dialog of an operation with the item and the quantity" caption="Ask the warehouse for material" />
+
 **The warehouse's queue.** The **Material requests** tab lists open requests. **Deliver** moves the material from a location you pick to the line with one stock transfer, which shows on the order's task. Delivering needs **Move stock**. The person who asked, or anyone who may move stock, can cancel a request.
 
 ## Scrap parts
 
-When parts are spoiled at an operation, **Scrap parts** on the operation's page records which material, how many and why (a reason or a note). The order then needs that much more of the material, so pick lists and shortages show it. The order's page lists the scrapped parts; someone who may edit orders can take a wrong entry back with **Take back**.
+When parts are spoiled at an operation, **Scrap parts** on the operation's page records which material, how many and why (a reason or a note). The order then needs that much more of the material, so pick lists and shortages show it. Material that is taken automatically leaves stock for them at once. The order's page lists the scrapped parts; someone who may edit orders can take a wrong entry back with **Take back**.
 
 To scrap a whole serial unit, report it as scrap with a reason on the floor as before, and reverse that report to unscrap it.
 
@@ -64,12 +72,18 @@ When pieces fail an operation or an inspection, **Send back for rework** in the 
 
 The **Flow** tab on an order's page draws its operations as a chart from left to right. Operations in the same column can run side by side; each column waits for the one before it. Rework operations have a dashed border. An operation that went to a supplier shows the supplier and whether the work is out or back. Select an operation to open it.
 
+<Screenshot src="guides/outside-processing-flow" alt="The Flow tab of a work order: the first operation done, the zinc plating operation marked Out at the plating supplier, and the final check waiting" caption="The flow of an order" />
+
 ## Time analysis
 
 The **Time analysis** tab shows, for each operation, how long it really took across finished orders, against plan:
 
 - the box spans the middle half of orders, the whiskers the shortest and longest, and the bar inside it the middle value;
 - the thin line is the planned average (setup plus run time for the pieces).
+
+The real time is the setup plus the longer of two times: the people's and the machine's. Somebody who attends a running machine is not counted twice, and a machine that runs alone counts.
+
+<Screenshot src="production/time-analysis" alt="The Time analysis tab comparing planned and real setup and run times per operation" caption="Planned and real times" />
 
 Choose the period at the top. Open a row to see the planned and actual minutes of each order. Only hours show here, never people, rates or costs.
 
@@ -105,3 +119,29 @@ When a new version of a [work instruction](/core/manufacturing/work-instructions
 On a [shared device](/core/manufacturing/shared-devices), the operation's page lets you ask for material and scrap parts, with your own rights. It shows a new instruction version, outside work and the batch, but changing those is done from your own computer.
 
 Orders in a project you can't see stay hidden: their batches, requests and outside work don't show, and asking for them directly answers as if they don't exist.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Send to supplier isn't there">
+
+The process of the operation has to be **Outside (supplier)**, Purchasing has to be on, and you need **Edit work orders** and **Create purchase orders**.
+
+</Accordion>
+<Accordion title="An order isn't in the list for a new batch">
+
+The list has only operations that are open on two or more orders. An operation that is already in a batch is left out.
+
+</Accordion>
+<Accordion title="The supplier sent back fewer pieces">
+
+Receive what came. The operation stays open for the rest, and a person decides whether to finish it with fewer pieces.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Outside processing, from start to finish](/core/manufacturing/guides/outside-processing)
+- [Work orders](/core/manufacturing/production)
+- [The shop floor](/core/manufacturing/production-floor)

@@ -17,7 +17,7 @@ import {
 import type { Executor } from "../inventory/catalog";
 import { WORK_ORDER_EVENTS } from "../production/types";
 import { notHiddenProject } from "../project/visibility";
-import { operationSkillProblems } from "../skill/gate";
+import { skillProblemsToAccept } from "../skill/gate";
 import { stopRunningEntries } from "../time-entry/timer";
 import { assertWeekTakesTime } from "../time-week/guard";
 import {
@@ -49,6 +49,8 @@ import { announce, remember, rememberWarnings } from "./notes";
 import {
   lastOperations,
   overCompletionProblem,
+  pieceCountProblems,
+  plain,
   shortBy,
   subtract,
   targetReached,
@@ -90,6 +92,11 @@ type Caller = {
   acknowledgedWarnings?: readonly string[];
   /** When it was done, for an action that waited on an offline device. */
   at?: Date;
+  /**
+   * The day stock moves are posted on, for work entered later
+   * (earlier-work.ts). Left out: today.
+   */
+  postingDay?: string;
 };
 
 const NEWER_TIMER =
@@ -178,7 +185,7 @@ export async function startOperation(
   const settings = await loadProductionSettings(tx, input.workspaceId);
   const problems = [
     ...(await startProblems(tx, place, settings)),
-    ...(await operationSkillProblems(tx, {
+    ...(await skillProblemsToAccept(tx, {
       ...place,
       userId: input.userId,
       at,
@@ -408,7 +415,7 @@ export async function reportQuantity(
       ...(await waitingProblems(tx, place, settings)),
       ...(input.forOthers
         ? []
-        : await operationSkillProblems(tx, {
+        : await skillProblemsToAccept(tx, {
             ...place,
             userId: input.userId,
             at: input.at,
@@ -441,6 +448,16 @@ export async function reportQuantity(
       settings,
     );
     if (over) problems.push(over);
+  }
+  if (open) {
+    const { operations, links } = await loadOrderOperations(tx, order.id);
+    problems.push(
+      ...pieceCountProblems(
+        { kind: input.kind, quantity: input.quantity, operation },
+        operations,
+        links,
+      ),
+    );
   }
   const { acknowledged } = assertPreflight(
     problems,
@@ -484,7 +501,8 @@ export async function reportQuantity(
     await backflushScrapped(context, {
       order: updated,
       userId: input.userId,
-      postingDate: await workspaceToday(order.workspaceId, tx),
+      postingDate:
+        input.postingDay ?? (await workspaceToday(order.workspaceId, tx)),
     });
   }
   await rememberWarnings(context, order, input.userId, acknowledged);
@@ -505,7 +523,7 @@ export async function reportQuantity(
  * Finishes an operation whose target is reached. When something still keeps
  * it open (a step, the stock), the report stays and people finish by hand.
  */
-async function finishIfReached(
+export async function finishIfReached(
   context: PostingContext,
   order: WorkOrderRow,
   input: Caller,
@@ -525,6 +543,7 @@ async function finishIfReached(
           userId: input.userId,
           operationId: operation.id,
           at: input.at,
+          postingDay: input.postingDay,
         },
       ),
     );
@@ -606,7 +625,7 @@ export async function reverseQuantity(
       {
         code: "already_received",
         severity: "block",
-        message: `${updated.receivedQuantity} finished pieces are already received. Void their receipt first.`,
+        message: `${plain(updated.receivedQuantity)} finished pieces are already received. Void their receipt first.`,
         values: { received: updated.receivedQuantity },
         target: aboutOperation(operation.id),
       },
@@ -662,7 +681,7 @@ export async function finishProblems(
     problems.push({
       code: "finish_short",
       severity: settings.finishShort,
-      message: `"${operation.name}" is ${short} pieces short.`,
+      message: `"${operation.name}" is ${plain(short)} short of ${plain(operation.targetQuantity)}.`,
       values,
       target,
     });
@@ -787,17 +806,28 @@ export async function finishOperation(
   let current = await refreshOrderProgress(context, order);
   const { operations } = await loadOrderOperations(tx, order.id);
   if (operations.every((one) => ["done", "cancelled"].includes(one.status))) {
+    // Done when the last of its operations was, however late that is told.
+    const completedAt = new Date(
+      Math.max(
+        at.getTime(),
+        ...operations.map((one) => one.finishedAt?.getTime() ?? 0),
+      ),
+    );
     current = await withWarnings(acknowledged, async () => {
       await receiveOutput(context, {
         order: current,
         userId: input.userId,
-        postingDate: await workspaceToday(order.workspaceId, tx),
+        postingDate:
+          input.postingDay && completedAt.getTime() === at.getTime()
+            ? input.postingDay
+            : await workspaceToday(order.workspaceId, tx),
         acknowledgedWarnings: input.acknowledgedWarnings,
       });
       return changeWorkOrderStatus(context, {
         order: await loadWorkOrder(tx, order.workspaceId, order.id),
         to: "completed",
         userId: input.userId,
+        completedAt,
       });
     });
   }

@@ -575,6 +575,27 @@
 			"when": 1797960080369,
 			"tag": "0081_manufacturing_wave12",
 			"breakpoints": true
+		},
+		{
+			"idx": 82,
+			"version": "7",
+			"when": 1798047174181,
+			"tag": "0082_module_notices",
+			"breakpoints": true
+		},
+		{
+			"idx": 83,
+			"version": "7",
+			"when": 1798049332394,
+			"tag": "0083_supplier_credits",
+			"breakpoints": true
+		},
+		{
+			"idx": 84,
+			"version": "7",
+			"when": 1798130282526,
+			"tag": "0084_service_plan_due_day",
+			"breakpoints": true
 		}
 	]
 }

@@ -88,6 +88,15 @@ export default [
     viewport: { width: 1100, height: 1080 },
   },
   {
+    name: "purchasing/supplier-quote-page",
+    url: () => demo.quotePage,
+    ready: "What we need",
+    // This supplier answered already; the form shows again, filled in.
+    prepare: (page) =>
+      page.getByRole("button", { name: "Change prices" }).click(),
+    viewport: { width: 1100, height: 1080 },
+  },
+  {
     name: "purchasing/dashboard",
     url: (seed) => `${ws(seed)}?tab=dashboard`,
     ready: "Open orders",
@@ -124,7 +133,22 @@ async function ensurePurchasing() {
     recordId: ids.order,
     recipientName: "Nadia Brook",
   });
-  return { ...ids, supplierPage: new URL(link.url).pathname };
+  // The page a supplier types prices on.
+  const { quotes } = await press.get(`${root}/quotes`);
+  const quote = quotes.find(
+    (entry) =>
+      (entry.supplier?.name ?? entry.supplierName) === SUPPLIERS[1].name,
+  );
+  const ask = await shareLink(press, id, {
+    recordType: "supplier_quote",
+    recordId: quote.id,
+    recipientName: "Marcus Hale",
+  });
+  return {
+    ...ids,
+    supplierPage: new URL(link.url).pathname,
+    quotePage: new URL(ask.url).pathname,
+  };
 }
 
 /** What an earlier run made, or null when something is missing. */

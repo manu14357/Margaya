@@ -12,8 +12,8 @@
 			"format": "webp"
 		},
 		"account/api-keys": {
-			"width": 1128,
-			"height": 310,
+			"width": 1118,
+			"height": 352,
 			"format": "webp"
 		},
 		"account/calendar-feed-link": {
@@ -22,12 +22,12 @@
 			"format": "webp"
 		},
 		"account/calendar-feeds": {
-			"width": 744,
-			"height": 269,
+			"width": 792,
+			"height": 257,
 			"format": "webp"
 		},
 		"account/connected-apps": {
-			"width": 1104,
+			"width": 1094,
 			"height": 209,
 			"format": "webp"
 		},
@@ -42,23 +42,23 @@
 			"format": "webp"
 		},
 		"account/delivery-channels": {
-			"width": 744,
+			"width": 792,
 			"height": 535,
 			"format": "webp"
 		},
 		"account/display-options": {
-			"width": 744,
+			"width": 792,
 			"height": 445,
 			"format": "webp"
 		},
 		"account/email-digest": {
-			"width": 744,
+			"width": 792,
 			"height": 245,
 			"format": "webp"
 		},
 		"account/floor-layout-switches": {
-			"width": 736,
-			"height": 176,
+			"width": 784,
+			"height": 158,
 			"format": "webp"
 		},
 		"account/floor-layout-task": {
@@ -67,48 +67,53 @@
 			"format": "webp"
 		},
 		"account/information": {
-			"width": 768,
-			"height": 538,
+			"width": 1118,
+			"height": 515,
+			"format": "webp"
+		},
+		"account/module-notices": {
+			"width": 758,
+			"height": 695,
 			"format": "webp"
 		},
 		"account/notify-me-about": {
-			"width": 744,
-			"height": 505,
+			"width": 792,
+			"height": 442,
 			"format": "webp"
 		},
 		"account/password": {
-			"width": 744,
+			"width": 1094,
 			"height": 462,
 			"format": "webp"
 		},
 		"account/preferences-appearance": {
-			"width": 744,
-			"height": 761,
+			"width": 792,
+			"height": 743,
 			"format": "webp"
 		},
 		"account/preferences-theme": {
-			"width": 744,
-			"height": 761,
+			"width": 792,
+			"height": 743,
 			"format": "webp"
 		},
 		"account/push-notifications": {
-			"width": 744,
-			"height": 249,
+			"width": 792,
+			"height": 237,
 			"format": "webp"
 		},
 		"account/quiet-hours": {
-			"width": 744,
-			"height": 670,
+			"width": 792,
+			"height": 640,
 			"format": "webp"
 		},
 		"account/sessions": {
-			"width": 744,
-			"height": 444,
+			"width": 1094,
+			"height": 432,
 			"format": "webp"
 		},
 		"account/sign-in-locked": {
 			"width": 433,
-			"height": 466,
+			"height": 510,
 			"format": "webp"
 		},
 		"account/two-factor-required": {
@@ -117,42 +122,47 @@
 			"format": "webp"
 		},
 		"account/two-factor-setup": {
-			"width": 744,
-			"height": 319,
+			"width": 1094,
+			"height": 527,
 			"format": "webp"
 		},
 		"account/working-days": {
-			"width": 718,
+			"width": 766,
 			"height": 212,
 			"format": "webp"
 		},
 		"account/workspace-rules": {
-			"width": 744,
+			"width": 792,
 			"height": 150,
 			"format": "webp"
 		},
 		"admin/admins": {
-			"width": 1128,
-			"height": 380,
+			"width": 1118,
+			"height": 439,
+			"format": "webp"
+		},
+		"admin/ban-only-owner": {
+			"width": 448,
+			"height": 498,
 			"format": "webp"
 		},
 		"admin/email": {
-			"width": 768,
+			"width": 1118,
 			"height": 512,
 			"format": "webp"
 		},
 		"admin/general": {
-			"width": 768,
-			"height": 944,
+			"width": 1118,
+			"height": 920,
 			"format": "webp"
 		},
 		"admin/github-app": {
-			"width": 768,
-			"height": 1099,
+			"width": 1118,
+			"height": 1079,
 			"format": "webp"
 		},
 		"admin/health": {
-			"width": 1128,
+			"width": 1118,
 			"height": 885,
 			"format": "webp"
 		},
@@ -177,8 +187,8 @@
 			"format": "webp"
 		},
 		"admin/public-boards": {
-			"width": 1128,
-			"height": 491,
+			"width": 1118,
+			"height": 513,
 			"format": "webp"
 		},
 		"admin/saml-connect": {
@@ -187,33 +197,33 @@
 			"format": "webp"
 		},
 		"admin/scim-connections": {
-			"width": 752,
+			"width": 800,
 			"height": 243,
 			"format": "webp"
 		},
 		"admin/sign-in-methods": {
-			"width": 752,
+			"width": 800,
 			"height": 534,
 			"format": "webp"
 		},
 		"admin/sign-in-policy": {
-			"width": 752,
-			"height": 403,
+			"width": 800,
+			"height": 419,
 			"format": "webp"
 		},
 		"admin/sign-up": {
-			"width": 752,
+			"width": 800,
 			"height": 317,
 			"format": "webp"
 		},
 		"admin/users": {
-			"width": 1128,
-			"height": 733,
+			"width": 1118,
+			"height": 603,
 			"format": "webp"
 		},
 		"admin/workspaces": {
-			"width": 1128,
-			"height": 468,
+			"width": 1118,
+			"height": 469,
 			"format": "webp"
 		},
 		"ai/agent-desk": {
@@ -227,13 +237,23 @@
 			"format": "webp"
 		},
 		"ai/agents-settings": {
-			"width": 760,
+			"width": 808,
 			"height": 308,
+			"format": "webp"
+		},
+		"ai/ask-add-context": {
+			"width": 444,
+			"height": 644,
 			"format": "webp"
 		},
 		"ai/ask-answer": {
 			"width": 760,
 			"height": 660,
+			"format": "webp"
+		},
+		"ai/build-mode": {
+			"width": 784,
+			"height": 784,
 			"format": "webp"
 		},
 		"ai/build-prompt": {
@@ -257,7 +277,7 @@
 			"format": "webp"
 		},
 		"ai/coding-agent-profiles": {
-			"width": 734,
+			"width": 782,
 			"height": 366,
 			"format": "webp"
 		},
@@ -277,18 +297,23 @@
 			"format": "webp"
 		},
 		"ai/governance": {
-			"width": 768,
+			"width": 816,
 			"height": 372,
 			"format": "webp"
 		},
 		"ai/governance-retention": {
-			"width": 752,
+			"width": 800,
 			"height": 379,
 			"format": "webp"
 		},
 		"ai/instance-provider": {
-			"width": 768,
+			"width": 816,
 			"height": 1063,
+			"format": "webp"
+		},
+		"ai/memory": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"ai/new-agent": {
@@ -297,8 +322,13 @@
 			"format": "webp"
 		},
 		"ai/rule-from-description": {
-			"width": 752,
+			"width": 800,
 			"height": 969,
+			"format": "webp"
+		},
+		"ai/skills": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"ai/spec-draft": {
@@ -317,8 +347,8 @@
 			"format": "webp"
 		},
 		"ai/translate-comment": {
-			"width": 543,
-			"height": 155,
+			"width": 507,
+			"height": 180,
 			"format": "webp"
 		},
 		"ai/triage-suggestions": {
@@ -327,13 +357,13 @@
 			"format": "webp"
 		},
 		"ai/usage": {
-			"width": 752,
-			"height": 1019,
+			"width": 800,
+			"height": 1003,
 			"format": "webp"
 		},
 		"ai/workspace-settings": {
-			"width": 768,
-			"height": 713,
+			"width": 816,
+			"height": 1384,
 			"format": "webp"
 		},
 		"analytics/custom-field-chart": {
@@ -342,7 +372,7 @@
 			"format": "webp"
 		},
 		"analytics/home-pinned-report": {
-			"width": 1080,
+			"width": 1070,
 			"height": 383,
 			"format": "webp"
 		},
@@ -398,11 +428,11 @@
 		},
 		"approvals/request-dialog": {
 			"width": 576,
-			"height": 690,
+			"height": 738,
 			"format": "webp"
 		},
 		"approvals/settings": {
-			"width": 752,
+			"width": 800,
 			"height": 398,
 			"format": "webp"
 		},
@@ -441,6 +471,96 @@
 			"height": 306,
 			"format": "webp"
 		},
+		"configurator/compliance": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"configurator/engineering-bom": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"configurator/formula": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"configurator/materials": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"configurator/substances": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/add-expense": {
+			"width": 512,
+			"height": 588,
+			"format": "webp"
+		},
+		"costing/add-rate": {
+			"width": 512,
+			"height": 486,
+			"format": "webp"
+		},
+		"costing/billing": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/edit-budget": {
+			"width": 448,
+			"height": 538,
+			"format": "webp"
+		},
+		"costing/expenses": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/exports": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/item-cost": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/price-variance": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/project": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/projects": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/rates": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"costing/valuation": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"customers/customer": {
 			"width": 1440,
 			"height": 900,
@@ -449,6 +569,11 @@
 		"customers/list": {
 			"width": 1440,
 			"height": 900,
+			"format": "webp"
+		},
+		"customers/new-customer": {
+			"width": 576,
+			"height": 440,
 			"format": "webp"
 		},
 		"customers/pipeline": {
@@ -477,7 +602,7 @@
 			"format": "webp"
 		},
 		"cycles/rollover-setting": {
-			"width": 752,
+			"width": 800,
 			"height": 452,
 			"format": "webp"
 		},
@@ -533,7 +658,7 @@
 		},
 		"data/github-issues-import": {
 			"width": 672,
-			"height": 707,
+			"height": 728,
 			"format": "webp"
 		},
 		"data/import-dialog": {
@@ -542,8 +667,8 @@
 			"format": "webp"
 		},
 		"data/import-export-row": {
-			"width": 744,
-			"height": 106,
+			"width": 792,
+			"height": 118,
 			"format": "webp"
 		},
 		"data/jira-map": {
@@ -572,12 +697,12 @@
 			"format": "webp"
 		},
 		"data/previous-exports": {
-			"width": 1128,
+			"width": 1118,
 			"height": 450,
 			"format": "webp"
 		},
 		"data/project-trash": {
-			"width": 1128,
+			"width": 1118,
 			"height": 705,
 			"format": "webp"
 		},
@@ -593,12 +718,12 @@
 		},
 		"data/webhook-create": {
 			"width": 576,
-			"height": 948,
+			"height": 968,
 			"format": "webp"
 		},
 		"data/webhook-deliveries": {
-			"width": 1128,
-			"height": 367,
+			"width": 1118,
+			"height": 572,
 			"format": "webp"
 		},
 		"data/webhook-delivery": {
@@ -607,23 +732,23 @@
 			"format": "webp"
 		},
 		"data/webhook-settings": {
-			"width": 1128,
+			"width": 1118,
 			"height": 1380,
 			"format": "webp"
 		},
 		"data/webhooks-list": {
-			"width": 1128,
+			"width": 1118,
 			"height": 344,
 			"format": "webp"
 		},
 		"data/workspace-trash": {
-			"width": 768,
+			"width": 1118,
 			"height": 236,
 			"format": "webp"
 		},
 		"delivery/cycle-forecast-risks": {
 			"width": 311,
-			"height": 488,
+			"height": 469,
 			"format": "webp"
 		},
 		"delivery/delivery-tab": {
@@ -637,7 +762,7 @@
 			"format": "webp"
 		},
 		"delivery/home-risks": {
-			"width": 1104,
+			"width": 1094,
 			"height": 234,
 			"format": "webp"
 		},
@@ -652,7 +777,7 @@
 			"format": "webp"
 		},
 		"desktop/notification-sounds": {
-			"width": 744,
+			"width": 792,
 			"height": 506,
 			"format": "webp"
 		},
@@ -712,8 +837,8 @@
 			"format": "webp"
 		},
 		"estimates/estimate-system": {
-			"width": 752,
-			"height": 480,
+			"width": 800,
+			"height": 630,
 			"format": "webp"
 		},
 		"estimates/new-system-dialog": {
@@ -722,7 +847,7 @@
 			"format": "webp"
 		},
 		"feedback/admin-feedback": {
-			"width": 768,
+			"width": 1118,
 			"height": 1652,
 			"format": "webp"
 		},
@@ -736,14 +861,24 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"getting-around/account-menu": {
+			"width": 640,
+			"height": 520,
+			"format": "webp"
+		},
 		"getting-around/command-bar": {
 			"width": 576,
 			"height": 420,
 			"format": "webp"
 		},
-		"getting-around/create-project": {
-			"width": 1024,
-			"height": 680,
+		"getting-around/could-not-refresh": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"getting-around/create-menu": {
+			"width": 640,
+			"height": 520,
 			"format": "webp"
 		},
 		"getting-around/create-workspace": {
@@ -759,6 +894,21 @@
 		"getting-around/favorites-sidebar": {
 			"width": 312,
 			"height": 520,
+			"format": "webp"
+		},
+		"getting-around/find-task": {
+			"width": 576,
+			"height": 268,
+			"format": "webp"
+		},
+		"getting-around/help-menu": {
+			"width": 640,
+			"height": 520,
+			"format": "webp"
+		},
+		"getting-around/hints": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"getting-around/home": {
@@ -806,6 +956,11 @@
 			"height": 132,
 			"format": "webp"
 		},
+		"getting-around/members": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"getting-around/project-calendar-feed": {
 			"width": 512,
 			"height": 239,
@@ -816,13 +971,23 @@
 			"height": 128,
 			"format": "webp"
 		},
+		"getting-around/projects-list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"getting-around/search-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"getting-around/stickies": {
 			"width": 1128,
 			"height": 300,
 			"format": "webp"
 		},
 		"getting-around/workspace-switcher": {
-			"width": 249,
+			"width": 257,
 			"height": 146,
 			"format": "webp"
 		},
@@ -942,13 +1107,13 @@
 			"format": "webp"
 		},
 		"home/project-updates-widget": {
-			"width": 1080,
+			"width": 1070,
 			"height": 224,
 			"format": "webp"
 		},
 		"insight/cycle-capacity": {
 			"width": 576,
-			"height": 463,
+			"height": 383,
 			"format": "webp"
 		},
 		"insight/cycle-retro": {
@@ -957,18 +1122,18 @@
 			"format": "webp"
 		},
 		"insight/estimate-calibration": {
-			"width": 752,
+			"width": 800,
 			"height": 314,
 			"format": "webp"
 		},
 		"insight/estimate-suggestion": {
-			"width": 404,
-			"height": 239,
+			"width": 405,
+			"height": 419,
 			"format": "webp"
 		},
 		"insight/my-brief": {
-			"width": 1104,
-			"height": 540,
+			"width": 1094,
+			"height": 1156,
 			"format": "webp"
 		},
 		"inspections/checklist-editor": {
@@ -1017,7 +1182,7 @@
 			"format": "webp"
 		},
 		"intake/form-presets": {
-			"width": 744,
+			"width": 792,
 			"height": 347,
 			"format": "webp"
 		},
@@ -1027,12 +1192,12 @@
 			"format": "webp"
 		},
 		"intake/intake-sources-email": {
-			"width": 744,
+			"width": 792,
 			"height": 625,
 			"format": "webp"
 		},
 		"intake/intake-sources-form": {
-			"width": 744,
+			"width": 792,
 			"height": 1148,
 			"format": "webp"
 		},
@@ -1043,12 +1208,12 @@
 		},
 		"intake/public-form-photos": {
 			"width": 390,
-			"height": 987,
+			"height": 1063,
 			"format": "webp"
 		},
 		"intake/public-request-form": {
 			"width": 640,
-			"height": 568,
+			"height": 628,
 			"format": "webp"
 		},
 		"intake/reporter-status": {
@@ -1057,61 +1222,66 @@
 			"format": "webp"
 		},
 		"integrations/a2a-toggle": {
-			"width": 718,
-			"height": 157,
+			"width": 766,
+			"height": 218,
 			"format": "webp"
 		},
 		"integrations/discord": {
-			"width": 734,
+			"width": 782,
 			"height": 870,
 			"format": "webp"
 		},
 		"integrations/generic-webhook": {
-			"width": 734,
+			"width": 782,
 			"height": 403,
 			"format": "webp"
 		},
 		"integrations/gitea": {
-			"width": 734,
-			"height": 561,
+			"width": 782,
+			"height": 562,
 			"format": "webp"
 		},
 		"integrations/github": {
-			"width": 734,
-			"height": 628,
+			"width": 782,
+			"height": 588,
 			"format": "webp"
 		},
 		"integrations/mattermost": {
-			"width": 734,
+			"width": 782,
 			"height": 870,
 			"format": "webp"
 		},
 		"integrations/overview": {
-			"width": 768,
+			"width": 1118,
 			"height": 724,
 			"format": "webp"
 		},
 		"integrations/slack": {
-			"width": 734,
+			"width": 782,
 			"height": 1082,
 			"format": "webp"
 		},
 		"integrations/slack-app": {
-			"width": 768,
-			"height": 1166,
+			"width": 1118,
+			"height": 1114,
 			"format": "webp"
 		},
 		"integrations/slack-app-link": {
-			"width": 768,
+			"width": 1118,
 			"height": 522,
 			"format": "webp"
 		},
 		"integrations/telegram": {
-			"width": 734,
+			"width": 782,
 			"height": 583,
 			"format": "webp"
 		},
 		"inventory/count": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/counts": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1121,7 +1291,22 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"inventory/documents": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/handling-units": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"inventory/item-stock": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/kanban": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1136,9 +1321,24 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"inventory/movements": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"inventory/new-document": {
+			"width": 512,
+			"height": 528,
+			"format": "webp"
+		},
 		"inventory/pick-phone": {
 			"width": 390,
 			"height": 844,
+			"format": "webp"
+		},
+		"inventory/picking": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"inventory/scan": {
@@ -1146,7 +1346,22 @@
 			"height": 844,
 			"format": "webp"
 		},
+		"inventory/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"inventory/stock": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/categories": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/change-request": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1157,6 +1372,36 @@
 			"format": "webp"
 		},
 		"items/item-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/list": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/method": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/new-change": {
+			"width": 512,
+			"height": 452,
+			"format": "webp"
+		},
+		"items/new-item": {
+			"width": 512,
+			"height": 666,
+			"format": "webp"
+		},
+		"items/revisions": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"items/settings": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1181,7 +1426,22 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"lots/recalls": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"lots/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"lots/trace": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/kpis": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1196,12 +1456,37 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"maintenance/oee": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"maintenance/orders": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
 		},
+		"maintenance/plans": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/raise-order": {
+			"width": 576,
+			"height": 660,
+			"format": "webp"
+		},
+		"maintenance/report-problem": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
 		"maintenance/tool-life": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"maintenance/tools": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1219,6 +1504,16 @@
 		"mcp/device-approve": {
 			"width": 470,
 			"height": 225,
+			"format": "webp"
+		},
+		"module-help/glossary": {
+			"width": 576,
+			"height": 664,
+			"format": "webp"
+		},
+		"module-help/intro-card": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"modules/module-detail": {
@@ -1293,7 +1588,7 @@
 		},
 		"pages/offline": {
 			"width": 393,
-			"height": 75,
+			"height": 78,
 			"format": "webp"
 		},
 		"pages/page-comments": {
@@ -1351,6 +1646,11 @@
 			"height": 844,
 			"format": "webp"
 		},
+		"people/contractors": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"people/directory": {
 			"width": 1440,
 			"height": 900,
@@ -1376,7 +1676,82 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"people/suggestions": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"people/weeks-approve": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"planning/expected-demand": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"planning/grid-week": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"planning/item": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"planning/planned-orders": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"planning/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"planning/worklist": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"printing/add-printer": {
+			"width": 512,
+			"height": 788,
+			"format": "webp"
+		},
+		"printing/designer": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"printing/labels": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"printing/pdf-layouts": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"printing/print-label": {
+			"width": 512,
+			"height": 314,
+			"format": "webp"
+		},
+		"printing/printers": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/ask-material": {
+			"width": 1024,
+			"height": 1180,
+			"format": "webp"
+		},
+		"production/batches": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1389,6 +1764,11 @@
 		"production/dashboard": {
 			"width": 1440,
 			"height": 900,
+			"format": "webp"
+		},
+		"production/enter-earlier-work": {
+			"width": 512,
+			"height": 534,
 			"format": "webp"
 		},
 		"production/floor": {
@@ -1406,9 +1786,24 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"production/instructions": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/material-requests": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"production/materials": {
 			"width": 1440,
 			"height": 900,
+			"format": "webp"
+		},
+		"production/new-order": {
+			"width": 512,
+			"height": 632,
 			"format": "webp"
 		},
 		"production/order-page": {
@@ -1431,7 +1826,17 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"production/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"production/step-order": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"production/time-analysis": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1443,7 +1848,22 @@
 		},
 		"project-updates/timeline": {
 			"width": 1128,
-			"height": 620,
+			"height": 662,
+			"format": "webp"
+		},
+		"purchasing/approve-alone": {
+			"width": 512,
+			"height": 328,
+			"format": "webp"
+		},
+		"purchasing/bill-with-credit": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/bills": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"purchasing/compare-quotes": {
@@ -1451,9 +1871,19 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"purchasing/credit-page": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"purchasing/dashboard": {
 			"width": 1440,
 			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/enter-credit": {
+			"width": 512,
+			"height": 300,
 			"format": "webp"
 		},
 		"purchasing/order-page": {
@@ -1466,12 +1896,42 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"purchasing/quotes": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/requests": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/returns": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"purchasing/supplier-page": {
 			"width": 1100,
 			"height": 1080,
 			"format": "webp"
 		},
 		"purchasing/supplier-prices": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"purchasing/supplier-quote-page": {
+			"width": 1100,
+			"height": 1080,
+			"format": "webp"
+		},
+		"purchasing/suppliers": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1491,12 +1951,142 @@
 			"height": 540,
 			"format": "webp"
 		},
+		"quality/actions": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/dashboard": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/documents": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/drawing-balloons": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/fmea": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/gauge": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"quality/gauge-study": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
 		},
+		"quality/gauges": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/import-gauges": {
+			"width": 512,
+			"height": 322,
+			"format": "webp"
+		},
+		"quality/inspection-plan": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/inspections": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"quality/issue": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/issues": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/lot-decision": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/new-issue": {
+			"width": 512,
+			"height": 868,
+			"format": "webp"
+		},
+		"quality/record-calibration": {
+			"width": 672,
+			"height": 560,
+			"format": "webp"
+		},
+		"quality/risks": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/spc": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"quality/suppliers": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"records/fields-tags": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"records/file-details": {
+			"width": 512,
+			"height": 506,
+			"format": "webp"
+		},
+		"records/file-library": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"records/file-preview": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"records/files": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"records/numbering": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"records/sites": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"records/units": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1591,6 +2181,16 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"sales/quotes": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"sales/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"scheduling/board": {
 			"width": 1440,
 			"height": 900,
@@ -1626,6 +2226,11 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"service/contracts": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"service/dispatch": {
 			"width": 1440,
 			"height": 900,
@@ -1651,12 +2256,127 @@
 			"height": 900,
 			"format": "webp"
 		},
+		"service/plans": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
 		"service/return": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
 		},
 		"service/unit": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/add-extension": {
+			"width": 448,
+			"height": 514,
+			"format": "webp"
+		},
+		"settings/add-group": {
+			"width": 448,
+			"height": 574,
+			"format": "webp"
+		},
+		"settings/approval-policies": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/automation": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/automation-canvas": {
+			"width": 1440,
+			"height": 1100,
+			"format": "webp"
+		},
+		"settings/automation-editor": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/backups": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/checklist": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/checklist-owner": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/company-documents": {
+			"width": 1440,
+			"height": 1160,
+			"format": "webp"
+		},
+		"settings/export-workspace": {
+			"width": 512,
+			"height": 304,
+			"format": "webp"
+		},
+		"settings/extensions": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/groups": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/new-approval-policy": {
+			"width": 512,
+			"height": 868,
+			"format": "webp"
+		},
+		"settings/oauth-apps": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/register-oauth-app": {
+			"width": 512,
+			"height": 452,
+			"format": "webp"
+		},
+		"settings/restore-check": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/role-matrix": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/roles": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/search": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/sign-in-security": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"settings/who-can": {
 			"width": 1440,
 			"height": 900,
 			"format": "webp"
@@ -1673,7 +2393,7 @@
 		},
 		"setup/item-import-check": {
 			"width": 576,
-			"height": 566,
+			"height": 684,
 			"format": "webp"
 		},
 		"setup/onboarding-workspace-kind": {
@@ -1696,9 +2416,19 @@
 			"height": 344,
 			"format": "webp"
 		},
+		"shared-devices/add-operator": {
+			"width": 512,
+			"height": 454,
+			"format": "webp"
+		},
 		"shared-devices/lock-screen": {
 			"width": 1180,
 			"height": 820,
+			"format": "webp"
+		},
+		"shared-devices/operators": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"shared-devices/person-bar": {
@@ -1721,49 +2451,59 @@
 			"height": 422,
 			"format": "webp"
 		},
+		"signatures/settings": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"signatures/sign-step": {
+			"width": 672,
+			"height": 822,
+			"format": "webp"
+		},
 		"tasks/assignee-picker": {
 			"width": 536,
 			"height": 372,
 			"format": "webp"
 		},
 		"tasks/automation-rule-editor": {
-			"width": 744,
+			"width": 792,
 			"height": 530,
 			"format": "webp"
 		},
 		"tasks/automation-rules": {
-			"width": 752,
-			"height": 617,
+			"width": 800,
+			"height": 555,
 			"format": "webp"
 		},
 		"tasks/automation-run-history": {
-			"width": 744,
+			"width": 792,
 			"height": 246,
 			"format": "webp"
 		},
 		"tasks/automations-approval-trigger": {
-			"width": 744,
+			"width": 792,
 			"height": 840,
 			"format": "webp"
 		},
 		"tasks/automations-create-task": {
-			"width": 744,
+			"width": 792,
 			"height": 742,
 			"format": "webp"
 		},
 		"tasks/automations-list-condition": {
-			"width": 744,
+			"width": 792,
 			"height": 768,
 			"format": "webp"
 		},
 		"tasks/automations-schedule-escalation": {
-			"width": 744,
+			"width": 792,
 			"height": 596,
 			"format": "webp"
 		},
 		"tasks/board-filter": {
 			"width": 248,
-			"height": 813,
+			"height": 818,
 			"format": "webp"
 		},
 		"tasks/board-view": {
@@ -1782,7 +2522,7 @@
 			"format": "webp"
 		},
 		"tasks/column-group-picker": {
-			"width": 806,
+			"width": 854,
 			"height": 416,
 			"format": "webp"
 		},
@@ -1798,7 +2538,7 @@
 		},
 		"tasks/custom-field-calendar": {
 			"width": 1128,
-			"height": 521,
+			"height": 760,
 			"format": "webp"
 		},
 		"tasks/custom-field-edit": {
@@ -1807,7 +2547,7 @@
 			"format": "webp"
 		},
 		"tasks/custom-field-formula": {
-			"width": 744,
+			"width": 792,
 			"height": 707,
 			"format": "webp"
 		},
@@ -1822,8 +2562,8 @@
 			"format": "webp"
 		},
 		"tasks/custom-fields": {
-			"width": 752,
-			"height": 326,
+			"width": 800,
+			"height": 576,
 			"format": "webp"
 		},
 		"tasks/description-history": {
@@ -1837,8 +2577,8 @@
 			"format": "webp"
 		},
 		"tasks/guest-access": {
-			"width": 752,
-			"height": 285,
+			"width": 800,
+			"height": 267,
 			"format": "webp"
 		},
 		"tasks/invite-guest": {
@@ -1857,8 +2597,8 @@
 			"format": "webp"
 		},
 		"tasks/project-features": {
-			"width": 752,
-			"height": 753,
+			"width": 800,
+			"height": 737,
 			"format": "webp"
 		},
 		"tasks/public-board": {
@@ -1868,21 +2608,21 @@
 		},
 		"tasks/publish-menu": {
 			"width": 424,
-			"height": 555,
+			"height": 651,
 			"format": "webp"
 		},
 		"tasks/publish-moderation": {
-			"width": 752,
+			"width": 800,
 			"height": 280,
 			"format": "webp"
 		},
 		"tasks/publish-participation": {
-			"width": 752,
+			"width": 800,
 			"height": 472,
 			"format": "webp"
 		},
 		"tasks/publish-status": {
-			"width": 752,
+			"width": 800,
 			"height": 270,
 			"format": "webp"
 		},
@@ -1897,12 +2637,12 @@
 			"format": "webp"
 		},
 		"tasks/restricted-access": {
-			"width": 752,
+			"width": 800,
 			"height": 432,
 			"format": "webp"
 		},
 		"tasks/scheduled-automations": {
-			"width": 752,
+			"width": 800,
 			"height": 467,
 			"format": "webp"
 		},
@@ -1912,13 +2652,13 @@
 			"format": "webp"
 		},
 		"tasks/task-templates": {
-			"width": 752,
+			"width": 800,
 			"height": 234,
 			"format": "webp"
 		},
 		"tasks/time-tracking-popover": {
 			"width": 292,
-			"height": 459,
+			"height": 560,
 			"format": "webp"
 		},
 		"tasks/use-template": {
@@ -1927,18 +2667,63 @@
 			"format": "webp"
 		},
 		"tasks/workflow-columns": {
-			"width": 752,
+			"width": 800,
 			"height": 416,
 			"format": "webp"
 		},
 		"tasks/workflow-integration-rules": {
-			"width": 752,
-			"height": 882,
+			"width": 800,
+			"height": 381,
 			"format": "webp"
 		},
 		"tasks/workspace-labels": {
-			"width": 752,
+			"width": 800,
 			"height": 416,
+			"format": "webp"
+		},
+		"templates/catalog-finance": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-manufacturing": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-marketing": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-people": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-product": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-sales": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-service": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-warehouse": {
+			"width": 1024,
+			"height": 680,
+			"format": "webp"
+		},
+		"templates/catalog-work": {
+			"width": 1024,
+			"height": 680,
 			"format": "webp"
 		},
 		"templates/examples-banner": {
@@ -1997,13 +2782,43 @@
 			"format": "webp"
 		},
 		"templates/workspace-ready": {
-			"width": 448,
+			"width": 512,
 			"height": 315,
 			"format": "webp"
 		},
 		"templates/workspace-starters": {
 			"width": 808,
 			"height": 850,
+			"format": "webp"
+		},
+		"training/assign": {
+			"width": 512,
+			"height": 526,
+			"format": "webp"
+		},
+		"training/course": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"training/courses": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"training/edit-quiz": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"training/learn-quiz": {
+			"width": 1440,
+			"height": 900,
+			"format": "webp"
+		},
+		"training/my-training": {
+			"width": 1440,
+			"height": 900,
 			"format": "webp"
 		},
 		"views/calendar-layout": {
@@ -2013,12 +2828,12 @@
 		},
 		"views/display-menu": {
 			"width": 344,
-			"height": 412,
+			"height": 382,
 			"format": "webp"
 		},
 		"views/filter-menu": {
 			"width": 248,
-			"height": 813,
+			"height": 818,
 			"format": "webp"
 		},
 		"views/gantt-date-cascade": {

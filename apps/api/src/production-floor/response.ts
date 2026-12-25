@@ -349,6 +349,17 @@ export const reportedSchema = z
   })
   .openapi("ReportedQuantity");
 
+export const earlierWorkSchema = z
+  .object({
+    timeEntryId: z.string(),
+    reportIds: z.array(z.string()),
+    status: z.enum(WORK_ORDER_OPERATION_STATUSES),
+    orderStatus: z.enum(WORK_ORDER_STATUSES),
+    goodQuantity: quantity,
+    scrappedQuantity: quantity,
+  })
+  .openapi("EarlierWork");
+
 export const reversedSchema = z
   .object({ id: z.string() })
   .openapi("ReversedQuantity");

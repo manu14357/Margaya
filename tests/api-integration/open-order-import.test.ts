@@ -99,6 +99,54 @@ describe("open sales order import", () => {
     expect(await db.select().from(salesOrderTable)).toHaveLength(2);
   });
 
+  it("refuses a unit the item is not sold in", async () => {
+    const s = await scene();
+    await db.insert(unitTable).values({
+      workspaceId: s.workspaceId,
+      code: "BOX",
+      name: "Box",
+      dimension: "count",
+    });
+    const header = "order,customer,item,quantity,unit";
+    const box = await s.send(
+      s.owner,
+      lines(header, "1,Northwind,BOLT,5,BOX", "2,Northwind,BOLT,5,ZZ"),
+      true,
+    );
+    expect(
+      box.json.problems.map((row: Json) => [row.row, row.column, row.message]),
+    ).toEqual([
+      [2, "unit", "BOLT is kept in EA, not in BOX"],
+      [3, "unit", '"ZZ" was not found'],
+    ]);
+    const each = await s.send(s.owner, lines(header, "1,Northwind,BOLT,5,ea"));
+    expect(each.json.created, each.text).toBe(1);
+
+    const [boxUnit] = await db
+      .select({ id: unitTable.id })
+      .from(unitTable)
+      .where(eq(unitTable.code, "BOX"));
+    const itemId = await s.item("NUT");
+    for (const [path, body] of [
+      ["orders", { quantity: "5" }],
+      ["quotes", { breaks: [{ quantity: "5" }] }],
+    ] as const) {
+      const res = await s.request(
+        s.owner,
+        "POST",
+        `/sales/${s.workspaceId}/${path}`,
+        {
+          customerId: s.customerId,
+          lines: [{ itemId, unitId: boxUnit?.id, ...body }],
+        },
+      );
+      expect([res.status, res.text]).toEqual([
+        400,
+        "unitId: NUT is sold in EA",
+      ]);
+    }
+  });
+
   it("refuses rows that disagree, unknown names, and what the order form refuses", async () => {
     const s = await scene();
     const bad = await s.send(

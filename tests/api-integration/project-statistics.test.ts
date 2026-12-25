@@ -11,6 +11,7 @@ import {
 type Statistics = {
   completionPercentage: number;
   totalTasks: number;
+  hasStarted: boolean;
   dueDate: string | null;
 };
 
@@ -82,6 +83,31 @@ describe("API integration: group-based project statistics", () => {
     expect(await statistics(workspace.id, user)).toMatchObject({
       totalTasks: 5,
       completionPercentage: 50,
+    });
+  });
+
+  it("says whether work has begun, apart from the percentage", async () => {
+    const { user, workspace } = await createWorkspaceMember();
+    const { project } = await createProjectFixture({
+      workspaceId: workspace.id,
+    });
+    expect(await statistics(workspace.id, user)).toMatchObject({
+      hasStarted: false,
+    });
+    await seedTasks(project.id, [{ status: "to-do" }]);
+    expect(await statistics(workspace.id, user)).toMatchObject({
+      completionPercentage: 0,
+      hasStarted: false,
+    });
+    await db.insert(schema.taskTable).values({
+      projectId: project.id,
+      title: "Begun",
+      status: "in-progress",
+      number: 2,
+    });
+    expect(await statistics(workspace.id, user)).toMatchObject({
+      completionPercentage: 0,
+      hasStarted: true,
     });
   });
 

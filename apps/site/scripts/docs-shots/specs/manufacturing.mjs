@@ -82,7 +82,11 @@ async function ensureManufacturing() {
   const known = await find("Bearing block assembly");
   if (known) {
     const issues = (await press.get(`/quality/workspace/${id}/issues`)).issues;
-    return { assembly: known.id, issue: issues[0].id };
+    // Other sections add newer issues, so look for this one.
+    const issue = issues.find(
+      (entry) => entry.task?.title === "Bearing seat out of tolerance",
+    );
+    return { assembly: known.id, issue: issue.id };
   }
 
   const item = (name, extra) =>

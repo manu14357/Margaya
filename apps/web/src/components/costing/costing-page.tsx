@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
 import { ViewTabs } from "@/components/common/view-tabs";
+import { HeaderAction } from "@/components/maintenance/maintenance-common";
 import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
-import { Button } from "@/components/ui/button";
 import { AppGate } from "@/components/workspace-apps/app-gate";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { BillingTab } from "./billing-tab";
@@ -134,11 +134,7 @@ function CostingScreen({
         {current === "billing" && <BillingTab workspaceId={workspaceId} />}
         {current === "settings" && (
           <div className="mx-auto w-full max-w-3xl p-4 sm:p-6">
-            <CostingSettingsSection
-              workspaceId={workspaceId}
-              canManage
-              showTitle={false}
-            />
+            <CostingSettingsSection workspaceId={workspaceId} canManage />
           </div>
         )}
       </>
@@ -151,18 +147,11 @@ function CostingScreen({
         title={t("costing:title")}
         actions={
           action ? (
-            <Button
-              variant="outline"
-              size="xs"
-              className="gap-1"
-              aria-label={action.label}
-              title={action.label}
-              data-tip="page.primary"
+            <HeaderAction
+              icon={Plus}
+              label={action.label}
               onClick={action.open}
-            >
-              <Plus className="size-3" aria-hidden />
-              <span className="max-sm:sr-only">{action.label}</span>
-            </Button>
+            />
           ) : undefined
         }
       />
@@ -184,7 +173,9 @@ function CostingScreen({
           }))}
         />
       )}
+      {/* Keyed, so another tab starts at its top. */}
       <div
+        key={current}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
         data-slot="costing-content"
       >

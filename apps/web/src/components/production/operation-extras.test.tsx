@@ -7,8 +7,9 @@ import {
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Menu, MenuPopup } from "@/components/ui/menu";
 import type { FloorOperation } from "@/fetchers/production/floor";
-import { OperationExtrasPanel } from "./operation-extras";
+import { OperationExtrasPanel, SendOutsideMenuItem } from "./operation-extras";
 
 // What else applies at an operation: everything the person may do at their
 // own computer, and on a shared device only what its routes allow.
@@ -193,5 +194,44 @@ describe("the extras of an operation", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     press("request.open");
     expect(note().value).toBe("");
+  });
+});
+
+describe("the operation's menu on the work order", () => {
+  const menu = (status = "ready") => {
+    const onSend = vi.fn();
+    render(
+      <Menu open>
+        <MenuPopup>
+          <SendOutsideMenuItem
+            workspaceId="w1"
+            operation={{ id: "op1", status }}
+            onSend={onSend}
+          />
+        </MenuPopup>
+      </Menu>,
+    );
+    const item = screen.queryByRole("menuitem", {
+      name: "production:extras.outside.send",
+    });
+    return { item, onSend };
+  };
+  const { outside } = extras;
+  afterEach(() => {
+    extras.outside = outside;
+  });
+
+  it("sends outside work that nobody has yet", () => {
+    expect(menu().item).toBeNull();
+    cleanup();
+    extras.outside = { ...outside, status: "cancelled" };
+    const { item, onSend } = menu();
+    if (item) fireEvent.click(item);
+    expect(onSend).toHaveBeenCalled();
+    cleanup();
+    expect(menu("done").item).toBeNull();
+    m.onDevice = true;
+    cleanup();
+    expect(menu().item).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getWorkspaceDeletion } from "@/fetchers/workspace/workspace-deletion";
+import { workspaceWideRead } from "@/lib/workspace-wide-read";
 
 export const workspaceDeletionQueryKey = (workspaceId: string) =>
   ["workspace-deletion", workspaceId] as const;
@@ -8,7 +9,13 @@ export const workspaceDeletionQueryKey = (workspaceId: string) =>
 function useWorkspaceDeletion(workspaceId: string | undefined) {
   return useQuery({
     queryKey: workspaceDeletionQueryKey(workspaceId ?? ""),
-    queryFn: () => getWorkspaceDeletion(workspaceId ?? ""),
+    queryFn: ({ client }) =>
+      workspaceWideRead(
+        client,
+        workspaceId ?? "",
+        () => getWorkspaceDeletion(workspaceId ?? ""),
+        null,
+      ),
     enabled: !!workspaceId,
     staleTime: 60_000,
   });

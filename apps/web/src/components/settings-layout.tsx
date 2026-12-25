@@ -42,7 +42,8 @@ type SettingsPageProps = {
    * The one width rule of settings: "narrow" (the default) keeps forms at a
    * readable measure; "wide" is for pages built around data (tables, lists,
    * logs, editors), which use the room a large window has. Section and row
-   * descriptions keep the narrow measure on both.
+   * descriptions keep the narrow measure on both. Both start at the same
+   * left edge, so going from page to page the heading stays where it is.
    */
   width?: "narrow" | "wide";
   children?: ReactNode;
@@ -66,18 +67,21 @@ export function SettingsPage({
     <>
       {tabTitle && <PageTitle title={tabTitle} />}
       <div
-        className={cn(
-          "mx-auto w-full px-4 pt-4 pb-12 md:px-6 md:pt-6",
-          width === "wide" ? "max-w-6xl" : "max-w-3xl",
-        )}
+        className="mx-auto w-full max-w-6xl px-4 pt-4 pb-12 md:px-6 md:pt-6"
         data-slot="settings-page"
         data-width={width}
       >
-        {eyebrow && <div className="mb-3">{eyebrow}</div>}
-        <PageHeader title={title} description={description} actions={actions} />
-        <div className={cn("flex flex-col gap-8", className)}>
-          {notice}
-          {children}
+        <div className={cn(width === "narrow" && "max-w-3xl")}>
+          {eyebrow && <div className="mb-3">{eyebrow}</div>}
+          <PageHeader
+            title={title}
+            description={description}
+            actions={actions}
+          />
+          <div className={cn("flex flex-col gap-8", className)}>
+            {notice}
+            {children}
+          </div>
         </div>
       </div>
     </>

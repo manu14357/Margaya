@@ -4,6 +4,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import Layout from "@/components/common/layout";
+import {
+  PageActionsOutlet,
+  PageActionsProvider,
+} from "@/components/common/page-actions";
 import { ViewTabs } from "@/components/common/view-tabs";
 import { ModuleIntroCard } from "@/components/module-help/module-intro-card";
 import PageTitle from "@/components/page-title";
@@ -57,13 +61,15 @@ export default function QualityPage({
   return (
     <AppGate workspaceId={workspaceId} appKey="quality">
       <PageTitle title={t("quality:title")} />
-      <QualityFrame
-        workspaceId={workspaceId}
-        tab={tab}
-        containment={containment}
-        chart={chart}
-        search={search}
-      />
+      <PageActionsProvider>
+        <QualityFrame
+          workspaceId={workspaceId}
+          tab={tab}
+          containment={containment}
+          chart={chart}
+          search={search}
+        />
+      </PageActionsProvider>
     </AppGate>
   );
 }
@@ -223,7 +229,15 @@ function QualityFrame({
 
   return (
     <Layout>
-      <Layout.TopBar title={t("quality:title")} actions={action} />
+      <Layout.TopBar
+        title={t("quality:title")}
+        actions={
+          <>
+            {action}
+            <PageActionsOutlet />
+          </>
+        }
+      />
       {!isCheckingPermissions && visible.length > 0 && current && (
         <ViewTabs
           label={t("quality:title")}
@@ -242,7 +256,9 @@ function QualityFrame({
           }))}
         />
       )}
+      {/* Keyed, so another tab starts at its top. */}
       <div
+        key={current}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
         data-slot="quality-content"
       >

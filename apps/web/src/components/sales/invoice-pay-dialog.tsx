@@ -39,7 +39,11 @@ export function InvoicePayDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={t("sales:invoices.pay.title", { number: invoice.number })}
-      description={t("sales:invoices.pay.description")}
+      description={
+        invoice.kind === "credit_note"
+          ? t("sales:invoices.pay.creditDescription")
+          : t("sales:invoices.pay.description")
+      }
       submitLabel={t("sales:invoices.actions.pay")}
       pending={pay.isPending}
       error={error}

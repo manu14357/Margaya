@@ -6,6 +6,7 @@ import { TopBarBack } from "@/components/common/header/top-bar-back";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
+import { CollapsibleProperties } from "@/components/record-page/collapsible-properties";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -97,7 +98,8 @@ function StudyContent({
       }
     />
   );
-  if (study.data) {
+  const status = study.error instanceof HttpError ? study.error.status : 0;
+  if (study.data && status !== 404) {
     return (
       <StudyView
         workspaceId={workspaceId}
@@ -107,7 +109,6 @@ function StudyContent({
       />
     );
   }
-  const status = study.error instanceof HttpError ? study.error.status : 0;
   return (
     <>
       <PageTitle title={t("quality:msa.title")} />
@@ -333,47 +334,49 @@ function StudyView({
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
             <aside className="min-w-0 lg:sticky lg:top-0 lg:order-2">
-              <PropertyPanel title={t("quality:msa.properties")}>
-                <PropertyRow label={t("quality:msa.methodLabel")}>
-                  {t(METHOD_KEYS[study.method].label)}
-                </PropertyRow>
-                <PropertyRow label={t("quality:msa.studiedOn")}>
-                  {shortDate(`${study.studiedOn}T00:00:00`, i18n.language)}
-                </PropertyRow>
-                <PropertyRow label={t("quality:msa.operators")}>
-                  <span className="break-words">
-                    {study.operators.join(", ")}
-                  </span>
-                </PropertyRow>
-                <PropertyRow label={t("quality:msa.size")}>
-                  {t("quality:msa.sizeValue", {
-                    operators: study.operators.length,
-                    parts: study.partCount,
-                    trials: study.trialCount,
-                  })}
-                </PropertyRow>
-                <PropertyRow label={t("quality:msa.unit")}>
-                  {study.unit ?? "–"}
-                </PropertyRow>
-                <PropertyRow label={t("quality:msa.tolerance")}>
-                  {study.tolerance === null
-                    ? "–"
-                    : `${formatNumber(study.tolerance, { maximumFractionDigits: 6 })}${study.unit ? ` ${study.unit}` : ""}`}
-                </PropertyRow>
-              </PropertyPanel>
-              {study.note && (
-                <p className="mt-3 whitespace-pre-wrap break-words rounded-lg border border-border bg-card px-3 py-2.5 text-sm">
-                  {study.note}
-                </p>
-              )}
-              {study.updatedBy && (
-                <p className="mt-2 text-muted-foreground text-xs">
-                  {t("quality:msa.updatedBy", {
-                    when: shortDate(study.updatedAt, i18n.language),
-                    name: study.updatedBy.name,
-                  })}
-                </p>
-              )}
+              <CollapsibleProperties>
+                <PropertyPanel title={t("quality:msa.properties")}>
+                  <PropertyRow label={t("quality:msa.methodLabel")}>
+                    {t(METHOD_KEYS[study.method].label)}
+                  </PropertyRow>
+                  <PropertyRow label={t("quality:msa.studiedOn")}>
+                    {shortDate(`${study.studiedOn}T00:00:00`, i18n.language)}
+                  </PropertyRow>
+                  <PropertyRow label={t("quality:msa.operators")}>
+                    <span className="break-words">
+                      {study.operators.join(", ")}
+                    </span>
+                  </PropertyRow>
+                  <PropertyRow label={t("quality:msa.size")}>
+                    {t("quality:msa.sizeValue", {
+                      operators: study.operators.length,
+                      parts: study.partCount,
+                      trials: study.trialCount,
+                    })}
+                  </PropertyRow>
+                  <PropertyRow label={t("quality:msa.unit")}>
+                    {study.unit ?? "–"}
+                  </PropertyRow>
+                  <PropertyRow label={t("quality:msa.tolerance")}>
+                    {study.tolerance === null
+                      ? "–"
+                      : `${formatNumber(study.tolerance, { maximumFractionDigits: 6 })}${study.unit ? ` ${study.unit}` : ""}`}
+                  </PropertyRow>
+                </PropertyPanel>
+                {study.note && (
+                  <p className="mt-3 whitespace-pre-wrap break-words rounded-lg border border-border bg-card px-3 py-2.5 text-sm">
+                    {study.note}
+                  </p>
+                )}
+                {study.updatedBy && (
+                  <p className="mt-2 text-muted-foreground text-xs">
+                    {t("quality:msa.updatedBy", {
+                      when: shortDate(study.updatedAt, i18n.language),
+                      name: study.updatedBy.name,
+                    })}
+                  </p>
+                )}
+              </CollapsibleProperties>
             </aside>
 
             <div className="flex min-w-0 flex-col gap-8 lg:order-1">

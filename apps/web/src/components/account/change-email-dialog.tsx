@@ -218,7 +218,6 @@ export function ChangeEmailDialog({
                 autoFocus
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                maxLength={6}
                 onChange={(event) =>
                   setCurrentCode(
                     event.target.value.replace(/\D/g, "").slice(0, 6),
@@ -252,7 +251,6 @@ export function ChangeEmailDialog({
                 autoFocus
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                maxLength={6}
                 onChange={(event) =>
                   setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
                 }

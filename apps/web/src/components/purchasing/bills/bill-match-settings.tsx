@@ -16,6 +16,7 @@ import { useSaveFinanceSettings } from "@/hooks/mutations/finance/use-bill-mutat
 import { useFinanceSettings } from "@/hooks/queries/finance/use-bills";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
+import { trimZeros } from "../quote-ui";
 import { SavedInput } from "../settings-tab";
 
 const PERCENT = /^\d{1,3}(\.\d{1,3})?$/;
@@ -45,7 +46,7 @@ export function BillMatchSettings({ workspaceId }: { workspaceId: string }) {
     label: string,
     hint: string,
   ) => {
-    const value = settings.data?.[key] ?? "0";
+    const value = trimZeros(settings.data?.[key] ?? "0");
     return (
       <SettingsRow
         label={label}

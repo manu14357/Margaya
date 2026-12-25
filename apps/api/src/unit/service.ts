@@ -1,6 +1,8 @@
 import {
   decimalPlaces,
   EACH_UNIT_CODE,
+  fitsQuantityColumn,
+  isDecimalString,
   isStandardUnitActive,
   roundDecimal,
   STANDARD_UNITS,
@@ -421,6 +423,27 @@ export async function deleteConversion(
     .where(eq(unitConversionTable.id, conversion.id));
   await unitsChanged(conversion.workspaceId, userId);
   return { id: conversion.id, deleted: true as const };
+}
+
+/**
+ * For apps: a number past what the database holds is named as such, before
+ * the checks that only know "not a number".
+ */
+export function assertNotTooLarge(value: string, field = "quantity") {
+  if (isDecimalString(value) && !fitsQuantityColumn(value)) {
+    throw new HTTPException(400, { message: `${field}: too large` });
+  }
+}
+
+/** The same check for an item loaded with its unit. */
+export function assertQuantityFitsItem(
+  quantity: string,
+  item: { unitCode: string; unitDecimals: number },
+) {
+  assertQuantityFitsUnit(quantity, {
+    code: item.unitCode,
+    decimals: item.unitDecimals,
+  });
 }
 
 /**

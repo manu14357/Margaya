@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/cn";
+import { projectKeyInput } from "@/lib/generate-project-id";
 import type {
   CreateSource,
   SetupErrors,
@@ -271,7 +272,7 @@ export function ProjectSetupFields({
                 value={values.key}
                 onChange={(event) =>
                   onChange({
-                    key: event.target.value.toUpperCase(),
+                    key: projectKeyInput(event.target.value).toUpperCase(),
                     keyEdited: true,
                   })
                 }

@@ -26,16 +26,21 @@ function useStore(workspaceId: string) {
 export function useStartReading(workspaceId: string) {
   const store = useStore(workspaceId);
   return useMutation({
+    // Offline it says so at once, instead of waiting for the connection.
+    networkMode: "always",
     mutationFn: async (
-      input:
-        | { kind: DocumentReadingKind; file: File }
-        | { kind: DocumentReadingKind; fileId: string },
+      input: {
+        kind: DocumentReadingKind;
+        /** Once the file is with the server and its reading starts. */
+        onStarted?: (readingId: string) => void;
+      } & ({ file: File } | { fileId: string }),
     ) => {
       const started =
         "file" in input
           ? await uploadDocument(workspaceId, input)
           : await readingFromFile(workspaceId, input);
       store(started);
+      input.onStarted?.(started.id);
       // A failed reading keeps the file: the review page offers to read
       // it again, so the error goes along instead of being thrown.
       try {
@@ -52,6 +57,7 @@ export function useStartReading(workspaceId: string) {
 export function useReadDocument(workspaceId: string, readingId: string) {
   const store = useStore(workspaceId);
   return useMutation({
+    networkMode: "always",
     mutationFn: () => readDocument(workspaceId, readingId),
     onSuccess: store,
   });

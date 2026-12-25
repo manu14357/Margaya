@@ -18,7 +18,8 @@ import type { DrawingRow } from "./types";
 
 /** Fine print has to stay readable; providers scale larger pictures down. */
 const PICTURE_SIDE = 2000;
-const MAX_CALLOUTS = 150;
+/** Room for as many callouts as a drawing holds balloons. */
+const MAX_ANSWER_TOKENS = 20_000;
 
 const INSTRUCTIONS = `
 You copy out the inspection callouts of one engineering drawing.
@@ -34,21 +35,31 @@ Rules:
 `;
 
 const share = z.number().min(0).max(1);
-const answerSchema = z.object({
-  callouts: z
-    .array(
-      z.object({
-        text: z.string().max(300),
-        kind: z.enum(["dimension", "note"]),
-        x: share,
-        y: share,
-        width: share,
-        height: share,
-        confidence: share,
-      }),
-    )
-    .max(MAX_CALLOUTS),
+const calloutSchema = z.object({
+  text: z.string().max(300),
+  kind: z.enum(["dimension", "note"]),
+  x: share,
+  y: share,
+  width: share,
+  height: share,
+  confidence: share,
 });
+const answerSchema = z.object({ callouts: z.array(calloutSchema) });
+
+/**
+ * The callouts of an answer. One that is written wrong is left out alone:
+ * a full sheet has many, and the rest is still worth looking at. Null when
+ * nothing of the answer can be used.
+ */
+export function readCallouts(value: unknown) {
+  const list = z.object({ callouts: z.array(z.unknown()) }).safeParse(value);
+  if (!list.success) return null;
+  const good = list.data.callouts.flatMap((entry) => {
+    const callout = calloutSchema.safeParse(entry);
+    return callout.success ? [callout.data] : [];
+  });
+  return good.length === 0 && list.data.callouts.length > 0 ? null : good;
+}
 
 const WHOLE: PageBox = { x: 0, y: 0, width: 1, height: 1 };
 
@@ -113,17 +124,17 @@ export async function proposeFromAi(
       },
     ],
     jsonSchema: modelJsonSchema(answerSchema),
-    maxTokens: 8_192,
+    maxTokens: MAX_ANSWER_TOKENS,
     effort: "low",
   });
-  const answer = answerSchema.safeParse(value);
-  if (!answer.success) {
+  const callouts = readCallouts(value);
+  if (!callouts) {
     throw new AiError(
       "AI_PROVIDER_ERROR",
       "The AI model did not answer in the expected format",
     );
   }
-  const proposals = answer.data.callouts.flatMap((found): Proposal[] => {
+  const proposals = callouts.flatMap((found): Proposal[] => {
     if (!found.text.trim() || found.width === 0 || found.height === 0) {
       return [];
     }

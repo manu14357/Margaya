@@ -14,16 +14,19 @@ import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Confirms rejecting a claim or voiding an approved one, with an optional
- * note the claimant sees.
+ * note the claimant sees; or approving one's own, when nobody else may.
  */
 export function ExpenseDecisionDialog({
   decision,
+  own = false,
   description,
   pending,
   onConfirm,
   onClose,
 }: {
-  decision: "reject" | "void" | null;
+  decision: "approve" | "reject" | "void" | null;
+  /** The person's own claim, which nobody else may decide. */
+  own?: boolean;
   description: string;
   pending: boolean;
   onConfirm: (note: string) => void;
@@ -52,14 +55,20 @@ export function ExpenseDecisionDialog({
         <form onSubmit={submit} className="contents">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {decision === "void"
-                ? t("costing:expenses.voidTitle", { description })
-                : t("costing:expenses.rejectTitle", { description })}
+              {decision === "approve"
+                ? t("costing:expenses.approveOwnTitle")
+                : decision === "void"
+                  ? t("costing:expenses.voidTitle", { description })
+                  : t("costing:expenses.rejectTitle", { description })}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {decision === "void"
-                ? t("costing:expenses.voidDescription")
-                : t("costing:expenses.rejectDescription")}
+              {decision === "approve"
+                ? t("costing:expenses.approveOwnDescription")
+                : decision === "void"
+                  ? own
+                    ? t("costing:expenses.voidOwnDescription")
+                    : t("costing:expenses.voidDescription")
+                  : t("costing:expenses.rejectDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-1.5 px-6 pb-2">
@@ -84,12 +93,14 @@ export function ExpenseDecisionDialog({
             <Button
               type="submit"
               size="sm"
-              variant="destructive"
+              variant={decision === "approve" ? "default" : "destructive"}
               loading={pending}
             >
-              {decision === "void"
-                ? t("costing:expenses.void")
-                : t("costing:expenses.reject")}
+              {decision === "approve"
+                ? t("costing:expenses.approve")
+                : decision === "void"
+                  ? t("costing:expenses.void")
+                  : t("costing:expenses.reject")}
             </Button>
           </AlertDialogFooter>
         </form>

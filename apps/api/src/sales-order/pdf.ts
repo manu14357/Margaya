@@ -250,7 +250,7 @@ export function confirmationSpec(input: {
     const taxed =
       hasTaxCodes(totals.taxes) || compareDecimal(order.taxPercent, "0", 3) > 0;
     blocks.push({
-      type: "keyValue",
+      type: "totals",
       rows: [
         ...(taxed
           ? [
@@ -279,7 +279,6 @@ export function confirmationSpec(input: {
           value: amount(totals.total),
         },
       ],
-      columns: 1,
     });
   }
   for (const [label, value] of [

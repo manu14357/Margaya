@@ -37,6 +37,23 @@ export const taskDescriptionVersionListSchema = z.array(
   taskDescriptionVersionSchema,
 );
 
+export const descriptionConflictSchema = z
+  .object({
+    code: z.literal("DESCRIPTION_CHANGED"),
+    message: z.string(),
+    description: z
+      .string()
+      .openapi({ description: "The description as it is stored now." }),
+    changedBy: z
+      .object({ id: z.string(), name: z.string() })
+      .nullable()
+      .openapi({
+        description: "Who saved it; null when that isn't known.",
+      }),
+    changedAt: z.iso.datetime().nullable(),
+  })
+  .openapi("TaskDescriptionConflict");
+
 export const taskDescriptionVersionDetailSchema = z
   .object({
     ...versionShape,

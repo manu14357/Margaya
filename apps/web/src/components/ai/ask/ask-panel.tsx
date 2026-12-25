@@ -68,12 +68,20 @@ import {
   historyOf,
   useAskBuild,
 } from "./ask-build";
+import {
+  type AskExtra,
+  clearAllBuilds,
+  forgetOtherBuilds,
+  readBuild,
+  writeBuild,
+} from "./ask-build-store";
 import { answerAsMarkdown } from "./ask-citations";
 import type { AskSlashCommand } from "./ask-commands";
 import {
   AskComposer,
   type AskComposerPayload,
   type AskMode,
+  MAX_CONTEXT,
 } from "./ask-composer";
 import {
   type AskConversation,
@@ -88,6 +96,7 @@ import "./ask-panel.css";
 import { AskSaveDialog } from "./ask-save-dialog";
 import { useAskPanel } from "./ask-store";
 import { AskAvatar, AskTurnView, sourceMap } from "./ask-turn";
+import { useAskAvailability } from "./use-ask-availability";
 import type { AskConversationSummary } from "./use-ask-history";
 import { useAskHistory } from "./use-ask-history";
 import {
@@ -95,6 +104,7 @@ import {
   type AskStreamer,
   useAskSession,
 } from "./use-ask-session";
+import { openItemOf, useOpenItem, withOpenItem } from "./use-open-item";
 import { useVoiceMode } from "./use-voice-mode";
 
 // Suggestions on an empty conversation; a project gets project questions.
@@ -116,10 +126,6 @@ const PROJECT_SUGGESTIONS = [
   "ai:ask.examples.cycleBlockers",
   "ai:ask.examples.chart",
 ] as const;
-
-type Extra =
-  | { key: string; after: number; kind: "build"; index: number }
-  | { key: string; after: number; kind: "agent"; runId: string };
 
 type SaveRequest = { title: string; content: string };
 
@@ -196,10 +202,12 @@ export default function AskPanel() {
   const history = useAskHistory({
     userId: user?.id,
     workspaceId,
-    server: features?.storeConversations === true,
+    // Without AI there is no history to ask the server for.
+    server: available && features?.storeConversations === true,
   });
   const { clearAll } = history;
   const build = useAskBuild({ workspaceId, projectId });
+  const { reset: resetBuild, load: loadBuild } = build;
   const { data: projects } = useGetProjects({
     workspaceId: visible ? (workspaceId ?? "") : "",
   });
@@ -208,6 +216,26 @@ export default function AskPanel() {
   const startRun = useStartAgentRun();
   const { canCreatePages, canCreateTasks } = useWorkspacePermission();
   const project = projects?.find((item) => item.id === projectId);
+  const returnTo = useAskPanel((state) => state.returnTo);
+  // The full page covers what it was opened from.
+  const openPath = fullPage ? (returnTo ?? "") : pathname;
+  const { projectId: readableProjectId } = useAskAvailability(
+    openItemOf(openPath)?.projectId ?? null,
+  );
+  const openItem = useOpenItem({
+    path: openPath,
+    readableProjectId,
+    scopeProjectId: projectId,
+    projects: projects ?? [],
+  });
+  /** What was picked with "@", plus what is open on screen. */
+  const alongWith = (picked: readonly AskContextItem[]) =>
+    withOpenItem(picked, openItem.item, MAX_CONTEXT);
+  const removeOpenItem = () => {
+    // The project's chip and the chat's scope are one thing to the reader.
+    if (openItem.item?.kind === "project") setProjectId(null);
+    openItem.dismiss();
+  };
   const [draft, setDraft] = useState("");
   const [view, setView] = useState<"chat" | "history">("chat");
   const [expanded, setExpanded] = useState(false);
@@ -215,7 +243,7 @@ export default function AskPanel() {
   const [mode, setMode] = useState<AskMode>("ask");
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
-  const [extras, setExtras] = useState<Extra[]>([]);
+  const [extras, setExtras] = useState<AskExtra[]>([]);
   const [saveRequest, setSaveRequest] = useState<SaveRequest | null>(null);
   const [taskFrom, setTaskFrom] = useState<string | null>(null);
   const titleId = useId();
@@ -224,7 +252,20 @@ export default function AskPanel() {
   // The saved form of the conversation as last loaded or saved, so a restore
   // does not count as a change and only real changes are written.
   const savedRef = useRef("");
+  // The first question when it was last saved: an unnamed conversation is
+  // called after it, so editing that question renames it too.
+  const namedAfterRef = useRef("");
   const createdAtRef = useRef(0);
+  // The chat on screen: where it is saved and how many turns were, so a
+  // second tab that went on with it is noticed. Another chat, another object.
+  const chatRef = useRef<{
+    id: string | null;
+    saved: number;
+    deleted: boolean;
+    saving: Promise<void>;
+  }>({ id: null, saved: 0, deleted: false, saving: Promise.resolve() });
+  // Where the chat on screen was started, until another one is opened.
+  const askedInRef = useRef<string | null>(null);
 
   const modes = useMemo<AskMode[]>(
     () =>
@@ -253,82 +294,183 @@ export default function AskPanel() {
   const restore = useCallback(
     (conversation: AskConversation | null) => {
       setExtras([]);
+      askedInRef.current = null;
+      chatRef.current = {
+        id: conversation?.id ?? null,
+        saved: conversation?.turns.length ?? 0,
+        deleted: false,
+        saving: Promise.resolve(),
+      };
+      // Never carried into another conversation or workspace.
+      resetBuild();
       if (conversation) {
         load(conversation.turns);
         savedRef.current = JSON.stringify(conversation.turns);
+        namedAfterRef.current = conversation.turns[0]?.question ?? "";
         createdAtRef.current = conversation.createdAt;
         setConversationId(conversation.id);
       } else {
         clear();
         savedRef.current = "";
+        namedAfterRef.current = "";
         createdAtRef.current = 0;
         setConversationId(null);
       }
     },
-    [load, clear],
+    [load, clear, resetBuild],
   );
+
+  const userId = user?.id;
+  /** What this tab still had open in the conversation, after a reload. */
+  const restoreBuild = (id: string | null) => {
+    if (userId) forgetOtherBuilds(userId);
+    const kept = readBuild(userId, workspaceId);
+    if (!kept || kept.conversationId !== id) return;
+    buildKeptRef.current = true;
+    loadBuild(kept.turns);
+    setExtras(kept.extras);
+  };
 
   // A conversation belongs to one person and workspace: on a switch (and on
   // first load) pick up where that workspace's conversation left off.
   const restoredKey = useRef<string | null | undefined>(undefined);
+  // Set once the kept Build turns are back: nothing is written before.
+  const buildKeyRef = useRef<string | null>(null);
+  // Something is kept, so an empty chat has to clear it.
+  const buildKeptRef = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: restore on switch only
   useEffect(() => {
     if (restoredKey.current === history.loadedKey) return;
     restoredKey.current = history.loadedKey;
+    // Asked before the history arrived: loading it must not wipe the chat.
+    const askedHere = () => askedInRef.current === `${userId}:${workspaceId}`;
+    if (askedHere()) {
+      buildKeyRef.current = history.loadedKey;
+      return;
+    }
     const id = history.currentId;
     if (history.mode === "local" || !id) {
-      restore(id ? history.find(id) : null);
+      const local = id ? history.find(id) : null;
+      restore(local);
+      restoreBuild(local?.id ?? null);
+      buildKeyRef.current = history.loadedKey;
       return;
     }
     let cancelled = false;
     void history.open(id).then((conversation) => {
-      if (!cancelled) restore(conversation);
+      if (cancelled) return;
+      if (!askedHere()) {
+        restore(conversation);
+        restoreBuild(conversation?.id ?? null);
+      }
+      buildKeyRef.current = history.loadedKey;
     });
     return () => {
       cancelled = true;
     };
   }, [history.loadedKey]);
 
+  const busyNow = session.streaming || build.busy;
+  useEffect(() => {
+    if (busyNow) askedInRef.current = `${userId}:${workspaceId}`;
+  }, [busyNow, userId, workspaceId]);
+
   // A question sent with the open request (palette "Ask AI: …").
   const handledRequest = useRef<number | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one ask per request, with what is open then
   useEffect(() => {
     if (!open || !request || request.id === handledRequest.current) return;
     handledRequest.current = request.id;
     setView("chat");
-    void ask(request.question);
+    void ask(request.question, { context: alongWith([]) });
   }, [open, request, ask]);
 
-  // Save settled conversations; streaming text is saved once it settles.
+  // Save settled conversations; streaming text is saved once it settles. A
+  // new question is saved as soon as it is asked, so a reload in the middle
+  // of its answer keeps it, ready to ask again.
+  const askedRef = useRef<number | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: save on turn changes only
   useEffect(() => {
-    if (!history.enabled || session.streaming) return;
-    if (session.turns.length === 0) return;
+    if (!history.enabled || session.turns.length === 0) return;
+    if (session.streaming) {
+      const asked = session.turns.at(-1);
+      if (!asked || asked.versionCount > 1 || askedRef.current === asked.id) {
+        return;
+      }
+      askedRef.current = asked.id;
+    }
     const turns = toStoredTurns(session.turns);
     const serialized = JSON.stringify(turns);
     if (serialized === savedRef.current) return;
     savedRef.current = serialized;
     const now = Date.now();
-    const id = conversationId ?? newConversationId();
-    if (!conversationId) {
-      createdAtRef.current = now;
-      setConversationId(id);
+    const namedAfter = namedAfterRef.current.slice(0, MAX_TITLE_CHARS);
+    namedAfterRef.current = turns[0]?.question ?? "";
+    const chat = chatRef.current;
+    const known = chat.saved;
+    chat.saved = turns.length;
+    const title = customTitle === namedAfter ? null : customTitle;
+    const pinned = current?.pinned ?? false;
+    const write = (forked: boolean) => {
+      if (chat.deleted) return;
+      if (!chat.id || forked) {
+        chat.id = newConversationId();
+        createdAtRef.current = now;
+      }
+      if (chatRef.current === chat) setConversationId(chat.id);
+      history.save({
+        id: chat.id,
+        projectId,
+        createdAt: createdAtRef.current || now,
+        updatedAt: now,
+        title: forked ? null : title,
+        pinned: !forked && pinned,
+        turns,
+      });
+    };
+    // Went on in another tab since: this tab's chat becomes one of its own
+    // instead of replacing what was asked there.
+    const wentOn = (stored: AskConversation | null) =>
+      session.streaming && (stored?.turns.length ?? 0) > known;
+    if (history.mode === "local") {
+      write(wentOn(chat.id ? history.find(chat.id) : null));
+      return;
     }
-    history.save({
-      id,
-      projectId,
-      createdAt: createdAtRef.current || now,
-      updatedAt: now,
-      title: customTitle,
-      pinned: current?.pinned ?? false,
-      turns,
+    chat.saving = chat.saving.then(async () => {
+      const stored =
+        chat.id && session.streaming ? await history.open(chat.id) : null;
+      write(wentOn(stored));
     });
   }, [session.turns, session.streaming, history.enabled]);
+
+  // Keep the open Build cards and agent runs for this tab.
+  useEffect(() => {
+    if (!userId || !workspaceId) return;
+    if (!buildKeyRef.current || buildKeyRef.current !== history.loadedKey) {
+      return;
+    }
+    if (extras.length === 0 && !buildKeptRef.current) return;
+    buildKeptRef.current = extras.length > 0;
+    writeBuild(userId, workspaceId, {
+      conversationId,
+      extras,
+      turns: build.turns,
+    });
+  }, [
+    userId,
+    workspaceId,
+    history.loadedKey,
+    conversationId,
+    extras,
+    build.turns,
+  ]);
 
   // Nothing of a signed-out person's conversations stays in this browser.
   useEffect(
     () =>
       onSignOut(() => {
         clearAllAskHistory();
+        clearAllBuilds();
         clearAll();
         restore(null);
       }),
@@ -382,14 +524,14 @@ export default function AskPanel() {
     setDraft("");
     if (mode === "ask") {
       void ask(text, {
-        context: payload.context,
+        context: alongWith(payload.context),
         attachments: payload.attachments,
         webSearch: payload.webSearch,
         skill: payload.skill,
       });
       return;
     }
-    planInBuild(text, payload.context, mode === "autopilot");
+    planInBuild(text, alongWith(payload.context), mode === "autopilot");
   };
 
   /**
@@ -433,6 +575,7 @@ export default function AskPanel() {
   const voice = useVoiceMode({
     workspaceId,
     server: features?.speech === true,
+    blocked: features?.speechBlocked === true,
     lang: i18n.resolvedLanguage ?? i18n.language ?? "en-US",
     mode,
     askTurns: session.turns,
@@ -466,13 +609,13 @@ export default function AskPanel() {
   const sendQuestion = (question: string) => {
     if (streaming) return;
     if (mode !== "ask") setMode("ask");
-    void ask(question);
+    void ask(question, { context: alongWith([]) });
   };
 
   /** What a summary or a brief is about: a chip, the page, or the scope. */
   const target = (
     context: readonly AskContextItem[],
-    kinds: readonly ("page" | "cycle" | "module" | "project")[],
+    kinds: readonly ("task" | "page" | "cycle" | "module" | "project")[],
   ) => {
     for (const kind of kinds) {
       const chip = context.find((item) => item.kind === kind);
@@ -480,7 +623,8 @@ export default function AskPanel() {
     }
     for (const kind of kinds) {
       if (kind === "project") continue;
-      const id = routeId(pathname, `${kind}s`);
+      // Lists are plural (/pages/<id>), a task's own page is not.
+      const id = routeId(pathname, kind === "task" ? kind : `${kind}s`);
       if (id) {
         return {
           kind,
@@ -522,7 +666,7 @@ export default function AskPanel() {
       return;
     }
     if (command === "summarize") {
-      const found = target(context, ["page", "cycle", "project"]);
+      const found = target(context, ["task", "page", "cycle", "project"]);
       if (!found || found.kind === "module") {
         toast.info(t("ai:ask.commands.summarizeNeedsScope"));
         return;
@@ -541,7 +685,7 @@ export default function AskPanel() {
     }
     if (command === "brief") {
       const found = target(context, ["cycle", "module", "project"]);
-      if (!found || found.kind === "page") {
+      if (!found || found.kind === "page" || found.kind === "task") {
         toast.info(t("ai:ask.commands.briefNeedsScope"));
         return;
       }
@@ -612,7 +756,7 @@ export default function AskPanel() {
 
   const newConversation = () => {
     restore(null);
-    build.reset();
+    openItem.reset();
     history.setCurrent(null);
     setView("chat");
     setRenaming(false);
@@ -625,7 +769,6 @@ export default function AskPanel() {
       toast.error(t("ai:ask.history.openError"));
       return;
     }
-    build.reset();
     restore(conversation);
     history.setCurrent(conversation.id);
     setProjectId(conversation.projectId);
@@ -633,9 +776,28 @@ export default function AskPanel() {
     focusComposer();
   };
 
-  const deleteConversation = (id: string) => {
+  const deleteConversation = async (id: string) => {
+    // Read first, so Undo can put it back as it was.
+    const conversation =
+      history.mode === "local" ? history.find(id) : await history.open(id);
+    const wasOpen = id === conversationId;
+    if (wasOpen) chatRef.current.deleted = true;
     history.remove(id);
-    if (id === conversationId) restore(null);
+    if (wasOpen) restore(null);
+    toast.success(
+      t("ai:ask.history.deleted"),
+      conversation
+        ? {
+            action: {
+              label: t("common:actions.undo"),
+              onClick: () => {
+                history.save(conversation, wasOpen);
+                if (wasOpen) restore(conversation);
+              },
+            },
+          }
+        : undefined,
+    );
   };
 
   const clearHistory = () => {
@@ -736,7 +898,7 @@ export default function AskPanel() {
               workspaceId={workspaceId}
               onOpen={openSource}
               onAnswer={(option, autopilot) =>
-                planInBuild(option, [], autopilot)
+                planInBuild(option, alongWith([]), autopilot)
               }
             />
           </li>
@@ -752,7 +914,7 @@ export default function AskPanel() {
       isLoading={history.isLoading}
       localCount={history.localCount}
       onOpen={(summary) => void reopen(summary)}
-      onDelete={deleteConversation}
+      onDelete={(id) => void deleteConversation(id)}
       onClear={clearHistory}
       onRename={history.rename}
       onPin={history.setPinned}
@@ -838,7 +1000,10 @@ export default function AskPanel() {
                   className="rounded-sm p-0.5 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   aria-label={t("ai:ask.removeScope")}
                   title={t("ai:ask.removeScope")}
-                  onClick={() => setProjectId(null)}
+                  onClick={() => {
+                    setProjectId(null);
+                    if (openItem.item?.kind === "project") openItem.dismiss();
+                  }}
                 >
                   <X aria-hidden className="size-3" />
                 </button>
@@ -947,7 +1112,7 @@ export default function AskPanel() {
                 variant="destructive"
                 disabled={!conversationId}
                 onClick={() =>
-                  conversationId && deleteConversation(conversationId)
+                  conversationId && void deleteConversation(conversationId)
                 }
               >
                 <Trash2 aria-hidden />
@@ -1127,6 +1292,7 @@ export default function AskPanel() {
               features={{
                 webSearch: features?.webSearch === true,
                 speech: features?.speech === true,
+                speechBlocked: features?.speechBlocked === true,
                 attachments: true,
               }}
               skills={(skillsQuery.data ?? []).map((skill) => ({
@@ -1138,6 +1304,8 @@ export default function AskPanel() {
               onSend={send}
               voice={voice}
               onCommand={runCommand}
+              openItem={openItem.item}
+              onRemoveOpenItem={removeOpenItem}
               onSendToAgent={(payload) => void sendToAgent(payload)}
             />
             <p className="mt-1.5 px-1 text-center text-[11px] text-muted-foreground leading-4">

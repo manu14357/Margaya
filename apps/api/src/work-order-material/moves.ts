@@ -62,7 +62,11 @@ const target = (material: MaterialRow) => ({
   id: material.id,
 });
 
-/** More on the order than it needs: the settings' tolerance decides. */
+/**
+ * More on the order than it needs: the settings' tolerance decides. A piece
+ * that was scrapped needs its material a second time, so that much more is
+ * asked about, never refused.
+ */
 export function overIssueProblem(
   material: MaterialRow,
   item: Pick<StockItem, "number" | "revision" | "unitCode">,
@@ -71,19 +75,29 @@ export function overIssueProblem(
     ProductionSettings,
     "overIssueTolerancePct" | "overIssueWithin"
   >,
+  scrappedPieces = "0",
 ): PostingProblem | null {
   const total = addDecimal(material.issuedQuantity, issuing);
   const required = roundDecimal(material.requiredQuantity);
   if (compareDecimal(total, required) <= 0) return null;
-  const limit = addDecimal(
+  const tolerated = addDecimal(
     required,
     divideDecimal(
       multiplyDecimal(required, settings.overIssueTolerancePct),
       "100",
     ),
   );
+  const limit = addDecimal(
+    tolerated,
+    multiplyDecimal(material.quantityPer, scrappedPieces),
+  );
   const over = compareDecimal(total, limit) > 0;
-  if (!over && settings.overIssueWithin === "silent") return null;
+  if (
+    settings.overIssueWithin === "silent" &&
+    compareDecimal(total, tolerated) <= 0
+  ) {
+    return null;
+  }
   const label = stockItemLabel(item);
   return {
     code: "over_issue",
@@ -342,7 +356,13 @@ export async function moveMaterial(
     if (direction === "out") {
       const problem = input.automatic
         ? null
-        : overIssueProblem(material, item, quantity, settings);
+        : overIssueProblem(
+            material,
+            item,
+            quantity,
+            settings,
+            input.order.scrappedQuantity,
+          );
       if (problem) problems.push(problem);
     } else if (compareDecimal(quantity, material.issuedQuantity) > 0) {
       const issued = roundDecimal(material.issuedQuantity);

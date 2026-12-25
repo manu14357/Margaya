@@ -30,6 +30,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import { TopBarCollapsible } from "@/components/common/header/top-bar-overflow";
+import { NoReadAccess } from "@/components/common/no-read-access";
 import WorkspaceLayout from "@/components/common/workspace-layout";
 import PageTitle from "@/components/page-title";
 import CreateProjectModal from "@/components/shared/modals/create-project-modal";
@@ -57,8 +58,10 @@ import icons from "@/constants/project-icons";
 import { shortcuts } from "@/constants/shortcuts";
 import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useRegisterShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import { getDueDateStatus } from "@/lib/due-date-status";
 import { formatDateMedium } from "@/lib/format";
 import { useSharedDeviceMode } from "@/lib/shared-device";
 import { toast } from "@/lib/toast";
@@ -125,6 +128,7 @@ function SortableProjectRow({
 }
 
 function RouteComponent() {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   const { t } = useTranslation();
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
   const { workspaceId } = Route.useParams();
@@ -160,7 +164,7 @@ function RouteComponent() {
     }
   }, [projects, droppedOrder]);
 
-  const { canCreateProjects, canUpdateProjects, isGuest } =
+  const { canCreateProjects, canUpdateProjects, cannotReadProjects, isGuest } =
     useWorkspacePermission();
   const canCreate = canCreateProjects();
   // Matches the API, which gates /project/reorder on `project: ["update"]`
@@ -261,7 +265,6 @@ function RouteComponent() {
       )}
       {canCreate && (
         <Button
-          variant="outline"
           size="xs"
           onClick={handleCreateProject}
           className="gap-1"
@@ -293,7 +296,7 @@ function RouteComponent() {
                   {t("workspace:projects.progress")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
-                  {t("workspace:projects.dueDate")}
+                  {t("workspace:projects.nextDueDate")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
                   {t("workspace:projects.status")}
@@ -322,6 +325,17 @@ function RouteComponent() {
               ))}
             </TableBody>
           </Table>
+        </WorkspaceLayout>
+      </>
+    );
+  }
+
+  if (cannotReadProjects()) {
+    return (
+      <>
+        <PageTitle title={t("workspace:projects.pageTitle")} />
+        <WorkspaceLayout title={t("workspace:projects.pageTitle")}>
+          <NoReadAccess />
         </WorkspaceLayout>
       </>
     );
@@ -376,6 +390,7 @@ function RouteComponent() {
         headerActions={headerActions}
       >
         <DndContext
+          accessibility={dndAccessibility}
           sensors={sensors}
           collisionDetection={closestCenter}
           modifiers={[restrictToVerticalAxis, restrictToParentElement]}
@@ -395,7 +410,7 @@ function RouteComponent() {
                   {t("workspace:projects.progress")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
-                  {t("workspace:projects.dueDate")}
+                  {t("workspace:projects.nextDueDate")}
                 </TableHead>
                 <TableHead className="hidden font-medium text-foreground sm:table-cell">
                   {t("workspace:projects.status")}
@@ -418,14 +433,18 @@ function RouteComponent() {
                       return t("workspace:projects.projectStatus.notStarted");
                     if (project.statistics.completionPercentage === 100)
                       return t("workspace:projects.projectStatus.complete");
-                    return t("workspace:projects.projectStatus.inProgress");
+                    return project.statistics.hasStarted
+                      ? t("workspace:projects.projectStatus.inProgress")
+                      : t("workspace:projects.projectStatus.notStarted");
                   };
 
                   const getStatusVariant = () => {
                     if (project.statistics.totalTasks === 0) return "secondary";
                     if (project.statistics.completionPercentage === 100)
                       return "default";
-                    return "outline";
+                    return project.statistics.hasStarted
+                      ? "outline"
+                      : "secondary";
                   };
 
                   return (
@@ -462,7 +481,16 @@ function RouteComponent() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden py-3 sm:table-cell">
-                        <span className="text-sm text-muted-foreground">
+                        {/* The soonest due date of its open tasks. */}
+                        <span
+                          className={cn(
+                            "text-sm text-muted-foreground",
+                            project.statistics.dueDate &&
+                              getDueDateStatus(project.statistics.dueDate) ===
+                                "overdue" &&
+                              "text-destructive-foreground",
+                          )}
+                        >
                           {project.statistics.dueDate
                             ? formatDateMedium(project.statistics.dueDate)
                             : t("workspace:projects.noDueDate")}

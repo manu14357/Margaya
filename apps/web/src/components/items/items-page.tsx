@@ -3,6 +3,10 @@ import { FileUp, Package, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
+import {
+  PageActionsOutlet,
+  PageActionsProvider,
+} from "@/components/common/page-actions";
 import { ViewTabs } from "@/components/common/view-tabs";
 import {
   EmptyState,
@@ -45,7 +49,9 @@ export default function ItemsPage({
   return (
     <AppGate workspaceId={workspaceId} appKey="items">
       <PageTitle title={t("items:title")} />
-      <ItemsFrame workspaceId={workspaceId} tab={tab} filters={filters} />
+      <PageActionsProvider>
+        <ItemsFrame workspaceId={workspaceId} tab={tab} filters={filters} />
+      </PageActionsProvider>
     </AppGate>
   );
 }
@@ -193,7 +199,10 @@ function ItemsFrame({
               {action}
               <MoreActions actions={more} />
             </div>
-          ) : undefined
+          ) : (
+            // The Changes tab brings its own.
+            <PageActionsOutlet />
+          )
         }
       />
       {!isCheckingPermissions && visible.length > 0 && current && (
@@ -214,7 +223,9 @@ function ItemsFrame({
           }))}
         />
       )}
+      {/* Keyed, so another tab starts at its top. */}
       <div
+        key={current}
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
         data-slot="items-content"
       >

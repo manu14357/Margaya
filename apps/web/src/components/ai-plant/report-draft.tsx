@@ -85,6 +85,7 @@ function ReportDraftDialog({
   const createPage = useCreatePage();
   const [texts, setTexts] = useState<Partial<Record<SectionKey, string>>>({});
   const ask = useMutation({
+    networkMode: "always",
     mutationFn: () => draftIssueReport(issue.id, locale),
     onSuccess: ({ sections }) =>
       setTexts(

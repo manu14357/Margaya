@@ -322,6 +322,7 @@ function ConfirmForm({
 }) {
   const { t } = useTranslation();
   const id = useId();
+  const day = useDay();
   const confirm = useConfirmOrder(token);
   const [name, setName] = useState(order.confirmedBy ?? "");
   const [note, setNote] = useState(order.confirmationNote ?? "");
@@ -345,6 +346,24 @@ function ConfirmForm({
     if (!name.trim()) {
       setError(t("purchasing:public.nameRequired"));
       document.getElementById(`${id}-name`)?.focus();
+      return;
+    }
+    const known = [order.promisedDate, order.requiredDate];
+    const early = [
+      promised,
+      ...(perLine ? order.lines.map((line) => dates[line.id] ?? "") : []),
+    ].some(
+      (value) =>
+        value &&
+        order.orderDate &&
+        value < order.orderDate &&
+        !known.includes(value) &&
+        !order.lines.some((line) => line.promisedDate === value),
+    );
+    if (early && order.orderDate) {
+      setError(
+        t("purchasing:public.order.tooEarly", { date: day(order.orderDate) }),
+      );
       return;
     }
     setError(null);

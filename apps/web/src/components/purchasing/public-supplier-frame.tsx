@@ -68,6 +68,7 @@ function Message({
 export function SupplierFrame({
   title,
   query,
+  goneAction,
   children,
 }: {
   /** The browser tab's title once there is something to show. */
@@ -78,6 +79,8 @@ export function SupplierFrame({
     hasData: boolean;
     refetch: () => void;
   };
+  /** Where to go from a page that can't be shown. */
+  goneAction?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -106,6 +109,7 @@ export function SupplierFrame({
           icon={<Link2Off />}
           title={t("purchasing:public.unavailableTitle")}
           description={t("purchasing:public.unavailableDescription")}
+          action={goneAction}
         />
       ) : (
         <Message

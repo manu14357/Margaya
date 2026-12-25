@@ -63,11 +63,12 @@ export const PURCHASE_ORDER_IMPORT_COLUMNS = [
   { key: "supplier_part_number", aliases: ["their_part_number"] },
   {
     key: "quantity",
+    decimal: true,
     required: true,
     aliases: ["qty", "open_quantity", "quantity_open"],
   },
   { key: "unit", aliases: ["purchase_unit", "uom"] },
-  { key: "unit_price", aliases: ["price"] },
+  { key: "unit_price", decimal: true, aliases: ["price"] },
   { key: "required_date", aliases: ["due_date", "need_date"] },
   { key: "promised_date", aliases: ["supplier_promised_date"] },
   { key: "note", aliases: ["line_note"] },

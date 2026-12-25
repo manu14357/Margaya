@@ -156,7 +156,7 @@ function baseEditorRequest(input: {
     case "tone":
       return "Rewrite the passage in a different tone. Keep its meaning, facts, names, numbers, structure and language.";
     case "continue":
-      return "The passage is a document up to the point where the writer stopped. Continue writing from where it ends: one to three paragraphs (or list items, if it ends in a list) that follow on naturally, in the same language, style and format. Answer with the new text only; never repeat the passage.";
+      return "The passage is a document up to the point where the writer stopped. Continue writing from where it ends: one to three paragraphs (or list items, if it ends in a list) that follow on naturally, in the same language, style and format. Answer with the new text only; never repeat the passage. When it says too little to add facts, finish the sentence or thought in general words that hold for any team; never write about the passage, about missing information or to the writer.";
     case "explain":
       return "Explain the passage in plain words for a reader new to it: what it says and means, and what any terms, acronyms or code in it stand for. Keep it short, and write in the language of the passage.";
     case "outline":
@@ -190,9 +190,17 @@ const LONG_ACTIONS: ReadonlySet<EditorAction> = new Set([
   "write",
 ]);
 
-/** The answer's token cap: room for long writing, tight for edits. */
-export function editorMaxTokens(action: EditorAction): number {
-  return LONG_ACTIONS.has(action) ? 6000 : 4096;
+/** What common models accept as an output cap. */
+const MAX_EDITOR_TOKENS = 16_000;
+
+/**
+ * The answer's token cap: room for long writing, tight for edits. An edited
+ * passage comes back about as long as it was, and a token can be a single
+ * character, so a long passage gets room for all of it.
+ */
+export function editorMaxTokens(action: EditorAction, chars = 0): number {
+  const base = LONG_ACTIONS.has(action) ? 6000 : 4096;
+  return Math.min(MAX_EDITOR_TOKENS, Math.max(base, chars));
 }
 
 /**

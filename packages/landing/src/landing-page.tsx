@@ -10,23 +10,17 @@ import {
 import { type LandingPrefs, LandingPrefsProvider } from "./prefs";
 import {
   AiSection,
-  AutomateSection,
-  DocsSection,
   FactsStrip,
   FaqSection,
   FinalCtaSection,
   HeroSection,
-  InsightSection,
-  KeyboardSection,
+  KnowSection,
   LandingFooter,
   LandingNavbar,
-  ManufacturingSection,
   OwnItSection,
   PlanSection,
-  PublicBoardsSection,
-  TriageSection,
+  RunSection,
   ViewsSection,
-  YourDaySection,
 } from "./sections";
 
 /**
@@ -61,7 +55,8 @@ export function LandingProviders({
 }
 
 /**
- * The whole home page, in the spec's order. Render it inside
+ * The whole home page. Each section tells one story for the office and the
+ * plant together; the detail lives on the feature pages. Render it inside
  * `LandingProviders`. Pass `chrome={false}` when the host layout already
  * renders the navbar and footer.
  */
@@ -73,17 +68,11 @@ export function LandingPage({ chrome = true }: { chrome?: boolean }) {
         <HeroSection />
         <FactsStrip />
         <ViewsSection />
-        <AiSection />
         <PlanSection />
-        <TriageSection />
-        <DocsSection />
-        <YourDaySection />
-        <InsightSection />
-        <AutomateSection />
-        <PublicBoardsSection />
-        <ManufacturingSection />
-        <KeyboardSection />
-        <OwnItSection />
+        <RunSection />
+        <KnowSection />
+        <AiSection />
+        <OwnItSection brief />
         <FaqSection />
         <FinalCtaSection />
       </main>

@@ -80,6 +80,7 @@ export const LINK_RECORD_TYPES = [
   "service_return",
   "item",
   "inventory_lot",
+  "inspection_lot",
 ] as const;
 export type LinkRecordType = (typeof LINK_RECORD_TYPES)[number];
 

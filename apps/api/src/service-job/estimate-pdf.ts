@@ -128,8 +128,7 @@ export function estimatePdfSpec(input: {
         empty: { t: "service:jobs.estimate.empty" },
       },
       {
-        type: "keyValue",
-        columns: 1,
+        type: "totals",
         rows: [
           ...(taxed
             ? [

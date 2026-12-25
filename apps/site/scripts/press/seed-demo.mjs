@@ -705,11 +705,15 @@ export async function signIn(user) {
   };
   const signedIn = await patiently("/auth/sign-in/email", {
     email: user.email,
-    password: PASSWORD,
+    // Someone of the demo company (pnpm db:seed) brings their own.
+    password: user.password ?? PASSWORD,
   });
   if (signedIn.ok) {
     session.id = signedIn.data.user.id;
     return session;
+  }
+  if (user.password) {
+    throw new Error(`sign-in ${user.email} -> ${signedIn.status}`);
   }
   const signedUp = await patiently("/auth/sign-up/email", {
     name: user.name,

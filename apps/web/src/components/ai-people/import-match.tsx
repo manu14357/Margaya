@@ -78,7 +78,10 @@ function Matcher({
     null,
   );
   const [error, setError] = useState<string | null>(null);
-  const match = useMutation({ mutationFn: matchImport });
+  const match = useMutation({
+    networkMode: "always",
+    mutationFn: matchImport,
+  });
   // Another file, or text typed after the match: what was found is stale.
   const open = work && mapping && work.csv === csv ? { work, mapping } : null;
   const undoable = applied?.to === csv ? applied : null;

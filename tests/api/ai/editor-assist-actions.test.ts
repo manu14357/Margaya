@@ -77,6 +77,9 @@ describe("editor assist actions", () => {
     }
     expect(editorMaxTokens("fix")).toBe(4096);
     expect(editorMaxTokens("continue")).toBe(6000);
+    // A long passage comes back whole.
+    expect(editorMaxTokens("fix", 9_000)).toBe(9_000);
+    expect(editorMaxTokens("translate", 20_000)).toBe(16_000);
   });
 
   it("keeps the passage inside an untrusted block, outside the request", () => {

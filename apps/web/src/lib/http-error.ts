@@ -11,6 +11,20 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * The server refused the request itself (not found, no access, not valid):
+ * asking again gets the same answer. A timeout and "slow down" may not.
+ */
+export function isFinalError(error: unknown): boolean {
+  return (
+    error instanceof HttpError &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 408 &&
+    error.status !== 429
+  );
+}
+
 export function isUnauthorizedError(error: unknown): boolean {
   return error instanceof HttpError && error.status === 401;
 }
@@ -39,4 +53,11 @@ export function handleUnauthorized(): void {
     ? `/auth/sign-in?redirect=${encodeURIComponent(currentPath)}`
     : "/auth/sign-in";
   window.location.replace(target);
+}
+
+/** The record is gone, or this person may not open it: a retry won't help. */
+export function isClosedToMe(error: unknown): boolean {
+  return (
+    error instanceof HttpError && (error.status === 404 || error.status === 403)
+  );
 }

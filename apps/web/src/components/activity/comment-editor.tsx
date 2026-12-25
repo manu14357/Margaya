@@ -74,6 +74,7 @@ import {
 } from "@/lib/editor-url-utils";
 import { isInCodeBlockLanguagePicker } from "@/lib/is-in-codeblock-language-picker";
 import { normalizeCommentMarkdown } from "@/lib/normalize-comment-markdown";
+import { officeListsToHtml } from "@/lib/office-paste";
 import { toast } from "@/lib/toast";
 import { uploadFilesWithProgress } from "@/lib/upload-files";
 import { uploadTaskImage } from "@/lib/upload-task-image";
@@ -703,6 +704,7 @@ export default function CommentEditor({
             readOnly && "margaya-comment-editor-prose-readonly",
           ),
         },
+        transformPastedHTML: officeListsToHtml,
         handlePaste: (view, event) => {
           if (readOnly || disabled) return false;
 

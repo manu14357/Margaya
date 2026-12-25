@@ -6,6 +6,7 @@ import {
   jsonResponse,
   z,
 } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import { requireWorkspaceApp } from "../workspace-app/gate";
@@ -22,7 +23,8 @@ type Variables = BaseVariables & { workspaceId: string };
 const valuationQuery = z.object({
   date: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected a date written YYYY-MM-DD")
+    .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+    .refine(isInputDay, INPUT_DAY_MESSAGE)
     .optional()
     .openapi({ description: "The day to value; the workspace's today." }),
   siteId: z.string().min(1).optional(),

@@ -24,6 +24,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canReadAnalytics: () => m.analytics,
     canReadWhiteboards: () => m.whiteboards,
+    cannotReadProjects: () => false,
+    cannotReadTasks: () => false,
     isCheckingPermissions: false,
     isGuest: m.guest,
   }),

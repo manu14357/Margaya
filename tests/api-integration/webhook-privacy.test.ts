@@ -253,6 +253,7 @@ describe("pages (P1)", () => {
     const s = await webhookScene();
     const webhook = await s.createWebhook(s.ada, { url: receiver.url() });
     const page = await insertPage(s);
+    const before = Date.now();
     for (const version of [1, 2, 3]) {
       await db
         .update(schema.pageTable)
@@ -271,10 +272,10 @@ describe("pages (P1)", () => {
     expect(body.id).toBe(row?.id);
     expect(body.data.contentVersion).toBe(3);
     expect(row?.coalesceKey).toBe(`page:${page.id}`);
-    const wait =
-      (row?.nextAttemptAt.getTime() ?? 0) - (row?.createdAt.getTime() ?? 0);
-    expect(wait).toBeGreaterThanOrEqual(59_000);
-    expect(wait).toBeLessThanOrEqual(61_000);
+    // About a minute after the first change, by the server's own clock.
+    const due = row?.nextAttemptAt.getTime() ?? 0;
+    expect(due).toBeGreaterThanOrEqual(before + 59_000);
+    expect(due).toBeLessThanOrEqual(Date.now() + 61_000);
 
     // Not due yet; due a minute later.
     expect(await dispatch()).toBe(0);

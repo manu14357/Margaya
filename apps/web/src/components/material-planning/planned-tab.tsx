@@ -32,6 +32,7 @@ import {
   RefusalLine,
   RunPlanningAction,
   refusalsOf,
+  useMadeOrders,
 } from "./planning-ui";
 import {
   isBadQuantity,
@@ -79,6 +80,7 @@ export function PlannedTab({
     .filter((row) => selected.has(row.id))
     .map((row) => row.id);
 
+  const madeOrders = useMadeOrders(workspaceId);
   const runConvert = (ids: string[]) =>
     convert.mutate(ids, {
       onSuccess: (results) => {
@@ -88,7 +90,10 @@ export function PlannedTab({
         const refused = results.filter((one) => one.outcome !== "converted");
         setRefusals(refusalsOf(results));
         if (made > 0)
-          toast.success(t("planning:planned.converted", { count: made }));
+          toast.success(
+            t("planning:planned.converted", { count: made }),
+            madeOrders(results),
+          );
         if (refused.length > 0) {
           toast.error(
             refused[0]?.message
@@ -285,7 +290,9 @@ function PlannedRow({
           </span>
         </div>
         {row.reason && (
-          <p className="text-[13px] text-foreground/90">{reason(row.reason)}</p>
+          <p className="text-[13px] text-foreground/90">
+            {reason(row.reason, row.kind === "make")}
+          </p>
         )}
         <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
           <span>{t("planning:worklist.dueOn", { day: day(row.dueDate) })}</span>

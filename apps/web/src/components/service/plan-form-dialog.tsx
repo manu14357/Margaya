@@ -146,7 +146,7 @@ export function PlanFormDialog({
       }
       description={t("service:plans.form.description")}
       submitLabel={
-        plan ? t("service:plans.form.save") : t("service:plans.actions.create")
+        plan ? t("service:plans.form.save") : t("service:plans.form.create")
       }
       pending={pending}
       error={error}

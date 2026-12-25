@@ -55,7 +55,7 @@ import {
   postLines,
   refOf,
 } from "./post";
-import { loadReasonKinds, postingDateProblem } from "./rules";
+import { loadReasonKinds, typedPostingDateProblem } from "./rules";
 import { documentMachine } from "./status";
 import {
   announce,
@@ -563,7 +563,7 @@ export function receiveTransfer(
       const today = await workspaceToday(workspaceId, tx);
       const postingDate = call.postingDate ?? today;
       const problems: PostingProblem[] = [];
-      const date = postingDateProblem(postingDate, today);
+      const date = typedPostingDateProblem(postingDate, today);
       if (date) problems.push(date);
       if (document.postingDate && postingDate < document.postingDate) {
         problems.push(

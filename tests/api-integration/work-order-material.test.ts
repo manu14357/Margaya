@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import db, { type schema } from "../../apps/api/src/database";
 import {
   inventoryBalanceTable,
+  inventoryCountLineTable,
+  inventoryCountTable,
   inventoryDocumentTable,
+  inventoryLedgerTable,
   inventoryLocationTable,
   itemMethodLineTable,
   itemTable,
@@ -18,6 +21,7 @@ import {
   workspaceRoleTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import { utcDateOf } from "../../apps/api/src/utils/calendar-date";
 import {
   changeWorkOrderStatus,
   createWorkOrder,
@@ -737,6 +741,246 @@ describe("finished goods", () => {
     expect(await onHand(s.materialId)).toBe(34);
   });
 
+  it("takes material of a later operation only for pieces that got there", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    const [cut, , paint] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position);
+    // The material goes on at the last operation.
+    await db
+      .update(workOrderMaterialTable)
+      .set({ operationId: paint?.id })
+      .where(eq(workOrderMaterialTable.id, order.materialId));
+    const scrap = async (operationId: string | undefined, quantity: string) =>
+      ok(
+        await s.request(
+          s.user,
+          "POST",
+          `/production/${s.workspaceId}/floor/operations/${operationId}/reports`,
+          { kind: "scrap", quantity, note: "Bent" },
+        ),
+      );
+    await scrap(cut?.id, "3");
+    expect((await material(order.materialId)).issued).toBe(0);
+    await db
+      .update(workOrderOperationTable)
+      .set({ status: "ready" })
+      .where(eq(workOrderOperationTable.id, paint?.id ?? ""));
+    await scrap(paint?.id, "1");
+    expect((await material(order.materialId)).issued).toBe(2);
+    await s.finish(order.id, "6");
+    const receipt = await ok(await s.post(order.id, "output/receive"));
+    expect((await material(order.materialId)).issued).toBe(14);
+    expect(await onHand(s.materialId)).toBe(36);
+    await ok(await s.voidDocument(receipt.documentId));
+    expect((await material(order.materialId)).issued).toBe(2);
+  });
+
+  it("takes the parts spoiled at an operation from stock with the rest", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    const [cut] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position);
+    await ok(
+      await s.request(
+        s.user,
+        "POST",
+        `/production/${s.workspaceId}/operations/${cut?.id}/part-scrap`,
+        { materialId: order.materialId, quantity: "3", note: "Bent" },
+      ),
+    );
+    // Gone from the shelf at once; the order needs three more.
+    expect(await material(order.materialId)).toMatchObject({
+      issued: 3,
+      required: 23,
+    });
+    await s.finish(order.id, "6");
+    const first = await ok(await s.post(order.id, "output/receive"));
+    // Six pieces of two each, and the three that were spoiled.
+    expect((await material(order.materialId)).issued).toBe(15);
+    expect(await onHand(s.materialId)).toBe(35);
+
+    // Fewer or more pieces: the parts that were lost stay in the count.
+    const change = async (quantity: string) => {
+      await ok(
+        await s.request(
+          s.user,
+          "PATCH",
+          `/production/${s.workspaceId}/orders/${order.id}`,
+          { quantity },
+        ),
+      );
+      return (await material(order.materialId)).required;
+    };
+    expect(await change("6")).toBe(15);
+    expect(await change("8")).toBe(19);
+
+    // The receipt is voided and booked again: what was spoiled stays used.
+    await ok(await s.voidDocument(first.documentId));
+    expect((await material(order.materialId)).issued).toBe(3);
+    expect(await onHand(s.materialId)).toBe(47);
+    await ok(await s.post(order.id, "output/receive"));
+    expect((await material(order.materialId)).issued).toBe(15);
+
+    // Taken back: it was no loss. The parts are on the order already, so
+    // the last two pieces take only what is still missing.
+    const extras = await s.read(order.id, "extras");
+    await ok(
+      await s.post(order.id, `part-scrap/${extras.partScraps[0].id}/reverse`),
+    );
+    expect((await material(order.materialId)).required).toBe(16);
+    await s.finish(order.id, "8");
+    await ok(await s.post(order.id, "output/receive"));
+    expect((await material(order.materialId)).issued).toBe(16);
+    expect(await onHand(s.materialId)).toBe(34);
+
+    // Closing leaves nothing of the material in progress.
+    await db
+      .update(workOrderOperationTable)
+      .set({ status: "done" })
+      .where(eq(workOrderOperationTable.workOrderId, order.id));
+    await db
+      .update(workOrderTable)
+      .set({ status: "completed" })
+      .where(eq(workOrderTable.id, order.id));
+    await ok(await s.post(order.id, "close"));
+    const cost = await s.read(order.id, "cost");
+    expect(Number(cost.totals.inProgress)).toBe(0);
+    expect(cost.materials.map((row: Json) => Number(row.quantity))).toEqual([
+      16,
+    ]);
+  });
+
+  it("posts material and finished goods of earlier work on the day of the work", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    const operations = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position);
+    const day = (ago: number) =>
+      new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
+    const enter = async (index: number, ago: number, body: Json) =>
+      ok(
+        await s.request(
+          s.user,
+          "POST",
+          `/production/${s.workspaceId}/operations/${operations[index]?.id}/earlier-work`,
+          {
+            userId: s.user.id,
+            // Over midnight: the day it began.
+            start: `${day(ago)}T22:00:00.000Z`,
+            end: `${day(ago - 1)}T06:00:00.000Z`,
+            finish: true,
+            ...body,
+          },
+        ),
+      );
+    const posted = async (itemId: string) =>
+      (
+        await db
+          .select()
+          .from(inventoryLedgerTable)
+          .where(eq(inventoryLedgerTable.itemId, itemId))
+          .orderBy(inventoryLedgerTable.entryNumber)
+      ).map((row) => [row.postingDate, Number(row.quantity)]);
+
+    await enter(0, 9, { good: "10", scrap: "1", note: "Bent" });
+    expect((await posted(s.materialId)).slice(1)).toEqual([[day(9), -2]]);
+    await enter(1, 7, { good: "10" });
+    await enter(2, 5, { good: "10" });
+    expect((await posted(s.materialId)).slice(1)).toEqual([
+      [day(9), -2],
+      [day(5), -20],
+    ]);
+    expect(await posted(s.itemId)).toEqual([[day(5), 10]]);
+    expect(await received(order.id)).toBe(10);
+  });
+
+  it("moves no stock on the day of earlier work once it was counted", async () => {
+    const s = await scene();
+    await setBackflush(s);
+    const order = await s.order();
+    const bin = await s.bin("A-1");
+    await s.stock(s.materialId, bin, "50");
+    await db
+      .update(workOrderMaterialTable)
+      .set({ binId: bin })
+      .where(eq(workOrderMaterialTable.id, order.materialId));
+    const [first] = await db
+      .select({ id: workOrderOperationTable.id })
+      .from(workOrderOperationTable)
+      .where(eq(workOrderOperationTable.workOrderId, order.id))
+      .orderBy(workOrderOperationTable.position)
+      .limit(1);
+    const time = (daysAgo: number, hour: number) => {
+      const at = new Date(Date.now() - daysAgo * 86_400_000);
+      at.setUTCHours(hour, 0, 0, 0);
+      return at;
+    };
+    const [count] = await db
+      .insert(inventoryCountTable)
+      .values({
+        workspaceId: s.workspaceId,
+        number: "CNT-1",
+        siteId: s.siteId,
+        scope: {} as never,
+        status: "posted",
+      })
+      .returning();
+    await db.insert(inventoryCountLineTable).values({
+      workspaceId: s.workspaceId,
+      countId: count?.id ?? "",
+      itemId: s.materialId,
+      binId: bin,
+      binKey: bin,
+      countedQuantity: "50",
+      countedAt: time(5, 12),
+    });
+    const enter = (daysAgo: number, body: Json) =>
+      s.request(
+        s.user,
+        "POST",
+        `/production/${s.workspaceId}/operations/${first?.id}/earlier-work`,
+        {
+          userId: s.user.id,
+          start: time(daysAgo, 6).toISOString(),
+          end: time(daysAgo, 8).toISOString(),
+          ...body,
+        },
+      );
+    const scrap = { scrap: "1", note: "Bent" };
+    expect(await refused(await enter(9, scrap))).toMatchObject({
+      status: 422,
+      codes: ["earlier_work_counted"],
+    });
+    expect(await onHand(s.materialId)).toBe(50);
+    // Good pieces move nothing yet, and after the count all is as before.
+    await ok(await enter(9, { good: "1" }));
+    await ok(await enter(3, scrap));
+    expect(await onHand(s.materialId)).toBe(48);
+    // A count that was called off says nothing about the shelf.
+    await db
+      .update(inventoryCountTable)
+      .set({ status: "cancelled" })
+      .where(eq(inventoryCountTable.id, count?.id ?? ""));
+    await ok(await enter(8, scrap));
+    expect(await onHand(s.materialId)).toBe(46);
+  });
+
   it("never refuses a scrap report because the automatic material is short", async () => {
     const s = await scene();
     await setBackflush(s);
@@ -834,6 +1078,25 @@ describe("finished goods", () => {
     expect(await onHand(s.itemId)).toBe(10);
   });
 
+  it("asks before closing with less material issued than the pieces used", async () => {
+    const s = await scene();
+    const order = await s.order();
+    await s.stock(s.materialId, null, "50");
+    await s.finish(order.id, "10");
+    await ok(await s.post(order.id, "output/receive"));
+    await db.update(workOrderTable).set({ status: "completed" });
+    expect(await refused(await s.post(order.id, "close"))).toMatchObject({
+      status: 409,
+      codes: ["material_not_issued"],
+    });
+    // Two a piece, the expected loss left out.
+    await db.update(workOrderTable).set({ status: "in_progress" });
+    const lines = [{ materialId: order.materialId, quantity: "20" }];
+    await ok(await s.post(order.id, "materials/issue", { lines }));
+    await db.update(workOrderTable).set({ status: "completed" });
+    await ok(await s.post(order.id, "close"));
+  });
+
   it("works when the last operation is done and calls it", async () => {
     const s = await scene();
     const order = await s.order();
@@ -846,7 +1109,7 @@ describe("finished goods", () => {
       receiveOutput(context, {
         order: await lockWorkOrder(context, s.workspaceId, order.id),
         userId: s.user.id,
-        postingDate: "2026-12-11",
+        postingDate: utcDateOf(new Date()),
       }),
     );
     expect(result.quantity).toBe("8");

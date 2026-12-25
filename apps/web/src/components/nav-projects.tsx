@@ -71,6 +71,7 @@ import useReorderProjects from "@/hooks/mutations/project/use-reorder-projects";
 import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { useHasProjectExtensions } from "@/hooks/queries/workspace-extension/use-extensions";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import {
@@ -235,6 +236,7 @@ type NavProjectsProps = {
  * (only the features turned on for it), and rows reorder by drag.
  */
 export function NavProjects({ filter = "" }: NavProjectsProps) {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   const { t } = useTranslation();
   const isDrawer = useOptionalSidebar()?.isMobile ?? false;
   const { data: workspace } = useActiveWorkspace();
@@ -394,6 +396,7 @@ export function NavProjects({ filter = "" }: NavProjectsProps) {
         </div>
         <SidebarGroupContent>
           <DndContext
+            accessibility={dndAccessibility}
             sensors={sensors}
             collisionDetection={closestCenter}
             modifiers={[

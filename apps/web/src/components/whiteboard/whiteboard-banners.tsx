@@ -70,8 +70,14 @@ export default function WhiteboardBanners({
           <Lock />
           <AlertTitle>
             {lockedByName
-              ? t("whiteboards:banners.lockedBy", { name: lockedByName })
-              : t("whiteboards:banners.locked")}
+              ? canManage
+                ? t("whiteboards:banners.lockedBy", { name: lockedByName })
+                : t("whiteboards:banners.lockedByForYou", {
+                    name: lockedByName,
+                  })
+              : canManage
+                ? t("whiteboards:banners.locked")
+                : t("whiteboards:banners.lockedForYou")}
           </AlertTitle>
           {canManage && (
             <AlertAction>

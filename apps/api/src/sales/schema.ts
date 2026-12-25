@@ -5,10 +5,14 @@ import {
   WITHIN_TOLERANCE_MODES,
 } from "../database/schema";
 import { z } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 
 const id = z.string().min(1).max(64);
-const day = z.iso.date().openapi({ description: "YYYY-MM-DD" });
+const day = z.iso
+  .date()
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
+  .openapi({ description: "YYYY-MM-DD" });
 const terms = z.string().max(5_000).nullable().optional();
 const projectId = id.nullable().optional();
 const line = z.string().max(500).nullable().optional();

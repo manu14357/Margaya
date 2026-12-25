@@ -128,6 +128,11 @@ export function useDescribeReturnProblem() {
           authorized: text("authorized"),
           received: text("received"),
         });
+      case "return_lot_unknown":
+        return t("service:returns.problems.lotUnknown", {
+          item: text("item"),
+          lot: text("lot"),
+        });
       case "return_over_shipped":
         return t("service:returns.problems.overShipped", {
           item: text("item"),

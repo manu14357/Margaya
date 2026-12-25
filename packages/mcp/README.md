@@ -1,10 +1,10 @@
 # Margaya MCP server
 
-[`@margaya/mcp`](https://www.npmjs.com/package/@margaya/mcp) is the official MCP (Model Context Protocol) server for [Margaya](https://manu14357.github.io/Margaya), the open source project management platform. It is maintained in the [manu14357/Margaya](https://github.com/manu14357/Margaya) monorepo and published to npm by the Margaya team.
+[`@margaya/mcp`](https://www.npmjs.com/package/@margaya/mcp) is the official MCP (Model Context Protocol) server for [Margaya](https://github.com/manu14357/Margaya), the open source workspace for projects and manufacturing. It is maintained in the [manu14357/Margaya](https://github.com/manu14357/Margaya) monorepo and published to npm by the Margaya team.
 
 It runs over stdio, signs in with Margaya's device flow, and then calls the Margaya API with a bearer token. The package lives in `packages/mcp` in this monorepo and exposes the `margaya-mcp` CLI.
 
-> **Tip:** Every Margaya instance also ships a built-in HTTP MCP endpoint at `/api/mcp`. If your MCP client supports Streamable HTTP transport (e.g. Claude Code), you can connect directly without this package. See the [MCP docs](https://manu14357.github.io/Margaya/docs/core/integrations/mcp) for details.
+> **Tip:** Every Margaya instance also ships a built-in HTTP MCP endpoint at `/api/mcp`. If your MCP client supports Streamable HTTP transport (e.g. Claude Code), you can connect directly without this package. See the [MCP guide](https://github.com/manu14357/Margaya/blob/main/apps/docs/core/integrations/mcp.mdx) for details.
 
 ## Prerequisites
 
@@ -51,6 +51,8 @@ When a setting is missing or wrong, the server says so on `stderr` (your MCP cli
 - **Releases are signed by the build.** The package is published from this repository's GitHub workflow with npm provenance. Check it with `npm audit signatures`, or look for the provenance badge on the npm page.
 
 ## Install
+
+> If npm answers `404 Not Found`, this package has no release there yet. Use the built-in endpoint at `/api/mcp`, or [build it from source](#develop-from-source) and run `node packages/mcp/dist/index.js`.
 
 **Recommended (no global install):** run the interactive installer with npx:
 

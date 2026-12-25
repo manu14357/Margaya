@@ -764,6 +764,11 @@ describe("role templates", () => {
     }
   });
 
+  it("may use AI as a member does, and never manage it", () => {
+    for (const template of roleTemplates)
+      expect(template.permissions.ai, template.key).toEqual(["use"]);
+  });
+
   it("lets only the sales template edit price lists", () => {
     const editors = roleTemplates
       .filter((template) =>
@@ -813,6 +818,15 @@ describe("role templates", () => {
     ).toBe(true);
     expect(
       can("finance", { sales_invoice: ["send"], supplier_bill: ["approve"] }),
+    ).toBe(true);
+    // A plant manager sets the plant apps up and writes in its projects.
+    expect(
+      can("plant_manager", {
+        item_settings: ["manage"],
+        maintenance: ["delete"],
+        page: ["create", "update"],
+        whiteboard: ["create", "update"],
+      }),
     ).toBe(true);
   });
 

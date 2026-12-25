@@ -75,6 +75,8 @@ export async function authorizeAssetAccess(
       asset.workspaceId,
       apiKeyId,
       asset.projectId,
+      undefined,
+      area === "task",
     );
   // This route runs outside the request store, which is where the workspace
   // check reads a device session's limits (no instance-admin reach, its

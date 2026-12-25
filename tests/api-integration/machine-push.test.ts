@@ -101,6 +101,23 @@ describe("the push endpoint as a security boundary", () => {
     expect(answer.headers.get("cache-control")).toBe("no-store");
   });
 
+  it("counts a signal sent right after the machine was added", async () => {
+    const s = await machineScene();
+    const before = Date.now();
+    const { source, key } = await ok(
+      await s.call(s.owner, "POST", "/sources", {
+        workCenterId: s.laser,
+        name: "Laser",
+      }),
+    );
+    // Added and heard by one clock, also when the database's runs ahead.
+    const { createdAt } = await sourceRow(source.id);
+    expect(createdAt.getTime()).toBeGreaterThanOrEqual(before);
+    expect(createdAt.getTime()).toBeLessThanOrEqual(Date.now());
+    const answer = await ok(await s.push(key, { id: "a", state: "running" }));
+    expect(answer).toMatchObject({ accepted: 1, late: 0 });
+  });
+
   it("stores only the hash, and shows the key once", async () => {
     const s = await machineScene();
     const { key, id } = s.machine;

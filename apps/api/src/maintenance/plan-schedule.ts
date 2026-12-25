@@ -4,6 +4,7 @@ import {
   occurrenceLandingAfter,
   type RecurrencePattern,
   type WorkCalendar,
+  weekdayOf,
 } from "../task-recurrence/rule";
 import { shiftDate } from "../utils/calendar-date";
 import { MAX_CATCH_UP_PER_RUN, type PlanFrequency } from "./types";
@@ -49,16 +50,30 @@ export function patternOfPlan(plan: PlanRule): RecurrencePattern {
   };
 }
 
+/** The first of a weekly plan's chosen weekdays from `day` on. */
+export function onPlanWeekday(
+  rule: Pick<PlanRule, "frequency" | "weekdays">,
+  day: string,
+): string {
+  if (rule.frequency !== "weekly" || rule.weekdays.length === 0) return day;
+  for (let ahead = 0; ahead < 7; ahead++) {
+    const next = shiftDate(day, ahead);
+    if (rule.weekdays.includes(weekdayOf(next))) return next;
+  }
+  return day;
+}
+
 /**
  * The anchor of a new plan: the start date given, or one interval from today
- * (so a new plan never creates an order that is overdue already).
+ * (so a new plan never creates an order that is overdue already). A plan for
+ * Tuesdays that starts on a Thursday starts on the Tuesday after.
  */
 export function initialAnchor(
   rule: Omit<PlanRule, "anchorDate">,
   today: string,
   startDate?: string,
 ): string {
-  if (startDate) return startDate;
+  if (startDate) return onPlanWeekday(rule, startDate);
   return occurrenceAfter(patternOfPlan({ ...rule, anchorDate: today }), today);
 }
 

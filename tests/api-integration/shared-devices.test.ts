@@ -506,6 +506,7 @@ describe("API integration: shared devices", () => {
     expect(await unlocked.json()).toMatchObject({
       user: { id: worker.id, name: "Wanda Worker" },
       workspaceId,
+      floor: false,
     });
     expect(browser.value("session_token")).toMatch(/^mgys_/);
 
@@ -538,6 +539,15 @@ describe("API integration: shared devices", () => {
       .from(auditLogTable)
       .where(eq(auditLogTable.action, "shared_device.unlocked"));
     expect(audit?.actorUserId).toBe(worker.id);
+
+    // With Production on, the device opens on the shop floor.
+    await db.insert(workspaceAppTable).values({
+      workspaceId,
+      appKey: "production",
+      enabled: true,
+    });
+    const again = await unlock(browser, { userId: worker.id, pin: PIN });
+    expect(await again.json()).toMatchObject({ floor: true });
   });
 
   it("picks a person by badge but still asks for their PIN", async () => {

@@ -54,6 +54,8 @@ const KINDS: Record<string, NotificationKind> = {
   whiteboard_mention: { icon: AtSign, color: "var(--area-analytics)" },
   whiteboard_comment: { icon: MessageSquare, color: "var(--area-pages)" },
   time_entry_created: { icon: Timer, color: "var(--area-home)" },
+  time_entry_changed: { icon: Timer, color: "var(--status-started-fg)" },
+  time_entry_deleted: { icon: Timer, color: "var(--status-started-fg)" },
   due_date_reminder: { icon: AlarmClock, color: "var(--status-started-fg)" },
   task_overdue: { icon: CalendarX, color: "var(--destructive)" },
   task_updated: { icon: Pencil, color: "var(--area-settings)" },
@@ -151,3 +153,6 @@ const FALLBACK: NotificationKind = { icon: Bell, color: "var(--area-inbox)" };
 export function getNotificationKind(type: string): NotificationKind {
   return Object.hasOwn(KINDS, type) ? KINDS[type] : FALLBACK;
 }
+
+/** Every type the app knows, for tests that must not miss a new one. */
+export const NOTIFICATION_TYPES: readonly string[] = Object.keys(KINDS);

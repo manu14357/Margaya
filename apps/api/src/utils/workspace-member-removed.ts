@@ -1,5 +1,6 @@
 import { syncWorkspaceSeats } from "../billing/controllers/sync-seats";
 import { endSharedDeviceSessions } from "../shared-device/session";
+import { stopTimersOfRemovedMember } from "../time-entry/removed-member";
 import { endMemberAccess } from "../workspace/end-member-access";
 import { publishMembersChanged } from "../workspace/members-realtime";
 import { keepOutOfDomainJoin } from "../workspace-security/domains";
@@ -20,6 +21,10 @@ export async function afterWorkspaceMemberRemoved(
     // Their email domain must not add them back on their next sign-in.
     await keepOutOfDomainJoin(workspaceId, userId).catch((error) => {
       console.error("Keeping a removed member out failed:", error);
+    });
+    // They can no longer open the workspace to stop it themselves.
+    await stopTimersOfRemovedMember(workspaceId, userId).catch((error) => {
+      console.error("Stopping a removed member's timers failed:", error);
     });
     await endMemberAccess({ workspaceId, userId, byThemselves }).catch(
       (error) => {

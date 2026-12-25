@@ -167,6 +167,20 @@ export async function enforceSignInPolicy({
   }
   if (accountEmailRequest) return null;
 
+  // Nobody could sign in to it again, and where only a provider may let
+  // people in this would be a way around it. The first account may.
+  if (
+    path === "/sign-up/email" &&
+    !effective.emailSignIn &&
+    !effective.requiredProvider &&
+    (await hasRegisteredUsers())
+  ) {
+    throw new APIError("FORBIDDEN", {
+      message:
+        "Password sign-in is turned off on this server. Use another way to sign in.",
+    });
+  }
+
   const required = effective.requiredProvider;
   if (required) {
     if (provider && provider !== required) {

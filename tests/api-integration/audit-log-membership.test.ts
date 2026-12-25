@@ -1,6 +1,14 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import db from "../../apps/api/src/database";
+import {
+  approvalPolicyTable,
+  projectMemberTable,
+  workspaceUserTable,
+} from "../../apps/api/src/database/schema";
 import { auditEntry, auditRows, authClient } from "./helpers/audit-log";
 import { resetTestDatabase } from "./helpers/database";
+import { createProjectFixture } from "./helpers/fixtures";
 
 beforeEach(() => resetTestDatabase());
 
@@ -199,6 +207,113 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
     });
   });
 
+  it("refuses a role name that would not work as one", async () => {
+    const s = await workspaceScene();
+    for (const role of ["", "  ", "planner,admin", "x".repeat(65)]) {
+      const refused = await s.call(
+        "/organization/create-role",
+        { role, permission: { task: ["read"] }, organizationId: s.workspaceId },
+        s.owner.cookie,
+      );
+      expect(refused.status, JSON.stringify(role)).toBe(400);
+    }
+  });
+
+  it("keeps a role that an open invitation promises, and every role's name", async () => {
+    const s = await workspaceScene();
+    const role = "auditor";
+    const create = { role, permission: { task: ["read"] } };
+    const at = { organizationId: s.workspaceId };
+    await s.ok(
+      "/organization/create-role",
+      { ...create, ...at },
+      s.owner.cookie,
+    );
+    const invitation = await s.ok<{ id: string }>(
+      "/organization/invite-member",
+      { email: "later@example.com", role, ...at },
+      s.owner.cookie,
+    );
+    const refused = async (path: string, body: object) => {
+      const response = await s.call(path, { ...body, ...at }, s.owner.cookie);
+      expect(response.status).toBe(400);
+      return response.text();
+    };
+    expect(
+      await refused("/organization/delete-role", { roleName: role }),
+    ).toContain("An open invitation uses this role");
+    expect(
+      await refused("/organization/update-role", {
+        roleName: role,
+        data: { roleName: "reviewer" },
+      }),
+    ).toContain("name can't be changed");
+    expect(
+      await refused("/organization/delete-role", { roleName: "viewer" }),
+    ).toContain("can't be deleted");
+
+    await s.ok(
+      "/organization/cancel-invitation",
+      { invitationId: invitation.id },
+      s.owner.cookie,
+    );
+
+    const { project } = await createProjectFixture({
+      workspaceId: s.workspaceId,
+    });
+    await db.insert(projectMemberTable).values({
+      projectId: project.id,
+      userId: s.owner.id,
+      role,
+    });
+    expect(
+      await refused("/organization/delete-role", { roleName: role }),
+    ).toContain("has this role in a project");
+    await db.delete(projectMemberTable);
+
+    const [policy] = await db
+      .insert(approvalPolicyTable)
+      .values({
+        workspaceId: s.workspaceId,
+        recordType: "change_request",
+        name: "Big changes",
+        approverRoles: [role],
+      })
+      .returning();
+    expect(
+      await refused("/organization/delete-role", { roleName: role }),
+    ).toContain('approval policy \\"Big changes\\"');
+
+    // Someone who may not delete roles hears that, not where this one is used.
+    const viewer = await s.signup("Vera");
+    await db.insert(workspaceUserTable).values({
+      workspaceId: s.workspaceId,
+      userId: viewer.id,
+      role: "viewer",
+      joinedAt: new Date(),
+    });
+    for (const [path, body] of [
+      ["/organization/delete-role", { roleName: role }],
+      [
+        "/organization/update-role",
+        { roleName: role, data: { roleName: "reviewer" } },
+      ],
+    ] as const) {
+      const turned = await s.call(path, { ...body, ...at }, viewer.cookie);
+      expect(turned.status, path).toBe(403);
+      expect(await turned.text()).not.toMatch(/Big changes|be changed/);
+    }
+
+    await db
+      .delete(approvalPolicyTable)
+      .where(eq(approvalPolicyTable.id, policy?.id ?? ""));
+    await s.ok(
+      "/organization/delete-role",
+      { roleName: role, ...at },
+      s.owner.cookie,
+    );
+  });
+
   it("records workspace settings changes as a before/after diff", async () => {
     const s = await workspaceScene();
     await s.ok(
@@ -222,6 +337,29 @@ describe("audit log: membership and workspace (Better Auth routes)", () => {
       s.owner.cookie,
     );
     expect(await auditRows(s.workspaceId, "workspace.updated")).toHaveLength(1);
+  });
+
+  it("checks a workspace's name, short name and logo when it changes", async () => {
+    const s = await workspaceScene();
+    for (const data of [
+      { name: "   " },
+      { name: "x".repeat(101) },
+      { slug: "../up" },
+      { logo: "javascript:alert(1)" },
+    ]) {
+      const refused = await s.call(
+        "/organization/update",
+        { organizationId: s.workspaceId, data },
+        s.owner.cookie,
+      );
+      expect(refused.status, JSON.stringify(data)).toBe(400);
+    }
+    const saved = await s.ok<{ name: string }>(
+      "/organization/update",
+      { organizationId: s.workspaceId, data: { name: "  שלום  " } },
+      s.owner.cookie,
+    );
+    expect(saved.name).toBe("שלום");
   });
 
   it("records API keys created and revoked in the owner's workspaces without the key", async () => {

@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { WorkspaceMemberProfile } from "@/fetchers/workspace-user/get-workspace-member";
+import { isFloorOperatorEmail } from "@/lib/floor-operator";
 import { formatDateMedium } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
 
@@ -79,7 +80,9 @@ export default function MemberProfileHeader({
           )}
         </div>
         <div className="flex flex-wrap gap-x-3 text-muted-foreground text-xs">
-          {member.email ? (
+          {isFloorOperatorEmail(member.email) ? (
+            <span>{t("team:membersTable.floorOperator")}</span>
+          ) : member.email ? (
             <span className="truncate">{member.email}</span>
           ) : null}
           <span>

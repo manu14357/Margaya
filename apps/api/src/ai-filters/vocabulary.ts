@@ -42,7 +42,7 @@ export async function loadFilterVocabulary(
 ): Promise<FilterVocabulary> {
   const projectIds = [...scope.projectIds];
   const [labels, people, projects] = await Promise.all([
-    workspaceLabels(scope.workspaceId),
+    workspaceLabels(scope),
     db
       .select({ id: userTable.id, name: userTable.name })
       .from(workspaceUserTable)
@@ -80,28 +80,32 @@ export async function loadFilterVocabulary(
           ),
         )
         .orderBy(asc(columnTable.position)),
-      db
-        .select({ id: cycleTable.id, name: cycleTable.name })
-        .from(cycleTable)
-        .where(
-          and(
-            eq(cycleTable.projectId, projectId),
-            isNull(cycleTable.archivedAt),
-          ),
-        )
-        .orderBy(asc(cycleTable.sortOrder))
-        .limit(MAX_CYCLES),
-      db
-        .select({ id: moduleTable.id, name: moduleTable.name })
-        .from(moduleTable)
-        .where(
-          and(
-            eq(moduleTable.projectId, projectId),
-            isNull(moduleTable.archivedAt),
-          ),
-        )
-        .orderBy(asc(moduleTable.position))
-        .limit(MAX_MODULES),
+      scope.cycleProjectIds.has(projectId)
+        ? db
+            .select({ id: cycleTable.id, name: cycleTable.name })
+            .from(cycleTable)
+            .where(
+              and(
+                eq(cycleTable.projectId, projectId),
+                isNull(cycleTable.archivedAt),
+              ),
+            )
+            .orderBy(asc(cycleTable.sortOrder))
+            .limit(MAX_CYCLES)
+        : [],
+      scope.moduleProjectIds.has(projectId)
+        ? db
+            .select({ id: moduleTable.id, name: moduleTable.name })
+            .from(moduleTable)
+            .where(
+              and(
+                eq(moduleTable.projectId, projectId),
+                isNull(moduleTable.archivedAt),
+              ),
+            )
+            .orderBy(asc(moduleTable.position))
+            .limit(MAX_MODULES)
+        : [],
     ]);
   }
 

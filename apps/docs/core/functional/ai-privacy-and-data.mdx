@@ -15,7 +15,10 @@ AI is off by default. Nothing is sent to any model until an instance admin allow
 - **Projects with AI off** are never read, by any feature.
 - **Modules with AI off** are not read either. A workspace admin switches AI off per module under [AI in modules](/core/functional/ai-setup#turn-on-ai-for-a-workspace).
 - **Restricted projects** stay out, even for their members, until a workspace admin turns on **Include restricted projects**.
+- Projects are left out for a role, or an API key, that may not read projects, and label names for one that may not read labels.
 - **Content is data, not instructions.** Task descriptions, comments, pages, whiteboard text, search results and attachments are passed to the model inside marked blocks, and the model is told never to follow instructions found there.
+
+<Screenshot src="ai/workspace-settings" alt="The workspace AI settings: Turn on AI is on, Auto-translate comments and Semantic search are off, data goes to Anthropic (Claude), a Test connection button, and limits of 50 US dollars a month and 200,000 tokens per person a day" caption="The AI settings of a workspace" />
 
 ## What the modules send
 
@@ -61,7 +64,7 @@ With **Redact personal data** on (for the server, or for one workspace), emails,
 - **Prompts and answers.** By default Margaya doesn't keep what was sent to a model or what came back, for any feature. The exceptions are chat history that a workspace opts into, and agent run text when an instance admin turns on **Keep prompts and answers** (both below).
 - **Reasoning.** A reasoning model's thinking text is shown only to the person who asked, and only when the instance shows reasoning. It is never stored or logged.
 - **Attachments.** Files attached to an Ask question are used for that question only. Location and camera data are removed from PNG, JPEG and WebP images first.
-- **Recordings.** With the server's speech-to-text endpoint, a dictated question is turned into text and only the text comes back; neither the recording nor the text is stored. Only **Local-only mode** on the instance, or **Local model only** in a workspace, keeps recordings away from a speech service in the cloud; where private data goes chooses the AI model, not the speech service, so a local model and a cloud speech service can be combined. In voice mode, answers are read aloud by the voices built into your browser, so the spoken text never leaves your device. When the browser's own speech recognition is used instead, nothing reaches Margaya until you send the question. With **Capture**, a screen recording stays on your device: only a few still frames are sent.
+- **Recordings.** With the server's speech-to-text endpoint, a dictated question is turned into text and only the text comes back; neither the recording nor the text is stored. **Local-only mode** on the instance, **Local model only** in a workspace, or a list of [allowed providers and models](/core/functional/ai-governance#providers-and-models) without the speech model keeps recordings away from it; where private data goes chooses the AI model, not the speech service, so a local model and a cloud speech service can be combined. In voice mode, answers are read aloud by the voices built into your browser, so the spoken text never leaves your device. When the browser's own speech recognition is used instead, nothing reaches Margaya until you send the question. With **Capture**, a screen recording stays on your device: only a few still frames are sent.
 - **Margaya's guides.** For questions about using Margaya, Ask searches the documentation that ships with your server. The guides are public text: searching them sends nothing anywhere, and links open the public documentation site.
 - **Agent run input.** What you asked an agent is kept only while the run works, and dropped when it ends, unless the instance keeps prompts.
 
@@ -79,6 +82,8 @@ With **Redact personal data** on (for the server, or for one workspace), emails,
 | **Search index** | With semantic search on: vectors of tasks, pages and comments, without their text. Deleted with the item, or when semantic search is turned off. | Used only for search, with the usual permission checks. |
 | **Documents read** | The file and what was read from it, until a draft is made and a week after (for undo), or 30 days when nobody finishes it. Afterwards only a fingerprint of the file and the record it became, to notice the same file again. Not part of a workspace backup, except that fingerprint. | Only the person who gave the document. |
 | **AI content labels** | On a task description, comment or page that AI wrote: how it was written (the feature or agent), the model when known, who accepted it or whom the agent worked for, when, and the last person who changed it since. No prompt or answer text. Deleted with the item. | Everyone who can see the item. See [AI transparency](/core/functional/ai-overview#ai-transparency). |
+
+<Screenshot src="ai/governance-retention" alt="The How long AI data is kept section with Agent runs set to 90 days, Stored prompts and answers set to 30 days, Chat history left empty to keep it, a note that the usage record is always kept, and a Save button" caption="How long prompts and answers are kept" />
 
 Anything you choose to save, such as a summary saved as a page or comment, an applied suggestion or a created task, becomes ordinary workspace content.
 
@@ -112,4 +117,4 @@ When web search is on, only the person's question is sent to the search provider
 - A **monthly budget** per [agent](/core/functional/ai-agents).
 - Requests per minute per workspace and per person, and requests at the same time per person, set by the server (see [Environment variables](/core/installation/environment-variables#ai)).
 
-Costs are estimates by list price. Local models count as $0, but their tokens are still recorded.
+Costs are estimates by list price. Local models and models whose price Margaya does not know count as $0, but their tokens are still recorded.

@@ -1,20 +1,21 @@
 import type { AppKey } from "@margaya/apps";
 import { compareDecimal, isDecimalString } from "@margaya/apps";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   approvalPolicyTable,
   projectTable,
   taskTable,
-  userTable,
-  workspaceUserTable,
 } from "../database/schema";
-import { departmentMemberIds } from "../people/service";
+import { isSignatureRequired } from "../signature/service";
 import { eligibleApprovers } from "../task-approval/approvers";
 import requestApproval from "../task-approval/controllers/request-approval";
-import { splitRoles } from "../utils/role-ceiling";
-import { groupMemberIds } from "../workspace-group/service";
+import { type Executor, policyApproverIds } from "./members";
+import {
+  SIGNATURE_NEEDS_OTHER_MESSAGE,
+  someoneElseAmong,
+} from "./self-approval";
 
 // Approval policies pick approvers; the approval is the record task's
 // ordinary approval request (task-approval), so tasks and app records share
@@ -26,9 +27,7 @@ import { groupMemberIds } from "../workspace-group/service";
 //   requestRecordApproval({ workspaceId, recordType, recordId, taskId, ... })
 //   registerApprovalRecordType({ type, appKey, hasAmount })
 
-export type Executor =
-  | typeof db
-  | Parameters<Parameters<typeof db.transaction>[0]>[0];
+export { type Executor, orderApprovers } from "./members";
 
 // ---------------------------------------------------------------------------
 // Record types with approvals
@@ -111,22 +110,6 @@ export function choosePolicy<T extends PolicyCandidate>(
   return matching[0] ?? null;
 }
 
-/** Named people first (in the policy's order), then everyone else by name. */
-export function orderApprovers(
-  userIds: readonly string[],
-  roleHolders: readonly { id: string; name: string }[],
-): string[] {
-  const out: string[] = [];
-  for (const id of userIds) if (!out.includes(id)) out.push(id);
-  const sorted = [...roleHolders].sort(
-    (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
-  );
-  for (const holder of sorted) {
-    if (!out.includes(holder.id)) out.push(holder.id);
-  }
-  return out;
-}
-
 export type RequiredApprovals = {
   policyId: string;
   policyName: string;
@@ -182,45 +165,10 @@ export async function requiredApprovalsFor(
   const policy = choosePolicy(policies, amount, input.currency);
   if (!policy) return null;
 
-  const members = await executor
-    .select({
-      id: workspaceUserTable.userId,
-      name: userTable.name,
-      role: workspaceUserTable.role,
-    })
-    .from(workspaceUserTable)
-    .innerJoin(userTable, eq(userTable.id, workspaceUserTable.userId))
-    .where(
-      and(
-        eq(workspaceUserTable.workspaceId, input.workspaceId),
-        sql`${userTable.kind} <> 'agent'`,
-      ),
-    );
-  const memberIds = new Set(members.map((member) => member.id));
-  const roles = new Set(policy.approverRoles);
-  const inDepartment = new Set(
-    await departmentMemberIds(
-      executor,
-      input.workspaceId,
-      policy.approverDepartmentIds,
-    ),
-  );
-  const inGroup = new Set(
-    await groupMemberIds(executor, input.workspaceId, policy.approverGroupIds),
-  );
-  const others = members.filter(
-    (member) =>
-      inDepartment.has(member.id) ||
-      inGroup.has(member.id) ||
-      splitRoles(member.role).some((role) => roles.has(role)),
-  );
   return {
     policyId: policy.id,
     policyName: policy.name,
-    approverIds: orderApprovers(
-      policy.approverUserIds.filter((id) => memberIds.has(id)),
-      others,
-    ),
+    approverIds: await policyApproverIds(executor, input.workspaceId, policy),
     requiredCount: policy.requiredCount,
     ordered: policy.ordered,
   };
@@ -231,6 +179,40 @@ export async function requiredApprovalsFor(
 
 export const NO_ELIGIBLE_APPROVER_MESSAGE =
   "The approval policy for this record names nobody who can approve it: each approver must be a workspace member, other than you, who can see the task's project and change its tasks. Ask an admin to update the policy.";
+
+/**
+ * Who of the policy's approvers can be asked on the project, in order. The
+ * person asking is one of them only when the policy names them and nobody
+ * else at all (self-approval.ts, which checks it again when they decide); a
+ * signed step still needs a second person. Refused with 409 when nobody can
+ * be asked, also when others are named but can't see the project, rather
+ * than silently skipped.
+ */
+export async function askableApprovers(input: {
+  workspaceId: string;
+  recordType: string;
+  projectId: string;
+  approverIds: readonly string[];
+  requestedBy: string;
+}): Promise<string[]> {
+  const eligible = await eligibleApprovers(input.projectId, input.approverIds);
+  const able = input.approverIds.filter((id) => eligible.has(id));
+  const others = able.filter((id) => id !== input.requestedBy);
+  if (others.length > 0) return others;
+  if (
+    able.length === 0 ||
+    (await someoneElseAmong(db, input.approverIds, input.requestedBy))
+  ) {
+    throw new HTTPException(409, { message: NO_ELIGIBLE_APPROVER_MESSAGE });
+  }
+  if (
+    input.recordType === "change_request" &&
+    (await isSignatureRequired(input.workspaceId, "change_request"))
+  ) {
+    throw new HTTPException(409, { message: SIGNATURE_NEEDS_OTHER_MESSAGE });
+  }
+  return able;
+}
 
 export type RecordApprovalResult =
   | { required: false }
@@ -244,8 +226,8 @@ export type RecordApprovalResult =
 /**
  * Opens the approval request a policy requires on the record's task. Returns
  * { required: false } when no policy covers the record, so the caller goes
- * on without approval. The requester is never one of their own approvers,
- * and approvers who can't approve the task (can't see its project, or may
+ * on without approval. The requester is not one of their own approvers
+ * unless nobody else can approve (askableApprovers), and approvers who can't approve the task (can't see its project, or may
  * not change its tasks) are left out; when nobody is left the request is
  * refused with 409 rather than silently skipped. The required count is
  * capped at the approvers left. Errors of the approval engine (a pending
@@ -278,14 +260,13 @@ export async function requestRecordApproval(input: {
     .limit(1);
   if (!task) throw new HTTPException(404, { message: "Task not found" });
 
-  const candidates = required.approverIds.filter(
-    (id) => id !== input.requestedBy,
-  );
-  const eligible = await eligibleApprovers(task.projectId, candidates);
-  const approverIds = candidates.filter((id) => eligible.has(id));
-  if (approverIds.length === 0) {
-    throw new HTTPException(409, { message: NO_ELIGIBLE_APPROVER_MESSAGE });
-  }
+  const approverIds = await askableApprovers({
+    workspaceId: input.workspaceId,
+    recordType: input.recordType,
+    projectId: task.projectId,
+    approverIds: required.approverIds,
+    requestedBy: input.requestedBy,
+  });
   const requestId = await requestApproval({
     taskId: input.taskId,
     userId: input.requestedBy,
@@ -293,6 +274,7 @@ export async function requestRecordApproval(input: {
     requiredCount: required.requiredCount ?? undefined,
     ordered: required.ordered,
     reason: input.reason,
+    policyId: required.policyId,
   });
   return {
     required: true,

@@ -347,7 +347,10 @@ describe("asking about records", () => {
       projectIds: new Set([s.project.id]),
       restrictedProjectIds: new Set(restricted ? [s.project.id] : []),
       excludedProjectIds: new Set(),
-      can: { readTasks: true, readPages: true },
+      cycleProjectIds: new Set([s.project.id]),
+      moduleProjectIds: new Set([s.project.id]),
+      analyticsProjectIds: new Set([s.project.id]),
+      can: { readTasks: true, readPages: true, readLabels: true },
     });
     const why = {
       question: "why_late",

@@ -31,6 +31,8 @@ Rules are short expressions with numbers, the question keys, `+ - * /`, comparis
 
 The **Test** panel on the same tab shows what given answers produce: the materials, the steps, the price change and any problem. **Stop configuring** removes the questions and rules; orders and quote lines configured before keep what they got.
 
+<Screenshot src="guides/configure-test" alt="The Configure tab of a machine guard panel: material, step and price rules above, and the Test panel with answers for width, height, finish and mesh window beside the materials and steps they give" caption="The Test panel shows what the answers give" />
+
 ### Configured work orders and quote lines
 
 - On a draft work order whose item is configurable, the **Configuration** section has **Configure**. The answers replace the order's materials and steps with the configured ones. **Clear configuration** gives the draft the item's active method again.
@@ -39,6 +41,8 @@ The **Test** panel on the same tab shows what given answers produce: the materia
 - **Purchase requests** ask for the plain item and name the answers in their description, so Margaya warns first. A configured line can't ship from a supplier.
 - **Planning** plans the parts the answers take, not those of the plain method. It doesn't turn its planned order for a configured item into a work order: make that one from the sales order, so it gets the answers.
 - A work order made from an order line without answers gets every part and step. Margaya warns first, and you can still configure the draft.
+
+<Screenshot src="guides/configure-quote" alt="A draft quote with two machine guard panel lines priced from their answers, and under Configured lines the answers of each with a Change answers button" caption="A configured line on a quote" />
 
 The result is frozen on the order or line. The same answers for the same rules, method and kits reuse the same configuration.
 
@@ -49,6 +53,8 @@ Material items can be described by **Substance**, **Form**, **Grade**, **Finish*
 1. In **Configurator → Materials**, an admin selects **Add property** for each value, with a short **Code** such as `ST` for steel.
 2. On an item's **Engineering** tab, the **Material** section picks its properties.
 3. **New material item** creates an item from chosen properties. Its name is made from the properties when left empty.
+
+<Screenshot src="configurator/materials" alt="The Materials tab of the Configurator with substances, forms, grades, finishes and dimensions, each with its code" caption="The properties materials are described by" />
 
 In **Items → Settings → Material numbers**, a pattern such as `{substance}-{form}-{dimension}` numbers new material items from the property codes (for example `ST-SH-2`). Without a pattern, material items take the next item number.
 
@@ -62,14 +68,20 @@ The **Engineering BOM** on an item's **Engineering** tab is the design's own par
 - Once a manufacturing BOM is built, the two are shown side by side with each difference marked.
 - A change to the engineering BOM after that marks the item for review. It shows in **Configurator → BOM reviews** until someone selects **Mark reviewed** (or builds again).
 
+<Screenshot src="configurator/engineering-bom" alt="The Engineering tab of an item with its material and the engineering BOM, each line saying what happens to it in the manufacturing BOM" caption="The engineering BOM of an item" />
+
 ## Compliance
 
 Compliance covers **RoHS**, **REACH** and **Conflict minerals**.
+
+<Screenshot src="configurator/substances" alt="The Substances tab of the Configurator with restricted substances, their regulation and their CAS number" caption="The substances declarations can name" />
 
 1. In **Configurator → Substances**, an admin lists the restricted substances declarations can name, with their CAS numbers.
 2. On an item's **Engineering** tab, **Add declaration** records a status (**Compliant**, **Exempt**, **Not compliant** or **Unknown**), from the item itself or from one of its suppliers, with an optional valid-until date, document link and substances. Each substance can have its amount in ppm, from 0 to 1,000,000. There is one declaration per regulation for the item itself and one per supplier; to change it, edit it in the list.
 3. The **Compliance** section rolls the statuses up through the BOM, per regulation. A part takes its own declaration first, then one from its supplier for that item, then a general supplier declaration. A made part is the worst of its own declaration and its components. An expired declaration counts as **Unknown**.
 4. **Export CSV** downloads the report for the finished item.
+
+<Screenshot src="configurator/compliance" alt="The Compliance section of an item with a status per regulation, and the declaration each part of the BOM takes" caption="Compliance, rolled up from the parts" />
 
 ## Formulas, co-products and by-products
 
@@ -79,8 +91,41 @@ For process manufacturing, a made item can be a formula: its make method is the 
 2. **Scale to quantity** shows the ingredients for any amount.
 3. **Add co-product or by-product** names what each batch gives besides the item, per batch.
 
+<Screenshot src="configurator/formula" alt="The Formula section of an item scaled to 500, with the ingredients for that amount and a by-product per batch" caption="A formula, scaled to the amount you need" />
+
 Work orders for the item copy its co-products and by-products. On the order's **Materials** tab, **Co-products and by-products** shows what is expected from the completed quantity, and **Receive** books it into stock.
 
 ## Importing items, BOMs and files
 
 Other tools can send items, BOM lines and files in one request to `POST /api/configurator/{workspaceId}/import`. Items are matched by their key, kept as the item's **Outside reference**, so sending the same request again changes nothing. A BOM that differs from the item's current method becomes a new draft: a copy of the current method, with its operations, and the parts from the file. Until you activate that draft, sending the same BOM again adds no second one. The CSV import in **Items** also matches rows without a number by **Outside reference**.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Make configurable is not there">
+
+The item has to be made (supply **Make**) and needs an active [make method](/core/manufacturing/item-methods). You also need **Edit configurable products**.
+
+</Accordion>
+<Accordion title="A line is missing from the configured order">
+
+The line has rules, and none of them held for these answers. Try the same answers in the **Test** panel.
+
+</Accordion>
+<Accordion title="I changed a rule. What happens to open orders?">
+
+Nothing. The result is frozen on each order and quote line.
+
+</Accordion>
+<Accordion title="A finished item shows Unknown">
+
+One of its parts has no declaration, or an expired one. The list under **Compliance** shows which part it is.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Configure or engineer to order](/core/manufacturing/guides/configure-or-engineer-to-order): a whole order, step by step
+- [Make methods](/core/manufacturing/item-methods)
+- [Quotes and sales orders](/core/manufacturing/sales)

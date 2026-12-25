@@ -42,13 +42,13 @@ async function createColumn({
 
   if (!slug) {
     throw new HTTPException(400, {
-      message: "Column name must contain at least one alphanumeric character",
+      message: "Give the column a name with at least one letter or number",
     });
   }
 
   if ((VIRTUAL_STATUSES as readonly string[]).includes(slug)) {
     throw new HTTPException(409, {
-      message: `Column slug "${slug}" is reserved for virtual task statuses`,
+      message: `"${name.trim()}" is reserved. Choose another column name.`,
     });
   }
 
@@ -61,7 +61,7 @@ async function createColumn({
 
   if (existing.length > 0) {
     throw new HTTPException(409, {
-      message: `Column with slug "${slug}" already exists in this project`,
+      message: `This project already has a column named like "${name.trim()}". Choose another name.`,
     });
   }
 

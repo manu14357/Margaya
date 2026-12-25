@@ -377,8 +377,8 @@ function DocumentRow({
                 {t("inventory:documents.inspection.pending")}
               </Badge>
             )}
-            <DocumentStatusBadge document={document} />
             <MetaLine
+              className="max-sm:order-1"
               parts={[
                 document.site &&
                   (document.toSite
@@ -391,6 +391,7 @@ function DocumentRow({
                 <CompactDate key="date" value={document.createdAt} />,
               ]}
             />
+            <DocumentStatusBadge document={document} />
           </>
         }
       />

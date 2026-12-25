@@ -55,8 +55,12 @@ export function NcrHelp({
   const { t } = useTranslation();
   const locale = useAiLocale();
   const { available } = useAiAvailability(issue.projectId, "quality");
-  const similar = useMutation({ mutationFn: () => findSimilarCases(issue.id) });
+  const similar = useMutation({
+    networkMode: "always",
+    mutationFn: () => findSimilarCases(issue.id),
+  });
   const investigation = useMutation({
+    networkMode: "always",
     mutationFn: () => investigateIssue(issue.id, locale),
   });
   if (!available) return null;

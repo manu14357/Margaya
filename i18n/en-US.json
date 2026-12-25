@@ -75,6 +75,16 @@
 			"nextPage": "Go to next page",
 			"morePages": "More pages"
 		},
+		"dnd": {
+			"help": "Press Space to pick it up, the arrow keys to move it, Space again to drop it, or Escape to cancel.",
+			"item": "Item",
+			"position": "place {{position}} of {{total}}",
+			"pickedUp": "{{item}} picked up.",
+			"over": "{{item}} is over {{place}}.",
+			"dropped": "{{item}} dropped.",
+			"droppedAt": "{{item}} dropped at {{place}}.",
+			"cancelled": "Move cancelled."
+		},
 		"breadcrumb": {
 			"label": "Breadcrumb",
 			"more": "More"
@@ -124,15 +134,24 @@
 				"title": "This page wandered off",
 				"description": "The link may be old, or the page was moved or deleted."
 			},
+			"noAccess": {
+				"title": "You can't open this",
+				"description": "Your role doesn't include reading it. Ask a workspace admin if you need it."
+			},
 			"offline": {
 				"title": "You're offline",
 				"description": "Check your connection. Margaya catches up once you're back online."
+			},
+			"refreshFailed": {
+				"title": "Could not refresh.",
+				"description": "What you see may be out of date.",
+				"retry": "Try again"
 			}
 		},
 		"error": {
 			"title": "Something went wrong",
 			"messages": {
-				"cors": "Unable to connect to the server. This might be due to CORS configuration issues.",
+				"cors": "Can't reach the server. Check your connection and try again in a moment.",
 				"network": "Network error. Please check your internet connection and try again.",
 				"auth": "Authentication failed. Please sign in again.",
 				"server": "Server error. Please try again later.",
@@ -155,7 +174,7 @@
 			}
 		},
 		"featureDisabled": {
-			"title": "{{feature}} is turned off for this project",
+			"title": "The {{feature}} feature is turned off for this project",
 			"description": "Turn it on in project settings to use it here.",
 			"manage": "Manage features",
 			"askAdmin": "Ask someone who manages this project to turn it on."
@@ -581,7 +600,7 @@
 			},
 			"maintenance_order": {
 				"title": "Tell groups about new maintenance orders",
-				"hint": "Everyone in these groups who can see maintenance hears of each new order, except the person who made it."
+				"hint": "Everyone in these groups who can see maintenance hears of each new order, except the person who made it. With no group, the people who manage maintenance hear of problems reported from the floor."
 			},
 			"work_order_completed": {
 				"title": "Tell groups when a work order is finished",
@@ -594,6 +613,7 @@
 			"pageTitle": "Sign in",
 			"title": "Welcome back",
 			"subtitle": "Enter your credentials to access your workspace",
+			"codeSubtitle": "One more step to sign in",
 			"invitationSubtitle": "Sign in to accept your invitation",
 			"invitationAlert": "After signing in, you'll be able to accept your workspace invitation.",
 			"signingIn": "Signing in...",
@@ -716,6 +736,7 @@
 			"signedInSuccess": "Signed in successfully",
 			"signingIn": "Signing in...",
 			"signIn": "Sign in",
+			"passwordRequired": "Enter your password",
 			"forgotPassword": "Forgot password?",
 			"locked_one": "Too many failed attempts. Try again in {{count}} minute.",
 			"locked_other": "Too many failed attempts. Try again in {{count}} minutes."
@@ -747,6 +768,8 @@
 			"acceptInvitation": "Accept invitation",
 			"goToDashboard": "Go to dashboard",
 			"signedInAs": "Signed in as <email>{{email}}</email>",
+			"wrongAccount": "This invitation is for <invited>{{invitedEmail}}</invited>, but you are signed in as <email>{{email}}</email>.",
+			"useOtherAccount": "Sign out and use another account",
 			"youveBeenInvited": "You've been invited!",
 			"invitationFor": "Invitation for: <email>{{email}}</email>",
 			"signIn": "Sign in",
@@ -897,7 +920,7 @@
 		},
 		"layout": {
 			"headline": "See the whole project. Pick up the next task.",
-			"lede": "Self-hosted project management for teams that like their tools fast and quiet."
+			"lede": "Project management and manufacturing in one fast, self-hosted place."
 		},
 		"device": {
 			"title": "Connect a device",
@@ -1363,11 +1386,28 @@
 			"webhookSecretHintOptional": "Optional. Margaya signs the request body when a secret is set.",
 			"connectWebhook": "Connect webhook",
 			"workspaceRulesTitle": "Workspace delivery rules",
-			"workspaceRulesDescription": "Reuse your global channels, then decide which workspaces and projects are allowed to send account notifications.",
+			"workspaceRulesDescription": "Email, ntfy, Gotify and webhook messages are sent only for the workspaces you turn on here.",
+			"noWorkspaceSends": "Your channels are on, but no workspace may send to them yet, so nothing will arrive.",
+			"allowWorkspaces": "Allow my workspaces",
 			"workspaceCardHint": "Choose which channels this workspace can use for account notifications.",
 			"workspaceEnabledLabel": "Enable notifications for {{workspaceName}}",
 			"eventPreferencesTitle": "Notify me about",
-			"eventPreferencesDescription": "Choose which task events create in-app notifications and can be delivered to your connected channels.",
+			"eventPreferencesDescription": "Choose what creates a notification in your inbox and on your connected channels.",
+			"modules": {
+				"title": "Modules",
+				"alwaysSent": "In every workspace. What waits for you (approvals, a week sent back, documents to read) and failed calibrations always arrive.",
+				"quality": "Calibrations and risk reviews that are due, and answers from suppliers.",
+				"maintenance": "New maintenance orders, tools not back yet and tools near the end of their life.",
+				"inventory": "Approved adjustments that could not be posted.",
+				"purchasing": "Supplier quotes, confirmed orders and late deliveries.",
+				"lots": "Lots that expire soon.",
+				"production": "Work given to you and finished work orders.",
+				"sales": "Answered and expired quotes, late orders and overdue invoices.",
+				"service": "Jobs planned for you, answered estimates and contracts that end soon.",
+				"scheduling": "Work orders that will be late, or are back on time.",
+				"people": "Approved weeks, hours to hand in, forgotten clock-outs, skills that run out and suggestions.",
+				"training": "Training given to you, due soon or late."
+			},
 			"eventTaskAssignments": "Task assignments",
 			"eventComments": "Comments and mentions",
 			"eventCommentsHint": "Includes new comments on tasks you're assigned to or subscribed to, and direct @mentions.",
@@ -2431,7 +2471,7 @@
 					},
 					"supervise": {
 						"label": "Supervise work orders",
-						"description": "Finish a work instruction while required steps are still open, giving a reason that is kept."
+						"description": "Finish a work instruction with required steps still open (a reason is kept), enter earlier work, and correct other people's time on an operation."
 					}
 				},
 				"work_instruction": {
@@ -3146,6 +3186,7 @@
 			},
 			"categories": {
 				"member": "Members and invitations",
+				"timeEntry": "Time entries",
 				"role": "Roles",
 				"apiKey": "API keys",
 				"webhook": "Webhooks",
@@ -3221,6 +3262,9 @@
 				"publicBoardLinkRotated": "Replaced a public board link",
 				"publicBoardSettingsChanged": "Changed public board settings",
 				"exportCreated": "Started an export",
+				"timeEntryEndedWithoutOwner": "Ended a timer left running by a deleted account, with no hours",
+				"timeEntryChanged": "Changed somebody else's time",
+				"timeEntryDeleted": "Deleted somebody else's time",
 				"exportDownloaded": "Downloaded an export",
 				"importRun": "Imported tasks",
 				"trashPurged": "Permanently deleted tasks from the trash",
@@ -3543,7 +3587,7 @@
 			"projectNameHint": "The name of your project",
 			"projectNamePlaceholder": "Enter project name",
 			"keyLabel": "Key",
-			"keyHint": "Used for ticket IDs (e.g., {{slug}}-123)",
+			"keyHint": "Used in task IDs, for example {{slug}}-123",
 			"keyPlaceholder": "PRO",
 			"descriptionLabel": "Description",
 			"descriptionHint": "A brief description of your project",
@@ -3900,6 +3944,8 @@
 			"createSuccess": "Custom field created.",
 			"createError": "Failed to create custom field.",
 			"deleteButton": "Delete",
+			"deleteConfirmTitle": "Delete the field {{name}}?",
+			"deleteConfirmDescription": "Its value is removed from every task of this project. This can't be undone.",
 			"deleteSuccess": "Custom field deleted.",
 			"deleteError": "Failed to delete custom field.",
 			"types": {
@@ -4471,8 +4517,10 @@
 			"exportSuccess": "Tasks exported successfully",
 			"exportError": "Failed to export tasks",
 			"importing": "Importing tasks...",
-			"importSuccess": "Imported {{count}} tasks successfully",
-			"importPartialError": "Failed to import {{count}} tasks",
+			"importSuccess_one": "Imported {{count}} task successfully",
+			"importSuccess_other": "Imported {{count}} tasks successfully",
+			"importPartialError_one": "Failed to import {{count}} task",
+			"importPartialError_other": "Failed to import {{count}} tasks",
 			"importError": "Failed to import tasks",
 			"invalidFormat": "Invalid import file format",
 			"noFileDropped": "No file was dropped",
@@ -5268,7 +5316,7 @@
 				"add_comment": "Add comment",
 				"move_to_cycle": "Move to cycle",
 				"move_to_module": "Add to module",
-				"create_subtask": "Create subtask",
+				"create_subtask": "Create sub-task",
 				"notify": "Notify",
 				"run_agent": "Run agent",
 				"create_task": "Create task"
@@ -5339,7 +5387,7 @@
 				"priority": "Priority",
 				"daysFromRun": "days after the rule runs",
 				"comment": "Comment",
-				"subtaskTitle": "Subtask title",
+				"subtaskTitle": "Sub-task title",
 				"cycle": "Cycle",
 				"module": "Module",
 				"roles": "Roles",
@@ -5745,7 +5793,9 @@
 			"lock": "Switch person",
 			"lockLabel": "Switch person and lock this device",
 			"lockingSoon_one": "Locking in {{count}} second",
-			"lockingSoon_other": "Locking in {{count}} seconds"
+			"lockingSoon_other": "Locking in {{count}} seconds",
+			"lockedTitle": "This device is locked",
+			"lockedOffline": "There is no connection. The names to choose from show again as soon as it is back."
 		},
 		"sharedDeviceSetup": {
 			"title": "Set up a shared device",
@@ -5832,6 +5882,7 @@
 		"hub": {
 			"readOnly": "Only admins can change this.",
 			"projectSettings": "Project settings",
+			"billingOff": "This server has no billing. Self-hosted Margaya includes every feature for free.",
 			"overview": {
 				"nav": "All settings",
 				"description": "Every setting of your workspace, its apps and your account, in one place. Search or pick a group.",
@@ -6324,6 +6375,7 @@
 		}
 	},
 	"navigation": {
+		"skipToContent": "Skip to content",
 		"customize": {
 			"open": "Customize sidebar",
 			"title": "Customize sidebar",
@@ -6380,6 +6432,8 @@
 			"recent": "Recent",
 			"jumpTo": "Jump to",
 			"scope": "In",
+			"emptyInProject": "Nothing found in {{project}}.",
+			"searchWorkspace": "Search the whole workspace",
 			"removeScope": "Search everywhere",
 			"prefixes": {
 				"actions": "Actions",
@@ -6456,6 +6510,7 @@
 		"search": {
 			"inputPlaceholder": "Search tasks, pages, projects, comments...",
 			"minCharsHint": "Type at least 3 characters to search",
+			"allTasks": "Open in task search",
 			"groups": {
 				"task": "Tasks",
 				"project": "Projects",
@@ -6518,7 +6573,7 @@
 				"openCommandPalette": "Open command palette",
 				"globalSearch": "Global search",
 				"showShortcuts": "Show keyboard shortcuts",
-				"closeModal": "Close modal/popover",
+				"closeModal": "Close a window or menu",
 				"createTask": "Create task",
 				"createProject": "Create project",
 				"createWorkspace": "Create workspace",
@@ -6556,7 +6611,8 @@
 				"taskCopyLink": "Copy the task link",
 				"taskCopyBranch": "Copy the task's branch name",
 				"taskDelete": "Delete the task",
-				"moveBetweenCards": "Move between cards on the board"
+				"moveBetweenCards": "Move between cards on the board",
+				"toggleHints": "Show or hide hints for this screen"
 			}
 		},
 		"shell": {
@@ -6600,8 +6656,6 @@
 			"backlog": "Backlog",
 			"moreTabs": "More tabs",
 			"glossary": "Glossary",
-			"showModuleIntros": "Show module intros again",
-			"moduleIntrosShown": "Module intros will show again.",
 			"about": "About Margaya",
 			"aboutTitle": "About Margaya",
 			"aboutVersion": "Version {{version}}",
@@ -6692,6 +6746,15 @@
 				"title": "Time tracking started",
 				"contentWithTask": "Time tracking started on task: {{taskTitle}}",
 				"contentWithoutTask": "Time tracking started on a task"
+			},
+			"time_entry_changed": {
+				"title": "Your time was changed",
+				"content": "Your time on {{taskTitle}} from {{from}} is now {{newFrom}} to {{newTo}}.",
+				"contentRunning": "Your timer on {{taskTitle}} from {{from}} now starts at {{newFrom}}."
+			},
+			"time_entry_deleted": {
+				"title": "Your time was deleted",
+				"content": "Your time on {{taskTitle}} from {{from}} was deleted."
 			},
 			"task_updated": {
 				"title": "Task updated",
@@ -6945,6 +7008,8 @@
 				"task_mention": "mentioned you",
 				"task_mention_comment": "mentioned you in a comment",
 				"time_entry_created": "logged time",
+				"time_entry_changed": "changed your time",
+				"time_entry_deleted": "deleted your time",
 				"task_updated": {
 					"priority": "changed the priority to {{newValue}}",
 					"dueDate": "changed the due date to {{newValue}}",
@@ -7008,6 +7073,10 @@
 				"generating": "Summarizing…"
 			},
 			"openOrder": "Open the order",
+			"openRecord": "Open the record",
+			"openCycle": "Open the cycle",
+			"openAutomation": "Open automation settings",
+			"openAiSettings": "Open AI settings",
 			"openSupplier": "Open supplier",
 			"openGauge": "Open the gauge",
 			"openDocument": "Open the document",
@@ -7537,7 +7606,7 @@
 			"customFields": "Custom fields"
 		},
 		"detail": {
-			"subtaskOf": "Subtask of",
+			"subtaskOf": "Sub-task of",
 			"customFieldUpdated": "Field updated",
 			"selectOption": "Select option",
 			"activity": "Activity",
@@ -7678,7 +7747,29 @@
 			"saveError": {
 				"title": "Your title didn't save. It's still in the field, so you can try again.",
 				"description": "Your description didn't save. It's still in the editor, so you can try again.",
+				"offline": "You're offline. Your description is saved when you're back, so keep this window open.",
 				"retry": "Try again"
+			},
+			"conflict": {
+				"title": "{{name}} changed this description while you were writing",
+				"titleOwn": "You changed this description in another window",
+				"titleUnknown": "This description was changed while you were writing",
+				"body": "Your text isn't saved yet. Choose which one stays. If you keep yours, the other one stays in the history.",
+				"seeBoth": "See both",
+				"keepMine": "Keep mine",
+				"takeTheirs": "Take theirs",
+				"compareTitle": "Two versions of this description",
+				"mine": "Your text",
+				"notSaved": "Not saved yet",
+				"theirs": "{{name}}'s text",
+				"saved": "The saved text",
+				"empty": "No text",
+				"copyMine": "Copy my text",
+				"copied": "Text copied",
+				"copyError": "Couldn't copy the text",
+				"putAside": "Your text was put aside. You can still bring it back.",
+				"elsewhere": "Someone else changed the description of \"{{title}}\". Yours isn't saved yet.",
+				"open": "Open the task"
 			}
 		},
 		"entity": {
@@ -7723,19 +7814,19 @@
 		},
 		"subtasks": {
 			"title": "Sub-tasks",
-			"inputPlaceholder": "Subtask title...",
+			"inputPlaceholder": "Sub-task title...",
 			"addAction": "Add",
 			"adding": "Adding…",
 			"noEntryColumn": "This project has no column for new tasks, so the sub-task wasn't added.",
-			"empty": "No subtasks yet",
-			"createError": "Failed to create subtask",
+			"empty": "No sub-tasks yet",
+			"createError": "Failed to create sub-task",
 			"deleteSuccess": "Task deleted successfully",
 			"deleteError": "Failed to delete task",
 			"deleteDialogTitle": "Delete task?",
 			"deleteDialogDescription": "The task and its sub-tasks move to the project's trash. You can restore them from Recently deleted in project settings.",
 			"deleteAction": "Delete task",
-			"completeAria": "Mark subtask complete",
-			"noCompletedColumn": "Add a Completed column in workflow settings to mark subtasks done",
+			"completeAria": "Mark sub-task complete",
+			"noCompletedColumn": "Add a Completed column in workflow settings to mark sub-tasks done",
 			"addExisting": "Add existing",
 			"addExistingTitle": "Add an existing task as a sub-task",
 			"addedExisting": "Added {{key}} as a sub-task"
@@ -7804,7 +7895,8 @@
 		"backlog": {
 			"pageTitle": "{{name}}'s backlog",
 			"noTasksToMove": "No planned tasks to move",
-			"moveAllSuccess": "Moved {{count}} tasks to {{column}}",
+			"moveAllSuccess_one": "Moved {{count}} task to {{column}}",
+			"moveAllSuccess_other": "Moved {{count}} tasks to {{column}}",
 			"plan": "Plan",
 			"moveAllTooltip": "Move all planned tasks to {{column}}",
 			"moveAll": "Move all",
@@ -7964,7 +8056,8 @@
 			"error": "Failed to delete task"
 		},
 		"archive": {
-			"success": "Archived {{count}} tasks",
+			"success_one": "Archived {{count}} task",
+			"success_other": "Archived {{count}} tasks",
 			"restore": "Restore",
 			"archived": "Task archived",
 			"restored": "Task restored",
@@ -8084,7 +8177,8 @@
 			"noAccess": "No access to this project",
 			"noAccessSuffix": "{{name}} (no access to this project)",
 			"groups": "Groups",
-			"addGroupAria": "Add {{name}} ({{count}} people)",
+			"addGroupAria_one": "Add {{name}} ({{count}} person)",
+			"addGroupAria_other": "Add {{name}} ({{count}} people)",
 			"addGroupCount_one": "Add {{count}}",
 			"addGroupCount_other": "Add {{count}}",
 			"groupAllAdded": "All added"
@@ -8179,6 +8273,8 @@
 			"editSave": "Save",
 			"edited": "Time entry updated",
 			"editError": "Couldn't update the time entry",
+			"othersFuture": "Time you change for somebody else can't be in the future.",
+			"othersTooLong": "Time you change for somebody else can be at most 24 hours long.",
 			"machine": "Machine",
 			"machineTime": "machine time",
 			"setup": "setup",
@@ -8189,17 +8285,21 @@
 			"selectedCount": "{{count}} selected",
 			"moveToBacklog": "Move to Backlog",
 			"clearSelection": "Clear selection",
-			"moveToBacklogSuccess": "{{count}} tasks moved to backlog",
+			"moveToBacklogSuccess_one": "{{count}} task moved to backlog",
+			"moveToBacklogSuccess_other": "{{count}} tasks moved to backlog",
 			"moveToBacklogError": "Failed to move tasks to backlog",
 			"moveToBoard": "Move to board",
-			"moveToBoardSuccess": "{{count}} tasks moved to board",
+			"moveToBoardSuccess_one": "{{count}} task moved to board",
+			"moveToBoardSuccess_other": "{{count}} tasks moved to board",
 			"moveToBoardError": "Failed to move tasks to board",
 			"delete": "Delete tasks",
 			"deleteError": "Failed to delete tasks",
 			"archive": "Archive tasks",
-			"archiveSuccess": "{{count}} tasks archived",
+			"archiveSuccess_one": "{{count}} task archived",
+			"archiveSuccess_other": "{{count}} tasks archived",
 			"archiveError": "Failed to archive tasks",
-			"updateSuccess": "{{count}} tasks updated",
+			"updateSuccess_one": "{{count}} task updated",
+			"updateSuccess_other": "{{count}} tasks updated",
 			"updateError": "Failed to update tasks",
 			"addAssignee": "Add assignee",
 			"removeAssignee": "Remove assignee",
@@ -8214,7 +8314,8 @@
 			"setPriority": "Set priority",
 			"updatePriorityError": "Failed to update priority",
 			"addLabel": "Add label",
-			"addLabelSuccess": "Label added to {{count}} tasks",
+			"addLabelSuccess_one": "Label added to {{count}} task",
+			"addLabelSuccess_other": "Label added to {{count}} tasks",
 			"addLabelError": "Failed to add label",
 			"setDueDate": "Set due date",
 			"updateDueDateError": "Failed to update due date",
@@ -8223,10 +8324,12 @@
 			"noActionsFound": "No actions found.",
 			"changeStatus": "Change status",
 			"removeLabel": "Remove label",
-			"removeLabelSuccess": "Label removed from {{count}} tasks",
+			"removeLabelSuccess_one": "Label removed from {{count}} task",
+			"removeLabelSuccess_other": "Label removed from {{count}} tasks",
 			"removeLabelError": "Failed to remove label",
 			"unarchive": "Restore from archive",
-			"unarchiveSuccess": "{{count}} tasks restored",
+			"unarchiveSuccess_one": "{{count}} task restored",
+			"unarchiveSuccess_other": "{{count}} tasks restored",
 			"unarchiveNone": "None of the selected tasks are archived",
 			"unarchiveError": "Failed to restore tasks",
 			"setDates": "Dates",
@@ -8343,7 +8446,7 @@
 			}
 		},
 		"detailActions": {
-			"addSubtask": "Add subtask",
+			"addSubtask": "Add sub-task",
 			"addRelation": "Add relation",
 			"addLink": "Add link",
 			"attachFile": "Attach file"
@@ -8775,7 +8878,7 @@
 			"createProject": "Create project",
 			"title": "Title",
 			"progress": "Progress",
-			"dueDate": "Due date",
+			"nextDueDate": "Next task due",
 			"status": "Status",
 			"emptyTitle": "No projects yet",
 			"emptyDescription": "Get started by creating your first project.",
@@ -8795,23 +8898,19 @@
 			"placeholder": "Search tasks by title or short ID (e.g. DEP-23)...",
 			"hint": "Search across all projects in this workspace. Use short IDs like DEP-23 to find specific tasks.",
 			"searching": "Searching...",
+			"firstResults": "Showing the first {{limit}} results. Add a word to narrow them down.",
 			"resultsFound_one": "{{count}} result found",
 			"resultsFound_other": "{{count}} results found",
 			"noResultsTitle": "No results found",
 			"noResultsDescription": "Try adjusting your search terms or search for something else",
 			"startTitle": "Start searching",
 			"startDescription": "Enter a search term to find tasks across all projects",
-			"quickSearchesLabel": "Quick searches:",
-			"suggestionHighPriority": "High priority",
-			"suggestionBug": "Bug",
-			"suggestionFeature": "Feature",
-			"suggestionInProgress": "In progress",
-			"suggestionCompleted": "Completed"
+			"browseAll": "Browse all tasks"
 		},
 		"create": {
 			"pageTitle": "Create workspace",
 			"heading": "Create a new workspace",
-			"subtitle": "Workspaces are shared environments where teams can work on projects, cycles and issues.",
+			"subtitle": "A workspace holds your team, its projects and its plant in one shared place.",
 			"nameLabel": "Workspace name",
 			"namePlaceholder": "Enter workspace name",
 			"descriptionLabel": "Description (optional)",
@@ -8972,6 +9071,7 @@
 			"guestProjectsFailed": "The invitation was sent, but its projects couldn't be added: {{message}}"
 		},
 		"membersTable": {
+			"floorOperator": "Floor operator, no email",
 			"emptyTitle": "No team members yet",
 			"emptyDescription": "Invite your first team member to get started.",
 			"columns": {
@@ -9171,7 +9271,7 @@
 		"title": "Press kit",
 		"description": "Margaya's press kit: boilerplate text, logos, product screenshots, brand colours and typography, with direct download links.",
 		"eyebrow": "Press kit",
-		"headline": "Margaya is open-source project management you can run on your own server.",
+		"headline": "Margaya is open-source project management and manufacturing software you can run on your own server.",
 		"intro": "Short and long descriptions, logos, screenshots, colours and type, ready for articles, videos and talks. Everything on this page may be used for editorial coverage of Margaya.",
 		"downloadKit": "Download the press kit",
 		"downloadKitMeta": "ZIP, {{size}}",
@@ -9222,11 +9322,11 @@
 			"description": "Ready-made descriptions. Trim them if you need to, but please keep the facts as they are.",
 			"short": {
 				"label": "About 50 words",
-				"text": "Margaya is an open-source project management platform for teams that want clear ownership without heavy process. Plan work on boards, lists, spreadsheets, calendars and Gantt charts, write docs beside the tasks, and connect your tools through a REST API and MCP. Run it on your own server, free and open source under the GNU AGPL-3.0."
+				"text": "Margaya is one open-source workspace for teams and factories that want clear ownership without heavy process. Plan work on boards, lists, spreadsheets, calendars and Gantt charts, write docs beside the tasks, run the plant with work orders, stock and a shop floor page, and connect your tools through a REST API and MCP. Run it on your own server, free and open source under the GNU AGPL-3.0."
 			},
 			"long": {
 				"label": "About 150 words",
-				"text": "Margaya is an open-source project management platform built for teams that want to plan and ship work without the tool becoming a job of its own. Tasks move through board, list, spreadsheet, calendar and Gantt views of the same data. Cycles, modules, estimates and an intake inbox are there when a team needs planning, and stay out of the way when it doesn't. Teams write docs together next to their tasks, collect requests on public boards, and follow progress with analytics and an audit log. A REST API with an OpenAPI description, webhooks, an MCP server and integrations with GitHub, Gitea, Slack, Discord and others connect Margaya to the rest of a team's tools. The interface is available in 20 languages. Margaya is released under the GNU AGPL-3.0, with a commercial licence for use without its conditions, and runs on a single server with Docker, or on Kubernetes with Helm."
+				"text": "Margaya is an open-source platform for project management and manufacturing, built for teams that want to plan and ship work without the tool becoming a job of its own. Tasks move through board, list, spreadsheet, calendar and Gantt views of the same data. Cycles, modules, estimates and an intake inbox are there when a team needs planning, and stay out of the way when it doesn't. Teams write docs together next to their tasks, collect requests on public boards, and follow progress with analytics and an audit log. A plant can turn on modules for items, stock, purchasing, production, scheduling, quality, maintenance, sales and service, one at a time, on the same tasks, pages and permissions. A REST API with an OpenAPI description, webhooks, an MCP server and integrations with GitHub, Gitea, Slack, Discord and others connect Margaya to the rest of a team's tools. The interface is available in 20 languages. Margaya is released under the GNU AGPL-3.0, with a commercial licence for use without its conditions, and runs on a single server with Docker, or on Kubernetes with Helm."
 			}
 		},
 		"logos": {
@@ -9329,7 +9429,7 @@
 		"scenes": {
 			"hero": {
 				"caption": "Type a task with @person, !priority and #label, and Margaya turns them into properties.",
-				"description": "Demo: a cursor types “Fix login redirect @adam !high #bug” into the To do capture bar. Chips for Adam Reyes, High priority and the bug label appear. Enter adds the task to To do. The task is dragged to In progress, and a click opens the task sheet with its status, priority, assignee and label."
+				"description": "Demo: a cursor types “Fix login redirect @adam !high #bug” into the To do capture bar. Chips for Adam Reyes, High priority and the bug label appear. Enter adds the task to To do. The task is dragged to In progress, and a click opens the task sheet with its status, priority, assignee and label. A steel bracket work order, WO-00042, is a card on the same board."
 			},
 			"viewBoard": {
 				"caption": "Drag a card to another column, and its status follows.",
@@ -9438,6 +9538,22 @@
 			"ask": {
 				"caption": "Ask about the work, then let Build make the change. You confirm it.",
 				"description": "Demo: the Website board with the Ask AI chat open. Someone asks what is blocking the current cycle. The assistant lists what it read, thinks for two seconds and answers: WEB-5 and WEB-6 are blocked, and WEB-5 has no assignee. Switched to Build, they ask it to assign WEB-5 to Mira. It proposes the change, they confirm, the card shows Done with an Undo, and Mira's avatar appears on WEB-5."
+			},
+			"plant": {
+				"caption": "The shop floor, live: report pieces and they are in stock. A machine stops and a maintenance order opens.",
+				"description": "A shop floor screen for plant 1. An operator reports 10 good pieces on work order WO-00042, so it shows 42 of 50 good and stock goes from 120 to 130. Then the CNC 2 machine stops by itself, its status turns to Down and maintenance order MO-00017 appears."
+			},
+			"viewSchedule": {
+				"caption": "A machine stops, and the next plan moves its jobs to when it is back.",
+				"description": "Demo: the Scheduling timeline shows work orders as bars, one row per work center, from Wednesday to next Tuesday. The CNC 2 machine goes down until Thursday afternoon. The cursor clicks Plan again, and the jobs on CNC 2, with the paint job that waits for them, move to later times."
+			},
+			"worklist": {
+				"caption": "Planning says what is short and why. You decide what becomes an order.",
+				"description": "Demo: the Planning worklist shows what to buy, make, bring forward or push back, each with its reason. The cursor clicks Create order next to 40 steel brackets. The line leaves the list and a message says that the draft work order WO-00052 was created."
+			},
+			"trace": {
+				"caption": "Follow a batch back to the delivery and on to the customers.",
+				"description": "Demo: the page of batch L-2412-07, steel brackets. The cursor opens its Trace tab. A graph draws itself from the start to the end: the deliveries RC-00018 and RC-00021, the batches of steel sheet and paint they brought, work order WO-00042 that used them, the bracket batch, and the two shipments that took it to customers."
 			}
 		},
 		"demo": {
@@ -9456,7 +9572,10 @@
 					"projects": "Projects",
 					"pages": "Pages",
 					"analytics": "Analytics",
-					"settings": "Settings"
+					"settings": "Settings",
+					"production": "Production",
+					"scheduling": "Scheduling",
+					"inventory": "Inventory"
 				},
 				"panel": {
 					"projects": "Projects",
@@ -9481,7 +9600,8 @@
 				"website": "Website",
 				"mobile": "Mobile app",
 				"platform": "Platform API",
-				"handbook": "Team handbook"
+				"handbook": "Team handbook",
+				"launch": "Product launch"
 			},
 			"people": {
 				"adam": {
@@ -9558,8 +9678,11 @@
 					"contrast": "Check colour contrast in settings",
 					"export": "Add CSV export to reports",
 					"cache": "Cache project lists on the server",
-					"darkMode": "Ship dark mode for the docs"
-				}
+					"darkMode": "Ship dark mode for the docs",
+					"workOrder": "WO-00042 Bracket, steel",
+					"packaging": "Approve the new packaging"
+				},
+				"launchKey": "PL"
 			},
 			"views": {
 				"projectKey": "WEB",
@@ -10429,13 +10552,201 @@
 				"sent": "Request sent",
 				"typed": "Export a board as PDF",
 				"myRequests": "My requests"
+			},
+			"plant": {
+				"place": "Shop floor",
+				"site": "Plant 1",
+				"live": "Live",
+				"order": {
+					"number": "WO-00042",
+					"due": "Due Friday",
+					"item": "Bracket, steel",
+					"operation": "Weld · Weld cell 2",
+					"progress": "{{done}} of {{total}} good",
+					"report": "Report 10 good",
+					"pause": "Pause"
+				},
+				"stock": {
+					"title": "Stock",
+					"lot": "Lot L-2412-07 · Rack B-03",
+					"inStock": "{{count}} in stock"
+				},
+				"centers": {
+					"title": "Work centers",
+					"names": {
+						"press": "Press 4",
+						"weld": "Weld cell 2",
+						"paint": "Paint line",
+						"cnc": "CNC 2"
+					},
+					"states": {
+						"running": "Running",
+						"idle": "Idle",
+						"down": "Down"
+					}
+				},
+				"maintenance": {
+					"number": "MO-00017",
+					"title": "CNC 2: spindle stopped",
+					"by": "Opened from the machine's signal, just now"
+				},
+				"toast": "10 good pieces reported and put into stock",
+				"queue": {
+					"title": "Next at Weld cell 2",
+					"items": {
+						"frame": {
+							"number": "WO-00045",
+							"item": "Frame, rear",
+							"start": "Starts 13:30"
+						},
+						"hinge": {
+							"number": "WO-00051",
+							"item": "Hinge plate",
+							"start": "Starts 15:10"
+						}
+					}
+				}
+			},
+			"schedule": {
+				"place": "Scheduling",
+				"tabs": {
+					"timeline": "Timeline",
+					"board": "Board",
+					"staffing": "Staffing",
+					"capacity": "Capacity"
+				},
+				"planAgain": "Plan again",
+				"planned": "Planned just now",
+				"changed": "CNC 2 is down since the last plan",
+				"centers": "Work centers",
+				"names": {
+					"drill": "Drill press",
+					"pack": "Packing"
+				},
+				"down": "Down · MO-00017",
+				"jobs": {
+					"cut": "Cut",
+					"weld": "Weld",
+					"mill": "Mill",
+					"drill": "Drill",
+					"paint": "Paint",
+					"pack": "Pack"
+				},
+				"legend": {
+					"ready": "Ready",
+					"progress": "In progress",
+					"waiting": "Waiting",
+					"closed": "Closed"
+				}
+			},
+			"worklist": {
+				"place": "Planning",
+				"tabs": {
+					"worklist": "Worklist",
+					"planned": "Planned orders",
+					"demand": "Expected demand"
+				},
+				"run": "Run planning",
+				"open": "Open ({{count}})",
+				"lastRun": "Last run today, 06:00",
+				"create": "Create order",
+				"apply": "Apply",
+				"dismiss": "Dismiss",
+				"kinds": {
+					"order": "Order",
+					"make": "Make",
+					"expedite": "Expedite",
+					"defer": "Defer"
+				},
+				"pieces": "{{count}} pcs",
+				"items": {
+					"bracket": {
+						"name": "Bracket, steel",
+						"why": "Short 40 in week 44: order SO-00012",
+						"due": "Due Oct 26"
+					},
+					"sheet": {
+						"name": "Steel sheet, 3 mm",
+						"why": "Short 120 in week 43: parts for WO-00045",
+						"due": "Due Oct 19"
+					},
+					"frame": {
+						"name": "Frame, rear",
+						"why": "Needed in week 43. Bring forward: WO-00045",
+						"due": "Oct 28 → Oct 21"
+					},
+					"paint": {
+						"name": "Paint, green",
+						"why": "Below its safety stock from week 45",
+						"due": "Due Nov 2"
+					},
+					"hinge": {
+						"name": "Hinge plate",
+						"why": "Not needed before week 46. Push back: WO-00051",
+						"due": "Oct 30 → Nov 9"
+					},
+					"bolts": {
+						"name": "Bolt, M8",
+						"why": "Short 400 in week 46: parts for WO-00051",
+						"due": "Due Nov 9"
+					}
+				},
+				"toast": "Draft work order WO-00052 created"
+			},
+			"trace": {
+				"place": "Lots",
+				"lot": "L-2412-07",
+				"item": "Bracket, steel",
+				"status": "In stock",
+				"tabs": {
+					"lot": "Lot",
+					"trace": "Trace",
+					"movements": "Movements",
+					"history": "History"
+				},
+				"madeFrom": "Made from",
+				"sentOut": "Sent out",
+				"where": "Where it is",
+				"rack": "Rack B-03",
+				"made": "Made by",
+				"order": "Work order WO-00042",
+				"good": "Good until",
+				"noExpiry": "No expiry date",
+				"receiptA": {
+					"title": "RC-00018",
+					"detail": "Harbour Metals"
+				},
+				"receiptB": {
+					"title": "RC-00021",
+					"detail": "Quillon Paints"
+				},
+				"materialA": {
+					"title": "S-8841",
+					"detail": "Steel sheet"
+				},
+				"materialB": {
+					"title": "P-0412",
+					"detail": "Paint, green"
+				},
+				"job": {
+					"title": "WO-00042",
+					"detail": "Cut, weld, paint"
+				},
+				"shipmentA": {
+					"title": "SH-00031",
+					"detail": "Kestrel Marine"
+				},
+				"shipmentB": {
+					"title": "SH-00034",
+					"detail": "Harrow Valley"
+				}
 			}
 		},
 		"home": {
 			"hero": {
 				"title": "Plan the work.",
 				"titleAccent": "Skip the busywork.",
-				"description": "Margaya keeps tasks, cycles, docs and triage in one fast workspace, with an AI assistant you can turn on to answer questions and make changes. Type a task, move it along, and get back to the work itself.",
+				"description": "Margaya is one place for teams and factories. Plan projects, write the docs, run the shop floor and track stock, all on your own server. Turn on only the parts you use.",
 				"primaryCta": "Get started",
 				"secondaryCta": "Self-host"
 			},
@@ -10453,152 +10764,128 @@
 					"title": "20 languages",
 					"detail": "Translated interface"
 				},
-				"singleServer": {
-					"title": "One server is enough",
-					"detail": "Redis is optional"
-				},
 				"api": {
 					"title": "API and MCP",
 					"detail": "REST with OpenAPI"
-				},
-				"ai": {
-					"title": "AI on your terms",
-					"detail": "Off by default, your own model"
 				}
 			},
 			"views": {
-				"eyebrow": "Views",
-				"title": "One project, five ways to look at it.",
-				"description": "Board, list, spreadsheet, calendar and Gantt share the same tasks, so switching views never means copying work.",
+				"eyebrow": "See the work",
+				"title": "One place, every way to look at the work.",
+				"description": "Board, calendar and Gantt show the same tasks. A work order is a card on the board too, and the machine schedule shows when each job runs.",
 				"tabsLabel": "Project layouts",
 				"tabs": {
 					"board": "Board",
 					"list": "List",
 					"spreadsheet": "Spreadsheet",
 					"calendar": "Calendar",
-					"gantt": "Gantt"
+					"gantt": "Gantt",
+					"schedule": "Machine schedule"
 				}
 			},
 			"plan": {
 				"eyebrow": "Plan",
-				"title": "Cycles, modules and estimates when you want them.",
-				"description": "Group work into time boxes and themes, and see progress as it happens. Routine tasks stay as light as before.",
-				"estimates": {
-					"title": "Estimates, if your team uses them",
-					"description": "Points, sizes or time. Turn them on per project, and cycles and modules count them for you."
-				}
+				"title": "Plan the project. Plan the plant.",
+				"description": "Write the plan in a page next to the tasks, put the work into cycles and watch it burn down. For the plant, Margaya compares orders with stock and tells you what to make, what to buy and why."
 			},
-			"triage": {
-				"eyebrow": "Triage",
-				"title": "Clear the intake from the keyboard.",
-				"description": "Accept, decline or snooze requests and notifications without leaving the inbox.",
-				"keys": {
-					"title": "One key per decision",
-					"description": "The intake queue works from the keyboard, with the same dialogs as the buttons.",
-					"move": "Next and previous request",
-					"accept": "Accept into a column",
-					"decline": "Decline, with a reason",
-					"snooze": "Snooze until later",
-					"duplicate": "Mark as a duplicate",
-					"open": "Open the task"
-				}
+			"run": {
+				"eyebrow": "Run the day",
+				"title": "Everyone knows what comes next.",
+				"description": "The inbox brings you what needs an answer. On the floor, people start a job and report good pieces on a phone, a tablet or a shared screen, and everyone sees at once when a machine stops."
 			},
-			"docs": {
-				"eyebrow": "Docs",
-				"title": "Pages that sit next to the work.",
-				"description": "Write together in real time, insert blocks with a slash, and mention tasks right in the text."
-			},
-			"yourDay": {
-				"eyebrow": "Your day",
-				"title": "Start from what is yours.",
-				"description": "Home widgets, stickies, Your work and a daily digest keep your own queue in view.",
-				"digest": {
-					"title": "A digest instead of a flood",
-					"description": "Choose a daily or weekly email with what is due and what is new, or none at all."
-				}
-			},
-			"insight": {
-				"eyebrow": "Insight and trust",
-				"title": "See what changed, and undo what should not have.",
-				"description": "Build charts from your tasks, follow the audit log, and restore anything from the trash."
+			"know": {
+				"eyebrow": "Know what happened",
+				"title": "Build the chart. Trace the batch.",
+				"description": "Turn your tasks into charts and see who changed what in the audit log. In the plant, follow any batch back to the delivery it came from and on to the customers who got it."
 			},
 			"ai": {
 				"eyebrow": "AI",
 				"title": "Ask it. Let it build. You confirm.",
-				"description": "Ask AI answers from your live tasks, with charts and the tasks it used. Build mode turns a request into changes you review and confirm, and agents take tasks like teammates.",
-				"agents": {
-					"title": "Agents that work like teammates",
-					"description": "Assign a task to an agent and follow it in the Agent Desk. It asks a person when it is stuck, waits for approval before it writes, and can run on a schedule."
+				"description": "Ask about tasks, orders and stock and get an answer with its sources. Build mode turns a request into changes, and you confirm them before anything is saved. AI is off until you turn it on, and it runs on the model you choose."
+			},
+			"ownIt": {
+				"eyebrow": "Own it",
+				"title": "Your server, your data, your rules.",
+				"description": "Margaya runs as one app container next to PostgreSQL. Start on a single machine and grow when you need to, with every feature in the open-source build.",
+				"terminalLabel": "Starting Margaya with Docker Compose",
+				"terminalReady": "Margaya is ready",
+				"items": {
+					"docker": {
+						"title": "Docker Compose",
+						"body": "One app container and PostgreSQL. A small server with 2 GB of memory is enough to start."
+					},
+					"helm": {
+						"title": "Helm chart",
+						"body": "Deploy to Kubernetes with the official chart when one machine is no longer enough."
+					},
+					"redis": {
+						"title": "Redis is optional",
+						"body": "Add it only when you run several API instances and want realtime updates to reach all of them."
+					},
+					"trash": {
+						"title": "Trash and restore",
+						"body": "Deleted tasks and projects wait in the trash for 30 days, so a slip is never permanent."
+					},
+					"audit": {
+						"title": "Audit log",
+						"body": "See who changed members, roles, API keys and settings, then filter the history or export it as CSV."
+					},
+					"license": {
+						"title": "AGPL-3.0 licence",
+						"body": "Every feature, single sign-on included, is open source under the GNU AGPL-3.0. A commercial licence is available if you need to use Margaya without the AGPL's conditions."
+					},
+					"data": {
+						"title": "Your data stays yours",
+						"body": "Export tasks to CSV, Excel or JSON at any time. A self-hosted instance sends nothing back to us."
+					}
 				},
-				"privacy": {
-					"title": "Private by default",
-					"description": "AI stays off until an admin turns it on, and you decide where it runs.",
-					"items": {
-						"model": "Claude, or your own model through Ollama or vLLM",
-						"local": "Local-only routing keeps data on your network",
-						"stored": "No prompts or answers stored unless you choose server history",
-						"budget": "Monthly and daily budgets, with a usage ledger",
-						"undo": "Every change from Build mode can be undone for an hour"
+				"cta": "Read the install guide"
+			},
+			"faq": {
+				"eyebrow": "FAQ",
+				"title": "Questions, answered plainly",
+				"items": {
+					"selfHost": {
+						"question": "Can I host Margaya myself?",
+						"answer": "Yes. Run it with Docker Compose on a single server, or on Kubernetes with the official Helm chart. You need one app container and a PostgreSQL database. Redis is optional. The install guide covers environment variables, storage and reverse proxies."
+					},
+					"data": {
+						"question": "Who owns my data?",
+						"answer": "You do. Margaya runs only on your own server, so nothing leaves your infrastructure and we receive no data from it. You can export tasks to CSV, Excel or JSON at any time."
+					},
+					"cost": {
+						"question": "What does it cost?",
+						"answer": "Self-hosting Margaya under the AGPL-3.0 is free, with every feature included. Businesses that need to use it without the AGPL's conditions, such as keeping their changes private, can buy a commercial licence."
+					},
+					"jira": {
+						"question": "Can I move my work over from Jira?",
+						"answer": "Yes. Import the CSV file Jira exports, then map its statuses, priorities and people to your project. Margaya never connects to your Jira site, so no Jira token is needed. A generic CSV import covers other tools."
+					},
+					"ai": {
+						"question": "Does Margaya have AI, and is it on by default?",
+						"answer": "Yes, and it is off by default. An admin first connects a model: Claude, or one you run yourself with Ollama or vLLM. The AI reads only what the person asking may already see. In Build mode you confirm each change before it is saved, and you can undo it for an hour."
+					},
+					"manufacturing": {
+						"question": "Can I run a factory with Margaya?",
+						"answer": "Yes. A workspace can turn on apps for items, stock, purchasing, production, quality, maintenance, sales and service, one at a time. They share the same tasks, pages, sign-in and permissions. A team that doesn't make anything never sees them."
 					}
 				}
 			},
-			"automate": {
-				"eyebrow": "Automate and connect",
-				"title": "Plug Margaya into the tools you already run.",
-				"description": "Chat and Git integrations, webhooks, a documented REST API, MCP for agents, and import from Jira."
+			"finalCta": {
+				"title": "Spend your time on the work, not the tool.",
+				"description": "Run Margaya on your own server today, free and open source under the AGPL-3.0.",
+				"primary": "Install it yourself",
+				"secondary": "Read the docs",
+				"note": "A commercial licence is available if you need to use Margaya without the AGPL's conditions."
 			},
-			"publicBoards": {
-				"eyebrow": "Public boards",
-				"title": "Let people vote on what comes next.",
-				"description": "Share a board publicly and collect requests and votes without giving out accounts."
-			},
-			"keyboard": {
-				"eyebrow": "Keyboard first",
-				"title": "Everything is a shortcut away.",
-				"description": "Press Ctrl K to search, jump and run commands. Single keys handle the rest.",
-				"shortcutsLabel": "Keyboard shortcuts",
-				"modifier": "Ctrl",
-				"then": "then",
-				"groups": {
-					"general": "General",
-					"commandBar": "In the command bar",
-					"create": "Create",
-					"views": "Switch layouts",
-					"navigate": "Move around",
-					"task": "The open task"
-				},
-				"items": {
-					"palette": "Open the command bar",
-					"search": "Search",
-					"panel": "Show or hide the side panel",
-					"inbox": "Open the inbox",
-					"help": "Show every shortcut",
-					"ask": "Open Ask AI",
-					"actions": "Run an action",
-					"tasks": "Find a task by key or title",
-					"people": "Find a person",
-					"places": "Jump to a place",
-					"capture": "Add a task on the board or list",
-					"createTask": "Create a task",
-					"createProject": "Create a project",
-					"board": "Board",
-					"list": "List",
-					"spreadsheet": "Spreadsheet",
-					"calendar": "Calendar",
-					"gantt": "Gantt",
-					"next": "Next task",
-					"previous": "Previous task",
-					"open": "Open the focused task",
-					"select": "Select the focused task",
-					"home": "Go to Home",
-					"myWork": "Go to Your work",
-					"status": "Change the status",
-					"priority": "Change the priority",
-					"assignees": "Change the assignees",
-					"labels": "Change the labels",
-					"dueDate": "Change the due date",
-					"assignSelf": "Assign or unassign yourself"
-				}
+			"tours": {
+				"views": "More on views",
+				"plan": "More on planning",
+				"docs": "More on docs",
+				"automate": "More on integrations",
+				"ai": "More on AI",
+				"manufacturing": "More on manufacturing",
+				"selfHost": "More on self-hosting"
 			},
 			"placeholder": "This section is on its way.",
 			"prefs": {
@@ -10685,208 +10972,6 @@
 				},
 				"copyright": "© {{year}} Margaya",
 				"selfHosted": "Made to be self-hosted"
-			},
-			"ownIt": {
-				"eyebrow": "Own it",
-				"title": "Your server, your data, your rules.",
-				"description": "Margaya runs as one app container next to PostgreSQL. Start on a single machine and grow when you need to, with every feature in the open-source build.",
-				"terminalLabel": "Starting Margaya with Docker Compose",
-				"terminalReady": "Margaya is ready",
-				"items": {
-					"docker": {
-						"title": "Docker Compose",
-						"body": "One app container and PostgreSQL. A small server with 2 GB of memory is enough to start."
-					},
-					"helm": {
-						"title": "Helm chart",
-						"body": "Deploy to Kubernetes with the official chart when one machine is no longer enough."
-					},
-					"redis": {
-						"title": "Redis is optional",
-						"body": "Add it only when you run several API instances and want realtime updates to reach all of them."
-					},
-					"trash": {
-						"title": "Trash and restore",
-						"body": "Deleted tasks and projects wait in the trash for 30 days, so a slip is never permanent."
-					},
-					"audit": {
-						"title": "Audit log",
-						"body": "See who changed members, roles, API keys and settings, then filter the history or export it as CSV."
-					},
-					"license": {
-						"title": "AGPL-3.0 licence",
-						"body": "Every feature, single sign-on included, is open source under the GNU AGPL-3.0. A commercial licence is available if you need to use Margaya without the AGPL's conditions."
-					},
-					"data": {
-						"title": "Your data stays yours",
-						"body": "Export tasks to CSV, Excel or JSON at any time. A self-hosted instance sends nothing back to us."
-					}
-				},
-				"cta": "Read the install guide"
-			},
-			"faq": {
-				"eyebrow": "FAQ",
-				"title": "Questions, answered plainly",
-				"items": {
-					"selfHost": {
-						"question": "Can I host Margaya myself?",
-						"answer": "Yes. Run it with Docker Compose on a single server, or on Kubernetes with the official Helm chart. You need one app container and a PostgreSQL database. The install guide covers environment variables, storage and reverse proxies."
-					},
-					"redis": {
-						"question": "Do I need Redis or other extra services?",
-						"answer": "No. A single server works without Redis. Redis is optional and only needed when you run several API instances and want realtime updates to reach every one of them."
-					},
-					"data": {
-						"question": "Who owns my data?",
-						"answer": "You do. Margaya runs only on your own server, so nothing leaves your infrastructure and we receive no data from it. You can export tasks to CSV, Excel or JSON at any time."
-					},
-					"license": {
-						"question": "What licence is Margaya under?",
-						"answer": "The GNU AGPL-3.0. You can use, change and host Margaya for free. If you modify it and let people use it over a network, you publish your changes under the same licence. To use Margaya without those conditions, for example to keep your changes private or build it into a closed product, you can get a commercial licence. Single sign-on, the audit log, the API and MCP are all in the open-source build."
-					},
-					"cost": {
-						"question": "What does it cost?",
-						"answer": "Self-hosting Margaya under the AGPL-3.0 is free, with every feature included. Businesses that need to use it without the AGPL's conditions, such as keeping their changes private, can buy a commercial licence."
-					},
-					"languages": {
-						"question": "Which languages does the app support?",
-						"answer": "The interface is available in 20 languages, and each person can choose their own."
-					},
-					"jira": {
-						"question": "Can I move my work over from Jira?",
-						"answer": "Yes. Import the CSV file Jira exports, then map its statuses, priorities and people to your project. Margaya never connects to your Jira site, so no Jira token is needed. A generic CSV import covers other tools."
-					},
-					"api": {
-						"question": "Is there an API, and does it work with AI agents?",
-						"answer": "Every instance has a REST API described with OpenAPI, plus API keys and outgoing webhooks. A built-in MCP endpoint lets AI agents read and update tasks as the person who approved them."
-					},
-					"ai": {
-						"question": "Does Margaya have AI, and is it on by default?",
-						"answer": "Yes, and no. Ask AI, Build mode, writing help, triage suggestions and AI agents are built in, but they stay off until an instance admin connects a model and a workspace turns AI on. Every change the AI proposes is shown to you first and can be undone."
-					},
-					"aiData": {
-						"question": "Which AI models can I use, and where does my data go?",
-						"answer": "Use Claude, or any OpenAI-compatible model you run yourself, such as Ollama or vLLM. With local-only routing nothing leaves your network. Margaya only sends what the person asking can already see, keeps no prompts or answers unless you turn on server history, and records usage counts for budgets."
-					},
-					"manufacturing": {
-						"question": "Can I run a factory with Margaya?",
-						"answer": "Yes. A workspace can turn on apps for items, stock, purchasing, production, quality, maintenance, sales and service, one at a time. They share the same tasks, pages, sign-in and permissions. A team that doesn't make anything never sees them."
-					}
-				}
-			},
-			"finalCta": {
-				"title": "Spend your time on the work, not the tool.",
-				"description": "Run Margaya on your own server today, free and open source under the AGPL-3.0.",
-				"primary": "Install it yourself",
-				"secondary": "Read the docs",
-				"note": "A commercial licence is available if you need to use Margaya without the AGPL's conditions."
-			},
-			"manufacturing": {
-				"eyebrow": "Margaya for manufacturing",
-				"title": "Run the plant from the same place.",
-				"description": "Turn on the plant apps when you need them. Plan the jobs, make them on the floor, track stock and lots, keep quality and machines in check, and sell and service what you make. All on your own server.",
-				"cta": "Read the manufacturing guide",
-				"items": {
-					"plan": {
-						"title": "Plan",
-						"body": "Items with their parts and steps become work orders, planned against the real hours of each work center."
-					},
-					"make": {
-						"title": "Make",
-						"body": "Operators start, report and finish work on a phone, a tablet or a shared screen, with step-by-step instructions."
-					},
-					"stock": {
-						"title": "Stock and lots",
-						"body": "Receive, move and count stock, and trace every batch and serial number from supplier to customer."
-					},
-					"quality": {
-						"title": "Quality",
-						"body": "Record what went wrong, hold the material it touched, and keep your gauges calibrated."
-					},
-					"maintenance": {
-						"title": "Maintenance",
-						"body": "Fix breakdowns fast, plan preventive work, and see which machines are down right now."
-					},
-					"sell": {
-						"title": "Sell and service",
-						"body": "Quote, take orders, ship and invoice, then repair and service what your customers have."
-					},
-					"live": {
-						"title": "Live floor screens",
-						"body": "Boards, dashboards and wall screens change the moment someone reports work or a machine stops."
-					},
-					"models": {
-						"title": "3D models",
-						"body": "Open STEP and other CAD files in the browser, check weight and size, and draft a bill of materials from the parts."
-					},
-					"ai": {
-						"title": "Optional AI",
-						"body": "Off until you turn it on for an app. It drafts from your documents and plans, and a person approves every change."
-					},
-					"server": {
-						"title": "On your own server",
-						"body": "Drawings, prices and production data stay with you. Costs show only to people allowed to see them."
-					}
-				},
-				"scene": {
-					"caption": "The shop floor, live: report pieces and they are in stock. A machine stops and a maintenance order opens.",
-					"description": "A shop floor screen for plant 1. An operator reports 10 good pieces on work order WO-00042, so it shows 42 of 50 good and stock goes from 120 to 130. Then the CNC 2 machine stops by itself, its status turns to Down and maintenance order MO-00017 appears."
-				},
-				"demo": {
-					"place": "Shop floor",
-					"site": "Plant 1",
-					"live": "Live",
-					"order": {
-						"number": "WO-00042",
-						"due": "Due Friday",
-						"item": "Bracket, steel",
-						"operation": "Weld · Weld cell 2",
-						"progress": "{{done}} of {{total}} good",
-						"report": "Report 10 good",
-						"pause": "Pause"
-					},
-					"stock": {
-						"title": "Stock",
-						"lot": "Lot L-2412-07 · Rack B-03",
-						"inStock": "{{count}} in stock"
-					},
-					"centers": {
-						"title": "Work centers",
-						"names": {
-							"press": "Press 4",
-							"weld": "Weld cell 2",
-							"paint": "Paint line",
-							"cnc": "CNC 2"
-						},
-						"states": {
-							"running": "Running",
-							"idle": "Idle",
-							"down": "Down"
-						}
-					},
-					"maintenance": {
-						"number": "MO-00017",
-						"title": "CNC 2: spindle stopped",
-						"by": "Opened from the machine's signal, just now"
-					},
-					"toast": "10 good pieces reported and put into stock",
-					"queue": {
-						"title": "Next at Weld cell 2",
-						"items": {
-							"frame": {
-								"number": "WO-00045",
-								"item": "Frame, rear",
-								"start": "Starts 13:30"
-							},
-							"hinge": {
-								"number": "WO-00051",
-								"item": "Hinge plate",
-								"start": "Starts 15:10"
-							}
-						}
-					}
-				},
-				"tour": "See what's included"
 			}
 		},
 		"pages": {
@@ -10919,11 +11004,25 @@
 					"intake": {
 						"title": "Intake keeps the board clean",
 						"body": "Requests wait in a review queue. Accept, decline, snooze or mark them as duplicates from the keyboard before anything reaches the board."
+					},
+					"publicBoards": {
+						"title": "Let people vote on what comes next.",
+						"body": "Share a board publicly and collect requests and votes without giving out accounts."
 					}
 				},
 				"cta": {
 					"title": "Turn on only what helps.",
 					"description": "Every planning feature is off until a project asks for it."
+				},
+				"intakeKeys": {
+					"title": "One key per decision",
+					"description": "The intake queue works from the keyboard, with the same dialogs as the buttons.",
+					"move": "Next and previous request",
+					"accept": "Accept into a column",
+					"decline": "Decline, with a reason",
+					"snooze": "Snooze until later",
+					"duplicate": "Mark as a duplicate",
+					"open": "Open the task"
 				}
 			},
 			"views": {
@@ -10948,11 +11047,72 @@
 					"saved": {
 						"title": "Saved views for the lists you check daily",
 						"body": "Filter by any property, including relative dates such as this week or overdue. Save the result privately or share it; \"Me\" always means whoever opens it."
+					},
+					"home": {
+						"title": "Start from what is yours.",
+						"body": "Home widgets, stickies, Your work and a daily digest keep your own queue in view."
+					},
+					"yourWork": {
+						"title": "Your work, across every project",
+						"body": "One list for each question: what is assigned to you, what you created and what you follow, with status, priority and due dates."
+					},
+					"digest": {
+						"title": "A digest instead of a flood",
+						"body": "Choose a daily or weekly email with what is due and what is new, or none at all."
+					},
+					"keyboard": {
+						"title": "Everything is a shortcut away.",
+						"body": "Press Ctrl K to search, jump and run commands. Single keys handle the rest."
 					}
 				},
 				"cta": {
 					"title": "Pick the layout that fits the question.",
 					"description": "Every view is included in the open-source build."
+				},
+				"shortcuts": {
+					"label": "Keyboard shortcuts",
+					"modifier": "Ctrl",
+					"then": "then",
+					"groups": {
+						"general": "General",
+						"commandBar": "In the command bar",
+						"create": "Create",
+						"views": "Switch layouts",
+						"navigate": "Move around",
+						"task": "The open task"
+					},
+					"items": {
+						"palette": "Open the command bar",
+						"search": "Search",
+						"panel": "Show or hide the side panel",
+						"inbox": "Open the inbox",
+						"help": "Show every shortcut",
+						"ask": "Open Ask AI",
+						"actions": "Run an action",
+						"tasks": "Find a task by key or title",
+						"people": "Find a person",
+						"places": "Jump to a place",
+						"capture": "Add a task on the board or list",
+						"createTask": "Create a task",
+						"createProject": "Create a project",
+						"board": "Board",
+						"list": "List",
+						"spreadsheet": "Spreadsheet",
+						"calendar": "Calendar",
+						"gantt": "Gantt",
+						"next": "Next task",
+						"previous": "Previous task",
+						"open": "Open the focused task",
+						"select": "Select the focused task",
+						"home": "Go to Home",
+						"myWork": "Go to Your work",
+						"status": "Change the status",
+						"priority": "Change the priority",
+						"assignees": "Change the assignees",
+						"labels": "Change the labels",
+						"dueDate": "Change the due date",
+						"assignSelf": "Assign or unassign yourself"
+					}
 				}
 			},
 			"docs": {
@@ -11042,7 +11202,7 @@
 					},
 					"agents": {
 						"title": "AI agents",
-						"body": "Agents are members you can assign tasks to. They ask a person when stuck, wait for approval before writing, run on a schedule, and can use tools from other MCP servers you connect."
+						"body": "Agents are members you can assign tasks to. They ask a person when stuck, wait for approval before risky changes, run on a schedule, and can use tools from other MCP servers you connect. You can make every change wait for approval."
 					},
 					"privacy": {
 						"title": "Your model, your rules",
@@ -11092,7 +11252,7 @@
 				"sections": {
 					"floor": {
 						"title": "A shop floor that reports itself",
-						"body": "Operators start a job, follow its steps and report good and scrapped pieces on a phone, a tablet or a shared screen. Stock, the schedule and every open screen update at once."
+						"body": "Operators start a job, follow its steps and report good and scrapped pieces on a phone, a tablet or a shared screen. Stock, the schedule and every open screen, wall screens included, update at once."
 					},
 					"plan": {
 						"title": "Plan with real numbers",
@@ -11548,7 +11708,7 @@
 			"emptyDescription": "A cycle becomes active on its start date.",
 			"progressTitle": "Progress",
 			"progressDone": "{{done}} of {{total}} done",
-			"burndownTitle": "Burndown",
+			"burndownTitle": "Burn-down",
 			"pending_one": "{{count}} task left",
 			"pending_other": "{{count}} tasks left",
 			"openCycle": "Open cycle",
@@ -11841,8 +12001,8 @@
 			"links": "Links"
 		},
 		"chart": {
-			"burndown": "Burndown",
-			"burnup": "Burnup",
+			"burndown": "Burn-down",
+			"burnup": "Burn-up",
 			"pending": "Remaining tasks",
 			"ideal": "Ideal",
 			"completed": "Completed tasks",
@@ -12345,6 +12505,8 @@
 			"short": "Short {{quantity}} in week {{week}}: {{source}}",
 			"late_one": "(should have been ordered {{count}} day ago)",
 			"late_other": "(should have been ordered {{count}} days ago)",
+			"lateStart_one": "(should have been started {{count}} day ago)",
+			"lateStart_other": "(should have been started {{count}} days ago)",
 			"fence": "(moved out of the time fence)",
 			"notNeeded": "No longer needed: {{order}}",
 			"neededEarlier": "Needed in week {{week}} for {{source}}. Bring forward: {{order}}",
@@ -12401,6 +12563,7 @@
 			"reopen": "Reopen",
 			"applied_one": "{{count}} suggestion applied",
 			"applied_other": "{{count}} suggestions applied",
+			"openOrder": "Open order",
 			"refused_one": "{{count}} suggestion was not applied",
 			"refused_other": "{{count}} suggestions were not applied",
 			"refusedWhy_one": "{{count}} suggestion was not applied: {{message}}",
@@ -13396,6 +13559,7 @@
 		},
 		"banners": {
 			"locked": "This page is locked. Unlock it to make changes.",
+			"lockedForYou": "This page is locked. Its owner or an admin can unlock it.",
 			"unlock": "Unlock",
 			"archived": "This page is archived. Restore it to edit.",
 			"restore": "Restore",
@@ -13542,6 +13706,7 @@
 			"titlePlaceholder": "Untitled database",
 			"empty": "No rows match this view.",
 			"noRows": "No rows yet.",
+			"full": "A database holds up to {{limit}} rows. Delete some, or start another one.",
 			"slash": {
 				"table": "Table view",
 				"kanban": "Kanban view",
@@ -13572,6 +13737,7 @@
 				"createdTime": "Created time"
 			},
 			"views": {
+				"deleted": "View {{name}} deleted",
 				"label": "Views",
 				"table": "Table",
 				"kanban": "Kanban",
@@ -13700,6 +13866,9 @@
 				"add": "Add sort"
 			},
 			"property": {
+				"deleted": "Property {{name}} deleted",
+				"valuesLost_one": "{{count}} value can't be shown as {{type}} and was cleared.",
+				"valuesLost_other": "{{count}} values can't be shown as {{type}} and were cleared.",
 				"name": "Property name",
 				"type": "Type: {{type}}",
 				"changeType": "Change type",
@@ -13723,6 +13892,7 @@
 				"resize": "Resize {{name}}"
 			},
 			"options": {
+				"deleted": "Option {{name}} deleted",
 				"add": "Add an option",
 				"create": "Create “{{name}}”",
 				"edit": "Edit {{option}}",
@@ -13733,6 +13903,7 @@
 				"done": "Done"
 			},
 			"cell": {
+				"notANumber": "\"{{text}}\" isn't a number, so the old value stays.",
 				"edit": "Edit cell",
 				"editNamed": "Edit {{name}}",
 				"searchOrCreate": "Search or create an option",
@@ -13743,6 +13914,7 @@
 				"empty": "Empty"
 			},
 			"row": {
+				"deleted": "Row deleted",
 				"add": "New row",
 				"menu": "Row options",
 				"expand": "Open row details",
@@ -13784,6 +13956,9 @@
 				"endDateProperty": "End date",
 				"noEndDate": "None (one-day entries)",
 				"addEndDate": "Add an End date property",
+				"more_one": "Show {{count}} more",
+				"more_other": "Show {{count}} more",
+				"fewer": "Show fewer",
 				"undatedHelp": "Open a row to give it a date",
 				"showDay": "Show {{date}}",
 				"addOnDay": "New row",
@@ -13880,6 +14055,7 @@
 				"noPeople": "No members to choose from.",
 				"projects": "In projects",
 				"noProjects": "No projects have Pages turned on.",
+				"gone": "Not available anymore",
 				"updated": "Updated"
 			},
 			"updated": {
@@ -14276,6 +14452,8 @@
 		"banners": {
 			"locked": "This board is locked. Unlock it to make changes.",
 			"lockedBy": "{{name}} locked this board. Unlock it to make changes.",
+			"lockedForYou": "This board is locked. Its owner or an admin can unlock it.",
+			"lockedByForYou": "{{name}} locked this board. Its owner or an admin can unlock it.",
 			"unlock": "Unlock",
 			"archived": "This board is archived and read-only.",
 			"restore": "Restore",
@@ -14398,7 +14576,8 @@
 				"confirmPassword": "Confirm your password",
 				"continue": "Continue",
 				"setupTitle": "Add Margaya to your authenticator app",
-				"setupHint": "Enter this setup key in your authenticator app, then type the 6-digit code it shows.",
+				"setupHint": "Scan this code with your authenticator app, or enter the setup key by hand. Then type the 6-digit code it shows.",
+				"qrLabel": "Code to scan with your authenticator app",
 				"setupKey": "Setup key",
 				"openApp": "Open in an authenticator app on this device",
 				"code": "Authentication code",
@@ -14464,6 +14643,8 @@
 				"unban": "Unban",
 				"banTitle": "Ban {{name}}?",
 				"banDescription": "They are signed out everywhere and can't sign in until the ban ends. Their API keys stop working too.",
+				"banOnlyOwnerTitle": "The only owner of {{workspaces}}",
+				"banOnlyOwnerDescription": "Until the ban ends, no owner can sign in there. If you can, have ownership passed on first.",
 				"banReason": "Reason (optional)",
 				"banDuration": "Duration",
 				"banForever": "Until unbanned",
@@ -14546,6 +14727,7 @@
 			"who": "Who",
 			"what": "What",
 			"system": "System",
+			"withoutOwner": "Left without an owner who can sign in: {{workspaces}}",
 			"actions": {
 				"instanceSettingsUpdated": "Changed instance settings",
 				"instanceAdminAdded": "Added an instance admin",
@@ -15226,6 +15408,12 @@
 		}
 	},
 	"ai": {
+		"off": {
+			"noAccess": "You need permission to use AI in this workspace.",
+			"manager": "AI is off in this workspace.",
+			"openSettings": "Open AI settings",
+			"member": "AI is off in this workspace. An admin can turn it on."
+		},
 		"provenance": {
 			"label": "AI-generated",
 			"edited": "Edited by {{name}}, originally AI-generated",
@@ -15392,6 +15580,8 @@
 				"undone": "Undone",
 				"undoFailed": "Couldn't undo this change.",
 				"forbidden": "You can't make changes with AI here.",
+				"confirmedElsewhere": "This plan was confirmed in another tab.",
+				"interrupted": "The page was reloaded while the changes were being made. Some may be done already: check before you ask again.",
 				"pickCandidate": "Did you mean:",
 				"fields": {
 					"name": "Name",
@@ -15624,6 +15814,7 @@
 				"clear": "Clear history",
 				"clearConfirm": "Delete all saved conversations in this browser? This can't be undone.",
 				"search": "Search conversations",
+				"deleted": "Conversation deleted",
 				"noMatches": "No conversation matches.",
 				"loading": "Loading conversations…",
 				"pin": "Pin conversation",
@@ -15643,6 +15834,8 @@
 			"chartLoading": "Drawing the chart…",
 			"chartInvalid": "This chart couldn't be drawn.",
 			"placeholderBuild": "Describe what to create or change…",
+			"openItemHint": "Open on your screen. It goes along with your question.",
+			"atLimit": "This is the longest a message can be ({{max}} characters). Anything after it was left out.",
 			"modelLabel": "Model: {{model}}",
 			"more": "More",
 			"moreActions": "More actions",
@@ -15692,6 +15885,7 @@
 				"type": "{{name}} can't be attached. Use an image (PNG, JPEG, WebP, GIF) or a text, Markdown or CSV file.",
 				"size": "{{name}} doesn't fit: attachments can be at most 5 MB together.",
 				"count": "Attach at most 3 files.",
+				"empty": "{{name}} is empty.",
 				"readError": "Couldn't read the file."
 			},
 			"voice": {
@@ -15704,7 +15898,7 @@
 				"unavailable": "No microphone is available. Connect one, or close other apps that are using it.",
 				"discard": "Discard",
 				"empty": "I didn't catch anything. Try again a little closer to the microphone.",
-				"blocked": "Voice input is off because Local-only mode is on: recordings can't go to the cloud speech service. An admin can turn Local only off under Settings > Instance > AI; with private data routed to the local model, answers still come from it."
+				"blocked": "Voice input is off here: recordings may not go to this server's speech service, because of Local-only mode or the allowed providers and models. An admin can change this in the AI settings."
 			},
 			"voiceMode": {
 				"start": "Voice mode",
@@ -15751,7 +15945,7 @@
 			},
 			"commands": {
 				"summarize": "Summarize",
-				"summarizeHint": "The project, cycle or page in scope",
+				"summarizeHint": "The task, page, cycle or project in scope",
 				"chart": "Chart",
 				"chartHint": "Draw a chart from your data",
 				"chartPrefill": "Chart",
@@ -15766,12 +15960,13 @@
 				"skill": "Saved skill",
 				"summarizeTurn": "Summarize {{name}}",
 				"briefTurn": "Brief on {{name}}",
-				"summarizeNeedsScope": "Open a project, cycle or page, or add one with @, to summarize it.",
+				"summarizeNeedsScope": "Open a task, page, cycle or project, or add one with @, to summarize it.",
 				"briefNeedsScope": "Open a project, cycle or module, or add one with @, for a brief.",
 				"buildUnavailable": "Build mode isn't available here.",
 				"translatePrompt": "Translate your last answer into {{language}}.",
 				"translatePrefill": "Translate into {{language}}:",
 				"this": {
+					"task": "this task",
 					"page": "this page",
 					"cycle": "this cycle",
 					"module": "this module",
@@ -15843,7 +16038,8 @@
 				"retry": "Try again",
 				"empty": "AI returned nothing. Try again or rephrase.",
 				"note": "AI can make mistakes. Review before using.",
-				"incomplete": "The draft stopped before it finished. Review it or try again."
+				"incomplete": "The draft stopped before it finished. Review it or try again.",
+				"tooLong": "This text is too long for AI in one go. Pick a shorter part of it."
 			},
 			"summary": {
 				"button": "Summarize",
@@ -15934,6 +16130,7 @@
 		},
 		"errors": {
 			"AI_DISABLED": "AI is turned off here.",
+			"APP_DISABLED": "This module was turned off for the workspace.",
 			"AI_NOT_CONFIGURED": "AI isn't set up correctly, or the AI provider account needs attention (for example, it's out of credit). Ask an admin to check the AI settings.",
 			"AI_ROUTE_BLOCKED": "This data can't be sent to an AI model under your privacy settings.",
 			"AI_BUDGET_EXCEEDED": "The AI limit has been reached. Try again later or ask an admin to raise it.",
@@ -16020,7 +16217,7 @@
 			"tokens": "Tokens",
 			"tokensSplit": "{{input}} in · {{output}} out",
 			"cost": "Cost",
-			"costHint": "By list price; local models count as $0.",
+			"costHint": "By list price. Models without a known price count as $0.",
 			"day": "Day",
 			"byDay": "Calls per day",
 			"byFeature": "By feature",
@@ -16152,6 +16349,7 @@
 			"limitsDescription": "Spent this month: {{spent}}. Requests stop when a limit is reached.",
 			"monthlyCap": "Monthly budget (USD)",
 			"monthlyCapHint": "By list price, for the whole workspace. Leave empty for no limit.",
+			"monthlyCapUnpriced": "Margaya does not know the price of {{model}}, so its requests count as $0 and this budget cannot stop them. Use the daily tokens per person instead.",
 			"dailyTokens": "Daily tokens per person",
 			"dailyTokensHint": "Input and output tokens each person may use per day (UTC). Leave empty for no limit.",
 			"noLimit": "No limit",
@@ -16248,7 +16446,7 @@
 			"notOffered": "Not offered by this server",
 			"nothingOffered": "This server offers nothing to choose from yet.",
 			"chooseOne": "Tick at least one, or turn the limit off.",
-			"allowScope": "Speech-to-text and web search use their own services and are not covered by these lists.",
+			"allowScope": "Speech to text follows these lists too: while its model isn't ticked, there is no microphone in the chat. Web search uses its own service and is not covered.",
 			"retentionTitle": "How long AI data is kept",
 			"retentionDescription": "Leave a field empty to keep the data. A clean-up runs every hour and removes what is older than the days you set.",
 			"runDays": "Agent runs",
@@ -16315,7 +16513,7 @@
 				"providerDefault": "Workspace default",
 				"providerLocal": "Local model only",
 				"budget": "Monthly budget (USD)",
-				"budgetHint": "Runs stop once this month's spend reaches it. Leave empty for no agent limit; workspace limits still apply.",
+				"budgetHint": "Runs stop once this month's spend reaches it. Models without a known price count as $0. Leave empty for no agent limit; workspace limits still apply.",
 				"projects": "Projects",
 				"projectsAll": "All projects its role can reach",
 				"projectsSome": "Only these projects",
@@ -16514,6 +16712,7 @@
 				"filterStatus": "Filter by status",
 				"approvalsTitle": "Waiting for you",
 				"selectRun": "Select a run to see its steps and changes.",
+				"backToRuns": "Back to the runs",
 				"runMissing": "This run isn't available.",
 				"deletedAgent": "Deleted agent",
 				"deletedAgents": "Deleted agents",
@@ -16891,8 +17090,7 @@
 			"delete": "Delete {{name}}",
 			"deleteConfirm": "Delete {{name}}?",
 			"empty": "No skills yet. Save a prompt you use often.",
-			"loadError": "Couldn't load the skills.",
-			"noAccess": "You need permission to use AI in this workspace."
+			"loadError": "Couldn't load the skills."
 		},
 		"memory": {
 			"navLabel": "AI memory",
@@ -16920,8 +17118,7 @@
 			"saveError": "Couldn't save the note",
 			"empty": "No notes yet.",
 			"loadError": "Couldn't load the notes.",
-			"adminsOnly": "Only AI admins can add notes here.",
-			"noAccess": "You need permission to use AI in this workspace."
+			"adminsOnly": "Only AI admins can add notes here."
 		},
 		"commercial": {
 			"explain": "Explain",
@@ -17363,8 +17560,10 @@
 				"choose": "Choose a file or drop it here",
 				"limits": "PDF, PNG, JPEG or WebP, up to 20 MB. The first 10 pages are read.",
 				"reading": "Reading the document…",
+				"readingPart": "Reading the document, part {{part}} of {{total}}…",
 				"readFailed": "The document couldn't be read. Try again from its page.",
 				"uploadFailed": "The file couldn't be uploaded.",
+				"tooLarge": "The file is larger than 20 MB.",
 				"unfinished": "Not finished yet",
 				"remove": "Remove {{name}}",
 				"cancel": "Close"
@@ -17424,6 +17623,8 @@
 				"printed": "Printed: {{text}}",
 				"fixFields": "Fix the marked fields first.",
 				"missing": "Choose who it is from and keep at least one line.",
+				"missingLots": "Choose who it is from and at least one lot.",
+				"missingSite": "Choose where the goods came in and keep at least one line.",
 				"created": "Draft made",
 				"createFailed": "The draft couldn't be made.",
 				"notRead": "This document hasn't been read yet.",
@@ -17445,6 +17646,12 @@
 				"customer_order": "Create order draft",
 				"certificate": "File on lots",
 				"packing_slip": "Create receipt draft"
+			},
+			"leave": {
+				"title": "Leave without making the draft?",
+				"description": "What you changed on this document will be lost. The document itself stays under “Not finished yet”.",
+				"stay": "Keep editing",
+				"leave": "Leave"
 			},
 			"done": {
 				"title": "Draft made",
@@ -17471,6 +17678,7 @@
 			},
 			"problem": {
 				"number": "Enter a number like 1234.50",
+				"positive": "Enter a number above 0",
 				"date": "Enter a date",
 				"days": "Enter whole days",
 				"currency": "Enter a three-letter code like EUR"
@@ -17485,7 +17693,8 @@
 				"tax_total": "Tax",
 				"total": "Total",
 				"differs": "Differs:",
-				"check": "A printed total differs from the lines. Check the quantities and prices.",
+				"check": "A printed total differs from the lines. Check the quantities, prices and tax.",
+				"noTaxCode": "The bill gets no tax for {{rates}}: Purchasing has no single tax code with that rate. Add one in its settings, or set the tax on the bill.",
 				"lineDiffers": "Quantity × price is {{computed}}, not the printed amount."
 			},
 			"field": {
@@ -27669,6 +27878,10 @@
 			"emptyAwaiting": "Nothing is waiting for your approval.",
 			"emptyRequested": "You have no open approval requests.",
 			"requestedBy": "Requested by {{name}}"
+		},
+		"self": {
+			"askHint": "Nobody else in this workspace may approve, so you can ask yourself. The history and the audit log will say that you approved it alone.",
+			"decideHint": "You asked for this approval yourself, and nobody else can give it. If you approve it, the history and the audit log will say that you did it alone."
 		}
 	},
 	"wallboard": {
@@ -28337,6 +28550,7 @@
 			"loading": "Loading the app…",
 			"errorTitle": "This app couldn't load",
 			"errorDescription": "We couldn't check whether this app is on. Try again in a moment.",
+			"rightsErrorDescription": "We couldn't check what you may do here. Try again in a moment.",
 			"retry": "Try again",
 			"offTitle": "{{app}} is turned off",
 			"whatYouGet": "What you get",
@@ -28530,6 +28744,12 @@
 		}
 	},
 	"records": {
+		"editConflict": {
+			"merged": "Someone else changed this while you had it open. Their changes are in the form now, beside yours. Check it and save again.",
+			"clash": "Someone else changed the same fields while you had this open. Yours are still in the form; theirs: {{values}}. Check it and save again.",
+			"clashPlain": "Someone else changed the same fields while you had this open. Yours are still in the form. Check it and save again.",
+			"replaced": "Someone else had changed this meanwhile. Your text replaced: {{value}}"
+		},
 		"cad": {
 			"saveImage": "Save image"
 		},
@@ -28598,7 +28818,9 @@
 				"linkRevoked_other": "turned off {{count}} share links",
 				"fieldsUpdated": "changed custom fields",
 				"tagsUpdated": "set the tags to {{tags}}",
-				"tagsCleared": "removed all tags"
+				"tagsCleared": "removed all tags",
+				"selfApproved": "approved their own work, because nobody else here may",
+				"selfVoided": "voided their own work, because nobody else here may"
 			},
 			"csv": {
 				"download": "Download CSV",
@@ -28655,6 +28877,7 @@
 			"next": "Next counter",
 			"nextHint": "The counter can only move up.",
 			"nextTooLow": "The counter can't go below {{next}}: those numbers may already be in use.",
+			"nextTooHigh": "The counter can have at most 12 digits.",
 			"badTemplate": "Use only the listed tokens, and no other braces.",
 			"preview": "Example:",
 			"save": "Save",
@@ -28696,7 +28919,8 @@
 				"fmea": "FMEAs",
 				"supplier_car": "Supplier corrective action requests",
 				"supplier_return": "Supplier returns",
-				"tool": "Tools"
+				"tool": "Tools",
+				"supplier_credit": "Credits from suppliers"
 			}
 		},
 		"page": {
@@ -29017,7 +29241,10 @@
 			"rejectDescription": "The expense won't be added to the project's costs. The person who submitted it sees your note.",
 			"voidTitle": "Void \"{{description}}\"?",
 			"voidDescription": "A reversal row takes the expense back out of the project's costs. The original row stays in the ledger.",
-			"note": "Note (optional)"
+			"note": "Note (optional)",
+			"approveOwnTitle": "Approve your own expense?",
+			"approveOwnDescription": "Nobody else in this workspace may approve expenses, so you can do it yourself. The history and the audit log will say that you approved it alone.",
+			"voidOwnDescription": "Its cost is taken back out of the project. Nobody else in this workspace may void expenses, so you can do it yourself. The history and the audit log will say that you voided it alone."
 		},
 		"expenseForm": {
 			"title": "Add expense",
@@ -29164,8 +29391,8 @@
 			"aria": "Cost: {{total}}",
 			"unavailable": "Unavailable",
 			"hours": "Hours",
-			"ownAndSubtasks_one": "{{own}} on this task, the rest on {{count}} subtask.",
-			"ownAndSubtasks_other": "{{own}} on this task, the rest on {{count}} subtasks.",
+			"ownAndSubtasks_one": "{{own}} on this task, the rest on {{count}} sub-task.",
+			"ownAndSubtasks_other": "{{own}} on this task, the rest on {{count}} sub-tasks.",
 			"production": "Production time"
 		},
 		"hold": {
@@ -29191,7 +29418,7 @@
 		},
 		"exchange": {
 			"title": "Exchange rates",
-			"hint": "What one unit of a currency is worth in {{company}}, the company currency. Work orders use them when the rates above are in another currency. Each cost keeps the rate it used.",
+			"hint": "What one unit of a currency is worth in {{company}}, the company currency. Purchases, sales documents and work orders in another currency use them, at the rate of their day. Each keeps the rate it used.",
 			"empty": "No exchange rates yet.",
 			"row": "1 {{currency}} = {{rate}} {{company}}",
 			"currency": "Currency",
@@ -29265,7 +29492,9 @@
 			"expenseBlocked": "This would take {{project}} over its expense budget. Raise the budget first.",
 			"material": "This takes {{project}} over its material budget.",
 			"materialBlocked": "This would take {{project}} over its material budget. Raise the budget first.",
-			"accepted": "Released over the project's budget"
+			"accepted": "Released over the project's budget",
+			"notChecked": "There is no exchange rate for {{currency}}, so the budget of {{project}} was not checked. Add the rate in Costing to have it checked.",
+			"acceptedNotChecked": "Released without a check of the project's budget"
 		},
 		"audit": {
 			"category": "Finance",
@@ -29722,6 +29951,9 @@
 			"overdue": "Overdue",
 			"dueToday": "Due today",
 			"dueSoon": "Due this week",
+			"preventiveOverdue": "Preventive, overdue",
+			"preventiveDueToday": "Preventive, due today",
+			"preventiveDueSoon": "Preventive, due this week",
 			"worstWorkCenters": "Most failures by work center",
 			"worstAssets": "Most failures by asset",
 			"failureModes": "Failure modes",
@@ -29771,6 +30003,7 @@
 			"error": "Couldn't send the report. Try again.",
 			"offTitle": "Floor reports are off",
 			"offDescription": "An admin can turn them on by picking a project in the Maintenance settings.",
+			"offAction": "Open settings",
 			"noAccessTitle": "You can't report problems here",
 			"noAccessDescription": "Ask an admin for permission to raise maintenance orders.",
 			"intro": "Tell maintenance what's wrong. They'll see it right away.",
@@ -31068,8 +31301,8 @@
 				"all": "All",
 				"allSources": "All origins"
 			},
-			"emptyTitle": "No inspection lots yet",
-			"emptyDescription": "Lots open from receipts, operations and finished orders that have an active plan, or by hand.",
+			"emptyTitle": "No open inspection lots",
+			"emptyDescription": "Lots open from receipts, operations and finished orders that have an active plan, or by hand. Decided lots are under Status.",
 			"emptyFilteredTitle": "No lots match",
 			"emptyFilteredDescription": "Try another search or filter.",
 			"notFoundTitle": "Lot not found",
@@ -31274,6 +31507,7 @@
 			"asks": "Sections to answer",
 			"noRequest": "Nothing written yet.",
 			"requestPlaceholder": "Say what was wrong and what you need from the supplier",
+			"requestMissing": "Write what you ask first. It is all the supplier sees of the problem.",
 			"answer": "The supplier's answer",
 			"answerCount_one": "Answered {{count}} time",
 			"answerCount_other": "Answered {{count}} times",
@@ -31342,6 +31576,8 @@
 			"operationOptional": "Operation (optional)",
 			"wholeItem": "The whole item",
 			"missingTitle": "Not found",
+			"noAccessTitle": "You can't open this",
+			"noAccessDescription": "Your role does not include this part of Quality. Ask a workspace admin if you need it.",
 			"missingDescription": "It was deleted, or you can't see it."
 		},
 		"documents": {
@@ -31517,7 +31753,9 @@
 				"submit": "Make copy",
 				"done": "{{number}} made",
 				"error": "Couldn't copy the document."
-			}
+			},
+			"ownRevisionSignature": "You started this revision, changed it or sent it for review, and this workspace asks for a signature on documents, so a second person must approve it. Ask an admin to give someone else the right to approve documents, or to turn the signature off.",
+			"approveAlone": "You worked on this revision yourself. Nobody else in this workspace may approve documents, so you can do it. The history and the audit log will say that you approved it alone."
 		},
 		"risks": {
 			"search": "Search risks",
@@ -32036,7 +32274,8 @@
 			"supplier_return": "Supplier return",
 			"service_return": "Customer return",
 			"item": "Item",
-			"inventory_lot": "Batch or serial"
+			"inventory_lot": "Batch or serial",
+			"inspection_lot": "Inspection lot"
 		},
 		"recordNcrs": {
 			"title": "NCRs",
@@ -32421,7 +32660,9 @@
 			"category": "Approval policies",
 			"created": "Created an approval policy",
 			"updated": "Changed an approval policy",
-			"deleted": "Deleted an approval policy"
+			"deleted": "Deleted an approval policy",
+			"selfApproved": "Approved their own record, because nobody else may",
+			"selfVoided": "Voided their own record, because nobody else may"
 		}
 	},
 	"moduleIntro": {
@@ -32487,12 +32728,15 @@
 				"description": "Sell items in variants with questions and rules, describe materials, and track the substances your items declare."
 			}
 		},
-		"dismiss": "Hide this intro",
-		"dismissed": "Intro hidden. Show it again from Help.",
+		"dismiss": "Hide this line",
+		"dismissed": "Hidden. The light bulb in the top bar still shows the first steps.",
 		"glossary": "Glossary",
 		"checklist": "Setup checklist",
 		"progress": "{{done}} of {{total}} done",
-		"allDone": "Setup done. Hide this intro whenever you like."
+		"start": {
+			"text": "Nothing is set up here yet.",
+			"steps": "See the first steps"
+		}
 	},
 	"setupChecklist": {
 		"steps": {
@@ -32573,7 +32817,6 @@
 		"done": "Done",
 		"open": "Open",
 		"sampleData": {
-			"title": "Sample data",
 			"load": "Load sample data",
 			"loadHint": "Adds a sample project and a few records named “Sample” so you can try things out. Remove them in one click.",
 			"loaded_one": "{{count}} sample record is loaded.",
@@ -32712,7 +32955,7 @@
 				"item_in_stock_use": "This item has stock movements, batches or serial numbers, or is on open stock work, so its unit and tracking can't change",
 				"unit_in_use": "Orders, minimums, kanban cards or supplier parts are typed in this item's unit; change it on the item page",
 				"revision_released": "This revision is not a draft any more; change its unit, supply or tracking on the item page",
-				"not_kept_in_stock": "{{item}} is not kept in stock",
+				"not_kept_in_stock": "{{item}} is not kept in stock. Change its tracking on the item first",
 				"zero_or_more": "Enter a number, zero or more, with a dot for decimals, or leave it empty",
 				"no_conversion": "There is no conversion from {{from}} to {{to}}, the unit of {{item}}",
 				"not_whole": "{{typed}} is {{quantity}}, which is not a whole quantity",
@@ -32772,7 +33015,7 @@
 			"template": "Download a template",
 			"orders": {
 				"button": "Import open orders",
-				"summary": "{{create}} orders to add, {{skip}} imported before.",
+				"summary": "Orders to add: {{create}}. Imported before: {{skip}}.",
 				"becomes_one": "{{source}} becomes {{number}} (1 line)",
 				"becomes_other": "{{source}} becomes {{number}} ({{count}} lines)",
 				"importedAs": "{{source}} was imported before as {{number}}; it is skipped",
@@ -33413,7 +33656,7 @@
 			"lotHint": "Setup time is shared across this many units.",
 			"lotInvalid": "Enter a lot size above zero.",
 			"assumedTitle": "Assumed unit costs ({{currency}})",
-			"assumedHint": "This estimate doesn't read the cost of bought and stocked parts. Enter what you expect each to cost; leave one empty to report it as missing.",
+			"assumedHint": "An empty field uses the item's own cost, shown in grey. Type another cost to try it out. A part with neither is reported as missing.",
 			"costInvalid": "Enter each cost as an amount, such as 12.50.",
 			"saved": "Roll-up saved",
 			"savedHidden": "Roll-up saved. You need permission to see costs to read its amounts.",
@@ -33646,7 +33889,8 @@
 			"check": "Check file",
 			"run_one": "Import {{count}} row",
 			"run_other": "Import {{count}} rows",
-			"checked": "Checked {{total}} rows",
+			"checked_one": "Checked {{count}} row",
+			"checked_other": "Checked {{count}} rows",
 			"notWritten": "Nothing was imported",
 			"summary": "New: {{create}} · Changed: {{update}} · Unchanged: {{skip}}",
 			"ignored": "Columns not used: {{columns}}",
@@ -33986,7 +34230,8 @@
 			"downloadError": "The backup could not be downloaded",
 			"deleted": "Backup deleted",
 			"deleteError": "The backup could not be deleted",
-			"restoreError": "The backup could not be sent"
+			"restoreError": "The backup could not be sent",
+			"openError": "The new workspace could not be opened. Try again."
 		},
 		"list": {
 			"title": "Backups",
@@ -34037,7 +34282,7 @@
 			"nameHint": "You can rename it later.",
 			"restore": "Restore into new workspace",
 			"done": "Restore finished",
-			"doneHint": "Invite people again, and set up integrations, webhooks and API keys in the new workspace. Automation rules came back switched off.",
+			"doneHint": "Set up integrations, webhooks and API keys in the new workspace. Automation rules came back switched off.",
 			"open": "Open the new workspace",
 			"confirmTitle": "Restore into a new workspace?",
 			"confirmDescription": "A new workspace called \"{{name}}\" is made with the backup's content. You will be its owner."
@@ -34048,8 +34293,9 @@
 			"records": "Records",
 			"files": "Files",
 			"noFiles": "Not included",
-			"people_one": "{{count}} person in the backup; {{joined}} joins the new workspace. Invite the others afterwards.",
-			"people_other": "{{count}} people in the backup; {{joined}} join the new workspace. Invite the others afterwards.",
+			"people_one": "{{count}} person in the backup; {{joined}} joins the new workspace.",
+			"people_other": "{{count}} people in the backup; {{joined}} join the new workspace.",
+			"inviteOthers": "Invite the others afterwards.",
 			"skipped_one": "{{count}} record is left out because what it needs is not in the backup.",
 			"skipped_other": "{{count}} records are left out because what they need is not in the backup.",
 			"attributed_one": "{{count}} record whose author can't come along is credited to you.",
@@ -35063,7 +35309,7 @@
 			"supply": {
 				"cover_one": "{{count}} day of cover",
 				"cover_other": "{{count}} days of cover",
-				"perDay": "Uses {{day30}} a day (90 days: {{day90}})",
+				"coverYear": "More than a year of cover",
 				"onOrder": "{{quantity}} on order",
 				"onWorkOrders": "{{quantity}} for work orders",
 				"onSalesOrders": "{{quantity}} for sales orders",
@@ -35195,7 +35441,7 @@
 			"noMatchDescription": "Try another word or clear the filters.",
 			"clearFilters": "Clear filters",
 			"missingTitle": "Count not found",
-			"missingDescription": "It may have been deleted, or the link is wrong.",
+			"missingDescription": "It was deleted, or you can't open it.",
 			"progress_one": "{{counted}} of {{count}} place counted",
 			"progress_other": "{{counted}} of {{count}} places counted",
 			"different_one": "{{count}} place differs",
@@ -35578,7 +35824,7 @@
 			"stock": "Stock",
 			"noStockPosted": "Quantities only, stock was not changed",
 			"notFoundTitle": "Document not found",
-			"notFoundDescription": "It may have been deleted, or the link is wrong.",
+			"notFoundDescription": "It was deleted, or you can't open it.",
 			"deleteDescription": "The draft and its lines are removed. Stock does not change.",
 			"voidedBanner": "Voided by {{name}} on {{date}}. Reason: {{reason}}",
 			"approvalBanner": "Waiting for approval. It posts by itself once it is approved.",
@@ -35842,6 +36088,7 @@
 				"itemNeedsLots": "{{item}} is tracked by batch or serial number. Turn on the Lots module to move it.",
 				"documentEmpty": "Add at least one line first.",
 				"postingDateFuture": "The date is in the future.",
+				"postingDateOld": "The date is more than a year ago. Check the year.",
 				"siteArchived": "{{site}} is archived and takes no new stock.",
 				"sameBin": "{{item}}: choose two different locations.",
 				"reasonMissing": "{{item}}: choose a reason.",
@@ -36135,7 +36382,7 @@
 			"emptyTitle": "No stock locations yet",
 			"emptyDescription": "Add the shelves, racks and areas where you keep stock, or use locations you already have in Assets.",
 			"missingTitle": "Location not found",
-			"missingDescription": "It may have been deleted, or it belongs to another workspace.",
+			"missingDescription": "It was deleted, or you can't open it.",
 			"properties": "Location details",
 			"availableLabel": "Available stock",
 			"counts": "Counts as available",
@@ -36228,7 +36475,7 @@
 			"emptyDescription": "Pack stock into boxes and pallets that move and ship as one, each with its own label.",
 			"back": "Handling units",
 			"missingTitle": "Handling unit not found",
-			"missingDescription": "It may have been deleted, or the link is wrong.",
+			"missingDescription": "It was deleted, or you can't open it.",
 			"failed": "The unit could not be changed",
 			"kinds": {
 				"box": "Box",
@@ -37063,7 +37310,7 @@
 			"page": {
 				"back": "Back to suppliers",
 				"missingTitle": "Supplier not found",
-				"missingDescription": "It was deleted, or the link is wrong.",
+				"missingDescription": "It was deleted, or you can't open it.",
 				"overview": "Overview",
 				"items": "Items and prices",
 				"files": "Files",
@@ -37698,6 +37945,7 @@
 				"promisedDate": "Arrives on",
 				"perLine": "Some lines arrive on another day",
 				"linePromised": "Arrival of {{line}}",
+				"tooEarly": "Choose a day from {{date}} on, when the order was placed.",
 				"confirmNote": "Note to the buyer (optional)",
 				"confirm": "Confirm order",
 				"confirmAgain": "Send new dates",
@@ -38053,11 +38301,14 @@
 				"emptyDescription": "Enter a supplier's invoice against its purchase orders, match it with what arrived, then approve it.",
 				"noMatchTitle": "No bills match",
 				"noMatchDescription": "Try other filters.",
-				"clear": "Clear filters"
+				"clear": "Clear filters",
+				"export": "Export CSV",
+				"toPay": "To pay:",
+				"afterCredits": "after {{credits}} in credits"
 			},
 			"create": {
 				"title": "New bill",
-				"description": "Pick the supplier and the orders the invoice is for. The lines fill from what arrived and isn't billed yet.",
+				"description": "Pick the supplier and the orders the invoice is for. The lines fill from what arrived and isn't billed yet. The first bill of an order also takes its setup charges and shipping.",
 				"submit": "Create bill",
 				"dateHint": "Today when left empty.",
 				"orders": "Orders",
@@ -38101,7 +38352,9 @@
 				"fromOrdersTitle": "Add from orders",
 				"fromOrdersHint": "Adds what the chosen orders received and no bill counts yet, one line per order line.",
 				"fromOrdersSubmit": "Add lines",
-				"nothingToAdd": "Nothing received and not billed on this supplier's orders in this currency."
+				"nothingToAdd": "Nothing received and not billed on this supplier's orders in this currency.",
+				"setupCharge": "Setup: {{line}}",
+				"shippingCharge": "Shipping, {{order}}"
 			},
 			"totals": {
 				"subtotal": "Subtotal",
@@ -38116,7 +38369,11 @@
 				"overReceived": "Billed {{billed}}, but only {{received}} received and not billed.",
 				"priceAbove": "Billed at {{billPrice}}, received at {{receiptPrice}}.",
 				"priceBelow": "Billed at {{billPrice}}, below the {{receiptPrice}} received.",
-				"other": "This line doesn't match its order."
+				"other": "This line doesn't match its order.",
+				"creditOverReturned": "Credited {{credited}} as sent back, but only {{left}} went back and is not credited yet.",
+				"creditOverBilled": "Credited {{credited}} as never received, but only {{left}} was billed without being received.",
+				"creditOverBill": "The credits of the bill come to more than the bill: {{left}} was left, this one is {{credited}}.",
+				"creditReturnAgain": "{{number}} credits this return already."
 			},
 			"actions": {
 				"edit": "Edit details",
@@ -38127,7 +38384,8 @@
 				"markPaid": "Mark paid",
 				"changePaid": "Change paid date",
 				"clearPaid": "Clear paid date",
-				"void": "Void bill"
+				"void": "Void bill",
+				"pdf": "Download PDF"
 			},
 			"approve": {
 				"title": "Approve {{number}}?",
@@ -38138,7 +38396,9 @@
 				"mismatchProblems_one": "{{count}} problem on its lines.",
 				"mismatchProblems_other": "{{count}} problems on its lines.",
 				"reason": "Reason",
-				"passwordHint": "This workspace asks an electronic signature to approve bills."
+				"passwordHint": "This workspace asks an electronic signature to approve bills.",
+				"aloneTitle": "You approve this alone",
+				"aloneDescription": "Nobody else in this workspace may approve bills, so you can do it yourself. The history and the audit log will say that you approved it alone. As soon as someone else may approve bills, they have to do it."
 			},
 			"paidDialog": {
 				"title": "Mark {{number}} paid",
@@ -38160,7 +38420,9 @@
 				"voidTitle": "This bill is void",
 				"voidDescription": "{{name}}: {{reason}}",
 				"ownDescription": "You entered or changed this bill, so someone else has to approve it.",
-				"mismatchOwnDescription": "Fix the lines and match again, or ask someone else to approve it anyway. You can't approve a bill you entered or changed."
+				"mismatchOwnDescription": "Fix the lines and match again, or ask someone else to approve it anyway. You can't approve a bill you entered or changed.",
+				"ownAlone": "You entered or changed this yourself. Nobody else in this workspace may approve bills, so you can approve it; the history will say so.",
+				"ownSignature": "You entered or changed this yourself, and this workspace asks for a signature on bills, so a second person has to approve it. Ask an admin to give someone else the right to approve bills, or to turn the signature off."
 			},
 			"history": {
 				"created": "entered the bill",
@@ -38212,6 +38474,80 @@
 			"webhookFamily": {
 				"label": "Supplier bills",
 				"description": "A bill was entered, changed, matched, approved, marked paid or voided. Ids and statuses only, never amounts."
+			},
+			"pdf": {
+				"title": "Supplier bill",
+				"billedTo": "Billed to",
+				"approvedBy": "Approved by",
+				"draftNote": "Not approved yet.",
+				"voidNote": "This document is void.",
+				"noLines": "No lines."
+			},
+			"credit": {
+				"new": "New credit",
+				"badge": "Credit",
+				"used": "Used",
+				"filter": "Credits from suppliers",
+				"enter": "Enter credit",
+				"titleFor": "Credit for {{number}}",
+				"fromBill": "Margaya fills in what went back, what never came and what was billed above the receipt price. Check the lines against the supplier's credit, then match and approve it like a bill.",
+				"fromReturn": "Margaya fills in the goods that went back at the price they were billed, less the restocking fee. Check the lines against the supplier's credit, then match and approve it like a bill.",
+				"byHand": "For a discount or a correction without a bill or a return. To credit a bill or a return, open it and choose Enter credit.",
+				"submit": "Create credit",
+				"reference": "Supplier's credit number",
+				"referenceHint": "As printed on the supplier's credit.",
+				"listReference": "Credit {{reference}}",
+				"date": "Credit date",
+				"ofBill": "Credits bill",
+				"ofReturn": "For return",
+				"credits": "Credits",
+				"total": "Total credit",
+				"less": "Credit {{number}}",
+				"toPay": "Left to pay",
+				"noLines": "No lines yet. Add what the supplier takes off.",
+				"feeLine": "Restocking fee, {{number}}",
+				"reason": "What is it for?",
+				"reasons": {
+					"returned": "Goods sent back",
+					"notReceived": "Goods that never came",
+					"price": "Lower price",
+					"fee": "Fee the supplier keeps"
+				},
+				"priceHint": "Enter what comes off each unit, not the new price.",
+				"feeHint": "A fee is taken off the credit.",
+				"billLine": "Line of the bill",
+				"billLineHint": "Ties the credit to the goods, so the price variance is right.",
+				"noBillLine": "None",
+				"markUsed": "Mark used",
+				"usedOn": "Used on",
+				"changeUsed": "Change used date",
+				"clearUsed": "Clear used date",
+				"usedTitle": "Mark {{number}} used",
+				"usedDescription": "The day you took this credit off a payment, or the supplier paid it back. Margaya only keeps the date.",
+				"void": "Void credit",
+				"keep": "Keep credit",
+				"voidDescription": "A void credit no longer comes off what you owe. Say why.",
+				"voidBanner": "This credit is void",
+				"draftBanner": "Match the credit to check it against what went back and what was billed.",
+				"mismatchTitle": "This credit doesn't match",
+				"anywayDescription": "The credit doesn't match what went back or what was billed. Say why it is right to approve it; the reason stays on the credit.",
+				"approveDescription": "The credit matches what went back and what was billed. Once approved it comes off what you owe, and it can't be changed, only voided.",
+				"matchedToast": "The credit matches",
+				"mismatchToast": "The credit doesn't match. Check the lines.",
+				"approvedToast": "Credit approved",
+				"voidedToast": "Credit voided",
+				"history": {
+					"created": "entered the credit",
+					"updated": "changed the credit's details",
+					"matched": "matched the credit: it matches",
+					"matchedMismatch": "matched the credit: it doesn't match",
+					"approved": "approved the credit",
+					"approvedOverride": "approved the credit anyway ({{reason}})",
+					"markedUsed": "marked the credit used on {{date}}",
+					"usedCleared": "cleared the used date",
+					"voided": "voided the credit ({{reason}})"
+				},
+				"otherCredits": "Other credits"
 			}
 		},
 		"priceUpdates": {
@@ -39480,6 +39816,12 @@
 				"files": "Files",
 				"history": "History"
 			},
+			"finalInspection": {
+				"label": "Final inspection",
+				"openTitle": "The final inspection is still open",
+				"openDescription": "The finished goods wait until somebody accepts or rejects {{lot}}, also when the order is closed.",
+				"open": "Open the inspection"
+			},
 			"newMethod": {
 				"title": "The item has a newer method",
 				"description": "This order still uses the method it was created with. Version {{version}} is the current one."
@@ -39494,7 +39836,10 @@
 				"operationsRunning": "Someone is still working on this order. Their timers stop.",
 				"completeShort": "Only {{completed}} of {{quantity}} are done.",
 				"outputNotReceived": "{{quantity}} finished pieces are not in stock yet.",
+				"finalInspectionOpen": "The final inspection {{lot}} is still open. The finished goods wait for it, also after the order is closed.",
 				"materialStillOut": "Material given to this order is not used up or returned.",
+				"materialNotIssued_one": "One material has less issued than the finished pieces used. It can't be issued any more once the order is closed.",
+				"materialNotIssued_other": "{{count}} materials have less issued than the finished pieces used. They can't be issued any more once the order is closed.",
 				"outputAlreadyReceived": "{{quantity}} finished pieces are already in stock.",
 				"childOrdersOpen": "Orders that make parts for this one are still open.",
 				"overCompletion": "{{good}} good pieces are more than the {{target}} ordered.",
@@ -39512,6 +39857,11 @@
 				"operationsSorted": "changed the order of the operations",
 				"operationFinished": "finished {{operation}}",
 				"operationReopened": "opened {{operation}} again",
+				"earlierWork": "entered earlier work at {{operation}}: {{person}}, {{from}} to {{to}}",
+				"earlierMachineWork": "entered earlier machine time at {{operation}}, {{from}} to {{to}}",
+				"timeChanged": "changed the time of {{person}} at {{operation}}: from {{from}}, now {{newFrom}} to {{newTo}}",
+				"timerChanged": "changed the running timer of {{person}} at {{operation}}: from {{from}}, now since {{newFrom}}",
+				"timeDeleted": "deleted the time of {{person}} at {{operation}} from {{from}}",
 				"materialIssued": "issued material with {{document}}",
 				"materialReturned": "returned material with {{document}}",
 				"materialBackflushed": "took material out of stock with {{document}}",
@@ -39691,6 +40041,32 @@
 				"routing": "Rework routing",
 				"oneOperation": "One rework operation"
 			},
+			"earlier": {
+				"action": "Enter earlier work",
+				"title": "Enter earlier work at {{name}}",
+				"description": "For work of the past days that nobody recorded. The time and the pieces are dated when they were made. No timer starts or stops.",
+				"submit": "Save the work",
+				"done": "Work saved at {{name}}",
+				"who": "Who did it",
+				"machine": "The machine: {{name}}",
+				"kind": "Kind of work",
+				"labour": "Work",
+				"setup": "Setup",
+				"from": "From",
+				"to": "To",
+				"goodUnits": "Good units",
+				"scrapUnits": "Scrapped units",
+				"finish": "The operation was finished with this work",
+				"shortReason": "Why it is finished short",
+				"wrongOrder": "The end has to be after the start.",
+				"notOver": "This is for work that is over. Use the shop floor for work now.",
+				"tooLong": "At most 24 hours at once. Enter each shift by itself.",
+				"tooOld": "At most {{days}} days back.",
+				"timerRunning": "Somebody is working on it now. Save the work without finishing it, or let them finish it on the shop floor.",
+				"overlaps": "This person already has time recorded then. Choose other times, or correct the time that is there.",
+				"machineOverlaps": "The machine already has time recorded then. Choose other times, or correct the time that is there.",
+				"counted": "Stock of {{items}} was counted after this work, so it can't move on that day any more. Save only the time here, report the pieces on the shop floor, and count that stock again."
+			},
 			"operationForm": {
 				"addTitle": "Add operation",
 				"editTitle": "Edit operation",
@@ -39862,6 +40238,8 @@
 			"noMatchDescription": "Try other words or clear the filters.",
 			"back": "Back to instructions",
 			"missingTitle": "Instruction not found",
+			"noAccessTitle": "You can't open instructions",
+			"noAccessDescription": "Your role does not include work instructions. Ask a workspace admin if you need them.",
 			"missingDescription": "It was deleted, or you can't see it.",
 			"status": {
 				"draft": "Draft",
@@ -39963,6 +40341,7 @@
 				"photoAlt": "Picture for {{title}}",
 				"notPublished": "This is the draft. People still follow version {{version}}.",
 				"notPublishedYet": "This is a draft. Publish it so people can follow it.",
+				"noneInUse": "This instruction is not in use yet. Its steps show here once a version is published.",
 				"oldVersion": "This version was replaced. Version {{version}} is in use.",
 				"limit": "That is the most steps an instruction can have.",
 				"archivedNotice": "This instruction is archived. New work cannot use it. Orders released before keep it."
@@ -40298,6 +40677,8 @@
 				"unitReported": "{{number}} is reported good here already.",
 				"reasonRequired": "Say why: choose a reason or write a note.",
 				"tooMany": "That makes {{good}} good, and {{target}} are planned.",
+				"tooMuchScrap": "That makes {{scrapped}} scrapped, and only {{target}} are planned.",
+				"moreThanPassedOn": "That makes {{used}} here, and the operation before passed on only {{arrived}}.",
 				"alreadyReceived": "{{received}} of it is in stock already.",
 				"nothingReported": "Nothing is reported yet.",
 				"short": "{{short}} short of {{target}}.",
@@ -40312,6 +40693,7 @@
 				"assigneeNoAccess": "This person can't see the order.",
 				"inspectionLotOpen": "Inspection lot {{number}} has to be decided first.",
 				"inspectionLotRejected": "Inspection lot {{number}} was rejected.",
+				"inspectionLotMissing": "This work has to be inspected before it is finished. Start it or report its pieces first: that opens the inspection.",
 				"outside": "{{supplier}} does this work. Receiving the purchase order reports the pieces."
 			},
 			"savedOnDevice": "Saved on this device. It is sent when you're back online.",
@@ -40350,6 +40732,8 @@
 			},
 			"shift": {
 				"end": "End my shift",
+				"endAndClockOut": "End shift and clock out",
+				"endOnly": "Only stop my work",
 				"ended_one": "Shift ended. {{count}} timer stopped.",
 				"ended_other": "Shift ended. {{count}} timers stopped.",
 				"today": "Today: {{time}}"
@@ -40401,6 +40785,7 @@
 				"anyway": "Finish anyway",
 				"done": "Finished.",
 				"doneNext": "Finished. Next: {{next}}",
+				"openNext": "Open {{name}}",
 				"orderDone": "Finished. That was the last operation of the order.",
 				"by": "Finished by {{name}}",
 				"over": "This operation is over.",
@@ -40616,7 +41001,7 @@
 				"chooseSupplier": "Choose a supplier",
 				"supplierOption": "{{name}} ({{days}} days)",
 				"noSuppliers": "No supplier does this process yet. Open a supplier and add it under Outside processes.",
-				"quantityHint": "Left empty: {{quantity}}",
+				"quantityHint": "Leave it empty to send all {{quantity}}.",
 				"done": "Purchase order {{number}} created",
 				"status": {
 					"ordered": "Out",
@@ -40654,7 +41039,8 @@
 			"created": "Batch {{number}} planned",
 			"operation": "Operation",
 			"chooseOperation": "Choose an operation",
-			"groupOption": "{{name}} ({{count}} orders)",
+			"groupOption_one": "{{name}} ({{count}} order)",
+			"groupOption_other": "{{name}} ({{count}} orders)",
 			"noGroups": "No operation is open on two or more orders.",
 			"pickOrders": "Orders in the batch",
 			"filterStatus": "Status",
@@ -40703,7 +41089,7 @@
 			"delivered": "Delivered with {{number}}",
 			"from": "Take from",
 			"toLabel": "Bring to",
-			"quantityHint": "Left empty: {{quantity}}",
+			"quantityHint": "{{quantity}} asked for",
 			"cancelTitle": "Cancel request {{number}}?",
 			"cancelDescription": "It leaves the warehouse's queue and nothing is brought.",
 			"cancelAction": "Cancel request"
@@ -41351,6 +41737,7 @@
 				"search": "Search orders",
 				"anyStatus": "Any status",
 				"toShip": "To ship",
+				"toInvoice": "To invoice",
 				"late": "Late",
 				"anyCustomer": "Any customer",
 				"from": "Ordered from",
@@ -41662,6 +42049,8 @@
 				"greeting": "Hello {{name}},",
 				"greetingNoName": "Hello,",
 				"body": "Please find invoice {{number}} attached. It is due on {{date}}.",
+				"creditSubject": "Credit note {{number}} from {{company}}",
+				"creditBody": "Please find credit note {{number}} attached.",
 				"footer": "Sent by {{company}}"
 			},
 			"audit": {
@@ -41680,6 +42069,7 @@
 				"contact": "Contact",
 				"billTo": "Billing address",
 				"customerPo": "Customer's order number",
+				"creditReference": "Reference",
 				"order": "Order",
 				"job": "Service job",
 				"currency": "Currency",
@@ -41862,6 +42252,7 @@
 			"pay": {
 				"title": "Mark invoice {{number}} as paid",
 				"description": "Use this when all of the money has arrived.",
+				"creditDescription": "Use this when the money went back to the customer, or was taken off another invoice.",
 				"day": "Paid on",
 				"note": "Note",
 				"noteHint": "For example the bank's reference. Only your team sees it."
@@ -43036,6 +43427,7 @@
 			"problems": {
 				"lineDecided": "Line {{line}} is decided already. Take the decision back to change it.",
 				"overAuthorized": "Line {{line}}: {{authorized}} may come back, and you enter {{received}}.",
+				"lotUnknown": "{{item}} never had the batch or serial number {{lot}} here. Check it on the goods. If you go on, it becomes a new one.",
 				"overShipped": "{{item}}: {{shipped}} went out on the order, and {{asked}} would come back.",
 				"binMissing": "{{item}} needs a location. Choose one, or set an inspection location for the site.",
 				"binAvailable": "{{item}}: {{bin}} is a normal stock location. Choose a location for goods on hold.",
@@ -43543,6 +43935,7 @@
 				"fixedDescription": "A draft invoice for the fixed price. You can check it before you send it.",
 				"hours": "Hours to bill",
 				"hoursHint": "{{hours}} h are logged on the job.",
+				"hoursHintPart": "{{total}} h are logged on the job, {{hours}} h of them billable.",
 				"agreed": "Agreed with the customer in the estimate.",
 				"submit": "Make draft invoice",
 				"fixedLine": "Service job {{number}}",
@@ -44117,6 +44510,7 @@
 			},
 			"form": {
 				"createTitle": "New service plan",
+				"create": "Create plan",
 				"editTitle": "Edit service plan",
 				"description": "Planned service on a customer unit: a job is made when it falls due.",
 				"save": "Save",
@@ -44159,6 +44553,7 @@
 				"hours": "Running hours",
 				"last": "Last reading: {{hours}}",
 				"lower": "Lower than the last reading ({{hours}}).",
+				"correction": "The last reading was wrong, or the counter was replaced",
 				"save": "Save reading"
 			},
 			"history": {
@@ -44288,9 +44683,16 @@
 				"saveAndIn": "Save and clock in",
 				"save": "Save only"
 			},
+			"timers": {
+				"title_one": "A work timer is still running",
+				"title_other": "{{count}} work timers are still running",
+				"description": "You are clocked out, but the time on your work keeps counting.",
+				"stop": "Stop my timers"
+			},
 			"off": {
 				"title": "Clocking in and out is turned off",
-				"description": "An admin can turn it on in People, under Settings."
+				"description": "An admin can turn it on in People, under Settings.",
+				"action": "Open settings"
 			}
 		},
 		"attendance": {
@@ -44817,7 +45219,7 @@
 				"notSetUp": "{{process}} needs a skill, but none is set up yet. Add one in People, under Skills.",
 				"noSkillYet": "{{process}}: no skill set up yet",
 				"youMay": "You may do this",
-				"youMayNot": "You don't have this skill",
+				"youMayNot": "You don't meet this yet",
 				"passes": "Allowed without the skill",
 				"passed": "Allowed without the skill",
 				"pass": "Allow without the skill",
@@ -45008,6 +45410,7 @@
 			"about": "About",
 			"inactive": "Inactive",
 			"onSiteToday": "On site today",
+			"accessEnded": "Access ended",
 			"noSite": "No site",
 			"activate": "Make active",
 			"deactivate": "Make inactive",
@@ -45772,20 +46175,13 @@
 		}
 	},
 	"tips": {
-		"none": "No tips for this page yet.",
 		"card": {
-			"counter": "Tip {{current}} of {{total}}",
+			"counter": "{{current}} of {{total}}",
 			"next": "Next",
 			"back": "Back",
 			"done": "Done",
-			"skip": "Skip",
-			"never": "Don’t show again",
-			"offToast": "Page tips are off. Turn them back on from Help."
-		},
-		"help": {
-			"show": "Show tips for this page",
-			"turnOn": "Turn page tips back on",
-			"turnedOn": "Page tips are on again."
+			"marker": "Hint {{number}}: {{title}}",
+			"close": "Close this hint"
 		},
 		"sets": {
 			"home": {
@@ -45797,10 +46193,12 @@
 				"tabs": "Everything assigned to you, grouped by when it is due. Switch the view here."
 			},
 			"inbox": {
-				"tabs": "Mentions, assignments and updates land here. Open one to jump to it."
+				"tabs": "Mentions, assignments and updates land here. Open one to jump to it.",
+				"toolbar": "Choose <b>All</b> or <b>Mentions</b>. The buttons mark everything as read, filter the list and show what you snoozed or archived."
 			},
 			"projects": {
-				"new": "Click <b>Create project</b> to start one from a template or from scratch."
+				"new": "Click <b>Create project</b> to start one from a template or from scratch.",
+				"screen": "Every project you can open is here. Click a project's star to keep it in your favorites."
 			},
 			"board": {
 				"views": "Switch between <b>Board</b>, <b>List</b>, <b>Calendar</b> and the other views of this project.",
@@ -45814,50 +46212,56 @@
 			"task": {
 				"title": "Click the title or the description to edit them. Changes save on their own.",
 				"properties": "Set the status, people, dates and labels here.",
-				"activity": "Comment here. Type <b>@</b> to mention someone."
+				"activity": "Comment here. Type <b>@</b> to mention someone.",
+				"screen": "One task: what it is about, who does it and by when, and everything that happened to it."
 			},
 			"pages": {
-				"new": "Click <b>New page</b> to write notes, specs or guides next to the work."
+				"new": "Click <b>New page</b> to write notes, specs or guides next to the work.",
+				"screen": "Pages hold the notes, specs and guides of this project. A page can hold pages of its own."
 			},
 			"page": {
-				"editor": "Type <b>/</b> for headings, lists, tables, images and more."
+				"editor": "Type <b>/</b> for headings, lists, tables, images and more.",
+				"screen": "Your changes save as you type, and people who are here at the same time see them at once."
 			},
 			"whiteboards": {
-				"new": "Click <b>New whiteboard</b> to sketch, plan or run a workshop together."
+				"new": "Click <b>New whiteboard</b> to sketch, plan or run a workshop together.",
+				"screen": "Whiteboards are shared drawings. People can draw on the same one at the same time."
 			},
 			"whiteboard": {
-				"toolbar": "Pick a tool here: pen, shapes, sticky notes, text and frames."
+				"toolbar": "Pick a tool here: pen, shapes, sticky notes, text and frames.",
+				"screen": "Changes save on their own, and you see other people draw as they do it."
 			},
 			"settings": {
 				"search": "Search any setting by name.",
-				"nav": "Settings are grouped: workspace, work, manufacturing, security, integrations and your account."
+				"nav": "Settings are grouped: workspace, work, manufacturing, security, integrations and your account.",
+				"screen": "Every setting of the workspace, its modules and your account, in groups."
 			},
 			"inspections": {
-				"new": "Click <b>Start inspection</b> to fill in a checklist."
+				"new": "Write the lists of checks under <b>Checklists</b>. People then start an inspection from a task with <b>Add an inspection</b>.",
+				"screen": "An inspection is a checklist someone fills in: each check passes, fails or takes a reading."
 			},
 			"inspection": {
 				"page": "Answer each check. A failed check can raise an NCR."
 			},
 			"assets": {
 				"new": "Click <b>Add</b> to register a tool, machine or location.",
-				"search": "Search by code or name, or scan a label."
+				"search": "Search by code or name, or scan a label.",
+				"screen": "Tools, machines and places, each with its own code, label and history."
 			},
 			"assetsAsset": {
-				"sections": "The asset's details, history and files are in these sections."
+				"sections": "One tool, machine or place, with its tasks and inspections. Print its label so people can scan it."
 			},
 			"itemsItems": {
-				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
 				"new": "Click <b>New item</b> to add a part, material or product.",
-				"search": "Search by number or name. Filters narrow by kind and category."
+				"search": "Search by number or name. Filters narrow by kind and category.",
+				"tab": "Every part, material and product you make, buy or sell. Open one for its method, stock and files."
 			},
 			"itemsCategories": {
-				"new": "Click <b>New category</b> to group items, for example raw material or finished goods."
+				"new": "Click <b>New category</b> to group items, for example raw material or finished goods.",
+				"tab": "Categories group your items. A new item starts with its category's kind, unit and tracking."
 			},
 			"itemsChanges": {
 				"tab": "Change requests collect a design change, its review and its release."
-			},
-			"itemsFiles": {
-				"tab": "Every drawing and file attached to an item, in one place."
 			},
 			"itemsSettings": {
 				"tab": "Numbering, units and release rules for items live here."
@@ -45868,24 +46272,28 @@
 				"engineering": "In <b>Engineering</b>, set the material, keep the engineering BOM and check compliance."
 			},
 			"inventoryStock": {
-				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
 				"receive": "Click <b>Receive stock</b> to book goods in.",
-				"search": "Search an item to see what is on hand, where and in which lot."
+				"search": "Search an item to see what is on hand, where and in which lot.",
+				"tab": "What is on hand now, by item, place and lot. Open a row to see its movements."
 			},
 			"inventoryDocuments": {
-				"new": "Click <b>New document</b> to receive, move, issue or adjust stock."
+				"new": "Click <b>New document</b> to receive, move, issue or adjust stock.",
+				"tab": "A document moves stock: a receipt, a move, an issue or an adjustment. Nothing changes until it is posted."
 			},
 			"inventoryMovements": {
 				"tab": "Every stock change, newest first. Nothing is ever overwritten."
 			},
 			"inventoryCounts": {
-				"new": "Click <b>New count</b> to count a shelf or the whole store."
+				"new": "Click <b>New count</b> to count a shelf or the whole store.",
+				"tab": "Count what is really on the shelf. Differences are corrected when you finish the count."
 			},
 			"inventoryLocations": {
-				"new": "Click <b>New location</b> to add a store, aisle or bin."
+				"new": "Click <b>New location</b> to add a store, aisle or bin.",
+				"tab": "The places that hold stock. Print a label for each, so it can be scanned."
 			},
 			"inventoryKanban": {
-				"new": "Click <b>New card</b> to refill an item when its bin runs low."
+				"new": "Click <b>New card</b> to refill an item when its bin runs low.",
+				"tab": "Each card asks for one refill. Hang it where the goods are used and scan it when the bin is nearly empty."
 			},
 			"inventorySettings": {
 				"tab": "Reasons, storage rules and approval for stock changes live here."
@@ -45894,7 +46302,8 @@
 				"page": "Enter what you counted. Differences post when the count is finished."
 			},
 			"inventoryDocument": {
-				"post": "Check the lines, then post the document to move the stock."
+				"post": "Check the lines, then post the document to move the stock.",
+				"screen": "One stock document. As a draft it changes nothing; once posted it can only be voided."
 			},
 			"inventoryBin": {
 				"page": "Everything stored in this location, with lots and quantities."
@@ -45903,12 +46312,13 @@
 				"scanner": "Scan a label or type a code to find an item, bin or lot."
 			},
 			"lotsLots": {
-				"intro": "Your first steps for this app. Tick them off to get going.",
 				"search": "Search a lot or serial number to see where it came from and where it went.",
-				"recall": "Click <b>Open a recall</b> to trace a bad lot to every customer."
+				"recall": "Click <b>Open a recall</b> to trace a bad lot to every customer.",
+				"tab": "Every batch and serial number, with its state and where it is now."
 			},
 			"lotsRecalls": {
-				"recall": "Click <b>Open a recall</b> to find every place a lot went."
+				"recall": "Click <b>Open a recall</b> to find every place a lot went.",
+				"tab": "A recall lists every place a lot went, so nobody is missed."
 			},
 			"lotsSettings": {
 				"tab": "Lot numbering and expiry rules live here."
@@ -45920,21 +46330,25 @@
 				"page": "Work through every place the lot went and mark each one done."
 			},
 			"maintenanceOrders": {
-				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
 				"new": "Click <b>Raise order</b> when a machine needs repair.",
-				"search": "Search orders. Filters show open, late or yours."
+				"search": "Search orders. Filters show open, late or yours.",
+				"tab": "Repairs and planned service, most urgent first. Open one to log work, parts and downtime."
 			},
 			"maintenancePlans": {
-				"new": "Click <b>Add plan</b> for service that repeats, by date or by hours run."
+				"new": "Click <b>Add plan</b> for service that repeats, by date or by hours run.",
+				"tab": "A plan makes its next order by itself when the date or the running hours come round."
 			},
 			"maintenanceWorkCenters": {
-				"new": "Click <b>Add work center</b> for each machine or station where work is done."
+				"new": "Click <b>Add work center</b> for each machine or station where work is done.",
+				"tab": "The machines and stations of your plant, with their state and open orders."
 			},
 			"maintenanceMachines": {
-				"new": "Click <b>Add machine</b> to let a machine report running and down by itself."
+				"new": "Click <b>Add machine</b> to let a machine report running and down by itself.",
+				"tab": "Machines that report by themselves. Margaya turns their signals into running time and stops."
 			},
 			"maintenanceProcesses": {
-				"new": "Click <b>Add process</b> for kinds of work, such as welding or painting."
+				"new": "Click <b>Add process</b> for kinds of work, such as welding or painting.",
+				"tab": "A process is a kind of work. Work centers say which ones they can do, and routings ask for them."
 			},
 			"maintenanceFailureModes": {
 				"tab": "Name the ways machines fail, so repairs can be counted by cause."
@@ -45950,7 +46364,8 @@
 				"sections": "The work, parts, time and history of this order."
 			},
 			"maintenancePlan": {
-				"edit": "Click <b>Edit</b> to change how often the work comes round."
+				"edit": "Click <b>Edit</b> to change how often the work comes round.",
+				"screen": "What this plan does, when it comes round next, and the orders it has made."
 			},
 			"maintenanceRequest": {
 				"form": "Say which machine and what is wrong. The team gets it at once."
@@ -45960,19 +46375,20 @@
 			},
 			"maintenanceWorkCenter": {
 				"new": "Click <b>Raise order</b> to report a problem on this work center.",
-				"sections": "Its orders, plans, machine state and files are in these sections."
+				"sections": "One machine or station: its state, orders, plans and files."
 			},
 			"productionOrders": {
-				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
 				"new": "Click <b>New work order</b> to plan a job.",
-				"more": "Under <b>More</b> you can release several orders at once."
+				"more": "Under <b>More</b> you can release several orders at once.",
+				"tab": "Work orders, from draft to done. Open one for its operations, materials and cost."
 			},
 			"productionQueue": {
 				"tab": "What each work center does next. Drag a card to change the order.",
 				"floor": "Click <b>Shop floor</b> for the big-button screen operators use."
 			},
 			"productionInstructions": {
-				"new": "Click <b>New instruction</b> to write step-by-step work with photos and checks."
+				"new": "Click <b>New instruction</b> to write step-by-step work with photos and checks.",
+				"tab": "Step-by-step work that operators see at the machine, with versions, so everyone follows the same one."
 			},
 			"productionDashboard": {
 				"tab": "Output, late orders and stops by reason, live."
@@ -46001,18 +46417,21 @@
 				"sections": "Its steps, versions and where it is used."
 			},
 			"purchasingOrders": {
-				"intro": "Your first steps for this app. Tick them off to get going.",
 				"new": "Click <b>New order</b> to buy from a supplier.",
-				"search": "Search orders by number, supplier or item."
+				"search": "Search orders by number, supplier or item.",
+				"tab": "What you bought and what is still to arrive. Late lines are marked."
 			},
 			"purchasingRequests": {
-				"new": "Click <b>New request</b> to ask for something to be bought."
+				"new": "Click <b>New request</b> to ask for something to be bought.",
+				"tab": "What people asked to have bought. When a request is agreed, make the purchase order from here."
 			},
 			"purchasingSuppliers": {
-				"new": "Click <b>New supplier</b> to add who you buy from."
+				"new": "Click <b>New supplier</b> to add who you buy from.",
+				"tab": "Who you buy from, with their items, prices and delivery record."
 			},
 			"purchasingQuotes": {
-				"new": "Ask suppliers for prices here, then compare their answers side by side."
+				"new": "Ask suppliers for prices here, then compare their answers side by side.",
+				"tab": "Requests for prices and the answers. Pick the best one and turn it into an order."
 			},
 			"purchasingDashboard": {
 				"tab": "Open orders, late deliveries and spend at a glance."
@@ -46021,7 +46440,8 @@
 				"tab": "Numbering, approval and supplier links live here."
 			},
 			"purchasingOrder": {
-				"send": "Send the order to the supplier, then receive the goods when they arrive."
+				"send": "Send the order to the supplier, then receive the goods when they arrive.",
+				"screen": "One purchase order: its lines, what arrived so far and what is still open."
 			},
 			"purchasingQuote": {
 				"page": "Enter the supplier's prices, or let them answer by link."
@@ -46034,14 +46454,15 @@
 				"portal": "<b>Invite to portal</b> lets a contact sign in to see this supplier's orders and requests for quote, confirm orders and send prices."
 			},
 			"qualityIssues": {
-				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
-				"new": "Click <b>New NCR</b> to record a defect or a complaint."
+				"new": "Click <b>New NCR</b> to record a defect or a complaint.",
+				"tab": "Nonconformance reports: what went wrong, on which part, and what was decided."
 			},
 			"qualityActions": {
 				"tab": "Corrective actions from every NCR, with owners and due dates."
 			},
 			"qualityGauges": {
-				"new": "Click <b>Add gauge</b> to track a measuring tool and its calibration."
+				"new": "Click <b>Add gauge</b> to track a measuring tool and its calibration.",
+				"tab": "Measuring tools and when each one has to be calibrated next."
 			},
 			"qualityDashboard": {
 				"tab": "Open NCRs, causes and late actions, live."
@@ -46056,14 +46477,15 @@
 				"page": "Record each calibration here. Late gauges are flagged."
 			},
 			"costingProjects": {
-				"intro": "Your first steps for this app. Tick them off, or load sample data to look around.",
 				"tab": "Each project's budget against what time and expenses cost so far."
 			},
 			"costingExpenses": {
-				"new": "Click <b>Add expense</b> to record a cost that is not time."
+				"new": "Click <b>Add expense</b> to record a cost that is not time.",
+				"tab": "Costs that are not time: material, travel, services. Only approved ones count."
 			},
 			"costingRates": {
-				"new": "Set what an hour costs, per person or per role."
+				"new": "Set what an hour costs, per person or per role.",
+				"tab": "What an hour costs and what you charge for it. A new rate starts on its own date and leaves old hours alone."
 			},
 			"costingExports": {
 				"tab": "Download costs as a file for your accounts."
@@ -46075,25 +46497,30 @@
 				"page": "This project's budget, spend and forecast."
 			},
 			"salesOrders": {
-				"intro": "Your first steps for this app. Tick them off to get going.",
 				"new": "Click <b>New order</b> to book what a customer bought.",
-				"search": "Search orders by number, customer or item."
+				"search": "Search orders by number, customer or item.",
+				"tab": "What customers ordered, what has shipped and what is late."
 			},
 			"salesQuotes": {
-				"new": "Click <b>New quote</b> to send a customer your prices."
+				"new": "Click <b>New quote</b> to send a customer your prices.",
+				"tab": "Offers you made. An accepted quote becomes an order with one click."
 			},
 			"salesInvoices": {
-				"new": "Click <b>New invoice</b> to bill a customer."
+				"new": "Click <b>New invoice</b> to bill a customer.",
+				"tab": "Invoices you sent and what is still to be paid."
 			},
 			"salesCustomers": {
-				"new": "Click <b>New customer</b> to add who you sell to."
+				"new": "Click <b>New customer</b> to add who you sell to.",
+				"tab": "Who you sell to, with their contacts, addresses and prices."
 			},
 			"salesPipeline": {
-				"new": "Click <b>New deal</b> to track a sale before it is an order."
+				"new": "Click <b>New deal</b> to track a sale before it is an order.",
+				"tab": "Possible sales by stage. Drag a deal to the next column as it moves on."
 			},
 			"salesPrices": {
 				"new": "Click <b>New price list</b> for prices per customer or per currency.",
-				"rules": "Add a <b>pricing rule</b> for a discount or a fixed price by customer, item or quantity. It applies to new quote and order lines."
+				"rules": "Add a <b>pricing rule</b> for a discount or a fixed price by customer, item or quantity. It applies to new quote and order lines.",
+				"tab": "Price lists and rules. A quote or an order takes the right price by itself."
 			},
 			"salesDashboard": {
 				"tab": "Open orders, late lines and what shipped this month."
@@ -46105,36 +46532,44 @@
 				"sections": "The customer's contacts, addresses, documents and files."
 			},
 			"salesOrder": {
-				"confirm": "Confirm the order when it is right, then ship it in one go or in parts."
+				"confirm": "Confirm the order when it is right, then ship it in one go or in parts.",
+				"screen": "One sales order: its lines, shipments and invoices."
 			},
 			"salesQuote": {
-				"send": "Send the quote. The customer can accept it by link."
+				"send": "Send the quote. The customer can accept it by link.",
+				"screen": "One quote: its lines, prices and versions, and what the customer answered."
 			},
 			"salesInvoice": {
-				"send": "Send the invoice, then mark it paid when the money arrives."
+				"send": "Send the invoice, then mark it paid when the money arrives.",
+				"screen": "One invoice: what it bills, when it is due and what has been paid."
 			},
 			"salesPriceList": {
 				"page": "Add items and quantity breaks to this list."
 			},
 			"serviceJobs": {
-				"intro": "Your first steps for this app. Tick them off to get going.",
 				"new": "Click <b>New job</b> for a repair or a visit.",
-				"search": "Search jobs by number, customer or unit."
+				"search": "Search jobs by number, customer or unit.",
+				"tab": "Repairs and visits, with the customer, the unit and who goes."
 			},
 			"serviceDispatch": {
-				"new": "Click <b>Plan visit</b>, or drag a job onto a person and a day."
+				"new": "Click <b>Plan visit</b>, or drag a job onto a person and a day.",
+				"tab": "Who goes where and when. Jobs without a visit wait at the side."
 			},
 			"serviceUnits": {
-				"new": "Click <b>New unit</b> for a product at a customer, with its warranty."
+				"new": "Click <b>New unit</b> for a product at a customer, with its warranty.",
+				"tab": "Products your customers have, with serial number, warranty and history."
 			},
 			"serviceReturns": {
-				"new": "Click <b>New return</b> when a customer sends something back."
+				"new": "Click <b>New return</b> when a customer sends something back.",
+				"tab": "Goods customers send back, from asking to receiving to a decision."
 			},
 			"serviceCustomers": {
-				"new": "Click <b>New customer</b> to add who you serve."
+				"new": "Click <b>New customer</b> to add who you serve.",
+				"tab": "The customers you serve. Sales uses the same list."
 			},
 			"serviceInvoices": {
-				"new": "Click <b>New invoice</b> to bill a finished job."
+				"new": "Click <b>New invoice</b> to bill a finished job.",
+				"tab": "Bills for finished jobs and what is still to be paid."
 			},
 			"serviceSettings": {
 				"tab": "The jobs project, statuses and customer emails live here."
@@ -46155,18 +46590,21 @@
 				"page": "Log time, notes, photos and parts, then complete the job."
 			},
 			"peoplePeople": {
-				"intro": "Your first steps for this app. Tick them off to get going.",
 				"profile": "Click <b>My profile</b> to fill in your own details.",
-				"search": "Search people by name, department or skill."
+				"search": "Search people by name, department or skill.",
+				"tab": "Everyone who works here, with department, shift and skills."
 			},
 			"peopleSkills": {
-				"new": "Click <b>New skill</b>, then say who has it and until when."
+				"new": "Click <b>New skill</b>, then say who has it and until when.",
+				"tab": "Who can do what, at which level, and when a certificate runs out."
 			},
 			"peopleAbsences": {
-				"new": "Click <b>Add absence</b> for leave or sickness. Reasons stay private."
+				"new": "Click <b>Add absence</b> for leave or sickness. Reasons stay private.",
+				"tab": "Who is away and when. Everyone else only sees that a person is away, never why."
 			},
 			"peopleAttendance": {
-				"clock": "Click <b>Clock in and out</b> to start or end your day."
+				"clock": "Click <b>Clock in and out</b> to start or end your day.",
+				"tab": "Who is at work now, and the hours of the day."
 			},
 			"peopleWeeks": {
 				"tab": "Hand in your week here. Managers approve it."
@@ -46184,7 +46622,6 @@
 				"clock": "Tap to clock in or out. Forgot one? Ask for a correction."
 			},
 			"schedulingTimeline": {
-				"intro": "Your first steps for this app. Tick them off to get going.",
 				"tab": "Every planned operation per work center. Click one to see why it sits there.",
 				"plan": "Click <b>Plan again</b> after big changes. The plan also updates by itself."
 			},
@@ -46192,7 +46629,8 @@
 				"tab": "The plan as day columns, one card per operation."
 			},
 			"schedulingStaffing": {
-				"copy": "Click <b>Copy last week</b>, then drag people onto work centers."
+				"copy": "Click <b>Copy last week</b>, then drag people onto work centers.",
+				"tab": "Who works on which work center, day by day."
 			},
 			"schedulingCapacity": {
 				"tab": "Hours available against hours booked, per work center and week."
@@ -46212,32 +46650,39 @@
 			},
 			"maintenanceTool": {
 				"lend": "<b>Check out</b> hands the tool to a member, contractor or work order. <b>Check in</b> takes it back.",
-				"history": "Every time the tool went out and came back, newest first."
+				"history": "Every time the tool went out and came back, newest first.",
+				"screen": "One tool: where it is now, who has it and how much life it has left."
 			},
 			"peopleContractors": {
 				"new": "Click <b>New contractor</b> to add someone who works on site.",
-				"onSite": "Pick <b>On site today</b> to see who may come in today."
+				"onSite": "Pick <b>On site today</b> to see who may come in today.",
+				"tab": "People from other companies who work on your site."
 			},
 			"peopleSuggestions": {
 				"new": "Click <b>New idea</b> to share an idea. You can stay anonymous.",
-				"review": "Switch to <b>All ideas</b> to answer, close or turn them into tasks."
+				"review": "Switch to <b>All ideas</b> to answer, close or turn them into tasks.",
+				"tab": "Ideas from the floor. Anyone can add one, and everyone sees what became of it."
 			},
 			"peopleContractor": {
 				"page": "Skills with their last day, access dates, and the orders and jobs."
 			},
 			"projectApps": {
-				"frame": "Your workspace's own apps open here, with this project as their context. An admin adds them in Settings → Extensions."
+				"frame": "Your workspace's own apps open here, with this project as their context. An admin adds them in Settings → Extensions.",
+				"screen": "Your own small apps, opened inside this project."
 			},
 			"settingsGroups": {
 				"add": "Use Add group to name a set of people, such as a shift or a crew.",
-				"assign": "In a task's assignee picker, groups show at the top: one click adds everyone in the group who isn't assigned yet."
+				"assign": "In a task's assignee picker, groups show at the top: one click adds everyone in the group who isn't assigned yet.",
+				"screen": "A group is a set of people you can assign or notify in one go, such as a shift."
 			},
 			"settingsGetStarted": {
-				"progress": "Most steps tick themselves as you set up the workspace. An admin ticks the last ones by hand: roles reviewed, people trained and going live."
+				"progress": "Most steps tick themselves as you set up the workspace. An admin ticks the last ones by hand: roles reviewed, people trained and going live.",
+				"screen": "Work through these steps in any order. Each one links to where it is done."
 			},
 			"settingsExtensions": {
 				"add": "Use Add extension to show your own page as a project tab or a task button.",
-				"token": "Your page gets a signed token by message, not in its address. Check it with the secret shown when you add the extension."
+				"token": "Your page gets a signed token by message, not in its address. Check it with the secret shown when you add the extension.",
+				"screen": "Extensions show a small app of your own inside Margaya, in a project or on a task."
 			},
 			"productionBatches": {
 				"tab": "Run one operation for several orders together; its time is split back to each order.",
@@ -46251,11 +46696,13 @@
 			},
 			"settingsSignIn": {
 				"idleLock": "Pick how long a screen may sit unused before <b>Idle lock</b> covers it.",
-				"domains": "Add your company's domain under <b>Email domains</b>, prove it with a DNS record, then turn on joining."
+				"domains": "Add your company's domain under <b>Email domains</b>, prove it with a DNS record, then turn on joining.",
+				"screen": "Rules that protect everyone in this workspace."
 			},
 			"settingsOAuthApps": {
 				"register": "<b>Register app</b> gives your tool a client ID and secret.",
-				"endpoints": "Copy these addresses into your app's OAuth settings."
+				"endpoints": "Copy these addresses into your app's OAuth settings.",
+				"screen": "Let people sign in to your own tools with their Margaya account."
 			},
 			"purchasingBills": {
 				"tab": "Supplier bills live here. Switch to Tie-out to see what arrived and isn't billed, and what was billed before it arrived.",
@@ -46293,26 +46740,31 @@
 			},
 			"settingsPrinting": {
 				"tabs": "<b>PDF layouts</b>, <b>Labels</b>, <b>Printers</b> and <b>Print queue</b> each have their own tab.",
-				"document": "Pick <b>Every document (default)</b> to set the look of all PDFs, or one document to change only it."
+				"document": "Pick <b>Every document (default)</b> to set the look of all PDFs, or one document to change only it.",
+				"screen": "How your documents and labels look, and where they are printed."
 			},
 			"labelDesigner": {
 				"toolbar": "Add <b>Text</b>, <b>Field</b>, <b>Barcode</b>, <b>QR code</b>, <b>Line</b> or <b>Box</b> to the label.",
 				"canvas": "Drag elements on the canvas; with <b>Snap</b> on they line up with the grid and each other.",
-				"preview": "<b>Preview</b> shows the label as a PDF with sample values."
+				"preview": "<b>Preview</b> shows the label as a PDF with sample values.",
+				"screen": "A label design. It prints from every record of its kind, at the size you set."
 			},
 			"settingsSignatures": {
 				"kinds": "Turn on the steps that need a signature. Each asks for the person's password.",
-				"image": "<b>Upload</b> a picture of your signature to print it on the PDFs you sign."
+				"image": "<b>Upload</b> a picture of your signature to print it on the PDFs you sign.",
+				"screen": "A signature shows that the right person agreed, with their name and the time."
 			},
 			"settingsAutomation": {
 				"new": "Click <b>New rule</b> to react to NCRs, orders, jobs and more. In a rule, <b>Open in canvas</b> adds conditions, branches and waits.",
 				"templates": "Pick a ready-made automation and click <b>Switch on</b>.",
-				"history": "Open this menu and choose <b>Show run history</b> to see each step, retry a failed run or turn a rule off."
+				"history": "Open this menu and choose <b>Show run history</b> to see each step, retry a failed run or turn a rule off.",
+				"screen": "Rules that act on their own when something happens, for the whole workspace."
 			},
 			"configurator": {
 				"families": "<b>Configurable items</b> ask questions when ordered. Add the questions and rules in an item's <b>Configure</b> tab.",
 				"materials": "In <b>Materials</b>, add substances, forms, grades, finishes and dimensions, then click <b>New material item</b>.",
-				"reviews": "<b>BOM reviews</b> lists items whose engineering BOM changed after the manufacturing BOM was built."
+				"reviews": "<b>BOM reviews</b> lists items whose engineering BOM changed after the manufacturing BOM was built.",
+				"substances": "Substances that rules such as RoHS or REACH limit. An item's materials say how much of each it holds."
 			},
 			"qualityInspections": {
 				"tab": "Inspection plans say what to check; lots hold the readings of each receipt, operation or finished order."
@@ -46325,10 +46777,12 @@
 			},
 			"serviceContracts": {
 				"new": "New contract: what a customer's service covers, until when, and with how many visits or hours.",
-				"search": "Find a contract by number, name or customer."
+				"search": "Find a contract by number, name or customer.",
+				"tab": "Service you agreed on with a customer: what is covered, until when and how much is used."
 			},
 			"servicePlans": {
-				"new": "New plan: service on a unit every few months or running hours. A job is made when it falls due."
+				"new": "New plan: service on a unit every few months or running hours. A job is made when it falls due.",
+				"tab": "Service that repeats. A job is made when it falls due."
 			},
 			"serviceContract": {
 				"renew": "Renew starts the next term; the jobs of this contract are listed below.",
@@ -46336,17 +46790,20 @@
 			},
 			"inventoryUnits": {
 				"new": "Click <b>New unit</b> to start a box or pallet at a location. It gets its own number and label.",
-				"views": "Switch between units being packed, closed and shipped."
+				"views": "Switch between units being packed, closed and shipped.",
+				"tab": "Boxes and pallets. Pack stock into one, then move or ship it as a whole."
 			},
 			"inventoryUnit": {
 				"pack": "Click <b>Pack</b> to put stock from this location into the unit, then <b>Close unit</b> so it can ship.",
-				"more": "Move the unit, put it inside another one or print its label from here."
+				"more": "Move the unit, put it inside another one or print its label from here.",
+				"screen": "One box or pallet: what is inside, where it is and its history."
 			},
 			"purchasingReturns": {
 				"tab": "Goods sent back to suppliers. Start one on a purchase order with <b>Return to supplier</b>."
 			},
 			"purchasingReturn": {
-				"ship": "Click <b>Ship return</b> to take the goods out of stock."
+				"ship": "Click <b>Ship return</b> to take the goods out of stock.",
+				"screen": "One return to a supplier: what goes back, why, and whether it has left."
 			},
 			"costingValuation": {
 				"tab": "Stock value by item and site on any day. Pick a date, or use Export CSV for your accounts."
@@ -46356,7 +46813,8 @@
 			},
 			"trainingCourses": {
 				"new": "Click <b>New course</b> to build one from your pages.",
-				"search": "Find a course by its name."
+				"search": "Find a course by its name.",
+				"tab": "Every course, with who still has to do it. Open one to edit it or give it to people."
 			},
 			"trainingCourse": {
 				"tabs": "<b>Content</b> holds the pages and the quiz. <b>Assignments</b> shows who has to do it, and who is done."
@@ -46372,16 +46830,19 @@
 				"new": "Click <b>New document</b> to write one, or to add a file or a page you already have."
 			},
 			"qualityDocument": {
-				"revision": "Write the draft here, then click <b>Send for review</b>. It takes effect once someone approves it."
+				"revision": "Write the draft here, then click <b>Send for review</b>. It takes effect once someone approves it.",
+				"screen": "One controlled document: its versions, who approved it and who has read it."
 			},
 			"qualityRisks": {
 				"tab": "The risk register. Set <b>Show</b> to <b>Failure analyses (FMEA)</b> for the ways a product or an operation can fail."
 			},
 			"qualityRisk": {
-				"actions": "Each action is a task, so it has an owner and a due date like any other work."
+				"actions": "Each action is a task, so it has an owner and a due date like any other work.",
+				"screen": "One risk: how likely it is, how bad it would be and what you do about it."
 			},
 			"qualityFmea": {
-				"rows": "One row per way to fail. Severity, occurrence and detection multiply to the <b>RPN</b>; work on the highest first."
+				"rows": "One row per way to fail. Severity, occurrence and detection multiply to the <b>RPN</b>; work on the highest first.",
+				"screen": "One failure analysis: the ways a product or an operation can fail, scored line by line."
 			},
 			"qualitySuppliers": {
 				"tab": "Corrective action requests to suppliers. Set <b>Show</b> to <b>Scorecard</b> to compare suppliers."
@@ -46389,14 +46850,235 @@
 			"qualityScar": {
 				"request": "Say what went wrong and pick the sections the supplier has to answer.",
 				"link": "<b>Send link</b> makes a page where the supplier answers without an account.",
-				"decide": "Accept the answer, or send it back with a note so they answer again."
+				"decide": "Accept the answer, or send it back with a note so they answer again.",
+				"screen": "One request to a supplier to fix a cause, with its answer and your decision."
 			},
 			"qualitySpc": {
 				"tab": "Control charts of everything your inspection plans measure. Points that need a look are marked."
 			},
 			"readDocument": {
 				"page": "Click a field to see where it was read on the page. Fix anything that is wrong; nothing is made until you create the draft."
+			},
+			"qualityPlan": {
+				"screen": "One inspection plan: its checks, limits and how many pieces to look at."
+			},
+			"list": {
+				"views": "Switch between <b>List</b>, <b>Board</b>, <b>Calendar</b> and the other views of this project.",
+				"filters": "Use <b>Filter</b> and <b>Display</b> to narrow the list and pick its columns."
+			},
+			"calendar": {
+				"tab": "Tasks on the days they are due. Drag one to another day to move its dates.",
+				"filters": "Use <b>Filter</b> to show only some tasks, for example your own."
+			},
+			"gantt": {
+				"tab": "Tasks as bars from start to due date. Drag a bar to move it, or its edge to make it longer.",
+				"filters": "Use <b>Filter</b> to show only some tasks. Tasks without a date have no bar."
+			},
+			"spreadsheet": {
+				"tab": "Every task as a row. Click a cell to change it in place.",
+				"filters": "Use <b>Filter</b> and <b>Display</b> to pick the rows and columns you need."
+			},
+			"cycles": {
+				"tab": "A cycle is a fixed stretch of time, such as a two-week sprint, with the tasks you plan to finish in it.",
+				"new": "Click <b>New cycle</b>, give it two dates and add tasks to it."
+			},
+			"cycle": {
+				"screen": "This cycle's board. Switch to another cycle here.",
+				"filters": "Use <b>Filter</b> to show only some of the cycle's tasks, for example your own."
+			},
+			"modules": {
+				"tab": "A module groups the tasks of one larger piece of work, across cycles.",
+				"new": "Click <b>New module</b> to start one, with a lead and a target date."
+			},
+			"module": {
+				"screen": "This module's tasks and progress. Switch to another module here.",
+				"filters": "Use <b>Filter</b> to show only some of the module's tasks, for example your own."
+			},
+			"projectViews": {
+				"tab": "A view is a saved set of filters and a layout, for you or for the whole team.",
+				"new": "Click <b>New view</b> to save one you use often."
+			},
+			"projectView": {
+				"screen": "A saved view of this project. Switch to another view here.",
+				"filters": "Change the filters or the layout, then save them to the view, or save a copy."
+			},
+			"intake": {
+				"tab": "Requests wait here until someone accepts or declines them. They are not on the board yet.",
+				"new": "Click <b>New request</b> to add one yourself. In the project's settings you can also open a form or an email address for them."
+			},
+			"updates": {
+				"tab": "Short notes on how the project is going, newest first.",
+				"new": "Click <b>New update</b>, pick <b>On track</b>, <b>At risk</b> or <b>Off track</b> and say why."
+			},
+			"projectAnalytics": {
+				"tab": "Charts of this project's work. Hover a chart for the numbers behind it."
+			},
+			"projectArchives": {
+				"screen": "Archived tasks, cycles and modules of this project. They are hidden, not deleted, and you can restore them."
+			},
+			"analytics": {
+				"screen": "Charts of the work in the projects you can open.",
+				"tabs": "Each tab looks at the work from another side, such as cycles, delivery or time."
+			},
+			"agents": {
+				"tab": "What your AI agents did and are doing, with every step, its cost and its changes.",
+				"screen": "Agents only do what the person who asked may do. Mention one in a comment or assign it a task to start a run."
+			},
+			"ask": {
+				"screen": "Ask in plain words about your tasks and pages. Answers use only what you can open, and link to where each fact is."
+			},
+			"archives": {
+				"screen": "Archived items are hidden from boards, lists and counts. Restore one to put it back where it was.",
+				"tabs": "Tasks, cycles, modules and projects each have a tab."
+			},
+			"drafts": {
+				"screen": "Tasks you started but did not add yet. Only you can see them.",
+				"new": "Click <b>New draft</b> to write a task down now and pick its project later."
+			},
+			"files": {
+				"screen": "Every file on your items and other records in one list, with a link back to its record.",
+				"search": "Search by file name, or show only drawings, PDFs or 3D models."
+			},
+			"profile": {
+				"screen": "One member: their role, open work and recent activity. You only see what you may open.",
+				"tabs": "<b>Assigned</b> lists their open tasks."
+			},
+			"search": {
+				"screen": "Search looks through tasks, projects, pages and comments at once. Type at least 3 letters."
+			},
+			"stickies": {
+				"screen": "Private notes that only you see. They also show on your Home page.",
+				"new": "Click <b>Add sticky</b> for a new note. Type <b>/</b> in it for lists and headings."
+			},
+			"views": {
+				"screen": "Tasks from every project you can open, in one list.",
+				"tabs": "Start from a ready-made view, or open one you saved.",
+				"filters": "Change the filters, then save them as a view of your own."
+			},
+			"qualityDrawing": {
+				"screen": "A drawing with a numbered balloon on each size that has to be checked.",
+				"plan": "When the balloons are right, make the inspection plan from them here."
+			},
+			"qualityStudy": {
+				"screen": "A gauge study shows how much of the spread in your readings comes from the gauge and the people, not from the parts."
+			},
+			"invitations": {
+				"screen": "Workspaces you are invited to. Accept one to join it, and switch between your workspaces at the top left."
+			},
+			"inventoryPicking": {
+				"tab": "A picking list brings what a work order or a task needs to one place."
+			},
+			"costingBilling": {
+				"tab": "Turn billable time and expenses into draft invoices. What is already on an invoice is left out."
+			},
+			"settingsPages": {
+				"accountInformation": "Your name and picture show next to everything you do. The email here is the one you sign in with.",
+				"accountPreferences": "These choices follow your account to every device. Try <b>Theme</b> and <b>Floor layout</b> first.",
+				"accountNotifications": "Pick what reaches you and where. Quiet hours hold messages back until your day starts.",
+				"accountSecurity": "Add a passkey or a second step to protect your account, and sign out devices you no longer use.",
+				"accountDeveloper": "A key acts as you, so give it only the rights it needs and an end date.",
+				"accountSlack": "Link your own Slack account here, so what you do there is recorded as you.",
+				"general": "The name and picture everyone sees, the working days and the time zone. Deleting the workspace is at the bottom.",
+				"members": "Invite people and give each a role. The role decides what they can see and do.",
+				"labels": "These labels work in every project. Colors make them easy to spot on a board.",
+				"numbering": "Set how the numbers of your records look, for example QI-0042. A number is never used twice.",
+				"roles": "Copy a built-in role and change it when none fits. <b>Who can do what</b> shows who holds a right, and through which role.",
+				"billing": "Your plan and your payments. A server of your own has no billing.",
+				"exports": "Pick projects and a format. The file is made in the background and waits here for download.",
+				"backups": "Back up the whole workspace into one file. Keep a copy somewhere else than on this server.",
+				"trash": "Deleted things stay here for a while. Restore one, or remove it for good.",
+				"approvals": "Choose which records need someone's yes before they move on, and who gives it.",
+				"ai": "Turn AI on for the workspace, choose what it may use and set a monthly limit.",
+				"aiGovernance": "Which AI providers this workspace may use, where its data may go and how long AI data is kept.",
+				"aiSkills": "A skill is a prompt you use often. Save it once, then type <b>/</b> in the AI chat to use it.",
+				"aiMemory": "Short facts AI keeps in mind when it answers, such as your release day.",
+				"agents": "An agent is a member that works on tasks. It never has more rights than the person who asks it.",
+				"auditLog": "Who changed what in the settings, and when. Filter by person or kind of change.",
+				"webhooks": "A webhook tells your own service when something happens here. Open one to send a test and see its log.",
+				"webhook": "Click <b>Send test</b> to try it. The deliveries below show the answer your service gave.",
+				"sharedDevices": "Set up a tablet at a line or a dock once. People then unlock it with their own PIN.",
+				"sites": "Add each plant, warehouse or office. Stock, work centers and shifts belong to a site.",
+				"units": "The units you count, weigh and measure in, and how one turns into another.",
+				"slack": "Connect Slack once for everyone. Each person then links their own account.",
+				"module": "The rules of this module. Its own <b>Settings</b> tab shows the same page.",
+				"project": "Choose a project to change its features, workflow and people.",
+				"projectGeneral": "The project's name, key and icon, who leads it and who new tasks go to.",
+				"projectFeatures": "Turn on only what this project needs. Turning a feature off hides it and deletes nothing.",
+				"projectWorkflow": "The columns of the board, your own fields and the rules that run by themselves.",
+				"projectEstimates": "Choose how you size tasks: points, sizes or hours. Cycles then show how much fits.",
+				"projectIntake": "Open a form or an email address for requests. They wait in <b>Intake</b> until someone accepts them.",
+				"projectIntegrations": "Connect a code repository or a chat channel, so this project and the other tool stay in step.",
+				"projectVisibility": "Who can open this project, and whether anyone with the link can see its board.",
+				"projectInspections": "Build the checklists people fill in on a task. A failed check can open a follow-up task by itself.",
+				"projectWallboards": "A big screen for the wall. Its link opens without signing in, so choose what it shows.",
+				"projectTrash": "Tasks and pages deleted from this project. Restore one, or remove it for good.",
+				"instanceGeneral": "The name of this server and what everyone on it may do.",
+				"instanceHealth": "What works and what does not. Look here first when emails or background jobs stop.",
+				"instanceAuthentication": "Who can sign up, and with what: password, code by email, or your company's sign-in.",
+				"instanceEmail": "Without email, invitations and codes can't be sent. Send a test after every change.",
+				"instanceIntegrations": "Connect a service once for the whole server. Each project then picks what it uses.",
+				"instanceAi": "The AI providers and models this server may use. Each workspace still turns AI on for itself.",
+				"instanceWorkspaces": "Every workspace on this server, with its size and owner.",
+				"instanceUsers": "Every account on this server. Block one here and it can't sign in anywhere.",
+				"instancePublicBoards": "Every board that is open to anyone with the link. Close one here if it should not be.",
+				"instanceAdmins": "An admin can change everything on this server. Keep at least two, so nobody is locked out.",
+				"instanceFeedback": "What people sent with <b>Send feedback</b>, and where new messages go."
 			}
+		},
+		"bulb": {
+			"label": "Hints for this screen",
+			"show": "Show hints for this screen",
+			"hide": "Hide hints",
+			"nothing": "There is nothing to explain on this screen right now."
+		},
+		"names": {
+			"control": "This control",
+			"rail": "Main menu",
+			"commandField": "Search and commands",
+			"screen": "About this screen",
+			"sections": "Tabs",
+			"search": "Search and filters",
+			"app": "The app itself",
+			"editor": "The page",
+			"widgets": "Your widgets",
+			"views": "Saved views",
+			"page": "About this page",
+			"settingsSearch": "Find a setting",
+			"settingsNav": "Settings menu",
+			"addTask": "Add a task",
+			"filters": "Filter and display",
+			"taskTitle": "Title and description",
+			"taskProperties": "Task details",
+			"comments": "Comments and history",
+			"tools": "Drawing tools",
+			"progress": "Your progress",
+			"groups": "Assign a group",
+			"extensionsHow": "How it is checked",
+			"templates": "Ready-made rules",
+			"runs": "Past runs",
+			"idleLock": "Idle lock",
+			"domains": "Email domains",
+			"oauthList": "Your apps",
+			"addresses": "Addresses",
+			"document": "Which document",
+			"elements": "Label elements",
+			"canvas": "The label",
+			"signedSteps": "Steps to sign",
+			"signatureImage": "Your signature",
+			"mtbf": "Time between failures",
+			"period": "Period",
+			"results": "Results",
+			"toolPlace": "Where a tool is",
+			"history": "History",
+			"pricingRules": "Pricing rules",
+			"scarRequest": "What you ask",
+			"decision": "Your decision",
+			"riskActions": "Actions",
+			"fmeaRows": "The rows",
+			"revision": "The draft",
+			"ideas": "Whose ideas",
+			"onSite": "On site today",
+			"inboxToolbar": "Sort your notifications"
 		}
 	},
 	"onboarding": {
@@ -46473,7 +47155,7 @@
 				"item": "First item: {{name}}",
 				"sample": "Sample plant loaded",
 				"open": "Open the plant dashboard",
-				"hint": "Each page shows a few tips the first time. Help → Show tips for this page brings them back."
+				"hint": "Not sure what something does? Click the light bulb at the top of any page and it explains that page."
 			}
 		}
 	},
@@ -46506,6 +47188,7 @@
 			"hint_other": "At least {{count}} characters.",
 			"tooShort_one": "Use at least {{count}} character.",
 			"tooShort_other": "Use at least {{count}} characters.",
+			"tooCommon": "This password is too easy to guess. Choose another one.",
 			"mismatch": "The passwords don't match.",
 			"submit": "Save and open the portal",
 			"gone": "This invite link doesn't work any more. Ask for a new one."

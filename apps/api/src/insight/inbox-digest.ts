@@ -36,14 +36,31 @@ function projectIdOf(item: InboxItem): string | null {
   return typeof data?.projectId === "string" ? data.projectId : null;
 }
 
+/** Notices of a kind the caller may no longer read. */
+function unreadable(item: InboxItem, can: AiScope["can"]): boolean {
+  return (
+    (item.resourceType === "page" && !can.readPages) ||
+    (item.resourceType === "whiteboard" && !can.readWhiteboards) ||
+    (item.type.startsWith("intake_") && !can.readIntake)
+  );
+}
+
 /** Pure: the rows AI may read under this scope. */
 export function digestRows(
   items: readonly InboxItem[],
-  scope: Pick<AiScope, "projectIds">,
+  scope: Pick<AiScope, "projectIds" | "can" | "whiteboardCappedProjectIds">,
 ): DigestRow[] {
   const rows: DigestRow[] = [];
   for (const item of items) {
     const projectId = projectIdOf(item);
+    if (
+      unreadable(item, scope.can) ||
+      (item.resourceType === "whiteboard" &&
+        projectId &&
+        scope.whiteboardCappedProjectIds?.has(projectId))
+    ) {
+      continue;
+    }
     // Pages and other project content outside AI's reach stay out; a
     // workspace notice with no project is fine.
     if (

@@ -40,6 +40,7 @@ import {
 } from "@/fetchers/shared-device/shared-devices";
 import { useSharedDeviceLockScreen } from "@/hooks/queries/shared-device/use-shared-devices";
 import { HttpError } from "@/lib/http-error";
+import { clearPendingLock } from "@/lib/lock-shared-device";
 import {
   forgetSharedDeviceBrowser,
   markSharedDeviceBrowser,
@@ -72,7 +73,7 @@ export function SharedDeviceLockScreen() {
   }, [data, notEnrolled]);
 
   return (
-    <div className="flex min-h-svh w-full flex-col bg-background">
+    <div className="flex h-svh w-full flex-col overflow-y-auto bg-background">
       <PageTitle
         title={data?.device.name ?? t("settings:sharedDeviceLock.title")}
       />
@@ -264,7 +265,7 @@ function PersonStep({
             <div className="relative">
               <Search
                 aria-hidden
-                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute z-10 start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 type="search"
@@ -368,6 +369,7 @@ function PinStep({ person, onBack }: { person: Person; onBack: () => void }) {
     try {
       const result = await unlockSharedDevice({ userId: person.id, pin });
       rememberDevicePerson(person.id);
+      clearPendingLock();
       // A reload, so the app starts fresh as this person.
       window.location.replace(sharedDeviceLandingPath(result));
     } catch (error) {

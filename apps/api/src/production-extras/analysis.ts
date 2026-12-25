@@ -55,7 +55,12 @@ export async function timeAnalysis(
   filter: { itemId?: string; days: number },
 ) {
   const since = new Date(Date.now() - filter.days * 86_400_000);
-  const actual = sql<number>`coalesce((select sum(${timeEntryTable.duration}) from ${timeEntryTable} where ${timeEntryTable.operationId} = ${workOrderOperationTable.id} and ${timeEntryTable.workKind} in ('setup', 'labour')), 0)::float / 60`;
+  // Setup, then the longer of the people's and the machine's time: somebody
+  // attending a running machine is not twice as long, and a machine that runs
+  // alone still took its time.
+  const secondsOf = (kind: "setup" | "labour" | "machine") =>
+    sql`coalesce(sum(${timeEntryTable.duration}) filter (where ${timeEntryTable.workKind} = ${kind}), 0)`;
+  const actual = sql<number>`(select ${secondsOf("setup")} + greatest(${secondsOf("labour")}, ${secondsOf("machine")}) from ${timeEntryTable} where ${timeEntryTable.operationId} = ${workOrderOperationTable.id})::float / 60`;
   const rows = await executor
     .select({
       key: sql<string>`coalesce(${workOrderOperationTable.processId}, lower(trim(${workOrderOperationTable.name})))`,

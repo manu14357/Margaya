@@ -11,6 +11,7 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { beginSignOut, endSignOut } from "@/lib/sign-out";
+import { toast } from "@/lib/toast";
 import { AskButton } from "./ask-button";
 import AskPanel from "./ask-panel";
 import { openAsk, useAskPanel } from "./ask-store";
@@ -50,6 +51,7 @@ const m = vi.hoisted(() => ({
     storeConversations: false,
     autopilot: false,
     speech: false,
+    speechBlocked: false,
     showReasoning: false,
   },
   model: "nemotron-3-ultra:cloud" as string | null,
@@ -74,6 +76,11 @@ const m = vi.hoisted(() => ({
   },
   user: { id: "u1" } as { id: string } | null,
   pathname: "/dashboard/workspace/w1/project/p1/board",
+  workspaceId: "w1",
+  plan: null as null | "pending" | "actions",
+  plans: [] as Array<Record<string, unknown>>,
+  applied: [] as unknown[],
+  apply: null as null | Promise<void>,
   calls: [] as Array<Record<string, unknown>>,
   reply: null as null | ((handlers: Handlers) => void | Promise<void>),
   navigate: vi.fn(),
@@ -158,13 +165,20 @@ vi.mock("@/components/shared/modals/create-task-modal", () => ({
 }));
 vi.mock("@/fetchers/ai/chat-build", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/fetchers/ai/chat-build")>()),
+  applyBuildChanges: async (body: { workspaceId: string }) => {
+    m.applied.push(body);
+    if (m.apply) await m.apply;
+    return { results: [] };
+  },
   streamBuildPlan: async (
-    _body: unknown,
+    body: Record<string, unknown>,
     handlers: {
       onContext?: (context: unknown) => void;
       onReasoning?: (text: string) => void;
     },
   ) => {
+    m.plans.push(body);
+    if (m.plan === "pending") return new Promise(() => {});
     handlers.onContext?.({
       facts: { projects: 1, tasks: 3, members: 2, cycles: 0 },
       items: [{ kind: "task", title: "WEB-18 Release notes", url: "/t/18" }],
@@ -175,7 +189,19 @@ vi.mock("@/fetchers/ai/chat-build", async (importOriginal) => ({
     return {
       status: "proposal",
       summary: "Raise WEB-18 to high.",
-      actions: [],
+      actions:
+        m.plan === "actions"
+          ? [
+              {
+                id: "a1",
+                op: "add_comment",
+                title: "Comment on WEB-18",
+                risk: "write",
+                params: { taskId: "t18", content: "On it" },
+                problem: null,
+              },
+            ]
+          : [],
       question: null,
       truncated: false,
       model: "m",
@@ -193,7 +219,7 @@ vi.mock("@/fetchers/ai/writing", () => ({
   },
 }));
 vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
-  default: () => ({ data: { id: "w1" } }),
+  default: () => ({ data: { id: m.workspaceId } }),
 }));
 vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
   useWorkspaceApps: () => ({
@@ -261,6 +287,14 @@ function saved() {
 }
 
 beforeEach(() => {
+  sessionStorage.clear();
+  // Nothing that would go along with a question is open.
+  m.pathname = "/dashboard/workspace/w1";
+  m.workspaceId = "w1";
+  m.plan = null;
+  m.plans = [];
+  m.applied = [];
+  m.apply = null;
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -269,6 +303,7 @@ beforeEach(() => {
     storeConversations: false,
     autopilot: false,
     speech: false,
+    speechBlocked: false,
     showReasoning: false,
   };
   m.model = "nemotron-3-ultra:cloud";
@@ -317,6 +352,10 @@ async function ask(question: string) {
 }
 
 describe("Ask entry points", () => {
+  beforeEach(() => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/board";
+  });
+
   it("shows the sparkle only while AI is available, scoped to the route's project", () => {
     m.available = false;
     const { rerender } = render(<AskButton />);
@@ -646,6 +685,19 @@ describe("Ask history", () => {
     expect(saved()?.conversations).toHaveLength(1);
     expect(screen.queryByText("Second question")).toBeNull();
 
+    // Undo puts it back; deleting it again is final.
+    const undo = vi.mocked(toast.success).mock.calls.at(-1)?.[1]?.action;
+    expect(undo?.label).toBe("common:actions.undo");
+    act(() => undo?.onClick?.());
+    expect(saved()?.conversations).toHaveLength(2);
+    fireEvent.click(
+      screen
+        .getAllByRole("listitem")
+        .find((item) => item.textContent?.includes("Second question"))
+        ?.querySelector('[aria-label="ai:ask.history.delete"]') as HTMLElement,
+    );
+    expect(saved()?.conversations).toHaveLength(1);
+
     // Clearing asks first.
     fireEvent.click(
       screen.getByRole("button", { name: "ai:ask.history.clear" }),
@@ -846,6 +898,18 @@ describe("Ask composer", () => {
         name: 'ai:ask.removeChip {"name":"WEB-12 Fix login"}',
       }),
     ).toBeNull();
+  });
+
+  it("summarizes the task that is open, not its whole project", async () => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/task/t9";
+    render(<AskPanel />);
+    act(() => openAsk({ projectId: "p1" }));
+    fireEvent.change(composer(), { target: { value: "/sum" } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    expect(await screen.findByText("A short summary.")).toBeTruthy();
+    expect(m.summaries).toEqual([
+      { workspaceId: "w1", kind: "task", id: "t9", locale: "de-DE" },
+    ]);
   });
 
   it("runs / commands: summarize the scoped project and use a skill", async () => {
@@ -1138,6 +1202,76 @@ describe("Ask answers", () => {
 });
 
 describe("Ask history: names, pins, search and the server", () => {
+  it("keeps a question asked just before a reload, ready to ask again", async () => {
+    m.reply = () => new Promise(() => {});
+    const { unmount } = render(<AskPanel />);
+    act(() => openAsk());
+    await ask("Long question");
+    await waitFor(() => expect(saved()?.conversations).toHaveLength(1));
+    unmount();
+
+    render(<AskPanel />);
+    expect(await screen.findByText("Long question")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "ai:ask.regenerate" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps the Build cards of the open chat for this tab, until it is left", async () => {
+    render(<AskPanel />);
+    act(() => openAsk());
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.modes.build" }));
+    fireEvent.change(composer(), { target: { value: "Add a task" } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    await screen.findByText("Raise WEB-18 to high.");
+    await waitFor(() => expect(sessionStorage.length).toBe(1));
+    cleanup();
+
+    render(<AskPanel />);
+    expect(await screen.findByText("Add a task")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.newChat" }));
+    expect(screen.queryByText("Add a task")).toBeNull();
+    await waitFor(() => expect(sessionStorage.length).toBe(0));
+  });
+
+  it("names a server conversation after its edited first question", async () => {
+    m.features = { ...m.features, storeConversations: true };
+    m.server.put.mockImplementation(async (id, body) => {
+      const {
+        title,
+        projectId = null,
+        pinned = false,
+      } = body as {
+        title: string;
+        projectId?: string | null;
+        pinned?: boolean;
+      };
+      m.server.list = [{ id, title, projectId, pinned }];
+    });
+    answerWith("Answer A");
+    render(<AskPanel />);
+    act(() => openAsk());
+    await ask("Question A");
+    await screen.findByText("Answer A");
+    await waitFor(() => expect(m.server.put).toHaveBeenCalled());
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "ai:ask.editQuestion" }),
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "ai:ask.editQuestion" }),
+      { target: { value: "Question A, edited" } },
+    );
+    answerWith("Answer A2");
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.resend" }));
+    await screen.findByText("Answer A2");
+    await waitFor(() =>
+      expect(m.server.put.mock.calls.at(-1)?.[1]).toMatchObject({
+        title: "Question A, edited",
+      }),
+    );
+  });
+
   it("renames, pins and searches conversations", async () => {
     answerWith("One");
     render(<AskPanel />);
@@ -1343,5 +1477,372 @@ describe("Ask history: names, pins, search and the server", () => {
     const header = screen.getByTestId("ask-panel").querySelector("header");
     expect(header?.className).not.toContain("--desktop-controls-width");
     expect(header).not.toHaveAttribute("data-window-drag");
+  });
+});
+
+describe("What is open goes along with a question", () => {
+  const chip = (name: string) =>
+    screen.queryByRole("button", {
+      name: `ai:ask.removeChip {"name":"${name}"}`,
+    });
+
+  it("takes the open task along as a chip, on every question until removed", async () => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/task/t9";
+    queryClient.setQueryData(["task", "t9"], { title: "Fix login", number: 9 });
+    answerWith("Because of Safari.");
+    render(<AskPanel />);
+    act(() => openAsk({ projectId: "p1" }));
+    expect(chip("Fix login")).toBeTruthy();
+    await ask("Why is this late?");
+    await screen.findByText("Because of Safari.");
+    await ask("And now?");
+    expect(m.calls.map((call) => call.context)).toEqual([
+      [{ kind: "task", id: "t9" }],
+      [{ kind: "task", id: "t9" }],
+    ]);
+
+    await waitFor(() => expect(chip("Fix login")).toBeTruthy());
+    fireEvent.click(chip("Fix login") as HTMLElement);
+    expect(chip("Fix login")).toBeNull();
+    await ask("Something else");
+    expect(m.calls.at(-1)?.context).toBeUndefined();
+    // Still inside the project the chat is about.
+    expect(m.calls.at(-1)?.projectId).toBe("p1");
+
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.newChat" }));
+    expect(chip("Fix login")).toBeTruthy();
+  });
+
+  it("removes an open project's chip together with the chat's scope", async () => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/board";
+    answerWith("Ok");
+    render(<AskPanel />);
+    act(() => openAsk({ projectId: "p1" }));
+    fireEvent.click(chip("Website") as HTMLElement);
+    expect(useAskPanel.getState().projectId).toBeNull();
+    await ask("What is overdue?");
+    expect(m.calls[0]?.projectId).toBeUndefined();
+    expect(m.calls[0]?.context).toBeUndefined();
+  });
+
+  it("offers nothing where AI may not read the project", async () => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/task/t9";
+    m.projectAvailable = false;
+    answerWith("Ok");
+    render(<AskPanel />);
+    act(() => openAsk());
+    expect(chip("ai:ask.commands.this.task")).toBeNull();
+    await ask("What is this?");
+    expect(m.calls[0]?.context).toBeUndefined();
+  });
+
+  it("goes along with a palette question and a Build request", async () => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/cycles/c4";
+    answerWith("Ok");
+    render(<AskPanel />);
+    act(() => openAsk({ projectId: "p1", question: "How is it going?" }));
+    await waitFor(() => expect(m.calls).toHaveLength(1));
+    expect(m.calls[0]?.context).toEqual([{ kind: "cycle", id: "c4" }]);
+    await screen.findByText("Ok");
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.modes.build" }));
+    fireEvent.change(composer(), { target: { value: "Add WEB-18" } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    await waitFor(() => expect(m.plans).toHaveLength(1));
+    expect(m.plans[0]?.context).toEqual([{ kind: "cycle", id: "c4" }]);
+  });
+});
+
+describe("The chat over reloads, tabs, workspaces and sign-out", () => {
+  const build = async (text: string) => {
+    fireEvent.click(screen.getByRole("button", { name: "ai:ask.modes.build" }));
+    fireEvent.change(composer(), { target: { value: text } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    await waitFor(() => expect(m.plans.length).toBeGreaterThan(0));
+  };
+  const confirm = () =>
+    screen.queryByRole("button", { name: "ai:build.chat.confirm" });
+
+  it("shows a plan as cancelled after a reload cut it off", async () => {
+    m.plan = "pending";
+    render(<AskPanel />);
+    act(() => openAsk());
+    await build("Add a task");
+    await waitFor(() => expect(sessionStorage.length).toBe(1));
+    cleanup();
+    render(<AskPanel />);
+    expect(await screen.findByText("Add a task")).toBeTruthy();
+    expect(screen.getByText("ai:build.chat.cancelled")).toBeTruthy();
+    expect(confirm()).toBeNull();
+  });
+
+  it("never offers Confirm again when the changes were being made", async () => {
+    m.plan = "actions";
+    m.apply = new Promise(() => {});
+    render(<AskPanel />);
+    act(() => openAsk());
+    await build("Comment on it");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "ai:build.chat.confirm" }),
+    );
+    await waitFor(() => expect(m.applied).toHaveLength(1));
+    cleanup();
+    render(<AskPanel />);
+    expect(await screen.findByText("ai:build.chat.interrupted")).toBeTruthy();
+    expect(confirm()).toBeNull();
+  });
+
+  it("does not let a duplicated tab confirm the same plan", async () => {
+    m.plan = "actions";
+    render(<AskPanel />);
+    act(() => openAsk());
+    await build("Comment on it");
+    expect(
+      await screen.findByRole("button", { name: "ai:build.chat.confirm" }),
+    ).toBeTruthy();
+    const kept = JSON.parse(
+      sessionStorage.getItem(sessionStorage.key(0) ?? "") ?? "{}",
+    ) as {
+      turns: { uid: string }[];
+    };
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: "margaya:ask-build-confirmed",
+          newValue: kept.turns[0]?.uid,
+        }),
+      );
+    });
+    expect(screen.getByText("ai:build.chat.confirmedElsewhere")).toBeTruthy();
+    expect(confirm()).toBeNull();
+  });
+
+  it("keeps both chats when two tabs go on with the same one", async () => {
+    answerWith("One");
+    render(<AskPanel />);
+    act(() => openAsk());
+    await ask("First");
+    await screen.findByText("One");
+    await waitFor(() => expect(saved()?.conversations).toHaveLength(1));
+
+    // The other tab asked on, and started a chat of its own.
+    const store = saved();
+    const [shared] = store?.conversations ?? [];
+    if (!store || !shared) throw new Error("nothing saved");
+    const next = {
+      ...store,
+      conversations: [
+        {
+          ...shared,
+          turns: [
+            ...shared.turns,
+            { question: "Theirs", answer: "x", status: "done" },
+          ],
+        },
+        {
+          ...shared,
+          id: "other",
+          turns: [{ question: "New there", answer: "y", status: "done" }],
+        },
+      ],
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
+    });
+
+    answerWith("Two");
+    await ask("Mine");
+    await screen.findByText("Two");
+    await waitFor(() => expect(saved()?.conversations).toHaveLength(3));
+    const questions = saved()?.conversations.map((item) =>
+      item.turns.map((turn) => turn.question).join(" > "),
+    );
+    expect(questions).toEqual(
+      expect.arrayContaining(["First > Theirs", "New there", "First > Mine"]),
+    );
+  });
+
+  it("does the same with history on the server", async () => {
+    m.features = { ...m.features, storeConversations: true };
+    answerWith("One");
+    render(<AskPanel />);
+    act(() => openAsk());
+    await ask("First");
+    await screen.findByText("One");
+    await waitFor(() => expect(m.server.put).toHaveBeenCalled());
+    const id = m.server.put.mock.calls.at(-1)?.[0];
+    const turn = { question: "First", answer: "One", status: "done" };
+    m.server.get.mockResolvedValue({
+      id,
+      title: "First",
+      projectId: null,
+      pinned: false,
+      turns: [turn, { ...turn, question: "Theirs" }],
+      createdAt: "2026-12-24T00:00:00.000Z",
+      updatedAt: "2026-12-24T00:00:00.000Z",
+    });
+    answerWith("Two");
+    await ask("Mine");
+    await screen.findByText("Two");
+    await waitFor(() =>
+      expect(m.server.put.mock.calls.at(-1)?.[1]).toMatchObject({
+        turns: [{ question: "First" }, { question: "Mine", answer: "Two" }],
+      }),
+    );
+    expect(m.server.put.mock.calls.at(-1)?.[0]).not.toBe(id);
+  });
+
+  it("takes neither chat nor plans into another workspace", async () => {
+    m.plan = "actions";
+    answerWith("Secret of one");
+    const { rerender } = render(<AskPanel />);
+    act(() => openAsk());
+    await ask("In one");
+    await screen.findByText("Secret of one");
+    await build("Plan in one");
+    await screen.findByText("Plan in one");
+
+    m.workspaceId = "w2";
+    rerender(<AskPanel />);
+    await waitFor(() => expect(screen.queryByText("Plan in one")).toBeNull());
+    expect(screen.queryByText("In one")).toBeNull();
+    fireEvent.change(composer(), { target: { value: "Plan in two" } });
+    fireEvent.keyDown(composer(), { key: "Enter" });
+    await waitFor(() => expect(m.plans).toHaveLength(2));
+    expect(m.plans[1]).toMatchObject({ workspaceId: "w2" });
+    expect(m.plans[1]?.history).toBeUndefined();
+    expect(JSON.stringify(m.plans[1])).not.toContain("Secret of one");
+
+    // Back in the first one, its chat and its plan are there again.
+    m.workspaceId = "w1";
+    rerender(<AskPanel />);
+    expect(await screen.findByText("In one")).toBeTruthy();
+    expect(await screen.findByText("Plan in one")).toBeTruthy();
+  });
+
+  it("leaves nothing in the browser after sign-out, nor of who used the tab before", async () => {
+    sessionStorage.setItem("margaya:ask-build:v1:someone:w1", "{}");
+    m.plan = "actions";
+    answerWith("Bye");
+    render(<AskPanel />);
+    act(() => openAsk());
+    await ask("Leaving?");
+    await screen.findByText("Bye");
+    await build("One more plan");
+    await waitFor(() => expect(sessionStorage.length).toBe(1));
+    expect(sessionStorage.key(0)).toContain(":u1:w1");
+
+    act(() => beginSignOut());
+    endSignOut();
+    await waitFor(() => expect(sessionStorage.length).toBe(0));
+    expect(saved()).toBeNull();
+    expect(screen.queryByText("One more plan")).toBeNull();
+  });
+});
+
+describe("Chat history on a phone and a tablet", () => {
+  function atWidth(width: number) {
+    vi.stubGlobal("innerWidth", width);
+    vi.stubGlobal("matchMedia", (query: string) => {
+      const max = Number(
+        /max-width:\s*(\d+)px/.exec(query)?.[1] ?? Number.POSITIVE_INFINITY,
+      );
+      const min = Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0);
+      return {
+        matches: width <= max && width >= min,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      };
+    });
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  for (const width of [390, 820]) {
+    it(`deletes, undoes and opens a conversation at ${width} px`, async () => {
+      atWidth(width);
+      answerWith("One");
+      render(<AskPanel />);
+      act(() => openAsk());
+      await ask("Alpha");
+      await screen.findByText("One");
+      await waitFor(() => expect(saved()?.conversations).toHaveLength(1));
+      fireEvent.click(
+        screen.getByRole("button", { name: "ai:ask.history.title" }),
+      );
+      const row = await screen.findByRole("listitem");
+      // Without a mouse there is no hover: the actions are there to touch.
+      fireEvent.click(
+        within(row).getByRole("button", { name: "ai:ask.history.delete" }),
+      );
+      expect(saved()?.conversations ?? []).toHaveLength(0);
+      expect(screen.getByText("ai:ask.history.empty")).toBeTruthy();
+
+      const undo = vi.mocked(toast.success).mock.calls.at(-1)?.[1]?.action;
+      act(() => undo?.onClick?.());
+      expect(saved()?.conversations).toHaveLength(1);
+      fireEvent.click(await screen.findByRole("button", { name: /^Alpha/ }));
+      expect(await screen.findByText("One")).toBeTruthy();
+    });
+  }
+});
+
+describe("The microphone and voice mode", () => {
+  const mic = () =>
+    screen.queryByRole("button", { name: "ai:ask.voice.start" });
+  const voiceMode = () =>
+    screen.queryByRole("button", { name: "ai:ask.voiceMode.start" });
+
+  beforeEach(() => {
+    // A browser with speech recognition and a voice of its own.
+    vi.stubGlobal("SpeechRecognition", class {});
+    vi.stubGlobal("speechSynthesis", {
+      speak: vi.fn(),
+      cancel: vi.fn(),
+      getVoices: () => [],
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("are both there while speech is allowed", () => {
+    render(<AskPanel />);
+    act(() => openAsk());
+    expect(mic()).toBeTruthy();
+    expect(voiceMode()).toBeTruthy();
+  });
+
+  it("are both gone when the workspace leaves speech out, browser speech too", () => {
+    m.features = { ...m.features, speechBlocked: true };
+    render(<AskPanel />);
+    act(() => openAsk());
+    expect(composer()).toBeTruthy();
+    expect(mic()).toBeNull();
+    expect(voiceMode()).toBeNull();
+  });
+
+  it("stop listening when speech is left out while they are on", async () => {
+    const abort = vi.fn();
+    vi.stubGlobal(
+      "SpeechRecognition",
+      class {
+        start() {}
+        stop() {}
+        abort() {
+          abort();
+        }
+      },
+    );
+    const { rerender } = render(<AskPanel />);
+    act(() => openAsk());
+    fireEvent.click(mic() as HTMLElement);
+    expect(
+      screen.getByRole("button", { name: "ai:ask.voice.stop" }),
+    ).toBeTruthy();
+    m.features = { ...m.features, speechBlocked: true };
+    rerender(<AskPanel />);
+    await waitFor(() => expect(abort).toHaveBeenCalled());
+    expect(
+      screen.queryByRole("button", { name: "ai:ask.voice.stop" }),
+    ).toBeNull();
   });
 });

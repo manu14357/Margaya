@@ -105,14 +105,14 @@ describe("batched notification emails", () => {
             title: scene.target.title,
             changes: [
               expect.objectContaining({
-                detail: `${scene.target.title} moved from to-do to in-progress.`,
+                detail: `${scene.target.title} moved from To Do to In Progress.`,
                 actorName: "Ada",
               }),
               expect.objectContaining({
                 detail: `New comment on ${scene.target.title}: Ship it`,
               }),
               expect.objectContaining({
-                detail: `Priority of ${scene.target.title} changed from low to urgent.`,
+                detail: `Priority of ${scene.target.title} changed from Low to Urgent.`,
               }),
             ],
           }),
@@ -183,7 +183,7 @@ describe("batched notification emails", () => {
     expect(sendBatch).not.toHaveBeenCalled();
     expect(sendEmail).toHaveBeenCalledWith(
       scene.cid.email,
-      "Статус задачи изменён",
+      `Статус задачи изменён: ${scene.target.title}`,
       expect.objectContaining({
         title: "Статус задачи изменён",
         message: `Статус задачи «${scene.target.title}» изменён с «К выполнению» на «Готово»`,
@@ -231,9 +231,9 @@ describe("batched notification emails", () => {
     expect(sendEmail).toHaveBeenCalledTimes(1);
     expect(sendEmail).toHaveBeenCalledWith(
       scene.cid.email,
-      "Task status changed",
+      `Task status changed: ${scene.target.title}`,
       expect.objectContaining({
-        message: `${scene.target.title} moved from to-do to in-progress.`,
+        message: `${scene.target.title} moved from To Do to In Progress.`,
       }),
     );
     expect(await queuedRows()).toHaveLength(0);

@@ -5,6 +5,7 @@ import ProjectArchivedNotice from "@/components/archives/project-archived-notice
 import ProjectCrumbSelect from "@/components/common/header/project-crumb-select";
 import { TopBarRoomy } from "@/components/common/header/top-bar-label";
 import Layout from "@/components/common/layout";
+import { NoReadAccess } from "@/components/common/no-read-access";
 import {
   type ProjectLayoutView,
   ProjectViewTabs,
@@ -30,6 +31,7 @@ import useGetProject from "@/hooks/queries/project/use-get-project";
 import { useWorkspaceProjectFeatures } from "@/hooks/use-project-features";
 import { useProjectSections } from "@/hooks/use-project-sections";
 import { useProjectWebSocket } from "@/hooks/use-project-websocket";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { HttpError } from "@/lib/http-error";
 import { noteProjectOpened } from "@/lib/offline-tasks/runtime";
@@ -120,6 +122,8 @@ export default function ProjectLayout({
   });
   const isProjectFeatureEnabled = useWorkspaceProjectFeatures(workspaceId);
   const isTasksSection = activeSection === "tasks";
+  const { cannotReadTasks } = useWorkspacePermission();
+  const tasksOff = isTasksSection && cannotReadTasks();
   const shouldShowViewSwitcher = showViewSwitcher ?? isTasksSection;
 
   useProjectWebSocket(projectId);
@@ -298,7 +302,7 @@ export default function ProjectLayout({
         workspaceId={workspaceId}
         sections={sections}
         activeSection={activeSection}
-        activeView={shouldShowViewSwitcher ? resolvedView : null}
+        activeView={shouldShowViewSwitcher && !tasksOff ? resolvedView : null}
         onSelectView={handleSelectView}
         onSelectSection={handleSelectSection}
         trailing={tabsTrailing}
@@ -306,9 +310,9 @@ export default function ProjectLayout({
 
       <ProjectArchivedNotice project={project} />
       <ProjectHoldNotice project={project} />
-      {isTasksSection && <ProjectFirstSteps project={project} />}
+      {isTasksSection && !tasksOff && <ProjectFirstSteps project={project} />}
 
-      <Layout.Content>{children}</Layout.Content>
+      <Layout.Content>{tasksOff ? <NoReadAccess /> : children}</Layout.Content>
 
       <CreateProjectModal
         open={isCreateProjectModalOpen}

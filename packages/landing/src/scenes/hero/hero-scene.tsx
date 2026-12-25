@@ -3,14 +3,14 @@
 import {
   BookOpen,
   CalendarDays,
+  Factory,
   Globe,
   IterationCw,
   ListFilter,
   Plus,
-  Server,
+  Rocket,
   Share2,
   SlidersHorizontal,
-  Smartphone,
 } from "lucide-react";
 import { useMemo } from "react";
 import { fill, type LandingCopy, useLandingCopy } from "../../copy";
@@ -95,31 +95,32 @@ function initialTasks(demo: Demo): HeroTask[] {
       assignees: [people.mira.name],
     },
     {
-      id: "contrast",
+      id: "packaging",
       number: 21,
-      title: tasks.contrast,
+      title: tasks.packaging,
       status: "todo",
       priority: "low",
       labels: [{ name: labels.design, color: "pink" }],
       assignees: [people.priya.name],
     },
     {
+      // A work order's card, titled as the app titles it.
+      id: "workOrder",
+      number: 19,
+      title: tasks.workOrder,
+      status: "inProgress",
+      priority: "high",
+      labels: [],
+      assignees: [people.sam.name],
+    },
+    {
       id: "export",
       number: 15,
       title: tasks.export,
       status: "inProgress",
-      priority: "high",
+      priority: "medium",
       labels: [{ name: labels.feature, color: "purple" }],
       assignees: [people.jonas.name, people.adam.name],
-    },
-    {
-      id: "cache",
-      number: 19,
-      title: tasks.cache,
-      status: "inProgress",
-      priority: "medium",
-      labels: [],
-      assignees: [people.sam.name],
     },
     {
       id: "darkMode",
@@ -181,7 +182,7 @@ function HeroView({
 }) {
   const demo = useLandingCopy().demo;
   const { shell, hero, statuses, priorities, sheet } = demo;
-  const taskKey = (task: HeroTask) => `${hero.projectKey}-${task.number}`;
+  const taskKey = (task: HeroTask) => `${hero.launchKey}-${task.number}`;
   const parsed = parseCapture(state.capture.text, vocabulary);
   const open = state.tasks.find((task) => task.id === state.openTaskId);
   const columns = compact ? COLUMNS.slice(0, 2) : COLUMNS;
@@ -217,6 +218,7 @@ function HeroView({
             active="projects"
             user={demo.people.adam.name}
             inboxCount={3}
+            plant
           />
         )
       }
@@ -225,21 +227,21 @@ function HeroView({
           <ContextPanel title={shell.panel.projects}>
             <PanelSection label={shell.panel.favorites}>
               <PanelRow
-                label={demo.projects.website}
-                leading={<ProjectTile icon={Globe} seed="web" />}
+                label={demo.projects.launch}
+                leading={<ProjectTile icon={Rocket} seed="launch" />}
                 active
                 trailing={<PanelCount count={state.tasks.length} />}
               />
               <PanelRow
-                label={demo.projects.mobile}
-                leading={<ProjectTile icon={Smartphone} seed="app" />}
+                label={demo.projects.website}
+                leading={<ProjectTile icon={Globe} seed="web" />}
                 trailing={<PanelCount count={9} />}
               />
             </PanelSection>
             <PanelSection label={shell.panel.projects}>
               <PanelRow
-                label={demo.projects.platform}
-                leading={<ProjectTile icon={Server} seed="server" />}
+                label={demo.plant.site}
+                leading={<ProjectTile icon={Factory} seed="plant" />}
               />
               <PanelRow
                 label={demo.projects.handbook}
@@ -254,8 +256,8 @@ function HeroView({
         compact={compact}
         place={
           <>
-            <ProjectTile icon={Globe} seed="web" className="size-5" />
-            <span className="truncate">{demo.projects.website}</span>
+            <ProjectTile icon={Rocket} seed="launch" className="size-5" />
+            <span className="truncate">{demo.projects.launch}</span>
           </>
         }
         actions={

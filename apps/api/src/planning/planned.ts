@@ -14,6 +14,7 @@ import {
   unitTable,
   workOrderTable,
 } from "../database/schema";
+import { escapeLikePattern } from "../search/like-pattern";
 import { assertQuantityFitsUnit } from "../unit/service";
 import { inPlanningTransaction } from "./convert";
 import { daysBetween, isDay } from "./dates";
@@ -85,8 +86,8 @@ export async function listPlanned(
         filter.siteId ? eq(plannedOrderTable.siteId, filter.siteId) : undefined,
         q
           ? or(
-              ilike(itemTable.number, `%${q}%`),
-              ilike(itemTable.name, `%${q}%`),
+              ilike(itemTable.number, `%${escapeLikePattern(q)}%`),
+              ilike(itemTable.name, `%${escapeLikePattern(q)}%`),
             )
           : undefined,
       ),

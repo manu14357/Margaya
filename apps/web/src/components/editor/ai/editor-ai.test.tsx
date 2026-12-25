@@ -22,6 +22,7 @@ import { type EditorAi, useEditorAi } from "./use-editor-ai";
 const m = vi.hoisted(() => ({
   calls: [] as Array<Record<string, unknown>>,
   reply: "Better text",
+  stop: "end_turn",
   error: null as null | { code: string; message: string },
   feedback: [] as Array<Record<string, unknown>>,
 }));
@@ -51,6 +52,7 @@ vi.mock("@/fetchers/ai/writing", () => ({
     handlers: {
       onMeta?: (meta: Record<string, unknown>) => void;
       onDelta?: (text: string) => void;
+      onDone?: (done: { stop: string }) => void;
       onError?: (error: { code: string; message: string }) => void;
     },
   ) => {
@@ -61,6 +63,7 @@ vi.mock("@/fetchers/ai/writing", () => ({
       return "";
     }
     handlers.onDelta?.(m.reply);
+    handlers.onDone?.({ stop: m.stop });
     return m.reply;
   },
 }));
@@ -69,6 +72,7 @@ afterEach(cleanup);
 beforeEach(() => {
   m.calls = [];
   m.reply = "Better text";
+  m.stop = "end_turn";
   m.error = null;
   m.feedback = [];
   window.localStorage.clear();
@@ -137,6 +141,32 @@ async function runAction(
 }
 
 describe("editor block AI", () => {
+  it("warns when the answer ran out of room, before it replaces the text", async () => {
+    const editor = await mount();
+    m.stop = "max_tokens";
+    await runAction(editor, [1, 12], "ai:writing.actions.fix");
+    await rendered();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "ai:writing.preview.incomplete",
+    );
+  });
+
+  it("asks for a shorter part instead of sending half of a long one", async () => {
+    const editor = await mount();
+    act(() => {
+      editor.commands.setContent(`<p>${"long ".repeat(4_200)}</p>`);
+    });
+    await runAction(
+      editor,
+      [1, editor.state.doc.content.size - 1],
+      "ai:writing.actions.fix",
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "ai:writing.preview.tooLong",
+    );
+    expect(m.calls).toEqual([]);
+  });
+
   it("sizes the labelled bubble button to its content, not the square icon size", async () => {
     await mount();
     const button = screen.getByRole("button", { name: "ai:writing.menuLabel" });

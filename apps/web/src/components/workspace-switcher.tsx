@@ -146,7 +146,7 @@ export function WorkspaceSwitcher({
 
   if (!workspace) {
     return variant === "rail" ? (
-      <span className="size-9 shrink-0 rounded-[28%] bg-sidebar-accent" />
+      <span className="block size-9 shrink-0 rounded-[28%] bg-sidebar-accent" />
     ) : null;
   }
 

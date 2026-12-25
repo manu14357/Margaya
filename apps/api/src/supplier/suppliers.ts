@@ -32,6 +32,7 @@ import {
   workOrderOutsideTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { withUnreadTasks } from "../project/visibility";
 import {
   publishPurchasingChange,
   raiseSequencePastNumber,
@@ -784,7 +785,8 @@ async function approvalTask(taskId: string | null, hidden: readonly string[]) {
       ),
     )
     .limit(1);
-  if (!task || hidden.includes(task.projectId)) return null;
+  if (!task) return null;
+  if ((await withUnreadTasks(hidden)).includes(task.projectId)) return null;
   return {
     id: task.id,
     projectId: task.projectId,

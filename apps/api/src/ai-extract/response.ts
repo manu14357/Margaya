@@ -59,6 +59,13 @@ export const readingSchema = z
     }),
     result: link.nullable(),
     canUndo: z.boolean(),
+    progress: z
+      .object({ done: z.number().int(), total: z.number().int() })
+      .nullable()
+      .openapi({
+        description:
+          "While it is being read: the parts that are done, of how many. A long document is read in parts.",
+      }),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })

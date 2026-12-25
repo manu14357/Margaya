@@ -3,6 +3,7 @@ import { requireInventoryApp } from "../inventory/platform";
 import { createRoute, errorResponse, jsonResponse, z } from "../openapi";
 import { requireProductionApp } from "../production/platform";
 import { requirePurchasingApp } from "../purchasing/platform";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import {
   acknowledgedWarningsField,
   preflightResponses,
@@ -21,7 +22,10 @@ const decimal = z
   .string()
   .trim()
   .regex(/^\d{1,12}(\.\d{1,6})?$/, "A number such as 2 or 0.5");
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE);
 const note = z.string().trim().max(1000).nullable().optional();
 
 const workspaceParam = z.object({ workspaceId: z.string() });

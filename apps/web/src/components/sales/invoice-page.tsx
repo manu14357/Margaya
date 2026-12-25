@@ -665,9 +665,17 @@ function InvoiceProperties({
             <span className="font-mono">{serviceJob.number}</span>
           )),
       )}
-      {row(t("sales:invoices.fields.customerPo"), invoice.customerPo)}
+      {row(
+        invoice.kind === "credit_note"
+          ? t("sales:invoices.fields.creditReference")
+          : t("sales:invoices.fields.customerPo"),
+        invoice.customerPo,
+      )}
       {row(t("sales:invoices.fields.invoiceDate"), day(invoice.invoiceDate))}
-      {row(t("sales:invoices.fields.dueDate"), day(invoice.dueDate))}
+      {row(
+        t("sales:invoices.fields.dueDate"),
+        invoice.kind !== "credit_note" && day(invoice.dueDate),
+      )}
       {row(
         t("sales:invoices.fields.taxPercent"),
         Number(invoice.taxPercent) > 0 && `${trimZeros(invoice.taxPercent)}%`,

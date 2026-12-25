@@ -1,6 +1,7 @@
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AiOffMessage } from "@/components/ai/ai-off-message";
 import {
   SettingsGroup,
   SettingsGroupMessage,
@@ -63,9 +64,7 @@ export function AiMemorySettingsPage() {
       description={t("ai:memory.subtitle")}
     >
       {!canUse || !available ? (
-        <SettingsGroup>
-          <SettingsGroupMessage>{t("ai:memory.noAccess")}</SettingsGroupMessage>
-        </SettingsGroup>
+        <AiOffMessage />
       ) : (
         <Tabs
           value={scope}

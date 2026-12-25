@@ -110,6 +110,7 @@ If your own compose file already mounts a volume at `/app/data/uploads` without 
 
 ## Upgrade notes
 
+- **Credits from suppliers.** With several API instances, finish updating all of them before anyone enters a [credit from a supplier](/core/manufacturing/purchasing#credits-from-suppliers): an instance that isn't updated yet counts a credit as a bill to pay. For the same reason, a workspace backup that holds such a credit can't be restored on an older version; it says so.
 - **Readiness check.** `/api/health` only reports that the process is running. The new `/api/health/ready` also tests the database, and the Helm chart's readiness probe now uses it. If you pin `margaya.image.tag` to an older image, keep the chart on a matching version or set `margaya.readinessProbe.httpGet.path` back to `/api/health`.
 - **Blank `AUTH_SECRET`.** The bundled image used to generate a new secret on every start. It now generates one once and saves it on the uploads volume, so sessions and saved secrets survive restarts. A value you set yourself is used as before. Saved secrets that were already unreadable stay that way: enter them again once.
 - **A custom role named `guest`.** `guest` is now a [built-in role](/core/functional/guest-access) limited to chosen projects. A custom role with that name is renamed `custom-guest`, along with everyone who holds it, so they keep the access they have today.

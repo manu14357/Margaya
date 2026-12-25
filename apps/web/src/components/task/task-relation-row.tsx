@@ -10,6 +10,7 @@ import type getTaskRelations from "@/fetchers/task-relation/get-task-relations";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { isClosedGroup } from "@/lib/column-groups";
+import { getStatusLabel } from "@/lib/i18n/domain";
 import { formatTaskKey } from "@/lib/task-key";
 import type Task from "@/types/task";
 import AssigneeAvatarStack from "./assignee-avatar-stack";
@@ -104,7 +105,13 @@ export default function TaskRelationRow({
             >
               <button
                 type="button"
-                className="flex shrink-0 items-center justify-center rounded p-0.5 outline-none transition-colors [&_svg]:text-muted-foreground hover:[&_svg]:text-foreground"
+                aria-label={t("tasks:triage.changeStatus", {
+                  status: getStatusLabel(task.status),
+                })}
+                title={t("tasks:triage.changeStatus", {
+                  status: getStatusLabel(task.status),
+                })}
+                className="flex shrink-0 items-center justify-center rounded p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors [&_svg]:text-muted-foreground hover:[&_svg]:text-foreground"
               >
                 {statusIcon}
               </button>
@@ -117,7 +124,7 @@ export default function TaskRelationRow({
 
           <button
             type="button"
-            className="flex min-w-0 flex-1 items-center gap-2 text-left outline-none"
+            className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={onOpen}
           >
             <span
@@ -145,7 +152,7 @@ export default function TaskRelationRow({
             >
               <button
                 type="button"
-                className="flex shrink-0 items-center justify-center rounded p-0.5 outline-none transition-colors"
+                className="flex shrink-0 items-center justify-center rounded p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
               >
                 {avatars}
               </button>

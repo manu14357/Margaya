@@ -31,6 +31,7 @@ import SearchCommandMenu from "@/components/search-command-menu";
 import CreateWorkspaceModal from "@/components/shared/modals/create-workspace-modal";
 import CreateTaskModal from "@/components/shared/modals/lazy-create-task-modal";
 import useOpenTaskStore from "@/components/task/task-shortcuts/open-task-store";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandCollection,
@@ -206,6 +207,8 @@ function CommandPalette() {
     canReadAnalytics,
     canCreateProjects,
     canCreateTasks,
+    cannotReadProjects,
+    cannotReadTasks,
     isCheckingPermissions,
   } = useWorkspacePermission();
   const canNewProject = !isCheckingPermissions && canCreateProjects();
@@ -431,7 +434,7 @@ function CommandPalette() {
       (mode === "all" && term.length >= SEARCH_MIN_CHARS))
       ? term
       : "";
-  const { data: searchData } = useGlobalSearch({
+  const { data: searchData, isFetching: isSearching } = useGlobalSearch({
     q: searchTerm,
     type: mode === "tasks" ? "tasks" : "all",
     workspaceId,
@@ -457,7 +460,9 @@ function CommandPalette() {
       : null;
   }, [open, openTaskCommands, t]);
 
-  const groupedItems = useMemo<PaletteGroup[]>(
+  const projectsOff = cannotReadProjects();
+  const tasksOff = cannotReadTasks();
+  const everyItem = useMemo<PaletteGroup[]>(
     () => [
       {
         value: "suggestions",
@@ -904,6 +909,20 @@ function CommandPalette() {
     });
   }, [searchData?.results, workspaceId, navigate, mode]);
 
+  // No command for a list the person's role can't read.
+  const groupedItems = useMemo(
+    () =>
+      everyItem.map((group) => ({
+        ...group,
+        items: group.items.filter(
+          ({ value }) =>
+            !(projectsOff && value === "projects") &&
+            !(tasksOff && (value === "my-work" || value === "all-tasks")),
+        ),
+      })),
+    [everyItem, projectsOff, tasksOff],
+  );
+
   const visibleGroups = useMemo<PaletteGroup[]>(() => {
     const filterItems = (items: PaletteActionItem[]) =>
       items.filter((item) => matchesTerm(term, item.label, item.hint));
@@ -1011,7 +1030,10 @@ function CommandPalette() {
               {
                 value: `recent:${visit.entity.type}:${visit.entity.id}`,
                 label: visit.entity.name,
-                hint: visit.entity.projectName ?? undefined,
+                hint:
+                  visit.entity.type === "project"
+                    ? undefined
+                    : (visit.entity.projectName ?? undefined),
                 icon: <Icon aria-hidden className="size-4 opacity-72" />,
                 onRun: () => navigate({ to: path }),
               },
@@ -1185,7 +1207,9 @@ function CommandPalette() {
   const emptyText =
     mode === "tasks" && !term
       ? t("navigation:commandPalette.placeholders.tasks")
-      : t("navigation:commandPalette.empty");
+      : isSearching
+        ? t("workspace:search.searching")
+        : t("navigation:commandPalette.empty");
 
   const showScopeChip =
     Boolean(scopeProject) && (mode === "tasks" || (mode === "all" && term));
@@ -1229,7 +1253,28 @@ function CommandPalette() {
               </div>
             )}
             <CommandPanel>
-              <CommandEmpty>{emptyText}</CommandEmpty>
+              <CommandEmpty>
+                {showScopeChip && scopeProject && term && !isSearching ? (
+                  <div className="space-y-2">
+                    <p>
+                      {t("navigation:commandPalette.emptyInProject", {
+                        project: scopeProject.name,
+                      })}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      // The field keeps the focus, so typing goes on.
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => setScopeProjectId(undefined)}
+                    >
+                      {t("navigation:commandPalette.searchWorkspace")}
+                    </Button>
+                  </div>
+                ) : (
+                  emptyText
+                )}
+              </CommandEmpty>
               <CommandList>
                 {(group: PaletteGroup, groupIndex: number) => (
                   <Fragment key={group.value}>

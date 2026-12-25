@@ -47,6 +47,7 @@ import { stockLevels } from "../inventory/balances";
 import type { Executor } from "../inventory/catalog";
 import { isInventoryAppOn } from "../inventory/platform";
 import { isProductionAppOn } from "../production/platform";
+import { withUnreadTasks } from "../project/visibility";
 import { itemNumber, lineNames } from "../purchase-order/snapshot";
 import { isPurchasingAppOn } from "../purchasing/platform";
 import { salesLineAmount } from "../sales/money";
@@ -88,8 +89,11 @@ export type OrderSort = "created" | "number" | "customer" | "orderDate" | "due";
 
 export type OrderFilter = {
   q?: string;
-  /** Statuses, "to_ship" (open, goods still to send) or "late". */
-  status?: readonly (SalesOrderStatus | "to_ship" | "late")[];
+  /**
+   * Statuses, "to_ship" (open, goods still to send), "late", or "to_invoice"
+   * (open, and goods left that no invoice bills).
+   */
+  status?: readonly (SalesOrderStatus | "to_ship" | "late" | "to_invoice")[];
   customerId?: string;
   itemId?: string;
   siteId?: string;
@@ -104,6 +108,9 @@ const lines = salesOrderLineTable;
 
 /** Goods still to send on this line. */
 export const lineStillToShip = sql`${lines.kind} <> 'charge' and ${lines.closedShortAt} is null and ${lines.shippedQuantity} < ${lines.quantity}`;
+
+/** Goods of this line left, and no invoice bills them yet. */
+export const lineToInvoice = sql`${lines.shippedQuantity} > ${lines.invoicedQuantity}`;
 
 /** When a line was promised: its own day, else the order's. */
 export const linePromised = sql<
@@ -139,7 +146,7 @@ function orderConditions(
   const wanted = filter.status ?? [];
   const statuses = wanted.filter(
     (status): status is SalesOrderStatus =>
-      status !== "to_ship" && status !== "late",
+      status !== "to_ship" && status !== "late" && status !== "to_invoice",
   );
   return and(
     eq(orders.workspaceId, reader.workspaceId),
@@ -151,6 +158,9 @@ function orderConditions(
             : undefined,
           wanted.includes("late")
             ? and(isOpenOrder, sql`${nextDue} < ${today}`)
+            : undefined,
+          wanted.includes("to_invoice")
+            ? and(isOpenOrder, withLine(lineToInvoice))
             : undefined,
         )
       : undefined,
@@ -339,7 +349,7 @@ async function approvalOf(order: OrderRow, hidden: readonly string[]) {
   return {
     status: request.status,
     approvers,
-    task: hidden.includes(request.projectId)
+    task: (await withUnreadTasks(hidden)).includes(request.projectId)
       ? null
       : {
           id: request.taskId,
@@ -412,6 +422,7 @@ async function workOf(orderId: string, hidden: readonly string[]) {
       ),
     )
     .orderBy(asc(salesOrderWorkTable.createdAt));
+  const unread = await withUnreadTasks(hidden);
   return rows.map((row) => {
     const seen = !hidden.includes(row.projectId);
     return {
@@ -424,7 +435,7 @@ async function workOf(orderId: string, hidden: readonly string[]) {
         row.workOrderStatus === "closed",
       cancelled:
         row.group === "cancelled" || row.workOrderStatus === "cancelled",
-      task: seen
+      task: !unread.includes(row.projectId)
         ? {
             id: row.taskId,
             key: `${row.slug}-${row.number}`,

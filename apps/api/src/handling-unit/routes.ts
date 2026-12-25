@@ -22,6 +22,7 @@ import {
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import "./records";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import {
   createUnit,
   deleteUnit,
@@ -104,7 +105,8 @@ const moveBody = z
     toBinId: id,
     postingDate: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+      .refine(isInputDay, INPUT_DAY_MESSAGE)
       .nullable()
       .optional(),
     acknowledgedWarnings: acknowledgedWarningsField,

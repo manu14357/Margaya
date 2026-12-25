@@ -298,7 +298,8 @@ function MaintenanceHome({
             }))}
           />
         )}
-        <Layout.Content>{body}</Layout.Content>
+        {/* Keyed, so another tab starts at its top. */}
+        <Layout.Content key={current}>{body}</Layout.Content>
       </Layout>
       <OrderFormDialog
         workspaceId={workspaceId}

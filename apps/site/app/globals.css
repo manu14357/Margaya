@@ -209,6 +209,11 @@
   --area-projects: #b45309;
   --area-pages: #0d9488;
   --area-analytics: #db2777;
+  --area-production: #a16207;
+  --area-scheduling: #9a3412;
+  --area-planning: #5b21b6;
+  --area-inventory: #047857;
+  --area-lots: #0e7490;
   --area-settings: #64748b;
 
   /* Avatars: eight hues, chosen by a stable hash of the user id */
@@ -261,6 +266,11 @@
   --area-projects: #fbbf24;
   --area-pages: #2dd4bf;
   --area-analytics: #f472b6;
+  --area-production: #facc15;
+  --area-scheduling: #fdba74;
+  --area-planning: #c4b5fd;
+  --area-inventory: #34d399;
+  --area-lots: #22d3ee;
   --area-settings: #94a3b8;
 
   --avatar-1: #34d399;

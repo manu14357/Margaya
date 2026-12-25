@@ -2,6 +2,8 @@
 // lives in recipients.ts, which feeds these rules with one task's
 // assignees, subscriber rows and targeted users.
 
+import { noticeApp } from "@margaya/apps";
+
 export type TaskEventKind =
   | "created"
   | "assigned"
@@ -90,6 +92,25 @@ export function preferenceKeyForType(
   }
 }
 
+type NoticePreference = Partial<Record<PreferenceKey, boolean>> & {
+  mutedModules?: readonly string[] | null;
+};
+
+/**
+ * Whether the person wants this type at all: its own switch, or its module's.
+ * Without a preference row every switch is on.
+ */
+export function wantsNotice(
+  type: string | null | undefined,
+  preference: NoticePreference | null | undefined,
+): boolean {
+  if (!preference) return true;
+  const key = preferenceKeyForType(type);
+  if (key) return preference[key] !== false;
+  const app = noticeApp(type);
+  return !(app && preference.mutedModules?.includes(app));
+}
+
 /** Direct kinds reach their targets even when they muted the task. */
 export function isDirectKind(kind: TaskEventKind): boolean {
   const { audience } = TASK_EVENT_POLICY[kind];
@@ -142,10 +163,10 @@ export function buildCandidates(input: CandidateInput): Candidate[] {
       for (const row of input.subscriberRows) {
         if (row.subscribed) offer(row.userId, "subscriber");
       }
-      // Targeted people join the watchers (a reply's thread participants);
-      // muting the task still silences them.
-      for (const id of input.directIds ?? []) offer(id, "direct");
     }
+    // Targeted people join them (a reply's thread participants, the person
+    // time was entered for); muting the task still silences them.
+    for (const id of input.directIds ?? []) offer(id, "direct");
   }
 
   const removed = new Set(input.excludeIds ?? []);

@@ -15,7 +15,9 @@
  *   {
  *     name: "board/board-view",          // output name; folders allowed
  *     url: (seed) => `/dashboard/workspace/${seed.workspace.id}/...`,
- *     account: "press",                  // or "owner" (instance admin)
+ *     account: "press",                  // or "owner" (instance admin), or a
+ *                                        // person of the demo company, such as
+ *                                        // "demo:elena" (run pnpm db:seed first)
  *     ready: "Visible text",             // waited for before anything else
  *     before: async (page, seed) => {},  // runs before loading, e.g. page.route()
  *     prepare: async (page, seed) => {}, // open menus or dialogs, type, hover
@@ -82,6 +84,25 @@ const ACCOUNTS = {
   owner: { email: "owner@margaya.test", password: "Margaya-Owner-2026!" },
 };
 
+/**
+ * The demo company of `pnpm db:seed` (scripts/seed): its people sign in with
+ * their first name, and its workspace takes the place of Studio North in the
+ * seed a shot gets. Nothing is seeded here, so run that command first.
+ */
+async function demoPerson(account) {
+  const { PASSWORD, PEOPLE } = await import(
+    pathToFileURL(path.join(REPO, "scripts/seed/company.mjs")).href
+  );
+  const person = PEOPLE[account.slice("demo:".length)];
+  if (!person) fail(`Nobody in the demo company is called "${account}".`);
+  return { email: person.email, password: PASSWORD };
+}
+let demoWorkspace;
+const seedOf = (shot, seed) =>
+  shot.account?.startsWith("demo:")
+    ? { ...seed, workspace: demoWorkspace }
+    : seed;
+
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
 const SCALE = 2;
 const MAX_BYTES = 250 * 1024;
@@ -129,8 +150,11 @@ async function signInState(browser, account, seed) {
   const credentials =
     account === "press"
       ? { email: seed.user.email, password: seed.user.password }
-      : ACCOUNTS[account];
-  if (!credentials) fail(`Unknown account "${account}" (press or owner).`);
+      : account.startsWith("demo:")
+        ? await demoPerson(account)
+        : ACCOUNTS[account];
+  if (!credentials)
+    fail(`Unknown account "${account}" (press, owner or demo:<name>).`);
   const context = await browser.newContext();
   const signIn = () =>
     context.request.post(`${API_URL}/api/auth/sign-in/email`, {
@@ -142,6 +166,9 @@ async function signInState(browser, account, seed) {
   for (let tries = 0; response.status() === 429 && tries < 8; tries += 1) {
     await new Promise((resolve) => setTimeout(resolve, 10_000));
     response = await signIn();
+  }
+  if (!response.ok() && account.startsWith("demo:")) {
+    fail("The demo company isn't there yet. Run pnpm db:seed first.");
   }
   if (!response.ok()) {
     fail(`Sign-in as ${credentials.email} failed: ${response.status()}`);
@@ -165,6 +192,18 @@ async function signInState(browser, account, seed) {
       );
     }
     console.log(`  ${credentials.email}: theme ${current ?? "unset"} -> light`);
+  }
+  if (account.startsWith("demo:") && !demoWorkspace) {
+    const mine = await context.request.get(
+      `${API_URL}/api/auth/organization/list`,
+    );
+    const { WORKSPACE } = await import(
+      pathToFileURL(path.join(REPO, "scripts/seed/company.mjs")).href
+    );
+    demoWorkspace = (await mine.json()).find(
+      (entry) => entry.name === WORKSPACE.name,
+    );
+    if (!demoWorkspace) fail(`${credentials.email} has no demo workspace.`);
   }
   const state = await context.storageState();
   await context.close();
@@ -225,6 +264,26 @@ async function encode(png, size) {
   return { buffer, format: "webp" };
 }
 
+/** Shows a server's usual address where the page prints the capture server's. */
+function showPublicAddress(addresses) {
+  const publicly = (text) =>
+    addresses.reduce(
+      (shown, address) =>
+        shown.replaceAll(address, "https://margaya.example.com"),
+      text,
+    );
+  for (const field of document.querySelectorAll("input, textarea")) {
+    const shown = publicly(field.value);
+    if (shown !== field.value) field.value = shown;
+  }
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const { currentNode: node } = texts;
+    const shown = publicly(node.data);
+    if (shown !== node.data) node.data = shown;
+  }
+}
+
 async function captureShot(browser, states, seed, shot) {
   const theme = "light";
   const viewport = shot.viewport ?? DEFAULT_VIEWPORT;
@@ -234,6 +293,9 @@ async function captureShot(browser, states, seed, shot) {
     deviceScaleFactor: SCALE,
     colorScheme: theme,
     locale: "en-US",
+    // The sites of the demo workspaces work in UTC. The browser does too, or
+    // "today" would be another day on the pages that show a site's own time.
+    timezoneId: "UTC",
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
@@ -254,17 +316,26 @@ async function captureShot(browser, states, seed, shot) {
     }, theme);
     if (shot.before) await shot.before(page, seed);
     const url = typeof shot.url === "function" ? shot.url(seed) : shot.url;
-    await page.goto(new URL(url, CLIENT_URL).href, {
-      waitUntil: "domcontentloaded",
-      timeout: 120_000,
+    const open = async (timeout) => {
+      await page.goto(new URL(url, CLIENT_URL).href, {
+        waitUntil: "domcontentloaded",
+        timeout: 120_000,
+      });
+      await page.addStyleTag({ content: HIDE });
+      if (shot.ready) {
+        await page
+          .getByText(shot.ready)
+          .first()
+          .waitFor({ state: "visible", timeout });
+      }
+    };
+    // A page that hangs while it starts is opened once more.
+    await open(45_000).catch((error) => {
+      console.log(
+        `  ${shot.name}: opened again (${error.message.split("\n")[0]})`,
+      );
+      return open(120_000);
     });
-    await page.addStyleTag({ content: HIDE });
-    if (shot.ready) {
-      await page
-        .getByText(shot.ready)
-        .first()
-        .waitFor({ state: "visible", timeout: 120_000 });
-    }
     await settle(page);
     if (shot.prepare) {
       await shot.prepare(page, seed);
@@ -289,6 +360,7 @@ async function captureShot(browser, states, seed, shot) {
     ) {
       throw new Error("the app rendered in a dark theme; shots must be light");
     }
+    await page.evaluate(showPublicAddress, [API_URL, CLIENT_URL]);
     const clip = await clipFor(page, shot, viewport);
     const png = await page.screenshot({ clip });
     return { png, size: { width: clip.width, height: clip.height } };
@@ -301,6 +373,18 @@ async function captureShot(browser, states, seed, shot) {
     throw new Error(`${error.message}\n    (page at failure: ${debug})`);
   } finally {
     await context.close();
+  }
+}
+
+/** Windows refuses a file for a moment while a virus scanner reads it. */
+async function patiently(action) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return action();
+    } catch (error) {
+      if (attempt >= 20) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
   }
 }
 
@@ -326,7 +410,7 @@ async function upsertManifest(entries) {
   }
   try {
     const manifest = existsSync(MANIFEST)
-      ? JSON.parse(readFileSync(MANIFEST, "utf8"))
+      ? JSON.parse(await patiently(() => readFileSync(MANIFEST, "utf8")))
       : {};
     const shots = { ...(manifest.shots ?? {}), ...entries };
     const sorted = Object.fromEntries(
@@ -339,7 +423,8 @@ async function upsertManifest(entries) {
         "Docs screenshots: real Margaya UI with fictional Studio North data, captured by apps/site/scripts/docs-shots/capture.mjs. Light mode only. Sizes are CSS pixels; the files are twice that.",
       shots: sorted,
     };
-    writeFileSync(MANIFEST, `${JSON.stringify(next, null, "\t")}\n`);
+    const text = `${JSON.stringify(next, null, "\t")}\n`;
+    await patiently(() => writeFileSync(MANIFEST, text));
   } finally {
     rmSync(lock, { recursive: true, force: true });
   }
@@ -373,10 +458,15 @@ try {
   for (const shot of shots) {
     try {
       mkdirSync(path.dirname(path.join(OUT, shot.name)), { recursive: true });
-      const { png, size } = await captureShot(browser, states, seed, shot);
+      const { png, size } = await captureShot(
+        browser,
+        states,
+        seedOf(shot, seed),
+        shot,
+      );
       const { buffer, format } = await encode(png, size);
       const file = path.join(OUT, `${shot.name}-light.${format}`);
-      writeFileSync(file, buffer);
+      await patiently(() => writeFileSync(file, buffer));
       console.log(
         `  ${path.relative(SITE, file)}  ${size.width}x${size.height}  ${(buffer.length / 1024).toFixed(0)} KB`,
       );

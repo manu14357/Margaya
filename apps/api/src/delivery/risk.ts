@@ -13,7 +13,10 @@ import {
   taskRelationTable,
   taskTable,
 } from "../database/schema";
-import { hiddenFromUserAndKey, insideRequestKey } from "../project/visibility";
+import {
+  hiddenTasksFromUserAndKey,
+  insideRequestKey,
+} from "../project/visibility";
 import type { Reader } from "../task/progress-queries";
 import {
   taskColumnJoin,
@@ -221,7 +224,9 @@ export async function computeScopeRisks(
   const scopeIds = scopeAll.slice(0, SCOPE_TASK_LIMIT);
   const graph = await loadBlockerGraph(reader, scopeIds);
   const rows = await loadTasks(reader, graph.nodes);
-  const hidden = new Set(await hiddenFromUserAndKey(userId, scope.workspaceId));
+  const hidden = new Set(
+    await hiddenTasksFromUserAndKey(userId, scope.workspaceId),
+  );
   const isHidden = (row: TaskRow) =>
     row.workspaceId !== scope.workspaceId || hidden.has(row.projectId);
   const assignees = await assigneesOf(

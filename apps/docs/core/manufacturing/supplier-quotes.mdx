@@ -15,6 +15,8 @@ Quotes are part of the [Purchasing](/core/manufacturing/purchasing) app. Open **
 4. Choose the suppliers, up to 30.
 5. Send the request. Once it is sent, its lines can't change.
 
+<Screenshot src="purchasing/quotes" alt="The Quotes tab with requests for quote and the quotes that came back" caption="Requests for quote and supplier quotes" />
+
 Each supplier gets a quote and a private link of its own. If the server can send [email](/core/installation/instance-admin#email), turn on **Email the link** and Margaya writes to each supplier's contact, with the request attached as a PDF. Otherwise copy the links and send them yourself: **they are shown only once**. If a supplier loses it, use **Send a new link**. Earlier links keep working.
 
 <Info>
@@ -29,6 +31,8 @@ On a request with lines, the menu has **Download PDF**. It shows the request for
 
 The link opens without signing in. The supplier sees your company details, the title, your note, the dates, who to ask (**Buyer:** with the name of the person who made the request), and the lines with their quantities. For each line they enter a price, an optional setup charge and the days to deliver, or tick **We don't offer this**. They can add their own quote number, how long the prices are valid, shipping and a note, and then select **Send prices**, or **Decline**.
 
+<Screenshot src="purchasing/supplier-quote-page" alt="The page a supplier opens from the request: what you need, with a field for the price and the delivery time of each quantity" caption="Suppliers type their prices on this page" />
+
 They can send changed prices until you close the request or settle the quote. What they type stays on their device until they send it.
 
 A supplier never sees who else you asked, anyone else's prices, what you chose or your internal notes. A link that has expired or was turned off says **This link isn't available**.
@@ -39,7 +43,7 @@ You get a notification when a supplier answers or declines.
 
 The **Compare** tab puts the answers side by side: for every line and quantity, each supplier's total with setup, and the days to deliver. The best price is marked **Lowest**. **Waiting**, **Not offered** and **No price** say why a cell is empty.
 
-If a supplier quotes in another currency, type a rate. It is used only to compare; the order keeps the supplier's own currency and prices.
+If a supplier quotes in another currency, the exchange rate from **Costing** is filled in; without one, type a rate. It is used only to compare; the order keeps the supplier's own currency and prices.
 
 <Screenshot src="purchasing/compare-quotes" alt="The Compare tab of a request for quote: three lines, three suppliers side by side and the lowest price marked on each line" caption="Compare the answers and choose a price per line" />
 
@@ -92,3 +96,9 @@ Creating orders from a quote also needs **Create purchase orders**, and saving p
 ## API
 
 Every action is in the API reference under [quotes](/api-reference/endpoints/purchasing-quotes/listRfqs), and the pages suppliers open under [supplier pages](/api-reference/endpoints/public-supplier/getPublicSupplierQuote).
+
+## Next
+
+- [Purchase orders](/core/manufacturing/purchasing#purchase-orders)
+- [The supplier portal](/core/manufacturing/purchasing#supplier-portal)
+- [Buy, receive and pay](/core/manufacturing/guides/buy-and-pay)

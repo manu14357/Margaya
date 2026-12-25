@@ -4,11 +4,13 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
   activityTable,
+  intakeItemTable,
   pageTable,
   projectTable,
   taskTable,
   userTable,
 } from "../database/schema";
+import { isIntakeStatus, isOpenIntakeStatus } from "../intake/status";
 import { hiddenFromUserAndKey, PROJECT_NOT_FOUND } from "../project/visibility";
 import {
   projectsCappedAgainst,
@@ -42,11 +44,28 @@ export type AiScope = {
   /** Of those, the restricted ones (their data is `restricted`). */
   restrictedProjectIds: ReadonlySet<string>;
   /**
-   * Visible to the caller but kept out of AI (restricted, AI off, or a
-   * project role that withholds AI or a read the caller otherwise has).
+   * Visible to the caller but kept out of AI (restricted, AI off, no
+   * project:read, or a project role that withholds AI or a read the caller
+   * otherwise has).
    */
   excludedProjectIds: ReadonlySet<string>;
-  can: { readTasks: boolean; readPages: boolean; readWhiteboards?: boolean };
+  can: {
+    readTasks: boolean;
+    readPages: boolean;
+    readWhiteboards?: boolean;
+    /** Label names; without it no prompt holds one. */
+    readLabels: boolean;
+    /** Requests waiting in intake, which no list of tasks shows. */
+    readIntake?: boolean;
+  };
+  /**
+   * Of `projectIds`, the ones where the caller may read cycles, modules and
+   * analytics (forecasts, risks, trends). A prompt names no cycle or module
+   * and holds no such figure of any other project.
+   */
+  cycleProjectIds: ReadonlySet<string>;
+  moduleProjectIds: ReadonlySet<string>;
+  analyticsProjectIds: ReadonlySet<string>;
   /**
    * Projects whose project role withholds whiteboard:read (as search and the
    * workspace board list leave them out). Set for request scopes.
@@ -123,13 +142,19 @@ export async function resolveAiScopeFor(input: {
     readTasks: input.can({ task: ["read"] }),
     readPages: input.can({ page: ["read"] }),
     readWhiteboards: input.can({ whiteboard: ["read"] }),
+    readLabels: input.can({ label: ["read"] }),
+    readIntake: input.can({ intake: ["read"] }),
   };
+  // Everything a prompt says of a project starts with its name, so without
+  // this read (the role's, or an API key's area) every project stays out.
+  const readsProjects = input.can({ project: ["read"] });
   // In a restricted project the project role caps the workspace role. AI
   // reads tasks and pages across a project, so a project whose role
   // withholds AI, or one of those reads, is left out whole.
   const capped = new Set(
     await projectsCappedForUser(userId, workspaceId, [
       { ai: ["use"] },
+      { project: ["read"] },
       ...(can.readTasks ? [{ task: ["read"] }] : []),
       ...(can.readPages ? [{ page: ["read"] }] : []),
     ]),
@@ -141,6 +166,7 @@ export async function resolveAiScopeFor(input: {
     if (hiddenSet.has(project.id)) continue;
     const restricted = project.visibility === "restricted";
     if (
+      !readsProjects ||
       !project.aiEnabled ||
       (restricted && !includeRestricted) ||
       capped.has(project.id)
@@ -151,6 +177,29 @@ export async function resolveAiScopeFor(input: {
     projectIds.add(project.id);
     if (restricted) restrictedProjectIds.add(project.id);
   }
+  // Unlike the reads above, one of these missing leaves the project in. A
+  // project role rarely withholds one, so all three are asked at once first.
+  const cycles = { cycle: ["read"] };
+  const modules = { module: ["read"] };
+  const analytics = { analytics: ["read"] };
+  const held = [cycles, modules, analytics].filter((read) => input.can(read));
+  const anyCapped =
+    held.length > 0 &&
+    (await projectsCappedForUser(userId, workspaceId, held)).length > 0;
+  const projectsWith = async (read: Record<string, string[]>) => {
+    if (!input.can(read)) return new Set<string>();
+    if (!anyCapped) return projectIds;
+    const without = new Set(
+      await projectsCappedForUser(userId, workspaceId, [read]),
+    );
+    return new Set([...projectIds].filter((id) => !without.has(id)));
+  };
+  const [cycleProjectIds, moduleProjectIds, analyticsProjectIds] =
+    await Promise.all([
+      projectsWith(cycles),
+      projectsWith(modules),
+      projectsWith(analytics),
+    ]);
   return {
     workspaceId,
     userId,
@@ -158,6 +207,9 @@ export async function resolveAiScopeFor(input: {
     restrictedProjectIds,
     excludedProjectIds,
     can,
+    cycleProjectIds,
+    moduleProjectIds,
+    analyticsProjectIds,
   };
 }
 
@@ -240,9 +292,11 @@ export async function loadTaskContext(
       deletedAt: taskTable.deletedAt,
       slug: projectTable.slug,
       workspaceId: projectTable.workspaceId,
+      intakeStatus: intakeItemTable.status,
     })
     .from(taskTable)
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+    .leftJoin(intakeItemTable, eq(intakeItemTable.taskId, taskTable.id))
     .where(eq(taskTable.id, taskId))
     .limit(1);
   if (!task || task.deletedAt || task.workspaceId !== scope.workspaceId) {
@@ -253,6 +307,13 @@ export async function loadTaskContext(
       assertProjectInScope(scope, task.projectId);
     }
     throw new HTTPException(404, { message: "Task not found" });
+  }
+  if (
+    !scope.can.readIntake &&
+    isIntakeStatus(task.intakeStatus) &&
+    isOpenIntakeStatus(task.intakeStatus)
+  ) {
+    throw new HTTPException(403, { message: "Insufficient permissions" });
   }
 
   const key = taskKey(task.slug, task.number);

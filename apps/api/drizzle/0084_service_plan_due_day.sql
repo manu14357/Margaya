@@ -1,0 +1,1 @@
+ALTER TABLE "service_plan" ADD COLUMN "due_day" integer;

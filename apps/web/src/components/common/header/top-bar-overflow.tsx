@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useAskAction } from "@/components/ai/ask/ask-button";
+import { useHintsAction } from "@/components/tips/hints-button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,6 +83,14 @@ export function TopBarOverflowProvider({
   );
 }
 
+/** The unlit bulb, which a tight bar has no room for. */
+function useCollapsedHints(): TopBarOverflowItem[] {
+  const density = useTopBarDensity();
+  const hints = useHintsAction();
+  if (density !== "tight" || !hints || hints.on) return [];
+  return [{ id: "hints", ...hints }];
+}
+
 /**
  * For a page whose top-bar actions end in a menu of their own: while the
  * bar is crowded, returns Ask and the collapsed actions for that menu to
@@ -93,6 +102,7 @@ export function useTopBarOverflowHost(): TopBarOverflowItem[] | null {
   const items = useContext(TopBarOverflowItemsContext);
   const density = useTopBarDensity();
   const ask = useAskAction();
+  const hints = useCollapsedHints();
   const active = registry !== null && density !== "full";
   const claimHost = registry?.claimHost;
 
@@ -113,6 +123,7 @@ export function useTopBarOverflowHost(): TopBarOverflowItem[] | null {
           },
         ]
       : []),
+    ...hints,
     ...items,
   ];
 }
@@ -175,14 +186,16 @@ export function TopBarOverflowMenuItems({
 }
 
 /**
- * The crowded top bar's "More" menu: Ask, then the page's collapsed
- * actions. Renders nothing when there is nothing to put in it.
+ * The crowded top bar's "More" menu: Ask, the light bulb when it has no
+ * room, then the page's collapsed actions. Renders nothing when there is nothing to put in it.
  */
 export function TopBarMoreMenu({ items }: { items: TopBarOverflowItem[] }) {
   const { t } = useTranslation();
   const ask = useAskAction();
+  const hints = useCollapsedHints();
   const label = t("navigation:sidebar.more");
-  if (!ask && items.length === 0) return null;
+  const entries = [...hints, ...items];
+  if (!ask && entries.length === 0) return null;
 
   return (
     <DropdownMenu>
@@ -206,7 +219,7 @@ export function TopBarMoreMenu({ items }: { items: TopBarOverflowItem[] }) {
             {ask.label}
           </DropdownMenuItem>
         )}
-        {items.map((item) => (
+        {entries.map((item) => (
           <DropdownMenuItem key={item.id} onClick={item.onSelect}>
             {item.icon}
             {item.label}

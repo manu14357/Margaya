@@ -302,6 +302,7 @@ import taskRelation from "./task-relation";
 import taskTemplate from "./task-template";
 import telegramIntegration from "./telegram-integration";
 import timeEntry from "./time-entry";
+import { endOwnerlessTimers } from "./time-entry/ownerless-timers";
 import user from "./user";
 import getAvatar from "./user/controllers/get-avatar";
 import { applyRateLimitHeaders } from "./utils/api-key-rate-limit";
@@ -328,6 +329,7 @@ import { clientIpMiddleware } from "./utils/client-ip";
 import { corsPolicy, listenHost } from "./utils/cors-policy";
 import { csrfGuard } from "./utils/csrf-guard";
 import { isDatabaseReady } from "./utils/database-ready";
+import { databaseValueMessage } from "./utils/database-value-error";
 import {
   downloadHostGuard,
   downloadOrigin,
@@ -455,6 +457,8 @@ export function createApp() {
     // The ID ties the answer to the server log line (observability/).
     const requestId = currentRequestId();
     console.error("Unhandled API error:", err);
+    const refusedValue = databaseValueMessage(err);
+    if (refusedValue) return c.text(refusedValue, 400);
     return c.json(
       { message: "Internal Server Error", ...(requestId ? { requestId } : {}) },
       500,
@@ -808,7 +812,7 @@ export function createApp() {
         },
       },
     }),
-    (c) => forwardToAuth(c.req.raw),
+    (c) => forwardToAuth(c),
   );
 
   api.openapi(
@@ -1249,7 +1253,7 @@ export function createApp() {
   );
 
   api.on(["POST", "GET", "PUT", "PATCH", "DELETE"], "/auth/*", (c) =>
-    forwardToAuth(c.req.raw),
+    forwardToAuth(c),
   );
 
   api.route("/", mcpRoutes);
@@ -1925,6 +1929,10 @@ export async function runStartupTasks() {
   // background so a large install starts serving at once.
   void runSearchIndexBackfill().catch((error) => {
     console.error("Search index backfill failed", error);
+  });
+  // Timers that accounts deleted by an older version left running.
+  void endOwnerlessTimers().catch((error) => {
+    console.error("Ending the timers of deleted accounts failed", error);
   });
   // D1: optional semantic search; reports whether pgvector exists and, when
   // a workspace uses it, indexes in the background.

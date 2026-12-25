@@ -691,7 +691,7 @@ export const AUTH_ROUTES: AuthRoute[] = [
         "remove-user",
         "authAdminRemoveUser",
         "Delete a user",
-        "Delete an account with its sessions and sign-in methods. Cannot be undone.",
+        "Delete an account with its sessions and sign-in methods. Cannot be undone. Refused with 409 for the last instance admin, and while the account is the only owner of a workspace: the message names the workspaces to transfer or delete first.",
       ],
       [
         "post",

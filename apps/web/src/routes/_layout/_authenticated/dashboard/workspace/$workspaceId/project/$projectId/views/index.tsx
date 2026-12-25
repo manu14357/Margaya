@@ -98,9 +98,9 @@ function RouteComponent() {
 
   const headerActions = canCreate ? (
     <Button
-      variant="outline"
       size="xs"
       className="gap-1"
+      data-tip="page.primary"
       onClick={() => setIsCreateOpen(true)}
     >
       <Plus className="size-3" />

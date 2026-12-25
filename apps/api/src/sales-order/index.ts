@@ -236,7 +236,8 @@ const salesOrder = apiRouter<Variables>()
   })
   .openapi(updateRoute, async (c) => {
     const { orderId } = c.req.valid("param");
-    await updateOrder({ ...callOf(c, orderId), patch: c.req.valid("json") });
+    const { readAt, ...patch } = c.req.valid("json");
+    await updateOrder({ ...callOf(c, orderId), readAt, patch });
     return c.json(await detailOf(c, orderId), 200);
   })
   .openapi(deleteRoute, async (c) => {
@@ -270,9 +271,9 @@ const salesOrder = apiRouter<Variables>()
   })
   .openapi(updateLineRoute, async (c) => {
     const { orderId, lineId } = c.req.valid("param");
-    const patch = c.req.valid("json");
+    const { readAt, ...patch } = c.req.valid("json");
     await checkPrices(c, [patch]);
-    await updateLine({ ...callOf(c, orderId), lineId, patch });
+    await updateLine({ ...callOf(c, orderId), readAt, lineId, patch });
     return c.json(await detailOf(c, orderId), 200);
   })
   .openapi(deleteLineRoute, async (c) => {

@@ -1262,6 +1262,9 @@ export const userNotificationPreferenceTable = pgTable(
     )
       .default(1440)
       .notNull(),
+    // The modules (app keys) whose notices this person switched off. What
+    // each sends, and what always arrives, is in @margaya/apps (notices).
+    mutedModules: text("muted_modules").array().notNull().default([]),
     // Optional summary email: off, daily or weekly (on digestWeekday,
     // 0 = Sunday) at digestHour in the user's local time.
     digestFrequency: text("digest_frequency").default("off").notNull(),
@@ -4458,6 +4461,12 @@ export const taskApprovalRequestTable = pgTable(
       onUpdate: "cascade",
     }),
     reason: text("reason").notNull(),
+    // The policy that asked. Someone who approves their own request may do so
+    // only while the policy names nobody else (approval-policy/self-approval).
+    policyId: text("policy_id").references(
+      (): AnyPgColumn => approvalPolicyTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     // How many approvals make it approved; the approver count means "all".
     requiredCount: integer("required_count").notNull(),
     // Approvers decide one after another, in `position` order.
@@ -4495,6 +4504,7 @@ export const taskApprovalRequestTable = pgTable(
       .on(table.taskId)
       .where(sql`${table.status} = 'pending'`),
     index("task_approval_request_requestedBy_idx").on(table.requestedBy),
+    index("task_approval_request_policyId_idx").on(table.policyId),
     check(
       "task_approval_request_status_check",
       sql`${table.status} in ('pending', 'approved', 'rejected', 'changes_requested', 'cancelled')`,
@@ -18027,7 +18037,24 @@ export const SUPPLIER_BILL_STATUSES = [
 ] as const;
 export type SupplierBillStatus = (typeof SUPPLIER_BILL_STATUSES)[number];
 
-// A supplier's bill against one or more purchase orders and receipts.
+export const SUPPLIER_BILL_KINDS = ["bill", "credit"] as const;
+export type SupplierBillKind = (typeof SUPPLIER_BILL_KINDS)[number];
+
+// What a line of a supplier's credit is for. returned: goods sent back.
+// not_received: billed, but the goods never came. price: a lower price or a
+// discount. fee: what the supplier keeps, the only one that takes away from
+// the credit.
+export const SUPPLIER_CREDIT_REASONS = [
+  "returned",
+  "not_received",
+  "price",
+  "fee",
+] as const;
+export type SupplierCreditReason = (typeof SUPPLIER_CREDIT_REASONS)[number];
+
+// A supplier's bill against one or more purchase orders and receipts, or a
+// credit from the supplier (kind credit): the same document the other way
+// round, with positive lines, that takes its total off what is owed.
 // Payment is out of scope: `paidOn` is a date a person sets, nothing more.
 export const supplierBillTable = pgTable(
   "supplier_bill",
@@ -18035,6 +18062,16 @@ export const supplierBillTable = pgTable(
     id: p3Id(),
     workspaceId: p3Workspace(),
     number: text("number").notNull(),
+    kind: text("kind").$type<SupplierBillKind>().notNull().default("bill"),
+    // Of a credit: the bill it corrects and the return it answers.
+    creditedBillId: text("credited_bill_id").references(
+      (): AnyPgColumn => supplierBillTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    supplierReturnId: text("supplier_return_id").references(
+      (): AnyPgColumn => supplierReturnTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
     supplierId: text("supplier_id")
       .notNull()
       .references(() => supplierTable.id, { onUpdate: "cascade" }),
@@ -18082,6 +18119,8 @@ export const supplierBillTable = pgTable(
       table.createdAt,
     ),
     index("supplier_bill_supplierId_idx").on(table.supplierId),
+    index("supplier_bill_creditedBillId_idx").on(table.creditedBillId),
+    index("supplier_bill_supplierReturnId_idx").on(table.supplierReturnId),
     index("supplier_bill_overrideBy_idx").on(table.overrideBy),
     index("supplier_bill_approvedBy_idx").on(table.approvedBy),
     index("supplier_bill_paidMarkedBy_idx").on(table.paidMarkedBy),
@@ -18091,6 +18130,10 @@ export const supplierBillTable = pgTable(
     check(
       "supplier_bill_status_check",
       sql`${table.status} in ('draft', 'matched', 'approved', 'void') and (${table.matchResult} is null or ${table.matchResult} in ('ok', 'mismatch'))`,
+    ),
+    check(
+      "supplier_bill_kind_check",
+      sql`${table.kind} in ('bill', 'credit') and (${table.kind} = 'credit' or (${table.creditedBillId} is null and ${table.supplierReturnId} is null))`,
     ),
   ],
 );
@@ -18137,6 +18180,8 @@ export const supplierBillLineTable = pgTable(
     }),
     taxRate: p3Percent("tax_rate"),
     amount: p3Amount("amount").notNull().default("0"),
+    // Only on a credit's lines.
+    creditReason: text("credit_reason").$type<SupplierCreditReason>(),
     // The price the goods were received at, per purchase unit, in the
     // bill's currency, and the variance on the received units: kept by
     // the last match.
@@ -18157,6 +18202,10 @@ export const supplierBillLineTable = pgTable(
     check(
       "supplier_bill_line_values_check",
       sql`${table.quantity} > 0 and ${table.unitPrice} >= 0 and (${table.taxRate} is null or ${table.taxRate} between 0 and 100)`,
+    ),
+    check(
+      "supplier_bill_line_credit_reason_check",
+      sql`${table.creditReason} is null or ${table.creditReason} in ('returned', 'not_received', 'price', 'fee')`,
     ),
   ],
 );
@@ -21963,6 +22012,10 @@ export const servicePlanTable = pgTable(
     // A job is made this many days before the due day.
     leadDays: integer("lead_days").notNull().default(14),
     nextDueOn: p5Date("next_due_on"),
+    // The day of the month the plan is wanted on (1 to 31): due on 28
+    // February, a plan of the 31st goes on to 31 March. Null (a plan from
+    // before this was kept): the day of `next_due_on`.
+    dueDay: integer("due_day"),
     // The unit's hours when the last job was made.
     lastServiceHours: numeric("last_service_hours", {
       precision: 12,

@@ -306,6 +306,7 @@ describe("asking about a page", () => {
           ],
         });
         on.onDelta?.("Press **New quote** [1].");
+        on.onDone?.({ stop: "end_turn" });
         return "";
       },
     );

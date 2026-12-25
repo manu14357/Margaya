@@ -6,6 +6,7 @@ import {
   getAiInstanceConfig,
   speechConfigured,
 } from "../ai/instance-config";
+import { resolveSpeechDestination, speechRefusal } from "../ai/speech-endpoint";
 import { aiErrorResponse } from "../ai/sse";
 import { emptyUsage } from "../ai/types";
 import {
@@ -13,7 +14,6 @@ import {
   recordAiUsage,
   type UsageStatus,
 } from "../ai/usage";
-import type { WorkspaceAiPolicy } from "../ai/workspace-settings";
 import { loadWorkspaceAi } from "../ai/workspace-settings";
 import {
   apiRouter,
@@ -38,7 +38,8 @@ import { workspaceAccess } from "../utils/workspace-access-middleware";
 // sending. Audio and text are never stored; the ledger records the call
 // (feature "speech") without content. Like embeddings, an endpoint on the
 // operator's network counts as local and any other as cloud, so local-only
-// workspaces never send audio to a cloud endpoint.
+// workspaces never send audio to a cloud endpoint. A workspace's allowed
+// providers and models count here too (ai/speech-endpoint.ts).
 
 export const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 120_000;
@@ -71,21 +72,6 @@ let fetchImpl: typeof fetch = (...args) => fetch(...args);
 /** Replaces the HTTP client (tests); null restores fetch. */
 export function setSpeechFetch(next: typeof fetch | null): void {
   fetchImpl = next ?? ((...args) => fetch(...args));
-}
-
-/**
- * Whether audio of this workspace may go to the speech endpoint. Only
- * "Local only" (instance or workspace) keeps recordings off a cloud
- * endpoint: the private-data route chooses which model reads workspace
- * data, while the speech endpoint is a separate service the admin chose for
- * voice, so a local model and cloud speech can be combined.
- */
-export async function speechDestinationAllowed(
-  instance: AiInstanceConfig,
-  policy: Pick<WorkspaceAiPolicy, "localOnly">,
-): Promise<{ ok: boolean; local: boolean }> {
-  const local = await isPrivateHost(new URL(instance.speech.baseUrl).hostname);
-  return { ok: local || !(instance.localOnly || policy.localOnly), local };
 }
 
 /**
@@ -310,7 +296,7 @@ const transcribeRoute = createRoute({
   tags: ["AI"],
   summary: "Transcribe speech",
   description:
-    "Turn a short recording (multipart field `audio`: WebM, Ogg, MP3, MP4/M4A, WAV or FLAC, at most 10 MB) into text with the instance's speech-to-text endpoint, for the person to edit before sending. Nothing is stored; the call counts in AI usage as feature `speech`. Optional `language` (ISO 639-1, e.g. de) hints the spoken language. Needs ai:use and AI on for the instance and the workspace; 409 AI_NOT_CONFIGURED when no speech endpoint is set up, 403 AI_ROUTE_BLOCKED when the workspace's data may only go to local models and the endpoint is not local.",
+    "Turn a short recording (multipart field `audio`: WebM, Ogg, MP3, MP4/M4A, WAV or FLAC, at most 10 MB) into text with the instance's speech-to-text endpoint, for the person to edit before sending. Nothing is stored; the call counts in AI usage as feature `speech`. Optional `language` (ISO 639-1, e.g. de) hints the spoken language. Needs ai:use and AI on for the instance and the workspace; 409 AI_NOT_CONFIGURED when no speech endpoint is set up, 403 AI_ROUTE_BLOCKED when the workspace's data may only go to local models and the endpoint is not local, or its allowed providers and models leave the speech model out.",
   middleware: [
     boundedRequestBody(MAX_AUDIO_BYTES + 64 * 1024, 30_000),
     workspaceAccess.fromQuery(),
@@ -376,13 +362,12 @@ const aiSpeech = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
       return c.text("audio: not an accepted audio type", 400);
     }
     const { policy } = await loadWorkspaceAi(workspaceId);
-    const destination = await speechDestinationAllowed(instance, policy);
-    if (!destination.ok) {
-      throw new AiError(
-        "AI_ROUTE_BLOCKED",
-        "This workspace's data may only go to a local model, and the speech endpoint is not local",
-      );
+    const destination = await resolveSpeechDestination(instance);
+    if (!destination) {
+      throw new AiError("AI_NOT_CONFIGURED", "No speech endpoint is set up");
     }
+    const refusal = speechRefusal(destination, instance, policy);
+    if (refusal) throw new AiError("AI_ROUTE_BLOCKED", refusal);
     await assertWithinBudget({ workspaceId, userId, policy });
     await enforceRateLimits([[limiter, userId]]);
 
@@ -410,7 +395,7 @@ const aiSpeech = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
           userId,
           feature: "speech",
           provider: "openai_compatible",
-          model: instance.speech.model,
+          model: destination.model,
           tier: "fast",
           dataTier: "private",
           status,

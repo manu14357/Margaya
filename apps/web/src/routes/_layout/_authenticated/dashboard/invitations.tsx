@@ -5,8 +5,6 @@ import { EmailVerificationPrompt } from "@/components/account/email-verification
 import Layout from "@/components/common/layout";
 import { PendingInvitationList } from "@/components/invitation/pending-invitation-list";
 import PageTitle from "@/components/page-title";
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePendingInvitations } from "@/hooks/queries/invitation/use-pending-invitations";
 
@@ -24,18 +22,7 @@ function InvitationsPage() {
     <>
       <PageTitle title={t("invitations:pageTitle")} />
       <Layout>
-        <Layout.Header>
-          <div className="flex items-center gap-1 w-full">
-            <SidebarTrigger className="-ml-1 h-6 w-6" />
-            <Separator
-              orientation="vertical"
-              className="mx-1.5 data-[orientation=vertical]:h-2.5"
-            />
-            <h1 className="text-xs text-card-foreground">
-              {t("invitations:pendingInvitations")}
-            </h1>
-          </div>
-        </Layout.Header>
+        <Layout.TopBar title={t("invitations:pendingInvitations")} />
         <Layout.Content>
           <div className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6">
             <p className="text-sm text-muted-foreground">

@@ -26,6 +26,7 @@ import {
 
 type Entry = typeof attendanceEntryTable.$inferSelect;
 const MAX_REASON = 500;
+const MIN_YEAR = 2000;
 
 /** SQL: written by the person themselves, or forgotten, and not looked at. */
 export const needsReviewSql = sql<boolean>`(${attendanceEntryTable.voidedAt} is null and ${attendanceEntryTable.reviewedAt} is null and ${attendanceEntryTable.clockOut} is not null and (${attendanceEntryTable.editedBy} = ${attendanceEntryTable.userId} or ${attendanceEntryTable.forgottenAt} is not null))`;
@@ -63,6 +64,10 @@ async function assertMayChange(
 function assertTimes(clockIn: Date, clockOut: Date | null, now: Date) {
   if (clockIn > now || (clockOut && clockOut > now)) {
     throw new HTTPException(400, { message: "Times can't be in the future" });
+  }
+  // A year typed with two digits would hide the hours where nobody looks.
+  if (clockIn.getUTCFullYear() < MIN_YEAR) {
+    throw new HTTPException(400, { message: "Check the year of these times" });
   }
   if (!clockOut) return;
   if (clockOut <= clockIn) {

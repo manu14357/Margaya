@@ -36,6 +36,7 @@ import {
 } from "../storage/s3";
 import { recordPendingUpload } from "../storage/upload-sweep";
 import { assertTaskUnlocked } from "../task-approval/guards";
+import { descriptionConflictSchema } from "../task-description-version/response";
 import {
   getDescriptionVersionHandler,
   getDescriptionVersionRoute,
@@ -790,7 +791,8 @@ const updateTaskDescriptionRoute = createRoute({
   path: "/description/{id}",
   tags: ["Tasks"],
   summary: "Update task description",
-  description: "Replace a task's description.",
+  description:
+    "Replace a task's description. Send basedOn to be told, instead of overwriting, when somebody else saved in the meantime.",
   middleware: [
     workspaceAccess.fromTask(),
     requireWorkspacePermission({ task: ["update"] }),
@@ -810,6 +812,10 @@ const updateTaskDescriptionRoute = createRoute({
       "No workspace access, or missing task:update permission",
     ),
     404: lookupNotFound("task"),
+    409: jsonResponse(
+      "The description is no longer the one in basedOn; nothing was saved",
+      descriptionConflictSchema,
+    ),
   },
 });
 
@@ -1419,12 +1425,14 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
   })
   .openapi(updateTaskDescriptionRoute, async (c) => {
     const { id } = c.req.valid("param");
-    const { description, aiAssist } = c.req.valid("json");
+    const { description, basedOn, newVersion, aiAssist } = c.req.valid("json");
     const currentUserId = c.get("userId");
 
     const task = await updateTaskDescription({
       id,
       description,
+      basedOn,
+      forceNewVersion: newVersion,
       currentUserId,
       ai: { workspaceId: c.get("workspaceId"), assist: aiAssist },
     });

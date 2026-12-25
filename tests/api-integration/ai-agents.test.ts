@@ -418,6 +418,42 @@ describe("change sets", () => {
     expect(await comments()).toHaveLength(0);
   });
 
+  it("tells the agent to go on after a change that waits, and applies both once approved", async () => {
+    const { s, bot, task } = await agentScene();
+    await saveWorkspaceAiSettings(
+      s.workspaceId,
+      { requireApprovalForWrites: true },
+      s.owner.id,
+    );
+    const sent: ChatRequest[] = [];
+    setFakeResponder((request: ChatRequest) => {
+      sent.push(request);
+      // The first change, then the second, then the summary.
+      const call = [
+        { name: "update_task", input: { task: task.id, priority: "high" } },
+        { name: "add_comment", input: { task: task.id, body: "On it." } },
+      ][sent.length - 1];
+      return call
+        ? { toolCalls: [{ id: `call-${sent.length}`, ...call }] }
+        : { text: "Both wait." };
+    });
+    const held = await run(s, s.mia, bot.id, task.id, "Set high and comment");
+    expect(sent).toHaveLength(3);
+    // The rule is in the instructions of every turn, and the answer to the
+    // held change repeats it.
+    expect(sent[0]?.system.join("\n")).toContain(
+      "carry on with the rest of what was asked",
+    );
+    expect(JSON.stringify(sent[1]?.messages)).toContain(
+      "It is NOT applied yet: don't retry it, and go on with whatever else was asked.",
+    );
+    expect(held.status).toBe("awaiting_approval");
+    expect(toolSteps(held).map((step) => step.status)).toEqual([
+      "pending",
+      "pending",
+    ]);
+  });
+
   it("holds writes for approval; rejected changes never apply", async () => {
     const { s, bot, task } = await agentScene();
     await saveWorkspaceAiSettings(

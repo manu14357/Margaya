@@ -1,7 +1,17 @@
-import { and, countDistinct, eq, isNull, lt, sql } from "drizzle-orm";
+import {
+  and,
+  countDistinct,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  sql,
+} from "drizzle-orm";
 import db from "../database";
 import {
   columnTable,
+  inspectionLotTable,
   inspectionRunTable,
   qualityActionTable,
   qualityIssueTable,
@@ -9,6 +19,7 @@ import {
   supplierTable,
   taskTable,
 } from "../database/schema";
+import { lotInView } from "../inspection-lot/project";
 import { notHiddenProject } from "../project/visibility";
 import {
   getWorkspaceTimezone,
@@ -224,20 +235,37 @@ export async function qualityDashboard(input: {
     ),
   ]);
 
-  const [inspections] = await db
-    .select({
-      completed: sql<number>`count(*)::int`,
-      failed: sql<number>`count(*) filter (where ${inspectionRunTable.outcome} = 'fail')::int`,
-    })
-    .from(inspectionRunTable)
-    .where(
-      and(
-        eq(inspectionRunTable.workspaceId, input.workspaceId),
-        eq(inspectionRunTable.status, "completed"),
-        sql`${inspectionRunTable.completedAt} >= ${new Date(since30)}`,
-        notHiddenProject(inspectionRunTable.projectId, input.hidden),
+  // Checklists signed off in projects and inspection lots decided here.
+  const [[runs], [lots]] = await Promise.all([
+    db
+      .select({
+        completed: sql<number>`count(*)::int`,
+        failed: sql<number>`count(*) filter (where ${inspectionRunTable.outcome} = 'fail')::int`,
+      })
+      .from(inspectionRunTable)
+      .where(
+        and(
+          eq(inspectionRunTable.workspaceId, input.workspaceId),
+          eq(inspectionRunTable.status, "completed"),
+          sql`${inspectionRunTable.completedAt} >= ${new Date(since30)}`,
+          notHiddenProject(inspectionRunTable.projectId, input.hidden),
+        ),
       ),
-    );
+    db
+      .select({
+        completed: sql<number>`count(*)::int`,
+        failed: sql<number>`count(*) filter (where ${inspectionLotTable.status} = 'rejected')::int`,
+      })
+      .from(inspectionLotTable)
+      .where(
+        and(
+          eq(inspectionLotTable.workspaceId, input.workspaceId),
+          inArray(inspectionLotTable.status, ["accepted", "rejected"]),
+          gte(inspectionLotTable.decidedAt, new Date(since30)),
+          lotInView(input.hidden),
+        ),
+      ),
+  ]);
 
   const counts = (map: Map<string, number>) =>
     [...map.entries()].map(([key, count]) => ({ key, label: key, count }));
@@ -274,8 +302,8 @@ export async function qualityDashboard(input: {
       : null,
     ageing: counts(ageing),
     inspections: {
-      completed: inspections?.completed ?? 0,
-      failed: inspections?.failed ?? 0,
+      completed: (runs?.completed ?? 0) + (lots?.completed ?? 0),
+      failed: (runs?.failed ?? 0) + (lots?.failed ?? 0),
     },
     gauges: input.includeGauges
       ? (await listGauges(input.workspaceId, {}, now)).counts

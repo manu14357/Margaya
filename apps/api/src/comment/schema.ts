@@ -18,8 +18,14 @@ export const commentPageQuery = z.object({
 
 export const commentParam = z.object({ id: z.string() });
 
+// Checked trimmed, stored as written: Markdown means something by its spaces.
+const commentContent = z
+  .string()
+  .min(1)
+  .refine((content) => content.trim() !== "", "Write a comment first");
+
 export const createCommentBody = z.object({
-  content: z.string().min(1),
+  content: commentContent,
   // Both or neither: a name without a source would render as an unattributed
   // impersonation of a real account.
   externalUserName: z.string().max(120).optional().openapi({
@@ -46,6 +52,6 @@ export const createCommentBody = z.object({
 });
 
 export const updateCommentBody = z.object({
-  content: z.string().min(1),
+  content: commentContent,
   aiAssist: aiAssistInput,
 });

@@ -31,6 +31,7 @@ import {
   useIssueTypes,
   useQualitySettings,
 } from "@/hooks/queries/quality/use-quality";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { toast } from "@/lib/toast";
 import { GaugeTypesSettings } from "./gauge-types-settings";
 import { IssueTemplatesSettings } from "./issue-templates-settings";
@@ -59,6 +60,7 @@ function SettingsSkeleton() {
 /** The app's workspace settings and its NCR types (workspace admins). */
 export function SettingsTab({ workspaceId }: { workspaceId: string }) {
   const settings = useQualitySettings(workspaceId);
+  const { canReadGauges } = useWorkspacePermission();
   return (
     <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-4 pb-12 md:px-6 md:pt-6"
@@ -74,7 +76,7 @@ export function SettingsTab({ workspaceId }: { workspaceId: string }) {
       )}
       <IssueTypes workspaceId={workspaceId} />
       <IssueTemplatesSettings workspaceId={workspaceId} />
-      <GaugeTypesSettings workspaceId={workspaceId} />
+      {canReadGauges() && <GaugeTypesSettings workspaceId={workspaceId} />}
       <NotifyGroupsSection workspaceId={workspaceId} topic="calibration_due" />
     </div>
   );

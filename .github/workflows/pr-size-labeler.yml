@@ -1,7 +1,9 @@
 name: PR Size Labeler
 
+# GitHub blocks pull_request_target in public repositories, so this runs on
+# pull_request. A fork's token may not write, so its pull requests stay unlabelled.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -14,10 +16,11 @@ concurrency:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      # Only read trusted base-branch configuration, including for fork PRs.
+      # Only read trusted base-branch configuration.
       - name: Checkout size configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

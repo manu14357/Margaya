@@ -179,6 +179,22 @@ describe("required sign-in provider", () => {
   });
 });
 
+describe("password sign-in turned off", () => {
+  it("makes no password account nobody could sign in to", async () => {
+    await saved({
+      "oauth.github.clientId": "client-id",
+      "oauth.github.clientSecret": "client-secret",
+      "auth.emailSignIn": false,
+    });
+    const refused = await signUp("walkin@acme.test");
+    expect(refused.status).toBe(403);
+    expect(await refused.text()).toContain("Password sign-in is turned off");
+
+    await saved({ "auth.emailSignIn": true });
+    expect((await signUp("walkin@acme.test")).status).toBe(200);
+  });
+});
+
 describe("session lifetime", () => {
   it("sets how long new sessions last", async () => {
     await saved({ "auth.sessionLifetimeHours": 2 });

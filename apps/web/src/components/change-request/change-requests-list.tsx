@@ -3,8 +3,10 @@ import { FileDiff, Plus, Tags } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ExportCsvButton from "@/components/app-record/export-csv-button";
+import { PageActions } from "@/components/common/page-actions";
 import {
   EmptyState,
+  HeaderAction,
   ListRowLink,
   ListRows,
   ListToolbar,
@@ -152,7 +154,7 @@ export function ChangeRequestsList({
   ];
 
   const more: MoreAction[] = [];
-  if (mayManage && !itemId) {
+  if (mayManage) {
     more.push({
       id: "categories",
       label: t("changeRequests:categories.open"),
@@ -163,6 +165,18 @@ export function ChangeRequestsList({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {!itemId && (
+        <PageActions>
+          {mayCreate && (
+            <HeaderAction
+              icon={Plus}
+              label={t("changeRequests:list.new")}
+              onClick={() => setCreating(true)}
+            />
+          )}
+          <MoreActions actions={more} />
+        </PageActions>
+      )}
       <ListToolbar
         trailing={
           <>
@@ -171,7 +185,8 @@ export function ChangeRequestsList({
               recordType="change_request"
               query={query}
             />
-            {mayCreate && (
+            {/* On an item's page the bar holds the item's own actions. */}
+            {itemId && mayCreate && (
               <Button
                 size="sm"
                 className="h-7.5 text-xs sm:h-7.5 sm:text-xs"
@@ -181,7 +196,6 @@ export function ChangeRequestsList({
                 {t("changeRequests:list.new")}
               </Button>
             )}
-            <MoreActions actions={more} />
           </>
         }
       >

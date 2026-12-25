@@ -1,9 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db from "../../apps/api/src/database";
 import {
   approvalPolicyTable,
   auditLogTable,
+  exchangeRateTable,
   inventoryBalanceTable,
   inventoryDocumentLineTable,
   inventoryLocationTable,
@@ -206,7 +208,7 @@ async function withPolicy(s: Awaited<ReturnType<typeof scene>>) {
       .poll(async () => (await s.get(orderId)).status, { timeout: 20_000 })
       .not.toBe("in_approval");
   };
-  return { decide };
+  return { decide, approver };
 }
 
 const historyOf = (orderId: string) =>
@@ -422,7 +424,10 @@ describe("releasing", () => {
     const s = await scene();
     await withPolicy(s);
     const id = await s.draft(steel("250"));
-    await db.update(approvalPolicyTable).set({ approverUserIds: [s.owner.id] });
+    // A viewer can't decide on tasks, so nobody named is able to.
+    await db
+      .update(approvalPolicyTable)
+      .set({ approverUserIds: [s.viewer.id] });
     expect((await s.release(id)).status).toBe(409);
     expect((await s.get(id)).status).toBe("draft");
 
@@ -431,6 +436,78 @@ describe("releasing", () => {
     expect(res.status).toBe(422);
     expect(res.json.problems[0].code).toBe("approval_project_missing");
     expect((await s.get(id)).status).toBe("draft");
+  });
+});
+
+describe("one person who may approve", () => {
+  const steel = [{ description: "Steel", quantity: "1", unitPrice: "250" }];
+
+  it("approves alone, on record, only while the policy names nobody else", async () => {
+    const s = await scene();
+    const { approver } = await withPolicy(s);
+    const onlyMe = () =>
+      db.update(approvalPolicyTable).set({ approverUserIds: [s.owner.id] });
+    const decideMyself = async () => {
+      const [request] = await db
+        .select()
+        .from(taskApprovalRequestTable)
+        .where(eq(taskApprovalRequestTable.status, "pending"));
+      return s.request(
+        s.owner,
+        "POST",
+        `/task-approval/task/${request?.taskId}/decision`,
+        { requestId: request?.id, decision: "approved" },
+      );
+    };
+    await onlyMe();
+    const id = await s.draft(steel);
+    expect((await s.release(id)).json.outcome).toBe("in_approval");
+
+    // A second person got the right meanwhile: today's rule is back.
+    await db
+      .update(approvalPolicyTable)
+      .set({ approverUserIds: [s.owner.id, approver.id] });
+    const refused = await decideMyself();
+    expect(refused.status, refused.text).toBe(403);
+    expect(refused.text).toContain("Someone else can approve this now");
+    expect((await s.get(id)).status).toBe("in_approval");
+
+    // The policy is gone: nobody can say who may approve, so ask again.
+    const [policy] = await db.select().from(approvalPolicyTable);
+    await db.delete(approvalPolicyTable);
+    const gone = await decideMyself();
+    expect(gone.status, gone.text).toBe(403);
+    expect(gone.text).toContain("was changed or deleted");
+    if (!policy) throw new Error("no policy");
+    await db.insert(approvalPolicyTable).values(policy);
+    await db
+      .update(taskApprovalRequestTable)
+      .set({ policyId: policy.id })
+      .where(eq(taskApprovalRequestTable.status, "pending"));
+
+    await onlyMe();
+    const done = await decideMyself();
+    expect(done.status, done.text).toBe(200);
+    await expect
+      .poll(async () => (await s.get(id)).status, { timeout: 20_000 })
+      .toBe("released");
+    const actions = (await historyOf(id)).map((row) => row.action);
+    expect(actions).toContain("self_approved");
+    await settleAuditWrites();
+    const audit = await db
+      .select()
+      .from(auditLogTable)
+      .where(eq(auditLogTable.action, "approval_policy.self_approved"));
+    expect(audit).toHaveLength(1);
+    expect(audit[0]).toMatchObject({ targetId: id, actorUserId: s.owner.id });
+    // Asked next time, with a second person named, it is that person.
+    await db
+      .update(approvalPolicyTable)
+      .set({ approverUserIds: [s.owner.id, approver.id] });
+    const next = await s.draft(steel);
+    await s.release(next);
+    const { approval } = await s.get(next);
+    expect(approval.approvers).toHaveLength(1);
   });
 });
 
@@ -571,6 +648,40 @@ describe("receiving", () => {
     expect(await unitCost()).toBe(0.75);
     await s.takeBack(receipt.json.documentId);
     expect(await unitCost()).toBe(0.5);
+  });
+
+  it("takes a price in another currency at the day's exchange rate, and out again", async () => {
+    const s = await scene();
+    const unitCost = async () => {
+      const [cost] = await db.select().from(itemCostTable);
+      return cost ? [Number(cost.unitCost), cost.currency] : null;
+    };
+    const buy = async (extra: Json = {}) => {
+      const id = await s.released(
+        [{ itemId: s.itemId, quantity: "10", unitPrice: "6" }],
+        { currency: "EUR" },
+      );
+      const receipt = await s.receive(id, "10", extra);
+      expect(receipt.status, receipt.text).toBe(200);
+      return receipt.json.documentId as string;
+    };
+    // No rate yet: the cost is not known, and nothing is made up.
+    await buy();
+    expect(await unitCost()).toBeNull();
+    await db.insert(exchangeRateTable).values([
+      {
+        workspaceId: s.workspaceId,
+        currency: "EUR",
+        rate: "1.2",
+        validFrom: "2020-01-01",
+        createdBy: s.owner.id,
+      },
+    ]);
+    // 6.00 EUR a box of 12 is 0.50 EUR a piece.
+    const documentId = await buy();
+    expect(await unitCost()).toEqual([0.6, "USD"]);
+    await s.takeBack(documentId);
+    expect(await unitCost()).toBeNull();
   });
 
   it("never books more than ordered plus the tolerance", async () => {

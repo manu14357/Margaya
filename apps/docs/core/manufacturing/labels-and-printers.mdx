@@ -3,7 +3,7 @@ title: Labels and printers
 description: Design labels for items, batches, serial numbers, storage locations, handling units, shipments, work orders, operations, assets, gauges and tools, and send them straight to label printers on your network or download them as PDF
 ---
 
-Margaya prints labels for items, batches, serial numbers, storage locations, handling units, shipments, work orders, operations, assets, gauges and tools. Each kind of label has a standard layout, so **Print label** works before you set anything up. Design your own labels, add the label printers on your network, and Margaya sends labels straight to them. Without a printer, labels download as PDF files that you print yourself.
+Margaya prints labels for items, batches, serial numbers, storage locations, handling units, shipments, work orders, operations, assets, gauges and tools. Each kind of label has a standard layout to start your own design from. Design your labels, add the label printers on your network, and Margaya sends labels straight to them. Without a printer, labels download as PDF files that you print yourself.
 
 Everything is under **Settings** > **Workspace** > **Printing**, which is listed once a manufacturing app is on. It has four tabs: **PDF layouts** (see [Print records as PDF](/core/manufacturing/record-pdfs#change-how-pdfs-look)), **Labels**, **Printers** and **Print queue**.
 
@@ -13,8 +13,10 @@ Anyone in the workspace can see these tabs (`printing:read`), without the printe
 
 1. Open the record: an item, a batch or serial number, a storage location, a handling unit, a shipment, a work order, an asset, a gauge or a tool.
 2. Choose **Print label** from the record's menu. It appears once the workspace has a design for that kind of label or a printer; until then the menu offers the QR label instead.
-3. Choose the **Design**, the **Printer** and the number of **Copies**. The printer set up for the record's site and work center is picked for you. To print the label yourself, choose **Download PDF** as the printer.
+3. Choose the **Printer** and the number of **Copies**. When there is more than one design for this kind of label, choose the **Design** too. The printer set up for the record's site and work center is picked for you. To print the label yourself, choose **Download PDF** as the printer.
 4. Click **Print** (or **Download PDF**).
+
+<Screenshot src="printing/print-label" alt="The Print label dialog with the printer and the number of copies" caption="Print a label" />
 
 Anyone who can see the record can print its label. The label never shows costs or prices.
 
@@ -39,6 +41,8 @@ The traveler, packing slip, material issue and nonconformance report can carry a
 2. Choose what the label is for, give it a name and pick a **Label size**. The design starts from the standard layout for that kind.
 3. Click **Create and open**.
 
+<Screenshot src="printing/labels" alt="The Labels tab with two label designs, what they are for and their size" caption="Your label designs" />
+
 In the designer:
 
 - **Add to the label** adds **Text**, a **Field** (a value from the record, such as its number), a **Barcode** (Code 128), a **QR code**, a **DataMatrix**, a **Line** or a **Box**. A DataMatrix starts with the record's **GS1 data**; see [GS1 barcodes](#gs1-barcodes).
@@ -47,6 +51,8 @@ In the designer:
 - With the keyboard, <Kbd>Tab</Kbd> goes from element to element and selects it. Arrow keys move the selected element by 1 mm (5 mm with <Kbd>Shift</Kbd>), and <Kbd>Delete</Kbd> removes it.
 - **Preview** shows the label filled with sample values.
 - Tick **Default design for this kind** to print this design unless someone picks another one.
+
+<Screenshot src="printing/designer" alt="The label designer with a shelf label: a QR code, the item number, its name and a barcode, and the properties of the selected element on the right" caption="The label designer" />
 
 A label holds up to 60 elements. Each design prints the same way as a PDF and on a label printer.
 
@@ -82,6 +88,10 @@ Margaya sends labels in ZPL straight to network label printers, over a raw TCP c
 3. Choose its **Site** and **Work center**, and tick the **Labels it prints**. With none ticked, it prints every kind.
 4. Click **Test** on the printer to send a test label.
 
+<Screenshot src="printing/printers" alt="The Printers tab with three printers, their site, the labels they print and what they print by themselves, above the allowed addresses" caption="Printers and the addresses Margaya may send labels to" />
+
+<Screenshot src="printing/add-printer" alt="The Add a printer dialog with the name, address, port, resolution, site and work center" caption="Add a printer" />
+
 Under **Prints by itself**, tick what the printer prints without anyone asking:
 
 - **Batch and serial labels when a receipt is posted**
@@ -111,3 +121,34 @@ All routes are under `/api/printing/workspace/{workspaceId}`:
 - `GET` and `PUT /items/{itemId}/gtins` read and replace an item's GTINs.
 - `GET /jobs` lists the print jobs you sent (everyone's with `printing:manage`), and `POST /jobs/{jobId}/retry` sends a failed job again.
 - `GET /label-templates` and `/printers` read designs and printers. A printer's `host` and `port` are null without `printing:manage`, which `GET /settings` (the allow-list) also needs.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Print label isn't in the menu">
+
+It shows once there is a label design for that kind of record or a printer. Until then the menu has the QR label.
+
+</Accordion>
+<Accordion title="A printer says Address not allowed">
+
+Its address is not in the list under **Allowed printer addresses**. Add it there, then select **Test**.
+
+</Accordion>
+<Accordion title="A label failed with Could not reach the printer">
+
+Check that the printer is on and connected and that its address is right. Then select **Send again** in the **Print queue**.
+
+</Accordion>
+<Accordion title="The label comes out in the wrong size">
+
+Compare the **Label size** of the design with the roll in the printer, and **Resolution (dpi)** with the data sheet of the printer.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [QR codes and labels](/core/functional/qr-codes-and-labels): sheets of labels for tasks, assets and locations
+- [Print records as PDF](/core/manufacturing/record-pdfs)
+- [Counts and scanning](/core/manufacturing/inventory-counts-and-scanning)

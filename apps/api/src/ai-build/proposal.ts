@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import {
   type AiContextItem,
+  type AiScope,
   assertProjectInScope,
   projectDataTier,
   renderContext,
@@ -38,7 +39,7 @@ const BUILD_INSTRUCTIONS = `Your job: turn the user's request into a project pla
 Rules:
 - project: when the request builds into an existing project (described in the context), set project to null. Otherwise propose a short name, a 2-5 letter key (letters and digits only) and a one-paragraph description.
 - columns: only workflow columns the project needs beyond the ones it already has. A new project starts with To Do, In Progress, In Review and Done. Usually leave this empty.
-- labels: a few useful labels (at most 8), each with a color from the schema. Tasks list label names.
+- labels: a few useful labels (at most 8), each with a color from the schema. Tasks list label names; a label no task lists is not created, so put each one, above all those the person asked for, on the tasks it fits.
 - cycles: time-boxed sprints when the request asks for sprints, iterations or dates. Give each a short ref (c1, c2, ...), a name, and YYYY-MM-DD start and end dates that follow one another without overlapping, starting no earlier than today. Use null dates only when no timing is known.
 - modules: larger workstreams or features that group tasks. Give each a short ref (m1, m2, ...).
 - tasks: concrete, actionable tasks in a sensible order, each with a short title, a description of one to three sentences (what and why, plus acceptance criteria when useful), a priority, an estimate in story points (1, 2, 3, 5, 8 or 13; null if unclear), the cycleRef and moduleRef it belongs to (or null), and up to 6 sub-tasks for steps worth tracking. Keep to at most 40 tasks.
@@ -360,7 +361,15 @@ export function normalizeProposal(
     summary: text(root.summary, 2000),
     project,
     columns,
-    labels,
+    // Labels are made with the tasks that carry them: one on no task would
+    // stand in the review and never be created.
+    labels: labels.filter((label) =>
+      tasks.some((task) =>
+        task.labels.some(
+          (name) => name.toLowerCase() === label.name.toLowerCase(),
+        ),
+      ),
+    ),
     cycles,
     modules,
     tasks,
@@ -369,7 +378,8 @@ export function normalizeProposal(
 
 // --- Context: what the model may know about the target project. ---
 
-async function projectFacts(projectId: string, workspaceId: string) {
+async function projectFacts(projectId: string, scope: AiScope) {
+  const { workspaceId, can } = scope;
   const [[project], columns, labels, cycles, modules] = await Promise.all([
     db
       .select({
@@ -387,34 +397,46 @@ async function projectFacts(projectId: string, workspaceId: string) {
       .from(columnTable)
       .where(eq(columnTable.projectId, projectId))
       .orderBy(asc(columnTable.position)),
-    db
-      .selectDistinct({ name: labelTable.name })
-      .from(labelTable)
-      .where(
-        and(eq(labelTable.workspaceId, workspaceId), isNull(labelTable.taskId)),
-      )
-      .limit(40),
-    db
-      .select({
-        name: cycleTable.name,
-        startDate: cycleTable.startDate,
-        endDate: cycleTable.endDate,
-      })
-      .from(cycleTable)
-      .where(
-        and(eq(cycleTable.projectId, projectId), isNull(cycleTable.archivedAt)),
-      )
-      .limit(30),
-    db
-      .select({ name: moduleTable.name })
-      .from(moduleTable)
-      .where(
-        and(
-          eq(moduleTable.projectId, projectId),
-          isNull(moduleTable.archivedAt),
-        ),
-      )
-      .limit(30),
+    can.readLabels
+      ? db
+          .selectDistinct({ name: labelTable.name })
+          .from(labelTable)
+          .where(
+            and(
+              eq(labelTable.workspaceId, workspaceId),
+              isNull(labelTable.taskId),
+            ),
+          )
+          .limit(40)
+      : [],
+    scope.cycleProjectIds.has(projectId)
+      ? db
+          .select({
+            name: cycleTable.name,
+            startDate: cycleTable.startDate,
+            endDate: cycleTable.endDate,
+          })
+          .from(cycleTable)
+          .where(
+            and(
+              eq(cycleTable.projectId, projectId),
+              isNull(cycleTable.archivedAt),
+            ),
+          )
+          .limit(30)
+      : [],
+    scope.moduleProjectIds.has(projectId)
+      ? db
+          .select({ name: moduleTable.name })
+          .from(moduleTable)
+          .where(
+            and(
+              eq(moduleTable.projectId, projectId),
+              isNull(moduleTable.archivedAt),
+            ),
+          )
+          .limit(30)
+      : [],
   ]);
   return { project, columns, labels, cycles, modules };
 }
@@ -427,7 +449,7 @@ async function loadBuildProjectContext(
   scope: Awaited<ReturnType<typeof resolveAiScopeFor>>,
   projectId: string,
 ): Promise<{ item: AiContextItem; name: string }> {
-  const facts = await projectFacts(projectId, scope.workspaceId);
+  const facts = await projectFacts(projectId, scope);
   if (!facts.project) {
     throw new HTTPException(404, { message: "Project not found" });
   }

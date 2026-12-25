@@ -122,11 +122,20 @@ export function createRateLimiter({
   };
 }
 
+/** "45 seconds", "48 minutes" or "3 hours": rounded up, never too early. */
+export function waitText(seconds: number): string {
+  if (seconds < 120) return seconds === 1 ? "1 second" : `${seconds} seconds`;
+  const minutes = Math.ceil(seconds / 60);
+  return minutes < 120
+    ? `${minutes} minutes`
+    : `${Math.ceil(minutes / 60)} hours`;
+}
+
 /** The 429 the public routes answer, with Retry-After. */
 export function tooOftenError(decision: RateLimitDecision): HTTPException {
   return new HTTPException(429, {
     res: new Response(
-      `You're doing that too often. Try again in ${decision.retryAfter} seconds.`,
+      `You're doing that too often. Try again in ${waitText(decision.retryAfter)}.`,
       {
         status: 429,
         headers: {

@@ -865,8 +865,13 @@ const PRESETS_SECTION = {
  * Tabs and buttons that depend on permissions appear after the page goes quiet
  * when the machine is busy, so a shot that shows them waits for the last tab.
  */
+// A project with many tabs keeps the last ones under More.
 const waitForCapabilities = (page) =>
-  page.getByRole("tab", { name: "Analytics", exact: true }).first().waitFor();
+  page
+    .getByRole("tab", { name: "Analytics", exact: true })
+    .or(page.getByRole("button", { name: "More", exact: true }))
+    .first()
+    .waitFor();
 
 /** Answers the Time tab's requests here, so nobody's inbox hears about entries. */
 async function answerTimeReport(page, seed) {
@@ -981,7 +986,7 @@ export default [
   {
     name: "cycles/cycle-list",
     url: (seed) => `${web(seed)}/cycles`,
-    ready: "Burndown",
+    ready: "Burn-down",
     clip: content(670),
   },
   {
@@ -1221,6 +1226,27 @@ export default [
     url: (seed) =>
       `/dashboard/settings/projects/${seed.projects.mobile.id}/intake`,
     ready: "Forwarding address",
+    // The capture server may have no intake mailbox of its own.
+    before: (page) =>
+      page.route(
+        (url) => url.pathname.startsWith("/api/intake-email/project/"),
+        async (route) => {
+          if (route.request().method() !== "GET") return route.fallback();
+          const response = await route.fetch();
+          const answer = await response.json();
+          await route.fulfill({
+            response,
+            json: {
+              ...answer,
+              address: "intake+mobile-7qk2x9@studionorth.example",
+              instance: {
+                ...answer.instance,
+                address: "intake@studionorth.example",
+              },
+            },
+          });
+        },
+      ),
     // The address and the domain lists, down to the size limits; the
     // optional project mailbox below has its own paragraph in the docs.
     prepare: async (page) => {

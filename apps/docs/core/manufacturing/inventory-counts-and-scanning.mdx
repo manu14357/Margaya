@@ -9,6 +9,8 @@ This page covers two parts of [Inventory](/core/manufacturing/inventory): stock 
 
 A count compares what is on the shelf with what Margaya expects, and corrects the difference. Each count has a number, such as `CT-00001`.
 
+<Screenshot src="inventory/counts" alt="The Counts tab with counts that run and counts that are posted" caption="Stock counts" />
+
 ### Create a count
 
 You need **View stock** (`stock:read`) and **Count stock** (`stock:count`).
@@ -20,6 +22,15 @@ You need **View stock** (`stock:read`) and **Count stock** (`stock:count`).
 5. Select **Create count**, then **Start counting** when you are ready.
 
 Starting writes down what Margaya expects in each place. You don't have to stop work: goods can move while you count, and only the difference you found is corrected later. A place can be on one running count at a time, and a count holds up to 10,000 places.
+
+| Status of a count | What it means |
+| --- | --- |
+| **Draft** | The list is made; nobody counts yet |
+| **Counting** | People enter what they find |
+| **In review** | Counting is done, and somebody checks the differences |
+| **Waiting for approval** | An approver has to agree before the stock is corrected |
+| **Posted** | The stock now matches the count |
+| **Cancelled** | The count was stopped. The stock did not change |
 
 ### Enter results
 

@@ -286,6 +286,6 @@ describe("outbound ports", () => {
     vi.stubEnv("MARGAYA_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS", "");
     await expect(
       assertPublicDestination("http://127.0.0.1:8080/", "Webhook"),
-    ).rejects.toThrow("non-routable");
+    ).rejects.toThrow("private or local");
   });
 });

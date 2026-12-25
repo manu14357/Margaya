@@ -11,6 +11,7 @@ import {
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { AiIncompleteNote } from "@/components/ai/ai-incomplete-note";
 import AiMarkdown from "@/components/ai/ai-markdown";
 import { useAiLocale } from "@/components/editor/ai/use-editor-ai";
 import { Button } from "@/components/ui/button";
@@ -300,6 +301,7 @@ export function BriefCard({
             {t("ai:brief.writing")}
           </span>
         )}
+        <AiIncompleteNote show={stream.cutOff} />
         {meta && (
           <details className="mt-3 rounded-md border border-border bg-muted/30 px-2.5 py-2">
             <summary className="cursor-pointer text-muted-foreground text-xs">

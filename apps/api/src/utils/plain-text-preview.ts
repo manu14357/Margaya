@@ -4,8 +4,9 @@
 
 export const PREVIEW_MAX_LENGTH = 160;
 
+// A name may hold a bracket, so quoted values are skipped whole.
 const MENTION_TAG =
-  /<margaya-mention\b([^>]*)>(?:[\s\S]*?<\/margaya-mention>)?/gi;
+  /<margaya-mention\b((?:"[^"]*"|[^">])*)>(?:[\s\S]*?<\/margaya-mention>)?/gi;
 
 function attribute(attributes: string, name: string): string | null {
   const match = new RegExp(`\\b${name}="([^"]*)"`, "i").exec(attributes);

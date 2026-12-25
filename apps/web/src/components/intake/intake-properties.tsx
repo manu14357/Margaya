@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import useGetLabelsByTask from "@/hooks/queries/label/use-get-labels-by-task";
 import { useTaskAssignees } from "@/hooks/use-task-assignees";
-import { formatDateShort } from "@/lib/format";
+import { formatTaskDate } from "@/lib/format";
 import { getPriorityLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
@@ -120,7 +120,7 @@ export default function IntakeProperties({
               className={`font-semibold text-xs ${task.dueDate ? "" : "text-muted-foreground"}`}
             >
               {task.dueDate
-                ? formatDateShort(task.dueDate)
+                ? formatTaskDate(task.dueDate)
                 : t("tasks:properties.noDate")}
             </span>
           </Button>

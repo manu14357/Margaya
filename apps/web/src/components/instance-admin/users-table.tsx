@@ -41,6 +41,7 @@ import {
   instanceAdminKeys,
   useInstanceUsers,
 } from "@/hooks/queries/instance-admin/use-instance-admin";
+import { isFloorOperatorEmail } from "@/lib/floor-operator";
 import { formatRelativeTime } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
 import { toast } from "@/lib/toast";
@@ -171,7 +172,11 @@ export function UsersTable({ q, status }: UsersTableProps) {
                       {user.name}
                     </span>
                     <MiddleTruncate
-                      text={user.email}
+                      text={
+                        isFloorOperatorEmail(user.email)
+                          ? t("team:membersTable.floorOperator")
+                          : user.email
+                      }
                       className="text-muted-foreground text-xs"
                     />
                   </span>

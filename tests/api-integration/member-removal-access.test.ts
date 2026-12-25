@@ -219,6 +219,45 @@ describe("still in another workspace", () => {
     expect(session?.active).toBeNull();
   });
 
+  it("stops their timer here and leaves one in another workspace running", async () => {
+    const startTime = new Date(Date.now() - 90 * 60 * 1000);
+    const timer = async (project: string, start: Date) => {
+      const [task] = await db
+        .insert(schema.taskTable)
+        .values({ projectId: project, title: "Timed", status: "to-do" })
+        .returning();
+      const [entry] = await db
+        .insert(schema.timeEntryTable)
+        .values({
+          taskId: task?.id ?? "",
+          userId: person.user.id,
+          startTime: start,
+        })
+        .returning();
+      return entry?.id ?? "";
+    };
+    const here = await timer(projectId, startTime);
+    const there = await timer(otherProject, startTime);
+    const ended = async (id: string) =>
+      (
+        await db
+          .select({
+            endTime: schema.timeEntryTable.endTime,
+            duration: schema.timeEntryTable.duration,
+          })
+          .from(schema.timeEntryTable)
+          .where(eq(schema.timeEntryTable.id, id))
+      )[0];
+
+    await remove(workspaceId, person.user.id);
+
+    const stopped = await ended(here);
+    expect(stopped?.endTime).toBeInstanceOf(Date);
+    expect(stopped?.duration).toBeGreaterThanOrEqual(90 * 60);
+    expect(stopped?.duration).toBeLessThan(95 * 60);
+    expect((await ended(there))?.endTime).toBeNull();
+  });
+
   it("deletes a key limited to this workspace's projects", async () => {
     const limited = await createApiKey(person.user, {
       "margaya:access": ["full"],

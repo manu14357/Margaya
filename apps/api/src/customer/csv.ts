@@ -26,6 +26,7 @@ import {
 import { bad, cleanLine } from "../supplier/clean";
 import { identityKeys } from "../supplier/names";
 import type { CellValue } from "../task-export/encoders/cell";
+import { changedAfter } from "../utils/clock";
 import {
   type CustomerFields,
   type CustomerInput,
@@ -107,7 +108,7 @@ export const COLUMNS: readonly ImportColumn<Column>[] = [
   { key: "payment_terms", aliases: ["terms"] },
   { key: "payment_days", aliases: ["due_days"] },
   { key: "tax_id", aliases: ["vat", "vat_number", "tax_number", "gstin"] },
-  { key: "tax_percent", aliases: ["tax_rate", "vat_rate"] },
+  { key: "tax_percent", decimal: true, aliases: ["tax_rate", "vat_rate"] },
   { key: "external_ref", aliases: ["external_id", "external_reference"] },
   { key: "notes", aliases: ["comment", "comments"] },
   { key: "contact_name", aliases: ["contact", "contact_person"] },
@@ -484,12 +485,13 @@ async function commitRows(input: {
         : [],
     )
     .sort((a, b) => a.id.localeCompare(b.id));
+  const isChanged = await changedAfter(input.checkedAt);
   let updated = 0;
   let lastId = "";
   await db.transaction(async (tx) => {
     for (const { id, fields } of updates) {
       const customer = await lockCustomer(tx, workspaceId, id);
-      if (customer.updatedAt > input.checkedAt) {
+      if (isChanged(customer)) {
         throw new CodedError(
           "changed_since_check",
           { name: `${customer.number} ${customer.name}` },

@@ -132,6 +132,10 @@ function useShortcutCategories(): ShortcutCategory[] {
         title: t("navigation:keyboardShortcuts.categories.views"),
         shortcuts: [
           {
+            keys: [shortcuts.view.prefix, shortcuts.view.hints],
+            description: t("navigation:keyboardShortcuts.items.toggleHints"),
+          },
+          {
             keys: [shortcuts.view.prefix, shortcuts.view.board],
             description: t("navigation:keyboardShortcuts.items.boardView"),
           },
@@ -344,7 +348,7 @@ export function KeyboardShortcutsHelp() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="px-4 max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
-        <DialogHeader>
+        <DialogHeader className="px-0">
           <DialogTitle>{t("navigation:keyboardShortcuts.title")}</DialogTitle>
           <DialogDescription>
             {t("navigation:keyboardShortcuts.subtitle")}

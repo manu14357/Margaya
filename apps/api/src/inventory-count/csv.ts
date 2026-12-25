@@ -271,7 +271,12 @@ export const IMPORT_COLUMNS: readonly ImportColumn<Key>[] = [
     key: "lot",
     aliases: ["lot_number", "batch", "batch_number", "serial", "serial_number"],
   },
-  { key: "counted", aliases: ["quantity", "count"], required: true },
+  {
+    key: "counted",
+    decimal: true,
+    aliases: ["quantity", "count"],
+    required: true,
+  },
   { key: "note", aliases: ["notes", "comment"] },
 ];
 

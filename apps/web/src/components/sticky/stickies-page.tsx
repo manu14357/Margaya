@@ -128,6 +128,7 @@ export default function StickiesPage({
     <Button
       size="xs"
       className="gap-1"
+      data-tip="page.primary"
       onClick={handleAdd}
       disabled={isPending}
     >

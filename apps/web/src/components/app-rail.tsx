@@ -52,6 +52,8 @@ export function useRailDestinations(): ShellDestination[] {
   const {
     canReadAnalytics,
     canReadWhiteboards,
+    cannotReadProjects,
+    cannotReadTasks,
     isCheckingPermissions,
     isGuest,
   } = useWorkspacePermission();
@@ -88,6 +90,8 @@ export function useRailDestinations(): ShellDestination[] {
           item,
         );
       }
+      if (item === "projects") return !cannotReadProjects();
+      if (item === "my-work") return !cannotReadTasks();
       if (item === "analytics") return showAnalytics;
       if (item === "whiteboards") return showWhiteboards;
       if (isModuleDestination(item)) return modules.has(item);
@@ -282,7 +286,7 @@ export function AppRail() {
       <div
         ref={listRef}
         {...dragRegion}
-        className="rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden"
+        className="rail-scroll flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] *:shrink-0 [&::-webkit-scrollbar]:hidden"
       >
         {sections.map((section) => {
           const items = section.items.map((id) => (

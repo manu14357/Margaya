@@ -2,6 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { CalendarX, Plus, ShieldAlert } from "lucide-react";
 import { useDeferredValue, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import { PageActions } from "@/components/common/page-actions";
 import {
   type PurchaseItem,
   PurchaseItemPicker,
@@ -149,13 +151,21 @@ export function RisksTab({ workspaceId }: { workspaceId: string }) {
             />
           </>
         )}
-        {onNew && (
-          <Button size="xs" className="ms-auto gap-1" onClick={onNew}>
-            <Plus aria-hidden className="size-3" />
-            {newLabel}
-          </Button>
-        )}
       </ListToolbar>
+      {onNew && (
+        <PageActions>
+          <Button
+            size="xs"
+            className="gap-1"
+            aria-label={newLabel}
+            data-tip="page.primary"
+            onClick={onNew}
+          >
+            <Plus aria-hidden className="size-3" />
+            <TopBarLabel className="hidden sm:inline">{newLabel}</TopBarLabel>
+          </Button>
+        </PageActions>
+      )}
       {view === "risks" ? (
         <RiskList
           workspaceId={workspaceId}

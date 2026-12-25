@@ -79,6 +79,11 @@ export function useSpeechInput(input: {
   workspaceId: string | undefined;
   /** The instance transcribes (availability.features.speech). */
   server: boolean;
+  /**
+   * The workspace's policy leaves speech out (features.speechBlocked): no
+   * microphone at all, not the browser's own service instead.
+   */
+  blocked?: boolean;
   /** BCP 47, the UI's language. */
   lang: string;
   onText: (text: string) => void;
@@ -112,7 +117,7 @@ export function useSpeechInput(input: {
   autoStopRef.current = input.autoStop === true;
   const useServer = input.server && canRecord();
   const Recognizer = useServer ? null : recognitionConstructor();
-  const supported = useServer || Recognizer !== null;
+  const supported = !input.blocked && (useServer || Recognizer !== null);
 
   const stopMeter = useCallback(() => {
     const meter = meterRef.current;
@@ -304,10 +309,10 @@ export function useSpeechInput(input: {
       stop();
       return;
     }
-    if (state !== "idle") return;
+    if (state !== "idle" || !supported) return;
     if (useServer) void startServer();
     else startBrowser();
-  }, [state, stop, useServer, startServer, startBrowser]);
+  }, [state, stop, supported, useServer, startServer, startBrowser]);
 
   /** Stops without transcribing: the recording is thrown away. */
   const cancel = useCallback(() => {
@@ -322,12 +327,17 @@ export function useSpeechInput(input: {
     }
   }, []);
 
+  // Left out by the policy while it listens: what was heard is thrown away.
+  useEffect(() => {
+    if (input.blocked) cancel();
+  }, [input.blocked, cancel]);
+
   /** Starts listening (voice mode); does nothing unless idle. */
   const start = useCallback(() => {
-    if (state !== "idle") return;
+    if (state !== "idle" || !supported) return;
     if (useServer) void startServer();
     else startBrowser();
-  }, [state, useServer, startServer, startBrowser]);
+  }, [state, supported, useServer, startServer, startBrowser]);
 
   return { supported, state, startedAt, level, toggle, start, stop, cancel };
 }

@@ -22,6 +22,7 @@ import { workspaceToday } from "../utils/timezone";
 import {
   announce,
   assertUsableSupplier,
+  comparisonRate,
   loadQuoteLines,
   lockQuote,
   type QuoteLineWithPrices,
@@ -164,7 +165,9 @@ export async function createQuote(
       supplierId: supplier.id,
       contactId: await supplierContactId(tx, supplier.id, input.contactId),
       currency,
-      ...(input.exchangeRate ? { exchangeRate: input.exchangeRate } : {}),
+      ...(input.exchangeRate
+        ? { exchangeRate: input.exchangeRate }
+        : await comparisonRate(tx, workspaceId, currency)),
       supplierReference: text(input.supplierReference),
       validUntil: input.validUntil ?? null,
       shippingCost: currencyAmount(
@@ -220,7 +223,13 @@ export async function updateQuote(
     ...(patch.currency !== undefined ? { currency } : {}),
     ...(patch.exchangeRate !== undefined
       ? { exchangeRate: roundDecimal(patch.exchangeRate, 12) }
-      : {}),
+      : currency !== quote.currency
+        ? {
+            // The old currency's rate means nothing for the new one.
+            exchangeRate: "1",
+            ...(await comparisonRate(tx, input.workspaceId, currency)),
+          }
+        : {}),
     ...(patch.supplierReference !== undefined
       ? { supplierReference: text(patch.supplierReference) }
       : {}),

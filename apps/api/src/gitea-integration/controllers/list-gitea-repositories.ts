@@ -1,9 +1,8 @@
-import { HTTPException } from "hono/http-exception";
-import { normalizeGiteaBaseUrl } from "../../plugins/gitea/config";
 import {
   createGiteaClient,
   verifyGiteaToken,
 } from "../../plugins/gitea/utils/gitea-api";
+import { giteaBaseUrl, giteaRequestError } from "../request-error";
 
 type RepoRow = {
   id: number;
@@ -21,14 +20,12 @@ async function listGiteaRepositories({
   baseUrl: string;
   accessToken: string;
 }): Promise<{ repositories: RepoRow[] }> {
-  const normalized = normalizeGiteaBaseUrl(baseUrl);
+  const normalized = giteaBaseUrl(baseUrl);
 
   try {
     await verifyGiteaToken(normalized, accessToken);
-  } catch {
-    throw new HTTPException(401, {
-      message: "Invalid Gitea token or could not reach instance.",
-    });
+  } catch (error) {
+    throw giteaRequestError(error);
   }
 
   const client = createGiteaClient({

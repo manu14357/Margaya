@@ -13,6 +13,7 @@ import { openCommandPalette } from "./palette-store";
 
 type Handlers = Record<string, Record<string, () => void>>;
 const m = vi.hoisted(() => ({
+  pathname: "/dashboard/workspace/w1",
   navigate: vi.fn(),
   singleShortcuts: {} as Record<string, () => void>,
   modifierShortcuts: {} as Handlers,
@@ -25,6 +26,7 @@ const m = vi.hoisted(() => ({
   openBuild: vi.fn(),
   modules: new Set(["quality"]) as ReadonlySet<string>,
   canCreate: true,
+  noReads: false,
 }));
 
 vi.mock("../settings/use-settings-commands", () => ({
@@ -135,7 +137,7 @@ vi.mock("./entity-commands", async () => {
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => m.navigate,
-  useLocation: () => ({ pathname: "/dashboard/workspace/w1" }),
+  useLocation: () => ({ pathname: m.pathname }),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -173,6 +175,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canReadAnalytics: () => true,
     canCreateProjects: () => m.canCreate,
     canCreateTasks: () => m.canCreate,
+    cannotReadProjects: () => m.noReads,
+    cannotReadTasks: () => m.noReads,
     isCheckingPermissions: false,
   }),
 }));
@@ -215,27 +219,28 @@ vi.mock("@/hooks/queries/search/use-global-search", () => ({
   default: ({ q, type }: { q: string; type?: string }) => {
     m.searchQueries.push({ q, type });
     return {
-      data: q
-        ? {
-            results: [
-              {
-                id: "t2",
-                title: "Fix login redirect loop",
-                type: "task",
-                projectId: "p1",
-                projectSlug: "WEB",
-                taskNumber: 2,
-              },
-              {
-                id: "c9",
-                title: "Login sprint",
-                type: "cycle",
-                projectId: "p1",
-                projectName: "Website relaunch",
-              },
-            ],
-          }
-        : undefined,
+      data:
+        q && q !== "zzz"
+          ? {
+              results: [
+                {
+                  id: "t2",
+                  title: "Fix login redirect loop",
+                  type: "task",
+                  projectId: "p1",
+                  projectSlug: "WEB",
+                  taskNumber: 2,
+                },
+                {
+                  id: "c9",
+                  title: "Login sprint",
+                  type: "cycle",
+                  projectId: "p1",
+                  projectName: "Website relaunch",
+                },
+              ],
+            }
+          : undefined,
     };
   },
 }));
@@ -261,7 +266,9 @@ afterEach(() => {
   cleanup();
   m.navigate.mockClear();
   m.searchQueries = [];
+  m.pathname = "/dashboard/workspace/w1";
   m.canCreate = true;
+  m.noReads = false;
   useOpenTaskStore.setState({ taskId: null, title: null, commands: [] });
 });
 
@@ -459,6 +466,21 @@ describe("CommandPalette", () => {
     expect(screen.queryByRole("option", { name: "Members" })).toBeNull();
   });
 
+  it("offers no list a role can't read", () => {
+    const listed = (name: RegExp) => screen.queryByRole("option", { name });
+    render(<CommandPalette />);
+    openPalette();
+    typeQuery("/all");
+    expect(listed(/navigation:sidebar.allTasks/)).toBeTruthy();
+    cleanup();
+
+    m.noReads = true;
+    render(<CommandPalette />);
+    openPalette();
+    typeQuery("/all");
+    expect(listed(/navigation:sidebar.allTasks/)).toBeNull();
+  });
+
   it("offers no create commands to people who may not create", () => {
     m.canCreate = false;
     render(<CommandPalette />);
@@ -498,6 +520,21 @@ describe("CommandPalette", () => {
       screen.getByRole("option", { name: /Ravi Iyer/ }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: /Ana Ruiz/ })).toBeNull();
+  });
+
+  it("offers the whole workspace when the project has no match", () => {
+    m.pathname = "/dashboard/workspace/w1/project/p1/board";
+    render(<CommandPalette />);
+    openPalette();
+    typeQuery("#zzz");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "navigation:commandPalette.searchWorkspace",
+      }),
+    );
+    expect(
+      screen.getByText("navigation:commandPalette.empty"),
+    ).toBeInTheDocument();
   });
 
   it("searches tasks only with the # prefix and opens one", () => {

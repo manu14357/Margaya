@@ -134,6 +134,24 @@ describe("planSettingsPatch", () => {
     ).toMatchObject({ ok: false, status: 409 });
   });
 
+  it("tells apart requiring a dead provider and switching off a required one", () => {
+    expect(plan({ "auth.requiredProvider": "google" })).toMatchObject({
+      ok: false,
+      message: "Set up and turn on this sign-in provider before requiring it",
+    });
+    const rows = [
+      row("oauth.google.clientId", "id"),
+      row("oauth.google.clientSecret", "secret"),
+      row("auth.requiredProvider", "google"),
+    ];
+    expect(plan({ "oauth.google.enabled": false }, {}, rows)).toMatchObject({
+      ok: false,
+      status: 409,
+      message:
+        "Everyone has to sign in with this provider. Stop requiring it before you turn it off or remove its keys",
+    });
+  });
+
   it("lets an instance already at zero methods save other keys", () => {
     expect(
       plan({ "general.instanceName": "Acme" }, { DISABLE_LOGIN_FORM: "true" }),

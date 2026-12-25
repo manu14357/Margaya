@@ -7,6 +7,7 @@ import {
 } from "./allow-list";
 import { embeddingRoute } from "./embedding-endpoint";
 import { type AiInstanceConfig, hasLocalEndpoint } from "./instance-config";
+import { priceOf } from "./pricing";
 import {
   type AiDestination,
   allowedTarget,
@@ -28,7 +29,7 @@ import type { WorkspaceAiPolicy } from "./workspace-settings";
 // same functions the gateway routes with, so the page cannot drift from
 // what is enforced.
 
-export type ModelUse = ModelTier | "local" | "embeddings";
+export type ModelUse = ModelTier | "local" | "embeddings" | "speech";
 
 export type PolicyProvider = {
   id: string;
@@ -43,6 +44,8 @@ export type PolicyModel = {
   provider: AllowListProvider | null;
   uses: ModelUse[];
   allowed: boolean;
+  /** Its cost is known; otherwise it counts as $0 and no budget stops it. */
+  priced: boolean;
 };
 
 export type PolicyRoute = {
@@ -80,6 +83,7 @@ function offeredDestinations(input: {
   workspace: WorkspaceAiPolicy;
   workspaceApiKey: string | null;
   embeddings: AiDestination | null;
+  speech: AiDestination | null;
 }): Offered[] {
   const { instance, workspace } = input;
   // Without the workspace's own narrowing: what it could allow.
@@ -121,6 +125,10 @@ function offeredDestinations(input: {
   if (input.embeddings) {
     offered.push({ destination: input.embeddings, use: "embeddings" });
   }
+  // Under "Local only" a cloud speech service is no choice to offer.
+  if (input.speech && (input.speech.kind === "local" || !instance.localOnly)) {
+    offered.push({ destination: input.speech, use: "speech" });
+  }
   return offered;
 }
 
@@ -130,6 +138,8 @@ export function aiPolicyView(input: {
   workspaceApiKey: string | null;
   /** resolveEmbeddingDestination(instance). */
   embeddings: AiDestination | null;
+  /** resolveSpeechDestination(instance). */
+  speech: AiDestination | null;
 }): AiPolicyView {
   const { instance, workspace } = input;
   const offered = offeredDestinations(input);
@@ -153,6 +163,7 @@ export function aiPolicyView(input: {
         provider,
         uses: [use],
         allowed: modelAllowed(workspace, destination.model),
+        priced: priceOf(destination.model) !== null,
       });
     }
   }
@@ -165,7 +176,13 @@ export function aiPolicyView(input: {
   }
   for (const model of workspace.allowedModels ?? []) {
     if (!models.has(model)) {
-      models.set(model, { model, provider: null, uses: [], allowed: true });
+      models.set(model, {
+        model,
+        provider: null,
+        uses: [],
+        allowed: true,
+        priced: priceOf(model) !== null,
+      });
     }
   }
 

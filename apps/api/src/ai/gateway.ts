@@ -167,6 +167,17 @@ function acquireStreamSlot(userId: string | null): () => void {
   };
 }
 
+/**
+ * How many more calls this person could start now, for work that can be
+ * split: it may take several only while one stays free for them.
+ */
+export function freeAiSlots(userId: string): number {
+  const limit = envInt("MARGAYA_AI_USER_CONCURRENCY", 2);
+  return limit === 0
+    ? Number.POSITIVE_INFINITY
+    : Math.max(0, limit - (activeStreams.get(userId) ?? 0));
+}
+
 async function consumeRate(workspaceId: string, userId: string | null) {
   const checks: [typeof workspaceLimiter, string | null][] = [
     [workspaceLimiter, workspaceId],

@@ -16,6 +16,8 @@ Only workspace **Owners** can make and download backups, signed in themselves: A
 
 The backup is made in the background. It shows in the **Backups** list once it is ready; download it from the row's menu before it expires. Backups expire like exports do, after the instance's export retention time (7 days by default).
 
+<Screenshot src="settings/backups" alt="The Backups page with Back up now, a finished backup with its size, and Restore a backup below" caption="Backups, and the place to restore one" />
+
 <Warning>A backup holds all of your workspace's data, including member names and email addresses. Keep it somewhere safe.</Warning>
 
 ### What is never in a backup
@@ -34,6 +36,8 @@ The backup is made in the background. It shows in the **Backups** list once it i
 4. Give the new workspace a name (the backup's name by default) and select **Restore into new workspace**, then confirm.
 5. When the restore finishes, select **Open the new workspace**.
 
+<Screenshot src="settings/restore-check" alt="The check of a backup file: the workspace, the day it was backed up, how many records and files it holds, who joins, and the field for the name of the new workspace" caption="The check writes nothing. Restore when it looks right." />
+
 You become the owner of the new workspace. What a restore does:
 
 - **Every record gets a new id.** Links between records, mentions and links inside pages and comments are pointed at the new records.
@@ -51,3 +55,9 @@ A backup made by a newer version of Margaya is refused: update this server first
 - One restore at a time per person, and one per server. Uploads are limited to **2 GB** by default; self-hosted instances change this with `WORKSPACE_RESTORE_MAX_MB`.
 - A restore needs the right to create workspaces: on servers where only instance admins may create workspaces, only they can restore.
 - Restore history keeps your checks and restores for 30 days.
+
+## Next
+
+- [Export a whole workspace](/core/functional/export-workspace): readable files instead of a backup
+- [Back up the server](/core/installation/backup-and-restore)
+- [Trash and restore](/core/functional/trash-and-restore)

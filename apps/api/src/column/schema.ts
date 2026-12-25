@@ -1,6 +1,8 @@
 import { z } from "../openapi";
 import { COLUMN_GROUPS, CREATABLE_COLUMN_GROUPS } from "./groups";
 
+export const MAX_COLUMN_NAME = 255;
+
 export const projectIdParam = z.object({ projectId: z.string() });
 
 export const columnParam = z.object({ id: z.string() });
@@ -28,8 +30,10 @@ const isFinalInput = z.boolean().optional().openapi({
     "Legacy shortcut for the group. It must agree with group when both are sent.",
 });
 
+const columnName = z.string().trim().min(1).max(MAX_COLUMN_NAME);
+
 export const createColumnBody = z.object({
-  name: z.string(),
+  name: columnName,
   icon: z.string().optional(),
   color: z.string().optional(),
   group: columnGroupInput,
@@ -37,7 +41,7 @@ export const createColumnBody = z.object({
 });
 
 export const updateColumnBody = z.object({
-  name: z.string().optional(),
+  name: columnName.optional(),
   icon: z.string().nullable().optional(),
   color: z.string().nullable().optional(),
   group: columnGroupInput,

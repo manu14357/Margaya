@@ -1,6 +1,6 @@
 import type { AiStreamHandlers, AiStreamMeta } from "@margaya/libs";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AI_ERROR_CODES, type AiErrorCode } from "@/lib/ai/format";
+import { AI_ERROR_CODES, type AiErrorCode, aiErrorKey } from "@/lib/ai/format";
 
 export type AiTextStreamStatus = "idle" | "streaming" | "done" | "error";
 
@@ -19,6 +19,8 @@ export function useAiTextStream() {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   /** The answering provider and model, for feedback and labels. */
   const [meta, setMeta] = useState<AiStreamMeta | null>(null);
+  /** The answer ran out of room or its connection dropped: no end. */
+  const [cutOff, setCutOff] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
 
   const stop = useCallback(() => {
@@ -34,7 +36,18 @@ export function useAiTextStream() {
     setText("");
     setErrorKey(null);
     setMeta(null);
+    setCutOff(false);
   }, []);
+
+  /** Ends with an error that needed no request, such as a text too long. */
+  const fail = useCallback(
+    (key: string) => {
+      reset();
+      setErrorKey(key);
+      setStatus("error");
+    },
+    [reset],
+  );
 
   const start = useCallback(async (run: Runner) => {
     controllerRef.current?.abort();
@@ -44,8 +57,11 @@ export function useAiTextStream() {
     setText("");
     setErrorKey(null);
     setMeta(null);
+    setCutOff(false);
     const current = () => controllerRef.current === controller;
     let failed = false;
+    let finished = false;
+    let received = false;
     try {
       await run({
         signal: controller.signal,
@@ -53,7 +69,12 @@ export function useAiTextStream() {
           if (current()) setMeta(next);
         },
         onDelta: (delta) => {
+          received ||= delta.trim() !== "";
           if (current()) setText((previous) => previous + delta);
+        },
+        onDone: (done) => {
+          finished = true;
+          if (current()) setCutOff(done.stop === "max_tokens");
         },
         onError: (error) => {
           if (!current()) return;
@@ -67,10 +88,18 @@ export function useAiTextStream() {
           setStatus("error");
         },
       });
-      if (current() && !failed) setStatus("done");
-    } catch {
+      if (!current() || failed) return;
+      if (!finished && !received) {
+        setErrorKey("ai:errors.AI_PROVIDER_ERROR");
+        setStatus("error");
+        return;
+      }
+      // A connection that ends without "done" left half an answer.
+      if (!finished) setCutOff(true);
+      setStatus("done");
+    } catch (error) {
       if (!current() || controller.signal.aborted) return;
-      setErrorKey("ai:errors.unknown");
+      setErrorKey(aiErrorKey(error));
       setStatus("error");
     } finally {
       if (current()) controllerRef.current = null;
@@ -79,5 +108,16 @@ export function useAiTextStream() {
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
-  return { status, text, setText, errorKey, meta, start, stop, reset };
+  return {
+    status,
+    text,
+    setText,
+    errorKey,
+    meta,
+    cutOff,
+    start,
+    stop,
+    reset,
+    fail,
+  };
 }

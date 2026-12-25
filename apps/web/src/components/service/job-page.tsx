@@ -377,6 +377,7 @@ function JobView({
             replace: true,
           })
         }
+        propertiesOpen
         properties={<JobProperties workspaceId={workspaceId} job={job} />}
       >
         {view === "job" && (

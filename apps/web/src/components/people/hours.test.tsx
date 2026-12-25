@@ -53,6 +53,8 @@ const m = vi.hoisted(() => ({
   readsAll: false,
   approves: false,
   onDevice: false,
+  running: [] as { id: string }[],
+  endShift: vi.fn(),
   saved: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
@@ -105,11 +107,22 @@ vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => {
   const useAuth = () => ({ user: { id: "mia", name: "Mia" } });
   return { useAuth, default: useAuth };
 });
+vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
+  useWorkspaceApps: () => ({ isEnabled: () => true }),
+}));
+vi.mock("@/hooks/queries/production/use-floor", () => ({
+  useMyWork: () => ({ data: { running: m.running } }),
+}));
+vi.mock("@/hooks/mutations/production/use-floor-mutations", () => ({
+  useEndShift: () => ({ mutate: m.endShift, isPending: false }),
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canReadPeople: () => true,
     canReadAttendance: () => m.readsAll,
     canApproveTimeWeeks: () => m.approves,
+    canUpdatePeople: () => true,
+    canReportWorkOrders: () => true,
     isCheckingPermissions: false,
   }),
 }));
@@ -264,7 +277,12 @@ beforeEach(() => {
     for (const mock of Object.values(group)) mock.mockReset();
   }
   vi.clearAllMocks();
-  Object.assign(m, { readsAll: false, approves: false, onDevice: false });
+  Object.assign(m, {
+    readsAll: false,
+    approves: false,
+    onDevice: false,
+    running: [],
+  });
   m.attendance.getClock.mockResolvedValue(clock());
   m.attendance.getAttendanceNow.mockResolvedValue({
     serverNow: "2026-03-03T14:30:00.000Z",
@@ -369,6 +387,21 @@ describe("the clock", () => {
     page();
     expect(await screen.findByText("people:clock.off.title")).toBeTruthy();
     expect(screen.queryByText("people:clock.clockIn")).toBeNull();
+    // The device has no settings page; an admin elsewhere gets the way there.
+    expect(screen.queryByText("people:clock.off.action")).toBeNull();
+    cleanup();
+    m.onDevice = false;
+    page();
+    expect(await screen.findByText("people:clock.off.action")).toBeTruthy();
+  });
+
+  it("offers to stop work timers that run on after clocking out", async () => {
+    m.running = [{ id: "op" }];
+    m.endShift.mockImplementation((_text, { onSuccess }) => onSuccess());
+    page();
+    fireEvent.click(await button("people:clock.timers.stop"));
+    expect(m.endShift).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("people:clock.timers.stop")).toBeNull();
   });
 
   it("finds the end of a shift after midnight", () => {

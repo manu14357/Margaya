@@ -32,6 +32,7 @@ export default function WorkspaceViewTabs({
     <nav
       aria-label={t("views:nav.title")}
       className="flex h-9 shrink-0 items-center gap-1 overflow-x-auto border-border/80 border-b bg-card px-2"
+      data-tip="views.tabs"
     >
       <Tabs value={activeKey}>
         <TabsList variant="underline" className="h-9 gap-1 py-0">

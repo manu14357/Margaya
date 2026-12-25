@@ -36,6 +36,19 @@ describe("plan anchors", () => {
     expect(initialAnchor(rule, "2026-12-07", "2026-12-08")).toBe("2026-12-08");
   });
 
+  it("moves a start date to the first weekday the plan is for", () => {
+    const rule = {
+      frequency: "weekly" as const,
+      interval: 1,
+      weekdays: [2, 5],
+      skipNonWorkingDays: false,
+    };
+    // Thursday to Friday, Saturday to Tuesday; a Tuesday stays.
+    expect(initialAnchor(rule, "2026-12-07", "2026-12-24")).toBe("2026-12-25");
+    expect(initialAnchor(rule, "2026-12-07", "2026-12-26")).toBe("2026-12-29");
+    expect(initialAnchor(rule, "2026-12-07", "2026-12-29")).toBe("2026-12-29");
+  });
+
   it("quarterly is every three months", () => {
     const rule = {
       frequency: "quarterly" as const,
@@ -72,6 +85,23 @@ describe("due occurrences", () => {
         allDays,
       ).days,
     ).toEqual([]);
+  });
+
+  it("comes back to the 31st after a short month", () => {
+    const monthly = plan({
+      frequency: "monthly",
+      anchorDate: "2027-01-31",
+      nextDueDate: "2027-01-31",
+    });
+    expect(dueOccurrences(monthly, "2027-05-31", allDays).days).toEqual([
+      "2027-01-31",
+      "2027-02-28",
+      "2027-03-31",
+      "2027-04-30",
+      "2027-05-31",
+    ]);
+    const quarterly = { ...monthly, frequency: "quarterly" as const };
+    expect(landingAfter(quarterly, "2027-04-30", allDays)).toBe("2027-07-31");
   });
 
   it("respects the per-run limit", () => {

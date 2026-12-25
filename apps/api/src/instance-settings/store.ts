@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import db from "../database";
 import { instanceSettingTable, userTable } from "../database/schema";
 import { type SettingValue, settingDefinition } from "./catalog";
@@ -12,7 +12,9 @@ export async function loadSettingRows(): Promise<StoredSetting[]> {
   const rows = await db
     .select({
       key: instanceSettingTable.key,
-      value: instanceSettingTable.value,
+      // Read as text and parsed once below: the driver parses a JSON string's
+      // content again, so a saved "2026" would come back as a number.
+      value: sql<string | null>`${instanceSettingTable.value}::text`,
       secret: instanceSettingTable.secret,
       updatedAt: instanceSettingTable.updatedAt,
       updatedById: instanceSettingTable.updatedBy,
@@ -29,7 +31,10 @@ export async function loadSettingRows(): Promise<StoredSetting[]> {
     if (row.secret === null) {
       return {
         key: row.key,
-        value: row.value ?? null,
+        value:
+          row.value === null
+            ? null
+            : (JSON.parse(row.value) as SettingValue | null),
         unreadable: false,
         updatedAt: row.updatedAt,
         updatedBy,

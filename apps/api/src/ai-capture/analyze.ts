@@ -227,7 +227,7 @@ export async function analyzeCapture(
   const source = body.source;
   const wantsOwners = source === "transcript";
   const [labelRows, peopleRows, locale] = await Promise.all([
-    workspaceLabels(workspaceId),
+    workspaceLabels(scope),
     wantsOwners
       ? assignablePeople(workspaceId, projectId, new Set())
       : Promise.resolve([]),

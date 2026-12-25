@@ -30,6 +30,7 @@ import {
   qualityIssueTable,
   type SupplierReturnStatus,
   siteTable,
+  supplierBillTable,
   supplierCarTable,
   supplierReturnLineTable,
   supplierReturnTable,
@@ -45,6 +46,7 @@ import { createPurchaseOrder } from "../purchase-order/create";
 import { publishPurchasingChange } from "../purchasing/platform";
 import { recordEvent } from "../record-event";
 import { escapeLikePattern } from "../search/like-pattern";
+import { assertQuantityFitsItem } from "../unit/service";
 import {
   type PostingContext,
   type Transaction,
@@ -364,9 +366,10 @@ async function itemLabels(
       name: itemTable.name,
       tracking: itemTable.tracking,
       unitCode: unitTable.code,
+      unitDecimals: unitTable.decimals,
     })
     .from(itemTable)
-    .leftJoin(unitTable, eq(unitTable.id, itemTable.unitId))
+    .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
     .where(
       and(
         eq(itemTable.workspaceId, workspaceId),
@@ -469,6 +472,10 @@ async function prepareLines(
         });
       }
       const item = items.get(receipt.itemId);
+      // All that is left may go back, also a part piece received long ago.
+      if (item && compareDecimal(quantity, left) !== 0) {
+        assertQuantityFitsItem(quantity, item);
+      }
       return {
         receiptLineId: receipt.id,
         purchaseOrderLineId: receipt.purchaseOrderLineId,
@@ -494,6 +501,7 @@ async function prepareLines(
         `${item.number}: batch and serial items go back from a receipt line`,
       );
     }
+    assertQuantityFitsItem(quantity, item);
     return {
       receiptLineId: null,
       purchaseOrderLineId: null,
@@ -1070,6 +1078,23 @@ registerDocumentSource(SUPPLIER_RETURN_RECORD_TYPE, {
     if (!whole) {
       throw conflict(
         "This shipment sends a supplier return: void the whole shipment instead of correcting a line",
+      );
+    }
+    // A credit for it would go on taking off what is owed for goods that
+    // are back in stock.
+    const [credit] = await tx
+      .select({ number: supplierBillTable.number })
+      .from(supplierBillTable)
+      .where(
+        and(
+          eq(supplierBillTable.supplierReturnId, row.id),
+          ne(supplierBillTable.status, "void"),
+        ),
+      )
+      .limit(1);
+    if (credit) {
+      throw conflict(
+        `${credit.number} credits this return. Void the credit first.`,
       );
     }
     const [saved] = await tx

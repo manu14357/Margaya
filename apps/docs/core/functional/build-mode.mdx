@@ -16,7 +16,9 @@ Switch the chat from **Ask** to **Build** and describe the work, for example:
 - "Plan WEB-14 and WEB-15 in Sprint 4 and comment that they slipped."
 - "@Atlas triage WEB-21." This hands the task to an agent; see [AI Agents](/core/functional/ai-agents).
 
-Mention tasks, pages, projects, cycles, modules, people or agents with `@` to point the AI at them. In a project, new things go into that project unless you name another one.
+Mention tasks, pages, projects, cycles, modules, people or agents with `@` to point the AI at them. What you have open goes along by itself, as a chip you can remove. In a project, new things go into that project unless you name another one.
+
+You can also name a task by its title or part of it ("move the login error to Done"): the AI looks for matching tasks you can see, and asks when several could be meant. In a project, or when you name one, it also gets that project's latest 60 tasks, so requests such as "assign the unassigned tasks to Nina" work.
 
 Tasks you name by key in the request, such as "add a description to WEB-18", are read in full first, like tasks you add with `@`. Keys from earlier messages count only when the request names none, so "also make it high priority" still means the task you were talking about.
 
@@ -53,6 +55,8 @@ The answer is a short summary and one card per change:
 | Delete task | Moves a task to the trash. |
 | Run agent | Starts an agent on a task and shows its progress in the chat. |
 
+<Screenshot src="ai/build-mode" alt="The chat in Build mode with a card for each proposed change: two new tasks, a change of status and a comment, above the Cancel and Confirm buttons" caption="Nothing changes until you choose Confirm" />
+
 A plan holds at most 50 changes. Changes can build on each other: a task can go into a project, cycle or module that an earlier card creates.
 
 Before you confirm, you can:
@@ -85,6 +89,8 @@ If one change fails, the others still run, and the changes that depended on it a
 
 Undo puts things back the way they were: it removes what was created (or archives it when you may not delete it; pages are archived), restores old titles, dates, statuses and assignees, takes tasks back out of a cycle or module, and restores a deleted task from the trash. Only the person who made a change can undo it from the chat.
 
+The cards are kept for the browser tab you are in: after a reload you can still confirm a plan or undo a change. Opening another conversation, closing the tab or signing out forgets them.
+
 ## Autopilot
 
 Workspace admins can turn on **Allow Autopilot** in the workspace's AI settings, under **Ask AI chat**. With Autopilot on, a plan is applied right away instead of waiting for **Confirm**, and each change still has its link and **Undo**.
@@ -110,3 +116,9 @@ Build mode works in the chat on anything in the workspace: it creates, edits, as
 | `POST /api/ai/chat/undo` | Reverts one applied action with its undo token. |
 
 `POST /api/ai/chat/plan` returns one JSON body by default. Send `Accept: text/event-stream` to get Server-Sent Events instead: `context` (the fact counts, the items read in full with titles and links, the number of memory notes and earlier turns), `reasoning` while the model thinks (with text only when the instance shows reasoning), then `done` with the plan, including `reasoningMs`, or `error` with a `code` and `message`.
+
+## Next
+
+- [Ask AI](/core/functional/ask-ai)
+- [Build with AI](/core/functional/build-with-ai)
+- [AI agents](/core/functional/ai-agents)

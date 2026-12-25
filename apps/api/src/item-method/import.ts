@@ -47,10 +47,15 @@ export const BOM_COLUMNS = [
     required: true,
   },
   { key: "revision", aliases: ["rev"] },
-  { key: "quantity", aliases: ["qty", "quantity_per"], required: true },
+  {
+    key: "quantity",
+    decimal: true,
+    aliases: ["qty", "quantity_per"],
+    required: true,
+  },
   { key: "unit", aliases: ["uom"] },
-  { key: "conversion_factor", aliases: ["factor"] },
-  { key: "scrap_percent", aliases: ["scrap", "loss_percent"] },
+  { key: "conversion_factor", decimal: true, aliases: ["factor"] },
+  { key: "scrap_percent", decimal: true, aliases: ["scrap", "loss_percent"] },
   { key: "operation", aliases: ["used_at", "operation_name"] },
   { key: "note", aliases: ["notes"] },
 ] as const satisfies readonly ImportColumn<string>[];
@@ -59,8 +64,12 @@ export const ROUTING_COLUMNS = [
   { key: "name", aliases: ["operation", "operation_name"], required: true },
   { key: "type" },
   { key: "work_center", aliases: ["workcenter", "machine"] },
-  { key: "setup_minutes", aliases: ["setup"] },
-  { key: "run_minutes", aliases: ["run", "run_minutes_per_unit"] },
+  { key: "setup_minutes", decimal: true, aliases: ["setup"] },
+  {
+    key: "run_minutes",
+    decimal: true,
+    aliases: ["run", "run_minutes_per_unit"],
+  },
   { key: "instruction", aliases: ["instructions", "description"] },
 ] as const satisfies readonly ImportColumn<string>[];
 
@@ -191,7 +200,9 @@ function bomDefinition(
       const number = cells.component.trim();
       const revision = cells.revision?.trim() ?? "";
       const found = context.items.get(`${lower(number)}|${lower(revision)}`);
-      if (!found) {
+      if (!number) {
+        problems.push(cellProblem("component", "required"));
+      } else if (!found) {
         problems.push(
           revision && context.items.has(`${lower(number)}|`)
             ? cellProblem("revision", "revision_unknown", { number, revision })

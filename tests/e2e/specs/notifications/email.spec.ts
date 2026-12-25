@@ -213,7 +213,7 @@ test.describe("notification emails", () => {
       subject: "Task assigned to you",
       since,
     });
-    expect(message.Subject).toBe("Task assigned to you");
+    expect(message.Subject).toBe(`Task assigned to you: ${task.title}`);
     expect(message.To.map((to) => to.Address)).toEqual([member.email]);
     expect(message.From.Address).toBe(SENDER);
     expect(message.Text).toContain(`You were assigned to ${task.title}.`);
@@ -254,7 +254,7 @@ test.describe("notification emails", () => {
       since,
     });
     expect(status.Text).toContain(
-      `${task.title} moved from to-do to in-progress.`,
+      `${task.title} moved from To Do to In Progress.`,
     );
     expect(extractLinks(status)).toContain(taskUrl(task.id));
 

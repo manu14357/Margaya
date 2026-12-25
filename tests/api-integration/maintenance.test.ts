@@ -896,6 +896,42 @@ describe("KPIs and scoreboard", () => {
     expect(JSON.stringify(board)).toContain(wc.id);
   });
 
+  it("takes no order without a title, and no repair that lies ahead", async () => {
+    const s = await scene();
+    const wc = await s.addWorkCenter("Press 1");
+    const blank = await s.raise({ title: "   " });
+    expect([blank.status, await blank.text()]).toEqual([
+      400,
+      "title: Say what is wrong or what to do",
+    ]);
+    const order = await (
+      await s.raise({ title: " Belt slips ", workCenterId: wc.id })
+    ).json();
+    expect(order.task.title).toBe("Belt slips");
+    const at = (hours: number) =>
+      new Date(Date.now() + hours * 3_600_000).toISOString();
+    for (const body of [
+      { actualStart: at(24 * 365) },
+      { actualStart: at(-2), actualEnd: at(1) },
+    ]) {
+      const answer = await s.call(
+        s.member,
+        "PATCH",
+        `/orders/${order.id}`,
+        body,
+      );
+      expect([answer.status, await answer.text()]).toEqual([
+        400,
+        "The actual start and end can't be in the future",
+      ]);
+    }
+    const answer = await s.call(s.member, "PATCH", `/orders/${order.id}`, {
+      actualStart: at(-3),
+      actualEnd: at(-1),
+    });
+    expect(answer.status).toBe(200);
+  });
+
   it("adds up the time work centers were down, overlaps once", async () => {
     const s = await scene();
     const wc = await s.addWorkCenter("Press 1");

@@ -1,4 +1,9 @@
-import { addDecimal, compareDecimal, isDecimalString } from "@margaya/apps";
+import {
+  addDecimal,
+  compareDecimal,
+  isDecimalString,
+  roundDecimal,
+} from "@margaya/apps";
 import {
   and,
   asc,
@@ -7,13 +12,22 @@ import {
   ilike,
   inArray,
   ne,
+  not,
   notInArray,
   or,
   type SQL,
   sql,
 } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  assertSelfApproval,
+  auditSelfApproval,
+  type SelfApproved,
+  selfApproval,
+  writeSelfApproval,
+} from "../../approval-policy/self-approval";
 import { exchangeRateOn } from "../../costing/exchange";
+import { isKnownCurrency } from "../../costing/money";
 import db from "../../database";
 import {
   inventoryDocumentTable,
@@ -21,22 +35,37 @@ import {
   purchaseOrderLineTable,
   purchaseOrderTable,
   recordEventTable,
+  type SupplierBillKind,
   type SupplierBillStatus,
+  type SupplierCreditReason,
   supplierBillLineTable,
   supplierBillTable,
+  supplierReturnTable,
   supplierTable,
   userTable,
 } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { companyCurrency } from "../../item-cost/service";
 import { takeNextNumber } from "../../numbering/service";
+import { pdfTranslator } from "../../pdf/text";
+import type { AppLocale } from "../../project-template/text";
 import { currencyDigits } from "../../purchase-order/money";
 import { recordEvent } from "../../record-event";
+import { isLineTooLarge } from "../../sales/money";
 import { escapeLikePattern } from "../../search/like-pattern";
 import type { Transaction } from "../../utils/posting";
+import { assertReadAt } from "../../utils/read-at";
 import { workspaceToday } from "../../utils/timezone";
 import { getFinanceSettings } from "../settings";
 import { loadTaxCodes, taxForLine } from "../tax-codes";
+import {
+  type CreditLine,
+  creditLinesOfBill,
+  creditLinesOfReturn,
+  loadReturnToCredit,
+  matchCredit,
+  signedAmount,
+} from "./credits";
 import {
   billLineAmount,
   billTotals,
@@ -48,9 +77,11 @@ import { receiptPieces } from "./receipt-prices";
 import {
   BILL_NOT_FOUND,
   SUPPLIER_BILL_RECORD_TYPE,
+  SUPPLIER_CREDIT_SEQUENCE,
   type SupplierBillEvent,
   type SupplierBillEventData,
 } from "./types";
+import { onHiddenProject } from "./visibility";
 
 // Supplier bills: a bill of one supplier against its purchase orders and
 // receipts, in one currency. Statuses: draft → matched → approved, or void.
@@ -58,6 +89,9 @@ import {
 // void bills never change (void and enter it again). Every write locks the
 // bill's row first. Payment is out of scope: `paidOn` is a date a person
 // sets. Events carry ids and statuses, never an amount.
+//
+// A credit from the supplier is the same document of kind credit, with the
+// same steps and four eyes; credits.ts holds what is special about it.
 
 export type BillRow = typeof supplierBillTable.$inferSelect;
 export type BillLineRow = typeof supplierBillLineTable.$inferSelect;
@@ -67,9 +101,13 @@ export type BillCaller = {
   userId: string;
   /** Projects hidden from the caller: bills on their orders answer 404. */
   hiddenProjectIds: readonly string[];
+  /** The language charges taken from an order are written in. */
+  locale?: AppLocale;
 };
 
 const ORDER_NOT_FOUND = "Purchase order not found";
+const CREDIT_REFUSED =
+  "The credit does not match what was sent back or billed. Approve it anyway with a reason, or fix the lines.";
 const LINE_NOT_FOUND = "Bill line not found";
 /** Bills of these statuses count as billed for the match and the tie-out. */
 export const COUNTED_STATUSES: SupplierBillStatus[] = ["matched", "approved"];
@@ -123,6 +161,7 @@ async function publishBill(
     supplierId: bill.supplierId,
     userId,
     status: bill.status,
+    kind: bill.kind,
     ...extra,
   };
   await publishEvent(event, data);
@@ -177,32 +216,23 @@ async function wroteBill(
   return Boolean(change);
 }
 
-/** The projects of the orders a bill's lines name. */
-async function billProjects(
-  executor: typeof db | Transaction,
-  billId: string,
-): Promise<string[]> {
-  const rows = await executor
-    .selectDistinct({ projectId: purchaseOrderTable.projectId })
-    .from(supplierBillLineTable)
-    .innerJoin(
-      purchaseOrderTable,
-      eq(purchaseOrderTable.id, supplierBillLineTable.orderId),
-    )
-    .where(eq(supplierBillLineTable.billId, billId));
-  return rows.flatMap((row) => row.projectId ?? []);
-}
-
 async function assertVisible(
   executor: typeof db | Transaction,
   caller: BillCaller,
   billId: string,
 ) {
   if (caller.hiddenProjectIds.length === 0) return;
-  const hidden = new Set(caller.hiddenProjectIds);
-  if ((await billProjects(executor, billId)).some((id) => hidden.has(id))) {
-    throw new HTTPException(404, { message: BILL_NOT_FOUND });
-  }
+  const [hidden] = await executor
+    .select({ id: supplierBillTable.id })
+    .from(supplierBillTable)
+    .where(
+      and(
+        eq(supplierBillTable.id, billId),
+        onHiddenProject(caller.hiddenProjectIds),
+      ),
+    )
+    .limit(1);
+  if (hidden) throw new HTTPException(404, { message: BILL_NOT_FOUND });
 }
 
 async function lockBill(
@@ -269,7 +299,10 @@ async function saveTotals(
   set: Partial<BillRow> = {},
 ): Promise<BillRow> {
   const lines = await loadLines(tx, bill.id);
-  const totals = billTotals(lines, currencyDigits(bill.currency));
+  const totals = billTotals(
+    lines.map((line) => ({ ...line, amount: signedAmount(line) })),
+    currencyDigits(bill.currency),
+  );
   const [saved] = await tx
     .update(supplierBillTable)
     .set({
@@ -309,6 +342,8 @@ type OrderLineForBill = {
   quantity: string;
   receivedQuantity: string;
   unitPrice: string;
+  setupPrice: string;
+  shippingCost: string;
   taxCodeId: string | null;
   taxRate: string | null;
 };
@@ -332,6 +367,8 @@ async function loadOrderLinesForBill(
       quantity: purchaseOrderLineTable.quantity,
       receivedQuantity: purchaseOrderLineTable.receivedQuantity,
       unitPrice: purchaseOrderLineTable.unitPrice,
+      setupPrice: purchaseOrderLineTable.setupPrice,
+      shippingCost: purchaseOrderTable.shippingCost,
       taxCodeId: purchaseOrderLineTable.taxCodeId,
       taxRate: purchaseOrderLineTable.taxRate,
     })
@@ -347,7 +384,11 @@ async function loadOrderLinesForBill(
     );
 }
 
-/** What other bills that count hold of each order line. */
+/**
+ * What other bills that count hold of each order line, less what credits
+ * took off them because it never came. Goods that were sent back stay
+ * received and stay billed.
+ */
 export async function billedQuantities(
   executor: typeof db | Transaction,
   orderLineIds: readonly string[],
@@ -358,7 +399,7 @@ export async function billedQuantities(
   const rows = await executor
     .select({
       orderLineId: supplierBillLineTable.orderLineId,
-      quantity: sql<string>`sum(${supplierBillLineTable.quantity})::text`,
+      quantity: sql<string>`trim_scale(sum(case when ${supplierBillTable.kind} = 'credit' then -${supplierBillLineTable.quantity} else ${supplierBillLineTable.quantity} end))::text`,
     })
     .from(supplierBillLineTable)
     .innerJoin(
@@ -369,6 +410,10 @@ export async function billedQuantities(
       and(
         inArray(supplierBillLineTable.orderLineId, [...orderLineIds]),
         inArray(supplierBillTable.status, [...statuses]),
+        or(
+          eq(supplierBillTable.kind, "bill"),
+          eq(supplierBillLineTable.creditReason, "not_received"),
+        ),
         exceptBillId ? ne(supplierBillTable.id, exceptBillId) : undefined,
       ),
     )
@@ -472,7 +517,26 @@ export type BillLineInput = {
   quantity: string;
   unitPrice?: string | null;
   taxCodeId?: string | null;
+  /** What a credit's line is for; a lower price when left out. */
+  creditReason?: SupplierCreditReason | null;
+  /** A charge taken from an order keeps the code and rate it had there. */
+  keptTax?: Pick<BillLineRow, "taxCodeId" | "taxRate">;
 };
+
+function checkedReason(
+  bill: BillRow,
+  input: BillLineInput,
+): SupplierCreditReason | null {
+  if (bill.kind === "bill") {
+    if (input.creditReason) bad("creditReason: only on a credit");
+    return null;
+  }
+  const reason = input.creditReason ?? "price";
+  if (reason === "fee" && input.orderLineId) {
+    bad("creditReason: a fee is not for goods of an order");
+  }
+  return reason;
+}
 
 /**
  * One line's stored values, checked against the bill. `keptTax` is the code
@@ -487,6 +551,7 @@ async function lineValues(
   keptTax: Pick<BillLineRow, "taxCodeId" | "taxRate"> | null = null,
 ) {
   const quantity = checkedQuantity(input.quantity);
+  const creditReason = checkedReason(bill, input);
   if (orderLine) {
     if (orderLine.supplierId !== bill.supplierId) {
       bad(`${orderLine.orderNumber} is another supplier's order.`);
@@ -531,6 +596,9 @@ async function lineValues(
   const unitPrice = checkedPrice(
     input.unitPrice ?? orderLine?.unitPrice ?? "0",
   );
+  if (isLineTooLarge({ quantity, unitPrice, discountPercent: "0" })) {
+    bad("The bill's total is too large");
+  }
   const description =
     trimmed(input.description, 500) ?? orderLine?.description ?? "";
   if (!orderLine && !description) bad("description: say what is billed");
@@ -542,6 +610,7 @@ async function lineValues(
     description,
     quantity,
     unitPrice,
+    creditReason,
     ...tax,
     amount: billLineAmount(
       { quantity, unitPrice },
@@ -595,14 +664,22 @@ async function insertLines(
       workspaceId: caller.workspaceId,
       billId: bill.id,
       position,
-      ...(await lineValues(tx, caller, bill, input, orderLine)),
+      ...(await lineValues(
+        tx,
+        caller,
+        bill,
+        input,
+        orderLine,
+        input.keptTax ?? null,
+      )),
     });
   }
 }
 
 /**
  * Lines for every received unit of these orders that no bill holds yet, at
- * the order's price and tax code.
+ * the order's price and tax code. What an order charges once comes along on
+ * its first bill: a line's setup charge and the order's shipping.
  */
 async function linesFromReceipts(
   tx: Transaction,
@@ -621,15 +698,56 @@ async function linesFromReceipts(
     null,
     ["draft", "matched", "approved"],
   );
-  return lines.flatMap((line) => {
+  const t = pdfTranslator(caller.locale ?? "en-US");
+  const inputs: BillLineInput[] = [];
+  const billedOrders = new Set(
+    lines.flatMap((line) => (billed.has(line.id) ? line.orderId : [])),
+  );
+  // Order lines come order by order; its shipping follows its lines.
+  for (const [index, line] of lines.entries()) {
     const left = addDecimal(
       line.receivedQuantity,
       negate(billed.get(line.id) ?? "0"),
     );
-    return compareDecimal(left, "0") > 0
-      ? [{ orderLineId: line.id, quantity: left }]
-      : [];
-  });
+    if (compareDecimal(left, "0") > 0) {
+      inputs.push({ orderLineId: line.id, quantity: left });
+      if (!billed.has(line.id) && compareDecimal(line.setupPrice, "0") > 0) {
+        inputs.push({
+          description: t("purchasing:bills.lines.setupCharge", {
+            line: line.description,
+          }).slice(0, 500),
+          quantity: "1",
+          unitPrice: line.setupPrice,
+          taxCodeId: line.taxCodeId,
+          keptTax: line,
+        });
+      }
+    }
+    const last = lines[index + 1]?.orderId !== line.orderId;
+    const taken = inputs.some(
+      (input) =>
+        input.orderLineId &&
+        lines.some(
+          (one) => one.id === input.orderLineId && one.orderId === line.orderId,
+        ),
+    );
+    if (
+      last &&
+      taken &&
+      !billedOrders.has(line.orderId) &&
+      compareDecimal(line.shippingCost, "0") > 0
+    ) {
+      inputs.push({
+        description: t("purchasing:bills.lines.shippingCharge", {
+          order: line.orderNumber,
+        }),
+        quantity: "1",
+        unitPrice: line.shippingCost,
+        taxCodeId: null,
+      });
+    }
+  }
+  return inputs;
 }
 
 async function assertOrdersUsable(
@@ -673,6 +791,125 @@ async function assertOrdersUsable(
   return { currency: orders[0]?.currency ?? null };
 }
 
+/** What a credit takes over from the bill or the return it is for. */
+async function creditSource(
+  tx: Transaction,
+  caller: BillCaller,
+  input: {
+    supplierId: string;
+    creditedBillId?: string | null;
+    supplierReturnId?: string | null;
+  },
+): Promise<{
+  bill: BillRow | null;
+  returnId: string | null;
+  currency: string | null;
+  lines: CreditLine[];
+}> {
+  let bill = input.creditedBillId
+    ? await billToCredit(tx, caller, input.creditedBillId)
+    : null;
+  if (bill) assertSameSupplier(bill.supplierId, input.supplierId);
+  if (!input.supplierReturnId) {
+    if (!bill) return { bill, returnId: null, currency: null, lines: [] };
+    const ids = (await loadLines(tx, bill.id)).flatMap(
+      (line) => line.orderLineId ?? [],
+    );
+    const lines = await creditLinesOfBill(tx, bill.id, {
+      billed: await billedQuantities(tx, ids, null, [
+        "draft",
+        "matched",
+        "approved",
+      ]),
+      received: receivedOf(await orderLineMap(tx, caller.workspaceId, ids)),
+    });
+    return { bill, returnId: null, currency: bill.currency, lines };
+  }
+  const row = await loadReturnToCredit(
+    tx,
+    caller.workspaceId,
+    input.supplierReturnId,
+  );
+  assertSameSupplier(row.supplierId, input.supplierId);
+  const { currency } = await assertOrdersUsable(
+    tx,
+    caller,
+    row.supplierId,
+    row.purchaseOrderId ? [row.purchaseOrderId] : [],
+  );
+  const { lines, billIds } = await creditLinesOfReturn(tx, row, {
+    creditedBillId: bill?.id ?? null,
+    locale: caller.locale ?? "en-US",
+  });
+  // Billed once: that is the bill the supplier credits.
+  if (!bill && billIds.length === 1 && billIds[0]) {
+    bill = await billToCredit(tx, caller, billIds[0]);
+  }
+  return {
+    bill,
+    returnId: row.id,
+    currency: bill?.currency ?? currency,
+    lines,
+  };
+}
+
+function assertSameSupplier(ofSource: string, chosen: string) {
+  if (ofSource !== chosen) bad("supplierId: the credit is another supplier's");
+}
+
+const receivedOf = (lines: Map<string, OrderLineForBill>) =>
+  new Map([...lines].map(([id, line]) => [id, line.receivedQuantity]));
+
+async function billToCredit(
+  tx: Transaction,
+  caller: BillCaller,
+  billId: string,
+): Promise<BillRow> {
+  const bill = await lockBill(tx, caller, billId);
+  if (bill.kind !== "bill") bad("creditedBillId: a credit can't be credited");
+  if (bill.status !== "approved") {
+    conflict(
+      "Only an approved bill can be credited. Correct this bill instead.",
+    );
+  }
+  return bill;
+}
+
+/** "INV 100" and "inv100" are the same paper. */
+const plainReference = (reference: string | null) =>
+  reference?.toLowerCase().replace(/\s/g, "") ?? "";
+
+/**
+ * The same paper entered twice would be paid twice, and a bill of typed-in
+ * lines has no receipt to be matched with. A void one frees its reference.
+ */
+async function assertNewReference(
+  tx: Transaction,
+  bill: Pick<BillRow, "workspaceId" | "supplierId" | "kind"> & { id?: string },
+  reference: string | null,
+) {
+  if (!reference) return;
+  const [same] = await tx
+    .select({ id: supplierBillTable.id })
+    .from(supplierBillTable)
+    .where(
+      and(
+        eq(supplierBillTable.workspaceId, bill.workspaceId),
+        eq(supplierBillTable.supplierId, bill.supplierId),
+        eq(supplierBillTable.kind, bill.kind),
+        ne(supplierBillTable.status, "void"),
+        sql`regexp_replace(lower(${supplierBillTable.supplierReference}), '\\s', '', 'g') = ${plainReference(reference)}`,
+        bill.id ? ne(supplierBillTable.id, bill.id) : undefined,
+      ),
+    )
+    .limit(1);
+  if (same) {
+    conflict(
+      `This supplier's ${bill.kind === "credit" ? "credit" : "bill"} ${reference} was entered already. Void that one first, or correct the reference.`,
+    );
+  }
+}
+
 export async function createBill(
   caller: BillCaller,
   input: {
@@ -683,12 +920,26 @@ export async function createBill(
     notes?: string | null;
     currency?: string | null;
     orderIds?: string[];
+    /** A credit from the supplier instead of a bill. */
+    kind?: SupplierBillKind;
+    /** Of a credit: the approved bill it corrects, the return it answers. */
+    creditedBillId?: string | null;
+    supplierReturnId?: string | null;
     /** Fill the bill with what the orders received and nobody billed. */
     fromReceipts?: boolean;
     lines?: BillLineInput[];
   },
 ): Promise<BillRow> {
+  const kind = input.kind ?? "bill";
+  if (kind === "bill" && (input.creditedBillId || input.supplierReturnId)) {
+    bad("kind: only a credit belongs to a bill or a return");
+  }
+  if (kind === "credit" && (input.orderIds?.length || input.fromReceipts)) {
+    bad("orderIds: a credit is taken from a bill or a return");
+  }
   const bill = await db.transaction(async (tx) => {
+    const source =
+      kind === "credit" ? await creditSource(tx, caller, input) : null;
     const [supplier] = await tx
       .select({ id: supplierTable.id, currency: supplierTable.currency })
       .from(supplierTable)
@@ -708,12 +959,13 @@ export async function createBill(
       orderIds,
     );
     const currency = (
+      source?.currency ??
       fromOrders.currency ??
       input.currency ??
       supplier?.currency ??
       (await companyCurrency(tx, caller.workspaceId))
     ).toUpperCase();
-    if (!/^[A-Z]{3}$/.test(currency)) bad("currency: a 3-letter code");
+    if (!isKnownCurrency(currency)) bad("currency: not a currency code");
     const billDate = input.billDate
       ? checkedDay(input.billDate, "billDate")
       : await workspaceToday(caller.workspaceId, tx);
@@ -722,24 +974,34 @@ export async function createBill(
       bad("dueDate: on or after the bill date");
     const number = await takeNextNumber(tx, {
       workspaceId: caller.workspaceId,
-      sequenceKey: SUPPLIER_BILL_RECORD_TYPE,
+      sequenceKey:
+        kind === "credit"
+          ? SUPPLIER_CREDIT_SEQUENCE
+          : SUPPLIER_BILL_RECORD_TYPE,
     });
+    // After the number: two people entering the same paper take turns there.
+    await assertNewReference(
+      tx,
+      { workspaceId: caller.workspaceId, supplierId: input.supplierId, kind },
+      trimmed(input.supplierReference, 120),
+    );
     const [row] = await tx
       .insert(supplierBillTable)
       .values({
         workspaceId: caller.workspaceId,
         number,
+        kind,
+        creditedBillId: source?.bill?.id ?? null,
+        supplierReturnId: source?.returnId ?? null,
         supplierId: input.supplierId,
         supplierReference: trimmed(input.supplierReference, 120),
         billDate,
         dueDate,
         currency,
-        exchangeRate: await exchangeRateFor(
-          tx,
-          caller.workspaceId,
-          currency,
-          billDate,
-        ),
+        // A credit undoes its bill at the rate the bill was booked at.
+        exchangeRate:
+          source?.bill?.exchangeRate ??
+          (await exchangeRateFor(tx, caller.workspaceId, currency, billDate)),
         notes: trimmed(input.notes),
         createdBy: caller.userId,
         updatedBy: caller.userId,
@@ -755,7 +1017,8 @@ export async function createBill(
         await linesFromReceipts(tx, caller, orderIds),
       );
     }
-    if (given.length > 0) await insertLines(tx, caller, row, given);
+    const lines = given.length > 0 ? given : (source?.lines ?? []);
+    if (lines.length > 0) await insertLines(tx, caller, row, lines);
     await history(tx, row, "created", caller.userId, { number });
     return saveTotals(tx, row, caller.userId);
   });
@@ -772,9 +1035,12 @@ export async function updateBill(
     dueDate?: string | null;
     notes?: string | null;
   },
+  /** The bill's updatedAt when the caller read it. */
+  readAt?: string,
 ): Promise<BillRow> {
   const bill = await db.transaction(async (tx) => {
     const current = await lockBill(tx, caller, billId);
+    assertReadAt(current, readAt);
     assertEditable(current);
     const billDate =
       patch.billDate !== undefined
@@ -788,15 +1054,24 @@ export async function updateBill(
           : null;
     if (dueDate && dueDate < billDate)
       bad("dueDate: on or after the bill date");
+    const reference = trimmed(patch.supplierReference, 120);
+    // Only a reference that changes: bills entered twice before this rule
+    // can still be corrected.
+    if (
+      patch.supplierReference !== undefined &&
+      plainReference(reference) !== plainReference(current.supplierReference)
+    ) {
+      await assertNewReference(tx, current, reference);
+    }
     const set: Partial<BillRow> = {
       billDate,
       dueDate,
       ...(patch.supplierReference !== undefined
-        ? { supplierReference: trimmed(patch.supplierReference, 120) }
+        ? { supplierReference: reference }
         : {}),
       ...(patch.notes !== undefined ? { notes: trimmed(patch.notes) } : {}),
     };
-    if (billDate !== current.billDate) {
+    if (billDate !== current.billDate && !current.creditedBillId) {
       set.exchangeRate = await exchangeRateFor(
         tx,
         caller.workspaceId,
@@ -843,9 +1118,12 @@ export async function updateBillLine(
   billId: string,
   lineId: string,
   patch: Partial<BillLineInput>,
+  /** The bill's updatedAt when the caller read it. */
+  readAt?: string,
 ): Promise<BillRow> {
   const bill = await db.transaction(async (tx) => {
     const current = await lockBill(tx, caller, billId);
+    assertReadAt(current, readAt);
     assertEditable(current);
     const [line] = await tx
       .select()
@@ -878,6 +1156,7 @@ export async function updateBillLine(
         quantity: patch.quantity ?? line.quantity,
         unitPrice: patch.unitPrice ?? line.unitPrice,
         taxCodeId: patch.taxCodeId,
+        creditReason: patch.creditReason ?? line.creditReason,
       },
       orderLine,
       // A code not changed keeps the rate the line was given.
@@ -982,6 +1261,45 @@ async function runMatch(tx: Transaction, bill: BillRow): Promise<BillRow> {
   const orderLines = await orderLineMap(tx, bill.workspaceId, orderLineIds);
   const elsewhere = await billedQuantities(tx, orderLineIds, bill.id);
   const pieces = await receiptPieces(tx, bill.workspaceId, orderLineIds);
+  const priceOf = (orderLine: OrderLineForBill, receiptId: string | null) =>
+    weightedReceiptPrice(
+      pieces
+        .filter(
+          (piece) =>
+            piece.orderLineId === orderLine.id &&
+            (!receiptId || piece.documentId === receiptId),
+        )
+        .map((piece) => ({
+          quantity: piece.quantity,
+          unitPrice: piece.unitPrice ?? orderLine.unitPrice,
+        })),
+      orderLine.unitPrice,
+    );
+  if (bill.kind === "credit") {
+    if (compareDecimal(bill.total, "0") <= 0) {
+      bad("The credit must come to more than zero.");
+    }
+    const matches = await matchCredit(tx, bill, lines, {
+      billed: elsewhere,
+      received: receivedOf(orderLines),
+      receiptPrice: (id) => {
+        const orderLine = orderLines.get(id);
+        return orderLine ? priceOf(orderLine, null) : null;
+      },
+      round: (value) => roundDecimal(value, digits),
+    });
+    for (const [lineId, { problems, ...match }] of matches) {
+      await tx
+        .update(supplierBillLineTable)
+        .set({ matchProblems: problems, ...match })
+        .where(eq(supplierBillLineTable.id, lineId));
+    }
+    return saveMatch(
+      tx,
+      bill,
+      [...matches.values()].some((match) => match.problems.length > 0),
+    );
+  }
   const receiptIds = lines.flatMap((line) => line.receiptId ?? []);
   const receipts = receiptIds.length
     ? await tx
@@ -1023,18 +1341,7 @@ async function runMatch(tx: Transaction, bill: BillRow): Promise<BillRow> {
         : receipt.status !== "posted"
           ? ("receipt_voided" as const)
           : null;
-    const priced = pieces.filter(
-      (piece) =>
-        piece.orderLineId === orderLine.id &&
-        (!line.receiptId || piece.documentId === line.receiptId),
-    );
-    const receiptPrice = weightedReceiptPrice(
-      priced.map((piece) => ({
-        quantity: piece.quantity,
-        unitPrice: piece.unitPrice ?? orderLine.unitPrice,
-      })),
-      orderLine.unitPrice,
-    );
+    const receiptPrice = priceOf(orderLine, line.receiptId);
     const before = onThisBill.get(orderLine.id) ?? "0";
     onThisBill.set(orderLine.id, addDecimal(before, line.quantity));
     const result = matchLine({
@@ -1060,6 +1367,14 @@ async function runMatch(tx: Transaction, bill: BillRow): Promise<BillRow> {
       })
       .where(eq(supplierBillLineTable.id, line.id));
   }
+  return saveMatch(tx, bill, mismatch);
+}
+
+async function saveMatch(
+  tx: Transaction,
+  bill: BillRow,
+  mismatch: boolean,
+): Promise<BillRow> {
   const [saved] = await tx
     .update(supplierBillTable)
     .set({
@@ -1097,6 +1412,18 @@ export async function matchBill(
 export const SELF_APPROVAL_MESSAGE =
   "Ask someone else: you can't approve a bill you entered or changed.";
 
+const APPROVE_BILLS = {
+  needed: { supplier_bill: ["approve"] },
+  signatureKind: "supplier_bill",
+} as const;
+
+const approvedAlone = (bill: BillRow): SelfApproved => ({
+  workspaceId: bill.workspaceId,
+  recordType: SUPPLIER_BILL_RECORD_TYPE,
+  recordId: bill.id,
+  label: bill.number,
+});
+
 /**
  * What a signature on an approval covers: the bill and its lines as they
  * were approved, and the reason when it was approved over a mismatch.
@@ -1104,6 +1431,7 @@ export const SELF_APPROVAL_MESSAGE =
 export function billSignatureContent(bill: BillRow, lines: BillLineRow[]) {
   return {
     number: bill.number,
+    kind: bill.kind,
     supplierId: bill.supplierId,
     supplierReference: bill.supplierReference,
     billDate: bill.billDate,
@@ -1124,13 +1452,15 @@ export function billSignatureContent(bill: BillRow, lines: BillLineRow[]) {
       taxCodeId: line.taxCodeId,
       taxRate: line.taxRate,
       amount: line.amount,
+      creditReason: line.creditReason,
     })),
   };
 }
 
 /**
  * Approves a bill: matches it again first. Four eyes: never by someone who
- * entered the bill or changed what it says. A mismatch needs a reason, given
+ * entered the bill or changed what it says, unless nobody else in the
+ * workspace may approve bills (approval-policy/self-approval.ts). A mismatch needs a reason, given
  * by someone with supplier_bill:approve (the route's right), and is kept as
  * an override. `sign` runs before the commit with what was approved, read
  * under the bill's lock.
@@ -1148,11 +1478,19 @@ export async function approveBill(
 ): Promise<BillRow> {
   let from = "draft";
   let overridden = false;
+  let alone = false;
   const bill = await db.transaction(async (tx) => {
     const current = await lockBill(tx, caller, billId);
     assertEditable(current);
-    if (await wroteBill(tx, current, caller.userId)) {
-      throw new HTTPException(403, { message: SELF_APPROVAL_MESSAGE });
+    alone = await wroteBill(tx, current, caller.userId);
+    if (alone) {
+      await assertSelfApproval(tx, {
+        workspaceId: caller.workspaceId,
+        userId: caller.userId,
+        ...APPROVE_BILLS,
+        refusal: SELF_APPROVAL_MESSAGE,
+      });
+      await writeSelfApproval(tx, approvedAlone(current), caller.userId);
     }
     from = current.status;
     const matched = await runMatch(tx, current);
@@ -1160,7 +1498,9 @@ export async function approveBill(
     if (matched.matchResult === "mismatch" && !reason) {
       throw new HTTPException(409, {
         message:
-          "The bill does not match its orders and receipts. Approve it anyway with a reason, or fix the lines.",
+          current.kind === "credit"
+            ? CREDIT_REFUSED
+            : "The bill does not match its orders and receipts. Approve it anyway with a reason, or fix the lines.",
       });
     }
     overridden = matched.matchResult === "mismatch";
@@ -1198,6 +1538,7 @@ export async function approveBill(
     matchResult: bill.matchResult,
     overridden,
   });
+  if (alone) await auditSelfApproval(approvedAlone(bill), caller.userId);
   return bill;
 }
 
@@ -1213,6 +1554,9 @@ export async function markBillPaid(
       conflict("Only an approved bill can be marked paid.");
     }
     const day = paidOn ? checkedDay(paidOn, "paidOn") : null;
+    if (day && day > (await workspaceToday(caller.workspaceId, tx))) {
+      bad("paidOn: not a day still to come");
+    }
     const [saved] = await tx
       .update(supplierBillTable)
       .set({
@@ -1254,6 +1598,19 @@ export async function voidBill(
     if (current.status === "void") conflict("The bill is void already.");
     if (current.paidOn)
       conflict("Clear the paid date before voiding the bill.");
+    const [credit] = await tx
+      .select({ number: supplierBillTable.number })
+      .from(supplierBillTable)
+      .where(
+        and(
+          eq(supplierBillTable.creditedBillId, billId),
+          ne(supplierBillTable.status, "void"),
+        ),
+      )
+      .limit(1);
+    if (credit) {
+      conflict(`${credit.number} credits this bill. Void the credit first.`);
+    }
     from = current.status;
     const [saved] = await tx
       .update(supplierBillTable)
@@ -1279,20 +1636,25 @@ export async function voidBill(
 
 const PAGE = 50;
 
-export async function listBills(
-  caller: BillCaller,
-  query: {
-    status?: SupplierBillStatus;
-    supplierId?: string;
-    q?: string;
-    unpaid?: boolean;
-    offset?: number;
-  },
-) {
+export type BillFilter = {
+  status?: SupplierBillStatus;
+  supplierId?: string;
+  q?: string;
+  unpaid?: boolean;
+  kind?: SupplierBillKind;
+  supplierReturnId?: string;
+};
+
+/** The bills a filter finds; the query joins the supplier. */
+export function billConditions(caller: BillCaller, query: BillFilter) {
   const hidden = caller.hiddenProjectIds;
-  const conditions: (SQL | undefined)[] = [
+  return and(
     eq(supplierBillTable.workspaceId, caller.workspaceId),
     query.status ? eq(supplierBillTable.status, query.status) : undefined,
+    query.kind ? eq(supplierBillTable.kind, query.kind) : undefined,
+    query.supplierReturnId
+      ? eq(supplierBillTable.supplierReturnId, query.supplierReturnId)
+      : undefined,
     query.supplierId
       ? eq(supplierBillTable.supplierId, query.supplierId)
       : undefined,
@@ -1312,17 +1674,20 @@ export async function listBills(
           ilike(supplierTable.name, `%${escapeLikePattern(query.q)}%`),
         )
       : undefined,
-    hidden.length > 0
-      ? sql`not exists (select 1 from ${supplierBillLineTable} l join ${purchaseOrderTable} o on o.id = l.order_id where l.bill_id = ${supplierBillTable.id} and o.project_id in (${sql.join(
-          hidden.map((id) => sql`${id}`),
-          sql`, `,
-        )}))`
-      : undefined,
-  ];
+    hidden.length > 0 ? not(onHiddenProject(hidden)) : undefined,
+  );
+}
+
+export async function listBills(
+  caller: BillCaller,
+  query: BillFilter & { offset?: number },
+) {
+  const where = billConditions(caller, query);
   const offset = Math.max(0, query.offset ?? 0);
   const rows = await db
     .select({
       id: supplierBillTable.id,
+      kind: supplierBillTable.kind,
       number: supplierBillTable.number,
       supplierId: supplierBillTable.supplierId,
       supplierName: supplierTable.name,
@@ -1341,7 +1706,7 @@ export async function listBills(
       supplierTable,
       eq(supplierTable.id, supplierBillTable.supplierId),
     )
-    .where(and(...conditions))
+    .where(where)
     .orderBy(
       desc(supplierBillTable.billDate),
       desc(supplierBillTable.createdAt),
@@ -1351,7 +1716,30 @@ export async function listBills(
   return {
     bills: rows.slice(0, PAGE),
     nextOffset: rows.length > PAGE ? offset + PAGE : null,
+    owed: query.unpaid ? await owedTotals(where) : [],
   };
+}
+
+/** What the unpaid bills of a list come to, less the credits not used yet. */
+async function owedTotals(where: SQL | undefined) {
+  const rows = await db
+    .select({
+      currency: supplierBillTable.currency,
+      bills: sql<string>`trim_scale(coalesce(sum(${supplierBillTable.total}) filter (where ${supplierBillTable.kind} = 'bill'), 0))::text`,
+      credits: sql<string>`trim_scale(coalesce(sum(${supplierBillTable.total}) filter (where ${supplierBillTable.kind} = 'credit'), 0))::text`,
+    })
+    .from(supplierBillTable)
+    .innerJoin(
+      supplierTable,
+      eq(supplierTable.id, supplierBillTable.supplierId),
+    )
+    .where(where)
+    .groupBy(supplierBillTable.currency)
+    .orderBy(asc(supplierBillTable.currency));
+  return rows.map((row) => ({
+    ...row,
+    total: addDecimal(row.bills, negate(row.credits)),
+  }));
 }
 
 export async function billDetail(caller: BillCaller, billId: string) {
@@ -1374,6 +1762,7 @@ export async function billDetail(caller: BillCaller, billId: string) {
     .limit(1);
   if (!bill) throw new HTTPException(404, { message: BILL_NOT_FOUND });
   await assertVisible(db, caller, billId);
+  const ownBill = await wroteBill(db, bill.bill, caller.userId);
   const lines = await db
     .select({
       line: supplierBillLineTable,
@@ -1403,9 +1792,10 @@ export async function billDetail(caller: BillCaller, billId: string) {
     lines.flatMap((row) => row.line.taxCodeId ?? []),
   );
   const totals = billTotals(
-    lines.map((row) => row.line),
+    lines.map(({ line }) => ({ ...line, amount: signedAmount(line) })),
     currencyDigits(bill.bill.currency),
   );
+  const links = await creditLinks(caller, bill.bill);
   const people = [
     bill.bill.approvedBy,
     bill.bill.overrideBy,
@@ -1428,6 +1818,8 @@ export async function billDetail(caller: BillCaller, billId: string) {
   const b = bill.bill;
   return {
     id: b.id,
+    kind: b.kind,
+    ...links,
     number: b.number,
     supplierId: b.supplierId,
     supplierName: bill.supplierName,
@@ -1463,7 +1855,15 @@ export async function billDetail(caller: BillCaller, billId: string) {
     notes: b.notes,
     createdAt: b.createdAt,
     createdByName: name(b.createdBy),
-    ownBill: await wroteBill(db, b, caller.userId),
+    ownBill,
+    selfApproval:
+      ownBill && (b.status === "draft" || b.status === "matched")
+        ? await selfApproval(db, {
+            workspaceId: b.workspaceId,
+            userId: caller.userId,
+            ...APPROVE_BILLS,
+          })
+        : null,
     updatedAt: b.updatedAt,
     lines: lines.map(({ line, ...row }) => ({
       id: line.id,
@@ -1485,10 +1885,65 @@ export async function billDetail(caller: BillCaller, billId: string) {
         : null,
       taxRate: line.taxRate,
       amount: line.amount,
+      creditReason: line.creditReason,
       receiptPrice: line.receiptPrice,
       priceVariance: line.priceVariance,
       matchProblems: line.matchProblems,
     })),
+  };
+}
+
+/** The other side of a credit: its bill and return, or a bill's credits. */
+async function creditLinks(caller: BillCaller, bill: BillRow) {
+  const [creditedBill] = bill.creditedBillId
+    ? await db
+        .select({ id: supplierBillTable.id, number: supplierBillTable.number })
+        .from(supplierBillTable)
+        .where(eq(supplierBillTable.id, bill.creditedBillId))
+    : [];
+  const [supplierReturn] = bill.supplierReturnId
+    ? await db
+        .select({
+          id: supplierReturnTable.id,
+          number: supplierReturnTable.number,
+        })
+        .from(supplierReturnTable)
+        .where(eq(supplierReturnTable.id, bill.supplierReturnId))
+    : [];
+  const { hiddenProjectIds } = caller;
+  const all =
+    bill.kind === "bill"
+      ? await db
+          .select({
+            id: supplierBillTable.id,
+            number: supplierBillTable.number,
+            status: supplierBillTable.status,
+            total: supplierBillTable.total,
+            hidden: hiddenProjectIds.length
+              ? sql<boolean>`${onHiddenProject(hiddenProjectIds)}`
+              : sql<boolean>`false`,
+          })
+          .from(supplierBillTable)
+          .where(
+            and(
+              eq(supplierBillTable.creditedBillId, bill.id),
+              ne(supplierBillTable.status, "void"),
+            ),
+          )
+          .orderBy(asc(supplierBillTable.createdAt))
+      : [];
+  const approved = (rows: typeof all) =>
+    rows
+      .filter((credit) => credit.status === "approved")
+      .reduce((sum, credit) => addDecimal(sum, credit.total), "0");
+  return {
+    creditedBill: creditedBill ?? null,
+    supplierReturn: supplierReturn ?? null,
+    credits: all.flatMap(({ hidden, ...credit }) => (hidden ? [] : [credit])),
+    /** On projects the caller can't see: only what they take off `toPay`. */
+    otherCredits: approved(all.filter((credit) => credit.hidden)),
+    /** What is left to pay once the approved credits are taken off. */
+    toPay: addDecimal(bill.total, negate(approved(all))),
   };
 }
 

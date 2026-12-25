@@ -20,6 +20,8 @@ Open the **Settings** tab, or open **Customize sidebar** and select **Settings**
 | **Over budget** | **Off**, **Warn, then allow** or **Block**. Off until an admin changes it. See [Going over budget](#going-over-budget) |
 | **Account codes** | The account each kind of cost goes to in your accounting system: **Labour**, **Machine time**, **Overhead**, **Expenses** and **Material**. Both export files write it in their last column. See [Export costs](#export-costs) |
 
+<Screenshot src="costing/settings" alt="The Costing settings with the currency, New time is billable, the lock date and the costing method" caption="The Settings tab of Costing" />
+
 ## Rates
 
 Logged time is priced with hourly rates. Open the **Rates** tab and select **Add rate**:
@@ -28,7 +30,11 @@ Logged time is priced with hourly rates. Open the **Rates** tab and select **Add
 2. Choose what it **Applies to**: **Workspace default**, a **Person**, a **Role** or a **Work center** (from [Maintenance](/core/manufacturing/maintenance#work-centers-and-processes)).
 3. Enter the amount **Per hour** (in the workspace currency), the day it applies **From**, and optionally **Until (optional)** and a **Note (optional)**.
 
+<Screenshot src="costing/add-rate" alt="The Add rate dialog with the kind of rate, who it applies to, the amount per hour and the day it starts" caption="Add rate" />
+
 Time is costed at the rate in force on the day it was worked: the person's rate, else their role's, else the workspace default. Two rates for the same subject and kind can't overlap.
+
+<Screenshot src="costing/rates" alt="The Rates tab with the workspace default, rates of two people and a machine rate of a work center, each with its amount per hour and the day it starts" caption="Rates per person and work center, with the workspace default for everyone else" />
 
 A rate that has costed work is **In use**: its amount and start stay as they are, so past costs never change. To change what later work costs, set an end date on it and add a new rate. Only rates that haven't costed any work can be deleted.
 
@@ -49,6 +55,12 @@ The **Projects** tab lists every project you can see with its **Budget**, **Actu
 - the cost **By kind** (**Labour**, **Expense** and **Material**), **By person**, **By month** and **By task**;
 - the **Cost ledger**.
 
+<Screenshot src="costing/project" alt="The cost page of a project with its budget and actual cost, the hours, and the cost by kind, person, month and task" caption="The costs of one project" />
+
+<Screenshot src="costing/projects" alt="The Projects tab of Costing: each project with its budget, actual cost, what is on order and a bar for how much of the budget is used" caption="Budget and actual cost of every project" />
+
+<Screenshot src="costing/edit-budget" alt="The Project budget dialog with a total, an amount per kind and an hours budget" caption="Set a total, and an amount per kind if you like" />
+
 Select **Edit budget** to set a **Total** and, if you like, one budget per kind and an **Hours budget**. Leave a field empty to clear it. Seeing and setting budgets are rights of their own, beside **View costs**. See [Permissions](#permissions).
 
 A task shows its cost, with its subtasks, under the **Cost** property, for people who can see costs.
@@ -57,7 +69,7 @@ A task shows its cost, with its subtasks, under the **Cost** property, for peopl
 
 Nothing is checked until an admin turns this on. With **Over budget** set to **Warn, then allow** or **Block**, Margaya checks the project's budget when someone releases a purchase order for it, and when an expense is submitted or approved. It counts the cost ledger, production time on the project's work orders and its released purchase orders. Purchase orders and materials also count against the **Material** budget, and expenses against the **Expense** budget.
 
-A warning names the project and the budget, never an amount, so people who can't see costs can read it. Projects without a budget are never checked.
+A warning names the project and the budget, never an amount, so people who can't see costs can read it. Projects without a budget are never checked. An amount in a currency without an exchange rate can't be checked either: Margaya says so and lets you go on.
 
 ### The cost ledger
 
@@ -72,14 +84,18 @@ An expense claims a cost on a project: a purchase or a material.
 3. Optionally add a **Receipt (optional)**: a photo or a PDF.
 4. Select **Submit expense**.
 
+<Screenshot src="costing/add-expense" alt="The Add expense dialog with the project, what it was for, the amount, the date and the kind" caption="Claim an expense" />
+
 The expense waits for approval (**Waiting**) and counts toward the project's costs only once it is approved, on its own date.
 
 | Action | Who | Result |
 | --- | --- | --- |
-| **Approve** | Someone with **Approve expenses**, never the person who submitted it | **Approved**: added to the project's costs |
+| **Approve** | Someone with **Approve expenses**; the person who submitted it only when nobody else has that right | **Approved**: added to the project's costs |
 | **Reject** | Someone with **Approve expenses**, with an optional note the submitter sees | **Rejected**: nothing is added |
 | **Withdraw** | The submitter, while nobody has decided | **Withdrawn** |
 | **Void** | Someone with **Approve expenses**, on an approved expense | **Voided**: a reversal row takes it back out; the original row stays |
+
+<Screenshot src="costing/expenses" alt="The Expenses tab with claims that wait, are approved or were rejected, and the Approve and Reject buttons on the waiting ones" caption="Waiting claims show Approve and Reject to people who may decide" />
 
 An expense can't be submitted for a day on or before the lock date. Once its day is locked, a waiting expense can only be rejected or withdrawn.
 
@@ -93,18 +109,22 @@ The **Billing** tab turns billable time and expenses into draft [invoices](/core
 
 1. Choose the **Customer**, tick the **Projects** to bill, and set **From** and **To**, up to two years.
 2. Under **Invoices**, choose **One invoice for all projects** or **One invoice per project**.
-3. Select **Preview** to see **What will be billed**: one line per person and hourly bill rate for time, and one line per expense, with the **Total before tax**.
+3. Select **Preview** to see what will be billed: one line per person and hourly bill rate for time, and one line per expense, with the **Total before tax**.
 4. Select **Draft 1 invoice** (or **Draft 2 invoices**, and so on) to make them, then open each one from the list, check it and send it from Sales.
 
-Only billable rows with a bill amount are billed, and a row goes on one invoice only. Deleting a draft, or voiding a sent invoice, frees its rows for the next run. When a billed row is corrected later, the next run bills the difference. The invoice uses the customer's currency, converted from the costing currency at today's exchange rate; with no rate for the pair, nothing is drafted.
+<Screenshot src="costing/billing" alt="The Billing tab with a customer, a project and the dates chosen, and the preview: a line per person with hours and rate, and the total before tax" caption="Choose what to bill, then check the preview" />
+
+Only billable rows with a bill amount are billed, and a row goes on one invoice only. Deleting a draft, or voiding a sent invoice, frees its rows for the next run. Time on a [service job](/core/manufacturing/service) doesn't show here, because the job has its own invoice. When a billed row is corrected later, the next run bills the difference. The invoice uses the customer's currency, converted from the costing currency at today's exchange rate; with no rate for the pair, nothing is drafted.
 
 ## What an item costs
 
 The cost of an item is kept on the item, not in this app. It shows on the item's **Cost** tab to people with **View costs**. It isn't added to a project's costs. It changes in three ways:
 
-- Receiving a [purchase order](/core/manufacturing/purchasing#what-an-item-costs) sets it from the price paid.
+- Receiving a [purchase order](/core/manufacturing/purchasing#what-an-item-costs) sets it from the price paid. A price in another currency counts at the exchange rate of the day it arrived.
 - Receiving finished goods of a [work order](/core/manufacturing/production#where-the-cost-goes) sets it to the average of what you had and what you made. The tab then shows **From work order** and the order's number.
 - Someone with **Set item costs** types it in.
+
+<Screenshot src="costing/item-cost" alt="The Cost tab of an item with its cost, where the cost came from and a roll-up of what one costs to make" caption="The Cost tab of an item" />
 
 A voided or taken-back receipt is left out again: the average is worked out from the item's history as if that delivery never arrived.
 
@@ -113,6 +133,8 @@ Turn on **Keep this cost when the item is bought or made at another cost** to ke
 ## What the stock is worth
 
 The **Valuation** tab shows what the stock on hand is worth, per item and site, on any day. Filter by **Item** or **Site**, and use **Export CSV** to take the rows with you. It needs [Inventory](/core/manufacturing/inventory) to be on and the **View costs** permission. Items without a cost are listed and left out of the total.
+
+<Screenshot src="costing/valuation" alt="The Valuation tab with the total stock value on a day, and the stock on hand, unit cost and value of each item" caption="What the stock is worth on a day" />
 
 The **Costing method** in the [settings](#settings) decides how stock is valued:
 
@@ -124,6 +146,8 @@ Switching counts only for movements from then on. What was posted before keeps i
 ## Purchase price variance
 
 The **Price variance** tab lists the lines of approved [supplier bills](/core/manufacturing/purchasing#supplier-bills) whose price differs from the price the goods were received at, with the variance per line and the total in the company currency, converted at the bill's exchange rate. A positive variance means the bill cost more than received. Lines of a bill with no exchange rate for its date are left out of the total. Stock keeps the value it was received at. The variance is split into the part **On stock still on hand** and the part **On stock already used**, worked out from the units received that are still in stock today: their first-in-first-out layers when there are any, or else the stock on hand of the item, counting the newest units as still there. Lines without an item, and receipts made while [Inventory](/core/manufacturing/inventory) was off, count as used. The tab needs **View costs**.
+
+<Screenshot src="costing/price-variance" alt="The Price variance tab with bill lines whose price differs from the price they were received at" caption="Bill lines that cost more or less than received" />
 
 ## Work orders
 
@@ -156,6 +180,8 @@ Set it in the Costing settings with **Lock date** and **Set lock date**. Before 
 
 The file is UTF-8 and covers the projects you can see. Labour is rate times hours, not wages paid. Rates appear in it only for people who can see rates. **Earlier exports** lists previous exports and who ran them.
 
+<Screenshot src="costing/exports" alt="The Exports tab with the range, the format, Lock exported costs and the list of earlier exports" caption="Choose a range and a format; earlier exports stay listed below" />
+
 The last column, `account_code`, holds the account set for the cost's kind under **Account codes** in the [settings](#settings), so the file can go straight into your accounting system. It is empty for a kind without a code. Changing a code changes later exports only.
 
 ## Put a project on hold
@@ -187,3 +213,35 @@ To let members claim expenses, give their role **Submit expenses** under **Setti
 ## API and MCP
 
 Every action is in the API reference under [Costing](/api-reference/endpoints/costing/getCostingSettings), and holding a project under [Projects](/api-reference/endpoints/projects/holdProject). The built-in [MCP endpoint](/core/integrations/mcp) has an `add_expense` tool to submit an expense for approval; it answers with the new expense's id and status only, never amounts.
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Some hours show No rate">
+
+No rate covers the day of that time. Add a rate for the person, their role or the **Workspace default** that starts on or before that day. Then open the costs of the project and select **Cost this time**.
+
+</Accordion>
+<Accordion title="I can't change an old time entry">
+
+Its day is on or before the **Lock date**, so its cost is fixed. An admin can move or clear the lock date on the **Settings** tab.
+
+</Accordion>
+<Accordion title="I can't delete a rate">
+
+It has already priced some work (**In use**). Set an end date on it and add a new rate that starts the day after.
+
+</Accordion>
+<Accordion title="I submitted an expense, but the cost of the project is the same">
+
+An expense counts once somebody approves it. You can never approve your own.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Track time on tasks](/core/functional/time-tracking): where the hours come from
+- [What a work order costs](/core/manufacturing/production#costs)
+- [Supplier bills](/core/manufacturing/purchasing#supplier-bills)
+- [A day in finance](/core/manufacturing/roles/finance)

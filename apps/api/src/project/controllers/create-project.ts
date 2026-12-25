@@ -26,7 +26,12 @@ import {
   loadSourceProject,
 } from "../copy-setup";
 import { type ProjectFeature, projectFeatureField } from "../features";
-import { assertProjectSlugAvailable, lockWorkspaceProjects } from "../slug";
+import {
+  assertProjectKey,
+  assertProjectName,
+  assertProjectSlugAvailable,
+  lockWorkspaceProjects,
+} from "../slug";
 import type { ProjectVisibility } from "../visibility";
 
 export const DEFAULT_PROJECT_COLUMNS = [
@@ -316,6 +321,8 @@ async function createProject(
   copyFrom?: CopyFromOptions,
   options: CreateProjectOptions = {},
 ): Promise<CreatedProject> {
+  assertProjectName(name);
+  assertProjectKey(slug);
   // Outside the transaction: no locks held while reading the zone.
   const clock = options.template
     ? await workspaceClock(workspaceId)

@@ -7,7 +7,7 @@ import {
   taskTable,
 } from "../../database/schema";
 import {
-  hiddenForCurrentRequest,
+  hiddenTasksForCurrentRequest,
   notHiddenProject,
 } from "../../project/visibility";
 import { assertTasksUnlocked } from "../../task-approval/guards";
@@ -27,7 +27,7 @@ async function deleteTaskRelation(
         eq(projectTable.workspaceId, workspaceId),
         notHiddenProject(
           projectTable.id,
-          await hiddenForCurrentRequest(workspaceId),
+          await hiddenTasksForCurrentRequest(workspaceId),
         ),
       ),
     );

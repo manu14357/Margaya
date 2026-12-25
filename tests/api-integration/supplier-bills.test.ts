@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import db from "../../apps/api/src/database";
 import {
   accountTable,
@@ -9,6 +10,7 @@ import {
   projectTable,
   purchaseOrderTable,
   purchaseReceiptPriceTable,
+  recordEventTable,
   recordSignatureTable,
   siteTable,
   supplierBillLineTable,
@@ -17,6 +19,7 @@ import {
   workspaceAppTable,
   workspaceRoleTable,
   workspaceSignatureSettingsTable,
+  workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { billSignatureContent } from "../../apps/api/src/finance/bills/service";
 import { voidDocument } from "../../apps/api/src/inventory-document/post";
@@ -145,6 +148,73 @@ describe("receipt price snapshot", () => {
 });
 
 describe("bill lifecycle", () => {
+  it("takes a supplier's bill number once, until that bill is void", async () => {
+    const s = await scene();
+    const lines = [{ description: "Rent", quantity: "1", unitPrice: "10" }];
+    const enter = (supplierReference: string) =>
+      s.createBill({ supplierReference, lines });
+    const both = await Promise.all([enter("R-1"), enter("r-1 ")]);
+    expect(both.map((res) => res.status).sort()).toEqual([200, 409]);
+    const first = both.find((res) => res.status === 200)?.json;
+    const other = (await enter("R-2")).json;
+    const renamed = await s.request(
+      s.owner,
+      "PATCH",
+      `${s.bills}/${other.id}`,
+      { supplierReference: "R-1" },
+    );
+    expect(renamed.status).toBe(409);
+    expect(renamed.text).toContain("was entered already");
+    // Saving a bill with its own reference is no clash.
+    await s.ok(s.owner, "PATCH", `${s.bills}/${other.id}`, {
+      supplierReference: "R-2",
+      notes: "Checked",
+    });
+    await s.step(first?.id, "void", { reason: "Wrong month" });
+    expect((await enter("R-1")).status).toBe(200);
+  });
+
+  it("asks for a new bill number only of the same supplier and kind", async () => {
+    const s = await scene();
+    const lines = [{ description: "Rent", quantity: "1", unitPrice: "10" }];
+    const enter = (body: Json) => s.createBill({ lines, ...body });
+    const first = await enter({ supplierReference: "INV 100" });
+    expect(first.status, first.text).toBe(200);
+    for (const supplierReference of ["inv 100", " INV 100 ", "Inv100"]) {
+      expect((await enter({ supplierReference })).status).toBe(409);
+    }
+    // Another supplier, a credit and bills without a number are no clash.
+    const other = await s.supplier("Other");
+    for (const body of [
+      { supplierId: other, supplierReference: "INV 100" },
+      { kind: "credit", supplierReference: "INV 100" },
+      {},
+      {},
+    ]) {
+      const res = await enter(body);
+      expect(res.status, res.text).toBe(200);
+    }
+
+    // Entered twice before this rule: both can still be corrected.
+    const twice = (await enter({ supplierReference: "INV 200" })).json;
+    await db
+      .update(supplierBillTable)
+      .set({ supplierReference: "INV 100" })
+      .where(eq(supplierBillTable.id, twice.id));
+    const path = `${s.bills}/${twice.id}`;
+    // The form sends every field, the number too.
+    await s.ok(s.owner, "PATCH", path, {
+      supplierReference: "INV 100",
+      notes: "Entered twice",
+    });
+    await s.ok(s.owner, "POST", `${path}/lines`, { lines });
+    await s.ok(s.owner, "PATCH", path, { supplierReference: "INV 200" });
+    const back = await s.request(s.owner, "PATCH", path, {
+      supplierReference: "INV 100",
+    });
+    expect(back.status).toBe(409);
+  });
+
   it("fills from receipts, matches, approves, is paid, cleared and voided", async () => {
     const s = await scene();
     const order = await s.released();
@@ -178,6 +248,11 @@ describe("bill lifecycle", () => {
     });
     expect(edit.status).toBe(409);
 
+    const later = await s.step(bill.id, "paid", { paidOn: "2999-01-01" });
+    expect([later.status, later.text]).toEqual([
+      400,
+      "paidOn: not a day still to come",
+    ]);
     const paid = await s.step(bill.id, "paid", { paidOn: "2026-12-01" });
     expect(paid.json.paidOn).toBe("2026-12-01");
     // A paid bill can't be voided until the date is cleared.
@@ -214,6 +289,41 @@ describe("bill lifecycle", () => {
         /"(total|subtotal|unitPrice|amount)"/,
       );
     });
+  });
+
+  it("takes an order's setup charge and shipping on its first bill only", async () => {
+    const s = await scene();
+    const order = await s.released({
+      shippingCost: "22.5",
+      lines: [
+        {
+          description: "Plate",
+          quantity: "10",
+          unitPrice: "12.345",
+          setupPrice: "35",
+        },
+      ],
+    });
+    // Nothing arrived: nothing to bill yet, so no charges either.
+    const early = await s.createBill({ orderIds: [order.id] });
+    expect(early.json.lines).toEqual([]);
+
+    await s.receive(order, "6");
+    const first = (await s.createBill({ orderIds: [order.id] })).json;
+    expect(
+      first.lines.map((line: Json) => [line.description, Number(line.amount)]),
+    ).toEqual([
+      ["Plate", 74.07],
+      ["Setup: Plate", 35],
+      [`Shipping, ${order.number}`, 22.5],
+    ]);
+    expect(Number(first.total)).toBe(131.57);
+    expect((await s.step(first.id, "match")).json.matchResult).toBe("ok");
+
+    await s.receive(order, "4");
+    const second = (await s.createBill({ orderIds: [order.id] })).json;
+    expect(second.lines).toHaveLength(1);
+    expect(Number(second.total)).toBe(49.38);
   });
 
   it("keeps a tax code that was turned off, with the rate it had", async () => {
@@ -501,6 +611,58 @@ describe("who approves", () => {
     expect((await s.ok(s.admin, "GET", path)).ownBill).toBe(false);
     const approved = await s.step(bill.id, "approve", {}, s.admin);
     expect(approved.status, approved.text).toBe(200);
+  });
+
+  it("lets the only person who may approve do it, on record", async () => {
+    const s = await scene();
+    const order = await s.released();
+    await s.receive(order, "6");
+    const { json: bill } = await s.createBill({ orderIds: [order.id] });
+    const path = `${s.bills}/${bill.id}`;
+    await s.step(bill.id, "match");
+    const seat = and(
+      eq(workspaceUserTable.workspaceId, s.workspaceId),
+      eq(workspaceUserTable.userId, s.admin.id),
+    );
+    const setAdminRole = (role: string) =>
+      db.update(workspaceUserTable).set({ role }).where(seat);
+    expect((await s.ok(s.owner, "GET", path)).selfApproval).toBe(
+      "someone_else",
+    );
+
+    // Nobody else left, but a signature is asked: a second person is needed.
+    await setAdminRole("member");
+    await db.insert(workspaceSignatureSettingsTable).values({
+      workspaceId: s.workspaceId,
+      kinds: ["supplier_bill"],
+    });
+    expect((await s.ok(s.owner, "GET", path)).selfApproval).toBe("signature");
+    await db.delete(workspaceSignatureSettingsTable);
+    expect((await s.ok(s.owner, "GET", path)).selfApproval).toBe("only_you");
+
+    // A second person has the right again: refused on the server.
+    await setAdminRole("admin");
+    expect((await s.step(bill.id, "approve")).status).toBe(403);
+
+    await setAdminRole("member");
+    const approved = await s.step(bill.id, "approve");
+    expect(approved.status, approved.text).toBe(200);
+    const history = await db
+      .select({ action: recordEventTable.action })
+      .from(recordEventTable)
+      .where(eq(recordEventTable.recordId, bill.id));
+    expect(history.map((row) => row.action)).toEqual(
+      expect.arrayContaining(["self_approved", "approved"]),
+    );
+    await settleAuditWrites();
+    const audit = await db
+      .select({ action: auditLogTable.action })
+      .from(auditLogTable)
+      .where(eq(auditLogTable.targetId, bill.id));
+    expect(audit.map((row) => row.action).sort()).toEqual([
+      "approval_policy.self_approved",
+      "supplier_bill.approved",
+    ]);
   });
 
   it("refuses an API key", async () => {

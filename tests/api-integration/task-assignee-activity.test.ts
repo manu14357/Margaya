@@ -163,6 +163,7 @@ describe("assignee activity", () => {
       query: "Quarterly",
       userId: ada.id,
       type: "activities",
+      canReadTasks: true,
     });
     expect(results.map((result) => result.content).sort()).toEqual([
       "unassigned Ana",

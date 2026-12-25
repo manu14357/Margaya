@@ -3,7 +3,13 @@ import { aiTextKeys, clearAiText, pendingAiAssist } from "@/lib/ai/provenance";
 import { HttpError } from "@/lib/http-error";
 import type Task from "@/types/task";
 
-async function updateTaskDescription(taskId: string, task: Task) {
+export type DescriptionEdit = Task & {
+  /** The text the edit started from: a 409 when the stored one differs. */
+  basedOn?: string;
+  newVersion?: boolean;
+};
+
+async function updateTaskDescription(taskId: string, task: DescriptionEdit) {
   // Text accepted from the editor's AI goes out labelled as AI-generated.
   const aiKey = aiTextKeys.taskDescription(taskId);
   const aiAssist = pendingAiAssist(aiKey);
@@ -11,6 +17,8 @@ async function updateTaskDescription(taskId: string, task: Task) {
     param: { id: taskId },
     json: {
       description: task.description || "",
+      ...(task.basedOn !== undefined ? { basedOn: task.basedOn } : {}),
+      ...(task.newVersion ? { newVersion: true } : {}),
       ...(aiAssist ? { aiAssist } : {}),
     },
   });

@@ -88,7 +88,7 @@ const MODE_HINT_KEYS: Record<AskMode, string> = {
   build: "ai:ask.modes.buildHint",
   autopilot: "ai:ask.modes.autopilotHint",
 };
-const MAX_CONTEXT = 10;
+export const MAX_CONTEXT = 10;
 const MAX_QUESTION_CHARS = 2000;
 
 export type AskComposerPayload = {
@@ -103,16 +103,21 @@ export type AskComposerPayload = {
 function Chip({
   icon: Icon,
   label,
+  title,
   removeLabel,
   onRemove,
 }: {
   icon: LucideIcon;
   label: string;
+  title?: string;
   removeLabel: string;
   onRemove: () => void;
 }) {
   return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-md border bg-muted py-0.5 ps-1.5 pe-0.5 text-xs">
+    <span
+      title={title}
+      className="inline-flex max-w-full items-center gap-1 rounded-md border bg-muted py-0.5 ps-1.5 pe-0.5 text-xs"
+    >
       <Icon aria-hidden className="size-3 shrink-0 text-muted-foreground" />
       <span className="max-w-48 truncate">{label}</span>
       <button
@@ -233,6 +238,8 @@ export function AskComposer({
   voice,
   onCommand,
   onSendToAgent,
+  openItem = null,
+  onRemoveOpenItem,
 }: {
   workspaceId: string | undefined;
   draft: string;
@@ -243,13 +250,21 @@ export function AskComposer({
   mode: AskMode;
   modes: readonly AskMode[];
   onModeChange: (mode: AskMode) => void;
-  features: { webSearch: boolean; speech: boolean; attachments: boolean };
+  features: {
+    webSearch: boolean;
+    speech: boolean;
+    speechBlocked?: boolean;
+    attachments: boolean;
+  };
   skills: readonly AskSkillOption[];
   lang: string;
   onSend: (payload: AskComposerPayload) => void;
   /** Hands-free voice mode (the panel's controller). */
   voice?: VoiceMode;
   onCommand: (command: AskSlashCommand, context: AskContextItem[]) => void;
+  /** What is open on screen: goes along with the question until removed. */
+  openItem?: AskContextItem | null;
+  onRemoveOpenItem?: () => void;
   onSendToAgent?: (payload: {
     agent: AskContextItem;
     task: AskContextItem | null;
@@ -268,6 +283,13 @@ export function AskComposer({
   const [dismissed, setDismissed] = useState<string | null>(null);
 
   const ask = mode === "ask";
+  const openChip =
+    openItem &&
+    !context.some(
+      (item) => item.kind === openItem.kind && item.id === openItem.id,
+    )
+      ? openItem
+      : null;
   const mention = mentionQuery(draft, caret);
   const slash = mention === null ? slashQuery(draft, caret) : null;
   // Escape closes a menu until the text before the caret changes.
@@ -324,6 +346,7 @@ export function AskComposer({
   const speech = useSpeechInput({
     workspaceId,
     server: features.speech,
+    blocked: features.speechBlocked,
     lang,
     onText: (text) => {
       const joined = draft.trim() ? `${draft.trimEnd()} ${text}` : text;
@@ -446,11 +469,13 @@ export function AskComposer({
     if (
       event.key === "Backspace" &&
       draft === "" &&
-      (context.length > 0 || skill)
+      (context.length > 0 || skill || openChip)
     ) {
       // Backspace in an empty composer removes the last chip.
       if (skill) setSkill(null);
-      else setContext((current) => current.slice(0, -1));
+      else if (context.length > 0) {
+        setContext((current) => current.slice(0, -1));
+      } else onRemoveOpenItem?.();
       return;
     }
     if (event.key === "Enter" && !event.shiftKey) {
@@ -484,12 +509,15 @@ export function AskComposer({
   };
 
   const agent = context.find((item) => item.kind === "agent") ?? null;
-  const task = context.find((item) => item.kind === "task") ?? null;
+  const task =
+    context.find((item) => item.kind === "task") ??
+    (openChip?.kind === "task" ? openChip : null);
   const placeholder = ask
     ? t("ai:ask.placeholder")
     : t("ai:ask.placeholderBuild");
   const recording = speech.state === "recording";
-  const hasChips = context.length > 0 || attachments.length > 0 || skill;
+  const hasChips =
+    openChip || context.length > 0 || attachments.length > 0 || skill;
 
   return (
     <div className="relative">
@@ -527,6 +555,17 @@ export function AskComposer({
             className="flex flex-wrap gap-1 px-1.5 pt-0.5"
             aria-label={t("ai:ask.contextChips")}
           >
+            {openChip && (
+              <li>
+                <Chip
+                  icon={CONTEXT_ICONS[openChip.kind]}
+                  label={openChip.label}
+                  title={t("ai:ask.openItemHint")}
+                  removeLabel={t("ai:ask.removeChip", { name: openChip.label })}
+                  onRemove={() => onRemoveOpenItem?.()}
+                />
+              </li>
+            )}
             {skill && (
               <li>
                 <Chip
@@ -617,6 +656,11 @@ export function AskComposer({
           maxLength={MAX_QUESTION_CHARS}
           className="flex min-w-0 [&_textarea]:max-h-40 [&_textarea]:min-h-8 [&_textarea]:resize-none [&_textarea]:overflow-y-auto [&_textarea]:bg-transparent [&_textarea]:px-2 [&_textarea]:py-1.5 [&_textarea]:text-sm [&_textarea]:placeholder:text-muted-foreground"
         />
+        {draft.length >= MAX_QUESTION_CHARS && (
+          <p role="status" className="px-2 text-warning-foreground text-xs">
+            {t("ai:ask.atLimit", { max: MAX_QUESTION_CHARS })}
+          </p>
+        )}
         {voice && voice.phase !== "off" && <VoiceModeStrip voice={voice} />}
         {speech.state !== "idle" && (
           <VoiceStatus

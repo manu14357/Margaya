@@ -63,7 +63,7 @@ export function SSOProviders({
             : undefined,
         },
       );
-      if (result.error) throw new Error(result.error.message);
+      if (result.error) throw new Error(result.error.message || t(errorKey));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t(errorKey));
     } finally {
@@ -89,7 +89,9 @@ export function SSOProviders({
             : undefined,
         },
       );
-      if (result.error) throw new Error(result.error.message);
+      if (result.error) {
+        throw new Error(result.error.message || t("auth:signIn.oidcError"));
+      }
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : t("auth:signIn.oidcError"),

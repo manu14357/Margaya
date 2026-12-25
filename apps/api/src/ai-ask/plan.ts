@@ -49,7 +49,11 @@ export type AskPlan = {
 
 const INTENT_RULES: [AskIntent, RegExp][] = [
   ["overdue", /\b(overdue|late|past due|missed (the )?deadline|behind)\b/i],
-  ["mine", /\b(my|mine|assigned to me|on my plate|i own)\b/i],
+  [
+    "mine",
+    // "How do I create a cycle?" is about Margaya, not about my work.
+    /\b(my|mine|assigned to me|on my plate|i own|(am|have|did|should|must) i|do i have (to do|to work|left|due|open|on)|i(?:'| a)m (working|assigned|responsible))\b/i,
+  ],
   [
     "open",
     /\b(open|unfinished|remaining|left|outstanding|in progress|active|pending|not done)\b/i,

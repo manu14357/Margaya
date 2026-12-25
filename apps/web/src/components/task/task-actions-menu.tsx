@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  Archive,
   CopyPlus,
   Ellipsis,
   Hash,
@@ -19,12 +20,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/menu";
 import type { SheetHeaderMenuItem } from "@/components/ui/sheet-header-bar";
+import { useArchiveTask } from "@/hooks/mutations/task/use-archive-task";
 import useGetProject from "@/hooks/queries/project/use-get-project";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { copyTaskKey, copyTaskLink } from "@/lib/copy-task-reference";
 import { canOpenInNewWindow, openInNewWindow } from "@/lib/desktop-new-window";
 import { formatTaskKey, shareableTaskUrl, taskPagePath } from "@/lib/task-key";
+import { toastTaskArchived } from "@/lib/task-undo";
+import { toast } from "@/lib/toast";
 import useCopyTaskDialog from "@/store/copy-task-dialog";
 
 type TaskActionsMenuProps = {
@@ -71,7 +75,8 @@ export default function TaskActionsMenu({
     id: ownProjectId,
     workspaceId,
   });
-  const { canCreateTasks } = useWorkspacePermission();
+  const { canCreateTasks, canUpdateTasks } = useWorkspacePermission();
+  const { mutateAsync: setArchived } = useArchiveTask();
   const openCopyDialog = useCopyTaskDialog((state) => state.open);
   const slug = project?.id === ownProjectId ? project.slug : undefined;
   // In a crowded top bar this menu also holds what the bar's own "More"
@@ -85,6 +90,19 @@ export default function TaskActionsMenu({
     slug,
     number: task?.number,
   });
+
+  const archive = async () => {
+    try {
+      await setArchived({ taskId, projectId: ownProjectId, archived: true });
+      toastTaskArchived({ taskId, projectId: ownProjectId }, { t });
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : t("tasks:archive.error"),
+      );
+    }
+  };
 
   return (
     <>
@@ -196,6 +214,13 @@ export default function TaskActionsMenu({
                 {t("tasks:actions.makeCopy")}
               </DropdownMenuItem>
             </>
+          )}
+          {/* An archived task says so in its banner, with Restore there. */}
+          {canUpdateTasks() && task && !task.archivedAt && (
+            <DropdownMenuItem className="gap-2" onClick={() => void archive()}>
+              <Archive className="size-4" />
+              {t("tasks:actions.archive")}
+            </DropdownMenuItem>
           )}
           {extraItems.some((item) => item.destructive) && (
             <>

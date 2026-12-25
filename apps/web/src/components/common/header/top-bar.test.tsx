@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useHintsStore } from "@/components/tips/hints-store";
 import { TopBarLabel, TopBarRoomy } from "./top-bar-label";
 import { TopBarCollapsible, useTopBarOverflowHost } from "./top-bar-overflow";
 
@@ -72,13 +73,18 @@ const { TopBar } = await import("./top-bar");
 function layout({
   bar,
   barScroll = () => bar,
+  placeSpill = 0,
 }: {
   bar: number;
+  placeSpill?: number;
   barScroll?: (bar: HTMLElement) => number;
 }) {
   const width = (element: HTMLElement, scroll: boolean) => {
     if (element.dataset.slot === "top-bar") {
       return scroll ? barScroll(element) : bar;
+    }
+    if (element.dataset.slot === "top-bar-place") {
+      return scroll ? 100 + placeSpill : 100;
     }
     return 100;
   };
@@ -98,6 +104,7 @@ beforeEach(() => {
   mocks.titleBar = null;
   mocks.belowRail = false;
   window.innerWidth = 1280;
+  useHintsStore.setState({ on: [], current: null });
 });
 
 afterEach(() => {
@@ -156,6 +163,28 @@ describe("TopBar density", () => {
     expect(screen.getByText("widgets inline")).toBeInTheDocument();
     expect(document.querySelector("[data-slot='top-bar-more']")).toBe(null);
     expect(screen.getByText("Create project")).not.toHaveClass("sr-only");
+  });
+
+  it("ignores the touch area past the place's last button", () => {
+    const density = () =>
+      document
+        .querySelector("[data-slot='top-bar']")
+        ?.getAttribute("data-density");
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(pointer: coarse)",
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    layout({ bar: 900, placeSpill: 7 });
+    render(<TopBar title="Home" actions={<Actions />} />);
+    expect(density()).toBe("full");
+    cleanup();
+
+    // More than a touch area reaches is a place that does not fit.
+    layout({ bar: 900, placeSpill: 40 });
+    render(<TopBar title="Home" actions={<Actions />} />);
+    expect(density()).not.toBe("full");
+    vi.unstubAllGlobals();
   });
 
   it("collapses search to an icon that opens the palette when narrow", () => {
@@ -259,6 +288,43 @@ describe("TopBar density", () => {
       document.querySelector("[data-slot='command-field-icon']"),
     ).not.toBeNull();
     expect(screen.getByRole("heading", { name: "Home" })).toBeInTheDocument();
+  });
+
+  describe("the light bulb", () => {
+    const bulb = () =>
+      screen.queryByRole("button", { name: "tips:bulb.label" });
+
+    it("is absent on a screen with nothing to explain", () => {
+      layout({ bar: 900 });
+      render(<TopBar title="Home" />);
+      expect(bulb()).toBeNull();
+    });
+
+    it("lights and goes out", () => {
+      layout({ bar: 900 });
+      useHintsStore.setState({ current: "u1:home" });
+      render(<TopBar title="Home" />);
+      expect(bulb()).toHaveAttribute("aria-pressed", "false");
+      fireEvent.click(bulb() as HTMLElement);
+      expect(bulb()).toHaveAttribute("aria-pressed", "true");
+      expect(useHintsStore.getState().on).toEqual(["u1:home"]);
+      fireEvent.click(bulb() as HTMLElement);
+      expect(useHintsStore.getState().on).toEqual([]);
+    });
+
+    it("waits in More on a tight bar, and steps out while lit", async () => {
+      layout({ bar: 240 });
+      useHintsStore.setState({ current: "u1:home" });
+      render(<TopBar title="Home" />);
+      expect(bulb()).toBeNull();
+      fireEvent.click(
+        screen.getByRole("button", { name: "navigation:sidebar.more" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "tips:bulb.show" }),
+      );
+      expect(bulb()).toHaveAttribute("aria-pressed", "true");
+    });
   });
 
   it("puts the account in the desktop title bar only beside the rail", () => {

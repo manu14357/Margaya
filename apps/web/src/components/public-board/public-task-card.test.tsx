@@ -6,7 +6,7 @@ import PublicTaskCard from "./public-task-card";
 afterEach(cleanup);
 
 vi.mock("@/lib/format", () => ({
-  formatDateShort: () => "Oct 9",
+  formatTaskDate: () => "Oct 9",
 }));
 
 vi.mock("react-i18next", () => ({

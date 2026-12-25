@@ -11,7 +11,7 @@ import {
   z,
 } from "../openapi";
 import { integrationActorOf } from "../plugins/integration-actor";
-import { hiddenForCurrentRequest } from "../project/visibility";
+import { hiddenTasksForCurrentRequest } from "../project/visibility";
 import { insertTaskActivity } from "../task-activity/insert-activity";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
@@ -232,7 +232,7 @@ const activity = apiRouter<BaseVariables & { workspaceId: string }>()
         workspaceId,
         limit,
         cursor,
-        hidden: await hiddenForCurrentRequest(workspaceId),
+        hidden: await hiddenTasksForCurrentRequest(workspaceId),
       }),
       200,
     );
@@ -248,7 +248,7 @@ const activity = apiRouter<BaseVariables & { workspaceId: string }>()
         limit,
         cursor,
         // The viewer's restricted projects, not the member's.
-        hidden: await hiddenForCurrentRequest(workspaceId),
+        hidden: await hiddenTasksForCurrentRequest(workspaceId),
       }),
       200,
     );
@@ -258,7 +258,7 @@ const activity = apiRouter<BaseVariables & { workspaceId: string }>()
     return c.json(
       await getActivities(c.req.valid("param").taskId, {
         workspaceId,
-        hidden: await hiddenForCurrentRequest(workspaceId),
+        hidden: await hiddenTasksForCurrentRequest(workspaceId),
       }),
       200,
     );

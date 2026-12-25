@@ -4,16 +4,43 @@ This guide will help you set up the Margaya development environment and troubles
 
 ## Quick Start
 
-1. **Create a `.env` file** in the root of the project with the required environment variables (see the [documentation](https://manu14357.github.io/Margaya/docs/core/installation/environment-variables) for the complete list).
+You need Node.js 24 (24.7 or newer is best, see "Password storage" below), pnpm 10.32.1, and PostgreSQL 16. Without a PostgreSQL of your own, start one in Docker:
 
-2. **Start the development servers**:
+```bash
+docker run -d --name margaya-dev-postgres -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=margaya -e POSTGRES_PASSWORD=margaya -e POSTGRES_DB=margaya \
+  postgres:16-alpine
+```
+
+1. **Install the packages** in the root of the project:
+   ```bash
+   pnpm install
+   ```
+
+2. **Create a `.env` file** in the root of the project. This is enough to start:
+   ```env
+   MARGAYA_CLIENT_URL=http://localhost:5173
+   MARGAYA_API_URL=http://localhost:1337
+   DATABASE_URL=postgresql://margaya:margaya@localhost:5432/margaya
+   AUTH_SECRET=
+   ```
+   Fill in `AUTH_SECRET` with the output of `openssl rand -hex 32`. [`.env.sample`](.env.sample) and the [environment variables guide](apps/docs/core/installation/environment-variables.mdx) list every other variable.
+
+3. **Start the development servers**:
    ```bash
    pnpm dev
    ```
 
-This starts both the API (port 1337) and web app (port 5173). Both will automatically reload when you make changes.
+This starts the API (port 1337), the web app (port 5173), the website with the docs (port 3001) and the email preview (port 3002). They reload when you make changes, and the API creates or updates the database tables when it starts. For the API and the web app only, run `pnpm turbo dev --filter=@margaya/api --filter=@margaya/web`.
 
 > **Tip**: The web app at http://localhost:5173 will automatically connect to the API at http://localhost:1337
+
+4. **Fill it with demo data** (optional), in a second terminal while the API runs:
+   ```bash
+   pnpm db:seed
+   ```
+
+This makes a fictional company with 14 people and records in every module, and prints the accounts to sign in with. It talks only to the HTTP API and refuses servers that are not on this computer. For a Docker install from `compose.yml`, which has the app and the API on one port, use `pnpm db:seed --api http://localhost:5173`. See the [demo data guide](apps/docs/core/installation/demo-data.mdx) or `pnpm db:seed --help`.
 
 ## Environment Variables
 
@@ -239,7 +266,7 @@ All Sentry integration is opt-in; leave these unset for zero telemetry.
 
 #### Monitoring
 
-All off by default. See the [Monitoring](https://manu14357.github.io/Margaya/docs/core/installation/monitoring) docs page.
+All off by default. See the [Monitoring](apps/docs/core/installation/monitoring.mdx) docs page.
 
 - `MARGAYA_METRICS_ENABLED` - `true` turns on Prometheus metrics. They are served only when a token or a separate port is also set.
 - `MARGAYA_METRICS_TOKEN` - At least 16 characters. Serves `GET /api/metrics` and asks for `Authorization: Bearer <token>` (on the metrics port too).
@@ -251,7 +278,7 @@ All off by default. See the [Monitoring](https://manu14357.github.io/Margaya/doc
 
 Every response carries an `X-Request-Id` header. A safe ID sent by your proxy is kept; otherwise the API makes one. Log lines written for a request and unexpected 500 answers include it.
 
-For a complete list of all environment variables, their descriptions, and configuration options, see the [official documentation](https://manu14357.github.io/Margaya/docs/core/installation/environment-variables).
+For a complete list of all environment variables, their descriptions, and configuration options, see the [environment variables guide](apps/docs/core/installation/environment-variables.mdx).
 
 ## Common Issues & Troubleshooting
 
@@ -267,7 +294,7 @@ For a complete list of all environment variables, their descriptions, and config
 1. **Check URL Configuration:**
    - Ensure `MARGAYA_API_URL` matches your API server URL
    - Ensure `MARGAYA_CLIENT_URL` matches your web app URL
-   - For development, you can also set `VITE_API_URL` in your `.env` file
+   - For development, you can also set `VITE_API_URL` in `apps/web/.env.local`
 
 2. **Configure CORS Origins:**
    - Add your frontend URL to `CORS_ORIGINS` in your `.env`:
@@ -372,6 +399,6 @@ If you're still experiencing issues:
 2. Review the API server logs
 3. Verify all environment variables are set correctly
 4. Ensure all services (PostgreSQL, API, Frontend) are running
-5. Consult the [official documentation](https://manu14357.github.io/Margaya/docs) for detailed guides and troubleshooting
+5. Consult the [documentation](apps/docs/core/index.mdx) for detailed guides and troubleshooting
 
-For the most up-to-date information on environment variables and configuration, always refer to the [official documentation](https://manu14357.github.io/Margaya/docs/core/installation/environment-variables).
+For the most up-to-date information on environment variables and configuration, always refer to the [environment variables guide](apps/docs/core/installation/environment-variables.mdx).

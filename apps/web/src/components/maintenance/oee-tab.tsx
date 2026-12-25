@@ -238,13 +238,17 @@ export function OeeTab({ workspaceId }: { workspaceId: string }) {
               app="maintenance"
               label={t("ai:plant.oee.button")}
               empty={t("ai:plant.oee.empty")}
-              run={(locale) =>
-                explainOee(workspaceId, {
-                  from: oee.data.from,
-                  to: oee.data.to,
-                  ...(workCenterId ? { workCenterId } : {}),
-                  locale,
-                })
+              run={(locale, signal) =>
+                explainOee(
+                  workspaceId,
+                  {
+                    from: oee.data.from,
+                    to: oee.data.to,
+                    ...(workCenterId ? { workCenterId } : {}),
+                    locale,
+                  },
+                  signal,
+                )
               }
             />
             {!oee.data.productionOn && (

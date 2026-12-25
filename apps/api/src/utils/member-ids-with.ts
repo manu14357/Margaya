@@ -14,8 +14,9 @@ import {
 export async function memberIdsWith(
   workspaceId: string,
   needed: Record<string, readonly string[]>,
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<string[]> {
-  const members = await db
+  const members = await executor
     .select({
       userId: workspaceUserTable.userId,
       role: workspaceUserTable.role,
@@ -29,7 +30,7 @@ export async function memberIdsWith(
     let allowed = byRole.get(role);
     if (allowed === undefined) {
       const statements =
-        (await customRoleStatements(workspaceId, role)) ??
+        (await customRoleStatements(workspaceId, role, executor)) ??
         builtInRoleStatements(role);
       allowed = Object.entries(needed).every(([resource, actions]) =>
         actions.every((action) => statements?.[resource]?.includes(action)),

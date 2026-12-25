@@ -2,6 +2,7 @@ import {
   addDecimal,
   compareDecimal,
   decimalPlaces,
+  isDecimalString,
   multiplyDecimal,
   roundDecimal,
 } from "@margaya/apps";
@@ -162,6 +163,9 @@ export function currencyAmount(
   currency: string,
   field: string,
 ): string {
+  if (!isDecimalString(value) || value.startsWith("-")) {
+    throw new HTTPException(400, { message: `${field}: a number, 0 or more` });
+  }
   const digits = currencyDigits(currency);
   if (decimalPlaces(value) > digits) {
     throw new HTTPException(400, {

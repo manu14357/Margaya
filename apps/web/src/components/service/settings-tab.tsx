@@ -61,7 +61,8 @@ function Sections({
   const baseId = useId();
   const id = (field: string) => `${baseId}-${field}`;
   const explain = useJobError();
-  const { canReadSalesPrices } = useWorkspacePermission();
+  const { canReadSalesPrices, canReadServiceReturns } =
+    useWorkspacePermission();
   const { data: projects } = useGetProjects({ workspaceId });
   const update = useSaveServiceSettings(workspaceId);
   const { data: workspace } = useActiveWorkspace();
@@ -255,7 +256,9 @@ function Sections({
         saving={update.isPending}
         save={save}
       />
-      <ReturnLimitsSection workspaceId={workspaceId} />
+      {canReadServiceReturns() && (
+        <ReturnLimitsSection workspaceId={workspaceId} />
+      )}
     </>
   );
 }

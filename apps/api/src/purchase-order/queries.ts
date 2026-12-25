@@ -37,7 +37,7 @@ import {
 } from "../database/schema";
 import { loadTaxCodes } from "../finance/tax-codes";
 import { isInventoryAppOn } from "../inventory/platform";
-import { notHiddenProject } from "../project/visibility";
+import { notHiddenProject, withUnreadTasks } from "../project/visibility";
 import { PURCHASE_ORDER_RECORD_TYPE } from "../purchasing/types";
 import { escapeLikePattern } from "../search/like-pattern";
 import { workspaceToday } from "../utils/timezone";
@@ -349,7 +349,10 @@ async function tasksOf(
         .where(
           and(
             inArray(taskTable.id, wanted),
-            notHiddenProject(taskTable.projectId, hidden),
+            notHiddenProject(
+              taskTable.projectId,
+              await withUnreadTasks(hidden),
+            ),
           ),
         )
     : [];

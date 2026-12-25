@@ -1,4 +1,5 @@
 import { HTTPException } from "hono/http-exception";
+import { isCurrencyCode } from "../costing/money";
 import db from "../database";
 import {
   apiRouter,
@@ -120,7 +121,8 @@ const setRoute = createRoute({
               minimumPrice: money.optional(),
               currency: z
                 .string()
-                .regex(/^[A-Za-z]{3}$/)
+                .regex(/^[A-Za-z]{3}$/, "Use a three-letter currency code")
+                .refine(isCurrencyCode, "not a currency code")
                 .optional(),
               leadDays: z.number().int().min(0).max(3650).optional(),
               note: z.string().trim().max(1000).nullable().optional(),

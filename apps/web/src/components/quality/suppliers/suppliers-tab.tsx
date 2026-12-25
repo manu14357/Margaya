@@ -352,10 +352,10 @@ function SupplierRow({
     [
       t("quality:scorecard.answered"),
       percent(row.responseRate),
-      row.scarsSent > 0
+      row.scarsDue > 0
         ? t("quality:scorecard.ofRequests", {
             onTime: row.scarsAnsweredOnTime,
-            total: row.scarsSent,
+            total: row.scarsDue,
           })
         : null,
     ],

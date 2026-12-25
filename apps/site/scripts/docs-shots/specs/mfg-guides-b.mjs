@@ -562,7 +562,7 @@ async function ensureGuides() {
   const { issues } = await press.get(`/quality/workspace/${id}/issues`, {
     q: NCR,
   });
-  let issue = issues.find((entry) => entry.title === NCR);
+  let issue = issues.find((entry) => entry.task?.title === NCR);
   if (!issue) {
     issue = await press.call("POST", `/quality/workspace/${id}/issues`, {
       projectId: project,

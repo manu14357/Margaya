@@ -6,6 +6,7 @@ import type {
   ContractorKind,
   ContractorWarning,
 } from "@/fetchers/people/contractors";
+import { dayOf } from "@/lib/schedule/zoned";
 
 // What the contractor list, page and order section share.
 
@@ -63,14 +64,28 @@ export function useAccessText() {
   };
 }
 
-/** Inactive, on site today, partner: in words, never by colour alone. */
+const ownZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** Inactive, on site today, access over, partner: always in words. */
 export function ContractorBadges({
   contractor,
 }: {
-  contractor: { kind: ContractorKind; active: boolean; onSiteToday: boolean };
+  contractor: {
+    kind: ContractorKind;
+    active: boolean;
+    onSiteToday: boolean;
+    accessUntil?: string | null;
+  };
 }) {
   const { t } = useTranslation();
   const kinds = useContractorKindLabels();
+  // The API says who may be here today, on the site's own calendar; what is
+  // left to say is that the last day has passed, not that it is to come.
+  const ended =
+    contractor.active &&
+    !contractor.onSiteToday &&
+    !!contractor.accessUntil &&
+    contractor.accessUntil < dayOf(Date.now(), ownZone());
   return (
     <>
       {!contractor.active && (
@@ -78,6 +93,9 @@ export function ContractorBadges({
       )}
       {contractor.onSiteToday && (
         <Badge variant="success">{t("people:contractors.onSiteToday")}</Badge>
+      )}
+      {ended && (
+        <Badge variant="warning">{t("people:contractors.accessEnded")}</Badge>
       )}
       {contractor.kind === "partner" && (
         <Badge variant="secondary">{kinds.partner}</Badge>

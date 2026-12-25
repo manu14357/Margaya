@@ -31,6 +31,7 @@ import {
   userTable,
 } from "../database/schema";
 import type { Executor } from "../inventory/catalog";
+import { withUnreadTasks } from "../project/visibility";
 import { escapeLikePattern } from "../search/like-pattern";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { allowedActions } from "../utils/posting";
@@ -328,7 +329,8 @@ async function taskView(taskId: string | null, hidden: readonly string[]) {
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .where(and(eq(taskTable.id, taskId), isNull(taskTable.deletedAt)))
     .limit(1);
-  if (!task || hidden.includes(task.projectId)) return null;
+  if (!task) return null;
+  if ((await withUnreadTasks(hidden)).includes(task.projectId)) return null;
   return {
     id: task.id,
     projectId: task.projectId,

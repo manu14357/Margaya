@@ -90,12 +90,17 @@ export function ProjectViewTabs({
       : {},
   });
 
-  const layoutTabs: ViewTab[] = PROJECT_LAYOUTS.map((view) => ({
-    value: `view:${view}`,
-    label: t(LAYOUT_LABEL_KEYS[view]),
-    icon: LAYOUT_ICONS[view],
-    onSelect: () => onSelectView(view),
-  }));
+  // Loaded, and without Tasks: a role that can't read them.
+  const tasksOff =
+    sections.length > 0 && !sections.some((section) => section.id === "tasks");
+  const layoutTabs: ViewTab[] = (tasksOff ? [] : PROJECT_LAYOUTS).map(
+    (view) => ({
+      value: `view:${view}`,
+      label: t(LAYOUT_LABEL_KEYS[view]),
+      icon: LAYOUT_ICONS[view],
+      onSelect: () => onSelectView(view),
+    }),
+  );
 
   // Section counts (the intake queue) show once, on the context panel's
   // section entry (nav-projects.tsx); the tabs stay label-only.
@@ -105,7 +110,7 @@ export function ProjectViewTabs({
       value: `section:${section.id}`,
       label: t(section.labelKey),
       icon: section.icon,
-      separated: index === 0,
+      separated: index === 0 && !tasksOff,
       onSelect: () => onSelectSection(section),
     }));
 

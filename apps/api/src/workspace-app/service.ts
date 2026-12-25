@@ -11,6 +11,7 @@ import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { workspaceAppTable } from "../database/schema";
 import { publishEvent } from "../events";
+import { requestIssueMessage } from "../utils/request-issue";
 import { appName } from "./gate";
 import { appHooks, type Transaction } from "./registry";
 
@@ -226,7 +227,7 @@ export async function updateAppSettings(input: {
     const issue = result.error.issues[0];
     throw new HTTPException(400, {
       message: issue
-        ? `settings.${issue.path.join(".") || "value"}: ${issue.message}`
+        ? `settings.${issue.path.join(".") || "value"}: ${requestIssueMessage(issue)}`
         : "Invalid settings",
     });
   }

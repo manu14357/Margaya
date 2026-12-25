@@ -10,6 +10,7 @@ import {
 } from "../openapi";
 import { requestHiddenProjectIds } from "../project/visibility";
 import { preflightResponses, preflightResultSchema } from "../utils/posting";
+import { isUserSession } from "../utils/require-user-session";
 import {
   hasWorkspacePermission,
   projectsCappedAgainst,
@@ -593,7 +594,7 @@ const approveExpenseRoute = decideRoute(
   "approve",
   "approveExpense",
   "Approve an expense",
-  "Approve a submitted expense: it is posted to the project's cost ledger on its own day. A repeat answers 409 and posts nothing. The person who submitted it can't approve it (403). Needs expense:approve.",
+  "Approve a submitted expense: it is posted to the project's cost ledger on its own day. A repeat answers 409 and posts nothing. The person who submitted it can approve it only while nobody else in the workspace has expense:approve, and only signed in, not with an API key or a connection (403 otherwise); the claim's history and the audit log then say they approved it alone. Needs expense:approve.",
 );
 const rejectExpenseRoute = decideRoute(
   "reject",
@@ -605,7 +606,7 @@ const voidExpenseRoute = decideRoute(
   "void",
   "voidExpense",
   "Void an approved expense",
-  "Take back an approved expense: its cost row is reversed on its own day (a reversal row; nothing is deleted). The person who submitted it can't void it (403). Needs expense:approve.",
+  "Take back an approved expense: its cost row is reversed on its own day (a reversal row; nothing is deleted). The person who submitted it can void it only while nobody else in the workspace has expense:approve, and only signed in, not with an API key or a connection (403 otherwise); the claim's history and the audit log then say they voided it alone. Needs expense:approve.",
 );
 const withdrawExpenseRoute = decideRoute(
   "withdraw",
@@ -873,6 +874,7 @@ const costingApi = apiRouter<Variables>()
         noteOf(c),
         await requestHiddenProjectIds(c),
         acknowledgedOf(c),
+        isUserSession(c),
       ),
       200,
     ),
@@ -895,6 +897,7 @@ const costingApi = apiRouter<Variables>()
         c.get("userId"),
         noteOf(c),
         await requestHiddenProjectIds(c),
+        isUserSession(c),
       ),
       200,
     ),

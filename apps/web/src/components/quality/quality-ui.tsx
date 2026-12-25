@@ -140,14 +140,14 @@ export function MetaLine({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-muted-foreground text-xs",
+        "inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 wrap-anywhere text-muted-foreground text-xs",
         className,
       )}
     >
       {shown.map((part, index) => (
         // The parts are a fixed, ordered set for one row.
         // biome-ignore lint/suspicious/noArrayIndexKey: positional parts
-        <span key={index} className="inline-flex items-center gap-1.5">
+        <span key={index} className="inline-flex min-w-0 items-center gap-1.5">
           {/* The dot trails its part so a wrapped line never starts with one. */}
           {part}
           {index < shown.length - 1 && <span aria-hidden>·</span>}

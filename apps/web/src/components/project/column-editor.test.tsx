@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ColumnEditor from "./column-editor";
 
@@ -100,6 +106,26 @@ afterEach(() => {
 });
 
 describe("ColumnEditor", () => {
+  it("puts the saved name back when a new one is empty or refused", async () => {
+    render(<ColumnEditor projectId="project-1" />);
+    const [name] = screen.getAllByLabelText("settings:columnEditor.nameAria");
+    if (!name) throw new Error("No column name input");
+    fireEvent.change(name, { target: { value: "   " } });
+    fireEvent.blur(name);
+    expect(name).toHaveValue("To Do");
+    expect(mocks.updateColumn).not.toHaveBeenCalled();
+
+    mocks.updateColumn.mockRejectedValueOnce(new Error("Taken"));
+    fireEvent.change(name, { target: { value: " Done " } });
+    fireEvent.blur(name);
+    expect(mocks.updateColumn).toHaveBeenCalledWith({
+      id: "c1",
+      projectId: "project-1",
+      data: { name: "Done" },
+    });
+    await waitFor(() => expect(name).toHaveValue("To Do"));
+  });
+
   it("shows a group picker per column and hides triage columns", () => {
     render(<ColumnEditor projectId="project-1" />);
     const pickers = screen.getAllByLabelText(

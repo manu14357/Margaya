@@ -14,6 +14,8 @@ const m = vi.hoisted(() => ({
   costs: true,
   create: true,
   inProject: true,
+  lots: [] as unknown[],
+  lotsAsked: vi.fn(),
   move: vi.fn(),
   copy: vi.fn(),
   navigate: vi.fn(),
@@ -44,6 +46,7 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canCreateWorkOrders: () => m.create,
     canInProject: () => m.inProject,
     canDeleteTasks: () => true,
+    canReadInspectionPlans: () => true,
     canReadWorkInstructions: () => false,
     canReadPrinting: () => false,
     canUpdateItemMethods: () => false,
@@ -52,6 +55,12 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
 }));
 vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
   useWorkspaceApps: () => ({ isEnabled: () => true }),
+}));
+vi.mock("@/hooks/queries/quality/use-inspection", () => ({
+  useInspectionLots: (_ws: string, _query: unknown, enabled: boolean) => {
+    m.lotsAsked(enabled);
+    return { data: enabled ? { lots: m.lots } : undefined };
+  },
 }));
 vi.mock("./order-expedite-dialog", () => ({ OrderExpediteDialog: () => null }));
 vi.mock("./order-save-method-dialog", () => ({
@@ -215,6 +224,8 @@ beforeEach(() => {
   m.costs = true;
   m.create = true;
   m.inProject = true;
+  m.lots = [];
+  m.lotsAsked.mockReset();
   m.move.mockReset().mockResolvedValue(order({ status: "released" }));
   m.copy.mockReset();
   m.navigate.mockReset();
@@ -307,6 +318,25 @@ describe("OrderPage", () => {
     expect(m.navigate).toHaveBeenCalledWith(
       expect.objectContaining({ search: { view: "history" } }),
     );
+  });
+
+  it("says that the goods of a closed order still wait for inspection", () => {
+    const title = "production:orders.finalInspection.openTitle";
+    const lot = { id: "l1", number: "IL-7", workOrder: { id: "o1" } };
+    m.lots = [{ ...lot, status: "in_progress" }];
+    show();
+    // A draft has no final inspection: nothing is asked.
+    expect(m.lotsAsked).not.toHaveBeenCalledWith(true);
+    expect(screen.queryByText(title)).toBeNull();
+    cleanup();
+    m.order = order({ status: "closed", allowedActions: [] });
+    show();
+    expect(screen.getByText(title)).toBeTruthy();
+    expect(screen.getByText(/openDescription IL-7/)).toBeTruthy();
+    cleanup();
+    m.lots = [{ ...lot, status: "accepted" }];
+    show();
+    expect(screen.queryByText(title)).toBeNull();
   });
 
   it("says so when the order is gone", () => {

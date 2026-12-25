@@ -1,3 +1,4 @@
+import { APP_KEYS } from "@margaya/apps";
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 
 // Secrets are never returned: each is a *Configured boolean plus a masked preview.
@@ -82,6 +83,9 @@ export const notificationPreferenceSchema = z
     dueDateReminderEnabled: z.boolean(),
     dueDateReminderLeadTimeMinutes: z.number().openapi({
       description: "How long before a due date the reminder fires, in minutes.",
+    }),
+    mutedModules: z.array(z.enum(APP_KEYS)).openapi({
+      description: "The modules whose notices are switched off.",
     }),
     digestFrequency: z.enum(["off", "daily", "weekly"]).openapi({
       description:

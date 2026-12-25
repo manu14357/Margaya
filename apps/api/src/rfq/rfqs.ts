@@ -28,6 +28,7 @@ import { workspaceToday } from "../utils/timezone";
 import {
   announce,
   assertUsableSupplier,
+  comparisonRate,
   deleteQuoteLinks,
   loadRfq,
   loadRfqLines,
@@ -298,6 +299,7 @@ async function inviteSupplier(
       supplierId: supplier.id,
       contactId: await supplierContactId(tx, supplier.id, input.contactId),
       currency: supplier.currency,
+      ...(await comparisonRate(tx, rfq.workspaceId, supplier.currency)),
       createdBy: input.userId,
     })
     .returning();

@@ -110,7 +110,8 @@ export function QuantityWithUnit({
       />
       {itemUnit && others.length > 0 && (
         <OptionSelect
-          className="w-28 shrink-0"
+          // The trigger's own least width would leave the number no room.
+          className="w-24 min-w-0 shrink-0"
           label={t("inventory:documents.line.unit")}
           value={unitId ?? itemUnit.id}
           options={[

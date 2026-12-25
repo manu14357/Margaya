@@ -1,7 +1,7 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Link } from "@tanstack/react-router";
 import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
@@ -30,22 +30,28 @@ type SignInFormProps = {
   defaultEmail?: string;
   /** Offer the forgotten-password link (password sign-in and SMTP are on). */
   showForgotPassword?: boolean;
+  /** The password was right and a two-factor code is asked for (or not). */
+  onCodeStep?: (active: boolean) => void;
 };
-
-const signInSchema = z.object({
-  email: z.email(),
-  password: z.string(),
-});
 
 export function SignInForm({
   onSuccess,
   defaultEmail,
   showForgotPassword = false,
+  onCodeStep,
 }: SignInFormProps) {
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [needsCode, setNeedsCode] = useState(false);
+  const signInSchema = useMemo(
+    () =>
+      z.object({
+        email: z.email(),
+        password: z.string().min(1, t("auth:signInForm.passwordRequired")),
+      }),
+    [t],
+  );
   const form = useForm<SignInFormValues>({
     resolver: standardSchemaResolver(signInSchema),
     defaultValues: {
@@ -87,6 +93,7 @@ export function SignInForm({
         result.data.twoFactorRedirect
       ) {
         setNeedsCode(true);
+        onCodeStep?.(true);
         return;
       }
 
@@ -114,6 +121,7 @@ export function SignInForm({
         }}
         onBack={() => {
           setNeedsCode(false);
+          onCodeStep?.(false);
           form.setValue("password", "");
         }}
       />

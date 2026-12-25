@@ -96,11 +96,14 @@ subscribeToEvent<{
   timeEntryId: string;
   taskId: string;
   userId: string;
+  /** The person it was entered for, when that is not who entered it. */
+  forUserId?: string;
 }>("time-entry.created", async (data) => {
   await notifyTaskEvent({
     taskId: data.taskId,
     kind: "timeEntry",
     actorId: data.userId || null,
+    directIds: data.forUserId ? [data.forUserId] : undefined,
   });
 });
 

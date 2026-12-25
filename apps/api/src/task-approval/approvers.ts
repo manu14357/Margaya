@@ -1,5 +1,5 @@
 import { isGuestRole } from "@margaya/permissions";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import db from "../database";
 import {
   projectMemberTable,
@@ -12,13 +12,15 @@ import {
   projectPeople,
   usersWhoCanSeeProject,
 } from "../project/visibility";
+import { canStillAct } from "../utils/can-still-act";
 import { roleStatements } from "../utils/role-ceiling";
 
 type Approver = { id: string; name: string };
 
 /**
  * The people among `userIds` who may be named as approvers on a task of the
- * project: workspace members (never AI agents) who can see the project and
+ * project: workspace members who can still act (utils/can-still-act.ts: never
+ * AI agents, banned people or deactivated operators), can see the project and
  * may change its tasks (task:update). Their workspace role counts, capped by
  * their project role wherever one caps them (a guest's, or a member's in a
  * restricted project), the same way requests are checked
@@ -28,11 +30,12 @@ type Approver = { id: string; name: string };
 export async function eligibleApprovers(
   projectId: string,
   userIds: readonly string[],
+  executor: Pick<typeof db, "select"> = db,
 ): Promise<Map<string, Approver>> {
   const ids = [...new Set(userIds)];
   const out = new Map<string, Approver>();
   if (ids.length === 0) return out;
-  const [project] = await db
+  const [project] = await executor
     .select({
       workspaceId: projectTable.workspaceId,
       visibility: projectTable.visibility,
@@ -43,7 +46,7 @@ export async function eligibleApprovers(
   if (!project) return out;
 
   const [rows, visible] = await Promise.all([
-    db
+    executor
       .select({
         id: userTable.id,
         name: userTable.name,
@@ -63,19 +66,19 @@ export async function eligibleApprovers(
         and(
           eq(workspaceUserTable.workspaceId, project.workspaceId),
           inArray(workspaceUserTable.userId, ids),
-          // AI agents never decide approvals.
-          sql`${userTable.kind} <> 'agent'`,
+          // Asked and unable to answer, a request would wait for good.
+          canStillAct,
         ),
       ),
-    usersWhoCanSeeProject(projectId, ids),
+    usersWhoCanSeeProject(projectId, ids, executor),
   ]);
 
   const grants = new Map<string, Promise<boolean>>();
   const roleUpdatesTasks = (role: string) => {
     let granted = grants.get(role);
     if (!granted) {
-      granted = roleStatements(project.workspaceId, role).then((statements) =>
-        Boolean(statements?.task?.includes("update")),
+      granted = roleStatements(project.workspaceId, role, executor).then(
+        (statements) => Boolean(statements?.task?.includes("update")),
       );
       grants.set(role, granted);
     }

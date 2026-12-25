@@ -245,6 +245,7 @@ function SubmitDialog({
               taskId={changeRequest.taskId}
               projectId={changeRequest.projectId}
               initial={earlier ? askAgain(earlier) : undefined}
+              selfWhenAlone={approvals.data?.can.requestSelf}
               onDone={submit}
             />
           ) : (

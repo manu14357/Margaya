@@ -12,6 +12,7 @@ import { perIpLimit, publicResponseHeaders } from "../public-board/gate";
 import { clientIp, PUBLIC_LIMITS } from "../public-board/limits";
 import { boundedRequestBody } from "../utils/bounded-request-body";
 import { createRateLimiter, enforceRateLimits } from "../utils/rate-limit";
+import { requestIssueMessage } from "../utils/request-issue";
 import {
   checkFormFiles,
   formFilesAvailable,
@@ -354,7 +355,7 @@ async function readUpload(raw: unknown) {
   if (!submission.success) {
     const issue = submission.error.issues[0];
     throw new HTTPException(400, {
-      message: `payload: ${issue?.path.join(".") || "body"}: ${issue?.message ?? "invalid"}`,
+      message: `payload: ${issue?.path.join(".") || "body"}: ${issue ? requestIssueMessage(issue) : "invalid"}`,
     });
   }
   const given = form.files;

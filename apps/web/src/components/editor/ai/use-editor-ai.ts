@@ -216,6 +216,10 @@ export function useEditorAi({
         collapsed: range.to <= range.from,
         rangeIntact: true,
       });
+      if (text.length > MAX_AI_PASSAGE_CHARS) {
+        stream.fail("ai:writing.preview.tooLong");
+        return;
+      }
       const requestTone = toneFor(
         request.action,
         request.tone ?? toneRef.current,
@@ -232,7 +236,7 @@ export function useEditorAi({
       };
       void stream.start((handlers) => streamEditorAssist(body, handlers));
     },
-    [locale, stream.start, target, workspaceId],
+    [locale, stream.start, stream.fail, target, workspaceId],
   );
 
   /** The current selection (or `range`), if it holds any text. */
@@ -374,6 +378,7 @@ export function useEditorAi({
     suggestion: stream.text,
     setSuggestion: stream.setText,
     errorKey: stream.errorKey,
+    cutOff: stream.cutOff,
     begin,
     start,
     complete,

@@ -71,6 +71,61 @@ describe("task description history", () => {
     expect(rows[0]).toMatchObject({ authorId: member.id, content: "second" });
   });
 
+  it("refuses a save that started from an older text and says whose is there", async () => {
+    const { createTask, save, asMember, asAdmin, admin } = await scene();
+    const task = await createTask({ description: "start" });
+    const put = (as: typeof asMember, body: object) =>
+      as(`/task/description/${task.id}`, json("PUT", body));
+
+    const theirs = await put(asAdmin, {
+      description: "by admin",
+      basedOn: "start",
+    });
+    expect(theirs.status).toBe(200);
+
+    const refused = await put(asMember, {
+      description: "by member",
+      basedOn: "start",
+    });
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({
+      code: "DESCRIPTION_CHANGED",
+      description: "by admin",
+      changedBy: { id: admin.id },
+    });
+    const stored = () =>
+      db.query.taskTable.findFirst({ where: eq(schema.taskTable.id, task.id) });
+    expect((await stored())?.description).toBe("by admin");
+
+    // Two saves from the same text at once: one of them is refused.
+    const both = await Promise.all([
+      put(asAdmin, { description: "a", basedOn: "by admin" }),
+      put(asAdmin, { description: "b", basedOn: "by admin" }),
+    ]);
+    expect(both.map((response) => response.status).sort()).toEqual([200, 409]);
+
+    // Without basedOn a save replaces what is there, as before.
+    expect((await save(admin, task.id, "plain")).status).toBe(200);
+  });
+
+  it("keeps the replaced text when a person chose theirs over it", async () => {
+    const { createTask, asMember } = await scene();
+    const task = await createTask();
+    const put = (body: object) =>
+      asMember(`/task/description/${task.id}`, json("PUT", body));
+    await put({ description: "window one" });
+    // The same person, in another window, within ten minutes.
+    await put({
+      description: "window two",
+      basedOn: "window one",
+      newVersion: true,
+    });
+    expect((await storedVersions(task.id)).map((row) => row.content)).toEqual([
+      "window one",
+      "window two",
+    ]);
+  });
+
   it("starts a new version after the window or for another author", async () => {
     const { createTask, save, member, admin } = await scene();
     const task = await createTask();

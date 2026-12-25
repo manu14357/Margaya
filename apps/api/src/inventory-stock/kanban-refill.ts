@@ -29,6 +29,7 @@ import {
 } from "../inventory/types";
 import { createDraftIn } from "../inventory-document/drafts";
 import { isTracked, suggestLots } from "../lot/service";
+import { withUnreadTasks } from "../project/visibility";
 import { createPurchaseOrder } from "../purchase-order/create";
 import type { PreparedTaskCreate } from "../task/controllers/create-task";
 import {
@@ -435,7 +436,7 @@ async function presentRefill(
     const task = (await taskLabels([refill.id])).get(refill.id);
     return taskRefill(
       task ?? { id: refill.id, key: "", projectId: "" },
-      hiddenProjectIds,
+      await withUnreadTasks(hiddenProjectIds),
     );
   }
   if (refill.type === "work_order" || refill.type === "purchase_order") {

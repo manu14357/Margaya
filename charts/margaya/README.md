@@ -1,7 +1,7 @@
 # Margaya Helm Chart
-This Helm chart deploys [Margaya](https://manu14357.github.io/Margaya) - open source project management that works for you, not against you. Margaya is licensed under the [GNU AGPL-3.0](https://github.com/manu14357/Margaya/blob/main/LICENSE); a [commercial license](https://github.com/manu14357/Margaya/blob/main/COMMERCIAL.md) is available for use without the AGPL's conditions.
+This Helm chart deploys [Margaya](https://github.com/manu14357/Margaya), one self-hosted workspace for projects and manufacturing. Margaya is licensed under the [GNU AGPL-3.0](https://github.com/manu14357/Margaya/blob/main/LICENSE); a [commercial license](https://github.com/manu14357/Margaya/blob/main/COMMERCIAL.md) is available for use without the AGPL's conditions.
 ## Introduction
-This chart bootstraps a Margaya deployment on a Kubernetes cluster using the Helm package manager. It deploys both the API backend and Web frontend components, along with a PostgreSQL database, with optional ingress or Gateway API resources.
+This chart bootstraps a Margaya deployment on a Kubernetes cluster using the Helm package manager. It deploys the combined Margaya image (API and web app) and a PostgreSQL database, with optional ingress or Gateway API resources.
 ## Prerequisites
 - Kubernetes 1.23+
 - Helm 3.2.0+
@@ -38,6 +38,9 @@ If your cluster already has Gateway API CRDs and a `Gateway` configured, you can
 helm install margaya oci://ghcr.io/manu14357/charts/margaya \
   --namespace margaya \
   --create-namespace \
+  --set margaya.env.clientUrl=https://pm.yourcompany.com \
+  --set margaya.env.authSecret="$(openssl rand -hex 32)" \
+  --set postgresql.auth.password="$(openssl rand -hex 16)" \
   --set gateway.enabled=true \
   --set "gateway.parentRefs[0].name=main-gateway" \
   --set "gateway.parentRefs[0].namespace=gateway-system" \
@@ -47,14 +50,18 @@ helm install margaya oci://ghcr.io/manu14357/charts/margaya \
 ## Installing the Chart
 To install the published chart with the release name `my-margaya`:
 ```bash
-helm install my-margaya oci://ghcr.io/manu14357/charts/margaya
+helm install my-margaya oci://ghcr.io/manu14357/charts/margaya \
+  --set margaya.env.clientUrl=http://localhost:5173 \
+  --set margaya.env.authSecret="$(openssl rand -hex 32)"
 ```
-Each released chart is signed with keyless cosign and has SLSA build provenance. To check it before installing, see [Verify a release](https://manu14357.github.io/Margaya/docs/core/installation/verify-a-release).
+Each released chart is signed with keyless cosign and has SLSA build provenance. To check it before installing, see [Verify a release](https://github.com/manu14357/Margaya/blob/main/apps/docs/core/installation/verify-a-release.mdx).
 To install from a local checkout instead:
 ```bash
-helm install my-margaya ./charts/margaya
+helm install my-margaya ./charts/margaya \
+  --set margaya.env.clientUrl=http://localhost:5173 \
+  --set margaya.env.authSecret="$(openssl rand -hex 32)"
 ```
-The command deploys Margaya on the Kubernetes cluster with default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
+Both commands deploy Margaya with the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
 ## Uninstalling the Chart
 To uninstall/delete the `my-margaya` deployment:
 ```bash
@@ -384,7 +391,7 @@ podDisruptionBudget:
   maxUnavailable: 1
 ```
 
-Each pod then serves Prometheus metrics on port `9464` at `/metrics`. Nothing routes that port through the ingress or gateway. The metric list is on the [Monitoring](https://manu14357.github.io/Margaya/docs/core/installation/monitoring) docs page. Labels name route templates and job names, never users, workspaces or other records.
+Each pod then serves Prometheus metrics on port `9464` at `/metrics`. Nothing routes that port through the ingress or gateway. The metric list is on the [Monitoring](https://github.com/manu14357/Margaya/blob/main/apps/docs/core/installation/monitoring.mdx) docs page. Labels name route templates and job names, never users, workspaces or other records.
 
 With one replica, `podDisruptionBudget.minAvailable: 1` blocks node drains until you scale up; `maxUnavailable: 1` doesn't.
 
@@ -462,7 +469,7 @@ kubectl delete pvc margaya-postgresql-data -n margaya-test --ignore-not-found
 ```
 To preserve data, rotate the password inside PostgreSQL first, then update the Helm values to match.
 ### Backup and Recovery
-A restore needs three things: the database, uploads (unless you use S3) and `AUTH_SECRET`. Without the same `AUTH_SECRET`, SMTP passwords, OAuth client secrets, AI keys and webhook signing secrets saved in the app can't be read. Keep a copy of it (and of `postgresql.auth.password`) outside the cluster. The steps are in [Backup and restore](https://manu14357.github.io/Margaya/docs/core/installation/backup-and-restore); on Kubernetes the commands look like this. Don't add `-t` to them: it corrupts the binary data.
+A restore needs three things: the database, uploads (unless you use S3) and `AUTH_SECRET`. Without the same `AUTH_SECRET`, SMTP passwords, OAuth client secrets, AI keys and webhook signing secrets saved in the app can't be read. Keep a copy of it (and of `postgresql.auth.password`) outside the cluster. The steps are in [Backup and restore](https://github.com/manu14357/Margaya/blob/main/apps/docs/core/installation/backup-and-restore.mdx); on Kubernetes the commands look like this. Don't add `-t` to them: it corrupts the binary data.
 
 ```bash
 # Database
@@ -487,7 +494,7 @@ If you're migrating from a previous SQLite-based installation, you'll need to:
 1. Export your data from SQLite
 2. Deploy the new PostgreSQL-based chart
 3. Import your data into PostgreSQL
-See the project's community channels for migration assistance.
+For help, open an [issue](https://github.com/manu14357/Margaya/issues).
 ## Troubleshooting
 ### "invalid origin" error on login
 Margaya's API validates the `Origin` header on every request against `MARGAYA_CLIENT_URL`. The chart now requires `clientUrl` before rendering. On older deployments, an unset or incorrect value can cause login failures.

@@ -13,6 +13,7 @@ import type {
   WorkingCalendars,
 } from "@/fetchers/scheduling/calendars";
 import { useCalendarMutations } from "@/hooks/mutations/scheduling/use-calendar-mutations";
+import { shiftSpanText } from "@/lib/hours";
 import { TimeRange, useSaved, WeekdayToggles } from "./calendar-parts";
 import { asHours } from "./capacity-chart";
 import { useHoursSourceLabels, useScheduleFormat } from "./schedule-words";
@@ -246,7 +247,7 @@ export function WorkCenterHoursList({
                       {[
                         hours.name,
                         format.weekdays(hours.days),
-                        `${hours.start} – ${hours.end}`,
+                        shiftSpanText(hours.start, hours.end),
                       ]
                         .filter(Boolean)
                         .join(" · ")}

@@ -311,9 +311,11 @@ export function PendingRevision({
         {revision.status === "in_review" &&
           (canApprove ? (
             <div className="flex flex-wrap items-center gap-2">
-              {revision.own ? (
+              {revision.own && revision.selfApproval !== "only_you" ? (
                 <p className="text-muted-foreground text-sm">
-                  {t("quality:documents.ownRevision")}
+                  {revision.selfApproval === "signature"
+                    ? t("quality:documents.ownRevisionSignature")
+                    : t("quality:documents.ownRevision")}
                 </p>
               ) : (
                 <Button size="sm" onClick={() => setDialog("approve")}>
@@ -491,6 +493,13 @@ function ApproveDialog({
             <p className="text-muted-foreground text-sm">
               {t("quality:documents.approveDescription")}
             </p>
+            {revision.own && (
+              <Alert variant="info">
+                <AlertDescription>
+                  {t("quality:documents.approveAlone")}
+                </AlertDescription>
+              </Alert>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor={dayId}>
                 {t("quality:documents.fields.effectiveFrom")}

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { ListChecks } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +28,7 @@ import {
   RefusalLine,
   RunPlanningAction,
   refusalsOf,
+  useMadeOrders,
 } from "./planning-ui";
 import {
   ACTION_KINDS,
@@ -94,13 +96,17 @@ export function WorklistTab({
     .map((row) => row.id);
   const clear = () => setSelected(new Set());
 
+  const madeOrders = useMadeOrders(workspaceId);
   const runApply = (ids: string[]) =>
     apply.mutate(ids, {
       onSuccess: (results) => {
         const { applied, refused, firstMessage } = applySummary(results);
         setRefusals(refusalsOf(results));
         if (applied > 0)
-          toast.success(t("planning:worklist.applied", { count: applied }));
+          toast.success(
+            t("planning:worklist.applied", { count: applied }),
+            madeOrders(results),
+          );
         if (refused > 0) {
           toast.error(
             firstMessage
@@ -352,10 +358,7 @@ function ActionRow({
     : row.kind === "cancel"
       ? t("planning:worklist.dueOn", { day: day(row.currentDate) })
       : t("planning:worklist.dueOn", { day: day(row.suggestedDate) });
-  const target =
-    row.target?.type === "work_order" || row.target?.type === "purchase_order"
-      ? row.target.number
-      : null;
+  const { target } = row;
   return (
     <li className="flex min-w-0 items-start gap-2 px-3 py-2 hover:bg-accent/40 max-sm:flex-wrap sm:px-4">
       {selectable && (
@@ -379,7 +382,9 @@ function ActionRow({
             {quantity(row.quantity)} {row.item.unit}
           </span>
         </div>
-        <p className="text-[13px] text-foreground/90">{reason(row.reason)}</p>
+        <p className="text-[13px] text-foreground/90">
+          {reason(row.reason, row.kind === "make")}
+        </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
           <span>{when}</span>
           {row.latestOrderDate && row.target?.type === "planned_order" && (
@@ -400,7 +405,26 @@ function ActionRow({
               {t("planning:worklist.noSupplier")}
             </span>
           )}
-          {target && <span className="font-mono">{target}</span>}
+          {target?.number &&
+            (target.type === "work_order" ? (
+              <Link
+                to="/dashboard/workspace/$workspaceId/production/orders/$orderId"
+                params={{ workspaceId, orderId: target.id }}
+                className="font-mono underline-offset-2 hover:underline"
+              >
+                {target.number}
+              </Link>
+            ) : (
+              target.type === "purchase_order" && (
+                <Link
+                  to="/dashboard/workspace/$workspaceId/purchasing/orders/$orderId"
+                  params={{ workspaceId, orderId: target.id }}
+                  className="font-mono underline-offset-2 hover:underline"
+                >
+                  {target.number}
+                </Link>
+              )
+            ))}
           {!row.appliable && row.status === "open" && (
             <span>{t("planning:worklist.onOrder")}</span>
           )}

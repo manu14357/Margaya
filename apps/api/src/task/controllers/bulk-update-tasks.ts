@@ -5,6 +5,7 @@ import {
   columnTable,
   labelTable,
   projectTable,
+  taskReminderSentTable,
   taskTable,
   workspaceUserTable,
 } from "../../database/schema";
@@ -26,6 +27,7 @@ import {
   assertTasksUnlocked,
 } from "../../task-approval/guards";
 import { trashTasks } from "../../trash/task-trash";
+import { parseDateInput, validateDateRange } from "../../utils/validate-dates";
 import { publishArchiveChange } from "../archive";
 import {
   applyAssigneeChanges,
@@ -64,8 +66,8 @@ type BulkOperation =
 /** A date value of a bulk operation; null or empty clears the date. */
 function parseBulkDate(value: string | null | undefined): Date | null {
   if (!value) return null;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
+  const parsed = parseDateInput(value);
+  if (!parsed) {
     throw new HTTPException(400, { message: `Invalid date value "${value}"` });
   }
   return parsed;
@@ -447,6 +449,19 @@ async function bulkUpdateTasks({
 
     case "updateDueDate": {
       const parsedDate = parseBulkDate(value);
+      if (parsedDate) {
+        for (const task of tasks) validateDateRange(task.startDate, parsedDate);
+      }
+      // Reminders sent for the old date must not silence the new one.
+      const moved = tasks.filter((task) => !sameDate(task.dueDate, parsedDate));
+      if (moved.length > 0) {
+        await db.delete(taskReminderSentTable).where(
+          inArray(
+            taskReminderSentTable.taskId,
+            moved.map((task) => task.id),
+          ),
+        );
+      }
 
       const result = await db
         .update(taskTable)
@@ -473,17 +488,8 @@ async function bulkUpdateTasks({
     case "updateStartDate": {
       const parsedDate = parseBulkDate(value);
       // The same rule as a single task's dates: no start after the due date.
-      if (
-        parsedDate &&
-        tasks.some(
-          (task) =>
-            task.dueDate && task.dueDate.getTime() < parsedDate.getTime(),
-        )
-      ) {
-        throw new HTTPException(400, {
-          message:
-            "Start date cannot be after due date. Please adjust the date range.",
-        });
+      if (parsedDate) {
+        for (const task of tasks) validateDateRange(parsedDate, task.dueDate);
       }
 
       const result = await db

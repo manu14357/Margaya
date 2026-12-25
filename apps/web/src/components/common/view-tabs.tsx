@@ -8,6 +8,7 @@ import {
   type WheelEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { usePublishedTab } from "@/components/tips/hints-store";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,6 +60,7 @@ export function ViewTabs({
   className,
 }: ViewTabsProps) {
   const { t } = useTranslation();
+  usePublishedTab(value);
   const scroller = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   // Each tab's width (separator included), kept while the tab is in "More".
@@ -139,11 +141,15 @@ export function ViewTabs({
   }, [value, tabKeys, hiddenKey]);
 
   // A mouse wheel only scrolls vertically; with no scrollbar to drag, it
-  // moves the row sideways instead. Touchpads already scroll sideways.
+  // moves the row sideways instead. Touchpads already scroll sideways, and
+  // two fingers moving up or down over the row must leave it still: only a
+  // wheel turns in whole notches of 120.
   const onWheel = (event: WheelEvent<HTMLDivElement>) => {
     const row = event.currentTarget;
     if (row.scrollWidth <= row.clientWidth) return;
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const notches = (event.nativeEvent as { wheelDeltaY?: number }).wheelDeltaY;
+    if (notches !== undefined && notches % 120 !== 0) return;
     row.scrollLeft += event.deltaY;
   };
 

@@ -1,0 +1,97 @@
+---
+title: Demo data
+description: Fill a test server with a made-up company, so every module and every screen has something to show.
+---
+
+An empty server is hard to judge. One command fills Margaya with **Fernhollow Pumps**, a made-up company with an office, a plant and a depot: projects with a past, orders that are late, stock that runs low, a machine that is down, a certificate that ran out.
+
+Use it to look around, to train people or to take screenshots. It is not meant for a server your team works on.
+
+<Warning>
+The demo makes 14 accounts, and everybody can read their password here. Use a server on your own computer. The command refuses any other, also one that answers on `localhost` but that people open at a public address, for example through a tunnel.
+</Warning>
+
+<Warning>
+On a server without any account, the first one becomes the [instance admin](/core/installation/instance-admin). If you start with the demo, that is `elena@fernhollow.example`, with a password everybody can read. Make your own account first if you want to keep the server. The command says so and waits five seconds before it starts.
+</Warning>
+
+## Before you start
+
+- A running Margaya of the same version as the source code you use. Sign-up with a password must be on.
+- [Node.js](https://nodejs.org) 24 or later, pnpm and a copy of the Margaya source code. You need these for a Docker install too: the command runs on your computer and talks to the server.
+
+```bash
+git clone https://github.com/manu14357/Margaya.git
+cd Margaya
+pnpm install
+```
+
+## Fill the server
+
+<Steps>
+  <Step title="Start Margaya">
+    Your [Docker install](/core/installation/docker-compose) on `http://localhost:5173`, or `pnpm dev`.
+    For the Docker install add its address: `pnpm db:seed --api http://localhost:5173`.
+  </Step>
+  <Step title="Run the command">
+    ```bash
+    pnpm db:seed
+    ```
+
+    On another port, name the address:
+
+    ```bash
+    pnpm db:seed --api http://localhost:8080
+    ```
+  </Step>
+  <Step title="Sign in">
+    At the end the command lists the accounts, the password and the address of the workspace. Start as `elena@fernhollow.example`, the owner, who sees everything.
+  </Step>
+</Steps>
+
+It takes a few minutes. A server allows only a few new accounts per minute, so the first run waits there for a while. On your own test server you can raise that limit with [`AUTH_RATE_LIMIT_SIGN_UP_MAX`](/core/installation/environment-variables).
+
+## The people
+
+The password is `Fernhollow-Demo-2026!` for all of them. Sign in as different people to see what each role can do.
+
+| Account | Role |
+| --- | --- |
+| `elena@fernhollow.example` | Owner |
+| `daniel@fernhollow.example` | Admin |
+| `maya@fernhollow.example` | Plant manager |
+| `tomas@fernhollow.example` | Planner |
+| `ines@fernhollow.example` | Buyer |
+| `marcus@fernhollow.example` | Sales |
+| `hana@fernhollow.example` | Quality inspector |
+| `viktor@fernhollow.example` | Technician |
+| `amara@fernhollow.example` | Operator |
+| `grace@fernhollow.example` | Warehouse |
+| `omar@fernhollow.example` | Finance |
+| `nina@fernhollow.example` | Member |
+| `ruth@fernhollow.example` | Viewer |
+| `sam@fernhollow.example` | Guest |
+
+## Options
+
+| Option | What it does |
+| --- | --- |
+| `--api <address>` | The server to fill. The default is `http://localhost:1337`. |
+| `--web <address>` | The address people sign in at, if the server does not know it. |
+| `--fresh` | Retires the demo workspace of an earlier run and makes a new one. |
+| `--only <areas>` | Fills only some areas, for example `--only sales,service`. `--help` lists them. Areas build on each other, so run everything once first. |
+| `--check` | Makes nothing. Opens the list behind every tab and counts the rows. |
+| `--allow-remote` | Allows a server that is not on this computer, or that people open at such an address. The server must already have an account. |
+
+## Good to know
+
+- **Your own data is safe.** The command works in one workspace of its own. It never changes or deletes another workspace or account.
+- **Run it again at any time.** The second run makes only what is missing. If something failed, the command says what and why, and the next run tries only that again.
+- **Dates count from today.** A demo from last month looks old: use `--fresh`.
+- **The old workspace stays for a while.** `--fresh` renames it and schedules it for deletion, like an owner would. The server deletes it after its [waiting time](/core/installation/environment-variables).
+- **Nothing goes to the internet.** AI stays off and every address ends in `.example`. If your server can send email, it hands the invitations to your mail server, where they reach nobody.
+- **Reports from the shop floor are from the last day.** Margaya does not accept older ones, so the demo does not pretend.
+
+## Remove it
+
+Sign in as `elena@fernhollow.example` and delete the workspace in **Settings → General**. The accounts stay; an instance admin can ban them in [Users](/core/installation/instance-admin#users).

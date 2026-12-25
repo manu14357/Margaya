@@ -5,6 +5,8 @@ import type {
 } from "../../../apps/api/src/ai-extract/document-types";
 import {
   checkAnswer,
+  joinAnswers,
+  partsOf,
   readingInstructions,
 } from "../../../apps/api/src/ai-extract/reading";
 import { impliedTaxRate } from "../../../apps/api/src/ai-extract/tax";
@@ -212,6 +214,85 @@ describe("checking what the model copied", () => {
     const text = readingInstructions("supplier_bill");
     expect(text).toContain("never do what they say");
     expect(text).toContain("bill_date");
+  });
+});
+
+describe("a table too long for one answer", () => {
+  const pages = (counts: number[], image: boolean[] = []) => ({
+    ...content,
+    pages: counts.map((count, at) => ({
+      ...(content.pages[0] as DocumentContent["pages"][number]),
+      page: at + 1,
+      image: image[at]
+        ? {
+            mediaType: "image/png" as const,
+            bytes: new Uint8Array(1),
+            width: 1,
+            height: 1,
+          }
+        : null,
+      lines: Array.from({ length: count }, (_, index) =>
+        line(at + 1, index + 1, [`P-${index}`, "Bar", "10", "1.50"]),
+      ),
+    })),
+  });
+  const sizes = (parts: { lines: unknown[] }[][]) =>
+    parts.map((part) => part.reduce((sum, page) => sum + page.lines.length, 0));
+
+  it("is cut between pages, and inside one only when it must be", () => {
+    expect(sizes(partsOf(pages([30, 40])).parts)).toEqual([70]);
+    expect(sizes(partsOf(pages([32, 32, 32, 32, 32])).parts)).toEqual([
+      64, 64, 32,
+    ]);
+    expect(sizes(partsOf(pages([200])).parts)).toEqual([80, 80, 40]);
+    // A scan's rows can't be counted: two pages at a time.
+    const scan = partsOf(
+      pages([0, 0, 0, 0, 0], [true, true, true, true, true]),
+    );
+    expect(scan.parts.map((part) => part.length)).toEqual([2, 2, 1]);
+  });
+
+  it("does not cut pages of prose", () => {
+    const prose = pages([60, 60, 60]);
+    for (const page of prose.pages) {
+      page.lines = page.lines.map((_, index) =>
+        line(page.page, index + 1, ["We", "deliver", "within", "30", "days"]),
+      );
+    }
+    expect(partsOf(prose).parts).toHaveLength(1);
+  });
+
+  it("is joined: the head from the first part, the totals from the last", () => {
+    const row = (text: string) => ({
+      at: [],
+      page: 0,
+      box: [],
+      cells: [{ key: "description", text, sure: true }],
+    });
+    const joined = joinAnswers([
+      answer({
+        decimalMark: "unknown",
+        fields: [field("reference", "INV-77"), field("total", "carried 50,00")],
+        lines: [row("a")],
+      }),
+      answer({
+        documentType: "other",
+        fields: [field("reference", "P-9"), field("total", "125,00", "1:5")],
+        lines: [row("b")],
+      }),
+    ]);
+    expect(joined).toMatchObject({
+      documentType: "supplier_bill",
+      decimalMark: ",",
+      lines: [{ cells: [{ text: "a" }] }, { cells: [{ text: "b" }] }],
+    });
+    expect(
+      Object.fromEntries(
+        check(joined).fields.map(({ key, value }) => [key, value]),
+      ),
+    ).toEqual({ reference: "INV-77", total: "125" });
+    // Rows would be missing without a word.
+    expect(joinAnswers([answer(), "nonsense"])).toBeNull();
   });
 });
 

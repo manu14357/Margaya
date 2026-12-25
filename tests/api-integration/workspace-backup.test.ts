@@ -13,6 +13,13 @@ import {
 } from "vitest";
 import db, { schema } from "../../apps/api/src/database";
 import {
+  siteTable,
+  supplierBillLineTable,
+  supplierBillTable,
+  supplierReturnTable,
+  supplierTable,
+} from "../../apps/api/src/database/schema";
+import {
   startExportRunner,
   stopExportRunner,
 } from "../../apps/api/src/task-export/runner";
@@ -22,6 +29,7 @@ import {
 } from "../../apps/api/src/workspace-backup/format";
 import { NEWER_BACKUP } from "../../apps/api/src/workspace-backup/restore/archive";
 import { settleWorkspaceRestores } from "../../apps/api/src/workspace-backup/restore/runs";
+import { broadcastToUser } from "../../apps/api/src/ws";
 import { buildZip } from "../api/page-import/zip-fixture";
 import { readZip } from "../api/task-export/helpers/read-zip";
 import { createApiKey } from "./helpers/api-keys";
@@ -32,6 +40,11 @@ import { drainExports, exportScene } from "./helpers/task-exports";
 // Workspace backup and restore, end to end: owner-only backups on the
 // export queue, what an archive holds (and never holds), and restores that
 // always make a new workspace with new ids.
+
+vi.mock("../../apps/api/src/ws", async (load) => ({
+  ...(await load<typeof import("../../apps/api/src/ws")>()),
+  broadcastToUser: vi.fn(),
+}));
 
 type Scene = Awaited<ReturnType<typeof exportScene>>;
 type User = Scene["owner"];
@@ -162,7 +175,8 @@ describe("workspace backups", () => {
       entries.get("manifest.json")?.toString("utf8") ?? "{}",
     );
     expect(manifest.format).toBe(BACKUP_FORMAT);
-    expect(manifest.version).toBe(BACKUP_VERSION);
+    // Nothing in it an older Margaya would read wrong.
+    expect(manifest.version).toBe(1);
     const names = [...entries.keys()];
     expect(names.some((name) => name.startsWith("data/task/"))).toBe(true);
     for (const forbidden of ["user", "session", "account", "apikey"]) {
@@ -296,6 +310,11 @@ describe("workspace restore", () => {
       .where(eq(schema.workspaceUserTable.workspaceId, newId as string));
     expect(members.map((member) => member.userId)).toEqual([owner.id]);
     expect(members[0]?.role).toContain("owner");
+    // Their open tabs learn of it: the workspace list reloads.
+    expect(broadcastToUser).toHaveBeenCalledWith(owner.id, {
+      type: "WORKSPACE_UPDATED",
+      workspaceId: newId,
+    });
 
     const projects = await db
       .select()
@@ -348,6 +367,95 @@ describe("workspace restore", () => {
         ),
       );
     expect(members).toEqual([]);
+  });
+
+  it("brings a supplier's credit back as a credit, for servers that know them", async () => {
+    const { s, owner } = await scene();
+    const { workspaceId } = s;
+    const [supplier] = await db
+      .insert(supplierTable)
+      .values({ workspaceId, number: "SU-1", name: "Acme", currency: "USD" })
+      .returning();
+    const [site] = await db
+      .insert(siteTable)
+      .values({ workspaceId, code: "MAIN", name: "Main" })
+      .returning();
+    const supplierId = supplier?.id ?? "";
+    const [sentBack] = await db
+      .insert(supplierReturnTable)
+      .values({
+        workspaceId,
+        number: "RTS-1",
+        supplierId,
+        siteId: site?.id ?? "",
+        status: "shipped",
+      })
+      .returning();
+    const document = {
+      workspaceId,
+      supplierId,
+      billDate: "2026-12-01",
+      currency: "USD",
+      status: "approved" as const,
+    };
+    const [bill] = await db
+      .insert(supplierBillTable)
+      .values({ ...document, number: "BILL-1", total: "60" })
+      .returning();
+    const [credit] = await db
+      .insert(supplierBillTable)
+      .values({
+        ...document,
+        number: "SCR-1",
+        kind: "credit",
+        creditedBillId: bill?.id,
+        supplierReturnId: sentBack?.id,
+        total: "10",
+      })
+      .returning();
+    await db.insert(supplierBillLineTable).values({
+      workspaceId,
+      billId: credit?.id ?? "",
+      description: "Bolts",
+      quantity: "2",
+      unitPrice: "5",
+      amount: "10",
+      creditReason: "returned",
+    });
+
+    const { archive } = await backUp(s, owner);
+    const manifest = JSON.parse(
+      readZip(archive)
+        .find((entry) => entry.name === "manifest.json")
+        ?.data.toString("utf8") ?? "{}",
+    );
+    expect(manifest.version).toBe(2);
+    const run = await restore(s, owner, archive, { dryRun: "false" });
+    expect(run.status, run.error ?? "").toBe("completed");
+    const rows = await db
+      .select()
+      .from(supplierBillTable)
+      .where(eq(supplierBillTable.workspaceId, run.workspaceId ?? ""));
+    const restored = rows.find((row) => row.number === "SCR-1");
+    const restoredBill = rows.find((row) => row.number === "BILL-1");
+    expect(restoredBill?.kind).toBe("bill");
+    expect(restored).toMatchObject({
+      kind: "credit",
+      creditedBillId: restoredBill?.id,
+    });
+    const [link] = await db
+      .select()
+      .from(supplierReturnTable)
+      .where(eq(supplierReturnTable.id, restored?.supplierReturnId ?? ""));
+    expect(link).toMatchObject({
+      number: "RTS-1",
+      workspaceId: run.workspaceId,
+    });
+    const [line] = await db
+      .select()
+      .from(supplierBillLineTable)
+      .where(eq(supplierBillLineTable.billId, restored?.id ?? ""));
+    expect(line?.creditReason).toBe("returned");
   });
 
   it("refuses a backup made by a newer version", async () => {

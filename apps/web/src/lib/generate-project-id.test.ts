@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import generateProjectSlug from "./generate-project-id";
+import generateProjectSlug, { projectKeyInput } from "./generate-project-id";
+
+describe("projectKeyInput", () => {
+  it("drops what a key can't hold and keeps every script's letters", () => {
+    expect(projectKeyInput(" we b/<1> ")).toBe("web1");
+    expect(projectKeyInput("Ж-1_b")).toBe("Ж-1_b");
+  });
+});
 
 describe("generateProjectSlug", () => {
   it("takes the first three letters of a single word", () => {

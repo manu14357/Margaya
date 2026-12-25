@@ -78,6 +78,59 @@ describe("password fields", () => {
   });
 });
 
+describe("two-factor code", () => {
+  it("tells the page while a code is asked for, so it can hide the rest", async () => {
+    auth.signInEmail.mockResolvedValue({ data: { twoFactorRedirect: true } });
+    const onCodeStep = vi.fn();
+    render(<SignInForm defaultEmail="a@b.test" onCodeStep={onCodeStep} />);
+    fireEvent.change(screen.getByLabelText("auth:forms.password"), {
+      target: { value: "secret-password" },
+    });
+    fireEvent.submit(
+      screen.getByLabelText("auth:forms.password").closest("form") as Element,
+    );
+    await waitFor(() => expect(onCodeStep).toHaveBeenLastCalledWith(true));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "accountSecurity:platform.challenge.back",
+      }),
+    );
+    expect(onCodeStep).toHaveBeenLastCalledWith(false);
+    expect(screen.getByLabelText("auth:forms.password")).toHaveValue("");
+  });
+
+  it("takes a pasted code with a space in it", () => {
+    render(<TwoFactorChallenge onSuccess={vi.fn()} onBack={vi.fn()} />);
+    const input = screen.getByRole("textbox");
+    expect(input).not.toHaveAttribute("maxlength");
+    fireEvent.change(input, { target: { value: "123 456" } });
+    expect(input).toHaveValue("123456");
+  });
+});
+
+describe("missing fields", () => {
+  it("asks for the password instead of sending an empty one", async () => {
+    render(<SignInForm defaultEmail="a@margaya.test" onSuccess={vi.fn()} />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:signInForm.signIn" }),
+    );
+    expect(
+      await screen.findByText("auth:signInForm.passwordRequired"),
+    ).toBeInTheDocument();
+    expect(auth.signInEmail).not.toHaveBeenCalled();
+  });
+
+  it("asks for a name before creating an account", async () => {
+    render(<SignUpForm />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "auth:signUpForm.createAccount" }),
+    );
+    expect(
+      await screen.findByText("auth:profileSetup.validation.nameRequired"),
+    ).toBeInTheDocument();
+  });
+});
+
 describe("forgotten password link", () => {
   it("is offered only when the server can send reset emails", () => {
     const { rerender } = render(<SignInForm onSuccess={vi.fn()} />);

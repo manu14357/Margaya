@@ -17,6 +17,7 @@ import {
 } from "../purchasing/platform";
 import { isSalesAppOn, requireSalesApp } from "../sales/platform";
 import { loadOrder as loadSalesOrder } from "../sales-order/core";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import {
   acknowledgedWarningsField,
   preflightResponses,
@@ -47,7 +48,10 @@ const decimal = z
   .string()
   .trim()
   .regex(/^\d{1,12}(\.\d{1,6})?$/, "A decimal number above zero");
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE);
 const text = z.string().trim().max(200).nullable().optional();
 const idempotencyKey = z.string().min(8).max(200).optional();
 const orderParam = z.object({ workspaceId: z.string(), orderId: z.string() });

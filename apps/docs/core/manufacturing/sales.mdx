@@ -28,6 +28,8 @@ Sales does more with other modules on:
 
 A quote offers items to one customer, with one or more quantities per line, so the customer can choose. Each quote gets a number from the `QT-` sequence.
 
+<Screenshot src="sales/quotes" alt="The Quotes tab with quotes in different statuses, their customer, total and last day" caption="Quotes" />
+
 <Screenshot src="sales/quote" alt="A sent quote with three lines, two of them priced at several quantities with their lead times, and the customer, owner and last valid day beside them" caption="A quote with several quantities" />
 
 ### Write a quote
@@ -141,7 +143,7 @@ The orders, quotes and invoices lists can keep filters as named views and hide c
 
 ### Create an order
 
-1. On the **Orders** tab, select **New order**, or **Create order** on an accepted quote.
+1. On the **Orders** tab, select **New order**, or **New order** on a customer's page, or **Create order** on an accepted quote.
 2. Choose the **Customer**. Its contact, addresses, currency, tax and shipping terms come along.
 3. Select **Create order**, then **Add line** for each thing the customer ordered.
 
@@ -212,7 +214,7 @@ With [Service](/core/manufacturing/service#units) on, each serial number you shi
 
 ### Late orders
 
-Margaya checks every hour for lines that haven't left by their promised date. The order's owner gets one notification per promised date; a new date starts again. On the **Orders** tab, filter by **Late** or **To ship**.
+Margaya checks every hour for lines that haven't left by their promised date. The order's owner gets one notification per promised date; a new date starts again. On the **Orders** tab, filter by **Late** or **To ship**, or by **To invoice** for goods that left and aren't billed yet.
 
 An item's page lists **For sales orders**: what open orders still have to send of it.
 
@@ -359,6 +361,8 @@ The **Settings** tab needs **workspace:manage_settings**; the same settings are 
 | **Over-shipment tolerance** | How much more than ordered may be shipped on a line, in percent. 0 means never more than ordered. It is the same value as the tolerance in the Inventory settings, and shows only while Inventory is on |
 | **Invoice more than ordered** | How much more, in percent. 0 means never more than ordered |
 | **Within the limit** | **Warn** or **Say nothing** when an invoice is above the order but within the limit |
+
+<Screenshot src="sales/settings" alt="The Sales settings with the pipeline project, the reasons a deal is lost and how long a quote is valid" caption="The Settings tab of Sales" />
 
 ## Permissions
 

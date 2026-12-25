@@ -4,7 +4,9 @@ import {
   learnServerTime,
   movedCards,
   piecesLeft,
+  readFloorView,
   readStation,
+  rememberFloorView,
   rememberStation,
   resetServerTimeForTests,
   serverNow,
@@ -18,6 +20,7 @@ const START = Date.parse("2026-12-11T08:00:00.000Z");
 afterEach(() => {
   resetServerTimeForTests();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe("the server's clock", () => {
@@ -47,6 +50,15 @@ describe("the station", () => {
     expect(readStation("w2")).toBeNull();
     rememberStation("w1", null);
     expect(readStation("w1")).toBeNull();
+  });
+});
+
+describe("the floor view", () => {
+  it("is remembered per workspace, for this tab only", () => {
+    rememberFloorView("w1", "station");
+    expect(readFloorView("w1")).toBe("station");
+    expect(readFloorView("w2")).toBeNull();
+    expect(localStorage.length).toBe(0);
   });
 });
 
@@ -99,7 +111,15 @@ describe("what a waiting action shows", () => {
       goodQuantity: "2.5",
       scrappedQuantity: "1",
     });
-    expect(piecesLeft({ targetQuantity: "3", goodQuantity: "5" })).toBe("0");
+    const reported = (good: string, scrapped = "0", reworked = "0") => ({
+      targetQuantity: "24",
+      goodQuantity: good,
+      scrappedQuantity: scrapped,
+      reworkedQuantity: reworked,
+    });
+    expect(piecesLeft(reported("26"))).toBe("0");
+    expect(piecesLeft(reported("11", "2"))).toBe("11");
+    expect(piecesLeft(reported("11", "2", "1.5"))).toBe("9.5");
   });
 });
 

@@ -29,6 +29,7 @@ import {
   projectPurchases,
   purchasesByProject,
 } from "../finance/project-purchases";
+import { withUnreadTasks } from "../project/visibility";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { notMachineTime } from "../time-entry/machine-time";
 import type { BudgetKind, CostKind } from "./money";
@@ -140,7 +141,7 @@ export async function projectCostSummary(
   workspaceId: string,
   view: CostView,
 ) {
-  const hidden = new Set(view.hiddenProjectIds);
+  const hidden = new Set(await withUnreadTasks(view.hiddenProjectIds));
   const { currency } = await getCostingSettings(workspaceId);
   const inProject = eq(costEntryTable.projectId, projectId);
   const production = await projectProductionMinor(projectId, currency);
@@ -399,7 +400,7 @@ export async function listCostEntries(
   },
   view: CostView,
 ) {
-  const hidden = new Set(view.hiddenProjectIds);
+  const hidden = new Set(await withUnreadTasks(view.hiddenProjectIds));
   const { currency } = await getCostingSettings(workspaceId);
   const reversal = alias(costEntryTable, "reversal");
   const where = and(

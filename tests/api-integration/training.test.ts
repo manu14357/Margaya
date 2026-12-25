@@ -13,6 +13,8 @@ import {
   projectMemberTable,
   projectTable,
   skillTable,
+  trainingAssignmentTable,
+  trainingCompletionTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import { subscribeToEvent } from "../../apps/api/src/events";
@@ -633,8 +635,14 @@ describe("courses that read a controlled document", () => {
         userId: s.mia.id,
       }),
     );
-    // The completion has to be older than the new revision.
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // The completion has to be older than the new revision, whatever the
+    // clocks of the test and of the database say.
+    await db
+      .update(trainingCompletionTable)
+      .set({ createdAt: new Date(Date.now() - 60_000) });
+    await db
+      .update(trainingAssignmentTable)
+      .set({ createdAt: new Date(Date.now() - 120_000) });
 
     // Revision 1 only: nothing to take again.
     expect(
@@ -658,6 +666,18 @@ describe("courses that read a controlled document", () => {
     ).toBe(1);
     const mine = await ok(await s.send(s.mia, "GET", "my"));
     expect(JSON.stringify(mine)).toContain("New revision 2 of DOC-1");
+    // The hourly job has not run: she hears of it at once.
+    expect(
+      await db
+        .select({ id: notificationTable.id })
+        .from(notificationTable)
+        .where(
+          and(
+            eq(notificationTable.userId, s.mia.id),
+            eq(notificationTable.type, "training_assigned"),
+          ),
+        ),
+    ).toHaveLength(2);
 
     // Mia is asked already: the same revision again, or another one before
     // she caught up, adds no second assignment.
@@ -693,7 +713,13 @@ describe("courses that read a controlled document", () => {
         { userId: s.mia.id },
       ),
     );
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // Asked, then finished, both before the next revision (see above).
+    await db
+      .update(trainingAssignmentTable)
+      .set({ createdAt: new Date(Date.now() - 60_000) });
+    await db
+      .update(trainingCompletionTable)
+      .set({ createdAt: new Date(Date.now() - 30_000) });
 
     // Turned off on the course: nobody is asked again.
     await ok(

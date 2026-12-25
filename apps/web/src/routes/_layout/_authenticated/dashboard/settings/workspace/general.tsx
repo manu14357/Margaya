@@ -358,6 +358,7 @@ function RouteComponent() {
                             placeholder={t(
                               "settings:workspaceGeneral.namePlaceholder",
                             )}
+                            maxLength={100}
                             disabled={!canEdit}
                             {...field}
                           />
@@ -390,6 +391,7 @@ function RouteComponent() {
                             placeholder={t(
                               "settings:workspaceGeneral.descriptionPlaceholder",
                             )}
+                            maxLength={2000}
                             disabled={!canEdit}
                             {...field}
                           />

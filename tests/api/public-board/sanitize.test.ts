@@ -32,6 +32,11 @@ describe("public board sanitizer", () => {
     ).toBe("Hi @Ada!");
     expect(
       stripPublicMarkup(
+        'Hi <margaya-mention id="u1" label="Ada > Bo"></margaya-mention>!',
+      ),
+    ).toBe("Hi @Ada > Bo!");
+    expect(
+      stripPublicMarkup(
         '<margaya-mention id="u1" label="Ada">@Ada Lovelace</margaya-mention> look',
       ),
     ).toBe("@Ada Lovelace look");

@@ -9,6 +9,8 @@ People who can manage workspace settings (Owners and Admins by default) manage w
 
 ## Triggers
 
+<Screenshot src="settings/automation" alt="The workspace automation page with four rules, what starts each one, how often it ran and a switch to turn it off" caption="The rules of a workspace" />
+
 | Trigger | App | When it fires |
 | --- | --- | --- |
 | An NCR is raised | Quality | A quality issue is created |
@@ -72,6 +74,8 @@ A rule runs one to five actions, in order:
 - **Post to a chat**: one line to a Slack, Discord, Mattermost or Telegram chat that a project already has connected under its **Integrations** settings. You pick from the chats of projects you can see. Leave the message empty for the record's number and title and the rule's name.
 - **Send to a webhook**: a delivery to one of the workspace's [webhooks](/core/functional/webhooks) with the event `automation.rule_fired`, holding the rule's id and name and the record's type, id, number and title. It is signed with the webhook's secret, retried and listed in its deliveries like the webhook's other events, whatever events the webhook subscribes to.
 
+<Screenshot src="settings/automation-editor" alt="A rule open to edit: its name, the trigger and two actions in order" caption="A rule with two actions" />
+
 Rules never hold a chat's address or token, or a webhook's secret: they name the connection, and you change those where you connected them. Everyone in that chat, or the system behind the webhook, sees the record's number and title, so pick a destination whose readers may see the records the rule reacts to. When a chat or webhook is turned off or removed, the run history says so.
 
 Titles and messages can use `{{record.number}}`, `{{record.title}}`, `{{rule.name}}` and `{{today}}`.
@@ -79,6 +83,8 @@ Titles and messages can use `{{record.number}}`, `{{record.title}}`, `{{rule.nam
 ## Conditions, branches and waits
 
 A list of actions runs top to bottom. For more, click **Open in canvas** in a rule. The canvas shows the rule as steps under its trigger: press **+** on any arrow to add an **Action**, a **Condition** or a **Wait**, and select a step to change it in the **Selected step** panel.
+
+<Screenshot src="settings/automation-canvas" alt="A rule on the canvas: the trigger, a condition with a Yes and a No path, a notification, a wait of one day and a task" caption="A rule with a condition and a wait" />
 
 - A **Condition** splits the rule in two: **Yes** goes down the left path, **No** down the right one. It can check that the record is in one of some projects, that its title contains a text, that it has a task, its task's priority, or that today is one of some days in the workspace's time zone. When a condition can't be checked, the **No** path runs.
 - A **Wait** pauses the run for minutes, hours or days, at most 30 days. The run goes on even after a restart. Before it goes on, it checks again that the rule is still on and unchanged and that its owner can still see the record; if not, the run ends and the run history says why.
@@ -131,3 +137,9 @@ A rule that fails five times in a row is turned off on its own, and its owner ge
 - A rule never triggers itself through its own actions. Chains of rules, project and workspace rules together, stop after three.
 - A rule runs at most 30 times a minute.
 - Costs are never part of a rule's texts or run history.
+
+## Next
+
+- [Automations in one project](/core/functional/automations)
+- [Webhooks](/core/functional/webhooks)
+- [Approval policies](/core/functional/approval-policies)

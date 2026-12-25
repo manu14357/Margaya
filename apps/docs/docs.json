@@ -171,6 +171,7 @@
 					{
 						"group": "Getting around",
 						"pages": [
+							"core/functional/find-your-way-around",
 							"core/functional/home",
 							"core/functional/your-work",
 							"core/functional/inbox",
@@ -319,6 +320,7 @@
 						"group": "Start here",
 						"pages": [
 							"core/manufacturing/index",
+							"core/manufacturing/every-screen",
 							"core/manufacturing/how-modules-work-together",
 							"core/manufacturing/set-up-a-new-plant",
 							"core/manufacturing/apps",
@@ -522,7 +524,8 @@
 							"core/installation/object-storage-and-image-uploads",
 							"core/installation/storage-backends",
 							"core/installation/email-intake",
-							"core/installation/desktop-app"
+							"core/installation/desktop-app",
+							"core/installation/demo-data"
 						]
 					},
 					{
@@ -2245,6 +2248,7 @@
 							"api-reference/endpoints/production-shop-floor/pauseOperation",
 							"api-reference/endpoints/production-shop-floor/reportOperationQuantity",
 							"api-reference/endpoints/production-shop-floor/reverseOperationQuantity",
+							"api-reference/endpoints/production-shop-floor/enterEarlierWork",
 							"api-reference/endpoints/production-shop-floor/finishOperation",
 							"api-reference/endpoints/production-shop-floor/reopenOperation",
 							"api-reference/endpoints/production-shop-floor/answerOperationStep",

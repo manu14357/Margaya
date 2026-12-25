@@ -16,7 +16,10 @@ vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => client }));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: { user: { id: "user-a" } } }) },
 }));
-vi.mock("@margaya/libs", () => ({ windowId: "this-tab" }));
+vi.mock("@margaya/libs", async (original) => ({
+  ...(await original<typeof import("@margaya/libs")>()),
+  windowId: "this-tab",
+}));
 
 class TestSocket {
   static OPEN = 1;
@@ -90,8 +93,15 @@ describe("access changes over WebSockets", () => {
       .find((options) => options.queryKey?.[0] === "tasks");
     expect(board?.queryKey).toEqual(["tasks", "project-1"]);
     // Only an errored board reloads; a healthy one is left alone.
-    expect(board?.predicate({ state: { status: "error" } })).toBe(true);
-    expect(board?.predicate({ state: { status: "success" } })).toBe(false);
+    const error = new Error("no access");
+    expect(board?.predicate({ state: { status: "error", error } })).toBe(true);
+    // One that kept its rows after a failed refresh counts as errored, too.
+    expect(board?.predicate({ state: { status: "success", error } })).toBe(
+      true,
+    );
+    expect(
+      board?.predicate({ state: { status: "success", error: null } }),
+    ).toBe(false);
   });
 
   it("refreshes a project's people and my roles from its own socket", () => {

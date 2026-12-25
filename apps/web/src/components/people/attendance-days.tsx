@@ -182,7 +182,7 @@ export function AttendanceDays({
           });
           return (
             <section key={day} aria-label={label}>
-              <h2 className="sticky top-0 z-10 border-border/80 border-b bg-muted/60 px-3 py-1.5 font-medium text-xs backdrop-blur sm:px-4">
+              <h2 className="sticky top-0 z-10 border-border/80 border-b bg-muted/60 md:top-[47px] px-3 py-1.5 font-medium text-xs backdrop-blur sm:px-4">
                 {label}
               </h2>
               <ListRows label={label}>

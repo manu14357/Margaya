@@ -50,9 +50,9 @@ function RouteComponent() {
     <div className="flex items-center gap-1.5">
       <CaptureButton projectId={projectId} />
       <Button
-        variant="outline"
         size="xs"
         className="gap-1"
+        data-tip="page.primary"
         onClick={() => setIsCreateOpen(true)}
       >
         <Plus className="size-3" />

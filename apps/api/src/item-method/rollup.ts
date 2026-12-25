@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { currencyDecimals } from "../costing/money";
 import { getCostingSettings } from "../costing/settings";
 import db from "../database";
 import {
@@ -14,6 +15,7 @@ import {
   workspaceTable,
 } from "../database/schema";
 import { todayInTimezone } from "../utils/zoned-date";
+import { itemCostsIn } from "../work-order-cost/estimate";
 import {
   changeDraftsOf,
   defaultMethodOf,
@@ -340,6 +342,13 @@ export async function runRollup(input: {
       .filter((entry) => items.has(entry.itemId))
       .map((entry) => [entry.itemId, entry.unitCostMinor]),
   );
+  const known = await itemCostsIn(
+    db,
+    item.workspaceId,
+    [...items.keys()],
+    settings.currency,
+  );
+  const scale = 10 ** currencyDecimals(settings.currency);
   const result = computeRollup({
     rootItemId: item.id,
     rootMethodId: method.id,
@@ -348,6 +357,9 @@ export async function runRollup(input: {
     items,
     ratesFor: (operation) => resolveOperationRates(operation, rateTables),
     assumedCosts,
+    itemCosts: new Map(
+      [...known].map(([id, cost]) => [id, Number(cost) * scale]),
+    ),
     maxNodes: DEFAULT_EXPLODE_NODES,
     maxDepth: DEFAULT_EXPLODE_DEPTH,
   });

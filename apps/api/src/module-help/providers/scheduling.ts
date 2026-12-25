@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import {
   scheduleRunTable,
   siteCalendarTable,
@@ -33,7 +33,14 @@ registerModuleHelp({
     {
       key: "firstPlan",
       done: (workspaceId) =>
-        exists(scheduleRunTable, eq(scheduleRunTable.workspaceId, workspaceId)),
+        // The schedule plans by itself; a run without work is no plan yet.
+        exists(
+          scheduleRunTable,
+          and(
+            eq(scheduleRunTable.workspaceId, workspaceId),
+            gt(scheduleRunTable.operations, 0),
+          ),
+        ),
     },
   ],
 });

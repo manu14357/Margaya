@@ -1,6 +1,15 @@
 import * as Sentry from "@sentry/react";
-import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { handleUnauthorized, isUnauthorizedError } from "@/lib/http-error";
+import {
+  MutationCache,
+  notifyManager,
+  type Query,
+  QueryCache,
+  QueryClient,
+} from "@tanstack/react-query";
+import { keepShownData } from "@/lib/failed-refresh";
+import { isFinalError, isUnauthorizedError } from "@/lib/http-error";
+import { stillSignedIn } from "@/lib/realtime-session";
+import { isSigningOut } from "@/lib/sign-out";
 import {
   invalidateTaskQueries,
   isTaskInQueryCache,
@@ -80,11 +89,40 @@ function scheduleTaskQueryRefresh() {
 // does not stay on screen.
 const patchedTaskEdits = new WeakSet<object>();
 
+// A 401 that comes back while a session holds is retried once per spell, so a
+// request the server always refuses does not loop.
+const UNAUTHORIZED_RETRY_COOLDOWN_MS = 30_000;
+let lastUnauthorizedRetry = Number.NEGATIVE_INFINITY;
+
+/**
+ * A 401 does not always mean signed out: turning on two-factor or changing
+ * the password replaces the session, and requests already on the way still
+ * carry the old one. Leaving for sign-in then would, for one, hide the
+ * recovery codes for good. So the server is asked first: signed out goes to
+ * sign-in (stillSignedIn does that), otherwise what was refused loads again.
+ */
+async function recoverFromUnauthorized() {
+  if (isSigningOut() || !(await stillSignedIn())) return;
+  const now = Date.now();
+  if (now - lastUnauthorizedRetry < UNAUTHORIZED_RETRY_COOLDOWN_MS) return;
+  lastUnauthorizedRetry = now;
+  void queryClient.refetchQueries({
+    predicate: (query) => isUnauthorizedError(query.state.error),
+  });
+}
+
+// By default TanStack tells components about a change in a timer, and a second
+// click can come before it: "Save" was still enabled, and saved twice. In a
+// microtask the pending state is drawn before the browser hands out the next
+// click.
+notifyManager.setScheduler(queueMicrotask);
+
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (error) => {
+    onError: (error, query) => {
+      keepShownData(query as Query, error);
       if (isUnauthorizedError(error)) {
-        handleUnauthorized();
+        void recoverFromUnauthorized();
         return;
       }
       if (isTwoFactorRequired(error)) {
@@ -120,7 +158,7 @@ const queryClient = new QueryClient({
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
-        handleUnauthorized();
+        void recoverFromUnauthorized();
         return;
       }
       if (isTwoFactorRequired(error)) {
@@ -139,8 +177,10 @@ const queryClient = new QueryClient({
       // stay stale until a reload.
       refetchOnMount: (query) => query.state.isInvalidated,
       retry: (failureCount, error) =>
+        // A missing or forbidden record says so at once, instead of after
+        // three seconds of skeletons.
+        isFinalError(error) ||
         isNetworkError(error) ||
-        isUnauthorizedError(error) ||
         isTwoFactorRequired(error)
           ? false
           : failureCount < 2,

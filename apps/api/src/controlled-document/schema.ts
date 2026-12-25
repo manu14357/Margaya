@@ -1,6 +1,7 @@
 import { CONTROLLED_DOCUMENT_KINDS } from "../database/schema";
 import { z } from "../openapi";
 import { signatureBodySchema } from "../signature";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 
 const id = (description: string) => z.string().min(1).openapi({ description });
 
@@ -20,7 +21,8 @@ export const linkParam = documentIdParam.extend({
 const kind = z.enum(CONTROLLED_DOCUMENT_KINDS);
 const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({
     description: "A calendar day, YYYY-MM-DD.",
     example: "2026-12-31",

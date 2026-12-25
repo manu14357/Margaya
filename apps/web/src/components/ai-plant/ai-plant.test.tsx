@@ -207,7 +207,14 @@ describe("Explain", () => {
       .mockRejectedValueOnce(
         new HttpError(402, JSON.stringify({ code: "AI_BUDGET_EXCEEDED" })),
       )
-      .mockRejectedValueOnce(new HttpError(409, "This shift has not started"));
+      .mockRejectedValueOnce(new HttpError(409, "This shift has not started"))
+      // Switched off for the workspace while the page stayed open.
+      .mockRejectedValueOnce(
+        new HttpError(
+          403,
+          JSON.stringify({ code: "APP_DISABLED", appKey: "maintenance" }),
+        ),
+      );
     show(explain(run));
     press("Explain");
     expect(await screen.findByText("Nothing here")).toBeTruthy();
@@ -217,6 +224,26 @@ describe("Explain", () => {
     ).toBeTruthy();
     press("ai:writing.preview.retry");
     expect(await screen.findByText("This shift has not started")).toBeTruthy();
+    press("ai:writing.preview.retry");
+    expect(await screen.findByText("ai:errors.APP_DISABLED")).toBeTruthy();
+  });
+
+  it("ends the question when it is closed or left", async () => {
+    const signals: AbortSignal[] = [];
+    const run = vi.fn((_locale: unknown, signal: AbortSignal) => {
+      signals.push(signal);
+      return new Promise<never>(() => {});
+    });
+    const ended = () => signals.map((signal) => signal.aborted);
+    const { unmount } = show(explain(run as never));
+    press("Explain");
+    await waitFor(() => expect(ended()).toEqual([false]));
+    press("ai:plant.close");
+    expect(ended()).toEqual([true]);
+    fireEvent.click(await screen.findByRole("button", { name: "Explain" }));
+    await waitFor(() => expect(ended()).toEqual([true, false]));
+    unmount();
+    expect(ended()).toEqual([true, true]);
   });
 
   it("is gone while AI is off for the app", () => {
@@ -344,6 +371,24 @@ describe("work instruction draft", () => {
       workspaceId: "w1",
       instructionId: "wi1",
     });
+  });
+
+  it("keeps the checked steps when nothing could be written", async () => {
+    show(
+      <InstructionDraftButton
+        workspaceId="w1"
+        target={{ kind: "new" }}
+        label="Draft"
+      />,
+    );
+    await draft();
+    m.steps.createInstruction.mockRejectedValueOnce(new Error("offline"));
+    press("ai:plant.instruction.create");
+    await waitFor(() => expect(m.toast.error).toHaveBeenCalled());
+    expect(screen.getByText("Which drill?")).toBeTruthy();
+    press("ai:plant.instruction.create");
+    await waitFor(() => expect(m.toast.success).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText("Which drill?")).toBeNull());
   });
 
   it("adds missing steps to a draft and takes only those out again", async () => {

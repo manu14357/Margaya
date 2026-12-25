@@ -180,6 +180,11 @@ export default function ApprovalRecord({
         ))}
       </ol>
 
+      {showDecision && request.requestedBy?.id === userId && (
+        <p className="text-muted-foreground text-sm">
+          {t("approvals:self.decideHint")}
+        </p>
+      )}
       {showDecision && (
         <DecisionForm
           taskId={taskId}

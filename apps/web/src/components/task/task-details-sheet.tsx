@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { Lock, SquareArrowOutUpRight, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DesktopTaskOfflineSnapshot } from "@/components/desktop/desktop-offline-snapshot";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -24,6 +24,7 @@ import TaskActionsMenu from "./task-actions-menu";
 import TaskDeleteButton from "./task-delete-button";
 import TaskDetailsContent from "./task-details-content";
 import TaskKeyCopyButton from "./task-key-copy-button";
+import { isTaskGone, TaskLoadProblem } from "./task-load-problem";
 import { TaskDetailsSkeleton } from "./task-page-skeleton";
 import TaskPropertiesSidebar from "./task-properties-sidebar";
 import TaskSurfaceShortcuts from "./task-shortcuts/task-surface-shortcuts";
@@ -64,7 +65,12 @@ export default function TaskDetailsSheet({
     taskId,
   );
 
-  const { data: task, isError: isTaskError } = useGetTask(currentTaskId ?? "");
+  const {
+    data: task,
+    isError: isTaskError,
+    error: taskError,
+    refetch: refetchTask,
+  } = useGetTask(currentTaskId ?? "");
   const { data: project } = useGetProject({ id: projectId, workspaceId });
   useRecordVisit({
     workspaceId,
@@ -122,6 +128,8 @@ export default function TaskDetailsSheet({
     [navigate, search.taskId, taskId],
   );
 
+  const sheetRef = useRef<HTMLDivElement>(null);
+
   return (
     // The sheet acts in its task's project, whatever view opened it.
     <ProjectScope projectId={task?.projectId ?? projectId}>
@@ -131,6 +139,10 @@ export default function TaskDetailsSheet({
       />
       <Sheet open={!!taskId} onOpenChange={(open) => !open && onClose()}>
         <SheetContent
+          ref={sheetRef}
+          // The panel itself, not its first button: that one's tooltip would
+          // open and take the first Escape.
+          initialFocus={sheetRef}
           side="right"
           aria-label={t("tasks:detail.sheetLabel")}
           className="w-full max-w-full gap-0 p-0 md:max-w-[560px]"
@@ -158,6 +170,13 @@ export default function TaskDetailsSheet({
               one) the skeleton stands in, not an empty, editable form. */}
             {currentTaskId && !isTaskError && task?.id !== currentTaskId ? (
               <TaskDetailsSkeleton className="px-5 pt-4 pb-10" />
+            ) : isTaskError && (!task || isTaskGone(taskError)) ? (
+              <TaskLoadProblem
+                error={taskError}
+                onRetry={() => void refetchTask()}
+                backLabel={t("common:actions.close")}
+                onBack={onClose}
+              />
             ) : (
               <TaskDetailsContent
                 taskId={currentTaskId}

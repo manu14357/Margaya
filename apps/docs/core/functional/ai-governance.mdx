@@ -35,14 +35,14 @@ Only choices stricter than the server's are offered. If the server already keeps
 
 **Local model only**, **Redact personal data** and **Include restricted projects** stay in **AI settings**. The strictest rule always wins.
 
-These choices pick where AI model requests go. Speech-to-text is not a model request: only local-only mode (**Local-only mode** on the server, or **Local model only** in **AI settings**) keeps recordings away from a speech service in the cloud. See [AI Privacy and Data](/core/functional/ai-privacy-and-data#what-is-never-stored).
+These choices pick where AI model requests go. They do not apply to speech-to-text: local-only mode (**Local-only mode** on the server, or **Local model only** in **AI settings**) and the lists below decide whether recordings may go to a speech service. See [AI Privacy and Data](/core/functional/ai-privacy-and-data#what-is-never-stored).
 
 ## Providers and models
 
 By default the workspace may use every provider and model the server offers. To narrow that:
 
 1. Turn on **Limit providers** and tick the providers the workspace may use. **Local model** is the server's own endpoint.
-2. Turn on **Limit models** and tick the models the workspace may use. Each model shows its provider and what the server uses it for (fast, balanced or deep work, or semantic search).
+2. Turn on **Limit models** and tick the models the workspace may use. Each model shows its provider and what the server uses it for (fast, balanced or deep work, semantic search or speech to text).
 3. Select **Save**.
 
 A list only takes choices away. A name on the list that the server does not offer has no effect, and is marked **Not offered by this server** so you can remove it.
@@ -52,7 +52,7 @@ A list only takes choices away. A name on the list that the server does not offe
 - A model the instance admin adds later stays off until you tick it.
 
 <Note>
-The lists cover every model call and semantic search. Speech-to-text and web search use their own services and are not covered: turn web search off under **AI settings**, and ask your instance admin about the speech service.
+The lists cover every model call, semantic search and the server's speech-to-text. While the speech model or its provider is not ticked, the chat has no microphone and no voice mode, not even with the browser's own speech recognition. Web search uses its own service and is not covered: turn it off under **AI settings**.
 </Note>
 
 ## How long AI data is kept

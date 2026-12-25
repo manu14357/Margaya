@@ -73,8 +73,8 @@ function RouteComponent() {
   return (
     <>
       <PageTitle title={t("workspace:create.pageTitle")} />
-      <div className="min-h-screen w-full bg-background flex items-center justify-center p-4 overflow-y-auto">
-        <div className="w-full max-w-lg">
+      <div className="min-h-0 w-full flex-1 overflow-y-auto bg-background p-4">
+        <div className="mx-auto flex min-h-full w-full max-w-lg flex-col justify-center">
           <Card className="shadow-sm">
             <CardContent className="p-8">
               <div className="text-center mb-8">
@@ -112,7 +112,7 @@ function RouteComponent() {
                       onBlur={() => setNameTouched(true)}
                       aria-invalid={nameTouched && !name.trim()}
                       placeholder={t("workspace:create.namePlaceholder")}
-                      className="h-12 text-lg font-medium"
+                      size="lg"
                       required
                     />
                     {nameTouched && !name.trim() && (
@@ -134,7 +134,7 @@ function RouteComponent() {
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder={t("workspace:create.descriptionPlaceholder")}
-                      className="h-10"
+                      size="lg"
                     />
                   </div>
 

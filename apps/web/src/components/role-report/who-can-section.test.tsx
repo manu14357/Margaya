@@ -65,6 +65,20 @@ describe("WhoCanSection", () => {
     expect(screen.getByText("settings:whoCan.noMatch")).toBeTruthy();
   });
 
+  it("finds a permission by its action and what it is about", () => {
+    m.result = {};
+    renderSection();
+    fireEvent.change(screen.getByLabelText("settings:whoCan.search"), {
+      target: { value: "Delete R(task)" },
+    });
+    expect(
+      screen
+        .getAllByRole("button")
+        .filter((b) => b.hasAttribute("aria-pressed"))
+        .map((b) => b.textContent),
+    ).toEqual(["P(task:delete)"]);
+  });
+
   it("shows members and roles for the picked permission", () => {
     m.result = {
       isError: false,

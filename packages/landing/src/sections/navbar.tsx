@@ -40,10 +40,10 @@ type FeatureKey =
 const FEATURES: { key: FeatureKey; icon: LucideIcon }[] = [
   { key: "plan", icon: Target },
   { key: "views", icon: LayoutGrid },
+  { key: "manufacturing", icon: Factory },
   { key: "ai", icon: Sparkles },
   { key: "docs", icon: FileText },
   { key: "automate", icon: Workflow },
-  { key: "manufacturing", icon: Factory },
   { key: "selfHost", icon: Server },
 ];
 

@@ -1,5 +1,7 @@
+import { TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { useInstanceUser } from "@/hooks/queries/instance-admin/use-instance-admin";
 import type { InstanceUser } from "@/types/instance-admin";
 
 const DURATIONS = ["forever", "7", "30"] as const;
@@ -37,7 +40,11 @@ export function BanUserDialog({
   onClose,
   onConfirm,
 }: BanUserDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const detail = useInstanceUser(user.id);
+  const onlyOwnerOf = (detail.data?.workspaces ?? [])
+    .filter((workspace) => workspace.onlyOwner)
+    .map((workspace) => workspace.name);
   const [reason, setReason] = useState("");
   const [duration, setDuration] = useState<Duration>("forever");
   const [busy, setBusy] = useState(false);
@@ -64,6 +71,21 @@ export function BanUserDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 px-6 pb-2">
+          {onlyOwnerOf.length > 0 && (
+            <Alert variant="warning">
+              <TriangleAlert />
+              <AlertTitle>
+                {t("accountSecurity:platform.users.banOnlyOwnerTitle", {
+                  workspaces: new Intl.ListFormat(i18n.resolvedLanguage).format(
+                    onlyOwnerOf,
+                  ),
+                })}
+              </AlertTitle>
+              <AlertDescription>
+                {t("accountSecurity:platform.users.banOnlyOwnerDescription")}
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="ban-reason">
               {t("accountSecurity:platform.users.banReason")}
@@ -103,6 +125,8 @@ export function BanUserDialog({
           <Button
             variant="destructive"
             loading={busy}
+            // Until it is known whether a warning belongs here.
+            disabled={detail.isLoading}
             onClick={() => void submit()}
           >
             {t("accountSecurity:platform.users.ban")}

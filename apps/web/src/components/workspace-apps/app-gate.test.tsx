@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppGate } from "./app-gate";
 
 const m = vi.hoisted(() => ({
+  rightsFailed: false,
+  retryRights: vi.fn(),
   apps: {} as Record<string, unknown>,
   canManage: true,
   mutate: vi.fn(),
@@ -40,6 +42,8 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
     canManageWebhooks: () => m.canManage,
     isCheckingPermissions: false,
+    permissionsFailed: m.rightsFailed,
+    retryPermissions: m.retryRights,
   }),
 }));
 vi.mock("@/lib/toast", () => ({
@@ -69,6 +73,7 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   m.canManage = true;
+  m.rightsFailed = false;
 });
 
 describe("AppGate", () => {
@@ -87,8 +92,25 @@ describe("AppGate", () => {
     expect(screen.queryByText("app screen")).toBeNull();
   });
 
+  it("says it didn't load, not that access is missing, when rights are unknown", () => {
+    setApps(["quality"]);
+    m.rightsFailed = true;
+    renderGate();
+    expect(screen.queryByText("app screen")).toBeNull();
+    expect(screen.getByText("apps:gate.rightsErrorDescription")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "apps:gate.retry" }));
+    expect(m.retryRights).toHaveBeenCalled();
+  });
+
   it("renders the app when it is on", () => {
     setApps(["quality"]);
+    renderGate();
+    expect(screen.getByText("app screen")).toBeTruthy();
+  });
+
+  it("keeps the page when a refresh of the list fails", () => {
+    setApps(["quality"]);
+    m.apps = { ...m.apps, isError: true, data: ["quality"] };
     renderGate();
     expect(screen.getByText("app screen")).toBeTruthy();
   });

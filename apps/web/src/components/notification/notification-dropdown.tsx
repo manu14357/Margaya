@@ -44,6 +44,7 @@ import {
   getIntakeNotificationTarget,
   getLotsExpiringTarget,
   getMaintenanceOrderTarget,
+  getNoticeLink,
   getNotificationContent,
   getNotificationMarkdown,
   getNotificationTitle,
@@ -390,6 +391,13 @@ const NotificationDropdown = forwardRef<NotificationDropdownRef>(
             to: "/dashboard/workspace/$workspaceId/project/$projectId/whiteboards/$whiteboardId",
             params: { workspaceId: taskWorkspaceId, ...board },
           });
+          return;
+        }
+        const link = taskWorkspaceId
+          ? getNoticeLink(notification, taskWorkspaceId)
+          : null;
+        if (link && !onDevice) {
+          navigate({ href: link.href });
           return;
         }
         const runId = agentRunTarget(notification);

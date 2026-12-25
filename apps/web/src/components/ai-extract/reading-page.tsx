@@ -12,7 +12,6 @@ import { TopBarBack } from "@/components/common/header/top-bar-back";
 import Layout from "@/components/common/layout";
 import {
   EmptyState,
-  errorText,
   LoadError,
   RecordSkeleton,
 } from "@/components/maintenance/maintenance-common";
@@ -33,6 +32,8 @@ import { useReading } from "@/hooks/queries/ai-extract/use-readings";
 import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
 import { DocumentView } from "./document-view";
+import { useReadingError } from "./reading-error";
+import { ReadingProgress } from "./reading-progress";
 import { ReadingReview } from "./reading-review";
 
 /** Where each kind's records are listed: the way back from the review. */
@@ -150,19 +151,27 @@ function NotRead({
   reading: DocumentReading;
 }) {
   const { t } = useTranslation();
+  const problemOf = useReadingError();
   const read = useReadDocument(workspaceId, reading.id);
+  if (read.isPending || reading.progress) {
+    return (
+      <div className="flex justify-center py-10 text-muted-foreground">
+        <ReadingProgress workspaceId={workspaceId} readingId={reading.id} />
+      </div>
+    );
+  }
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-10 text-center">
       <p className="text-muted-foreground text-sm">
         {t("ai:extract.review.notRead")}
       </p>
-      <Button loading={read.isPending} onClick={() => read.mutate()}>
+      <Button onClick={() => read.mutate()}>
         <Sparkles aria-hidden />
         {t("ai:extract.review.read")}
       </Button>
       <FormError>
         {read.error
-          ? errorText(read.error, t("ai:extract.entry.readFailed"))
+          ? problemOf(read.error, t("ai:extract.entry.readFailed"))
           : null}
       </FormError>
     </div>
@@ -178,6 +187,7 @@ function Done({
   reading: DocumentReading;
 }) {
   const { t } = useTranslation();
+  const problemOf = useReadingError();
   const [undoing, setUndoing] = useState(false);
   const [reason, setReason] = useState("");
   const undo = useUndoReadingDraft(workspaceId, reading.id);
@@ -245,7 +255,7 @@ function Done({
         pending={undo.isPending}
         error={
           undo.error
-            ? errorText(undo.error, t("ai:extract.done.undoFailed"))
+            ? problemOf(undo.error, t("ai:extract.done.undoFailed"))
             : null
         }
         onSubmit={() =>

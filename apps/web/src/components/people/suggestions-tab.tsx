@@ -152,7 +152,7 @@ export function SuggestionsTab({
         <RowsSkeleton />
       ) : !ideas.data ? (
         <LoadError onRetry={() => void ideas.refetch()} />
-      ) : rows.length === 0 && status !== "open" ? (
+      ) : rows.length === 0 && (status !== "open" || counts?.closed) ? (
         <EmptyState
           icon={<SearchX aria-hidden />}
           title={t("people:suggestions.noMatchTitle")}

@@ -164,7 +164,14 @@ export function InvoiceEditDialog({
           t("sales:invoices.fields.dueDate"),
           t("sales:invoices.edit.dueHint"),
         )}
-        <FormField id={id("po")} label={t("sales:invoices.fields.customerPo")}>
+        <FormField
+          id={id("po")}
+          label={
+            invoice.kind === "credit_note"
+              ? t("sales:invoices.fields.creditReference")
+              : t("sales:invoices.fields.customerPo")
+          }
+        >
           <Input
             id={id("po")}
             value={draft.customerPo}

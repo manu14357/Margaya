@@ -41,6 +41,7 @@ import {
   isOpenOrder,
   linePromised,
   lineStillToShip,
+  lineToInvoice,
 } from "../sales-order/queries";
 import { quantityToShip } from "../sales-order/status";
 import { workspaceToday } from "../utils/timezone";
@@ -291,7 +292,7 @@ export async function salesDashboard(
     db
       .select({
         late: sql<number>`count(*) filter (where ${isLateLine(today)})::int`,
-        toInvoice: sql<number>`count(distinct ${orders.id}) filter (where ${isOpenOrder} and ${lines.shippedQuantity} > ${lines.invoicedQuantity})::int`,
+        toInvoice: sql<number>`count(distinct ${orders.id}) filter (where ${isOpenOrder} and ${lineToInvoice})::int`,
       })
       .from(lines)
       .innerJoin(orders, eq(orders.id, lines.orderId))

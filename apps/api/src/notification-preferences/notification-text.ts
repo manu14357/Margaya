@@ -352,6 +352,32 @@ export function localizeNotificationText(
   return lang === "en" ? null : renderNotificationText(notification, lang);
 }
 
+/**
+ * The event data as an English reader knows it: "To do" for the default
+ * column `to-do`, "Urgent" for `urgent`, "Dec 31, 2026" for a due date.
+ */
+export function readableEventData(
+  data: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (!data) return null;
+  const texts = notificationCopy("en");
+  const readable = { ...data };
+  const rename = (keys: string[], name: (value: string) => string) => {
+    for (const key of keys) {
+      const value = stringField(data, key);
+      if (value) readable[key] = name(value);
+    }
+  };
+  rename(["oldStatus", "newStatus"], (value) => statusLabel(texts, value));
+  if (data.field === "priority") {
+    rename(["oldValue", "newValue"], (value) => priorityLabel(texts, value));
+  }
+  if (data.field === "dueDate") {
+    rename(["oldValue", "newValue"], (value) => formatDay(value, "en"));
+  }
+  return readable;
+}
+
 /** The app's own wording of a notification, null without event data. */
 export function renderNotificationText(
   notification: NotificationTextSource,

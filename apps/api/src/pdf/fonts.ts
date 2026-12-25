@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 // - Latin, Greek, Cyrillic and Vietnamese: Noto Sans (regular and bold),
 //   kept in the repo under apps/api/assets/fonts.
 // - Devanagari: Noto Sans Devanagari (regular and bold), in the repo too.
-// - Chinese, Japanese and Korean: one Noto Sans CJK collection (regular,
+// - Chinese, Japanese and Korean, and signs such as ≤ and →: one Noto Sans CJK collection (regular,
 //   about 19 MB), too big for the repo. It is read on demand, only when a
 //   document prints CJK text, from the fonts folder (the image downloads it
 //   there at build time; `pnpm --filter @margaya/api pdf:fonts` does it
@@ -139,6 +139,28 @@ function isCjk(code: number) {
   );
 }
 
+/**
+ * Signs the base font lacks and the CJK font has: Roman numerals, arrows,
+ * comparison and other mathematical signs, circled numbers, shapes and
+ * marks. A tolerance of "≤ 0.05" printed as an empty box without them.
+ */
+function isSymbol(code: number) {
+  if (code === 0x2212 || code === 0x25cc) return false; // the base font's own
+  return (
+    (code >= 0x2160 && code <= 0x217f) ||
+    (code >= 0x2190 && code <= 0x23ff) ||
+    (code >= 0x2460 && code <= 0x27bf)
+  );
+}
+
+// In neither font, each with a sign that reads the same.
+const LOOKALIKES: Record<string, string> = { "⌀": "Ø", "☐": "□", "✔": "✓" };
+
+/** `text` with the few signs no font here draws replaced by their likes. */
+export function printableText(text: string): string {
+  return text.replace(/[⌀☐✔]/gu, (sign) => LOOKALIKES[sign] ?? sign);
+}
+
 /** Spaces and joiners join the run they sit in instead of starting one. */
 function isNeutral(char: string) {
   return /^[\s​-‍⁠]$/u.test(char);
@@ -148,7 +170,7 @@ export function scriptOf(char: string): FontScript | null {
   if (isNeutral(char)) return null;
   const code = char.codePointAt(0) ?? 0;
   if (isDevanagari(code)) return "deva";
-  if (isCjk(code)) return "cjk";
+  if (isCjk(code) || isSymbol(code)) return "cjk";
   return "base";
 }
 

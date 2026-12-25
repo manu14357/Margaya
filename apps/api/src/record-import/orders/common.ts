@@ -239,7 +239,13 @@ export function lookupIndex<Value>() {
   };
 }
 
-export type ItemRef = { id: string; name: string; label: string };
+export type ItemRef = {
+  id: string;
+  name: string;
+  label: string;
+  /** The unit the item is kept in. */
+  unit: { id: string; code: string };
+};
 export type ItemFinder = (
   raw: string,
   column: string,
@@ -256,13 +262,21 @@ export async function loadItemIndex(workspaceId: string): Promise<ItemFinder> {
       name: itemTable.name,
       kind: itemTable.kind,
       current: itemTable.isCurrentRevision,
+      unitId: unitTable.id,
+      unitCode: unitTable.code,
     })
     .from(itemTable)
+    .innerJoin(unitTable, eq(unitTable.id, itemTable.unitId))
     .where(eq(itemTable.workspaceId, workspaceId));
   const byLabel = new Map<string, ItemRef[]>();
   const byNumber = new Map<string, ItemRef[]>();
   for (const item of rows) {
-    const ref = { id: item.id, name: item.name, label: stockItemLabel(item) };
+    const ref = {
+      id: item.id,
+      name: item.name,
+      label: stockItemLabel(item),
+      unit: { id: item.unitId, code: item.unitCode },
+    };
     if (item.revision) {
       byLabel.set(token(ref.label), [
         ...(byLabel.get(token(ref.label)) ?? []),

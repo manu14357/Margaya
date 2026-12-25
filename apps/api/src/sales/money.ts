@@ -53,6 +53,19 @@ export function salesLineAmount(
   );
 }
 
+/** Far below what `numeric(18, 4)` holds, so sums of lines still fit. */
+export const MAX_LINE_AMOUNT = "100000000000";
+
+/** Whether a line comes to more than any order, quote or bill can hold. */
+export function isLineTooLarge(line: SalesAmountLine): boolean {
+  return (
+    compareDecimal(
+      multiplyDecimal(line.quantity, line.unitPrice),
+      MAX_LINE_AMOUNT,
+    ) >= 0
+  );
+}
+
 /** Tax on a base at a percent, rounded to the currency. */
 export function taxOn(base: string, rate: string, currency: string): string {
   return roundDecimal(

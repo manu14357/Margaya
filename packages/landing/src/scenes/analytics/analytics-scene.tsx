@@ -429,7 +429,7 @@ export function AnalyticsDemo({ className }: { className?: string }) {
       caption={copy.scenes.analytics.caption}
       description={copy.scenes.analytics.description}
       size={{ width: 1280, height: 640 }}
-      compactSize={{ width: 640, height: 780 }}
+      compactSize={{ width: 640, height: 660 }}
       className={className}
     />
   );

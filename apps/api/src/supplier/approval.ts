@@ -2,7 +2,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import {
-  NO_ELIGIBLE_APPROVER_MESSAGE,
+  askableApprovers,
   type RequiredApprovals,
   registerApprovalRecordType,
   requestRecordApproval,
@@ -22,7 +22,6 @@ import { publishPurchasingChange, recordEvent } from "../purchasing/platform";
 import { PURCHASING_APP_KEY, SUPPLIER_RECORD_TYPE } from "../purchasing/types";
 import { createTaskFromRecord } from "../record-link/service";
 import { taskColumnJoin } from "../task/scope";
-import { eligibleApprovers } from "../task-approval/approvers";
 import cancelApproval from "../task-approval/controllers/cancel-approval";
 import { assertPreflight, type Transaction } from "../utils/posting";
 import { assertTransition } from "../utils/posting/status-machine";
@@ -126,10 +125,13 @@ async function openRequest(
     },
   );
   // Checked before the task exists, so a refusal leaves no task behind.
-  const others = policy.approverIds.filter((id) => id !== userId);
-  if ((await eligibleApprovers(project.id, others)).size === 0) {
-    throw new HTTPException(409, { message: NO_ELIGIBLE_APPROVER_MESSAGE });
-  }
+  await askableApprovers({
+    workspaceId: supplier.workspaceId,
+    recordType: SUPPLIER_RECORD_TYPE,
+    projectId: project.id,
+    approverIds: policy.approverIds,
+    requestedBy: userId,
+  });
   let taskId = await reusableTask(supplier.approvalTaskId, project.id);
   if (!taskId) {
     const task = await createTaskFromRecord({

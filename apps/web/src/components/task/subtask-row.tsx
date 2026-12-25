@@ -10,6 +10,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { getColumnIcon } from "@/lib/column";
+import { getStatusLabel } from "@/lib/i18n/domain";
 import type { AssigneeEntry } from "@/lib/task-assignees";
 import type Task from "@/types/task";
 import AssigneeAvatarStack from "./assignee-avatar-stack";
@@ -93,7 +94,7 @@ export default function SubtaskRow({
                 onCheckedChange={onToggleComplete}
                 disabled={!canEdit}
                 aria-label={t("tasks:subtasks.completeAria", {
-                  defaultValue: "Mark subtask complete",
+                  defaultValue: "Mark sub-task complete",
                 })}
               />
             )}
@@ -101,7 +102,13 @@ export default function SubtaskRow({
             <SubtaskStatusPopover tasks={tasks} projectId={projectId}>
               <button
                 type="button"
-                className="shrink-0 flex items-center justify-center rounded p-0.5 transition-colors outline-none [&_svg]:text-muted-foreground hover:[&_svg]:text-foreground"
+                aria-label={t("tasks:triage.changeStatus", {
+                  status: getStatusLabel(task.status),
+                })}
+                title={t("tasks:triage.changeStatus", {
+                  status: getStatusLabel(task.status),
+                })}
+                className="shrink-0 flex items-center justify-center rounded p-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:text-muted-foreground hover:[&_svg]:text-foreground"
               >
                 {getColumnIcon(task.status, false)}
               </button>
@@ -109,7 +116,7 @@ export default function SubtaskRow({
 
             <button
               type="button"
-              className="flex-1 min-w-0 text-left outline-none"
+              className="flex-1 min-w-0 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={onNavigate}
             >
               <span
@@ -122,7 +129,7 @@ export default function SubtaskRow({
             <SubtaskAssigneePopover tasks={tasks} workspaceId={workspaceId}>
               <button
                 type="button"
-                className="shrink-0 flex items-center justify-center rounded p-0.5 transition-colors outline-none"
+                className="shrink-0 flex items-center justify-center rounded p-0.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <AssigneeAvatarStack
                   assignees={assignees}

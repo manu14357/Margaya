@@ -1,5 +1,7 @@
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { taskSelfApproval } from "../approval-policy/self-approval";
+import db from "../database";
 import {
   apiRouter,
   createRoute,
@@ -7,8 +9,9 @@ import {
   jsonResponse,
   lookupNotFound,
 } from "../openapi";
-import { requestHiddenProjectIds } from "../project/visibility";
+import { requestHiddenTaskProjectIds } from "../project/visibility";
 import { isMcpOAuthToken } from "../utils/mcp-oauth-token";
+import { isUserSession } from "../utils/require-user-session";
 import {
   hasWorkspacePermission,
   requireWorkspacePermission,
@@ -115,24 +118,33 @@ async function taskApprovalsResponse(c: Context, taskId: string) {
   const locked = lock?.locked ?? false;
   const current = view.current;
   const pending = current?.status === "pending" ? current : null;
-  const [canUpdateTask, canUpdateProject, canReopen, changeRequestRound] =
-    await Promise.all([
-      hasWorkspacePermission(c, { task: ["update"] }),
-      pending
-        ? hasWorkspacePermission(c, { project: ["update"] })
-        : Promise.resolve(false),
-      locked
-        ? hasWorkspacePermission(c, { locked_task: ["reopen"] })
-        : Promise.resolve(false),
-      // The routes refuse both there: the round belongs to the change request.
-      current ? isChangeRequestInReview(taskId) : Promise.resolve(false),
-    ]);
+  const [
+    canUpdateTask,
+    canUpdateProject,
+    canReopen,
+    changeRequestRound,
+    selfAnswer,
+  ] = await Promise.all([
+    hasWorkspacePermission(c, { task: ["update"] }),
+    pending
+      ? hasWorkspacePermission(c, { project: ["update"] })
+      : Promise.resolve(false),
+    locked
+      ? hasWorkspacePermission(c, { locked_task: ["reopen"] })
+      : Promise.resolve(false),
+    // The routes refuse both there: the round belongs to the change request.
+    current ? isChangeRequestInReview(taskId) : Promise.resolve(false),
+    pending
+      ? Promise.resolve(null)
+      : taskSelfApproval(db, { taskId, userId, policyId: null }),
+  ]);
   return {
     ...view,
     locked,
     lockedColumnName: locked ? (lock?.columnName ?? null) : null,
     can: {
       request: !locked && !pending && !changeRequestRound && canUpdateTask,
+      requestSelf: selfAnswer === "only_you",
       decide:
         !locked &&
         pending !== null &&
@@ -427,7 +439,7 @@ const taskApproval = apiRouter()
       userId: c.get("userId"),
       workspaceId,
       filter: filter ?? "awaiting",
-      hiddenProjectIds: await requestHiddenProjectIds(c),
+      hiddenProjectIds: await requestHiddenTaskProjectIds(c),
     });
     return c.json(rows, 200);
   })
@@ -460,6 +472,7 @@ const taskApproval = apiRouter()
       decision: body.decision,
       comment: body.comment,
       expectedFingerprint: body.expectedFingerprint,
+      userSession: isUserSession(c),
     });
     return c.json(await taskApprovalsResponse(c, taskId), 200);
   })

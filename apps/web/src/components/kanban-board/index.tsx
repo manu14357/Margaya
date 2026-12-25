@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   type DragEndEvent,
   DragOverlay,
@@ -18,6 +17,11 @@ import { produce } from "immer";
 import { useEffect, useMemo, useState } from "react";
 import { useUpdateTaskPosition } from "@/hooks/mutations/task/use-update-task-position";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
+import {
+  cardCollision,
+  cardKeyboardCoordinates,
+} from "@/lib/card-keyboard-drag";
 import { placementWrites } from "@/lib/placement-writes";
 import useBulkSelectionStore from "@/store/bulk-selection";
 import useProjectStore from "@/store/project";
@@ -45,6 +49,15 @@ function KanbanBoard({
   disableDragDrop = false,
   capture = false,
 }: KanbanBoardProps) {
+  const dndAccessibility = useDndAccessibility({
+    nameOf: (id) => {
+      for (const column of project?.columns ?? []) {
+        if (column.id === id) return column.name;
+        const task = column.tasks.find((entry) => entry.id === id);
+        if (task) return task.title;
+      }
+    },
+  });
   const queryClient = useQueryClient();
   const setProject = useProjectStore((state) => state.setProject);
   // Select the actions only: reading the whole store would re-render the
@@ -93,7 +106,7 @@ function KanbanBoard({
         tolerance: 10,
       },
     }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: cardKeyboardCoordinates }),
   );
 
   const dropAnimation: DropAnimation = {
@@ -239,8 +252,9 @@ function KanbanBoard({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={cardCollision}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >

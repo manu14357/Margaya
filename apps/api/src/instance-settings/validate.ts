@@ -1,3 +1,4 @@
+import { requestIssueMessage } from "../utils/request-issue";
 import type { Env, SettingValue } from "./catalog";
 import { LOCK_VARIABLE, settingDefinition } from "./catalog";
 import {
@@ -85,7 +86,8 @@ export function planSettingsPatch(input: {
       }
       const parsed = entry.schema.safeParse(raw);
       if (!parsed.success) {
-        const reason = parsed.error.issues[0]?.message ?? "invalid value";
+        const issue = parsed.error.issues[0];
+        const reason = issue ? requestIssueMessage(issue) : "invalid value";
         return reject(400, `Invalid value for ${key}: ${reason}`);
       }
       value = parsed.data;
@@ -113,7 +115,9 @@ export function planSettingsPatch(input: {
   if (required && !candidate.derived.providers[required].active && wasWorking) {
     return reject(
       409,
-      "Set up and turn on this sign-in provider before requiring it",
+      required === current.effective.requiredProvider
+        ? "Everyone has to sign in with this provider. Stop requiring it before you turn it off or remove its keys"
+        : "Set up and turn on this sign-in provider before requiring it",
     );
   }
 

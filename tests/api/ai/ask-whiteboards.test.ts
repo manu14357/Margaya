@@ -33,9 +33,13 @@ function scope(overrides: Partial<Scope["can"]> = {}): Scope {
     projectIds: new Set(["p1", "p2"]),
     restrictedProjectIds: new Set(["p2"]),
     excludedProjectIds: new Set(),
+    cycleProjectIds: new Set(["p1", "p2"]),
+    moduleProjectIds: new Set(["p1", "p2"]),
+    analyticsProjectIds: new Set(["p1", "p2"]),
     can: {
       readTasks: true,
       readPages: true,
+      readLabels: true,
       readWhiteboards: true,
       ...overrides,
     },

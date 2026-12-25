@@ -26,7 +26,7 @@ export const numberFacts = (facts: readonly FactInput[]): Fact[] =>
 const RULES = `Each block is one fact, worked out by the system; its source attribute is fact:N.
 - Work only from these facts. Never add a cause, number, date or event they do not hold, and never calculate new figures.
 - Two things near each other in time are not cause and effect: say "around the same time", not "because".
-- Every point lists in "facts" the numbers N of the facts it rests on.
+- Every point lists in "facts" the numbers N of the facts it rests on. Never write these numbers into a text.
 - Never name, describe, praise or blame a person.
 - "summary" is one or two sentences. Use short points in plain words for someone on a shop floor. Say it when the facts are too few to tell.`;
 
@@ -51,13 +51,16 @@ export function groundedPoints(
   const ids = new Set(facts.map(({ id }) => id));
   const known = new Set(facts.flatMap(({ text }) => numbersIn(text)));
   const unsure = (text: string) => unknownNumbers(text, known).length > 0;
+  // The facts are listed beside the text; "[1][2]" in it says nothing there.
+  const words = (text: string, max: number) =>
+    line(text.replace(/\s*\[(?:fact:)?\d+(?:\s*,\s*\d+)*\]/g, ""), max);
   const keep = (points: z.infer<typeof point>[]) =>
     points.slice(0, 12).flatMap((entry) => {
-      const text = line(entry.text, 600);
+      const text = words(entry.text, 600);
       const named = [
         ...new Set(
           entry.facts
-            .map((id) => id.trim().replace(/^fact:/, ""))
+            .map((id) => id.replace(/[[\]\s]/g, "").replace(/^fact:/, ""))
             .filter((id) => ids.has(id)),
         ),
       ];
@@ -65,7 +68,7 @@ export function groundedPoints(
         ? [{ text, facts: named, unsure: unsure(text) }]
         : [];
     });
-  const summary = line(value.summary, 1_000) ?? "";
+  const summary = words(value.summary, 1_000) ?? "";
   return {
     summary: { text: summary, unsure: unsure(summary) },
     points: keep(value.points),

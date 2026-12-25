@@ -85,7 +85,7 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
   const [isPagesOpen, setIsPagesOpen] = useState(false);
   const [isGithubOpen, setIsGithubOpen] = useState(false);
   const [isJiraExportOpen, setIsJiraExportOpen] = useState(false);
-  const { canCreatePages } = useWorkspacePermission();
+  const { canCreatePages, canCreateTasks } = useWorkspacePermission();
   const { isEnabled } = useProjectFeatures({
     projectId: project.id,
     workspaceId: project.workspaceId,
@@ -244,14 +244,16 @@ export function TasksImportExport({ project }: TasksImportExportProps) {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsImportOpen(true)}
-        >
-          <Upload />
-          {t("settings:tasksImportExport.importTasks")}
-        </Button>
+        {canCreateTasks() && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsImportOpen(true)}
+          >
+            <Upload />
+            {t("settings:tasksImportExport.importTasks")}
+          </Button>
+        )}
       </div>
 
       <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>

@@ -1,8 +1,10 @@
+import { useNavigate } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageActions } from "@/components/common/page-actions";
 import { errorText } from "@/components/maintenance/maintenance-common";
 import { Button } from "@/components/ui/button";
+import type { ApplyResult } from "@/fetchers/planning/planning";
 import { usePlanningMutations } from "@/hooks/mutations/planning/use-planning-mutations";
 import { usePlanningRuns } from "@/hooks/queries/planning/use-planning";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -116,4 +118,49 @@ export function LastRunLine({ workspaceId }: { workspaceId: string }) {
           : t("planning:runs.never")}
     </p>
   );
+}
+
+type MadeOrder = Pick<ApplyResult, "order">;
+
+/**
+ * What a toast adds after suggestions became orders: their numbers, and the
+ * way to the order when it is one.
+ */
+export function useMadeOrders(workspaceId: string) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (results: readonly MadeOrder[]) => {
+    // Several suggestions can go on one purchase order.
+    const orders = [
+      ...new Map(
+        results.flatMap(({ order }) =>
+          order ? [[order.id, order] as const] : [],
+        ),
+      ).values(),
+    ];
+    const [first] = orders;
+    if (!first) return undefined;
+    const open = () =>
+      first.type === "work_order"
+        ? navigate({
+            to: "/dashboard/workspace/$workspaceId/production/orders/$orderId",
+            params: { workspaceId, orderId: first.id },
+          })
+        : navigate({
+            to: "/dashboard/workspace/$workspaceId/purchasing/orders/$orderId",
+            params: { workspaceId, orderId: first.id },
+          });
+    return {
+      description: orders
+        .slice(0, 5)
+        .map(({ number }) => number)
+        .join(", "),
+      ...(orders.length === 1 && {
+        action: {
+          label: t("planning:worklist.openOrder"),
+          onClick: () => void open(),
+        },
+      }),
+    };
+  };
 }

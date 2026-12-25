@@ -23,6 +23,8 @@ describe("normalizeProposal", () => {
         labels: [
           { name: "Design", color: "purple" },
           { name: "Ops", color: "neon" },
+          // On no task: it would be shown and never made.
+          { name: "Unused", color: "red" },
         ],
         cycles: [
           {
@@ -48,7 +50,7 @@ describe("normalizeProposal", () => {
             priority: "critical",
             estimate: 3,
             column: null,
-            labels: ["Design", "Content", "design"],
+            labels: ["Design", "Ops", "Content", "design"],
             cycleRef: "c1",
             moduleRef: "m9",
             subtasks: [{ title: "Home" }, { title: "" }],
@@ -83,7 +85,7 @@ describe("normalizeProposal", () => {
     expect(proposal.tasks[0]).toMatchObject({
       priority: "no-priority",
       estimate: 3,
-      labels: ["Design", "Content"],
+      labels: ["Design", "Ops", "Content"],
       cycleRef: "c1",
       moduleRef: null,
       subtasks: [{ title: "Home" }],

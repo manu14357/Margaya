@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import messages from "../../../../../i18n/en-US.json";
 import { finalStateOf } from "../../demo";
-import { manufacturingGuideHref } from "../../sections/manufacturing-section";
 import { createPlantScene } from "./plant-scene";
 import { CENTER_IDS, initialPlantState, plantReducer } from "./state";
 
@@ -44,24 +43,13 @@ describe("plant scene", () => {
     expect(up.centers.press).toBe("running");
   });
 
-  it("has English copy for every work center, state and item", () => {
-    const copy = messages.landing.home.manufacturing;
+  it("has English copy for every work center and state", () => {
+    const copy = messages.landing.demo.plant;
     for (const id of CENTER_IDS) {
-      expect(copy.demo.centers.names[id]).toBeTruthy();
+      expect(copy.centers.names[id]).toBeTruthy();
     }
     for (const state of ["running", "idle", "down"] as const) {
-      expect(copy.demo.centers.states[state]).toBeTruthy();
+      expect(copy.centers.states[state]).toBeTruthy();
     }
-    for (const item of Object.values(copy.items)) {
-      expect(item.title).toBeTruthy();
-      expect(item.body).toBeTruthy();
-    }
-  });
-
-  it("links the guide under the docs, wherever they are published", () => {
-    expect(manufacturingGuideHref("/docs")).toBe("/docs/core/manufacturing");
-    expect(manufacturingGuideHref("https://example.test/Margaya/docs/")).toBe(
-      "https://example.test/Margaya/docs/core/manufacturing",
-    );
   });
 });

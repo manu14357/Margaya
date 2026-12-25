@@ -23,6 +23,7 @@ import useCreateComment from "@/hooks/mutations/comment/use-create-comment";
 import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
 import { getModifierKeyText } from "@/hooks/use-keyboard-shortcuts";
+import { useSingleFlight } from "@/hooks/use-single-flight";
 import { cn } from "@/lib/cn";
 import { focusReplyComposer, isReplyHash } from "@/lib/focus-reply-composer";
 import { isQueuedComment } from "@/lib/offline-tasks/optimistic";
@@ -79,7 +80,7 @@ export default function CommentInput({
     return focusReplyComposer(rootRef.current);
   }, [replyRequest]);
 
-  const handleSubmit = useCallback(async () => {
+  const handleSubmit = useSingleFlight(async () => {
     if (!content.trim()) {
       toast.error(t("activity:comment.cannotBeEmpty"));
       return;
@@ -98,7 +99,8 @@ export default function CommentInput({
       });
 
       aiUsedRef.current = false;
-      setContent("");
+      // Whatever was typed while it was sending stays.
+      if (contentRef.current === content) setContent("");
       // Every comment starts internal again.
       setVisibility("internal");
       if (isQueuedComment(created)) {
@@ -113,15 +115,7 @@ export default function CommentInput({
       console.error("Failed to create comment:", error);
       toast.error(t("activity:comment.failedToAdd"));
     }
-  }, [
-    content,
-    createComment,
-    publicCommentsOpen,
-    queryClient,
-    t,
-    taskId,
-    visibility,
-  ]);
+  });
 
   const handleAttachActionChange = useCallback(
     (nextAttachAction: (() => void) | null) => {

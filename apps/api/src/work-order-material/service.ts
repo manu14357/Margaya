@@ -1,4 +1,9 @@
-import { compareDecimal, roundDecimal } from "@margaya/apps";
+import {
+  addDecimal,
+  compareDecimal,
+  multiplyDecimal,
+  roundDecimal,
+} from "@margaya/apps";
 import { eq } from "drizzle-orm";
 import { workOrderMaterialTable } from "../database/schema";
 import { type Executor, loadStockItems } from "../inventory/catalog";
@@ -6,7 +11,7 @@ import type { LotQuantity } from "../lot/service";
 import type { PostingContext, PostingProblem } from "../utils/posting";
 import { materialFor, plannedPieces } from "../work-order/quantities";
 import type { WorkOrderRow } from "../work-order/service";
-import { loadMaterials, writesStock } from "./common";
+import { loadMaterials, spoiledParts, writesStock } from "./common";
 import "./document-source";
 import { postOutput } from "./output";
 import { shortageProblems } from "./shortage";
@@ -33,13 +38,17 @@ export async function recalculateRequirements(
     materials.map((material) => material.itemId),
   );
   const pieces = plannedPieces(order);
+  const spoiled = await spoiledParts(tx, order.id);
   for (const material of [...materials].sort((a, b) =>
     a.id < b.id ? -1 : 1,
   )) {
-    const required = materialFor(
-      material,
-      pieces,
-      items.get(material.itemId)?.unitDecimals ?? 6,
+    const required = addDecimal(
+      materialFor(
+        material,
+        pieces,
+        items.get(material.itemId)?.unitDecimals ?? 6,
+      ),
+      spoiled.get(material.id) ?? "0",
     );
     if (compareDecimal(required, material.requiredQuantity) === 0) continue;
     await tx
@@ -118,4 +127,24 @@ export async function materialOnOrder(
         ]
       : [],
   );
+}
+
+/**
+ * Materials with less issued than the finished pieces used, loss left out.
+ * Closing such an order leaves its stock too high and its cost too low.
+ * Nothing to say while stock is not kept.
+ */
+export async function materialNotIssued(
+  executor: Executor,
+  order: WorkOrderRow,
+): Promise<number> {
+  if (!(await writesStock(order))) return 0;
+  const materials = await loadMaterials(executor, order.id);
+  return materials.filter(
+    (material) =>
+      compareDecimal(
+        material.issuedQuantity,
+        multiplyDecimal(material.quantityPer, order.completedQuantity),
+      ) < 0,
+  ).length;
 }

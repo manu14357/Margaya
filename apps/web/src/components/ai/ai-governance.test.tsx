@@ -86,12 +86,14 @@ function settings(
           provider: "anthropic",
           uses: ["fast"],
           allowed: true,
+          priced: true,
         },
         {
           model: "medium",
           provider: "anthropic",
           uses: ["balanced", "deep"],
           allowed: true,
+          priced: true,
         },
       ],
       routes: [

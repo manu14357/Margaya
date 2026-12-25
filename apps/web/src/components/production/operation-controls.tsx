@@ -1,5 +1,7 @@
 import { compareDecimal } from "@margaya/apps";
+import { Link } from "@tanstack/react-router";
 import {
+  ArrowRight,
   CheckCheck,
   Pause,
   Play,
@@ -14,6 +16,7 @@ import { NoticeBar } from "@/components/inventory/scan-floor";
 import ElapsedTime from "@/components/time-entry/elapsed-time";
 import { Button } from "@/components/ui/button";
 import type {
+  FinishedOperation,
   FloorOperation,
   ReportKind,
   TimerKind,
@@ -92,12 +95,14 @@ const NOT_YET = [
 ];
 
 export function OperationControls({
+  workspaceId,
   operation,
   actions,
   posting,
   lotId,
   mayReopen,
 }: {
+  workspaceId: string;
   operation: FloorOperation;
   actions: OperationActions;
   posting: FloorPosting;
@@ -112,7 +117,8 @@ export function OperationControls({
     null,
   );
   const [skipped, setSkipped] = useState(false);
-  const finish = useFinish(actions, posting, () => setPanel(null));
+  const [next, setNext] = useState<FinishedOperation["next"]>([]);
+  const finish = useFinish(actions, posting, () => setPanel(null), setNext);
   const mine = myTimer(operation);
   const machine = machineTimer(operation);
   const open = isOpen(operation.status);
@@ -146,7 +152,12 @@ export function OperationControls({
       ? posting.run(name, () =>
           actions.pause(kind === "machine" ? "machine" : undefined),
         )
-      : posting.run(name, (extra) => actions.start(kind, extra)));
+      : posting.run(
+          name,
+          (extra) => actions.start(kind, extra),
+          undefined,
+          operation.startProblems,
+        ));
   };
   useSpaceKey(() => {
     if (mine) toggle(mine.kind);
@@ -346,22 +357,42 @@ export function OperationControls({
               </span>
             )}
           </p>
-          {mayReopen && (
-            <Button
-              variant="outline"
-              size="xl"
-              loading={actions.reopen.isPending}
-              onClick={() =>
-                void posting.run("reopen", async () => ({
-                  queued: false,
-                  data: await actions.reopen.mutateAsync(null),
-                }))
-              }
-            >
-              <RotateCcw aria-hidden />
-              {t("production:floor.finish.reopen")}
-            </Button>
-          )}
+          <div className="flex min-w-0 flex-wrap gap-2">
+            {mayReopen && (
+              <Button
+                variant="outline"
+                size="xl"
+                loading={actions.reopen.isPending}
+                onClick={() =>
+                  void posting.run("reopen", async () => ({
+                    queued: false,
+                    data: await actions.reopen.mutateAsync(null),
+                  }))
+                }
+              >
+                <RotateCcw aria-hidden />
+                {t("production:floor.finish.reopen")}
+              </Button>
+            )}
+            {next.map((one) => (
+              <Button
+                key={one.id}
+                size="xl"
+                className="min-w-0 max-w-full"
+                render={
+                  <Link
+                    to="/dashboard/workspace/$workspaceId/production/floor/operations/$operationId"
+                    params={{ workspaceId, operationId: one.id }}
+                  />
+                }
+              >
+                <span className="truncate">
+                  {t("production:floor.finish.openNext", { name: one.name })}
+                </span>
+                <ArrowRight aria-hidden className="rtl:rotate-180" />
+              </Button>
+            ))}
+          </div>
         </div>
       )}
       {!operation.canReport && open && (

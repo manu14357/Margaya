@@ -11,7 +11,12 @@ import { RequestsTab } from "./requests-tab";
 
 type Props = ComponentProps<typeof RequestsTab>;
 
-const m = vi.hoisted(() => ({ moves: false, cancel: vi.fn() }));
+const m = vi.hoisted(() => ({
+  moves: false,
+  cancel: vi.fn(),
+  deliver: vi.fn(),
+  bins: [] as { id: string; onHand: string | null }[],
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) =>
@@ -38,7 +43,9 @@ const request = (id: string, requestedBy: string) => ({
   id,
   number: `MR-${id}`,
   status: "open",
-  quantity: "2",
+  siteId: "site",
+  toBinId: "line",
+  quantity: "2.000000",
   requestedBy,
   requestedAt: new Date().toISOString(),
   item: {
@@ -46,9 +53,20 @@ const request = (id: string, requestedBy: string) => ({
     number: "S-1",
     name: "Pump",
     unit: "EA",
-    tracking: "serial",
+    tracking: "quantity",
   },
 });
+vi.mock("@/hooks/queries/inventory/use-stock-options", () => ({
+  useStockBinOptions: () => ({ data: { bins: m.bins } }),
+}));
+vi.mock("@/components/inventory/pickers", () => ({
+  BinPicker: ({ id, value }: { id: string; value: string | null }) => (
+    <input id={id} readOnly value={value ?? ""} />
+  ),
+  QuantityInput: ({ id, value }: { id: string; value: string }) => (
+    <input id={id} readOnly value={value} />
+  ),
+}));
 vi.mock("@/hooks/queries/production/use-extras", () => ({
   useMaterialRequests: () => ({
     data: { requests: [request("1", "mia"), request("2", "ben")] },
@@ -56,7 +74,7 @@ vi.mock("@/hooks/queries/production/use-extras", () => ({
 }));
 vi.mock("@/hooks/mutations/production/use-extras-mutations", () => ({
   useCancelMaterialRequest: () => ({ mutate: m.cancel, isPending: false }),
-  useDeliverMaterialRequest: () => ({ mutate: vi.fn(), isPending: false }),
+  useDeliverMaterialRequest: () => ({ mutate: m.deliver, isPending: false }),
 }));
 
 const cancels = () =>
@@ -91,5 +109,46 @@ describe("cancelling a material request", () => {
       requestId: "1",
       reason: null,
     });
+  });
+});
+
+describe("delivering a material request", () => {
+  const open = (bins: typeof m.bins) => {
+    m.moves = true;
+    m.bins = bins;
+    render(<RequestsTab {...({ workspaceId: "w1" } as Props)} />);
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: "production:requests.deliver",
+      })[0] as HTMLElement,
+    );
+    return within(screen.getByRole("dialog"));
+  };
+
+  it("opens on what was asked for, from the one place that has it", () => {
+    const dialog = open([
+      { id: "line", onHand: "5" },
+      { id: "shelf", onHand: "40" },
+      { id: "empty", onHand: "0" },
+    ]);
+    fireEvent.click(
+      dialog.getByRole("button", { name: "production:requests.deliver" }),
+    );
+    expect(m.deliver.mock.calls[0]?.[0]).toMatchObject({
+      fromBinId: "shelf",
+      toBinId: "line",
+      quantity: "2",
+    });
+  });
+
+  it("asks where from when several places have it", () => {
+    const dialog = open([
+      { id: "a", onHand: "5" },
+      { id: "b", onHand: "40" },
+    ]);
+    const deliver = dialog.getByRole("button", {
+      name: "production:requests.deliver",
+    });
+    expect((deliver as HTMLButtonElement).disabled).toBe(true);
   });
 });

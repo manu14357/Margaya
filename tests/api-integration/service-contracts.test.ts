@@ -6,10 +6,12 @@ import {
   salesInvoiceLineTable,
   salesInvoiceTable,
   serviceJobSignatureTable,
+  serviceJobTable,
   servicePlanTable,
   serviceVanTable,
   siteTable,
   workspaceRoleTable,
+  workspaceTable,
   workspaceUserTable,
 } from "../../apps/api/src/database/schema";
 import { buildReport } from "../../apps/api/src/service-job/report-pdf";
@@ -125,6 +127,42 @@ describe("contracts", () => {
     const gone = await s.request(s.owner, "DELETE", one);
     expect(gone.status).toBe(204);
     expect((await s.request(s.owner, "GET", one)).status).toBe(404);
+  });
+
+  it("counts a term's visits and hours on the workspace's days", async () => {
+    const s = await jobScene();
+    await db
+      .update(workspaceTable)
+      .set({ timezone: "Asia/Kolkata" })
+      .where(eq(workspaceTable.id, s.workspaceId));
+    const unit = await s.unit({ customerId: s.acme, name: "Pump" });
+    const contract = await newContract(s, {
+      startsOn: "2026-01-01",
+      includedVisits: 3,
+      unitIds: [unit.id],
+    });
+    // Half past one on 1 January there is 31 December in UTC; half an hour
+    // before midnight on the 31st there is still the day before the contract.
+    for (const [at, visits] of [
+      ["2025-12-31T20:00:00Z", 1],
+      ["2025-12-31T18:00:00Z", 0],
+    ] as const) {
+      const job = await s.job({ unitId: unit.id });
+      await db
+        .update(serviceJobTable)
+        .set({ createdAt: new Date(at) })
+        .where(eq(serviceJobTable.id, job.id));
+      const { used } = await s.ok(
+        s.owner,
+        "GET",
+        `${contracts(s)}/${contract.id}`,
+      );
+      expect(used.visits, at).toBe(visits);
+      await db
+        .update(serviceJobTable)
+        .set({ status: "cancelled" })
+        .where(eq(serviceJobTable.id, job.id));
+    }
   });
 
   it("covers a unit's jobs and asks before billing past what it includes", async () => {
@@ -269,6 +307,73 @@ describe("service plans", () => {
     expect((await s.get(run.jobId)).id).toBe(run.jobId);
   });
 
+  it("comes back to the 31st after a short month", async () => {
+    const s = await jobScene();
+    const unit = await s.unit({ customerId: s.acme, name: "Pump" });
+    const plans = `${s.base}/plans`;
+    const next = new Date().getUTCFullYear() + 2;
+    const february = new Date(Date.UTC(next, 2, 0)).toISOString().slice(0, 10);
+    const { id } = await s.ok(s.member, "POST", plans, {
+      unitId: unit.id,
+      name: "Monthly",
+      everyMonths: 1,
+      nextDueOn: `${next}-01-31`,
+    });
+    const read = async () => {
+      const [row] = await db
+        .select()
+        .from(servicePlanTable)
+        .where(eq(servicePlanTable.id, id));
+      return [row?.nextDueOn, row?.dueDay];
+    };
+    // Each job is done before the next one is made.
+    const run = async () => {
+      const { jobId } = await s.ok(s.member, "POST", `${plans}/${id}/run`, {});
+      await db
+        .update(serviceJobTable)
+        .set({ status: "completed" })
+        .where(eq(serviceJobTable.id, jobId));
+      return read();
+    };
+    const change = async (body: Json) => {
+      await s.ok(s.member, "PATCH", `${plans}/${id}`, body);
+      return read();
+    };
+    expect(await read()).toEqual([`${next}-01-31`, 31]);
+    expect(await run()).toEqual([february, 31]);
+    // The form sends the date back with every change: no new wish.
+    expect(await change({ name: "Oil", nextDueOn: february })).toEqual([
+      february,
+      31,
+    ]);
+    expect(await run()).toEqual([`${next}-03-31`, 31]);
+    expect(await run()).toEqual([`${next}-04-30`, 31]);
+    expect(await change({ nextDueOn: `${next}-05-12` })).toEqual([
+      `${next}-05-12`,
+      12,
+    ]);
+    expect(await run()).toEqual([`${next}-06-12`, 12]);
+
+    // A plan from before the wanted day was kept goes on as it did.
+    await db
+      .update(servicePlanTable)
+      .set({ nextDueOn: february, dueDay: null })
+      .where(eq(servicePlanTable.id, id));
+    expect(await run()).toEqual([`${next}-03-${february.slice(8)}`, null]);
+    // Late: the months start again from today, on today's day.
+    await db
+      .update(servicePlanTable)
+      .set({ nextDueOn: "2020-01-31", dueDay: 31 })
+      .where(eq(servicePlanTable.id, id));
+    const [after, day] = await run();
+    expect(after && after > "2020-12-31").toBe(true);
+    expect(day).toBe(new Date().getUTCDate());
+    expect(await change({ everyMonths: null, everyHours: 100 })).toEqual([
+      null,
+      null,
+    ]);
+  });
+
   it("makes jobs from running hours and refuses lower readings", async () => {
     const s = await jobScene();
     const unit = await s.unit({ customerId: s.acme, name: "Engine" });
@@ -291,6 +396,18 @@ describe("service plans", () => {
     ).toBe(422);
     const unitNow = await s.ok(s.owner, "GET", `${s.units}/${unit.id}`);
     expect(unitNow.meterHours).toBe("260.5");
+
+    // A reading of tomorrow, or a typing mistake that could never be undone.
+    const ahead = { hours: "300", readOn: "2999-01-01" };
+    expect((await s.request(s.member, "POST", hours, ahead)).status).toBe(400);
+    await s.ok(s.member, "POST", hours, { hours: "90000" });
+    const right = await s.ok(s.member, "POST", hours, {
+      hours: "270",
+      correction: true,
+    });
+    expect(right.meterHours).toBe("270");
+    const { plans } = await s.ok(s.viewer, "GET", `${s.base}/plans`);
+    expect(Number(plans[0].lastServiceHours)).toBeLessThanOrEqual(270);
   });
 
   it("leaves a plan of a project the reader can't see to the hourly check", async () => {
@@ -705,6 +822,18 @@ describe("returns: limits, credit notes and replacement orders", () => {
       .from(salesInvoiceLineTable)
       .where(eq(salesInvoiceLineTable.invoiceId, note.id));
     expect(lines.every((line) => Number(line.unitPrice) <= 0)).toBe(true);
+    await db
+      .update(salesInvoiceLineTable)
+      .set({ unitPrice: "-5" })
+      .where(eq(salesInvoiceLineTable.invoiceId, note.id));
+    // Exported as numbers: behind a formula guard they would not add up.
+    const csv = await s.request(
+      s.owner,
+      "GET",
+      `/sales/${s.workspaceId}/invoices/export`,
+    );
+    expect(csv.text).toMatch(/"-\d/);
+    expect(csv.text).not.toContain("\"'-");
     expect((await s.ok(s.owner, "POST", `${one}/credit-note`, {})).id).toBe(
       note.id,
     );

@@ -1,5 +1,14 @@
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import {
+  approvedRecordOf,
+  auditSelfApproval,
+  POLICY_CHANGED_MESSAGE,
+  SELF_NEEDS_SESSION_MESSAGE,
+  SIGNATURE_NEEDS_OTHER_MESSAGE,
+  taskSelfApproval,
+  writeSelfApproval,
+} from "../../approval-policy/self-approval";
 import db from "../../database";
 import {
   columnTable,
@@ -25,6 +34,8 @@ export const NOT_APPROVER_MESSAGE =
   "Only the people asked to approve can decide.";
 export const NOT_YOUR_TURN_MESSAGE =
   "It is not your turn yet: this request is decided in order.";
+export const SELF_DECISION_MESSAGE =
+  "Someone else can approve this now, so you can't approve your own request. Withdraw it and ask again.";
 export const APPROVER_RIGHTS_MESSAGE =
   "Approvers need permission to change this project's tasks.";
 export const TASK_CHANGED_MESSAGE =
@@ -42,6 +53,8 @@ async function decideApproval(input: {
   comment?: string;
   /** What the approver saw (fingerprintToken); refused when it differs. */
   expectedFingerprint?: string;
+  /** False for an API key: it can't approve its owner's own request. */
+  userSession?: boolean;
 }) {
   await assertTaskUnlocked(input.taskId);
 
@@ -78,6 +91,7 @@ async function decideApproval(input: {
         requiredCount: taskApprovalRequestTable.requiredCount,
         ordered: taskApprovalRequestTable.ordered,
         requestedBy: taskApprovalRequestTable.requestedBy,
+        policyId: taskApprovalRequestTable.policyId,
       })
       .from(taskApprovalRequestTable)
       .where(
@@ -121,6 +135,31 @@ async function decideApproval(input: {
       throw new HTTPException(409, { message: NOT_YOUR_TURN_MESSAGE });
     }
 
+    // Asked for and approved by one person: only while nobody else can.
+    let alone = null;
+    if (input.decision === "approved" && request.requestedBy === input.userId) {
+      const answer = await taskSelfApproval(tx, {
+        taskId: input.taskId,
+        userId: input.userId,
+        policyId: request.policyId,
+      });
+      if (answer === "only_you" && input.userSession === false) {
+        throw new HTTPException(403, { message: SELF_NEEDS_SESSION_MESSAGE });
+      }
+      if (answer !== "only_you") {
+        throw new HTTPException(403, {
+          message:
+            answer === "signature"
+              ? SIGNATURE_NEEDS_OTHER_MESSAGE
+              : answer === "no_policy"
+                ? POLICY_CHANGED_MESSAGE
+                : SELF_DECISION_MESSAGE,
+        });
+      }
+      alone = await approvedRecordOf(tx, input.taskId);
+      if (alone) await writeSelfApproval(tx, alone, input.userId);
+    }
+
     const now = new Date();
     await tx
       .update(taskApprovalApproverTable)
@@ -158,8 +197,10 @@ async function decideApproval(input: {
             .filter((id): id is string => Boolean(id))
         : [];
 
-    return { status, requestedBy: request.requestedBy, nextIds };
+    return { status, requestedBy: request.requestedBy, nextIds, alone };
   });
+
+  if (outcome.alone) await auditSelfApproval(outcome.alone, input.userId);
 
   await publishEvent("task.approval_decided", {
     taskId: input.taskId,

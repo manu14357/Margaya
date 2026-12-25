@@ -27,6 +27,7 @@ import {
   PdfNoteDialog,
   useRecordPdfDownload,
 } from "@/components/pdf/download-pdf-button";
+import { CollapsibleProperties } from "@/components/record-page/collapsible-properties";
 import { RecordSignatures } from "@/components/signatures/record-signatures";
 import { useSignatureStep } from "@/components/signatures/use-signature-step";
 import TaskAttachments from "@/components/task/task-attachments";
@@ -161,7 +162,7 @@ function IssueDetailContent({
     />
   );
 
-  if (issue.data) {
+  if (issue.data && !notFound) {
     // The NCR's project rules what may be done here, as on its task.
     return (
       <ProjectScope projectId={issue.data.projectId}>
@@ -490,11 +491,13 @@ function IssueView({
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-8">
             <aside className="min-w-0 lg:sticky lg:top-0 lg:order-2">
-              <IssueProperties
-                workspaceId={workspaceId}
-                issue={issue}
-                canEdit={canEdit}
-              />
+              <CollapsibleProperties>
+                <IssueProperties
+                  workspaceId={workspaceId}
+                  issue={issue}
+                  canEdit={canEdit}
+                />
+              </CollapsibleProperties>
             </aside>
             <div className="flex min-w-0 flex-col gap-8 lg:order-1">
               {!closed && issue.closeFindings.length > 0 && (

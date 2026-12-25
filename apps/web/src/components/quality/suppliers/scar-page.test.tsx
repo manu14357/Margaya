@@ -17,6 +17,7 @@ const m = vi.hoisted(() => ({
   saving: false,
   update: vi.fn(),
   refetch: vi.fn(),
+  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -49,16 +50,21 @@ vi.mock("@/components/record-page", () => ({ RecordFiles: () => null }));
 vi.mock("@/components/pdf/download-pdf-button", () => ({
   useRecordPdfDownload: () => ({ busy: false, download: vi.fn() }),
 }));
+vi.mock("@/lib/toast", () => ({ toast: m.toast }));
 vi.mock("@/components/purchasing/supplier-picker", () => ({
   SupplierPicker: () => null,
 }));
 vi.mock("@/components/purchasing/share-link-dialog", () => ({
   ShareLinkDialog: (props: {
     open: boolean;
-    wording: { canCreate: boolean; cannotCreate: string };
+    wording: { title: string; canCreate: boolean; cannotCreate: string };
   }) =>
-    props.open && !props.wording.canCreate ? (
-      <p>{props.wording.cannotCreate}</p>
+    props.open ? (
+      <p>
+        {props.wording.canCreate
+          ? props.wording.title
+          : props.wording.cannotCreate}
+      </p>
     ) : null,
 }));
 vi.mock("@/hooks/queries/workspace-app/use-workspace-apps", () => ({
@@ -141,6 +147,25 @@ describe("SCAR page", () => {
     m.saving = false;
     view.rerender(page());
     expect(ticked()).toBe(before);
+  });
+
+  it("sends no request without a word about the problem", () => {
+    m.scar = scar({ status: "draft", request: null });
+    render(page());
+    const send = screen.getByRole("button", {
+      name: "quality:scar.actions.sendLink",
+    });
+    fireEvent.click(send);
+    expect(m.toast.error).toHaveBeenCalledWith("quality:scar.requestMissing");
+    expect(screen.queryByText("quality:scar.links.title")).toBeNull();
+    const field = screen.getByPlaceholderText(
+      "quality:scar.requestPlaceholder",
+    );
+    expect(document.activeElement).toBe(field);
+    // What was typed counts before the server has it.
+    fireEvent.change(field, { target: { value: "It flakes off" } });
+    fireEvent.click(send);
+    expect(screen.getByText("quality:scar.links.title")).toBeTruthy();
   });
 
   it("still lists the supplier's links after the answer", async () => {

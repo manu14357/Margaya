@@ -23,7 +23,7 @@ const NotificationEmail = ({
   const copy = emailCopy(locale).notification;
 
   return (
-    <EmailShell preview={copy.preview} title={title} subtitle={copy.subtitle}>
+    <EmailShell preview={message} title={title} subtitle={copy.subtitle}>
       <Section>
         <Text style={styles.paragraph}>{message}</Text>
         {actionUrl ? (

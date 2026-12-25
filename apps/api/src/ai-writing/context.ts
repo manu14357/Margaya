@@ -478,21 +478,22 @@ export async function projectSummaryPrompt(
     limit: 400,
   });
   const keys = new Map(rows.map((row) => [row.id, row.key]));
-  const cycles = project.cyclesEnabled
-    ? await db
-        .select({
-          name: cycleTable.name,
-          startDate: cycleTable.startDate,
-          endDate: cycleTable.endDate,
-        })
-        .from(cycleTable)
-        .where(
-          and(
-            eq(cycleTable.projectId, project.id),
-            isNull(cycleTable.archivedAt),
-          ),
-        )
-    : [];
+  const cycles =
+    project.cyclesEnabled && scope.cycleProjectIds.has(project.id)
+      ? await db
+          .select({
+            name: cycleTable.name,
+            startDate: cycleTable.startDate,
+            endDate: cycleTable.endDate,
+          })
+          .from(cycleTable)
+          .where(
+            and(
+              eq(cycleTable.projectId, project.id),
+              isNull(cycleTable.archivedAt),
+            ),
+          )
+      : [];
   const current = cycles.filter(
     (cycle) =>
       cycle.startDate &&

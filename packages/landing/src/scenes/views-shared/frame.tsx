@@ -62,6 +62,7 @@ export function ViewFrame({
             active="projects"
             user={demo.people.adam.name}
             inboxCount={2}
+            plant
           />
         )
       }

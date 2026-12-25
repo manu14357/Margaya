@@ -27,7 +27,7 @@ function LeadingVisual({
 }) {
   const kind = getNotificationKind(notification.type);
   const KindIcon = kind.icon;
-  if (notification.actor || actorName) {
+  if (actorName) {
     return (
       <span className="relative size-7 shrink-0">
         <Avatar className="size-7">
@@ -129,7 +129,12 @@ export default function InboxRow({
           className="-translate-y-1/2 absolute top-1/2 left-1 size-1.5 rounded-full bg-info"
         />
       )}
-      <LeadingVisual notification={notification} actorName={actorName} />
+      {/* A workspace notice has no name in its sentence, but shows the face
+          of whoever caused it. */}
+      <LeadingVisual
+        notification={notification}
+        actorName={getNotificationActorName(notification)}
+      />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
           {/* A long name gives way first, so what happened stays in view. */}

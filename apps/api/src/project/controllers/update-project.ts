@@ -12,7 +12,12 @@ import {
   PROJECT_PEOPLE_FIELDS,
   type ProjectPeople,
 } from "../people";
-import { assertProjectSlugAvailable, lockWorkspaceProjects } from "../slug";
+import {
+  assertProjectKey,
+  assertProjectName,
+  assertProjectSlugAvailable,
+  lockWorkspaceProjects,
+} from "../slug";
 
 async function updateProject(
   id: string,
@@ -46,6 +51,11 @@ async function updateProject(
         "Changing project visibility requires the project:share permission",
     });
   }
+
+  // Every save sends both, so only a new value is judged: a project named
+  // before these rules can still be edited.
+  if (name !== existingProject.name) assertProjectName(name);
+  if (slug !== existingProject.slug) assertProjectKey(slug);
 
   // Omitted fields keep their value; null clears; an id must be a member.
   const peopleUpdate: ProjectPeople = {};

@@ -17,6 +17,7 @@ vi.mock("../../../apps/api/src/database", () => {
 
 // Costing (the lock-date guard and the re-pricing) has its own tests.
 vi.mock("../../../apps/api/src/costing/time-cost", () => ({
+  guardNewTime: vi.fn(async () => {}),
   guardTimeEntryChange: vi.fn(async () => {}),
   syncTimeEntryCost: vi.fn(async () => null),
 }));

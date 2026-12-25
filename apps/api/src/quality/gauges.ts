@@ -27,6 +27,7 @@ import {
   userTable,
 } from "../database/schema";
 import { publishEvent } from "../events";
+import { withUnreadTasks } from "../project/visibility";
 import type { SigningStep } from "../signature/service";
 import updateTaskStatus from "../task/controllers/update-task-status";
 import { formatTaskKey } from "../task-activity/task-snapshot";
@@ -324,7 +325,8 @@ async function dueTaskOf(taskId: string | null, hidden: readonly string[]) {
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .where(eq(taskTable.id, taskId))
     .limit(1);
-  if (!task || task.deletedAt || hidden.includes(task.projectId)) return null;
+  if (!task || task.deletedAt) return null;
+  if ((await withUnreadTasks(hidden)).includes(task.projectId)) return null;
   return {
     id: task.id,
     key: formatTaskKey(task.slug, task.number),

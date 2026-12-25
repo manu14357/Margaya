@@ -21,7 +21,7 @@ export default function CyclesTab() {
 
   return (
     <div className="grid gap-3">
-      {query.error ? (
+      {query.isError ? (
         <Card className="p-4">
           <SectionError error={query.error} onRetry={retry} />
         </Card>
@@ -62,13 +62,13 @@ export default function CyclesTab() {
       <VelocityCard
         data={data}
         isLoading={query.isLoading}
-        error={query.error}
+        error={query.isError ? query.error : null}
         onRetry={retry}
       />
       <CyclesTable
         data={data}
         isLoading={query.isLoading}
-        error={query.error}
+        error={query.isError ? query.error : null}
         onRetry={retry}
       />
     </div>

@@ -8,7 +8,9 @@ import { getWorkspaceTimezone, workspaceToday } from "../utils/timezone";
 // about people. Quality comes from receipt inspections (lines passed or
 // failed, and decided inspection lots), delivery from receipt lines against
 // their order line's promised date (else its required date), and
-// responsiveness from SCARs answered by their due date.
+// responsiveness from SCARs answered by their due date. A SCAR counts there
+// once it is answered or its date has passed: until then the supplier still
+// has time, and is not late.
 
 export type ScorecardPeriod = "month" | "quarter";
 
@@ -45,7 +47,7 @@ export type ScoreInput = {
   rejectedQuantity: number;
   dueLines: number;
   onTimeLines: number;
-  scarsSent: number;
+  scarsDue: number;
   scarsAnsweredOnTime: number;
 };
 
@@ -60,7 +62,7 @@ const ratio = (part: number, whole: number) =>
 export function scoreOf(input: ScoreInput) {
   const rejectRate = ratio(input.rejectedQuantity, input.inspectedQuantity);
   const onTimeRate = ratio(input.onTimeLines, input.dueLines);
-  const responseRate = ratio(input.scarsAnsweredOnTime, input.scarsSent);
+  const responseRate = ratio(input.scarsAnsweredOnTime, input.scarsDue);
   const parts = [
     rejectRate === null ? null : 1 - rejectRate,
     onTimeRate,
@@ -125,14 +127,18 @@ export async function computeScorecard(input: {
   const inWindow = (column: ReturnType<typeof sql>) =>
     sql`(${column} at time zone ${tz})::date >= ${input.start}::date and (${column} at time zone ${tz})::date < ${input.end}::date`;
 
+  // The day everywhere else on an order: a line's own date before the whole
+  // order's, a promise before a wish. Compared with the day the goods arrived,
+  // not the day somebody typed the receipt in.
+  const dueDay = sql`coalesce(pol.promised_date, po.promised_date, pol.required_date, po.required_date)`;
   const [receipts, lots, issues, scars] = await Promise.all([
     rowsOf(sql`
       select po.supplier_id as "supplierId",
         count(*)::int as "lines",
         coalesce(sum(case when l.inspection in ('passed', 'failed') then coalesce(l.corrected_quantity, l.quantity) end), 0)::float8 as "inspected",
         coalesce(sum(case when l.inspection = 'failed' then coalesce(l.corrected_quantity, l.quantity) end), 0)::float8 as "rejected",
-        count(*) filter (where coalesce(pol.promised_date, pol.required_date) is not null)::int as "dueLines",
-        count(*) filter (where (d.posted_at at time zone ${tz})::date <= coalesce(pol.promised_date, pol.required_date))::int as "onTime"
+        count(*) filter (where ${dueDay} is not null)::int as "dueLines",
+        count(*) filter (where d.posting_date <= ${dueDay})::int as "onTime"
       from inventory_document_line l
       join inventory_document d on d.id = l.document_id
       join purchase_order po on po.id = d.source_id
@@ -167,6 +173,7 @@ export async function computeScorecard(input: {
       select s.supplier_id as "supplierId",
         count(*)::int as "sent",
         count(*) filter (where s.responded_at is not null)::int as "answered",
+        count(*) filter (where s.responded_at is not null or s.due_date < (now() at time zone ${tz})::date)::int as "due",
         count(*) filter (where s.responded_at is not null and (s.due_date is null or (s.responded_at at time zone ${tz})::date <= s.due_date))::int as "answeredOnTime",
         avg(extract(epoch from (s.responded_at - s.sent_at)) / 86400) filter (where s.responded_at is not null)::float8 as "avgDays"
       from supplier_car s
@@ -214,6 +221,7 @@ export async function computeScorecard(input: {
       ncrs: num(issueOf.get(id)?.count),
       scarsSent: num(scar.sent),
       scarsAnswered: num(scar.answered),
+      scarsDue: num(scar.due),
       scarsAnsweredOnTime: num(scar.answeredOnTime),
       averageResponseDays:
         scar.avgDays === null || scar.avgDays === undefined

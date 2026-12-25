@@ -6,6 +6,7 @@ import {
   inventoryDocumentTable,
   processTable,
   purchaseOrderLineTable,
+  purchaseOrderTable,
   supplierTable,
   workOrderCostTable,
   workOrderOperationTable,
@@ -113,6 +114,40 @@ async function outsideScene() {
 }
 
 describe("outside work in the order's cost", () => {
+  it("counts whole pieces, and goes out again once its order is cancelled", async () => {
+    const { s, sent, line } = await outsideScene();
+    const orders = `/purchasing/${s.workspaceId}/orders`;
+    const half = await s.request(
+      s.owner,
+      "POST",
+      `${orders}/${sent.purchaseOrderId}/receive`,
+      { siteId: s.siteId, lines: [{ lineId: line?.id, quantity: "1.5" }] },
+    );
+    expect(half.status).toBe(400);
+    const send = () =>
+      s.request(
+        s.owner,
+        "POST",
+        `/production/${s.workspaceId}/operations/${s.first.paint}/outside`,
+        { supplierId: sentTo },
+      );
+    const [{ supplierId: sentTo } = { supplierId: "" }] = await db
+      .select({ supplierId: purchaseOrderTable.supplierId })
+      .from(purchaseOrderTable)
+      .where(eq(purchaseOrderTable.id, sent.purchaseOrderId));
+    expect((await send()).status).toBe(409);
+    await ok(
+      await s.request(
+        s.owner,
+        "POST",
+        `${orders}/${sent.purchaseOrderId}/cancel`,
+        { reason: "Plater is closed" },
+      ),
+    );
+    const again = await ok(await send());
+    expect(again.purchaseOrderId).not.toBe(sent.purchaseOrderId);
+  });
+
   it("charges each receipt at the line's price and takes a void back", async () => {
     const { s, receive, outsideRows, outsideTotal, costPath } =
       await outsideScene();

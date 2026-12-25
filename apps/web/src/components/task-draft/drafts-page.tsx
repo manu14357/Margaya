@@ -217,9 +217,9 @@ export default function DraftsPage({
         headerActions={
           canCreate ? (
             <Button
-              variant="outline"
               size="xs"
               className="gap-1"
+              data-tip="page.primary"
               onClick={() => setCreateMode("draft")}
             >
               <Plus className="size-3" />

@@ -463,6 +463,7 @@ export function TimelineTab({
             icon={RefreshCw}
             label={t("scheduling:timeline.run")}
             variant="outline"
+            tip="page.primary"
             loading={run.isPending}
             onClick={planAgain}
           />

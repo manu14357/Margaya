@@ -1,5 +1,5 @@
 import type { AppKey } from "@margaya/apps";
-import type { AiStreamHandlers } from "@margaya/libs";
+import type { AiStreamDone, AiStreamHandlers } from "@margaya/libs";
 import { Check, Copy, RotateCw, Sparkles, X } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -49,6 +49,8 @@ type AiWordsProps = {
   onUse?: (text: string) => void;
   /** Offers to copy the answer. */
   copy?: boolean;
+  /** Shown as it is written, for a message to send from elsewhere. */
+  plain?: boolean;
   /** The button is as low as a line of small text. */
   compact?: boolean;
 };
@@ -72,6 +74,7 @@ function Words({
   locale,
   onUse,
   copy,
+  plain,
   compact,
 }: AiWordsProps) {
   const { t } = useTranslation();
@@ -88,7 +91,10 @@ function Words({
     void stream.start((handlers) => {
       const all = {
         ...handlers,
-        onDone: (done: unknown) => setUnknown(unknownNumbersOf(done)),
+        onDone: (done: AiStreamDone) => {
+          handlers.onDone?.(done);
+          setUnknown(unknownNumbersOf(done));
+        },
       };
       return topic.kind === "own"
         ? topic.run(locale ?? own, all)
@@ -139,7 +145,7 @@ function Words({
           ) : (
             waiting
           )
-        ) : onUse ? (
+        ) : onUse || plain ? (
           <p className="whitespace-pre-line break-words">{text}</p>
         ) : (
           <Suspense fallback={waiting}>

@@ -612,6 +612,21 @@ describe("what an order holds on to", () => {
     }
   });
 
+  it("asks before cancelling under somebody who is working on it", async () => {
+    const s = await floorScene();
+    const { move } = tools(s);
+    await ok(await s.act(s.owner, s.first.cut, "start"));
+    const asked = await refused(await move(s.first.id, "cancel"));
+    expect(asked).toMatchObject({
+      status: 409,
+      codes: expect.arrayContaining(["operations_running"]),
+    });
+    const cancelled = await ok(
+      await move(s.first.id, "cancel", { acknowledgedWarnings: asked.codes }),
+    );
+    expect(cancelled.status).toBe("cancelled");
+  });
+
   it("keeps its task, project, work center, process and item", async () => {
     const s = await floorScene();
     const { draft, move } = tools(s);

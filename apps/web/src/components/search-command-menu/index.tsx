@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
+  ArrowRight,
   Boxes,
   FileText,
   FolderKanban,
@@ -19,12 +20,14 @@ import {
   HighlightedSnippet,
   type SearchSnippet,
 } from "@/components/shared/highlighted-snippet";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandCollection,
   CommandDialog,
   CommandDialogPopup,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandGroupLabel,
   CommandInput,
@@ -87,7 +90,7 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
 
   const searchEnabled = query.trim().length >= 3;
 
-  const { data: searchResults } = useGlobalSearch({
+  const { data: searchResults, isFetching } = useGlobalSearch({
     q: query,
     type: "all",
     workspaceId: workspace?.id,
@@ -107,6 +110,18 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
       setQuery("");
     }
   }, [open]);
+
+  // This list mixes types and stops at 20; the search page is tasks only,
+  // shows more of them and can be shared.
+  const openSearchPage = () => {
+    if (!workspace?.id) return;
+    setOpen(false);
+    navigate({
+      to: "/dashboard/workspace/$workspaceId/search",
+      params: { workspaceId: workspace.id },
+      search: { q: query.trim() },
+    });
+  };
 
   const handleSelect = (item: SearchResultItem) => {
     setOpen(false);
@@ -289,9 +304,11 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
               <div className="text-center py-6">
                 <Search className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  {searchEnabled
-                    ? t("navigation:commandPalette.empty")
-                    : t("navigation:search.minCharsHint")}
+                  {!searchEnabled
+                    ? t("navigation:search.minCharsHint")
+                    : isFetching
+                      ? t("workspace:search.searching")
+                      : t("navigation:commandPalette.empty")}
                 </p>
               </div>
             </CommandEmpty>
@@ -363,6 +380,14 @@ function SearchCommandMenu({ open, setOpen }: SearchCommandMenuProps) {
               )}
             </CommandList>
           </CommandPanel>
+          {searchEnabled && workspace?.id ? (
+            <CommandFooter>
+              <Button size="xs" variant="ghost" onClick={openSearchPage}>
+                {t("navigation:search.allTasks")}
+                <ArrowRight />
+              </Button>
+            </CommandFooter>
+          ) : null}
         </Command>
       </CommandDialogPopup>
     </CommandDialog>

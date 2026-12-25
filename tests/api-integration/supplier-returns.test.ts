@@ -124,6 +124,12 @@ describe("supplier returns", () => {
     const { orderId, receipt } = await s.received();
     expect(receipt).toMatchObject({ received: "10", returnable: "10" });
 
+    // Bolts are counted in whole pieces.
+    const half = await s.start(orderId, receipt.receiptLineId, "1.5");
+    expect([half.status, half.text]).toEqual([
+      400,
+      "A quantity in EA has at most 0 decimal places",
+    ]);
     const made = await s.start(orderId, receipt.receiptLineId, "4");
     expect(made.status, made.text).toBe(201);
     expect(made.json).toMatchObject({

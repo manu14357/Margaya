@@ -29,16 +29,96 @@ export const rounded = (box: Box): Box => {
 /** Gap between two words that reads as a new column rather than a space. */
 const COLUMN_GAP = 1.2;
 
+type Size = { width: number; height: number };
+
+/** The quarter turn most of a page's letters have: a scan put in sideways. */
+function pageTurn(words: readonly DocumentWord[]): 0 | 90 | 180 | 270 {
+  const letters = new Map<number, number>();
+  let all = 0;
+  for (const { angle, text } of words) {
+    letters.set(angle, (letters.get(angle) ?? 0) + text.length);
+    all += text.length;
+  }
+  const most = ([90, 180, 270] as const).find(
+    (angle) => (letters.get(angle) ?? 0) > all / 2,
+  );
+  return most ?? 0;
+}
+
+/** A box as it stands once the page is turned back by `angle`. */
+function turnedBack({ x, y, w, h }: Box, angle: number): Box {
+  switch (angle) {
+    case 90:
+      return { x: y, y: 1 - x - w, w: h, h: w };
+    case 180:
+      return { x: 1 - x - w, y: 1 - y - h, w, h };
+    case 270:
+      return { x: 1 - y - h, y: x, w: h, h: w };
+    default:
+      return { x, y, w, h };
+  }
+}
+
 /**
  * Words put into lines by where they stand, not by the order of the file:
  * a table's cells are often drawn column by column. Upright words with
  * overlapping heights share a line; turned words keep a line of their own.
+ * A page that lies on its side is read as it would be held.
  */
 export function wordsToLines(
   words: readonly DocumentWord[],
   page: number,
-  size: { width: number; height: number },
+  size: Size,
 ): DocumentLine[] {
+  const angle = pageTurn(words);
+  if (angle === 0) return uprightLines(words, page, size);
+  const shown = new Map<DocumentWord, DocumentWord>();
+  const held = words.map((word) => {
+    const turned = {
+      ...word,
+      box: turnedBack(word.box, angle),
+      angle: (word.angle - angle + 360) % 360,
+    };
+    shown.set(turned, word);
+    return turned;
+  });
+  const lines = groupLines(
+    held,
+    angle === 180 ? size : { width: size.height, height: size.width },
+  );
+  // The places stay those of the page as it is shown.
+  return lines.map(({ text, words: own }, index) => {
+    const originals = own.flatMap((word) => shown.get(word) ?? []);
+    return shapeLine(`${page}:${index + 1}`, text, originals);
+  });
+}
+
+function shapeLine(
+  id: string,
+  text: string,
+  words: readonly DocumentWord[],
+): DocumentLine {
+  return {
+    id,
+    text,
+    box: rounded(union(words.map((word) => word.box))),
+    words: words.map((word) => ({ ...word, box: rounded(word.box) })),
+  };
+}
+
+const uprightLines = (
+  words: readonly DocumentWord[],
+  page: number,
+  size: Size,
+) =>
+  groupLines(words, size).map(({ text, words: own }, index) =>
+    shapeLine(`${page}:${index + 1}`, text, own),
+  );
+
+function groupLines(
+  words: readonly DocumentWord[],
+  size: Size,
+): { text: string; words: DocumentWord[] }[] {
   type Row = { words: DocumentWord[]; top: number; bottom: number };
   const rows: Row[] = [];
   const upright = words
@@ -103,7 +183,7 @@ export function wordsToLines(
   flush();
   return lines
     .sort((a, b) => a.y - b.y || a.x - b.x)
-    .map((line, index) => {
+    .map((line) => {
       let text = "";
       for (const [at, word] of line.words.entries()) {
         const before = line.words[at - 1];
@@ -114,15 +194,7 @@ export function wordsToLines(
         }
         text += word.text;
       }
-      return {
-        id: `${page}:${index + 1}`,
-        text,
-        box: rounded(union(line.words.map((word) => word.box))),
-        words: line.words.map((word) => ({
-          ...word,
-          box: rounded(word.box),
-        })),
-      };
+      return { text, words: line.words };
     });
 }
 

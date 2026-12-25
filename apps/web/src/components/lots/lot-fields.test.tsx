@@ -368,7 +368,15 @@ describe("the Lots settings", () => {
     hiddenRecallProject: false,
   } as LotSettings;
 
+  it("leaves out the number formats for someone who can't change them", async () => {
+    m.api.getLotSettings.mockResolvedValue(settings);
+    show(<SettingsTab workspaceId="w1" search={{}} onSearchChange={vi.fn()} />);
+    await screen.findByLabelText("lots:settings.nearExpiry.label");
+    expect(screen.queryByText("lot_batch,lot_serial,lot_recall")).toBeNull();
+  });
+
   it("saves the days on leaving the field and refuses nonsense", async () => {
+    m.can = { ...m.can, canManageWebhooks: true };
     m.api.getLotSettings.mockResolvedValue(settings);
     m.api.updateLotSettings.mockResolvedValue({
       ...settings,

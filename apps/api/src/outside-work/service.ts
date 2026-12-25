@@ -28,9 +28,11 @@ import {
   finishOperation,
   reportQuantity,
 } from "../production-floor/operations";
+import { assertPieces } from "../production-floor/reports";
 import { createPurchaseOrder } from "../purchase-order/create";
 import { loadSupplier } from "../supplier/lookup";
 import type { PostingContext, PostingProblem } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import { lockOperation, type WorkOrderRow } from "../work-order/service";
 import { postOutsideCost, reverseCosts } from "../work-order-cost/ledger";
 
@@ -309,16 +311,30 @@ export async function sendOutside(
     .select({
       id: workOrderOutsideTable.id,
       status: workOrderOutsideTable.status,
+      receivedQuantity: workOrderOutsideTable.receivedQuantity,
+      purchaseOrderStatus: purchaseOrderTable.status,
     })
     .from(workOrderOutsideTable)
+    .leftJoin(
+      purchaseOrderTable,
+      eq(purchaseOrderTable.id, workOrderOutsideTable.purchaseOrderId),
+    )
     .where(eq(workOrderOutsideTable.operationId, operation.id))
     .limit(1);
-  if (already && already.status !== "cancelled") {
+  // Its purchase order was deleted or cancelled: nobody has the work.
+  const nobodyHasIt =
+    already?.status === "ordered" &&
+    compareDecimal(already.receivedQuantity, "0") === 0 &&
+    (already.purchaseOrderStatus ?? "cancelled") === "cancelled";
+  if (already && already.status !== "cancelled" && !nobodyHasIt) {
     conflict("This operation is already with a supplier.");
   }
   const quantity = input.quantity ?? operation.targetQuantity;
-  if (!isDecimalString(quantity) || compareDecimal(quantity, "0") <= 0) {
-    bad("quantity: a number above zero");
+  await assertPieces(tx, order.itemId, quantity);
+  if (compareDecimal(quantity, operation.targetQuantity) > 0) {
+    bad(
+      `quantity: only ${roundDecimal(operation.targetQuantity)} pieces are planned here`,
+    );
   }
   const supplier = await loadSupplier(tx, input.workspaceId, input.supplierId);
   const [offer] = operation.processId
@@ -334,11 +350,15 @@ export async function sendOutside(
         .limit(1)
     : [];
   const [item] = await tx
-    .select({ number: itemTable.number, name: itemTable.name })
+    .select({
+      number: itemTable.number,
+      name: itemTable.name,
+      unitId: itemTable.unitId,
+    })
     .from(itemTable)
     .where(eq(itemTable.id, order.itemId))
     .limit(1);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = await workspaceToday(input.workspaceId, tx);
   const dueDate =
     input.dueDate ??
     (offer && offer.leadDays > 0 ? addDays(today, offer.leadDays) : null);
@@ -363,6 +383,8 @@ export async function sendOutside(
         description:
           `${order.number} · ${operation.name} · ${item?.number ?? ""} ${item?.name ?? ""}`.trim(),
         quantity,
+        // In the item's unit, so a receipt counts whole pieces too.
+        unitId: item?.unitId,
         ...(price && {
           unitPrice: price.unitPrice,
           setupPrice: price.setupPrice,

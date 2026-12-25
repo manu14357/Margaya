@@ -15,7 +15,7 @@ import {
 import { loadStockItems, stockItemLabel } from "../inventory/catalog";
 import { postStock } from "../inventory/ledger";
 import { recordEvent, recordEvents } from "../record-event";
-import { assertQuantityFitsUnit } from "../unit/service";
+import { assertNotTooLarge, assertQuantityFitsUnit } from "../unit/service";
 import {
   acknowledgementChanges,
   type PostingContext,
@@ -91,6 +91,7 @@ export function splitLot(
     const { workspaceId, userId } = call;
     assertBatch(lot);
     const quantity = call.quantity;
+    assertNotTooLarge(quantity);
     if (!fitsQuantityColumn(quantity) || compareDecimal(quantity, "0") <= 0) {
       throw bad("quantity: a number above zero");
     }

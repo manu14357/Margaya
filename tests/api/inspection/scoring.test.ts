@@ -136,6 +136,22 @@ describe("inspection scoring", () => {
   });
 });
 
+describe("an inspection of optional items", () => {
+  const list = [
+    { id: "s", title: "", items: [item({ id: "a" }), item({ id: "b" })] },
+  ];
+
+  it("can't be completed until one item is answered", () => {
+    expect(completionBlockers(list, new Map())).toEqual([
+      { itemId: "a", reason: "required" },
+      { itemId: "b", reason: "required" },
+    ]);
+    expect(
+      completionBlockers(list, new Map([["b", answer({ result: "na" })]])),
+    ).toEqual([]);
+  });
+});
+
 describe("inspection answers", () => {
   const pressure = item({ id: "p", kind: "number", min: 1, max: 2 });
 

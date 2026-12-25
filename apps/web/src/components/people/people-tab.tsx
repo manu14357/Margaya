@@ -80,6 +80,7 @@ export function PeopleTab({
             variant="outline"
             icon={UserRound}
             label={t("people:people.mine")}
+            tip="page.primary"
             render={personLink(workspaceId, user.id)}
           />
         )}

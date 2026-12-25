@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import type { Editor } from "@tiptap/core";
 import Placeholder from "@tiptap/extension-placeholder";
 import TableCell from "@tiptap/extension-table-cell";
@@ -75,6 +76,7 @@ import { useMentionMembers } from "@/hooks/use-mention-members";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { aiTextKeys, markAiText } from "@/lib/ai/provenance";
 import { cn } from "@/lib/cn";
+import { descriptionConflictOf } from "@/lib/description-conflict";
 import { parseTaskListMarkdownToNodes } from "@/lib/editor-task-list-paste";
 import {
   extractIssueKeyFromUrl,
@@ -83,9 +85,11 @@ import {
   normalizeUrl,
 } from "@/lib/editor-url-utils";
 import { isInCodeBlockLanguagePicker } from "@/lib/is-in-codeblock-language-picker";
+import { officeListsToHtml } from "@/lib/office-paste";
 import { toast } from "@/lib/toast";
 import { uploadFilesWithProgress } from "@/lib/upload-files";
 import { uploadTaskImage } from "@/lib/upload-task-image";
+import DescriptionConflict from "./description-conflict";
 import { AttachmentCard } from "./extensions/attachment-card";
 import { EmbedBlock } from "./extensions/embed-block";
 import { MargayaIssueLink } from "./extensions/margaya-issue-link";
@@ -98,7 +102,14 @@ import {
   ShikiCodeBlock,
 } from "./extensions/shiki-code-block";
 import { TaskItemWithCheckbox } from "./extensions/task-item-with-checkbox";
-import { saveTaskEdit, taskEditKey, unsavedTaskEdit } from "./task-edit-saves";
+import {
+  resolveTaskEdit,
+  saveTaskEdit,
+  setStoredText,
+  taskEditKey,
+  unsavedTaskEdit,
+  useTaskEditConflict,
+} from "./task-edit-saves";
 import "tippy.js/dist/tippy.css";
 
 type TaskDescriptionProps = {
@@ -315,10 +326,15 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
   // Mentions use the comment editor's node, so the API indexes and notifies
   // description mentions the same way.
   const { data: activeWorkspace } = useActiveWorkspace();
+  const activeWorkspaceIdRef = useRef("");
+  activeWorkspaceIdRef.current = activeWorkspace?.id ?? "";
   const mentionMembersRef = useRef<MentionMember[]>([]);
   mentionMembersRef.current = useMentionMembers(activeWorkspace?.id ?? "");
   const { data: task } = useGetTask(taskId);
   const { mutateAsync: updateTaskDescription } = useUpdateTaskDescription();
+  const conflict = useTaskEditConflict(taskEditKey("description", taskId));
+  // Null without a router (tests, previews): only a message's link needs it.
+  const router = useRouter({ warn: false });
   const { canUpdateTasks } = useWorkspacePermission();
   const canEdit = canUpdateTasks();
   const canEditRef = useRef(canEdit);
@@ -601,36 +617,63 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
   }, []);
 
   const scheduleDescriptionSave = useCallback(
-    (markdown: string) => {
-      if (!canEditRef.current) return;
-
-      const editedTask = taskRef.current;
-      if (!editedTask) return;
+    (markdown: string, editedTask = taskRef.current) => {
+      if (!canEditRef.current || !editedTask) return;
 
       saveTaskEdit(
         taskEditKey("description", editedTask.id),
         markdown,
         {
-          send: (value) => {
+          send: (value, { basedOn, replacesConflict }) => {
             const latestTask = taskRef.current;
             const base =
               latestTask?.id === editedTask.id ? latestTask : editedTask;
-            return updateTaskRef.current({ ...base, description: value });
+            return updateTaskRef.current({
+              ...base,
+              description: value,
+              basedOn,
+              newVersion: replacesConflict,
+            });
           },
           notifyFailed: (retry) =>
-            toast.error(t("tasks:detail.saveError.description"), {
-              persistent: true,
-              action: {
-                label: t("tasks:detail.saveError.retry"),
-                onClick: retry,
+            toast.error(
+              navigator.onLine === false
+                ? t("tasks:detail.saveError.offline")
+                : t("tasks:detail.saveError.description"),
+              {
+                persistent: true,
+                action: {
+                  label: t("tasks:detail.saveError.retry"),
+                  onClick: retry,
+                },
               },
-            }),
+            ),
+          conflictOf: descriptionConflictOf,
+          notifyConflict: () =>
+            toast.warning(
+              t("tasks:detail.conflict.elsewhere", { title: editedTask.title }),
+              {
+                persistent: true,
+                action: {
+                  label: t("tasks:detail.conflict.open"),
+                  onClick: () =>
+                    void router?.navigate({
+                      to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
+                      params: {
+                        workspaceId: activeWorkspaceIdRef.current,
+                        projectId: editedTask.projectId,
+                        taskId: editedTask.id,
+                      },
+                    }),
+                },
+              },
+            ),
           dismissFailed: toast.dismiss,
         },
         DESCRIPTION_SAVE_DEBOUNCE_MS,
       );
     },
-    [t],
+    [router, t],
   );
 
   const editor = useEditor(
@@ -689,6 +732,7 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
         attributes: {
           class: "margaya-tiptap-prose",
         },
+        transformPastedHTML: officeListsToHtml,
         handlePaste: (view, event) => {
           const pastedFiles = Array.from(event.clipboardData?.files || []);
 
@@ -1041,10 +1085,12 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
 
     // Text that failed to save, or is still waiting to, wins over the stored
     // copy, so a refetch or a return to this task can't wipe it.
-    const incomingMarkdown = formatMarkdown(
-      unsavedTaskEdit(taskEditKey("description", taskId)) ??
-        (task?.description || ""),
-    );
+    const editKey = taskEditKey("description", taskId);
+    const unsaved = unsavedTaskEdit(editKey);
+    const stored = task?.description || "";
+    const incomingMarkdown = formatMarkdown(unsaved ?? stored);
+    // The next edit starts from the stored text the editor shows.
+    if (task && unsaved === undefined) setStoredText(editKey, stored);
     if (!hasHydratedRef.current) {
       isSyncingExternalContentRef.current = true;
       latestSyncedMarkdownRef.current = incomingMarkdown;
@@ -1059,16 +1105,55 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
       return;
     }
 
-    if (editor.isFocused) return;
     if (incomingMarkdown === latestSyncedMarkdownRef.current) return;
 
+    if (editor.view.composing) return;
+    // Someone else's text also lands under a resting cursor: writing on in the
+    // old one would only end in a conflict.
+    const { from, to } = editor.state.selection;
     isSyncingExternalContentRef.current = true;
     latestSyncedMarkdownRef.current = incomingMarkdown;
     setContentWithoutUndoStep(editor, incomingMarkdown);
+    if (editor.isFocused) {
+      const end = editor.state.doc.content.size;
+      editor.commands.setTextSelection({
+        from: Math.min(from, end),
+        to: Math.min(to, end),
+      });
+    }
     requestAnimationFrame(() => {
       isSyncingExternalContentRef.current = false;
     });
-  }, [editor, taskId, task?.description]);
+  }, [editor, taskId, task, task?.description]);
+
+  const showText = useCallback(
+    (shownTaskId: string, markdown: string) => {
+      if (!editor || editor.isDestroyed || taskIdRef.current !== shownTaskId) {
+        return;
+      }
+      latestSyncedMarkdownRef.current = formatMarkdown(markdown);
+      setContentWithoutUndoStep(editor, latestSyncedMarkdownRef.current);
+    },
+    [editor],
+  );
+
+  const resolveConflict = (keep: "mine" | "theirs") => {
+    // Undo may come when another task is open here.
+    const conflictTask = taskRef.current;
+    const texts = resolveTaskEdit(taskEditKey("description", taskId), keep);
+    if (!texts || keep === "mine") return;
+    showText(taskId, texts.theirs);
+    toast.info(t("tasks:detail.conflict.putAside"), {
+      persistent: true,
+      action: {
+        label: t("common:actions.undo"),
+        onClick: () => {
+          showText(taskId, texts.mine);
+          scheduleDescriptionSave(texts.mine, conflictTask);
+        },
+      },
+    });
+  };
 
   useEffect(() => {
     if (!editor) return;
@@ -1406,587 +1491,605 @@ export default function TaskDescription({ taskId }: TaskDescriptionProps) {
   );
 
   return (
-    <section
-      ref={editorShellRef}
-      aria-label={t("tasks:detail.editor.ariaLabel")}
-      className={cn(
-        "margaya-tiptap-shell group",
-        isDragActive && "is-drag-active",
-      )}
-      onDragEnter={handleShellDragEnter}
-      onDragOver={handleShellDragOver}
-      onDragLeave={handleShellDragLeave}
-      onDrop={handleShellDrop}
-    >
-      <input
-        ref={imageInputRef}
-        type="file"
-        multiple
-        className="sr-only"
-        // The attach button and the File command are the way in.
-        tabIndex={-1}
-        aria-hidden
-        data-testid="task-description-file-input"
-        onChange={(event) => {
-          const files = Array.from(event.target.files ?? []);
-          // Picking the same file again must fire change again.
-          event.target.value = "";
-          if (files.length === 0) return;
-
-          const pendingInsert = pendingImageInsertRef.current;
-          pendingImageInsertRef.current = null;
-          if (!pendingInsert || pendingInsert.taskId !== taskIdRef.current) {
-            return;
+    <>
+      {conflict && (
+        <DescriptionConflict
+          conflict={conflict}
+          myText={() =>
+            unsavedTaskEdit(taskEditKey("description", taskId)) ?? ""
           }
+          onResolve={resolveConflict}
+        />
+      )}
+      <section
+        ref={editorShellRef}
+        aria-label={t("tasks:detail.editor.ariaLabel")}
+        className={cn(
+          "margaya-tiptap-shell group",
+          isDragActive && "is-drag-active",
+        )}
+        onDragEnter={handleShellDragEnter}
+        onDragOver={handleShellDragOver}
+        onDragLeave={handleShellDragLeave}
+        onDrop={handleShellDrop}
+      >
+        <input
+          ref={imageInputRef}
+          type="file"
+          multiple
+          className="sr-only"
+          // The attach button and the File command are the way in.
+          tabIndex={-1}
+          aria-hidden
+          data-testid="task-description-file-input"
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? []);
+            // Picking the same file again must fire change again.
+            event.target.value = "";
+            if (files.length === 0) return;
 
-          void handleAssetFileUploads(
-            files,
-            pendingInsert.editor,
-            pendingInsert.range,
-          );
-        }}
-      />
-      {editor && hoveredCodeBlock && (
-        <div
-          className="margaya-codeblock-language"
-          style={{
-            top: hoveredCodeBlock.top,
-            left: hoveredCodeBlock.left,
-            position: "absolute",
-          }}
-        >
-          <button
-            type="button"
-            className="margaya-codeblock-language-trigger margaya-codeblock-copy-trigger"
-            aria-label={
-              isCodeCopied
-                ? t("tasks:detail.editor.copied")
-                : t("tasks:detail.editor.copyCode")
+            const pendingInsert = pendingImageInsertRef.current;
+            pendingImageInsertRef.current = null;
+            if (!pendingInsert || pendingInsert.taskId !== taskIdRef.current) {
+              return;
             }
-            onMouseDown={(event) => {
-              event.preventDefault();
-            }}
-            onClick={() => {
-              void copyHoveredCodeBlock();
+
+            void handleAssetFileUploads(
+              files,
+              pendingInsert.editor,
+              pendingInsert.range,
+            );
+          }}
+        />
+        {editor && hoveredCodeBlock && (
+          <div
+            className="margaya-codeblock-language"
+            style={{
+              top: hoveredCodeBlock.top,
+              left: hoveredCodeBlock.left,
+              position: "absolute",
             }}
           >
-            {isCodeCopied ? (
-              <Check className="size-3.5" />
-            ) : (
-              <Copy className="size-3.5" />
-            )}
-            <span>
-              {isCodeCopied
-                ? t("tasks:detail.editor.copied")
-                : t("tasks:detail.editor.copy")}
-            </span>
-          </button>
-          {canEdit && (
-            <DropdownMenu
-              open={isCodeLanguageMenuOpen}
-              onOpenChange={setIsCodeLanguageMenuOpen}
-            >
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className="margaya-codeblock-language-trigger"
-                >
-                  <span className="truncate">{activeCodeLanguageLabel}</span>
-                  <ChevronDown className="size-3.5 opacity-70" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                side="bottom"
-                sideOffset={6}
-                className="max-h-72 w-48 overflow-y-auto"
-              >
-                <DropdownMenuRadioGroup
-                  value={hoveredCodeBlock.language}
-                  onValueChange={setCodeLanguage}
-                >
-                  <DropdownMenuRadioItem value="auto">
-                    {t("tasks:detail.editor.autoDetect")}
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuSeparator />
-                  {codeLanguages.map(({ value, label }) => (
-                    <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-      )}
-
-      {editor && canEdit && (
-        <BubbleMenu
-          editor={editor}
-          className="margaya-tiptap-bubble"
-          shouldShow={({ editor: activeEditor, from, to }) => {
-            if (activeEditor.isActive("embedBlock")) return false;
-            if (activeEditor.isActive("image")) return false;
-            if (activeEditor.isEmpty) return false;
-            return from !== to;
-          }}
-        >
-          {aiEnabled && (
-            <>
-              <EditorAiBubbleButton editor={editor} ai={ai} />
-              <span className="margaya-tiptap-bubble-separator" />
-            </>
-          )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("heading", { level: 2 }) &&
-                "bg-accent text-accent-foreground",
-            )}
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 2 }).run()
-            }
-          >
-            <Heading2 className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("bulletList") &&
-                "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleBulletList().run()}
-          >
-            <List className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("taskList") && "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleTaskList().run()}
-          >
-            <ListTodo className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("orderedList") &&
-                "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          >
-            <ListOrdered className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("blockquote") &&
-                "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          >
-            <Quote className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("codeBlock") &&
-                "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-          >
-            <Braces className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="margaya-tiptap-bubble-btn"
-            onClick={() =>
-              editor.chain().focus().insertTable({ cols: 3, rows: 3 }).run()
-            }
-          >
-            <Table2 className="size-3.5" />
-          </Button>
-          <span className="margaya-tiptap-bubble-separator" />
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("bold") && "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleBold().run()}
-          >
-            <Bold className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("italic") && "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-          >
-            <Italic className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("underline") &&
-                "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleUnderline().run()}
-          >
-            <UnderlineIcon className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("strike") && "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleStrike().run()}
-          >
-            <Strikethrough className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("code") && "bg-accent text-accent-foreground",
-            )}
-            onClick={() => editor.chain().focus().toggleCode().run()}
-          >
-            <Code className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn(
-              "margaya-tiptap-bubble-btn",
-              editor.isActive("link") && "bg-accent text-accent-foreground",
-            )}
-            onClick={() => setLink()}
-          >
-            <Link2 className="size-3.5" />
-          </Button>
-        </BubbleMenu>
-      )}
-
-      {editor && canEdit && <TableHandles editor={editor} />}
-
-      {editor && canEdit && (
-        <BubbleMenu
-          editor={editor}
-          pluginKey="margaya-table-bubble"
-          className="margaya-tiptap-bubble"
-          shouldShow={({ editor: activeEditor, from, to }) =>
-            activeEditor.isActive("table") && from === to
-          }
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="margaya-tiptap-bubble-btn"
-            title={t("tasks:editor.table.addColumnBefore", {
-              defaultValue: "Insert column left",
-            })}
-            onClick={() => editor.chain().focus().addColumnBefore().run()}
-          >
-            <BetweenVerticalStart className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="margaya-tiptap-bubble-btn"
-            title={t("tasks:editor.table.addColumnAfter", {
-              defaultValue: "Insert column right",
-            })}
-            onClick={() => editor.chain().focus().addColumnAfter().run()}
-          >
-            <BetweenVerticalEnd className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn("margaya-tiptap-bubble-btn", "text-destructive")}
-            title={t("tasks:editor.table.deleteColumn", {
-              defaultValue: "Delete column",
-            })}
-            onClick={() => editor.chain().focus().deleteColumn().run()}
-          >
-            <Columns3 className="size-3.5" />
-          </Button>
-          <span className="margaya-tiptap-bubble-separator" />
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="margaya-tiptap-bubble-btn"
-            title={t("tasks:editor.table.addRowBefore", {
-              defaultValue: "Insert row above",
-            })}
-            onClick={() => editor.chain().focus().addRowBefore().run()}
-          >
-            <BetweenHorizontalStart className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="margaya-tiptap-bubble-btn"
-            title={t("tasks:editor.table.addRowAfter", {
-              defaultValue: "Insert row below",
-            })}
-            onClick={() => editor.chain().focus().addRowAfter().run()}
-          >
-            <BetweenHorizontalEnd className="size-3.5" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn("margaya-tiptap-bubble-btn", "text-destructive")}
-            title={t("tasks:editor.table.deleteRow", {
-              defaultValue: "Delete row",
-            })}
-            onClick={() => editor.chain().focus().deleteRow().run()}
-          >
-            <Rows3 className="size-3.5" />
-          </Button>
-          <span className="margaya-tiptap-bubble-separator" />
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className={cn("margaya-tiptap-bubble-btn", "text-destructive")}
-            title={t("tasks:editor.table.deleteTable", {
-              defaultValue: "Delete table",
-            })}
-            onClick={() => editor.chain().focus().deleteTable().run()}
-          >
-            <Grid2x2X className="size-3.5" />
-          </Button>
-        </BubbleMenu>
-      )}
-
-      {editor && canEdit && slashMenu && (
-        <div
-          className="margaya-tiptap-slash-menu"
-          style={{
-            top: slashMenu.top,
-            left: slashMenu.left,
-            position: "absolute",
-          }}
-        >
-          {filteredSlashCommands.length > 0 ? (
-            groupedSlashCommands.map((group) => {
-              if (!group.items.length) return null;
-              return (
-                <div key={group.title} className="margaya-tiptap-slash-group">
-                  <div className="margaya-tiptap-slash-group-title">
-                    {group.title}
-                  </div>
-                  {group.items.map((command) => {
-                    const index = filteredSlashCommands.findIndex(
-                      (candidate) => candidate.id === command.id,
-                    );
-                    return (
-                      <button
-                        key={command.id}
-                        type="button"
-                        className={cn(
-                          "margaya-tiptap-slash-item",
-                          slashMenu.selectedIndex === index && "is-selected",
-                        )}
-                        onMouseEnter={() =>
-                          setSlashMenu((current) =>
-                            current
-                              ? { ...current, selectedIndex: index }
-                              : current,
-                          )
-                        }
-                        onMouseDown={(event) => {
-                          event.preventDefault();
-                          runSlashCommand(command);
-                        }}
-                      >
-                        <span className="margaya-tiptap-slash-label">
-                          {command.label}
-                        </span>
-                        {command.shortcut && (
-                          <span className="margaya-tiptap-slash-shortcut">
-                            {command.shortcut}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            })
-          ) : (
-            <div className="margaya-tiptap-slash-empty">
-              {t("tasks:detail.editor.slash.empty")}
-            </div>
-          )}
-        </div>
-      )}
-
-      {editor && canEdit && embedComposer && (
-        <div
-          className="margaya-embed-composer"
-          style={{
-            top: embedComposer.top,
-            left: embedComposer.left,
-            position: "absolute",
-          }}
-        >
-          {embedComposer.mode === "choice" ? (
-            <div className="margaya-embed-choice-menu">
-              <button
-                type="button"
-                className="margaya-embed-choice-item is-primary"
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  submitEmbedComposer("embed");
-                }}
-              >
-                <span>{t("tasks:detail.editor.embed.choice.embedVideo")}</span>
-                <span className="margaya-embed-choice-hint">Tab</span>
-              </button>
-              <button
-                type="button"
-                className="margaya-embed-choice-item"
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  setEmbedComposer(null);
-                  setEmbedComposerError("");
-                }}
-              >
-                <span>{t("tasks:detail.editor.embed.choice.keepAsLink")}</span>
-                <span className="margaya-embed-choice-hint">Esc</span>
-              </button>
-            </div>
-          ) : (
-            <form
-              className="margaya-embed-composer-form"
-              onSubmit={(event) => {
+            <button
+              type="button"
+              className="margaya-codeblock-language-trigger margaya-codeblock-copy-trigger"
+              aria-label={
+                isCodeCopied
+                  ? t("tasks:detail.editor.copied")
+                  : t("tasks:detail.editor.copyCode")
+              }
+              onMouseDown={(event) => {
                 event.preventDefault();
-                submitEmbedComposer("embed");
+              }}
+              onClick={() => {
+                void copyHoveredCodeBlock();
               }}
             >
-              <Input
-                size="sm"
-                value={embedComposer.url}
-                onChange={(event) => {
-                  setEmbedComposer((current) =>
-                    current ? { ...current, url: event.target.value } : current,
-                  );
-                  if (embedComposerError) setEmbedComposerError("");
-                }}
-                placeholder={t("tasks:detail.editor.embed.inputPlaceholder")}
-                autoFocus
-              />
-              <div className="margaya-embed-composer-actions">
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => submitEmbedComposer("link")}
+              {isCodeCopied ? (
+                <Check className="size-3.5" />
+              ) : (
+                <Copy className="size-3.5" />
+              )}
+              <span>
+                {isCodeCopied
+                  ? t("tasks:detail.editor.copied")
+                  : t("tasks:detail.editor.copy")}
+              </span>
+            </button>
+            {canEdit && (
+              <DropdownMenu
+                open={isCodeLanguageMenuOpen}
+                onOpenChange={setIsCodeLanguageMenuOpen}
+              >
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="margaya-codeblock-language-trigger"
+                  >
+                    <span className="truncate">{activeCodeLanguageLabel}</span>
+                    <ChevronDown className="size-3.5 opacity-70" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  side="bottom"
+                  sideOffset={6}
+                  className="max-h-72 w-48 overflow-y-auto"
                 >
-                  {t("tasks:detail.editor.embed.asLink")}
-                </Button>
-                <Button type="submit" size="xs">
-                  {t("tasks:detail.editor.embed.submit")}
-                </Button>
-                <Button
+                  <DropdownMenuRadioGroup
+                    value={hoveredCodeBlock.language}
+                    onValueChange={setCodeLanguage}
+                  >
+                    <DropdownMenuRadioItem value="auto">
+                      {t("tasks:detail.editor.autoDetect")}
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuSeparator />
+                    {codeLanguages.map(({ value, label }) => (
+                      <DropdownMenuRadioItem key={value} value={value}>
+                        {label}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        )}
+
+        {editor && canEdit && (
+          <BubbleMenu
+            editor={editor}
+            className="margaya-tiptap-bubble"
+            shouldShow={({ editor: activeEditor, from, to }) => {
+              if (activeEditor.isActive("embedBlock")) return false;
+              if (activeEditor.isActive("image")) return false;
+              if (activeEditor.isEmpty) return false;
+              return from !== to;
+            }}
+          >
+            {aiEnabled && (
+              <>
+                <EditorAiBubbleButton editor={editor} ai={ai} />
+                <span className="margaya-tiptap-bubble-separator" />
+              </>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("heading", { level: 2 }) &&
+                  "bg-accent text-accent-foreground",
+              )}
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 2 }).run()
+              }
+            >
+              <Heading2 className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("bulletList") &&
+                  "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleBulletList().run()}
+            >
+              <List className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("taskList") &&
+                  "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleTaskList().run()}
+            >
+              <ListTodo className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("orderedList") &&
+                  "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            >
+              <ListOrdered className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("blockquote") &&
+                  "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            >
+              <Quote className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("codeBlock") &&
+                  "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+            >
+              <Braces className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="margaya-tiptap-bubble-btn"
+              onClick={() =>
+                editor.chain().focus().insertTable({ cols: 3, rows: 3 }).run()
+              }
+            >
+              <Table2 className="size-3.5" />
+            </Button>
+            <span className="margaya-tiptap-bubble-separator" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("bold") && "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleBold().run()}
+            >
+              <Bold className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("italic") && "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleItalic().run()}
+            >
+              <Italic className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("underline") &&
+                  "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleUnderline().run()}
+            >
+              <UnderlineIcon className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("strike") && "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleStrike().run()}
+            >
+              <Strikethrough className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("code") && "bg-accent text-accent-foreground",
+              )}
+              onClick={() => editor.chain().focus().toggleCode().run()}
+            >
+              <Code className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn(
+                "margaya-tiptap-bubble-btn",
+                editor.isActive("link") && "bg-accent text-accent-foreground",
+              )}
+              onClick={() => setLink()}
+            >
+              <Link2 className="size-3.5" />
+            </Button>
+          </BubbleMenu>
+        )}
+
+        {editor && canEdit && <TableHandles editor={editor} />}
+
+        {editor && canEdit && (
+          <BubbleMenu
+            editor={editor}
+            pluginKey="margaya-table-bubble"
+            className="margaya-tiptap-bubble"
+            shouldShow={({ editor: activeEditor, from, to }) =>
+              activeEditor.isActive("table") && from === to
+            }
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="margaya-tiptap-bubble-btn"
+              title={t("tasks:editor.table.addColumnBefore", {
+                defaultValue: "Insert column left",
+              })}
+              onClick={() => editor.chain().focus().addColumnBefore().run()}
+            >
+              <BetweenVerticalStart className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="margaya-tiptap-bubble-btn"
+              title={t("tasks:editor.table.addColumnAfter", {
+                defaultValue: "Insert column right",
+              })}
+              onClick={() => editor.chain().focus().addColumnAfter().run()}
+            >
+              <BetweenVerticalEnd className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn("margaya-tiptap-bubble-btn", "text-destructive")}
+              title={t("tasks:editor.table.deleteColumn", {
+                defaultValue: "Delete column",
+              })}
+              onClick={() => editor.chain().focus().deleteColumn().run()}
+            >
+              <Columns3 className="size-3.5" />
+            </Button>
+            <span className="margaya-tiptap-bubble-separator" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="margaya-tiptap-bubble-btn"
+              title={t("tasks:editor.table.addRowBefore", {
+                defaultValue: "Insert row above",
+              })}
+              onClick={() => editor.chain().focus().addRowBefore().run()}
+            >
+              <BetweenHorizontalStart className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="margaya-tiptap-bubble-btn"
+              title={t("tasks:editor.table.addRowAfter", {
+                defaultValue: "Insert row below",
+              })}
+              onClick={() => editor.chain().focus().addRowAfter().run()}
+            >
+              <BetweenHorizontalEnd className="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn("margaya-tiptap-bubble-btn", "text-destructive")}
+              title={t("tasks:editor.table.deleteRow", {
+                defaultValue: "Delete row",
+              })}
+              onClick={() => editor.chain().focus().deleteRow().run()}
+            >
+              <Rows3 className="size-3.5" />
+            </Button>
+            <span className="margaya-tiptap-bubble-separator" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={cn("margaya-tiptap-bubble-btn", "text-destructive")}
+              title={t("tasks:editor.table.deleteTable", {
+                defaultValue: "Delete table",
+              })}
+              onClick={() => editor.chain().focus().deleteTable().run()}
+            >
+              <Grid2x2X className="size-3.5" />
+            </Button>
+          </BubbleMenu>
+        )}
+
+        {editor && canEdit && slashMenu && (
+          <div
+            className="margaya-tiptap-slash-menu"
+            style={{
+              top: slashMenu.top,
+              left: slashMenu.left,
+              position: "absolute",
+            }}
+          >
+            {filteredSlashCommands.length > 0 ? (
+              groupedSlashCommands.map((group) => {
+                if (!group.items.length) return null;
+                return (
+                  <div key={group.title} className="margaya-tiptap-slash-group">
+                    <div className="margaya-tiptap-slash-group-title">
+                      {group.title}
+                    </div>
+                    {group.items.map((command) => {
+                      const index = filteredSlashCommands.findIndex(
+                        (candidate) => candidate.id === command.id,
+                      );
+                      return (
+                        <button
+                          key={command.id}
+                          type="button"
+                          className={cn(
+                            "margaya-tiptap-slash-item",
+                            slashMenu.selectedIndex === index && "is-selected",
+                          )}
+                          onMouseEnter={() =>
+                            setSlashMenu((current) =>
+                              current
+                                ? { ...current, selectedIndex: index }
+                                : current,
+                            )
+                          }
+                          onMouseDown={(event) => {
+                            event.preventDefault();
+                            runSlashCommand(command);
+                          }}
+                        >
+                          <span className="margaya-tiptap-slash-label">
+                            {command.label}
+                          </span>
+                          {command.shortcut && (
+                            <span className="margaya-tiptap-slash-shortcut">
+                              {command.shortcut}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })
+            ) : (
+              <div className="margaya-tiptap-slash-empty">
+                {t("tasks:detail.editor.slash.empty")}
+              </div>
+            )}
+          </div>
+        )}
+
+        {editor && canEdit && embedComposer && (
+          <div
+            className="margaya-embed-composer"
+            style={{
+              top: embedComposer.top,
+              left: embedComposer.left,
+              position: "absolute",
+            }}
+          >
+            {embedComposer.mode === "choice" ? (
+              <div className="margaya-embed-choice-menu">
+                <button
                   type="button"
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => {
+                  className="margaya-embed-choice-item is-primary"
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    submitEmbedComposer("embed");
+                  }}
+                >
+                  <span>
+                    {t("tasks:detail.editor.embed.choice.embedVideo")}
+                  </span>
+                  <span className="margaya-embed-choice-hint">Tab</span>
+                </button>
+                <button
+                  type="button"
+                  className="margaya-embed-choice-item"
+                  onMouseDown={(event) => {
+                    event.preventDefault();
                     setEmbedComposer(null);
                     setEmbedComposerError("");
                   }}
                 >
-                  {t("common:actions.cancel")}
-                </Button>
+                  <span>
+                    {t("tasks:detail.editor.embed.choice.keepAsLink")}
+                  </span>
+                  <span className="margaya-embed-choice-hint">Esc</span>
+                </button>
               </div>
-              {embedComposerError && (
-                <p className="margaya-embed-composer-error">
-                  {embedComposerError}
-                </p>
-              )}
-            </form>
-          )}
-        </div>
-      )}
+            ) : (
+              <form
+                className="margaya-embed-composer-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  submitEmbedComposer("embed");
+                }}
+              >
+                <Input
+                  size="sm"
+                  value={embedComposer.url}
+                  onChange={(event) => {
+                    setEmbedComposer((current) =>
+                      current
+                        ? { ...current, url: event.target.value }
+                        : current,
+                    );
+                    if (embedComposerError) setEmbedComposerError("");
+                  }}
+                  placeholder={t("tasks:detail.editor.embed.inputPlaceholder")}
+                  autoFocus
+                />
+                <div className="margaya-embed-composer-actions">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => submitEmbedComposer("link")}
+                  >
+                    {t("tasks:detail.editor.embed.asLink")}
+                  </Button>
+                  <Button type="submit" size="xs">
+                    {t("tasks:detail.editor.embed.submit")}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => {
+                      setEmbedComposer(null);
+                      setEmbedComposerError("");
+                    }}
+                  >
+                    {t("common:actions.cancel")}
+                  </Button>
+                </div>
+                {embedComposerError && (
+                  <p className="margaya-embed-composer-error">
+                    {embedComposerError}
+                  </p>
+                )}
+              </form>
+            )}
+          </div>
+        )}
 
-      {editor && aiEnabled && (
-        <EditorAiPreview editor={editor} ai={ai} shellRef={editorShellRef} />
-      )}
-      <EditorContent
-        editor={editor}
-        className="margaya-tiptap-content"
-        onMouseMove={handleEditorMouseMove}
-        onMouseLeave={handleEditorMouseLeave}
-      />
-      {canEdit && (
-        <button
-          type="button"
-          className="margaya-editor-quick-attach"
-          onMouseDown={(event) => {
-            event.preventDefault();
-          }}
-          onClick={() => openImagePicker(editor)}
-          aria-label={t("tasks:detail.editor.attachFile")}
-          title={t("tasks:detail.editor.attachFile")}
-        >
-          <Paperclip className="size-3.5" />
-        </button>
-      )}
-      {canEdit && isDragActive && (
-        <div className="margaya-editor-drop-indicator">
-          <span>{t("tasks:detail.editor.dropToUpload")}</span>
-        </div>
-      )}
-      {imagePreview.dialog}
-      {linkDialog}
-    </section>
+        {editor && aiEnabled && (
+          <EditorAiPreview editor={editor} ai={ai} shellRef={editorShellRef} />
+        )}
+        <EditorContent
+          editor={editor}
+          className="margaya-tiptap-content"
+          onMouseMove={handleEditorMouseMove}
+          onMouseLeave={handleEditorMouseLeave}
+        />
+        {canEdit && (
+          <button
+            type="button"
+            className="margaya-editor-quick-attach"
+            onMouseDown={(event) => {
+              event.preventDefault();
+            }}
+            onClick={() => openImagePicker(editor)}
+            aria-label={t("tasks:detail.editor.attachFile")}
+            title={t("tasks:detail.editor.attachFile")}
+          >
+            <Paperclip className="size-3.5" />
+          </button>
+        )}
+        {canEdit && isDragActive && (
+          <div className="margaya-editor-drop-indicator">
+            <span>{t("tasks:detail.editor.dropToUpload")}</span>
+          </div>
+        )}
+        {imagePreview.dialog}
+        {linkDialog}
+      </section>
+    </>
   );
 }

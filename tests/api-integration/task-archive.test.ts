@@ -318,6 +318,7 @@ describe("API integration: archiving keeps the column", () => {
     expect(statistics).toEqual({
       totalTasks: 5,
       completionPercentage: 75,
+      hasStarted: true,
       dueDate: "2026-12-01T00:00:00.000Z",
     });
   });

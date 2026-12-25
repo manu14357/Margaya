@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageActions } from "@/components/common/page-actions";
 import {
-  EmptyState,
   FILTER_SELECT,
   HeaderAction,
   ListToolbar,
@@ -24,6 +23,7 @@ import { AttendanceDays } from "./attendance-days";
 import { ExportHoursDialog, HoursDialog } from "./attendance-dialogs";
 import { AttendanceNowView } from "./attendance-now";
 import { AttendanceWeekView } from "./attendance-week";
+import { ClockOff } from "./clock-off";
 import { DepartmentFilter, WeekNav } from "./hours-ui";
 
 const VIEWS = ["now", "days", "week", "review"] as const;
@@ -61,13 +61,7 @@ export function AttendanceTab({
   };
 
   if (clock.data && !clock.data.enabled) {
-    return (
-      <EmptyState
-        icon={<Clock aria-hidden />}
-        title={t("people:clock.off.title")}
-        description={t("people:clock.off.description")}
-      />
-    );
+    return <ClockOff workspaceId={workspaceId} />;
   }
 
   return (

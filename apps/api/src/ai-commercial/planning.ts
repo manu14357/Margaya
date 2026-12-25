@@ -7,7 +7,7 @@ import db from "../database";
 import { loadStockItems, stockItemLabel } from "../inventory/catalog";
 import { readerOf as planningReaderOf } from "../planning";
 import { listActions } from "../planning/actions";
-import { daysBetween, isoWeek, mondayOf } from "../planning/dates";
+import { addDays, daysBetween, isoWeek, mondayOf } from "../planning/dates";
 import { type PlanningReader, readCell } from "../planning/grid";
 import { checkDelivery } from "../planning/promise";
 import { workspaceToday } from "../utils/timezone";
@@ -19,7 +19,7 @@ import { aiSight, FACT_RULES, type Facts, label } from "./ask";
 export const ACTION_INSTRUCTIONS = `You explain one suggestion of a planning run to a planner in two to four short sentences.
 Rules:
 ${FACT_RULES}
-- Say what is suggested, then why, then what happens if nothing is done when the facts show it. Name the order or the demand behind it when it is given.
+- Say what is suggested, then why, then what happens without it, only when a fact says "Without this suggestion". Name the order or the demand behind it when it is given.
 - The planner decides: do not tell them what to do. No headings, no lists.`;
 
 export const DELIVERY_INSTRUCTIONS = `You explain an earliest delivery date to a sales person in two to four short sentences.
@@ -79,9 +79,6 @@ export function reasonLines(action: Pick<Action, "reason" | "item">): string[] {
     case "short":
       return [
         `Reason: ${n(params.quantity)} ${item.unit} short in week ${n(params.week)}, needed for ${source}${Number(params.more) > 0 ? ` and ${params.more} more` : ""}.`,
-        ...(Number(params.late) > 0
-          ? [`It should have been ordered ${params.late} days ago.`]
-          : []),
         ...(Number(params.fence) > 0
           ? [
               "The date was moved to the end of the time fence, in which nothing new is planned.",
@@ -120,7 +117,10 @@ const sourceLine = (
 
 const MAX_SOURCES = 12;
 
-function cellLines(cell: Cell, unit: string): string[] {
+/** Whether the week's expected stock already counts on the suggestion. */
+const counted = (kind: string) => kind === "order" || kind === "make";
+
+function cellLines(cell: Cell, unit: string, kind: string): string[] {
   const list = (
     name: string,
     rows: { type: string; label: string; day: string; quantity: string }[],
@@ -138,7 +138,9 @@ function cellLines(cell: Cell, unit: string): string[] {
     ...(cell.projected === null
       ? []
       : [
-          `Expected stock at the end of week ${cell.number}, with everything ordered and planned: ${cell.projected} ${unit}.`,
+          counted(kind)
+            ? `Expected stock at the end of week ${cell.number} once this suggestion and all other orders are in: ${cell.projected} ${unit}.`
+            : `Without this suggestion, expected stock at the end of week ${cell.number}: ${cell.projected} ${unit}.`,
         ]),
     ...list("Demand", cell.demand),
     ...list("Open orders coming in", cell.supply),
@@ -155,6 +157,11 @@ export function actionLines(
   today: string,
 ): string[] {
   const { item, target } = action;
+  // The plan moves a start in the past to the day it ran and keeps by how
+  // many days in the reason: the real day is that much earlier.
+  const latest =
+    action.latestOrderDate &&
+    addDays(action.latestOrderDate, -Number(action.reason?.params.late ?? 0));
   return [
     `Suggestion: ${KINDS[action.kind] ?? action.kind}`,
     `Item: ${item.revision ? `${item.number} ${item.revision}` : item.number}, ${item.name}`,
@@ -169,20 +176,18 @@ export function actionLines(
           `Suggested date: ${action.suggestedDate}, week ${isoWeek(action.suggestedDate)}`,
         ]
       : []),
-    ...(action.latestOrderDate
+    ...(latest
       ? [
-          `Latest day to order or start: ${action.latestOrderDate}`,
-          ...(action.latestOrderDate < today
-            ? [
-                `That day was ${daysBetween(action.latestOrderDate, today)} days ago.`,
-              ]
+          `Latest day to order or start: ${latest}`,
+          ...(latest < today
+            ? [`That day was ${daysBetween(latest, today)} days ago.`]
             : []),
         ]
       : []),
     ...label("Supplier", action.supplier?.name),
     ...label("Order it is about", target?.number),
     ...reasonLines(action),
-    ...(cell ? cellLines(cell, item.unit) : []),
+    ...(cell ? cellLines(cell, item.unit, action.kind) : []),
     `Today: ${today}`,
   ];
 }

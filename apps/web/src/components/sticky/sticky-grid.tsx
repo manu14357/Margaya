@@ -23,6 +23,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { Sticky } from "@/fetchers/sticky/get-stickies";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { cn } from "@/lib/cn";
 import { moveStickyId } from "@/lib/sticky-cache";
 import { getStickyColor } from "@/lib/sticky-colors";
@@ -116,6 +117,7 @@ export default function StickyGrid({
   canReorder,
   onReorder,
 }: StickyGridProps) {
+  const dndAccessibility = useDndAccessibility();
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -153,6 +155,7 @@ export default function StickyGrid({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragStart={handleDragStart}

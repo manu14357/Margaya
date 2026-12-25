@@ -18,8 +18,9 @@ export const SANITIZE_MESSAGES = {
   longDescription: "Descriptions can be at most 10,000 characters",
 } as const;
 
+// A name may hold a bracket, so quoted values are skipped whole.
 const MENTION_TAG =
-  /<margaya-mention\b([^>]*?)(?:\/>|>([\s\S]*?)<\/margaya-mention>)/gi;
+  /<margaya-mention\b((?:"[^"]*"|[^">])*?)(?:\/>|>([\s\S]*?)<\/margaya-mention>)/gi;
 const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 const HTML_TAG = /<\/?[a-zA-Z][\w:-]*(?:\s[^<>]*)?\/?>/g;
 // ![alt](url "title") and ![alt][ref]

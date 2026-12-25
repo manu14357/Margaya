@@ -7,6 +7,8 @@ import {
   openSteps,
   overCompletionProblem,
   type ProgressOperation,
+  passedOn,
+  scrappedPast,
   shortBy,
   targetReached,
 } from "../../../apps/api/src/production-floor/progress";
@@ -227,5 +229,60 @@ describe("a label's link", () => {
     });
     expect(floorLink("production/orders/w1")).toEqual({ order: "w1" });
     expect(floorLink("inventory/stock")).toBeNull();
+  });
+});
+
+describe("where scrapped pieces were lost", () => {
+  const links = [...after("weld", "cut"), ...after("paint", "weld")];
+  const operations = [
+    operation("cut", { scrappedQuantity: "3" }),
+    operation("weld", { scrappedQuantity: "2" }),
+    operation("again", { reworkOfId: "weld", scrappedQuantity: "1" }),
+    operation("paint", { scrappedQuantity: "0.5" }),
+  ];
+
+  it("counts the pieces that got as far as the operation", () => {
+    expect(scrappedPast(operations, links, "cut")).toBe("6.5");
+    expect(scrappedPast(operations, links, "weld")).toBe("3.5");
+    expect(scrappedPast(operations, links, "paint")).toBe("0.5");
+    // Material of the whole order, or of an operation that is gone.
+    expect(scrappedPast(operations, links, null)).toBe("6.5");
+    expect(scrappedPast(operations, links, "deleted")).toBe("6.5");
+  });
+});
+
+describe("what came from the operations before", () => {
+  const links = [...after("join", "cut"), ...after("join", "bend")];
+  const join = operation("join");
+  const from = (
+    cut: Partial<ProgressOperation>,
+    bend: Partial<ProgressOperation>,
+  ) =>
+    passedOn(
+      [operation("cut", cut), operation("bend", bend), join],
+      links,
+      join,
+    );
+
+  it("is the fewest of them, once all are done", () => {
+    const done = { status: "done" as const };
+    expect(
+      from({ ...done, goodQuantity: "8" }, { ...done, goodQuantity: "10" }),
+    ).toBe("8");
+    expect(from({ ...done, goodQuantity: "8" }, { goodQuantity: "3" })).toBe(
+      null,
+    );
+    // Nothing was reported there: nobody knows how many came.
+    expect(from({ ...done, goodQuantity: "8" }, done)).toBe(null);
+    expect(from({ ...done, goodQuantity: "8" }, { status: "cancelled" })).toBe(
+      "8",
+    );
+  });
+
+  it("doesn't ask at the first operation or at redone work", () => {
+    const cut = operation("cut", { status: "done", goodQuantity: "8" });
+    expect(passedOn([cut, join], links, cut)).toBe(null);
+    const again = operation("join", { reworkOfId: "cut" });
+    expect(passedOn([cut, again], links, again)).toBe(null);
   });
 });

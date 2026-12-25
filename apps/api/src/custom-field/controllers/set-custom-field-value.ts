@@ -21,6 +21,11 @@ import {
 import { refreshTaskFormulas } from "../formula-values";
 import { assertPeopleAllowed } from "../people";
 
+/** As typed or exported (1200, -0.5, 1e3), not every form Number() reads. */
+const isPlainNumber = (value: string) =>
+  /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) &&
+  Number.isFinite(Number(value));
+
 type ValueField = {
   name: string;
   type: string;
@@ -85,7 +90,7 @@ export function assertCustomFieldValue(
     return normalizeCustomFieldValue(value, field.type, field.options);
   }
 
-  if (field.type === "number" && Number.isNaN(Number(value))) {
+  if (field.type === "number" && !isPlainNumber(value)) {
     throw new HTTPException(400, {
       message: "Value must be a valid number",
     });

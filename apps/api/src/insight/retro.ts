@@ -20,7 +20,10 @@ import {
 import { median } from "../delivery/stats";
 import { getEnabledEstimate } from "../estimate/totals";
 import { isNumericEstimateType } from "../estimate/types";
-import { hiddenFromUserAndKey, insideRequestKey } from "../project/visibility";
+import {
+  hiddenTasksFromUserAndKey,
+  insideRequestKey,
+} from "../project/visibility";
 import {
   taskColumnJoin,
   taskGroupSql,
@@ -239,7 +242,7 @@ async function blockersOf(
           insideRequestKey(taskTable.projectId),
         ),
       ),
-    hiddenFromUserAndKey(userId, workspaceId),
+    hiddenTasksFromUserAndKey(userId, workspaceId),
   ]);
   const hiddenSet = new Set(hidden);
   const byTask = new Map(members.map((member) => [member.id, member]));

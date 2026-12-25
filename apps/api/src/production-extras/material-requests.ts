@@ -28,6 +28,7 @@ import {
   type ProductionRecordEvent,
 } from "../production/types";
 import { notHiddenProject } from "../project/visibility";
+import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingContext } from "../utils/posting";
 import { lockOperation } from "../work-order/service";
 
@@ -133,6 +134,7 @@ export async function requestMaterial(
   ).get(input.itemId);
   if (!item) throw new HTTPException(404, { message: "Item not found" });
   if (item.tracking === "none") bad("This item is not kept in stock.");
+  assertQuantityFitsItem(input.quantity, item);
   if (input.toBinId) {
     const bin = (await loadBins(tx, input.workspaceId, [input.toBinId])).get(
       input.toBinId,

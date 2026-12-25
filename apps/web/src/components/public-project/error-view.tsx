@@ -7,7 +7,7 @@ import { MargayaBranding } from "./margaya-branding";
 export function ErrorView() {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-background">
+    <div className="flex h-dvh w-full flex-col overflow-y-auto bg-background">
       <main className="flex flex-1 items-center justify-center px-4">
         <div className="flex max-w-md flex-col items-center gap-4 text-center">
           <div className="flex size-14 items-center justify-center rounded-[28%] bg-destructive/12">

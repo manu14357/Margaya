@@ -31,6 +31,7 @@ import {
 } from "../../apps/api/src/inventory-document/post-source";
 import { documentSource } from "../../apps/api/src/inventory-document/sources";
 import { inTransitQuantities } from "../../apps/api/src/inventory-document/transfer";
+import { utcDateOf } from "../../apps/api/src/utils/calendar-date";
 import { withSafePosting } from "../../apps/api/src/utils/posting";
 import { addDecimal } from "../../packages/apps/src";
 import { mockAuthenticatedSession } from "./helpers/auth";
@@ -1862,7 +1863,7 @@ describe("postings for another record", () => {
               userId: s.owner.id,
               kind,
               siteId: s.main,
-              postingDate: "2026-01-05",
+              postingDate: utcDateOf(new Date()),
               source: { type: "purchase_order", id: "o1" },
               postStock: true,
               ...extra,

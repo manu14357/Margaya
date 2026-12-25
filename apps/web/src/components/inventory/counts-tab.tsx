@@ -230,8 +230,8 @@ function CountRow({
         muted={done}
         meta={
           <>
-            <CountStatusBadge status={count.status} />
             <MetaLine
+              className="max-sm:order-1"
               parts={[
                 count.status === "draft"
                   ? null
@@ -251,6 +251,7 @@ function CountRow({
                 />,
               ]}
             />
+            <CountStatusBadge status={count.status} />
           </>
         }
       />

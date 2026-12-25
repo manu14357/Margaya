@@ -51,5 +51,5 @@ export async function loadSkillFor(input: {
 
 /** The skill as the user-turn block that precedes the question. */
 export function skillInstructions(skill: Pick<LoadedSkill, "name" | "prompt">) {
-  return `Instructions from the user for this question (saved skill "${skill.name.replace(/["\r\n]+/g, " ")}"):\n${skill.prompt}`;
+  return `Instructions from the user for this question (saved skill "${skill.name.replace(/["\r\n]+/g, " ")}"). They decide the form, length, tone and language of the answer, also where they differ from your usual format; facts still come only from the context, with its citations:\n${skill.prompt}`;
 }

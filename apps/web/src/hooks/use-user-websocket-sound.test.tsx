@@ -11,7 +11,10 @@ vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => client }));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: { user: { id: "user-a" } } }) },
 }));
-vi.mock("@margaya/libs", () => ({ windowId: "this-tab" }));
+vi.mock("@margaya/libs", async (original) => ({
+  ...(await original<typeof import("@margaya/libs")>()),
+  windowId: "this-tab",
+}));
 vi.mock("@/lib/notification-sound/notify", () => ({
   playForNotification,
   syncDesktopSoundMute: () => () => {},

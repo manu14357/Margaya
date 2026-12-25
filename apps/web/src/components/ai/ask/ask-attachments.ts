@@ -37,7 +37,7 @@ export function attachmentType(file: { name: string; type: string }) {
   return TYPES_BY_EXTENSION[extension] ?? null;
 }
 
-export type AttachmentProblem = "type" | "size" | "count";
+export type AttachmentProblem = "type" | "size" | "count" | "empty";
 
 /**
  * Why `file` can't be attached next to the files already attached
@@ -49,6 +49,7 @@ export function attachmentProblem(
 ): AttachmentProblem | null {
   if (current.count >= MAX_ATTACHMENTS) return "count";
   if (!attachmentType(file)) return "type";
+  if (file.size === 0) return "empty";
   if (current.bytes + file.size > MAX_ATTACHMENT_BYTES) return "size";
   return null;
 }

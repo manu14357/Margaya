@@ -1,7 +1,12 @@
-import { SUPPLIER_BILL_STATUSES } from "../../database/schema";
+import {
+  SUPPLIER_BILL_KINDS,
+  SUPPLIER_BILL_STATUSES,
+  SUPPLIER_CREDIT_REASONS,
+} from "../../database/schema";
 import { z } from "../../openapi";
 import { signatureBodySchema } from "../../signature/schema";
-import { isValidDateString } from "../../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../../utils/calendar-date";
+import { readAtField } from "../../utils/read-at";
 
 // Request schemas of the supplier bill routes.
 
@@ -10,7 +15,7 @@ const decimal = z.string().trim().min(1).max(40).openapi({
 });
 const day = z
   .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" })
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const id = z.string().min(1).max(64);
 
@@ -25,7 +30,7 @@ export const billLineParam = z.object({
   lineId: id,
 });
 
-export const listBillsQuery = z.object({
+const billFilters = {
   status: z.enum(SUPPLIER_BILL_STATUSES).optional(),
   supplierId: id.optional(),
   q: z.string().trim().max(200).optional(),
@@ -34,7 +39,23 @@ export const listBillsQuery = z.object({
     .optional()
     .transform((value) => value === "true")
     .openapi({ description: "Only approved bills without a paid date." }),
+  kind: z.enum(SUPPLIER_BILL_KINDS).optional().openapi({
+    description: "Only bills, or only credits from suppliers.",
+  }),
+  supplierReturnId: id.optional().openapi({
+    description: "Only the credits for this supplier return.",
+  }),
+};
+export const listBillsQuery = z.object({
+  ...billFilters,
   offset: z.coerce.number().int().min(0).max(100_000).optional(),
+});
+export const exportBillsQuery = z.object(billFilters);
+export const billPdfQuery = z.object({
+  locale: z.string().trim().max(20).optional().openapi({
+    description: "The language printed; yours when left out.",
+  }),
+  paper: z.enum(["a4", "letter"]).optional(),
 });
 
 export const billableOrdersQuery = z.object({
@@ -66,6 +87,10 @@ const lineFields = {
     description:
       "The purchase tax code. The order line's code and rate when left out; a code that is turned off can stay but not be picked.",
   }),
+  creditReason: z.enum(SUPPLIER_CREDIT_REASONS).nullable().optional().openapi({
+    description:
+      "Only on a credit: returned (goods sent back), not_received (billed, but the goods never came), price (a lower price or a discount, also when left out) or fee (what the supplier keeps, taken off the credit).",
+  }),
 };
 
 export const billLineBody = z
@@ -73,12 +98,28 @@ export const billLineBody = z
   .openapi("SupplierBillLineInput");
 
 export const updateBillLineBody = z
-  .object({ ...lineFields, quantity: decimal.optional() })
+  .object({
+    ...lineFields,
+    quantity: decimal.optional(),
+    readAt: readAtField,
+  })
   .openapi("UpdateSupplierBillLineRequest");
 
 export const createBillBody = z
   .object({
     supplierId: id,
+    kind: z.enum(SUPPLIER_BILL_KINDS).optional().openapi({
+      description:
+        "credit: a credit from the supplier, with positive lines. A bill when left out.",
+    }),
+    creditedBillId: id.nullable().optional().openapi({
+      description:
+        "Of a credit: the approved bill it corrects. Without lines it fills with what was sent back, what never came and what was billed above the receipt price.",
+    }),
+    supplierReturnId: id.nullable().optional().openapi({
+      description:
+        "Of a credit: the shipped return it answers. Without lines it fills with the goods sent back at the price billed, and the restocking fee.",
+    }),
     supplierReference: z
       .string()
       .trim()
@@ -116,6 +157,7 @@ export const updateBillBody = z
     billDate: day.optional(),
     dueDate: day.nullable().optional(),
     notes: z.string().max(2000).nullable().optional(),
+    readAt: readAtField,
   })
   .openapi("UpdateSupplierBillRequest");
 

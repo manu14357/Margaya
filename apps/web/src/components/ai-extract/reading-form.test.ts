@@ -12,6 +12,8 @@ import {
   KINDS,
   kindsForRecord,
   lineAmount,
+  missingPart,
+  ratesWithoutCode,
   shownFields,
   valueProblem,
   withMatch,
@@ -46,6 +48,7 @@ function reading(
     earlier: [],
     result: null,
     canUndo: false,
+    progress: null,
     createdAt: "2026-12-22T00:00:00.000Z",
     updatedAt: "2026-12-22T00:00:00.000Z",
   } as DocumentReading;
@@ -91,7 +94,7 @@ describe("lineAmount", () => {
 
 describe("checkTotals", () => {
   it("agrees when the printed totals add up", () => {
-    const totals = checkTotals("supplier_bill", initialForm(bill));
+    const totals = checkTotals("supplier_bill", initialForm(bill), ["19"]);
     expect(totals?.rows).toEqual([
       { key: "subtotal", printed: "150.00", computed: "150", differs: false },
       { key: "tax_total", printed: "28.50", computed: "28.5", differs: false },
@@ -100,10 +103,27 @@ describe("checkTotals", () => {
     expect(totals?.lines.every((line) => !line.differs)).toBe(true);
   });
 
+  it("counts no tax that the bill will not have", () => {
+    // No code for 19 %: the draft would come out without its tax.
+    const uncoded = checkTotals("supplier_bill", initialForm(bill), ["20"]);
+    expect(uncoded?.rows.slice(1)).toEqual([
+      { key: "tax_total", printed: "28.50", computed: "0", differs: true },
+      { key: "total", printed: "178.50", computed: "150", differs: true },
+    ]);
+    expect(ratesWithoutCode(initialForm(bill), ["20"])).toEqual(["19"]);
+    expect(ratesWithoutCode(initialForm(bill), ["19.0"])).toEqual([]);
+    // A tax printed only beside the totals is on no line either.
+    const bare = initialForm(bill);
+    for (const line of bare.lines) line.values.tax_percent = "";
+    expect(
+      checkTotals("supplier_bill", bare, ["19"])?.rows.at(-1),
+    ).toMatchObject({ computed: "150", differs: true });
+  });
+
   it("shows a misread line and the totals it throws off", () => {
     const form = initialForm(bill);
     form.lines[1].values.quantity = "2";
-    const totals = checkTotals("supplier_bill", form);
+    const totals = checkTotals("supplier_bill", form, ["19"]);
     expect(totals?.lines[1]).toEqual({
       computed: "10",
       printed: "100",
@@ -119,7 +139,7 @@ describe("checkTotals", () => {
     const form = initialForm(bill);
     form.lines[1].include = false;
     expect(
-      checkTotals("supplier_bill", form)?.rows.find(
+      checkTotals("supplier_bill", form, ["19"])?.rows.find(
         (row) => row.key === "subtotal",
       ),
     ).toMatchObject({ computed: "50", differs: true });
@@ -131,15 +151,19 @@ describe("checkTotals", () => {
       [cell("shipping_cost", "15"), cell("total", "115")],
       [[cell("quantity", "4"), cell("unit_price", "25")]],
     );
-    expect(checkTotals("supplier_quote", initialForm(quote))?.rows).toEqual([
-      { key: "lines", printed: null, computed: "100", differs: false },
-      { key: "total", printed: "115", computed: "115", differs: false },
-    ]);
+    expect(checkTotals("supplier_quote", initialForm(quote), [])?.rows).toEqual(
+      [
+        { key: "lines", printed: null, computed: "100", differs: false },
+        { key: "total", printed: "115", computed: "115", differs: false },
+      ],
+    );
   });
 
   it("has nothing to add up without amounts", () => {
     const request = reading("customer_request", [], [[cell("quantity", "1")]]);
-    expect(checkTotals("customer_request", initialForm(request))).toBeNull();
+    expect(
+      checkTotals("customer_request", initialForm(request), []),
+    ).toBeNull();
   });
 });
 
@@ -228,6 +252,42 @@ describe("withMatch", () => {
   });
 });
 
+describe("the one tax rate of the totals", () => {
+  const match = {
+    party: { id: null },
+    order: { id: null },
+    lines: [],
+    lots: [],
+    taxRates: ["19"],
+    taxRate: "19",
+  } as unknown as DocumentMatch;
+  const bare = () => {
+    const form = initialForm(bill);
+    for (const line of form.lines) line.values.tax_percent = "";
+    return form;
+  };
+  const rates = (form: ReturnType<typeof bare>) =>
+    form.lines.map((line) => line.values.tax_percent);
+  const lines = [0, 1].map(() => ({ itemId: null, orderLineId: null }));
+  const found = { ...match, lines } as unknown as DocumentMatch;
+
+  it("goes on the lines once, and never over a rate that is there", () => {
+    const filled = withMatch(bare(), found);
+    expect(rates(filled)).toEqual(["19", "19"]);
+    expect(
+      checkTotals("supplier_bill", filled, ["19"])?.rows.every(
+        (row) => !row.differs,
+      ),
+    ).toBe(true);
+    // The person took it off, then chose another supplier.
+    for (const line of filled.lines) line.values.tax_percent = "";
+    expect(rates(withMatch(filled, found))).toEqual(["", ""]);
+    const own = bare();
+    own.lines[0].values.tax_percent = "7";
+    expect(rates(withMatch(own, found))).toEqual(["7", ""]);
+  });
+});
+
 describe("draftBody", () => {
   it("sends the kept lines, clean values and no hidden prices", () => {
     const form = initialForm(bill);
@@ -273,11 +333,56 @@ describe("files", () => {
     expect(kindsForRecord("machine")).toEqual([]);
   });
 
+  it("wants more than nothing of what is kept, except on a certificate", () => {
+    const form = initialForm({
+      fields: [],
+      lines: [
+        { place: null, cells: [cell("quantity", "-5")] },
+        { place: null, cells: [cell("quantity", "0.0001")] },
+      ],
+    } as never);
+    expect(formProblems("supplier_bill", form)).toEqual(["0.quantity"]);
+    expect(valueProblem("number", "0", "quantity")).toBe("positive");
+    // A credit's price may be below zero.
+    expect(valueProblem("number", "-5", "unit_price")).toBeNull();
+    expect(formProblems("certificate", form)).toEqual([]);
+  });
+
+  it("asks only for what the draft needs", () => {
+    const form = initialForm({ fields: [], lines: [] } as never);
+    const line = {
+      key: "line-0",
+      include: true,
+      itemId: null,
+      orderLineId: null,
+      values: {},
+    };
+    expect(missingPart("supplier_bill", form)).toBe("missing");
+    expect(
+      missingPart("supplier_bill", { ...form, partyId: "s1", lines: [line] }),
+    ).toBeNull();
+    // A certificate without a readable row still belongs on its lot.
+    expect(missingPart("certificate", { ...form, partyId: "s1" })).toBe(
+      "missingLots",
+    );
+    expect(
+      missingPart("certificate", { ...form, partyId: "s1", lotIds: ["l1"] }),
+    ).toBeNull();
+    expect(missingPart("packing_slip", { ...form, lines: [line] })).toBe(
+      "missingSite",
+    );
+    expect(missingPart("packing_slip", { ...form, orderId: "o1" })).toBeNull();
+  });
+
   it("reads only PDFs and pictures", () => {
     expect(
       isReadableFile({ fileName: "a.pdf", mimeType: "application/pdf" }),
     ).toBe(true);
     expect(isReadableFile({ fileName: "scan.JPG" })).toBe(true);
+    // Only an upload is turned into a PNG first; a record's file is not.
+    expect(
+      isReadableFile({ fileName: "scan.webp", mimeType: "image/webp" }),
+    ).toBe(false);
     expect(
       isReadableFile({ fileName: "part.step", mimeType: "model/step" }),
     ).toBe(false);

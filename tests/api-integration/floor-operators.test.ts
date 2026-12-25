@@ -29,6 +29,7 @@ import {
   resetInstanceState,
   signUpWithSession,
 } from "./helpers/instance-admin";
+import { expectStopped, startTimer } from "./helpers/timers";
 
 // Floor operators (apps/api/src/floor-operator, D5): members with a PIN and
 // no email, who work only by unlocking the workspace's shared devices. Every
@@ -641,6 +642,7 @@ describe("API integration: floor operators", () => {
   it("deactivates, reactivates and removes an operator, keeping their history", async () => {
     const { operator, pin, browser } = await unlockedOperator();
     const task = await insertTask("Before removal");
+    const timer = await startTimer(workspaceId, operator.id);
     expect(
       (
         await request(`/api/comment/${task.id}`, browser.header, {
@@ -671,6 +673,7 @@ describe("API integration: floor operators", () => {
     );
     expect(off.status).toBe(200);
     expect(((await off.json()) as Operator).active).toBe(false);
+    expect(await expectStopped(timer)).toBe(operator.id);
     expect(await deviceSessions(operator.id)).toHaveLength(0);
     expect((await lockScreenPeople(browser)).map((p) => p.id)).not.toContain(
       operator.id,

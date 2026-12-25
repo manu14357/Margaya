@@ -59,6 +59,7 @@ import useGetFavorites, {
   type Favorite,
 } from "@/hooks/queries/favorite/use-get-favorites";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { getEntityIcon, getEntityPath } from "@/lib/entity-links";
 import { moveFavorite } from "@/lib/favorites";
 import { useSharedDeviceMode } from "@/lib/shared-device";
@@ -135,6 +136,7 @@ export function NavFavorites() {
 }
 
 function FavoritesSection() {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   const { t } = useTranslation();
   const isMobile = useOptionalSidebar()?.isMobile ?? false;
   const navigate = useNavigate();
@@ -226,6 +228,7 @@ function FavoritesSection() {
         <CollapsiblePanel>
           <SidebarGroupContent>
             <DndContext
+              accessibility={dndAccessibility}
               sensors={sensors}
               collisionDetection={closestCenter}
               modifiers={[

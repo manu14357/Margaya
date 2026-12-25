@@ -21,7 +21,7 @@ A repeating task creates its next instance by itself: the weekly report, the mon
 6. Tick **Skip non-working days** or **Start the sub-tasks again** if you want them (see below).
 7. Click **Save**.
 
-<Screenshot src="tasks/repeat-editor" alt="The Repeat this task popover set to Monthly on a weekday of the month, the 1st Monday, created when this one is completed, never ending, with the Skip non-working days and Start the sub-tasks again boxes unticked, the summary Every month on the 1st Monday, and Stop repeating and Save" caption="A monthly repeat on a weekday of the month, summarised as Every month on the 1st Monday." />
+<Screenshot src="tasks/repeat-editor" alt="The Repeat this task popover set to Monthly on a weekday of the month, such as the 4th Monday, created when this one is completed, never ending, with the Skip non-working days and Start the sub-tasks again boxes unticked, a summary of the rule, and Stop repeating and Save" caption="A monthly repeat on a weekday of the month, summarised as Every month on the 1st Monday." />
 
 The pattern counts from the task's due date (or its start date, or today when it has neither), in the workspace's [time zone](/core/functional/personalize-your-workspace#workspace-time-zone).
 
@@ -73,3 +73,9 @@ Open the task, click its repeat setting and click **Stop repeating**. Tasks crea
 - API: `GET`, `PUT` and `DELETE /api/task-recurrence/{taskId}`. A weekday of the month is `monthWeek` (1 to 4, or -1 for the last) with `monthWeekday` (0 Sunday to 6 Saturday); the two options are `skipNonWorkingDays` and `resetSubtasks`. Working days and holidays are part of `GET` and `PATCH /api/workspace/{workspaceId}/settings`.
 - MCP: `get_task_recurrence`, `set_task_recurrence` and `remove_task_recurrence` (see [MCP](/core/integrations/mcp)). The MCP tool sets the frequency, the days and the end; set a weekday of the month and the two options in the app or over the API.
 - Webhooks and integrations see each new instance as a newly created task.
+
+## Next
+
+- [Task templates](/core/functional/task-templates)
+- [Automations](/core/functional/automations)
+- [Working days](/core/functional/personalize-your-workspace)

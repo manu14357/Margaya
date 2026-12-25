@@ -74,9 +74,9 @@ export type AskFacts = {
   byAssignee: FactCount[];
   /** Includes "No label"; a task counts once per label. */
   byLabel: FactCount[];
-  /** Null when no project in scope has cycles on. */
+  /** Null when no project in scope has cycles on that may be read. */
   byCycle: FactCount[] | null;
-  /** Null when no project in scope has modules on. */
+  /** Null when no project in scope has modules on that may be read. */
   byModule: FactCount[] | null;
   /** Breakdowns cut at MAX_FACT_ROWS: how many rows were left out. */
   more: Partial<Record<"assignee" | "label" | "cycle" | "module", number>>;
@@ -91,7 +91,8 @@ const PRIORITY_LABELS: Record<string, string> = {
 };
 
 function countLine(row: FactCount, withOpen: boolean): string {
-  return withOpen && row.open !== row.total
+  // Said also when every task is open: a missing number reads as unknown.
+  return withOpen
     ? `- ${row.label}: ${row.total} (${row.open} open)`
     : `- ${row.label}: ${row.total}`;
 }
@@ -227,8 +228,13 @@ export async function loadAskFacts(input: {
     eq(projectTable.workspaceId, scope.workspaceId),
     visibleTaskCondition,
   );
-  const cycleProjects = projects.filter((project) => project.cyclesEnabled);
-  const moduleProjects = projects.filter((project) => project.modulesEnabled);
+  const cycleProjects = projects.filter(
+    (project) => project.cyclesEnabled && scope.cycleProjectIds.has(project.id),
+  );
+  const moduleProjects = projects.filter(
+    (project) =>
+      project.modulesEnabled && scope.moduleProjectIds.has(project.id),
+  );
   const multi = projects.length > 1;
   const limit = MAX_FACT_ROWS + 1;
 
@@ -300,26 +306,28 @@ export async function loadAskFacts(input: {
       .groupBy(userTable.id, userTable.name)
       .orderBy(desc(countSql), userTable.name)
       .limit(limit),
-    db
-      .select({
-        name: labelTable.name,
-        total: countSql,
-        open: openCountSql,
-      })
-      .from(taskTable)
-      .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
-      .innerJoin(
-        labelTable,
-        and(
-          eq(labelTable.taskId, taskTable.id),
-          isNull(labelTable.deletionStartedAt),
-        ),
-      )
-      .leftJoin(columnTable, taskColumnJoin)
-      .where(where)
-      .groupBy(labelTable.name)
-      .orderBy(desc(countSql), labelTable.name)
-      .limit(limit),
+    scope.can.readLabels
+      ? db
+          .select({
+            name: labelTable.name,
+            total: countSql,
+            open: openCountSql,
+          })
+          .from(taskTable)
+          .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
+          .innerJoin(
+            labelTable,
+            and(
+              eq(labelTable.taskId, taskTable.id),
+              isNull(labelTable.deletionStartedAt),
+            ),
+          )
+          .leftJoin(columnTable, taskColumnJoin)
+          .where(where)
+          .groupBy(labelTable.name)
+          .orderBy(desc(countSql), labelTable.name)
+          .limit(limit)
+      : [],
     cycleProjects.length > 0
       ? db
           .select({
@@ -558,7 +566,7 @@ export async function loadAskFacts(input: {
     byGroup,
     byPriority,
     byAssignee: withNone(assignees.rows, unassigned),
-    byLabel: withNone(labels.rows, noLabel),
+    byLabel: scope.can.readLabels ? withNone(labels.rows, noLabel) : [],
     byCycle: cycles ? withNone(cycles.rows, noCycle) : null,
     byModule: modules ? withNone(modules.rows, noModule) : null,
     more: {

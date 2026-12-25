@@ -1,6 +1,8 @@
-import { client } from "@margaya/libs";
+import { client, windowId } from "@margaya/libs";
 import type { InferRequestType, InferResponseType } from "hono/client";
 import { json } from "@/fetchers/purchasing/suppliers";
+import { HttpError } from "@/lib/http-error";
+import { fileNameFromDisposition } from "@/lib/task-export/file-name";
 
 // Supplier bills, the tie-out and the purchase price variance, plus the bill match tolerances of the finance settings. Amounts
 // are decimal strings in the bill's currency.
@@ -58,6 +60,43 @@ export async function listBills(workspaceId: string, query: BillListQuery) {
 
 export async function getBill(workspaceId: string, billId: string) {
   return json<Bill>(await one().$get({ param: { workspaceId, billId } }));
+}
+
+// Files are binary: read with fetch, as every other download is.
+async function download(url: URL, fallback: string) {
+  const response = await fetch(url, {
+    credentials: "include",
+    headers: { "X-Margaya-Window-Id": windowId },
+  });
+  if (!response.ok) {
+    throw new HttpError(response.status, await response.text());
+  }
+  return {
+    blob: await response.blob(),
+    fileName: fileNameFromDisposition(
+      response.headers.get("Content-Disposition"),
+      fallback,
+    ),
+    truncated: response.headers.get("X-Margaya-Truncated") === "true",
+  };
+}
+
+export async function downloadBillPdf(
+  param: { workspaceId: string; billId: string },
+  locale: string,
+) {
+  const url = one().pdf.$url({ param, query: {} });
+  url.searchParams.set("locale", locale);
+  return download(url, "bill.pdf");
+}
+
+/** The list as CSV, one row per line; `query` holds the list's own filters. */
+export async function exportBills(workspaceId: string, query: BillListQuery) {
+  const url = bills().export.$url({ param: { workspaceId }, query: {} });
+  for (const [key, value] of Object.entries(query)) {
+    if (value) url.searchParams.set(key, String(value));
+  }
+  return download(url, "supplier-bills.csv");
 }
 
 export async function createBill(workspaceId: string, input: CreateBillInput) {

@@ -45,6 +45,7 @@ import {
   INSPECTION_LOT_RECORD_TYPE,
   type InspectionLotEvent,
 } from "../inspection-plan/types";
+import { type Executor, loadStockItems } from "../inventory/catalog";
 import { takeNextNumber } from "../numbering/service";
 import {
   PRODUCTION_CHANGED_EVENT,
@@ -55,6 +56,7 @@ import { createIssue } from "../quality/issues";
 import { qualitySettings } from "../quality/settings";
 import { recordEvent } from "../record-event";
 import type { SigningStep } from "../signature/service";
+import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingContext } from "../utils/posting";
 import { releaseFinalOutput, settleFinalOutput } from "./final-hold";
 import { lotInView, lotProjectId } from "./project";
@@ -345,6 +347,20 @@ async function lotOfSource(
   return lot ?? null;
 }
 
+/** Quantities in the item's unit: a piece can't be half inspected. */
+async function assertPieces(
+  executor: Executor,
+  workspaceId: string,
+  itemId: string | null,
+  quantities: readonly string[],
+) {
+  if (!itemId) return;
+  const items = await loadStockItems(executor, workspaceId, [itemId]);
+  const item = items.get(itemId);
+  if (!item) return;
+  for (const quantity of quantities) assertQuantityFitsItem(quantity, item);
+}
+
 /** A lot someone opens by hand on an active plan. */
 export async function openManualLot(input: {
   workspaceId: string;
@@ -369,6 +385,9 @@ export async function openManualLot(input: {
     if (plan.status !== "active") {
       throw conflict("Only an active plan opens lots");
     }
+    await assertPieces(context.tx, input.workspaceId, plan.itemId, [
+      input.lotSize,
+    ]);
     return openLot(context, {
       workspaceId: input.workspaceId,
       userId: input.userId,
@@ -547,7 +566,11 @@ async function lotLabels(workspaceId: string, lots: readonly LotRow[]) {
         : [],
       workOrderIds.length
         ? db
-            .select({ id: workOrderTable.id, number: workOrderTable.number })
+            .select({
+              id: workOrderTable.id,
+              number: workOrderTable.number,
+              status: workOrderTable.status,
+            })
             .from(workOrderTable)
             .where(inArray(workOrderTable.id, workOrderIds))
         : [],
@@ -1142,6 +1165,9 @@ export async function decideLot(input: DecideInput): Promise<{
   check(input.lot);
   const accepted = input.acceptedQuantity?.trim() || null;
   assertPart(input.lot, input.result, accepted, note);
+  if (accepted !== null) {
+    await assertPieces(db, input.lot.workspaceId, input.lot.itemId, [accepted]);
+  }
   const partial = accepted !== null;
   const { verdict } = await currentVerdict(input.lot);
   assertDecision(verdict, input.result, note, partial);
@@ -1460,14 +1486,36 @@ export async function openLotIssue(input: {
   const label = item ? `${item.number} ${item.name}` : "";
   // A partial acceptance's NCR is about the part it rejected.
   const quantity = Number(rejectedPart(lot) ?? lot.lotSize);
+  const [characteristics, measurements] = await Promise.all([
+    characteristicsOf([lot.planId]),
+    measurementsOf(lot.id),
+  ]);
+  const { tallies } = verdictOf(lot, characteristics, measurements);
+  const failed = new Set(
+    tallies.filter((one) => one.failed > 0).map((one) => one.id),
+  );
+  const critical = characteristics.some(
+    (one) => one.critical && failed.has(one.id),
+  );
   const issue = await createIssue({
     workspaceId: lot.workspaceId,
     caller: { userId: input.userId, hidden: input.hiddenProjectIds },
     probe: input.probe,
+    // The way back to the readings and to the order that made the goods.
+    records: [
+      { recordType: INSPECTION_LOT_RECORD_TYPE, recordId: lot.id },
+      ...(lot.workOrderId
+        ? [{ recordType: "work_order" as const, recordId: lot.workOrderId }]
+        : []),
+    ],
     body: {
       projectId,
       title: `${lot.number}${label ? ` · ${label}` : ""}`.slice(0, 200),
       source: lot.supplierId ? "supplier" : "internal",
+      // As an inspection's NCR: what failed says how bad it is.
+      ...(failed.size > 0 && {
+        severity: critical ? ("critical" as const) : ("major" as const),
+      }),
       quantity,
       lines: lot.itemId
         ? [

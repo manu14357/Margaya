@@ -16,6 +16,7 @@ import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
 import { FactList } from "./facts";
 import { AskButton, AskProblem, CheckThis, Working } from "./plant-ui";
+import { useAskSignal } from "./use-ask-signal";
 
 export type Explained = {
   explanation: PlantExplanation;
@@ -41,12 +42,17 @@ export function Explain({
   label: string;
   /** Shown when there was nothing to put into words. */
   empty: string;
-  run: (locale: PlantLocale) => Promise<Explained>;
+  run: (locale: PlantLocale, signal: AbortSignal) => Promise<Explained>;
   className?: string;
 }) {
   const locale = useAiLocale();
   const { available } = useAiAvailability(null, app);
-  const ask = useMutation({ mutationFn: () => run(locale) });
+  const signal = useAskSignal();
+  const ask = useMutation({
+    // Offline it says so at once, instead of waiting for the connection.
+    networkMode: "always",
+    mutationFn: () => run(locale, signal.next()),
+  });
   if (!available) return null;
   if (ask.isIdle) {
     return (
@@ -67,7 +73,10 @@ export function Explain({
       error={ask.error}
       result={ask.data}
       onAgain={() => ask.mutate()}
-      onClose={() => ask.reset()}
+      onClose={() => {
+        signal.stop();
+        ask.reset();
+      }}
       className={className}
     />
   );

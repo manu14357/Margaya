@@ -597,9 +597,15 @@ describe("Sales, Service, People and Scheduling checklists", () => {
       hours: true,
       firstPlan: false,
     });
-    await db
-      .insert(scheduleRunTable)
-      .values({ workspaceId: ws, trigger: "person", outcome: "done" });
+    // A run that found nothing to plan is no first plan yet.
+    const run = {
+      workspaceId: ws,
+      trigger: "person",
+      outcome: "done",
+    } as const;
+    await db.insert(scheduleRunTable).values(run);
+    expect((await steps("scheduling")).firstPlan).toBe(false);
+    await db.insert(scheduleRunTable).values({ ...run, operations: 2 });
     expect(await steps("scheduling")).toEqual({ hours: true, firstPlan: true });
 
     // Readers see a checklist; guests of another workspace do not.

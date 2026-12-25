@@ -171,6 +171,25 @@ describe("a job is a task", () => {
     expect((await s.ok(s.owner, "GET", s.jobs)).total).toBe(1);
   });
 
+  it("starts time on the job's task billable only when the customer pays", async () => {
+    const s = await jobScene();
+    const log = async (taskId: string) => {
+      const res = await s.request(s.owner, "POST", "/time-entry", {
+        taskId,
+        startTime: new Date(Date.now() - 3_600_000).toISOString(),
+        endTime: new Date().toISOString(),
+      });
+      expect(res.status, res.text).toBe(200);
+      return res.json.billable;
+    };
+    expect(await log((await s.job({ coverage: "billable" })).taskId)).toBe(
+      true,
+    );
+    expect(await log((await s.job({ coverage: "warranty" })).taskId)).toBe(
+      false,
+    );
+  });
+
   it("changes the coverage only with a reason", async () => {
     const s = await jobScene();
     const { id } = await s.job();

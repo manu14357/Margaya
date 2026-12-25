@@ -9,7 +9,7 @@ Margaya's AI features are optional and **off by default**. Nothing changes for a
 2. A **workspace admin** turns AI on for the workspace (**Settings** > **Workspace** > **AI settings**).
 3. Each **project** keeps AI on, or turns it off under **Settings** > **Projects** > **Features**.
 
-People also need the **Use AI** permission (`ai:use`). Members, Admins and Owners have it by default; Viewers do not. **Manage AI** (`ai:manage`) lets Admins and Owners change the workspace's AI settings and see its usage. Both can be granted to custom roles under **Settings** > **Workspace** > **Roles**.
+People also need the **Use AI** permission (`ai:use`). Members, Admins and Owners have it by default, and so do new roles made from a [role template](/core/functional/who-can-do-what#start-from-a-role-template); Viewers do not. A role made from a template before this was added keeps what it has: turn **Use AI** on in it if its people should use AI. **Manage AI** (`ai:manage`) lets Admins and Owners change the workspace's AI settings and see its usage. Both can be granted to custom roles under **Settings** > **Workspace** > **Roles**.
 
 <Info>
 AI only ever sees what the person asking can see. It reads through the same permission checks as everything else: restricted projects stay hidden from people who aren't members, and projects with AI turned off are left out entirely.
@@ -84,7 +84,7 @@ Open **Settings** > **Workspace** > **AI settings** (needs **Manage AI**).
 
 - **Turn on AI**: the workspace opt-in. It is only available once the server allows AI.
 - **Limits**:
-  - a **monthly budget** in US dollars for the whole workspace, by list price;
+  - a **monthly budget** in US dollars for the whole workspace, by list price. A model whose price Margaya does not know counts as $0, so this budget cannot stop it; the field says so, and the daily tokens below work for every model;
   - a **daily token limit** per person (input plus output tokens, per UTC day).
 
   Once a limit is reached, AI requests are refused until the next month or day.
@@ -202,9 +202,10 @@ With the Helm chart, set these under `margaya.env.ai` in your values, and refere
 - **"The AI limit has been reached"**: the workspace's monthly budget or your daily token limit is used up.
 - **"Too many AI requests at once"** (`AI_RATE_LIMITED`): a person or the workspace sent more requests per minute, or more at the same time, than the server allows, or the provider itself is rate limiting. Wait a moment and try again. The server's limits are `MARGAYA_AI_WORKSPACE_RPM`, `MARGAYA_AI_USER_RPM` and `MARGAYA_AI_USER_CONCURRENCY`.
 - **"The AI service didn't respond"** (`AI_PROVIDER_ERROR`): the provider failed or timed out, or a reasoning model ran out of room before it wrote an answer. Try again; if it keeps happening, use **Test provider** or **Test local model** on the instance page.
+- **Reading a long document stops after a minute**: a proxy in front of Margaya ends requests that stay quiet. Let it wait ten minutes for `/api/`, for example with `proxy_read_timeout 600s` in nginx. The all-in-one image does so already.
 - **"The AI model declined this request"** (`AI_REFUSED`): the provider refused to answer. Rephrase the request.
 - **"This workspace doesn't keep AI conversations on the server"** (`AI_HISTORY_OFF`): the conversations API was called while **Keep chat history on the server** is off. History stays in each browser until a workspace admin turns it on.
-- **"Voice input is off because Local-only mode is on"**: the speech-to-text endpoint is in the cloud and **Local-only mode** is on. Turn Local-only mode off (private data can still go to the local model), or use a speech endpoint on your own network.
+- **"Voice input is off here"**, or no microphone in the chat: the speech-to-text endpoint is in the cloud and **Local-only mode** is on, or the workspace's [allowed providers and models](/core/functional/ai-governance#providers-and-models) leave the speech model out. Turn Local-only mode off (private data can still go to the local model), use a speech endpoint on your own network, or tick the speech model.
 - **"Couldn't turn the recording into text"**: use **Test speech to text** on the instance page; it names the URL it called and the service's own reason. A 402 from Fish Audio means the account has no API credit left (API credit is separate from platform credit).
 - **"Microphone access is blocked"**: the browser refused the microphone. Allow it for the site from the icon in the address bar. If you run your own reverse proxy, make sure it doesn't send a `Permissions-Policy` header that turns the microphone off (see [Nginx](/core/reverse-proxy/nginx)).
 - **"pgvector not available"**: the database has no pgvector extension, or Margaya's database user may not create it. Use the pgvector image (see [Enable semantic search](#enable-semantic-search)); search keeps working with full text meanwhile.

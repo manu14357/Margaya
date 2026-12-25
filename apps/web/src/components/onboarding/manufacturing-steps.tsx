@@ -223,7 +223,7 @@ export function CompanyStep({
             </p>
           )}
         </div>
-        <div className="space-y-1.5">
+        <div className="flex flex-col items-start gap-1.5">
           <Label htmlFor={`${id}-currency`}>
             {t("onboarding:manufacturing.company.currency")}
           </Label>
@@ -603,7 +603,7 @@ export function StartStep({
         {failed && (
           <ErrorAlert message={t("onboarding:manufacturing.start.itemError")} />
         )}
-        <div className="flex justify-end">
+        <div className="flex justify-end pt-3">
           <Button type="submit" variant="outline" loading={saving}>
             {t("onboarding:manufacturing.start.addItem")}
           </Button>

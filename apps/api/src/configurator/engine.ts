@@ -230,7 +230,7 @@ export function runConfiguration(input: EngineInput): EngineResult {
         problems.push({
           key: parameter.key,
           ruleId: null,
-          message: `${parameter.label}: from ${parameter.min ?? "any"} to ${parameter.max ?? "any"}`,
+          message: `${parameter.label}: from ${parameter.min === null ? "any" : roundDecimal(parameter.min)} to ${parameter.max === null ? "any" : roundDecimal(parameter.max)}`,
         });
       }
     }

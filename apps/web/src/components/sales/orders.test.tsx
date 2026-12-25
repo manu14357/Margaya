@@ -20,6 +20,7 @@ import { getSalesOrderTarget } from "@/lib/notification-text";
 import { DashboardTab, dashboardCsv, salesCurrencies } from "./dashboard-tab";
 import { SalesDemandSection } from "./order-demand";
 import { salesOrderPatch } from "./order-edit-dialog";
+import { SalesOrderLineDialog } from "./order-line-dialog";
 import { SalesOrderLinkDialog } from "./order-link-dialog";
 import { stillToMake, waysToMake } from "./order-make-dialog";
 import { SalesOrderPage } from "./order-page";
@@ -371,6 +372,93 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+describe("two people changing the same line", () => {
+  it("tells the second one, keeps both changes, and saves on the next press", async () => {
+    const updateLine = { mutateAsync: vi.fn(), isPending: false };
+    updateLine.mutateAsync.mockResolvedValue(order());
+    const mine = order({
+      status: "draft",
+      allowedActions: ["edit"],
+      lines: [line({ item: null, note: "Red box" })],
+    });
+    show(
+      <SalesOrderLineDialog
+        workspaceId="w1"
+        order={mine}
+        line={mine.lines[0]}
+        mutations={
+          {
+            updateLine,
+            addLines: { isPending: false },
+          } as unknown as Parameters<
+            typeof SalesOrderLineDialog
+          >[0]["mutations"]
+        }
+        open
+        onOpenChange={vi.fn()}
+      />,
+    );
+    // Meanwhile somebody else changed the amount and the note.
+    m.orders.getSalesOrder.mockResolvedValue({
+      ...mine,
+      lines: [{ ...mine.lines[0], quantity: "25", note: "Blue box" }],
+    });
+    fireEvent.change(screen.getByLabelText("sales:orders.lines.note"), {
+      target: { value: "Green box" },
+    });
+    const save = screen.getByRole("button", {
+      name: "sales:orders.lines.save",
+    });
+    fireEvent.click(save);
+    expect(
+      await screen.findByText(/records:editConflict\.clash.*Blue box/),
+    ).toBeInTheDocument();
+    expect(updateLine.mutateAsync).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("25")).toBeInTheDocument();
+    expect(screen.getByLabelText("sales:orders.lines.note")).toHaveValue(
+      "Green box",
+    );
+
+    // Somebody saves the promised day between our look and our save: the API
+    // says so, and the form shows it instead of writing over it.
+    const later = "2026-12-02T08:00:00.000Z";
+    updateLine.mutateAsync.mockImplementationOnce(async () => {
+      m.orders.getSalesOrder.mockResolvedValue({
+        ...mine,
+        updatedAt: later,
+        lines: [
+          {
+            ...mine.lines[0],
+            quantity: "25",
+            note: "Blue box",
+            promisedDate: "2026-12-30",
+          },
+        ],
+      });
+      throw new HttpError(409, '{"code":"CHANGED_SINCE_READ","message":"x"}');
+    });
+    fireEvent.click(save);
+    expect(
+      await screen.findByText("records:editConflict.merged"),
+    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("2026-12-30")).toBeInTheDocument();
+    expect(updateLine.mutateAsync).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(updateLine.mutateAsync).toHaveBeenLastCalledWith({
+        lineId: "l1",
+        input: expect.objectContaining({
+          quantity: "25",
+          note: "Green box",
+          promisedDate: "2026-12-30",
+          readAt: later,
+        }),
+      }),
+    );
+  });
 });
 
 describe("small rules", () => {

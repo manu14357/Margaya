@@ -85,6 +85,8 @@ import {
   statLabel,
 } from "./database-labels";
 import { PropertyMenu } from "./database-property-menu";
+import { useRowRoom } from "./use-row-room";
+import { useUndoableUpdate } from "./use-undoable-update";
 
 const TITLE_WIDTH = 260;
 const COLUMN_WIDTH = 180;
@@ -243,6 +245,8 @@ function RowMenu({
   const { t } = useTranslation();
   const { update, openRowPage, canOpenRowPage, expandRow, userId } =
     useDatabase();
+  const undoable = useUndoableUpdate();
+  const hasRowRoom = useRowRoom();
   return (
     <Menu>
       <MenuTrigger
@@ -296,9 +300,10 @@ function RowMenu({
           </p>
         )}
         <MenuItem
-          onClick={() =>
-            update((data) => duplicateRow(data, row.id, { createdBy: userId }))
-          }
+          onClick={() => {
+            if (!hasRowRoom()) return;
+            update((data) => duplicateRow(data, row.id, { createdBy: userId }));
+          }}
         >
           <Copy aria-hidden />
           {t("pages:database.row.duplicate")}
@@ -306,7 +311,12 @@ function RowMenu({
         <MenuSeparator />
         <MenuItem
           variant="destructive"
-          onClick={() => update((data) => deleteRows(data, [row.id]))}
+          onClick={() =>
+            undoable(
+              (data) => deleteRows(data, [row.id]),
+              t("pages:database.row.deleted"),
+            )
+          }
         >
           <Rows3 aria-hidden />
           {t("pages:database.row.delete")}
@@ -554,6 +564,7 @@ export function DatabaseTable({
   const { t } = useTranslation();
   const { data, update, editable, userId, titleEditRowId, editRowTitle } =
     useDatabase();
+  const hasRowRoom = useRowRoom();
   const [active, setActive] = useState<ActiveCell | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [liveWidths, setLiveWidths] = useState<Record<string, number>>({});
@@ -678,6 +689,7 @@ export function DatabaseTable({
     placement: { afterId?: string; beforeId?: string } = {},
     group?: RowGroup,
   ) => {
+    if (!hasRowRoom()) return;
     const id = newDatabaseId();
     const cells: Record<string, ReturnType<typeof rowValue>> = {};
     if (group && groupProperty) {

@@ -91,7 +91,7 @@ export function AskHistoryList({
         <div className="relative shrink-0 px-3 pt-2.5 pb-1">
           <Search
             aria-hidden
-            className="-translate-y-1/2 pointer-events-none absolute start-5.5 top-[calc(50%+3px)] size-3.5 text-muted-foreground"
+            className="-translate-y-1/2 pointer-events-none absolute z-10 start-5.5 top-[calc(50%+3px)] size-3.5 text-muted-foreground"
           />
           <Input
             type="search"

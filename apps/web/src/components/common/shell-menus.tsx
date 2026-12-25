@@ -8,7 +8,6 @@ import {
   FolderPlus,
   Info,
   Keyboard,
-  Lightbulb,
   LogOut,
   MessageCircleQuestion,
   MessageSquareHeart,
@@ -38,7 +37,7 @@ import { FocusSubmenu } from "@/components/notification/focus-mode";
 import { useSignOutGuard } from "@/components/offline/sign-out-warning";
 import { useAuth } from "@/components/providers/auth-provider/hooks/use-auth";
 import { ThemeToggleDropdown } from "@/components/theme-toggle-dropdown";
-import { requestPageTips } from "@/components/tips/tips-store";
+import { useHintsAction } from "@/components/tips/hints-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -68,7 +67,6 @@ import { getDesktopShowServers, isDesktopApp } from "@/lib/desktop";
 import { getInitials } from "@/lib/get-initials";
 import { toast } from "@/lib/toast";
 import useProjectStore from "@/store/project";
-import { useUserPreferencesStore } from "@/store/user-preferences";
 
 type MenuSide = "right" | "top" | "bottom";
 
@@ -167,15 +165,8 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
   const feedbackAvailable = useFeedbackAvailable();
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const introsHidden = useUserPreferencesStore(
-    (state) => state.dismissedModuleIntros.length > 0,
-  );
-  const resetModuleIntros = useUserPreferencesStore(
-    (state) => state.resetModuleIntros,
-  );
-  const tipsOff = useUserPreferencesStore((state) => state.tipsOff);
-  const setTipsOff = useUserPreferencesStore((state) => state.setTipsOff);
-  // On phones Help lives in the menu sheet, which would cover the tour.
+  const hints = useHintsAction();
+  // On phones Help lives in the menu sheet, which would cover the hints.
   const sidebar = useOptionalSidebar();
   const { data: workspace } = useActiveWorkspace();
   const { available: aiAvailable } = useAiAvailability();
@@ -219,15 +210,20 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
               <BookA />
               {t("navigation:shell.glossary")}
             </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                sidebar?.setOpenMobile(false);
-                requestPageTips();
-              }}
-            >
-              <Lightbulb />
-              {t("tips:help.show")}
-            </DropdownMenuItem>
+            {hints && (
+              <DropdownMenuItem
+                onClick={() => {
+                  sidebar?.setOpenMobile(false);
+                  hints.onSelect();
+                }}
+              >
+                {hints.icon}
+                {hints.label}
+                <DropdownMenuShortcut>
+                  {shortcuts.view.prefix} {shortcuts.view.hints}
+                </DropdownMenuShortcut>
+              </DropdownMenuItem>
+            )}
             {aiAvailable && workspace?.id && (
               <DropdownMenuItem
                 onClick={() =>
@@ -236,28 +232,6 @@ export function HelpMenu({ trigger, side = "right" }: ShellMenuProps) {
               >
                 <MessageCircleQuestion />
                 {t("ai:people.help.menu")}
-              </DropdownMenuItem>
-            )}
-            {tipsOff && (
-              <DropdownMenuItem
-                onClick={() => {
-                  setTipsOff(false);
-                  toast.success(t("tips:help.turnedOn"));
-                }}
-              >
-                <Lightbulb />
-                {t("tips:help.turnOn")}
-              </DropdownMenuItem>
-            )}
-            {introsHidden && (
-              <DropdownMenuItem
-                onClick={() => {
-                  resetModuleIntros();
-                  toast.success(t("navigation:shell.moduleIntrosShown"));
-                }}
-              >
-                <Lightbulb />
-                {t("navigation:shell.showModuleIntros")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem

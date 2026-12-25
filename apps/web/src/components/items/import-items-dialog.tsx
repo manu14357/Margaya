@@ -161,7 +161,7 @@ export function ImportItemsDialog({
             >
               <p className="font-medium">
                 {checked
-                  ? t("items:import.checked", { total: report.total })
+                  ? t("items:import.checked", { count: report.total })
                   : t("items:import.notWritten")}
               </p>
               <p className="text-muted-foreground text-xs">

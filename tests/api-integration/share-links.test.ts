@@ -486,6 +486,23 @@ describe("the order page", () => {
     );
   });
 
+  it("asks for no confirmation once everything has arrived", async () => {
+    const s = await released();
+    await db
+      .update(purchaseOrderTable)
+      .set({ status: "received" })
+      .where(eq(purchaseOrderTable.id, s.order.id));
+    const page = await open(s, s.token, ORDER);
+    expect(page.json).toMatchObject({ canConfirm: false });
+    const late = await send(
+      s,
+      s.token,
+      { name: "Sam", revision: page.json.revision },
+      `${ORDER}/confirm`,
+    );
+    expect(late.status, late.text).toBe(409);
+  });
+
   it("is gone once the order is cancelled, for reading and confirming", async () => {
     const s = await released();
     await db

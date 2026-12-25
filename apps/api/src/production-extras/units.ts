@@ -23,12 +23,15 @@ import { postLocked } from "../inventory-document/post";
 import { publishProductionChange } from "../production/platform";
 import { WORK_ORDER_RECORD_TYPE } from "../production/types";
 import { remember } from "../production-floor/notes";
+import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingContext } from "../utils/posting";
+import { workspaceToday } from "../utils/timezone";
 import {
   lockOperation,
   lockWorkOrder,
   type WorkOrderRow,
 } from "../work-order/service";
+import { backflushUsed } from "../work-order-material/output";
 
 // Part scrap (components spoiled at an operation, so the order needs
 // more of them) and turning a finished unit into another item.
@@ -97,6 +100,9 @@ export async function scrapParts(
     .for("update");
   if (!material)
     throw new HTTPException(404, { message: "Material not found" });
+  const items = await loadStockItems(tx, input.workspaceId, [material.itemId]);
+  const item = items.get(material.itemId);
+  if (item) assertQuantityFitsItem(input.quantity, item);
   let reason: string | null = null;
   if (input.reasonId) {
     const [found] = await tx
@@ -132,15 +138,18 @@ export async function scrapParts(
       requiredQuantity: addDecimal(material.requiredQuantity, input.quantity),
     })
     .where(eq(workOrderMaterialTable.id, material.id));
-  const [item] = await tx
-    .select({ number: itemTable.number })
-    .from(itemTable)
-    .where(eq(itemTable.id, material.itemId));
   await remember(context, order, input.userId, "parts_scrapped", {
     operation: operation.name,
     item: item?.number ?? null,
     quantity: roundDecimal(input.quantity),
     reason: reason ?? note,
+  });
+  // Parts that are taken automatically are gone from the shelf now, not
+  // with a receipt that may never come.
+  await backflushUsed(context, {
+    order,
+    userId: input.userId,
+    postingDate: await workspaceToday(input.workspaceId, tx),
   });
   changed(context, order, operation.id);
   return row;

@@ -9,15 +9,35 @@ Roles decide what each member may do. You manage them under **Settings** > **Wor
 
 Open a role under **Workspace roles**, or select **New role** for an empty one. The permissions are grouped by area: **Work**, **Make**, **Stock**, **Buy**, **Sell**, **Quality**, **Maintenance**, **People** and **Admin**. Each permission has a line that says what it allows, and each group says how many of its permissions are on.
 
+<Screenshot src="settings/roles" alt="The Roles page with the roles of the workspace and the permissions of one role in groups" caption="The Roles page" />
+
 - Type in **Search permissions** to find one by its name, its description, the resource it belongs to or its code, such as `task:delete`.
 - **All in this group** turns every permission of a group on or off at once.
 - Permissions of [apps](/core/manufacturing/apps) that are off are hidden. Tick **Show all apps** to set them anyway, for example before you turn an app on.
 
 Select **Create role** or **Save changes**. Members keep their role across edits, and everyone sees the change straight away, without reloading.
 
+### Read projects, tasks and labels
+
+The three **Read** permissions under **Work** decide what a role can open at all. A new role starts with them on.
+
+- Without **Projects: Read**, projects aren't listed, found or opened, and **Projects** leaves the sidebar. Tasks and records the role may read still say which project they are in.
+- Without **Tasks: Read**, projects still open, with their pages and other sections, but the board, the task lists and the tasks themselves don't. **Your work** leaves the sidebar.
+- Without **Labels: Read**, the workspace's labels can't be listed. Tasks still show the labels they carry.
+
+Records of the apps, such as a work order or an NCR, keep their own permissions. In a restricted project a person needs the permission in both their workspace role and their project role.
+
+A page the role can't read says that it isn't open to the person, and a record that links to a task leaves the task's name out. The built-in roles and every role template have all three permissions.
+
+<Warning>
+In earlier versions every member could read projects, tasks and labels even with these permissions off. They now count. Before you update, check the custom roles that have one of them off, and turn it on where people need it.
+</Warning>
+
 ## Start from a role template
 
 **From template** offers roles that fit common jobs in a plant. Picking one opens a new custom role with its permissions already ticked. Change the name and the permissions as you like, then select **Create role**. The template itself never changes, and editing the role later doesn't touch other roles.
+
+<Screenshot src="setup/roles-templates" alt="Settings, Roles with the From template menu open: Planner, Operator, Warehouse, Buyer, Sales, Technician, Quality inspector, Finance and Plant manager, each with a line about what it does" caption="Pick the template that fits the job" />
 
 | Template | For |
 | --- | --- |
@@ -35,12 +55,14 @@ Select **Create role** or **Save changes**. Members keep their role across edits
 
 **Permission matrix** shows every role side by side: one row per permission, with its **Area** and **Resource**, and **Yes** or **No** under each role. It is read-only; change a role above it. **Download CSV** saves the matrix as a spreadsheet file, for example for an access review.
 
+<Screenshot src="settings/role-matrix" alt="The permission matrix with a row per permission and Yes or No for each role" caption="Every role side by side" />
+
 ## Permissions added for manufacturing
 
 | Permission | What it allows | Built-in roles that have it |
 | --- | --- | --- |
 | **Edit price lists** (`sales_price:update`) | Change price lists and their prices, and an item's default sale price. See [Price lists](/core/manufacturing/customers#price-lists) | Owner and Admin |
-| **Supervise work orders** (`work_order:supervise`) | Finish a work instruction while required steps are still open, giving a reason that is kept. See [Finish with steps open](/core/manufacturing/work-instructions#finish-with-steps-open) | Owner and Admin |
+| **Supervise work orders** (`work_order:supervise`) | Finish a work instruction while required steps are still open, giving a reason that is kept. See [Finish with steps open](/core/manufacturing/work-instructions#finish-with-steps-open). Add work of the past days that nobody reported, and correct other people's time on an operation. See [Enter earlier work](/core/manufacturing/production-floor#enter-earlier-work) | Owner and Admin |
 | **View machines** (`machine_signal:read`) | See what each machine does now and what it did. It is also an [API key](/core/functional/account-security#api-keys) area. See [Machines](/core/manufacturing/maintenance#machines) | Owner, Admin, Member and Viewer |
 
 ## The Who can do what report
@@ -53,6 +75,8 @@ On the **Roles** page, scroll to **Who can do what**. Workspace owners and admin
 
 1. Find the permission in the list, or search for it by name, such as "Delete tasks", or by its code, such as `task:delete`.
 2. Click it.
+
+<Screenshot src="settings/who-can" alt="The Who can do what report for Delete tasks with the roles that grant it and the members who have it" caption="Who can delete tasks" />
 
 The report shows:
 
@@ -80,3 +104,24 @@ The report is read-only. To change who can do something, edit the role above it,
 ## API
 
 `GET /api/workspace/{workspaceId}/roles/who-can?permission=task:delete`. See the [API reference](/api-reference/endpoints/workspaces/getWhoCanReport).
+
+## Common questions
+
+<AccordionGroup>
+<Accordion title="Someone can't do their work">
+
+Look up the permission in the **Who can do what** report. If the person is not in the list, change their role under **Members**, or add the permission to their role.
+
+</Accordion>
+<Accordion title="I gave a permission, but the button is still missing">
+
+The app may be off, or the project may be [restricted](/core/functional/restricted-projects) with a narrower role for that person.
+
+</Accordion>
+</AccordionGroup>
+
+## Next
+
+- [Groups](/core/functional/workspace-groups)
+- [Guests](/core/functional/guest-access)
+- [Restricted projects](/core/functional/restricted-projects)

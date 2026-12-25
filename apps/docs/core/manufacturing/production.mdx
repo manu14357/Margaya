@@ -23,7 +23,7 @@ Production works on its own, and does more with other modules on:
 | [Costing](/core/manufacturing/costing) | Hourly rates, so time on an order gets a cost |
 | [Quality](/core/manufacturing/quality) | Quality issues reported from the floor |
 
-<Screenshot src="production/orders" alt="The Work orders tab with four orders for a guide roller, from draft to completed, with their due dates, customers, finished pieces and scrap" caption="The Work orders tab" />
+<Screenshot src="production/orders" alt="The Work orders tab with orders from draft to completed, with their due dates, customers, finished pieces and scrap" caption="The Work orders tab" />
 
 ## First steps
 
@@ -40,6 +40,8 @@ You need **Create work orders** (`work_order:create`) and permission to create t
 2. Choose the **Item**, the **Quantity**, the **Due date** and the **Project**. With more than one site, choose the **Site** too.
 3. Open **More details** for a **Start date**, **Extra for scrap**, a **Priority**, a **Customer**, a **Reference** and **Notes**. The notes show on the floor.
 4. Select **Create work order**.
+
+<Screenshot src="production/new-order" alt="The New work order dialog with the item, the quantity, the dates, the customer and the project" caption="A new work order" />
 
 **Extra for scrap** is how many more pieces to start, because some will fail. Material and operations are planned for the ordered pieces plus the extra ones.
 
@@ -114,13 +116,13 @@ Required steps, inspections and work instructions must be done first. When a req
 
 ### Close
 
-**Close order** ends the order for good. Nothing more can be added: no time, no material and no pieces. Do it when everything is reported and received. Pieces that aren't in stock by then can't be received any more, so Margaya warns you. Any cost that is left on the order is written as its [variance](#costs).
+**Close order** ends the order for good. Nothing more can be added: no time, no material and no pieces. Do it when everything is reported and received. Pieces that aren't in stock by then can't be received any more, so Margaya warns you. It also asks first when less material was issued than the finished pieces used, because no material can be issued after that. Any cost that is left on the order is written as its [variance](#costs).
 
 Only admins and owners can close by default.
 
 ### Cancel
 
-**Cancel order** stops the work and can't be undone. Give a reason. Margaya warns you about material that is still out, pieces that are already in stock, orders that make parts for this one, and costs that will be written off.
+**Cancel order** stops the work and can't be undone. Give a reason. Margaya warns you about material that is still out, pieces that are already in stock, orders that make parts for this one, and costs that will be written off. If somebody is still working on it, Margaya says so and asks first, because cancelling stops their timers.
 
 Return unused material before you cancel. What you don't return counts as used.
 
@@ -132,7 +134,7 @@ On **Operations**, **Stops** lists each time work stood still, with the reason a
 
 <Screenshot src="production/order-page" alt="A work order in progress with its three operations, how many pieces each has finished, and its item, dates, customer and project beside them" caption="A work order" />
 
-**Edit** changes the quantity, the extra for scrap, dates, priority, site, where finished goods go, customer, reference and notes while the order is open. The quantity can't go below what is already finished. The site can't change once stock has moved.
+**Edit** changes the quantity, the extra for scrap, dates, priority, site, where finished goods go, customer, reference and notes while the order is open. The quantity can't go below what is already finished. When you order more pieces, an operation that was finished with fewer opens again. The site can't change once stock has moved.
 
 **Due date is** says whether the due date is **A target** that the plan may pass (the order then shows as late) or **Fixed**, a day it must be done by, such as a delivery promised to a customer. The order's details mark a fixed due date.
 
@@ -199,7 +201,7 @@ Took the wrong quantity or batch? For an hour after you issue material by hand, 
 
 For screws or glue it isn't worth issuing each piece by hand. Turn on **Take from stock by itself** on the line in the item's [make method](/core/manufacturing/item-methods#material-that-is-taken-by-itself), or **Take automatically** on the material of one order.
 
-The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first. By default scrapped pieces count too, because they used material; turn off **Take material for scrapped pieces** in the [settings](#on-the-floor) to take material only for the good pieces received.
+The material leaves stock when finished pieces are received, in the quantity those pieces need. What you already issued by hand is taken off first. By default scrapped pieces count too, because they used material: a piece scrapped at an operation took the material of that operation and of the ones before it, never of later ones. Turn off **Take material for scrapped pieces** in the [settings](#on-the-floor) to take material only for the good pieces received.
 
 <Warning>
 Material tracked by batch or serial number is never taken automatically, because nobody said which number was used. Issue it by hand or with a scan. Margaya warns you on receiving when it is missing.
@@ -307,6 +309,8 @@ The dashboard counts only orders in projects you can see.
 ## Settings
 
 The **Settings** tab needs **workspace:manage_settings**.
+
+<Screenshot src="production/settings" alt="The Production settings with what a new work order starts with and what people can do on the floor" caption="The Settings tab of Production" />
 
 ### New work orders
 

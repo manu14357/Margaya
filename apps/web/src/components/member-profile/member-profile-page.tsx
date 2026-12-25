@@ -8,6 +8,7 @@ import type { ViewTab } from "@/components/common/view-tabs";
 import PageTitle from "@/components/page-title";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import TaskListSurface from "@/components/task-layouts/task-list-surface";
+import { ErrorDisplay } from "@/components/ui/error-display";
 import { useWorkspaceMember } from "@/hooks/queries/workspace-users/use-workspace-member";
 import { useTaskQueryState } from "@/hooks/use-task-query-state";
 import { HttpError } from "@/lib/http-error";
@@ -166,11 +167,17 @@ export default function MemberProfilePage({
         <Layout>
           <Layout.TopBar title={t("team:profile.title")} back={back} />
           <Layout.ContentArea width="wide">
-            <p className="py-16 text-center text-muted-foreground text-sm">
-              {notMember
-                ? t("team:profile.notMember")
-                : t("team:profile.loadError")}
-            </p>
+            {notMember ? (
+              <p className="py-16 text-center text-muted-foreground text-sm">
+                {t("team:profile.notMember")}
+              </p>
+            ) : (
+              <ErrorDisplay
+                error={member.error}
+                title={t("team:profile.loadError")}
+                onRetry={() => void member.refetch()}
+              />
+            )}
           </Layout.ContentArea>
         </Layout>
       </>

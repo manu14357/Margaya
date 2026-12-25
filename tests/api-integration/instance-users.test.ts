@@ -14,6 +14,7 @@ import {
   resetInstanceState,
   signUpWithSession,
 } from "./helpers/instance-admin";
+import { expectRunning, expectStopped, startTimer } from "./helpers/timers";
 import { codeFor, enrol } from "./helpers/two-factor";
 
 // 4.12: instance user management, behind the recent sign-in and recorded in
@@ -138,6 +139,203 @@ describe("account actions", () => {
         {},
       ),
     );
+  });
+
+  it("stops a running timer on a ban, by either endpoint, and on removal", async () => {
+    const { workspace } = await createWorkspaceMember();
+    const other = await signUpWithSession(app, "other@example.com");
+    const gone = await signUpWithSession(app, "gone@example.com");
+    const timers = {
+      admin: await startTimer(workspace.id, admin.user.id),
+      member: await startTimer(workspace.id, member.user.id),
+      other: await startTimer(workspace.id, other.user.id),
+      gone: await startTimer(workspace.id, gone.user.id),
+    };
+
+    await json(
+      await adminRequest(
+        app,
+        "POST",
+        `/users/${member.user.id}/ban`,
+        admin.cookie,
+        {},
+      ),
+    );
+    expect(await expectStopped(timers.member)).toBe(member.user.id);
+
+    for (const [path, userId] of [
+      ["/admin/ban-user", other.user.id],
+      ["/admin/remove-user", gone.user.id],
+    ] as const) {
+      const response = await authPost(
+        app,
+        path,
+        { userId },
+        { cookie: admin.cookie },
+      );
+      expect(response.status, await response.clone().text()).toBe(200);
+    }
+    expect(await expectStopped(timers.other)).toBe(other.user.id);
+    expect(await expectStopped(timers.gone)).toBeNull();
+    await expectRunning(timers.admin);
+  });
+
+  const removeUser = (userId: string, cookie = admin.cookie) =>
+    authPost(app, "/admin/remove-user", { userId }, { cookie });
+
+  const join = (workspaceId: string, userId: string, role: string) =>
+    db.insert(schema.workspaceUserTable).values({
+      workspaceId,
+      userId,
+      role,
+      joinedAt: new Date(),
+    });
+
+  it("refuses to remove the only owner of a workspace, and names it", async () => {
+    const shared = await createWorkspaceMember({ workspaceName: "Plant" });
+    const alone = await createWorkspaceMember({ workspaceName: "Notes" });
+    const leaving = await createWorkspaceMember({ workspaceName: "Old" });
+    // The member takes over all three; someone else stays only in Plant.
+    for (const { workspace, user } of [shared, alone, leaving]) {
+      await db
+        .delete(schema.workspaceUserTable)
+        .where(eq(schema.workspaceUserTable.workspaceId, workspace.id));
+      await join(workspace.id, member.user.id, "owner");
+      if (workspace.id === shared.workspace.id) {
+        await join(workspace.id, user.id, "admin");
+      }
+    }
+    // Waiting for its deletion: it needs no new owner.
+    await db
+      .update(schema.workspaceTable)
+      .set({ deletionScheduledAt: new Date(), deletionDueAt: new Date() })
+      .where(eq(schema.workspaceTable.id, leaving.workspace.id));
+
+    const refused = await removeUser(member.user.id);
+    expect(refused.status).toBe(409);
+    expect(await refused.text()).toContain(
+      'only active owner of \\"Notes\\" and \\"Plant\\"',
+    );
+    const stillThere = await db
+      .select()
+      .from(schema.userTable)
+      .where(eq(schema.userTable.id, member.user.id));
+    expect(stillThere).toHaveLength(1);
+
+    // Someone who is not an admin learns no names.
+    const outsider = await signUpWithSession(app, "outsider@example.com");
+    const probe = await removeUser(member.user.id, outsider.cookie);
+    expect(probe.status).toBe(403);
+    expect(await probe.text()).not.toContain("Plant");
+
+    await join(shared.workspace.id, admin.user.id, "owner");
+    await db
+      .delete(schema.workspaceTable)
+      .where(eq(schema.workspaceTable.id, alone.workspace.id));
+    const removed = await removeUser(member.user.id);
+    expect(removed.status, await removed.clone().text()).toBe(200);
+  });
+
+  it("says which workspaces a ban leaves without an owner", async () => {
+    const plant = await createWorkspaceMember({
+      workspaceName: "Plant",
+      role: "owner",
+    });
+    const other = await createWorkspaceMember({
+      workspaceName: "Other",
+      role: "owner",
+    });
+    await join(plant.workspace.id, member.user.id, "member");
+    await join(other.workspace.id, plant.user.id, "owner");
+    const detail = await json<{
+      workspaces: { name: string; onlyOwner: boolean }[];
+    }>(await adminRequest(app, "GET", `/users/${plant.user.id}`, admin.cookie));
+    expect(
+      detail.workspaces.map(({ name, onlyOwner }) => [name, onlyOwner]),
+    ).toEqual([
+      ["Other", false],
+      ["Plant", true],
+    ]);
+
+    const left = async () => {
+      const rows = await db
+        .select({ metadata: instanceAuditLogTable.metadata })
+        .from(instanceAuditLogTable)
+        .where(eq(instanceAuditLogTable.action, "user.banned"));
+      return rows.map(
+        ({ metadata }) =>
+          (metadata as { withoutOwner?: string[] } | null)?.withoutOwner,
+      );
+    };
+    await json(
+      await adminRequest(
+        app,
+        "POST",
+        `/users/${plant.user.id}/ban`,
+        admin.cookie,
+        {},
+      ),
+    );
+    expect(await left()).toEqual([["Plant"]]);
+
+    const direct = await authPost(
+      app,
+      "/admin/ban-user",
+      { userId: plant.user.id },
+      { cookie: admin.cookie },
+    );
+    expect(direct.status, await direct.clone().text()).toBe(200);
+    expect(await left()).toEqual([["Plant"], ["Plant"]]);
+
+    // Nobody loses an owner here, so nothing is said.
+    await json(
+      await adminRequest(
+        app,
+        "POST",
+        `/users/${member.user.id}/ban`,
+        admin.cookie,
+        {},
+      ),
+    );
+    expect(await left()).toContain(undefined);
+  });
+
+  it("doesn't count a banned co-owner, unless the ban has run out", async () => {
+    const { workspace, user: coOwner } = await createWorkspaceMember({
+      workspaceName: "Plant",
+      role: "owner",
+    });
+    await join(workspace.id, member.user.id, "owner");
+    const onlyOwner = async () => {
+      const { workspaces } = await json<{
+        workspaces: { onlyOwner: boolean }[];
+      }>(
+        await adminRequest(
+          app,
+          "GET",
+          `/users/${member.user.id}`,
+          admin.cookie,
+        ),
+      );
+      return workspaces.map((entry) => entry.onlyOwner);
+    };
+    expect(await onlyOwner()).toEqual([false]);
+
+    const ban = (banExpires: Date | null) =>
+      db
+        .update(schema.userTable)
+        .set({ banned: true, banExpires })
+        .where(eq(schema.userTable.id, coOwner.id));
+    await ban(null);
+    expect(await onlyOwner()).toEqual([true]);
+    const refused = await removeUser(member.user.id);
+    expect(refused.status).toBe(409);
+    expect(await refused.text()).toContain("Plant");
+
+    await ban(new Date(Date.now() - 60_000));
+    expect(await onlyOwner()).toEqual([false]);
+    const removed = await removeUser(member.user.id);
+    expect(removed.status, await removed.clone().text()).toBe(200);
   });
 
   it("bans, signs out and unbans, with audit entries", async () => {

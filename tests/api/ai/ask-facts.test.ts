@@ -71,7 +71,7 @@ describe("Ask facts", () => {
         "- Won't do (cancelled): 1",
       ].join("\n"),
     );
-    expect(text).toContain("- High: 4\n- Low: 8 (5 open)");
+    expect(text).toContain("- High: 4 (4 open)\n- Low: 8 (5 open)");
     expect(text).toContain("- Unassigned: 6 (5 open)\n- (4 more not listed)");
     expect(text).toContain("By module (a task in several modules");
     // Features that are off leave their section out.
@@ -89,7 +89,9 @@ describe("Ask facts", () => {
       ],
     });
     expect(text).toContain("2 projects (Website, API)");
-    expect(text).toContain("By project:\n- Website: 12 (9 open)\n- API: 0");
+    expect(text).toContain(
+      "By project:\n- Website: 12 (9 open)\n- API: 0 (0 open)",
+    );
   });
 
   it("builds an uncited item with the strictest data tier", () => {
@@ -99,7 +101,10 @@ describe("Ask facts", () => {
       projectIds: new Set(["p1", "p2"]),
       restrictedProjectIds: new Set(["p2"]),
       excludedProjectIds: new Set<string>(),
-      can: { readTasks: true, readPages: true },
+      cycleProjectIds: new Set(["p1", "p2"]),
+      moduleProjectIds: new Set(["p1", "p2"]),
+      analyticsProjectIds: new Set(["p1", "p2"]),
+      can: { readTasks: true, readPages: true, readLabels: true },
     } satisfies AiScope;
     const single = factsItem(scope, facts, ["p1"]);
     expect(single.ref).toBeNull();

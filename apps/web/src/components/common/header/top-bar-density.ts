@@ -15,7 +15,8 @@ import {
  *   bell leaves (Inbox is on the rail or the tab bar, with its badge), Ask
  *   and the page's secondary actions move into a "More" menu, and page
  *   actions drop their labels and secondary buttons.
- * - `tight`: also the place's tile, so the page's name stays readable.
+ * - `tight`: also the place's tile and the light bulb (it waits in "More"
+ *   until it is lit), so the page's name stays readable.
  *
  * The width alone picks a starting point; if the bar still overflows (a page
  * with many actions, a long project name, the desktop app's window buttons)
@@ -90,6 +91,22 @@ function spill(element: HTMLElement | null) {
 }
 
 /**
+ * On touch a 24px button answers in a 44px area, 10px past its own edge.
+ * Nobody sees it, so it is no overflow: counting it kept every project and
+ * task page at its tightest on tablets and touch laptops.
+ */
+const TOUCH_REACH = 10;
+/** What is left of it past the 6px of padding a dense bar's actions have. */
+const TOUCH_REACH_PADDED = 4;
+
+function touchReach(reach: number) {
+  return typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)")?.matches
+    ? reach
+    : 0;
+}
+
+/**
  * How far a cluster's children reach past either of its edges, in px. A
  * cluster that packs its children at the end (`justify-content: flex-end`)
  * spills over its start edge, which `scrollWidth` never counts: the actions
@@ -159,10 +176,19 @@ export function clusterOverflow(bar: HTMLElement, cluster: HTMLElement | null) {
   const style = getComputedStyle(bar);
   const box = bar.getBoundingClientRect();
   const rect = cluster.getBoundingClientRect();
+  // On touch the cluster's own padding reaches into the bar's by the same
+  // negative margin (it holds the 44px hit areas): that is not overflow.
+  const own = getComputedStyle(cluster);
+  const outset = (margin: string) =>
+    Math.max(0, -(Number.parseFloat(margin) || 0));
   const overflow =
     style.direction === "rtl"
-      ? box.left + (Number.parseFloat(style.paddingLeft) || 0) - rect.left
-      : rect.right - (box.right - (Number.parseFloat(style.paddingRight) || 0));
+      ? box.left +
+        (Number.parseFloat(style.paddingLeft) || 0) -
+        (rect.left + outset(own.marginLeft))
+      : rect.right -
+        outset(own.marginRight) -
+        (box.right - (Number.parseFloat(style.paddingRight) || 0));
   return Math.max(0, overflow);
 }
 
@@ -192,8 +218,11 @@ export function useMeasuredTopBarDensity() {
     const width = contentWidth(bar);
     const overflow = Math.max(
       spill(bar),
-      spill(place),
-      spill(trailing),
+      spill(place) - touchReach(TOUCH_REACH),
+      spill(trailing) -
+        touchReach(
+          densityRef.current === "full" ? TOUCH_REACH : TOUCH_REACH_PADDED,
+        ),
       childrenSpill(trailing),
       clusterOverflow(bar, trailing),
       // Only a full bar has a denser layout that frees room for the place;

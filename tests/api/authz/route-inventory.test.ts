@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
+// Loading the whole app needs a secret; CI has no .env to read one from.
+vi.stubEnv("AUTH_SECRET", "route-inventory-secret-of-32-characters");
+
 vi.mock("../../../apps/api/src/database", async () => ({
   default: {},
   schema: await import("../../../apps/api/src/database/schema"),
 }));
 
 const { createApp } = await import("../../../apps/api/src/index");
+const { openReadAreas } = await import("../../../apps/api/src/api-key/scope");
 const { WORKSPACE_PERMISSION_GUARD } = await import(
   "../../../apps/api/src/utils/require-workspace-permission"
 );
@@ -227,7 +231,8 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
     "requireBillingManager (owners and admins)",
   ],
 
-  // --- Core work: every role reads tasks; the resolver hides projects -------
+  // --- Core work: the role's Read switches are held by the resolver ---------
+  // (validateWorkspaceAccess, core-read-access.ts), which also hides projects.
   ["GET /api/project", "Filtered with requestHiddenProjectIds"],
   ["GET /api/project/:id", "fromProject; hidden projects answer 404"],
   [
@@ -273,7 +278,6 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
   ["GET /api/time-entry/task/:taskId", "fromTask; no rates in the answer"],
   ["GET /api/column/:projectId", "fromProject; hidden projects answer 404"],
   ["GET /api/estimate/:projectId", "fromProject; hidden projects answer 404"],
-  ["POST /api/estimate/:projectId/totals", "fromProject; a read sent as POST"],
   [
     "GET /api/workflow-rule/:projectId",
     "fromProject; hidden projects answer 404",
@@ -299,14 +303,11 @@ const ALLOWED: readonly (readonly [match: string, why: string])[] = [
     "GET /api/ai/triage/settings/:projectId",
     "fromProject; hidden projects answer 404",
   ],
-  ["GET /api/label/:id", "fromLabel; labels are readable by every role"],
-  [
-    "GET /api/label/task/:taskId",
-    "fromTask; labels are readable by every role",
-  ],
+  ["GET /api/label/:id", "fromLabel; label:read held by the resolver"],
+  ["GET /api/label/task/:taskId", "fromTask; label:read held by the resolver"],
   [
     "GET /api/label/workspace/:workspaceId",
-    "Labels are readable by every role; hidden projects left out",
+    "label:read held by the resolver; hidden projects left out",
   ],
   [
     "PATCH /api/publication/comment/:commentId/visibility",
@@ -549,6 +550,23 @@ describe("route inventory", async () => {
       ([rule]) => !unguarded.some((route) => matches(rule, route)),
     ).map(([rule]) => rule);
     expect(stale).toEqual([]);
+  });
+
+  // A route that checks its own right may ask for another area than the one
+  // named there, and would refuse a key that has it.
+  it("holds a custom key's areas only where the route checks none", () => {
+    const area = (route: string) =>
+      openReadAreas(
+        route.slice(route.indexOf(" ") + 1).replace(/:\w+(\{[^}]*\})?/g, "x1"),
+      );
+    const reads = [...all].filter((route) => route.startsWith("GET "));
+    const twice = reads.filter((route) => guarded.has(route) && area(route));
+    expect(twice).toEqual([]);
+
+    const held = reads.filter(area);
+    expect(held).toContain("GET /api/task/tasks/:projectId");
+    expect(held).toContain("GET /api/label/workspace/:workspaceId");
+    expect(held.length).toBeGreaterThan(20);
   });
 
   it("gives every entry a reason", () => {

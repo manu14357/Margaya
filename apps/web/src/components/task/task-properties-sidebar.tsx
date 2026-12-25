@@ -29,6 +29,7 @@ import useGetProjects from "@/hooks/queries/project/use-get-projects";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import useTaskRecurrence from "@/hooks/queries/task-recurrence/use-task-recurrence";
 import { useTaskAssignees } from "@/hooks/use-task-assignees";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
 import { getColumnIcon } from "@/lib/column";
 import { copyTaskLink } from "@/lib/copy-task-reference";
@@ -37,7 +38,7 @@ import {
   getDueDateStatus,
   isTaskCompleted,
 } from "@/lib/due-date-status";
-import { formatDateShort, formatDateTime } from "@/lib/format";
+import { formatDateTime, formatTaskDate } from "@/lib/format";
 import { getPriorityLabel, getStatusDisplayLabel } from "@/lib/i18n/domain";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
@@ -133,8 +134,11 @@ export default function TaskPropertiesSidebar({
   const { data: githubIntegration } = useGetGithubIntegration(projectId);
   const { data: giteaIntegration } = useGetGiteaIntegration(projectId);
   const { data: workspaceProjects = [] } = useGetProjects({ workspaceId });
+  const { canUpdateTasks } = useWorkspacePermission();
   const canMoveTask =
-    Boolean(task) && workspaceProjects.some((p) => p.id !== task?.projectId);
+    canUpdateTasks() &&
+    Boolean(task) &&
+    workspaceProjects.some((p) => p.id !== task?.projectId);
   const statusColumn = columns.find(
     (column) => column.slug === task?.status || column.id === task?.status,
   );
@@ -348,7 +352,7 @@ export default function TaskPropertiesSidebar({
                   className={cn(!task.startDate && "text-muted-foreground")}
                 >
                   {task.startDate
-                    ? formatDateShort(task.startDate)
+                    ? formatTaskDate(task.startDate)
                     : t("tasks:properties.noDate")}
                 </span>
               </Button>
@@ -374,7 +378,7 @@ export default function TaskPropertiesSidebar({
                 />
                 <span className={cn(!task.dueDate && "text-muted-foreground")}>
                   {task.dueDate
-                    ? formatDateShort(task.dueDate)
+                    ? formatTaskDate(task.dueDate)
                     : t("tasks:properties.noDate")}
                 </span>
               </Button>

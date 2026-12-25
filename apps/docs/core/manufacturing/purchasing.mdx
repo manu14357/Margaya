@@ -24,6 +24,8 @@ The orders and suppliers lists can keep filters as named views and hide columns.
 
 Select **New supplier** on the **Suppliers** tab. Only the name is needed. A name you already use is refused, and a similar one shows a warning. Each supplier gets a number from the `SU-` sequence, such as `SU-00012` (see [Numbering](/core/manufacturing/app-records#numbering)).
 
+<Screenshot src="purchasing/suppliers" alt="The Suppliers tab with each supplier, its stage, its contact, how many items it sells and whether it is approved" caption="Suppliers" />
+
 A supplier's page has these tabs:
 
 - **Overview**: contacts and addresses. The main contact and the main address go on new orders.
@@ -104,6 +106,8 @@ An import never changes the unit of an item that already has prices, and never m
 
 A purchase request is an ordinary task in one project, so people can discuss and approve it like any other work. An admin chooses that project in **Settings** under **Project for requests**, or selects **Create the project** to make one from the Procurement template.
 
+<Screenshot src="purchasing/requests" alt="The Requests tab with what people asked to buy, how much, by when and who asked" caption="Purchase requests" />
+
 1. On the **Requests** tab, select **New request**.
 2. Say **What do you need?** To ask for items from your list, use **Add an item** and enter quantities.
 3. Add **Needed by** and the reason. Pick a **Supplier**, or leave **Let the buyer choose**.
@@ -119,7 +123,7 @@ A request that is waiting for [approval](/core/functional/approvals), was reject
 
 ### Create an order
 
-1. On the **Orders** tab, select **New order**.
+1. On the **Orders** tab, select **New order**, or **New order** in the more menu of a supplier's page.
 2. Choose the **Supplier** and, if you like, **Needed by**, **Ship to** and a **Project**. If you choose a project, only its people see the order.
 3. Select **Create order**, then **Add line** for each thing you buy: an **Item**, or **Something else** with your own description.
 
@@ -204,13 +208,15 @@ In the more menu, **Copy to a new order** starts a new draft with the same lines
 
 On an order with receipts, open the more menu and select **Return to supplier**. It lists each receipt line and how much of it can still go back.
 
+<Screenshot src="purchasing/returns" alt="The Returns tab with a supplier return, its supplier, their return number and its status" caption="Returns to suppliers" />
+
 1. Give a **Reason** for every line, or another one beside a line, type the quantities and select **Start return**.
 2. The return is a draft with its own number, such as `RTS-00001`. **Edit details** takes the supplier's RMA number, the carrier, the tracking number and notes. **Change lines** changes what goes back.
 3. Select **Ship return**. With Inventory on, the goods leave stock with one shipment document, also when they were held for inspection.
 
 A receipt line never gives back more than it received, counting every return that isn't cancelled. Batches and serial numbers come from the receipt. Drop-shipped goods aren't in your stock, so they can't go back this way. When the receipt has a nonconformance (NCR), the return links to it, and to its open corrective action request (SCAR).
 
-**Cancel return** drops a draft; **Reopen** brings it back. To undo a shipped return, void its shipment in Inventory: the stock comes back and the return is a draft again. All returns are listed on the **Returns** tab. A return doesn't change the order's received quantities or any supplier bill.
+**Cancel return** drops a draft; **Reopen** brings it back. To undo a shipped return, void its shipment in Inventory: the stock comes back and the return is a draft again. All returns are listed on the **Returns** tab. A return doesn't change the order's received quantities or any supplier bill. When the supplier credits it, use **Enter credit** on the shipped return: see [Credits from suppliers](#credits-from-suppliers).
 
 - **Set restocking fee** keeps what the supplier charges for taking the goods back, in the order's currency. You can set it before or after shipping. Only people who [see prices](#who-can-see-prices) see it.
 - **Order again** on a shipped return makes a draft purchase order for the same goods, at the prices of the order they came from, to the site they left. A return is ordered again only once; its page links to the new order. It needs **Create purchase orders**.
@@ -223,17 +229,57 @@ A purchase order made with **Ship from supplier** on a [sales order](/core/manuf
 
 The **Bills** tab keeps the supplier's invoices and checks them against what you ordered and what arrived. Margaya doesn't pay bills: it keeps the day you paid.
 
-1. Select **New bill**, pick the **Supplier** and the **Orders** the invoice is for, and enter the **Supplier's invoice number**. The lines fill with what those orders received and no bill counts yet. All orders of one bill share its currency.
+<Screenshot src="purchasing/bills" alt="The Bills tab with bills and credits of several suppliers, their amounts, their status and which are paid" caption="Bills and credits in one list" />
+
+1. Select **New bill**, pick the **Supplier** and the **Orders** the invoice is for, and enter the **Supplier's invoice number**. A supplier's number is taken once: the same one again is refused until the first bill is void. The lines fill with what those orders received and no bill counts yet. The first bill of an order also takes its setup charges and its shipping, as lines you can change or delete. All orders of one bill share its currency.
 2. Change a line's quantity, price, tax code or receipt to match the invoice, or use **Add line** for a charge that isn't on an order, such as freight. **Add from orders** adds what more orders received.
 3. Select **Match**. Each line is checked against its order line and receipts: more billed than received, a price away from the price received, a voided receipt. The problems show under the line, and the bill is **Matched** or shows **Mismatch**.
-4. Someone else selects **Approve**. You can't approve a bill you entered or changed, and an API key can't approve one; matching a bill doesn't count as changing it. A bill that doesn't match needs **Approve anyway** and a reason, which stays on the bill. When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on supplier bills, approving asks for your password.
+4. Someone else selects **Approve**. You can't approve a bill you entered or changed while anyone else in the workspace has **Approve bills**, and an API key can't approve one; matching a bill doesn't count as changing it. A bill that doesn't match needs **Approve anyway** and a reason, which stays on the bill. When the workspace asks for [electronic signatures](/core/manufacturing/electronic-signatures) on supplier bills, approving asks for your password. See [when you are the only one who can approve](#when-you-are-the-only-one-who-can-approve).
 5. Select **Mark paid** and the day it was paid. **Clear paid date** takes it off again.
 
-An approved bill can't be changed. **Void bill** takes it out with a reason; a paid bill needs its paid date cleared first. Attach the supplier's PDF under **Files**; **History** shows who matched, approved, paid or voided the bill.
+An approved bill can't be changed. **Void bill** takes it out with a reason; a paid bill needs its paid date cleared first, and a bill with a credit needs the credit voided first. **Download PDF** prints the bill for your own file. Attach the supplier's PDF under **Files**; **History** shows who matched, approved, paid or voided the bill.
 
 How far a bill may differ before it is a mismatch is set under **Settings** → **Bill matching**: **Price tolerance** and **Quantity tolerance**, in percent. Only admins can change them.
 
 Each line shows the price the goods were **Received at**, kept when the receipt was posted, and the **price variance**: what the received units are billed above or below that price. The price variance of approved bills is also in [Costing](/core/manufacturing/costing#purchase-price-variance).
+
+The filter **Approved, not paid** shows what is still **To pay** per currency, less the credits you haven't used yet. **Export CSV** downloads the bills you filtered, one row per line; a credit's amounts are below zero.
+
+### When you are the only one who can approve
+
+Two people look at every bill. When nobody else in the workspace has **Approve bills**, waiting for a second person would stop the work, so you can approve a bill you entered yourself. The dialog says so before you approve, and the bill's **History** and the [audit log](/core/functional/audit-log) record that you approved it alone. As soon as someone else has the right, they have to approve again.
+
+<Screenshot src="purchasing/approve-alone" alt="The approve dialog of a bill with the note You approve this alone" caption="The dialog says that you approve alone." />
+
+When the workspace asks for an electronic signature on supplier bills, a second person is always needed. Ask an admin to give someone else **Approve bills**, or to turn the signature off.
+
+The same goes for [controlled documents](/core/manufacturing/quality) and [expenses](/core/manufacturing/costing), and for orders, suppliers, stock adjustments, stock counts and change requests that need an approval: the person who asks can approve only when the [approval policy](/core/functional/approval-policies) names nobody else. An API key can never approve its owner's own work.
+
+### Credits from suppliers
+
+A credit is what a supplier takes off after billing you: goods you sent back, goods that never came, or a lower price. It has a number of its own, such as `SCR-00001`, and is listed with the bills, marked **Credit**.
+
+1. Open what the credit is for and select **Enter credit**: an approved bill, or a shipped return. For a discount without either, select **New credit** on the **Bills** tab.
+2. Enter the **Supplier's credit number** and the **Credit date**. Margaya fills in the lines: from a return, the goods that went back at the price they were billed, less the restocking fee; from a bill, what went back, what never came and what was billed above the price received.
+3. Check the lines against the supplier's credit. Each line says what it is for:
+
+| What it is for | What it does |
+| --- | --- |
+| **Goods sent back** | Checked against your shipped returns |
+| **Goods that never came** | No longer counts as billed, so you can be billed again when the goods arrive |
+| **Lower price** | Enter what comes off each unit, not the new price |
+| **Fee the supplier keeps** | Taken off the credit |
+
+<Screenshot src="purchasing/enter-credit" alt="The Enter credit dialog of an approved bill with the supplier's credit number and the credit date" caption="Enter a credit from the bill it is for." />
+
+4. **Match**, then have someone else **Approve** it, the same way as a bill. A credit for more than went back, or for more than the bill, shows **Mismatch**.
+5. When you take it off a payment, or the supplier pays it back, select **Mark used** and the day.
+
+<Screenshot src="purchasing/credit-page" alt="A draft credit for a return, with the goods that went back at the price they were billed and a Match button" caption="Margaya fills in what went back." />
+
+An approved credit comes off what you owe, and its bill shows what is **Left to pay**. It lowers the price variance in Costing. It doesn't move stock: shipping the return already did that. A credit for a bill uses that bill's exchange rate.
+
+<Screenshot src="purchasing/bill-with-credit" alt="An approved bill with its total, the credit taken off below it and what is left to pay" caption="The bill shows what is left to pay." />
 
 **Tie-out** beside the bill list shows, per order line and at the price received, the **Open receipts** (received and not billed) and the **Bills ahead** (billed and not received), with totals per currency. Matched and approved bills count.
 
@@ -252,10 +298,10 @@ With AI on, **Read a document** turns a PDF or a picture into a draft you check 
 
 A file already kept under **Files** on a supplier, purchase order, supplier quote, customer or sales quote has **Read with AI** in its menu: choose what kind of document it is and select **Read**.
 
-1. Select **Read a document** and choose the file: PDF, PNG, JPEG or WebP, up to 20 MB. The first 10 pages and 200 lines are read.
+1. Select **Read a document** and choose the file: PDF, PNG, JPEG or WebP, up to 20 MB. The first 10 pages and 200 lines are read. A long document is read in parts and the window shows which one it is at; you can close it meanwhile and open the document later under **Not finished yet**. What you change on the review page is kept when you refresh the page, and leaving it without making the draft asks first.
 2. The page opens beside what was read. Click or tab into a field and its place on the page is outlined; on a phone the page stays above the fields. A field marked **Check**, **Unclear**, **Couldn't read** or **Not on the page** needs your eyes, and **Printed** shows the text as it was on the page when the value differs.
 3. The supplier or customer, the order and each line's item are matched by Margaya first: by tax number, email, name, order number and part numbers. AI only chooses among the records Margaya found, marked **Suggested**; **Matched** means Margaya found it itself. Change anything that is wrong.
-4. **Totals** adds up the lines again: quantity × unit price, less a discount, plus shipping on a quote and the tax on an invoice. A printed total or line amount that differs is marked, so a misread figure shows before the draft exists.
+4. **Totals** adds up the lines again: quantity × unit price, less a discount, plus shipping on a quote and the tax on an invoice. A printed total or line amount that differs is marked, so a misread figure shows before the draft exists. An invoice that prints its one tax rate only beside the totals gets that rate on every line. A line keeps its tax when exactly one purchase [tax code](/core/manufacturing/sales#tax-codes) has its rate; otherwise a note says that the bill gets no tax for it.
 5. Select the button at the end, such as **Create bill draft**. The draft is made by the same steps as the record's own form, with the same checks and warnings, and the file is kept under its **Files**.
 
 **Undo** on the finished document takes the draft back within 7 days, so you can check it again; after that only the link to the draft is kept. An invoice's bill is voided with the reason you give rather than deleted. A packing slip for a purchase order is kept on the order; you receive the goods on the order as usual.
@@ -270,7 +316,7 @@ The **Dashboard** tab shows **Open orders**, **Late orders**, what is due in 7 d
 
 <Screenshot src="purchasing/dashboard" alt="The Purchasing dashboard with the counts of open and late orders, the late lines and the spend by month and supplier" caption="The Dashboard tab" />
 
-With AI on in Purchasing, the dialog that emails an order to its supplier offers **Draft a message about the late lines** when something is late. The draft names the late lines, what is still to come and when it was due, without prices. **Use this** puts it in the message field; you send it as usual.
+With AI on in Purchasing, the dialog that emails an order to its supplier offers **Draft a message about the late lines** when something is late. The draft names the late lines, what is still to come and when it was due, without prices. **Use this** puts it in the message field; you send it as usual. On a server without email there is **Copy** instead, to send it some other way.
 
 ### Supplier review
 
@@ -278,7 +324,7 @@ With AI on in Purchasing, the dialog that emails an order to its supplier offers
 
 ## What an item costs
 
-Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. Orders in another currency than the company's don't change it. When a receipt is voided or taken back, the average cost is replayed from the item's cost history without it, so a wrong delivery leaves no trace in the cost.
+Receiving an item sets its **Item cost** from the price paid. It is on the item's **Cost** tab, with the order it came from. A price in another currency counts at the [exchange rate](/core/manufacturing/costing#work-orders) of the day the goods arrived; without a rate for that day it doesn't change the cost. When a receipt is voided or taken back, the average cost is replayed from the item's cost history without it, so a wrong delivery leaves no trace in the cost.
 
 With **Set item costs** you can type a cost yourself, and turn on **Keep this cost when the item is bought or made at another cost** so that deliveries leave it alone.
 
@@ -342,6 +388,8 @@ The **Settings** tab needs **workspace:manage_settings**; the same settings are 
 | **Supplier portal** | Lets invited supplier contacts sign in. Off at first. See [Supplier portal](#supplier-portal) |
 | **Custom fields for suppliers** | Extra fields on every supplier |
 
+<Screenshot src="purchasing/settings" alt="The Purchasing settings with the project for requests, the rules for suppliers and the supplier stages" caption="The Settings tab of Purchasing" />
+
 ## Who can see prices
 
 Prices show only to people with **Edit purchase orders** or **View costs**. Everyone else sees **Hidden**, and their PDFs and exports leave prices out. The history, the audit log and webhooks never hold a price. The [webhook](/core/functional/webhooks#events) events of purchase orders (`purchase_order.created`, `purchase_order.status_changed`, `purchase_order.sent`, `purchase_order.confirmed`, `purchase_order.deleted`) and suppliers (`supplier.created`, `supplier.updated`, `supplier.status_changed`, `supplier.deleted`) carry ids, numbers and statuses only.
@@ -359,8 +407,8 @@ Prices show only to people with **Edit purchase orders** or **View costs**. Ever
 | **Close purchase orders** (`purchase_order:close`): close, close short, cancel and reopen | No | No | Yes |
 | **Delete purchase orders** (`purchase_order:delete`): only drafts that were never released | No | No | Yes |
 | **Set item costs** (`item_cost:update`) | No | No | Yes |
-| **View bills** (`supplier_bill:read`), **Enter bills** (`supplier_bill:create`) and **Edit bills** (`supplier_bill:update`): also match bills and set the paid date | No | No | Yes |
-| **Approve bills** (`supplier_bill:approve`) that someone else entered, also over a mismatch, and **Void bills** (`supplier_bill:void`) | No | No | Yes |
+| **View bills** (`supplier_bill:read`), **Enter bills** (`supplier_bill:create`), also credits from suppliers, and **Edit bills** (`supplier_bill:update`): also match bills and set the paid date | No | No | Yes |
+| **Approve bills** (`supplier_bill:approve`) that someone else entered, also over a mismatch ([your own only when nobody else may](#when-you-are-the-only-one-who-can-approve)), and **Void bills** (`supplier_bill:void`) | No | No | Yes |
 
 With Inventory on, receiving and shipping a return also need the right to move stock. Guests have none of these. Change roles under **Settings** → **Workspace** → **Roles**. For quotes, see [Supplier quotes](/core/manufacturing/supplier-quotes#permissions).
 

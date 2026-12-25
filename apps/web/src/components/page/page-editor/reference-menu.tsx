@@ -179,7 +179,7 @@ export const ReferenceMenu = forwardRef<
               }}
             >
               <ReferenceIcon item={item} />
-              <span className="margaya-tiptap-slash-label truncate">
+              <span className="margaya-tiptap-slash-label flex-1 truncate text-left">
                 {item.kind === "create"
                   ? t("pages:editor.references.create", { title: item.title })
                   : item.kind === "member"

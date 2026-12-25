@@ -22,6 +22,11 @@ export function budgetProblemText(t: TFunction, problem: PostingProblem) {
       return blocked
         ? t("costing:budgetProblems.materialBlocked", { project })
         : t("costing:budgetProblems.material", { project });
+    case "budget_not_checked":
+      return t("costing:budgetProblems.notChecked", {
+        project,
+        currency: String(problem.values?.currency ?? ""),
+      });
     default:
       return problem.message;
   }

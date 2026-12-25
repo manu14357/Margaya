@@ -422,6 +422,27 @@ describe("returning a held or rejected lot to the customer", () => {
     });
   });
 
+  it("scraps no more than the line is about, and only whole pieces", async () => {
+    const s = await scene();
+    const itemId = await s.item("CA-9", "batch");
+    const issue = await s.lotNcr(await s.batch(itemId, "B-9"), [4]);
+    const line = `/quality/issue/${issue.id}/lines/${issue.lineItems[0].id}`;
+    const half = await s.request(s.member, "POST", `${line}/split`, {
+      quantity: 0.5,
+    });
+    expect([half.status, half.text]).toEqual([
+      400,
+      expect.stringContaining("at most 0 decimal places"),
+    ]);
+    await s.decide(issue, "scrap");
+    const more = await s.carryOut(s.owner, issue, { quantity: "5" });
+    expect([more.status, more.text]).toEqual([
+      409,
+      "This line is about 4. Carry out no more than that, or correct its quantity first.",
+    ]);
+    expect(await s.onHand(itemId)).toBe(10);
+  });
+
   it("lets go of the lot when everything the line decided about left", async () => {
     const s = await scene();
     const itemId = await s.item("CA-3", "batch");

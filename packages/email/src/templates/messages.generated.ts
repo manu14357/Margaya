@@ -382,16 +382,16 @@ const messages = {
 			"body_other": "Bildirişlər dayandırılmışkən {{count}} bildiriş gəldi."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir: {{title}} ({{number}}).",
-			"cta": "Sorğuya baxın və qiymətlərinizi göndərin",
-			"due": "Xahiş edirik, {{date}} tarixinədək cavab verəsiniz.",
-			"expires": "Keçid {{date}} tarixinədək işləyir. O, yalnız Sizin üçün nəzərdə tutulub: keçidi əldə edən hər kəs şirkətinizin adından cavab verə bilər.",
-			"footer": "Bu məktubu {{company}} şirkətində təchizatçının əlaqə şəxsi kimi qeyd olunduğunuz üçün alırsınız. Bu düzgün deyilsə, məktubu nəzərə almaya bilərsiniz.",
-			"greeting": "Hörmətli {{name}},",
-			"howTo": "Keçid qiymətlərinizi daxil edə və ya təklif verə bilmədiyinizi bildirə biləcəyiniz səhifəni açır. Hesab yaratmağınıza ehtiyac yoxdur.",
-			"notesLabel": "Alıcının qeydi",
+			"subject": "{{company}}: {{number}} nömrəli qiymət sorğusu",
 			"preview": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir",
-			"subject": "{{company}}: {{number}} nömrəli qiymət sorğusu"
+			"greeting": "Hörmətli {{name}},",
+			"body": "{{company}} şirkəti Sizdən qiymət təklifi gözləyir: {{title}} ({{number}}).",
+			"due": "Xahiş edirik, {{date}} tarixinədək cavab verəsiniz.",
+			"notesLabel": "Alıcının qeydi",
+			"cta": "Sorğuya baxın və qiymətlərinizi göndərin",
+			"howTo": "Keçid qiymətlərinizi daxil edə və ya təklif verə bilmədiyinizi bildirə biləcəyiniz səhifəni açır. Hesab yaratmağınıza ehtiyac yoxdur.",
+			"expires": "Keçid {{date}} tarixinədək işləyir. O, yalnız Sizin üçün nəzərdə tutulub: keçidi əldə edən hər kəs şirkətinizin adından cavab verə bilər.",
+			"footer": "Bu məktubu {{company}} şirkətində təchizatçının əlaqə şəxsi kimi qeyd olunduğunuz üçün alırsınız. Bu düzgün deyilsə, məktubu nəzərə almaya bilərsiniz."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} sizi təchizatçı portalına dəvət edir",
@@ -586,16 +586,16 @@ const messages = {
 			"body_other": "{{count}} Benachrichtigungen sind während der Pause eingegangen."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} bittet Sie um ein Angebot: {{title}} ({{number}}).",
-			"cta": "Anfrage ansehen und Preise senden",
-			"due": "Bitte antworten Sie bis zum {{date}}.",
-			"expires": "Der Link ist bis zum {{date}} gültig. Er ist nur für Sie bestimmt: Wer ihn hat, kann im Namen Ihres Unternehmens antworten.",
-			"footer": "Sie erhalten diese E-Mail, weil {{company}} Sie als Ansprechperson eines Lieferanten führt. Falls das nicht zutrifft, können Sie diese E-Mail ignorieren.",
-			"greeting": "Guten Tag {{name}},",
-			"howTo": "Der Link öffnet eine Seite, auf der Sie Ihre Preise eintragen oder mitteilen können, dass Sie kein Angebot abgeben. Sie benötigen kein Konto.",
-			"notesLabel": "Hinweis vom Einkauf",
+			"subject": "Angebotsanfrage {{number}} von {{company}}",
 			"preview": "{{company}} bittet Sie um ein Angebot",
-			"subject": "Angebotsanfrage {{number}} von {{company}}"
+			"greeting": "Guten Tag {{name}},",
+			"body": "{{company}} bittet Sie um ein Angebot: {{title}} ({{number}}).",
+			"due": "Bitte antworten Sie bis zum {{date}}.",
+			"notesLabel": "Hinweis vom Einkauf",
+			"cta": "Anfrage ansehen und Preise senden",
+			"howTo": "Der Link öffnet eine Seite, auf der Sie Ihre Preise eintragen oder mitteilen können, dass Sie kein Angebot abgeben. Sie benötigen kein Konto.",
+			"expires": "Der Link ist bis zum {{date}} gültig. Er ist nur für Sie bestimmt: Wer ihn hat, kann im Namen Ihres Unternehmens antworten.",
+			"footer": "Sie erhalten diese E-Mail, weil {{company}} Sie als Ansprechperson eines Lieferanten führt. Falls das nicht zutrifft, können Sie diese E-Mail ignorieren."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} lädt Sie zum Lieferantenportal ein",
@@ -790,16 +790,16 @@ const messages = {
 			"body_other": "{{count}} ειδοποιήσεις έφτασαν όσο οι ειδοποιήσεις ήταν σε παύση."
 		},
 		"supplierQuoteRequest": {
-			"body": "Η εταιρεία {{company}} σας ζητά προσφορά: {{title}} ({{number}}).",
-			"cta": "Δείτε το αίτημα και στείλτε τις τιμές σας",
-			"due": "Παρακαλούμε απαντήστε έως {{date}}.",
-			"expires": "Ο σύνδεσμος ισχύει έως {{date}}. Προορίζεται μόνο για εσάς: όποιος τον έχει μπορεί να απαντήσει εκ μέρους της εταιρείας σας.",
-			"footer": "Λαμβάνετε αυτό το email επειδή είστε καταχωρισμένοι ως επαφή προμηθευτή στην εταιρεία {{company}}. Αν αυτό δεν ισχύει, μπορείτε να το αγνοήσετε.",
-			"greeting": "Αγαπητέ/ή {{name}},",
-			"howTo": "Ο σύνδεσμος ανοίγει μια σελίδα όπου μπορείτε να συμπληρώσετε τις τιμές σας ή να δηλώσετε ότι δεν μπορείτε να δώσετε προσφορά. Δεν χρειάζεστε λογαριασμό.",
-			"notesLabel": "Σημείωση του αγοραστή",
+			"subject": "Αίτημα προσφοράς {{number}} από {{company}}",
 			"preview": "Η εταιρεία {{company}} σας ζητά προσφορά",
-			"subject": "Αίτημα προσφοράς {{number}} από {{company}}"
+			"greeting": "Αγαπητέ/ή {{name}},",
+			"body": "Η εταιρεία {{company}} σας ζητά προσφορά: {{title}} ({{number}}).",
+			"due": "Παρακαλούμε απαντήστε έως {{date}}.",
+			"notesLabel": "Σημείωση του αγοραστή",
+			"cta": "Δείτε το αίτημα και στείλτε τις τιμές σας",
+			"howTo": "Ο σύνδεσμος ανοίγει μια σελίδα όπου μπορείτε να συμπληρώσετε τις τιμές σας ή να δηλώσετε ότι δεν μπορείτε να δώσετε προσφορά. Δεν χρειάζεστε λογαριασμό.",
+			"expires": "Ο σύνδεσμος ισχύει έως {{date}}. Προορίζεται μόνο για εσάς: όποιος τον έχει μπορεί να απαντήσει εκ μέρους της εταιρείας σας.",
+			"footer": "Λαμβάνετε αυτό το email επειδή είστε καταχωρισμένοι ως επαφή προμηθευτή στην εταιρεία {{company}}. Αν αυτό δεν ισχύει, μπορείτε να το αγνοήσετε."
 		},
 		"supplierPortalInvite": {
 			"subject": "Η εταιρεία {{company}} σας προσκαλεί στην πύλη προμηθευτών της",
@@ -1004,16 +1004,16 @@ const messages = {
 			"body_other": "{{count}} notificaciones llegaron durante la pausa."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} le solicita una oferta: {{title}} ({{number}}).",
-			"cta": "Ver la solicitud y enviar sus precios",
-			"due": "Le rogamos que responda antes del {{date}}.",
-			"expires": "El enlace funciona hasta el {{date}}. Es solo para usted: cualquiera que lo tenga puede responder en nombre de su empresa.",
-			"footer": "Recibe este correo porque figura como contacto de proveedor de {{company}}. Si no es correcto, puede ignorarlo.",
-			"greeting": "Hola, {{name}}:",
-			"howTo": "El enlace abre una página donde puede indicar sus precios o comunicar que no puede presentar oferta. No necesita una cuenta.",
-			"notesLabel": "Nota del comprador",
+			"subject": "Solicitud de oferta {{number}} de {{company}}",
 			"preview": "{{company}} le solicita una oferta",
-			"subject": "Solicitud de oferta {{number}} de {{company}}"
+			"greeting": "Hola, {{name}}:",
+			"body": "{{company}} le solicita una oferta: {{title}} ({{number}}).",
+			"due": "Le rogamos que responda antes del {{date}}.",
+			"notesLabel": "Nota del comprador",
+			"cta": "Ver la solicitud y enviar sus precios",
+			"howTo": "El enlace abre una página donde puede indicar sus precios o comunicar que no puede presentar oferta. No necesita una cuenta.",
+			"expires": "El enlace funciona hasta el {{date}}. Es solo para usted: cualquiera que lo tenga puede responder en nombre de su empresa.",
+			"footer": "Recibe este correo porque figura como contacto de proveedor de {{company}}. Si no es correcto, puede ignorarlo."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} le invita a su portal de proveedores",
@@ -1218,16 +1218,16 @@ const messages = {
 			"body_other": "{{count}} notifications sont arrivées pendant la pause."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} vous demande un devis : {{title}} ({{number}}).",
-			"cta": "Voir la demande et envoyer vos prix",
-			"due": "Merci de répondre avant le {{date}}.",
-			"expires": "Le lien est valable jusqu'au {{date}}. Il vous est strictement réservé : toute personne qui le possède peut répondre au nom de votre entreprise.",
-			"footer": "Vous recevez cet e-mail parce que vous êtes enregistré comme contact fournisseur chez {{company}}. S'il s'agit d'une erreur, vous pouvez l'ignorer.",
-			"greeting": "Bonjour {{name}},",
-			"howTo": "Le lien ouvre une page où vous pouvez saisir vos prix ou indiquer que vous ne pouvez pas faire d'offre. Aucun compte n'est nécessaire.",
-			"notesLabel": "Note de l'acheteur",
+			"subject": "Demande de devis {{number}} de {{company}}",
 			"preview": "{{company}} vous demande un devis",
-			"subject": "Demande de devis {{number}} de {{company}}"
+			"greeting": "Bonjour {{name}},",
+			"body": "{{company}} vous demande un devis : {{title}} ({{number}}).",
+			"due": "Merci de répondre avant le {{date}}.",
+			"notesLabel": "Note de l'acheteur",
+			"cta": "Voir la demande et envoyer vos prix",
+			"howTo": "Le lien ouvre une page où vous pouvez saisir vos prix ou indiquer que vous ne pouvez pas faire d'offre. Aucun compte n'est nécessaire.",
+			"expires": "Le lien est valable jusqu'au {{date}}. Il vous est strictement réservé : toute personne qui le possède peut répondre au nom de votre entreprise.",
+			"footer": "Vous recevez cet e-mail parce que vous êtes enregistré comme contact fournisseur chez {{company}}. S'il s'agit d'une erreur, vous pouvez l'ignorer."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} vous invite sur son portail fournisseurs",
@@ -1422,16 +1422,16 @@ const messages = {
 			"body_other": "सूचनाएँ रुकी रहने के दौरान {{count}} सूचनाएँ आईं।"
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} आपसे कोटेशन का अनुरोध करती है: {{title}} ({{number}})।",
-			"cta": "अनुरोध देखें और अपनी कीमतें भेजें",
-			"due": "कृपया {{date}} तक उत्तर दें।",
-			"expires": "यह लिंक {{date}} तक काम करेगा। यह केवल आपके लिए है: जिसके पास यह लिंक होगा, वह आपकी कंपनी की ओर से उत्तर दे सकता है।",
-			"footer": "यह ईमेल आपको इसलिए मिला है क्योंकि {{company}} के पास आप सप्लायर संपर्क के रूप में दर्ज हैं। यदि यह सही नहीं है, तो कृपया इस ईमेल को अनदेखा करें।",
-			"greeting": "नमस्ते {{name}},",
-			"howTo": "लिंक से एक पेज खुलेगा जहाँ आप अपनी कीमतें भर सकते हैं, या बता सकते हैं कि आप कोटेशन नहीं दे सकते। आपको किसी खाते की आवश्यकता नहीं है।",
-			"notesLabel": "खरीदार की ओर से नोट",
+			"subject": "{{company}} की ओर से कोटेशन अनुरोध {{number}}",
 			"preview": "{{company}} की ओर से कोटेशन का अनुरोध",
-			"subject": "{{company}} की ओर से कोटेशन अनुरोध {{number}}"
+			"greeting": "नमस्ते {{name}},",
+			"body": "{{company}} आपसे कोटेशन का अनुरोध करती है: {{title}} ({{number}})।",
+			"due": "कृपया {{date}} तक उत्तर दें।",
+			"notesLabel": "खरीदार की ओर से नोट",
+			"cta": "अनुरोध देखें और अपनी कीमतें भेजें",
+			"howTo": "लिंक से एक पेज खुलेगा जहाँ आप अपनी कीमतें भर सकते हैं, या बता सकते हैं कि आप कोटेशन नहीं दे सकते। आपको किसी खाते की आवश्यकता नहीं है।",
+			"expires": "यह लिंक {{date}} तक काम करेगा। यह केवल आपके लिए है: जिसके पास यह लिंक होगा, वह आपकी कंपनी की ओर से उत्तर दे सकता है।",
+			"footer": "यह ईमेल आपको इसलिए मिला है क्योंकि {{company}} के पास आप सप्लायर संपर्क के रूप में दर्ज हैं। यदि यह सही नहीं है, तो कृपया इस ईमेल को अनदेखा करें।"
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} आपको अपने सप्लायर पोर्टल पर आमंत्रित करता है",
@@ -1616,16 +1616,16 @@ const messages = {
 			"body_other": "{{count}} notifikasi masuk selama notifikasi dijeda."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} meminta penawaran harga dari Anda: {{title}} ({{number}}).",
-			"cta": "Lihat permintaan dan kirim harga Anda",
-			"due": "Mohon berikan jawaban paling lambat {{date}}.",
-			"expires": "Tautan ini berlaku hingga {{date}}. Tautan ini khusus untuk Anda: siapa pun yang memilikinya dapat menjawab atas nama perusahaan Anda.",
-			"footer": "Anda menerima email ini karena {{company}} mencantumkan Anda sebagai kontak pemasok. Jika tidak sesuai, Anda dapat mengabaikannya.",
-			"greeting": "Yth. {{name}},",
-			"howTo": "Tautan ini membuka halaman tempat Anda dapat mengisi harga, atau menyatakan bahwa Anda tidak dapat memberikan penawaran. Anda tidak memerlukan akun.",
-			"notesLabel": "Catatan dari pembeli",
+			"subject": "Permintaan penawaran {{number}} dari {{company}}",
 			"preview": "{{company}} meminta penawaran harga dari Anda",
-			"subject": "Permintaan penawaran {{number}} dari {{company}}"
+			"greeting": "Yth. {{name}},",
+			"body": "{{company}} meminta penawaran harga dari Anda: {{title}} ({{number}}).",
+			"due": "Mohon berikan jawaban paling lambat {{date}}.",
+			"notesLabel": "Catatan dari pembeli",
+			"cta": "Lihat permintaan dan kirim harga Anda",
+			"howTo": "Tautan ini membuka halaman tempat Anda dapat mengisi harga, atau menyatakan bahwa Anda tidak dapat memberikan penawaran. Anda tidak memerlukan akun.",
+			"expires": "Tautan ini berlaku hingga {{date}}. Tautan ini khusus untuk Anda: siapa pun yang memilikinya dapat menjawab atas nama perusahaan Anda.",
+			"footer": "Anda menerima email ini karena {{company}} mencantumkan Anda sebagai kontak pemasok. Jika tidak sesuai, Anda dapat mengabaikannya."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} mengundang Anda ke portal pemasoknya",
@@ -1830,16 +1830,16 @@ const messages = {
 			"body_other": "{{count}} notifiche sono arrivate durante la pausa."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} vi chiede un'offerta: {{title}} ({{number}}).",
-			"cta": "Visualizzare la richiesta e inviare i prezzi",
-			"due": "Vi preghiamo di rispondere entro il {{date}}.",
-			"expires": "Il link è valido fino al {{date}}. È destinato solo a voi: chiunque ne sia in possesso può rispondere a nome della vostra azienda.",
-			"footer": "Ricevete questa email perché {{company}} vi ha registrati come contatto di un fornitore. Se non è corretto, potete ignorarla.",
-			"greeting": "Buongiorno {{name}},",
-			"howTo": "Il link apre una pagina in cui potete inserire i vostri prezzi o comunicare che non potete fare un'offerta. Non serve un account.",
-			"notesLabel": "Nota dell'acquirente",
+			"subject": "Richiesta di offerta {{number}} da {{company}}",
 			"preview": "{{company}} vi chiede un'offerta",
-			"subject": "Richiesta di offerta {{number}} da {{company}}"
+			"greeting": "Buongiorno {{name}},",
+			"body": "{{company}} vi chiede un'offerta: {{title}} ({{number}}).",
+			"due": "Vi preghiamo di rispondere entro il {{date}}.",
+			"notesLabel": "Nota dell'acquirente",
+			"cta": "Visualizzare la richiesta e inviare i prezzi",
+			"howTo": "Il link apre una pagina in cui potete inserire i vostri prezzi o comunicare che non potete fare un'offerta. Non serve un account.",
+			"expires": "Il link è valido fino al {{date}}. È destinato solo a voi: chiunque ne sia in possesso può rispondere a nome della vostra azienda.",
+			"footer": "Ricevete questa email perché {{company}} vi ha registrati come contatto di un fornitore. Se non è corretto, potete ignorarla."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} vi invita al suo portale fornitori",
@@ -2024,16 +2024,16 @@ const messages = {
 			"body_other": "一時停止中に {{count}} 件の通知が届きました。"
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} より、お見積りのご依頼です: {{title}}（{{number}}）。",
-			"cta": "依頼内容を確認して価格を回答する",
-			"due": "{{date}} までにご回答くださいますようお願いいたします。",
-			"expires": "このリンクは {{date}} まで有効です。リンクをお持ちの方はどなたでも貴社として回答できるため、ほかの方には共有なさらないようお願いいたします。",
-			"footer": "このメールは、{{company}} に仕入先のご担当者として登録されている方にお送りしています。お心当たりがない場合は、破棄していただいて差し支えありません。",
-			"greeting": "{{name}} 様",
-			"howTo": "リンク先のページで、価格のご入力、または見積辞退のご連絡ができます。アカウントは必要ありません。",
-			"notesLabel": "購買担当者からの連絡事項",
+			"subject": "見積依頼 {{number}}（{{company}}）",
 			"preview": "{{company}} よりお見積りのご依頼",
-			"subject": "見積依頼 {{number}}（{{company}}）"
+			"greeting": "{{name}} 様",
+			"body": "{{company}} より、お見積りのご依頼です: {{title}}（{{number}}）。",
+			"due": "{{date}} までにご回答くださいますようお願いいたします。",
+			"notesLabel": "購買担当者からの連絡事項",
+			"cta": "依頼内容を確認して価格を回答する",
+			"howTo": "リンク先のページで、価格のご入力、または見積辞退のご連絡ができます。アカウントは必要ありません。",
+			"expires": "このリンクは {{date}} まで有効です。リンクをお持ちの方はどなたでも貴社として回答できるため、ほかの方には共有なさらないようお願いいたします。",
+			"footer": "このメールは、{{company}} に仕入先のご担当者として登録されている方にお送りしています。お心当たりがない場合は、破棄していただいて差し支えありません。"
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} から仕入先ポータルへの招待が届いています",
@@ -2218,16 +2218,16 @@ const messages = {
 			"body_other": "일시 중지된 동안 알림 {{count}}개가 도착했습니다."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}}에서 다음 건에 대한 견적을 요청드립니다: {{title}} ({{number}}).",
-			"cta": "요청 내용 확인 및 단가 제출",
-			"due": "{{date}}까지 회신해 주시기 바랍니다.",
-			"expires": "이 링크는 {{date}}까지 유효합니다. 귀사 전용 링크이며, 링크를 가진 사람은 누구나 귀사를 대신해 답변할 수 있으니 유의해 주시기 바랍니다.",
-			"footer": "{{company}}에 공급업체 담당자로 등록되어 있어 이 이메일을 보내 드렸습니다. 잘못 받으신 경우 무시하셔도 됩니다.",
-			"greeting": "{{name}}님, 안녕하십니까.",
-			"howTo": "링크를 여시면 단가를 입력하시거나 견적이 어렵다고 알려 주실 수 있는 페이지가 표시됩니다. 계정은 필요하지 않습니다.",
-			"notesLabel": "구매 담당자의 메모",
+			"subject": "[{{company}}] 견적 요청 {{number}}",
 			"preview": "{{company}}에서 견적을 요청드립니다",
-			"subject": "[{{company}}] 견적 요청 {{number}}"
+			"greeting": "{{name}}님, 안녕하십니까.",
+			"body": "{{company}}에서 다음 건에 대한 견적을 요청드립니다: {{title}} ({{number}}).",
+			"due": "{{date}}까지 회신해 주시기 바랍니다.",
+			"notesLabel": "구매 담당자의 메모",
+			"cta": "요청 내용 확인 및 단가 제출",
+			"howTo": "링크를 여시면 단가를 입력하시거나 견적이 어렵다고 알려 주실 수 있는 페이지가 표시됩니다. 계정은 필요하지 않습니다.",
+			"expires": "이 링크는 {{date}}까지 유효합니다. 귀사 전용 링크이며, 링크를 가진 사람은 누구나 귀사를 대신해 답변할 수 있으니 유의해 주시기 바랍니다.",
+			"footer": "{{company}}에 공급업체 담당자로 등록되어 있어 이 이메일을 보내 드렸습니다. 잘못 받으신 경우 무시하셔도 됩니다."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}}에서 공급업체 포털에 초대합니다",
@@ -2422,16 +2422,16 @@ const messages = {
 			"body_other": "{{count}} известувања пристигнаа додека беа паузирани."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} бара понуда од Вас: {{title}} ({{number}}).",
-			"cta": "Погледнете го барањето и испратете ги цените",
-			"due": "Ве молиме одговорете до {{date}}.",
-			"expires": "Врската важи до {{date}}. Наменета е само за Вас: секој што ја има може да одговори во име на Вашата компанија.",
-			"footer": "Ја добивате оваа порака бидејќи {{company}} Ве има евидентирано како контакт кај добавувач. Ако тоа не е точно, слободно занемарете ја.",
-			"greeting": "Почитувани {{name}},",
-			"howTo": "Врската отвора страница каде што можете да ги внесете Вашите цени или да наведете дека не можете да дадете понуда. Не Ви треба корисничка сметка.",
-			"notesLabel": "Забелешка од купувачот",
+			"subject": "Барање за понуда {{number}} од {{company}}",
 			"preview": "{{company}} бара понуда од Вас",
-			"subject": "Барање за понуда {{number}} од {{company}}"
+			"greeting": "Почитувани {{name}},",
+			"body": "{{company}} бара понуда од Вас: {{title}} ({{number}}).",
+			"due": "Ве молиме одговорете до {{date}}.",
+			"notesLabel": "Забелешка од купувачот",
+			"cta": "Погледнете го барањето и испратете ги цените",
+			"howTo": "Врската отвора страница каде што можете да ги внесете Вашите цени или да наведете дека не можете да дадете понуда. Не Ви треба корисничка сметка.",
+			"expires": "Врската важи до {{date}}. Наменета е само за Вас: секој што ја има може да одговори во име на Вашата компанија.",
+			"footer": "Ја добивате оваа порака бидејќи {{company}} Ве има евидентирано како контакт кај добавувач. Ако тоа не е точно, слободно занемарете ја."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} Ве кани на својот портал за добавувачи",
@@ -2626,16 +2626,16 @@ const messages = {
 			"body_other": "Er kwamen {{count}} meldingen binnen tijdens de pauze."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} vraagt u om een offerte: {{title}} ({{number}}).",
-			"cta": "Aanvraag bekijken en prijzen doorgeven",
-			"due": "Wij ontvangen uw antwoord graag uiterlijk op {{date}}.",
-			"expires": "De link werkt tot en met {{date}}. Hij is alleen voor u bedoeld: iedereen die de link heeft, kan namens uw bedrijf antwoorden.",
-			"footer": "U ontvangt deze e-mail omdat u bij {{company}} als contactpersoon van een leverancier bekend bent. Klopt dat niet, dan kunt u deze e-mail negeren.",
-			"greeting": "Beste {{name}},",
-			"howTo": "De link opent een pagina waarop u uw prijzen kunt invullen of kunt aangeven dat u geen offerte kunt uitbrengen. U hebt geen account nodig.",
-			"notesLabel": "Opmerking van de inkoper",
+			"subject": "Offerteaanvraag {{number}} van {{company}}",
 			"preview": "{{company}} vraagt u om een offerte",
-			"subject": "Offerteaanvraag {{number}} van {{company}}"
+			"greeting": "Beste {{name}},",
+			"body": "{{company}} vraagt u om een offerte: {{title}} ({{number}}).",
+			"due": "Wij ontvangen uw antwoord graag uiterlijk op {{date}}.",
+			"notesLabel": "Opmerking van de inkoper",
+			"cta": "Aanvraag bekijken en prijzen doorgeven",
+			"howTo": "De link opent een pagina waarop u uw prijzen kunt invullen of kunt aangeven dat u geen offerte kunt uitbrengen. U hebt geen account nodig.",
+			"expires": "De link werkt tot en met {{date}}. Hij is alleen voor u bedoeld: iedereen die de link heeft, kan namens uw bedrijf antwoorden.",
+			"footer": "U ontvangt deze e-mail omdat u bij {{company}} als contactpersoon van een leverancier bekend bent. Klopt dat niet, dan kunt u deze e-mail negeren."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} nodigt u uit voor het leveranciersportaal",
@@ -2850,16 +2850,16 @@ const messages = {
 			"body_other": "{{count}} powiadomienia przyszło podczas pauzy."
 		},
 		"supplierQuoteRequest": {
-			"body": "Firma {{company}} prosi Państwa o ofertę: {{title}} ({{number}}).",
-			"cta": "Zobacz zapytanie i wyślij ceny",
-			"due": "Prosimy o odpowiedź do {{date}}.",
-			"expires": "Link działa do {{date}}. Jest przeznaczony wyłącznie dla Państwa: każdy, kto go ma, może odpowiedzieć w imieniu Państwa firmy.",
-			"footer": "Otrzymują Państwo tę wiadomość, ponieważ firma {{company}} zapisała ten adres jako kontakt do dostawcy. Jeśli to pomyłka, prosimy ją zignorować.",
-			"greeting": "Dzień dobry, {{name}},",
-			"howTo": "Link otwiera stronę, na której mogą Państwo wpisać swoje ceny albo poinformować, że nie złożą oferty. Konto nie jest potrzebne.",
-			"notesLabel": "Uwaga od zamawiającego",
+			"subject": "Zapytanie ofertowe {{number}} od firmy {{company}}",
 			"preview": "Firma {{company}} prosi Państwa o ofertę",
-			"subject": "Zapytanie ofertowe {{number}} od firmy {{company}}"
+			"greeting": "Dzień dobry, {{name}},",
+			"body": "Firma {{company}} prosi Państwa o ofertę: {{title}} ({{number}}).",
+			"due": "Prosimy o odpowiedź do {{date}}.",
+			"notesLabel": "Uwaga od zamawiającego",
+			"cta": "Zobacz zapytanie i wyślij ceny",
+			"howTo": "Link otwiera stronę, na której mogą Państwo wpisać swoje ceny albo poinformować, że nie złożą oferty. Konto nie jest potrzebne.",
+			"expires": "Link działa do {{date}}. Jest przeznaczony wyłącznie dla Państwa: każdy, kto go ma, może odpowiedzieć w imieniu Państwa firmy.",
+			"footer": "Otrzymują Państwo tę wiadomość, ponieważ firma {{company}} zapisała ten adres jako kontakt do dostawcy. Jeśli to pomyłka, prosimy ją zignorować."
 		},
 		"supplierPortalInvite": {
 			"subject": "Firma {{company}} zaprasza Państwa do swojego portalu dostawcy",
@@ -3064,16 +3064,16 @@ const messages = {
 			"body_other": "{{count}} notificações chegaram durante a pausa."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} solicita uma cotação à sua empresa: {{title}} ({{number}}).",
-			"cta": "Ver a solicitação e enviar os preços",
-			"due": "Pedimos a gentileza de responder até {{date}}.",
-			"expires": "O link funciona até {{date}}. Ele é destinado somente à sua empresa: qualquer pessoa que o tenha pode responder em nome dela.",
-			"footer": "Este e-mail foi enviado porque {{company}} tem o seu endereço cadastrado como contato de fornecedor. Se isso não estiver correto, desconsidere esta mensagem.",
-			"greeting": "Prezado(a) {{name}},",
-			"howTo": "O link abre uma página em que é possível preencher os preços ou informar que não poderá cotar. Não é necessário ter uma conta.",
-			"notesLabel": "Observação do comprador",
+			"subject": "Solicitação de cotação {{number}} de {{company}}",
 			"preview": "{{company}} solicita uma cotação à sua empresa",
-			"subject": "Solicitação de cotação {{number}} de {{company}}"
+			"greeting": "Prezado(a) {{name}},",
+			"body": "{{company}} solicita uma cotação à sua empresa: {{title}} ({{number}}).",
+			"due": "Pedimos a gentileza de responder até {{date}}.",
+			"notesLabel": "Observação do comprador",
+			"cta": "Ver a solicitação e enviar os preços",
+			"howTo": "O link abre uma página em que é possível preencher os preços ou informar que não poderá cotar. Não é necessário ter uma conta.",
+			"expires": "O link funciona até {{date}}. Ele é destinado somente à sua empresa: qualquer pessoa que o tenha pode responder em nome dela.",
+			"footer": "Este e-mail foi enviado porque {{company}} tem o seu endereço cadastrado como contato de fornecedor. Se isso não estiver correto, desconsidere esta mensagem."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} convida você para o portal do fornecedor",
@@ -3288,16 +3288,16 @@ const messages = {
 			"body_other": "{{count}} уведомления пришло во время паузы."
 		},
 		"supplierQuoteRequest": {
-			"body": "Компания {{company}} просит вас прислать коммерческое предложение: {{title}} ({{number}}).",
-			"cta": "Посмотреть запрос и отправить цены",
-			"due": "Просим ответить до {{date}}.",
-			"expires": "Ссылка действует до {{date}}. Она предназначена только для вас: любой, у кого она есть, может ответить от имени вашей компании.",
-			"footer": "Вы получили это письмо, потому что указаны у компании {{company}} как контактное лицо поставщика. Если это ошибка, просто проигнорируйте его.",
-			"greeting": "Здравствуйте, {{name}}!",
-			"howTo": "По ссылке откроется страница, где можно указать цены или сообщить, что вы не можете сделать предложение. Учётная запись не нужна.",
-			"notesLabel": "Примечание от покупателя",
+			"subject": "Запрос цен {{number}} от компании {{company}}",
 			"preview": "Компания {{company}} просит вас прислать коммерческое предложение",
-			"subject": "Запрос цен {{number}} от компании {{company}}"
+			"greeting": "Здравствуйте, {{name}}!",
+			"body": "Компания {{company}} просит вас прислать коммерческое предложение: {{title}} ({{number}}).",
+			"due": "Просим ответить до {{date}}.",
+			"notesLabel": "Примечание от покупателя",
+			"cta": "Посмотреть запрос и отправить цены",
+			"howTo": "По ссылке откроется страница, где можно указать цены или сообщить, что вы не можете сделать предложение. Учётная запись не нужна.",
+			"expires": "Ссылка действует до {{date}}. Она предназначена только для вас: любой, у кого она есть, может ответить от имени вашей компании.",
+			"footer": "Вы получили это письмо, потому что указаны у компании {{company}} как контактное лицо поставщика. Если это ошибка, просто проигнорируйте его."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} приглашает вас на свой портал поставщика",
@@ -3492,16 +3492,16 @@ const messages = {
 			"body_other": "Bildirimler duraklatılmışken {{count}} bildirim geldi."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} sizden teklif rica ediyor: {{title}} ({{number}}).",
-			"cta": "Talebi görüntüleyin ve fiyatlarınızı gönderin",
-			"due": "Lütfen en geç {{date}} tarihinde yanıtlayın.",
-			"expires": "Bağlantı {{date}} tarihine kadar geçerlidir. Yalnızca size özeldir: bağlantıya sahip olan herkes şirketiniz adına yanıt verebilir.",
-			"footer": "Bu e-postayı, {{company}} kayıtlarında tedarikçi ilgili kişisi olarak yer aldığınız için alıyorsunuz. Bir yanlışlık varsa bu e-postayı dikkate almayabilirsiniz.",
-			"greeting": "Sayın {{name}},",
-			"howTo": "Bağlantı, fiyatlarınızı girebileceğiniz veya teklif veremeyeceğinizi bildirebileceğiniz bir sayfa açar. Bir hesaba ihtiyacınız yoktur.",
-			"notesLabel": "Satın almacının notu",
+			"subject": "Teklif talebi {{number}} – {{company}}",
 			"preview": "{{company}} sizden teklif rica ediyor",
-			"subject": "Teklif talebi {{number}} – {{company}}"
+			"greeting": "Sayın {{name}},",
+			"body": "{{company}} sizden teklif rica ediyor: {{title}} ({{number}}).",
+			"due": "Lütfen en geç {{date}} tarihinde yanıtlayın.",
+			"notesLabel": "Satın almacının notu",
+			"cta": "Talebi görüntüleyin ve fiyatlarınızı gönderin",
+			"howTo": "Bağlantı, fiyatlarınızı girebileceğiniz veya teklif veremeyeceğinizi bildirebileceğiniz bir sayfa açar. Bir hesaba ihtiyacınız yoktur.",
+			"expires": "Bağlantı {{date}} tarihine kadar geçerlidir. Yalnızca size özeldir: bağlantıya sahip olan herkes şirketiniz adına yanıt verebilir.",
+			"footer": "Bu e-postayı, {{company}} kayıtlarında tedarikçi ilgili kişisi olarak yer aldığınız için alıyorsunuz. Bir yanlışlık varsa bu e-postayı dikkate almayabilirsiniz."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} sizi tedarikçi portalına davet ediyor",
@@ -3716,16 +3716,16 @@ const messages = {
 			"body_other": "Під час паузи надійшло {{count}} сповіщення."
 		},
 		"supplierQuoteRequest": {
-			"body": "Компанія {{company}} просить вас надати комерційну пропозицію: {{title}} ({{number}}).",
-			"cta": "Переглянути запит і надіслати ціни",
-			"due": "Будь ласка, надайте відповідь до {{date}}.",
-			"expires": "Посилання діє до {{date}}. Воно призначене лише для вас: кожен, хто його має, може відповісти від імені вашої компанії.",
-			"footer": "Ви отримали цей лист, тому що компанія {{company}} зазначила вас як контактну особу постачальника. Якщо це помилка, просто проігноруйте його.",
-			"greeting": "Доброго дня, {{name}}!",
-			"howTo": "За посиланням відкриється сторінка, де ви зможете вказати свої ціни або повідомити, що не можете надати пропозицію. Обліковий запис не потрібен.",
-			"notesLabel": "Примітка від покупця",
+			"subject": "Запит комерційної пропозиції {{number}} від {{company}}",
 			"preview": "Компанія {{company}} просить вас надати комерційну пропозицію",
-			"subject": "Запит комерційної пропозиції {{number}} від {{company}}"
+			"greeting": "Доброго дня, {{name}}!",
+			"body": "Компанія {{company}} просить вас надати комерційну пропозицію: {{title}} ({{number}}).",
+			"due": "Будь ласка, надайте відповідь до {{date}}.",
+			"notesLabel": "Примітка від покупця",
+			"cta": "Переглянути запит і надіслати ціни",
+			"howTo": "За посиланням відкриється сторінка, де ви зможете вказати свої ціни або повідомити, що не можете надати пропозицію. Обліковий запис не потрібен.",
+			"expires": "Посилання діє до {{date}}. Воно призначене лише для вас: кожен, хто його має, може відповісти від імені вашої компанії.",
+			"footer": "Ви отримали цей лист, тому що компанія {{company}} зазначила вас як контактну особу постачальника. Якщо це помилка, просто проігноруйте його."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} запрошує вас на свій портал постачальників",
@@ -3910,16 +3910,16 @@ const messages = {
 			"body_other": "{{count}} thông báo đã đến trong lúc thông báo bị tạm dừng."
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} kính đề nghị Quý công ty báo giá: {{title}} ({{number}}).",
-			"cta": "Xem yêu cầu và gửi báo giá",
-			"due": "Kính mong Quý công ty phản hồi chậm nhất ngày {{date}}.",
-			"expires": "Liên kết có hiệu lực đến ngày {{date}} và chỉ dành riêng cho Quý công ty: bất kỳ ai có liên kết này đều có thể trả lời thay cho Quý công ty.",
-			"footer": "Quý công ty nhận được email này vì {{company}} đã lưu địa chỉ này làm liên hệ nhà cung cấp. Nếu có nhầm lẫn, xin vui lòng bỏ qua email.",
-			"greeting": "Kính gửi {{name}},",
-			"howTo": "Liên kết sẽ mở một trang để Quý công ty điền giá, hoặc cho biết không thể báo giá. Không cần tạo tài khoản.",
-			"notesLabel": "Ghi chú của bên mua",
+			"subject": "Yêu cầu báo giá {{number}} từ {{company}}",
 			"preview": "{{company}} kính đề nghị Quý công ty báo giá",
-			"subject": "Yêu cầu báo giá {{number}} từ {{company}}"
+			"greeting": "Kính gửi {{name}},",
+			"body": "{{company}} kính đề nghị Quý công ty báo giá: {{title}} ({{number}}).",
+			"due": "Kính mong Quý công ty phản hồi chậm nhất ngày {{date}}.",
+			"notesLabel": "Ghi chú của bên mua",
+			"cta": "Xem yêu cầu và gửi báo giá",
+			"howTo": "Liên kết sẽ mở một trang để Quý công ty điền giá, hoặc cho biết không thể báo giá. Không cần tạo tài khoản.",
+			"expires": "Liên kết có hiệu lực đến ngày {{date}} và chỉ dành riêng cho Quý công ty: bất kỳ ai có liên kết này đều có thể trả lời thay cho Quý công ty.",
+			"footer": "Quý công ty nhận được email này vì {{company}} đã lưu địa chỉ này làm liên hệ nhà cung cấp. Nếu có nhầm lẫn, xin vui lòng bỏ qua email."
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} mời bạn vào cổng nhà cung cấp",
@@ -4104,16 +4104,16 @@ const messages = {
 			"body_other": "暂停期间收到了 {{count}} 条通知。"
 		},
 		"supplierQuoteRequest": {
-			"body": "{{company}} 诚邀贵公司报价：{{title}}（{{number}}）。",
-			"cta": "查看询价单并提交报价",
-			"due": "请在 {{date}} 前回复。",
-			"expires": "此链接在 {{date}} 前有效，仅供您本人使用：任何持有此链接的人都可以代表贵公司答复。",
-			"footer": "您收到此邮件，是因为 {{company}} 将您登记为供应商联系人。如有误，请忽略此邮件。",
-			"greeting": "{{name}}，您好：",
-			"howTo": "打开链接后，您可以在页面上填写价格，或告知无法报价。无需注册账户。",
-			"notesLabel": "采购方备注",
+			"subject": "来自 {{company}} 的询价单 {{number}}",
 			"preview": "{{company}} 诚邀贵公司报价",
-			"subject": "来自 {{company}} 的询价单 {{number}}"
+			"greeting": "{{name}}，您好：",
+			"body": "{{company}} 诚邀贵公司报价：{{title}}（{{number}}）。",
+			"due": "请在 {{date}} 前回复。",
+			"notesLabel": "采购方备注",
+			"cta": "查看询价单并提交报价",
+			"howTo": "打开链接后，您可以在页面上填写价格，或告知无法报价。无需注册账户。",
+			"expires": "此链接在 {{date}} 前有效，仅供您本人使用：任何持有此链接的人都可以代表贵公司答复。",
+			"footer": "您收到此邮件，是因为 {{company}} 将您登记为供应商联系人。如有误，请忽略此邮件。"
 		},
 		"supplierPortalInvite": {
 			"subject": "{{company}} 邀请你使用其供应商门户",
@@ -4180,6 +4180,15 @@ const notificationTexts = {
 					"title": "Time tracking started",
 					"contentWithTask": "Time tracking started on task: {{taskTitle}}",
 					"contentWithoutTask": "Time tracking started on a task"
+				},
+				"time_entry_changed": {
+					"title": "Your time was changed",
+					"content": "Your time on {{taskTitle}} from {{from}} is now {{newFrom}} to {{newTo}}.",
+					"contentRunning": "Your timer on {{taskTitle}} from {{from}} now starts at {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Your time was deleted",
+					"content": "Your time on {{taskTitle}} from {{from}} was deleted."
 				},
 				"task_updated": {
 					"title": "Task updated",
@@ -4407,37 +4416,46 @@ const notificationTexts = {
 					"contentWithTask": "Tapşırıqda vaxtın izlənməsi başladı: {{taskTitle}}",
 					"contentWithoutTask": "Tapşırıqda vaxtın izlənməsi başladı"
 				},
+				"time_entry_changed": {
+					"title": "Vaxtınız dəyişdirildi",
+					"content": "{{taskTitle}} tapşırığındakı vaxtınız dəyişdirildi. Əvvəlki başlanğıc: {{from}}. İndi: {{newFrom}} – {{newTo}}.",
+					"contentRunning": "{{taskTitle}} tapşırığındakı taymeriniz dəyişdirildi. Əvvəlki başlanğıc: {{from}}. Yeni başlanğıc: {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Vaxtınız silindi",
+					"content": "{{taskTitle}} tapşırığındakı vaxtınız silindi. Başlanğıcı: {{from}}."
+				},
 				"task_updated": {
+					"title": "Tapşırıq yeniləndi",
+					"priority": "\"{{taskTitle}}\" tapşırığının prioriteti {{oldValue}} əvəzinə {{newValue}} oldu",
 					"dueDate": "\"{{taskTitle}}\" tapşırığının son tarixi {{newValue}} olaraq dəyişdirildi",
 					"dueDateCleared": "\"{{taskTitle}}\" tapşırığının son tarixi silindi",
-					"priority": "\"{{taskTitle}}\" tapşırığının prioriteti {{oldValue}} əvəzinə {{newValue}} oldu",
-					"title": "Tapşırıq yeniləndi",
 					"title_change": "\"{{oldValue}}\" tapşırığının adı \"{{newValue}}\" olaraq dəyişdirildi"
 				},
 				"intake_accepted": {
+					"title": "Sorğunuz qəbul edildi",
 					"content": "{{taskKey}} \"{{taskTitle}}\" indi lövhədə, {{columnName}} sütunundadır",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" indi backlog-dadır",
-					"title": "Sorğunuz qəbul edildi"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" indi backlog-dadır"
 				},
 				"intake_declined": {
+					"title": "Sorğunuz rədd edildi",
 					"content": "\"{{taskTitle}}\" sorğusu rədd edildi",
-					"contentWithReason": "\"{{taskTitle}}\" sorğusu rədd edildi: {{note}}",
-					"title": "Sorğunuz rədd edildi"
+					"contentWithReason": "\"{{taskTitle}}\" sorğusu rədd edildi: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\" artıq {{duplicateKey}} \"{{duplicateTitle}}\" tərəfindən əhatə olunub",
-					"title": "Sorğunuz təkrardır"
+					"title": "Sorğunuz təkrardır",
+					"content": "\"{{taskTitle}}\" artıq {{duplicateKey}} \"{{duplicateTitle}}\" tərəfindən əhatə olunub"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} sizi burada qeyd etdi: {{pageTitle}}",
-					"title": "{{mentionerName}} sizi qeyd etdi"
+					"title": "{{mentionerName}} sizi qeyd etdi",
+					"content": "{{mentionerName}} sizi burada qeyd etdi: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} başa çatdı",
 					"content_one": "{{count}} bitməmiş tapşırıq {{targetCycleName}} dövrünə köçürüldü",
 					"content_other": "{{count}} bitməmiş tapşırıq {{targetCycleName}} dövrünə köçürüldü",
 					"contentNoNext_one": "{{count}} bitməmiş tapşırıq {{cycleName}} dövründə qaldı: növbəti dövr yoxdur",
-					"contentNoNext_other": "{{count}} bitməmiş tapşırıq {{cycleName}} dövründə qaldı: növbəti dövr yoxdur",
-					"title": "{{cycleName}} başa çatdı"
+					"contentNoNext_other": "{{count}} bitməmiş tapşırıq {{cycleName}} dövründə qaldı: növbəti dövr yoxdur"
 				},
 				"flow_anomaly": {
 					"title": "{{projectName}} layihəsində qeyri-adi iş axını",
@@ -4479,33 +4497,33 @@ const notificationTexts = {
 					"contentChangesRequested": "{{taskTitle}} üzrə dəyişiklik istənildi"
 				},
 				"gauge_due": {
-					"content": "Ondan istifadəyə davam etmək üçün kalibrləməsini qeyd edin.",
-					"title": "Kalibrləmə vaxtı çatıb: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Kalibrləmə vaxtı çatıb: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Ondan istifadəyə davam etmək üçün kalibrləməsini qeyd edin."
 				},
 				"gauge_failed": {
-					"content": "Ölçü alətini təmir edin və ya dəyişdirin, sonra yeni kalibrləməni qeyd edin.",
-					"title": "Kalibrləmə uğursuz oldu: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "Sifarişi təsdiqləyən: {{confirmedBy}}.",
-					"title": "{{orderNumber}} təsdiqləndi"
-				},
-				"purchase_order_late": {
-					"content_one": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib.",
-					"content_other": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib.",
-					"title": "{{orderNumber}} gecikir"
-				},
-				"supplier_quote_declined": {
-					"content": "Bu dəfə qiymət təklifi verməyəcəklər.",
-					"title": "{{supplierName}} {{requestNumber}} sorğusundan imtina etdi"
+					"title": "Kalibrləmə uğursuz oldu: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Ölçü alətini təmir edin və ya dəyişdirin, sonra yeni kalibrləməni qeyd edin."
 				},
 				"supplier_quote_submitted": {
-					"content": "Qiymətlər gəlib. Müqayisə etmək üçün sorğunu açın.",
-					"title": "{{supplierName}} {{requestNumber}} sorğusuna cavab verdi"
+					"title": "{{supplierName}} {{requestNumber}} sorğusuna cavab verdi",
+					"content": "Qiymətlər gəlib. Müqayisə etmək üçün sorğunu açın."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} {{requestNumber}} sorğusundan imtina etdi",
+					"content": "Bu dəfə qiymət təklifi verməyəcəklər."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} təsdiqləndi",
+					"content": "Sifarişi təsdiqləyən: {{confirmedBy}}."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} gecikir",
+					"content_one": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib.",
+					"content_other": "Təchizatçı {{supplierName}}: {{count}} sətir vaxtında gəlməyib."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "Sizə təyin edilib: {{operationName}}, {{orderNumber}}"
+					"title": "Sizə təyin edilib: {{operationName}}, {{orderNumber}}",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "{{supplierNumber}} {{supplierName}} təchizatçısını təsdiqləyin",
@@ -4633,37 +4651,46 @@ const notificationTexts = {
 					"contentWithTask": "Die Zeiterfassung für die Aufgabe \"{{taskTitle}}\" wurde gestartet",
 					"contentWithoutTask": "Die Zeiterfassung für eine Aufgabe wurde gestartet"
 				},
+				"time_entry_changed": {
+					"title": "Deine Zeit wurde geändert",
+					"content": "Deine Zeit für {{taskTitle}} vom {{from}} geht jetzt von {{newFrom}} bis {{newTo}}.",
+					"contentRunning": "Dein Timer für {{taskTitle}} vom {{from}} hat jetzt diesen Beginn: {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Deine Zeit wurde gelöscht",
+					"content": "Deine Zeit für {{taskTitle}} vom {{from}} wurde gelöscht."
+				},
 				"task_updated": {
+					"title": "Aufgabe aktualisiert",
+					"priority": "Priorität von „{{taskTitle}}“ von {{oldValue}} auf {{newValue}} geändert",
 					"dueDate": "Fälligkeitsdatum von „{{taskTitle}}“ auf {{newValue}} geändert",
 					"dueDateCleared": "Fälligkeitsdatum von „{{taskTitle}}“ wurde entfernt",
-					"priority": "Priorität von „{{taskTitle}}“ von {{oldValue}} auf {{newValue}} geändert",
-					"title": "Aufgabe aktualisiert",
 					"title_change": "„{{oldValue}}“ wurde in „{{newValue}}“ umbenannt"
 				},
 				"intake_accepted": {
+					"title": "Deine Anfrage wurde angenommen",
 					"content": "{{taskKey}} „{{taskTitle}}“ ist jetzt auf dem Board in {{columnName}}",
-					"contentBacklog": "{{taskKey}} „{{taskTitle}}“ ist jetzt im Backlog",
-					"title": "Deine Anfrage wurde angenommen"
+					"contentBacklog": "{{taskKey}} „{{taskTitle}}“ ist jetzt im Backlog"
 				},
 				"intake_declined": {
+					"title": "Deine Anfrage wurde abgelehnt",
 					"content": "„{{taskTitle}}“ wurde abgelehnt",
-					"contentWithReason": "„{{taskTitle}}“ wurde abgelehnt: {{note}}",
-					"title": "Deine Anfrage wurde abgelehnt"
+					"contentWithReason": "„{{taskTitle}}“ wurde abgelehnt: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "„{{taskTitle}}“ wird bereits durch {{duplicateKey}} „{{duplicateTitle}}“ abgedeckt",
-					"title": "Deine Anfrage ist ein Duplikat"
+					"title": "Deine Anfrage ist ein Duplikat",
+					"content": "„{{taskTitle}}“ wird bereits durch {{duplicateKey}} „{{duplicateTitle}}“ abgedeckt"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} hat dich erwähnt in: {{pageTitle}}",
-					"title": "{{mentionerName}} hat dich erwähnt"
+					"title": "{{mentionerName}} hat dich erwähnt",
+					"content": "{{mentionerName}} hat dich erwähnt in: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} ist beendet",
 					"content_one": "{{count}} unerledigte Aufgabe nach {{targetCycleName}} verschoben",
 					"content_other": "{{count}} unerledigte Aufgaben nach {{targetCycleName}} verschoben",
 					"contentNoNext_one": "{{count}} unerledigte Aufgabe ist in {{cycleName}} geblieben: Es gibt keinen nächsten Zyklus",
-					"contentNoNext_other": "{{count}} unerledigte Aufgaben sind in {{cycleName}} geblieben: Es gibt keinen nächsten Zyklus",
-					"title": "{{cycleName}} ist beendet"
+					"contentNoNext_other": "{{count}} unerledigte Aufgaben sind in {{cycleName}} geblieben: Es gibt keinen nächsten Zyklus"
 				},
 				"flow_anomaly": {
 					"title": "Ungewöhnlicher Arbeitsfluss in {{projectName}}",
@@ -4705,33 +4732,33 @@ const notificationTexts = {
 					"contentChangesRequested": "Für {{taskTitle}} wurden Änderungen angefordert"
 				},
 				"gauge_due": {
-					"content": "Erfasse die Kalibrierung, um das Prüfmittel weiter zu verwenden.",
-					"title": "Kalibrierung fällig: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Kalibrierung fällig: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Erfasse die Kalibrierung, um das Prüfmittel weiter zu verwenden."
 				},
 				"gauge_failed": {
-					"content": "Repariere oder ersetze das Prüfmittel und erfasse dann eine neue Kalibrierung.",
-					"title": "Kalibrierung nicht bestanden: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} hat die Bestellung bestätigt.",
-					"title": "{{orderNumber}} wurde bestätigt"
-				},
-				"purchase_order_late": {
-					"content_one": "{{count}} Position von {{supplierName}} ist nicht termingerecht eingetroffen.",
-					"content_other": "{{count}} Positionen von {{supplierName}} sind nicht termingerecht eingetroffen.",
-					"title": "{{orderNumber}} ist überfällig"
-				},
-				"supplier_quote_declined": {
-					"content": "Diesmal kommt von dort kein Angebot.",
-					"title": "{{supplierName}} hat für {{requestNumber}} abgesagt"
+					"title": "Kalibrierung nicht bestanden: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Repariere oder ersetze das Prüfmittel und erfasse dann eine neue Kalibrierung."
 				},
 				"supplier_quote_submitted": {
-					"content": "Die Preise sind da. Öffne die Anfrage, um sie zu vergleichen.",
-					"title": "{{supplierName}} hat auf {{requestNumber}} geantwortet"
+					"title": "{{supplierName}} hat auf {{requestNumber}} geantwortet",
+					"content": "Die Preise sind da. Öffne die Anfrage, um sie zu vergleichen."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} hat für {{requestNumber}} abgesagt",
+					"content": "Diesmal kommt von dort kein Angebot."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} wurde bestätigt",
+					"content": "{{confirmedBy}} hat die Bestellung bestätigt."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} ist überfällig",
+					"content_one": "{{count}} Position von {{supplierName}} ist nicht termingerecht eingetroffen.",
+					"content_other": "{{count}} Positionen von {{supplierName}} sind nicht termingerecht eingetroffen."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{operationName}} in {{orderNumber}} ist dir zugewiesen"
+					"title": "{{operationName}} in {{orderNumber}} ist dir zugewiesen",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Lieferant {{supplierNumber}} {{supplierName}} genehmigen",
@@ -4859,37 +4886,46 @@ const notificationTexts = {
 					"contentWithTask": "Η χρονομέτρηση ξεκίνησε για την εργασία: {{taskTitle}}",
 					"contentWithoutTask": "Η χρονομέτρηση ξεκίνησε για μια εργασία"
 				},
+				"time_entry_changed": {
+					"title": "Ο χρόνος σας άλλαξε",
+					"content": "Ο χρόνος σας στην εργασία {{taskTitle}}, με έναρξη {{from}}, είναι τώρα από {{newFrom}} έως {{newTo}}.",
+					"contentRunning": "Το χρονόμετρό σας στην εργασία {{taskTitle}}, με έναρξη {{from}}, μετρά τώρα από {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Ο χρόνος σας διαγράφηκε",
+					"content": "Ο χρόνος σας στην εργασία {{taskTitle}}, με έναρξη {{from}}, διαγράφηκε."
+				},
 				"task_updated": {
+					"title": "Η εργασία ενημερώθηκε",
+					"priority": "Η προτεραιότητα της εργασίας \"{{taskTitle}}\" άλλαξε από {{oldValue}} σε {{newValue}}",
 					"dueDate": "Η ημερομηνία λήξης της εργασίας \"{{taskTitle}}\" άλλαξε σε {{newValue}}",
 					"dueDateCleared": "Η ημερομηνία λήξης της εργασίας \"{{taskTitle}}\" αφαιρέθηκε",
-					"priority": "Η προτεραιότητα της εργασίας \"{{taskTitle}}\" άλλαξε από {{oldValue}} σε {{newValue}}",
-					"title": "Η εργασία ενημερώθηκε",
 					"title_change": "Η εργασία \"{{oldValue}}\" μετονομάστηκε σε \"{{newValue}}\""
 				},
 				"intake_accepted": {
+					"title": "Το αίτημά σας εγκρίθηκε",
 					"content": "{{taskKey}} \"{{taskTitle}}\" βρίσκεται πλέον στον πίνακα, στη στήλη {{columnName}}",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" βρίσκεται πλέον στο backlog",
-					"title": "Το αίτημά σας εγκρίθηκε"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" βρίσκεται πλέον στο backlog"
 				},
 				"intake_declined": {
+					"title": "Το αίτημά σας απορρίφθηκε",
 					"content": "Το αίτημα \"{{taskTitle}}\" απορρίφθηκε",
-					"contentWithReason": "Το αίτημα \"{{taskTitle}}\" απορρίφθηκε: {{note}}",
-					"title": "Το αίτημά σας απορρίφθηκε"
+					"contentWithReason": "Το αίτημα \"{{taskTitle}}\" απορρίφθηκε: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "Το \"{{taskTitle}}\" καλύπτεται ήδη από το {{duplicateKey}} \"{{duplicateTitle}}\"",
-					"title": "Το αίτημά σας είναι διπλότυπο"
+					"title": "Το αίτημά σας είναι διπλότυπο",
+					"content": "Το \"{{taskTitle}}\" καλύπτεται ήδη από το {{duplicateKey}} \"{{duplicateTitle}}\""
 				},
 				"page_mention": {
-					"content": "Ο/Η {{mentionerName}} σας ανέφερε στο: {{pageTitle}}",
-					"title": "Ο/Η {{mentionerName}} σας ανέφερε"
+					"title": "Ο/Η {{mentionerName}} σας ανέφερε",
+					"content": "Ο/Η {{mentionerName}} σας ανέφερε στο: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "Ο κύκλος {{cycleName}} έληξε",
 					"content_one": "{{count}} μη ολοκληρωμένη εργασία μετακινήθηκε στο {{targetCycleName}}",
 					"content_other": "{{count}} μη ολοκληρωμένες εργασίες μετακινήθηκαν στο {{targetCycleName}}",
 					"contentNoNext_one": "{{count}} μη ολοκληρωμένη εργασία παρέμεινε στο {{cycleName}}: δεν υπάρχει επόμενος κύκλος",
-					"contentNoNext_other": "{{count}} μη ολοκληρωμένες εργασίες παρέμειναν στο {{cycleName}}: δεν υπάρχει επόμενος κύκλος",
-					"title": "Ο κύκλος {{cycleName}} έληξε"
+					"contentNoNext_other": "{{count}} μη ολοκληρωμένες εργασίες παρέμειναν στο {{cycleName}}: δεν υπάρχει επόμενος κύκλος"
 				},
 				"flow_anomaly": {
 					"title": "Ασυνήθιστη ροή στο {{projectName}}",
@@ -4931,33 +4967,33 @@ const notificationTexts = {
 					"contentChangesRequested": "Ζητήθηκαν αλλαγές στην εργασία {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Καταγράψτε τη βαθμονόμησή του για να συνεχίσετε να το χρησιμοποιείτε.",
-					"title": "Απαιτείται βαθμονόμηση: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Απαιτείται βαθμονόμηση: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Καταγράψτε τη βαθμονόμησή του για να συνεχίσετε να το χρησιμοποιείτε."
 				},
 				"gauge_failed": {
-					"content": "Επισκευάστε ή αντικαταστήστε το όργανο μέτρησης και μετά καταγράψτε νέα βαθμονόμηση.",
-					"title": "Η βαθμονόμηση απέτυχε: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "Η παραγγελία επιβεβαιώθηκε από {{confirmedBy}}.",
-					"title": "Η {{orderNumber}} επιβεβαιώθηκε"
-				},
-				"purchase_order_late": {
-					"content_one": "{{count}} γραμμή από {{supplierName}} δεν έφτασε στην ημέρα της.",
-					"content_other": "{{count}} γραμμές από {{supplierName}} δεν έφτασαν στην ημέρα τους.",
-					"title": "Η {{orderNumber}} καθυστερεί"
-				},
-				"supplier_quote_declined": {
-					"content": "Δεν θα δώσουν προσφορά αυτήν τη φορά.",
-					"title": "{{supplierName}}: άρνηση για το {{requestNumber}}"
+					"title": "Η βαθμονόμηση απέτυχε: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Επισκευάστε ή αντικαταστήστε το όργανο μέτρησης και μετά καταγράψτε νέα βαθμονόμηση."
 				},
 				"supplier_quote_submitted": {
-					"content": "Οι τιμές έφτασαν. Ανοίξτε το αίτημα για να τις συγκρίνετε.",
-					"title": "{{supplierName}}: απάντηση στο {{requestNumber}}"
+					"title": "{{supplierName}}: απάντηση στο {{requestNumber}}",
+					"content": "Οι τιμές έφτασαν. Ανοίξτε το αίτημα για να τις συγκρίνετε."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}}: άρνηση για το {{requestNumber}}",
+					"content": "Δεν θα δώσουν προσφορά αυτήν τη φορά."
+				},
+				"purchase_order_confirmed": {
+					"title": "Η {{orderNumber}} επιβεβαιώθηκε",
+					"content": "Η παραγγελία επιβεβαιώθηκε από {{confirmedBy}}."
+				},
+				"purchase_order_late": {
+					"title": "Η {{orderNumber}} καθυστερεί",
+					"content_one": "{{count}} γραμμή από {{supplierName}} δεν έφτασε στην ημέρα της.",
+					"content_other": "{{count}} γραμμές από {{supplierName}} δεν έφτασαν στην ημέρα τους."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "Σας ανατέθηκε η φάση {{operationName}} της {{orderNumber}}"
+					"title": "Σας ανατέθηκε η φάση {{operationName}} της {{orderNumber}}",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Εγκρίνετε τον προμηθευτή {{supplierNumber}} {{supplierName}}",
@@ -5085,39 +5121,48 @@ const notificationTexts = {
 					"contentWithTask": "El monitoreo de la tarea se ha activado para: {{taskTitle}}",
 					"contentWithoutTask": "Se ha activado el monitoreo de una tarea"
 				},
+				"time_entry_changed": {
+					"title": "Se ha modificado tu tiempo",
+					"content": "Tu tiempo en {{taskTitle}} del {{from}} va ahora de {{newFrom}} a {{newTo}}.",
+					"contentRunning": "Tu temporizador en {{taskTitle}} del {{from}} tiene ahora este inicio: {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Se ha eliminado tu tiempo",
+					"content": "Se ha eliminado tu tiempo en {{taskTitle}} del {{from}}."
+				},
 				"task_updated": {
+					"title": "Tarea actualizada",
+					"priority": "La prioridad de «{{taskTitle}}» cambió de {{oldValue}} a {{newValue}}",
 					"dueDate": "La fecha de vencimiento de «{{taskTitle}}» cambió a {{newValue}}",
 					"dueDateCleared": "Se quitó la fecha de vencimiento de «{{taskTitle}}»",
-					"priority": "La prioridad de «{{taskTitle}}» cambió de {{oldValue}} a {{newValue}}",
-					"title": "Tarea actualizada",
 					"title_change": "«{{oldValue}}» pasó a llamarse «{{newValue}}»"
 				},
 				"intake_accepted": {
+					"title": "Tu solicitud fue aceptada",
 					"content": "{{taskKey}} «{{taskTitle}}» ya está en el tablero, en {{columnName}}",
-					"contentBacklog": "{{taskKey}} «{{taskTitle}}» ya está en el backlog",
-					"title": "Tu solicitud fue aceptada"
+					"contentBacklog": "{{taskKey}} «{{taskTitle}}» ya está en el backlog"
 				},
 				"intake_declined": {
+					"title": "Tu solicitud fue rechazada",
 					"content": "«{{taskTitle}}» fue rechazada",
-					"contentWithReason": "«{{taskTitle}}» fue rechazada: {{note}}",
-					"title": "Tu solicitud fue rechazada"
+					"contentWithReason": "«{{taskTitle}}» fue rechazada: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "«{{taskTitle}}» ya está cubierta por {{duplicateKey}} «{{duplicateTitle}}»",
-					"title": "Tu solicitud está duplicada"
+					"title": "Tu solicitud está duplicada",
+					"content": "«{{taskTitle}}» ya está cubierta por {{duplicateKey}} «{{duplicateTitle}}»"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} te ha mencionado en: {{pageTitle}}",
-					"title": "{{mentionerName}} te ha mencionado"
+					"title": "{{mentionerName}} te ha mencionado",
+					"content": "{{mentionerName}} te ha mencionado en: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} ha terminado",
 					"content_many": "{{count}} tareas sin terminar se movieron a {{targetCycleName}}",
 					"content_one": "{{count}} tarea sin terminar se movió a {{targetCycleName}}",
 					"content_other": "{{count}} tareas sin terminar se movieron a {{targetCycleName}}",
 					"contentNoNext_many": "{{count}} tareas sin terminar se quedaron en {{cycleName}}: no hay un ciclo siguiente",
 					"contentNoNext_one": "{{count}} tarea sin terminar se quedó en {{cycleName}}: no hay un ciclo siguiente",
-					"contentNoNext_other": "{{count}} tareas sin terminar se quedaron en {{cycleName}}: no hay un ciclo siguiente",
-					"title": "{{cycleName}} ha terminado"
+					"contentNoNext_other": "{{count}} tareas sin terminar se quedaron en {{cycleName}}: no hay un ciclo siguiente"
 				},
 				"flow_anomaly": {
 					"title": "Flujo inusual en {{projectName}}",
@@ -5159,34 +5204,34 @@ const notificationTexts = {
 					"contentChangesRequested": "Se han pedido cambios en {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Registra su calibración para seguir usándolo.",
-					"title": "Calibración pendiente: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Calibración pendiente: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Registra su calibración para seguir usándolo."
 				},
 				"gauge_failed": {
-					"content": "Repara o sustituye el instrumento y registra después una nueva calibración.",
-					"title": "Calibración no superada: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "Pedido confirmado por {{confirmedBy}}.",
-					"title": "Se ha confirmado {{orderNumber}}"
-				},
-				"purchase_order_late": {
-					"content_many": "{{count}} líneas de {{supplierName}} no han llegado en su fecha.",
-					"content_one": "{{count}} línea de {{supplierName}} no ha llegado en su fecha.",
-					"content_other": "{{count}} líneas de {{supplierName}} no han llegado en su fecha.",
-					"title": "{{orderNumber}} va con retraso"
-				},
-				"supplier_quote_declined": {
-					"content": "Esta vez no presentará oferta.",
-					"title": "{{supplierName}} ha rechazado {{requestNumber}}"
+					"title": "Calibración no superada: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Repara o sustituye el instrumento y registra después una nueva calibración."
 				},
 				"supplier_quote_submitted": {
-					"content": "Ya están los precios. Abre la solicitud para compararlos.",
-					"title": "{{supplierName}} ha respondido a {{requestNumber}}"
+					"title": "{{supplierName}} ha respondido a {{requestNumber}}",
+					"content": "Ya están los precios. Abre la solicitud para compararlos."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} ha rechazado {{requestNumber}}",
+					"content": "Esta vez no presentará oferta."
+				},
+				"purchase_order_confirmed": {
+					"title": "Se ha confirmado {{orderNumber}}",
+					"content": "Pedido confirmado por {{confirmedBy}}."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} va con retraso",
+					"content_many": "{{count}} líneas de {{supplierName}} no han llegado en su fecha.",
+					"content_one": "{{count}} línea de {{supplierName}} no ha llegado en su fecha.",
+					"content_other": "{{count}} líneas de {{supplierName}} no han llegado en su fecha."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{operationName}} de {{orderNumber}} es para ti"
+					"title": "{{operationName}} de {{orderNumber}} es para ti",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Aprobar el proveedor {{supplierNumber}} {{supplierName}}",
@@ -5226,13 +5271,13 @@ const notificationTexts = {
 			"reminderLeadTime": {
 				"minutes_one": "{{count}} minuto",
 				"minutes_other": "{{count}} minutos",
+				"minutes_many": "{{count}} minutos",
 				"hours_one": "{{count}} hora",
 				"hours_other": "{{count}} horas",
+				"hours_many": "{{count}} horas",
 				"days_one": "{{count}} día",
 				"days_other": "{{count}} días",
-				"days_many": "{{count}} días",
-				"hours_many": "{{count}} horas",
-				"minutes_many": "{{count}} minutos"
+				"days_many": "{{count}} días"
 			}
 		},
 		"tasks": {
@@ -5317,39 +5362,48 @@ const notificationTexts = {
 					"contentWithTask": "Le suivi du temps a démarré sur la tâche : {{taskTitle}}",
 					"contentWithoutTask": "Le suivi du temps a démarré sur une tâche"
 				},
+				"time_entry_changed": {
+					"title": "Votre temps a été modifié",
+					"content": "Votre temps sur {{taskTitle}} du {{from}} va maintenant de {{newFrom}} à {{newTo}}.",
+					"contentRunning": "Votre chronomètre sur {{taskTitle}} du {{from}} a maintenant ce début : {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Votre temps a été supprimé",
+					"content": "Votre temps sur {{taskTitle}} du {{from}} a été supprimé."
+				},
 				"task_updated": {
+					"title": "Tâche mise à jour",
+					"priority": "La priorité de « {{taskTitle}} » est passée de {{oldValue}} à {{newValue}}",
 					"dueDate": "L'échéance de « {{taskTitle}} » a été changée en {{newValue}}",
 					"dueDateCleared": "L'échéance de « {{taskTitle}} » a été supprimée",
-					"priority": "La priorité de « {{taskTitle}} » est passée de {{oldValue}} à {{newValue}}",
-					"title": "Tâche mise à jour",
 					"title_change": "« {{oldValue}} » a été renommée en « {{newValue}} »"
 				},
 				"intake_accepted": {
+					"title": "Votre demande a été acceptée",
 					"content": "{{taskKey}} « {{taskTitle}} » est maintenant sur le tableau dans {{columnName}}",
-					"contentBacklog": "{{taskKey}} « {{taskTitle}} » est maintenant dans le backlog",
-					"title": "Votre demande a été acceptée"
+					"contentBacklog": "{{taskKey}} « {{taskTitle}} » est maintenant dans le backlog"
 				},
 				"intake_declined": {
+					"title": "Votre demande a été refusée",
 					"content": "« {{taskTitle}} » a été refusée",
-					"contentWithReason": "« {{taskTitle}} » a été refusée : {{note}}",
-					"title": "Votre demande a été refusée"
+					"contentWithReason": "« {{taskTitle}} » a été refusée : {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "« {{taskTitle}} » est déjà couverte par {{duplicateKey}} « {{duplicateTitle}} »",
-					"title": "Votre demande est un doublon"
+					"title": "Votre demande est un doublon",
+					"content": "« {{taskTitle}} » est déjà couverte par {{duplicateKey}} « {{duplicateTitle}} »"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} vous a mentionné dans: {{pageTitle}}",
-					"title": "{{mentionerName}} vous a mentionné"
+					"title": "{{mentionerName}} vous a mentionné",
+					"content": "{{mentionerName}} vous a mentionné dans: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} est terminé",
 					"content_many": "{{count}} tâches non terminées déplacées vers {{targetCycleName}}",
 					"content_one": "{{count}} tâche non terminée déplacée vers {{targetCycleName}}",
 					"content_other": "{{count}} tâches non terminées déplacées vers {{targetCycleName}}",
 					"contentNoNext_many": "{{count}} tâches non terminées sont restées dans {{cycleName}} : il n'y a pas de cycle suivant",
 					"contentNoNext_one": "{{count}} tâche non terminée est restée dans {{cycleName}} : il n'y a pas de cycle suivant",
-					"contentNoNext_other": "{{count}} tâches non terminées sont restées dans {{cycleName}} : il n'y a pas de cycle suivant",
-					"title": "{{cycleName}} est terminé"
+					"contentNoNext_other": "{{count}} tâches non terminées sont restées dans {{cycleName}} : il n'y a pas de cycle suivant"
 				},
 				"flow_anomaly": {
 					"title": "Flux inhabituel dans {{projectName}}",
@@ -5391,34 +5445,34 @@ const notificationTexts = {
 					"contentChangesRequested": "Des modifications ont été demandées sur {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Enregistrez son étalonnage pour continuer à l'utiliser.",
-					"title": "Étalonnage à faire : {{gaugeNumber}} {{gaugeName}}"
+					"title": "Étalonnage à faire : {{gaugeNumber}} {{gaugeName}}",
+					"content": "Enregistrez son étalonnage pour continuer à l'utiliser."
 				},
 				"gauge_failed": {
-					"content": "Réparez ou remplacez l'instrument, puis enregistrez un nouvel étalonnage.",
-					"title": "Étalonnage non conforme : {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} a confirmé la commande.",
-					"title": "La commande {{orderNumber}} a été confirmée"
-				},
-				"purchase_order_late": {
-					"content_many": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue.",
-					"content_one": "{{count}} ligne du fournisseur {{supplierName}} n'est pas arrivée à la date prévue.",
-					"content_other": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue.",
-					"title": "La commande {{orderNumber}} est en retard"
-				},
-				"supplier_quote_declined": {
-					"content": "Ce fournisseur ne fera pas d'offre cette fois.",
-					"title": "{{supplierName}} a décliné {{requestNumber}}"
+					"title": "Étalonnage non conforme : {{gaugeNumber}} {{gaugeName}}",
+					"content": "Réparez ou remplacez l'instrument, puis enregistrez un nouvel étalonnage."
 				},
 				"supplier_quote_submitted": {
-					"content": "Les prix sont arrivés. Ouvrez la demande pour les comparer.",
-					"title": "{{supplierName}} a répondu à {{requestNumber}}"
+					"title": "{{supplierName}} a répondu à {{requestNumber}}",
+					"content": "Les prix sont arrivés. Ouvrez la demande pour les comparer."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} a décliné {{requestNumber}}",
+					"content": "Ce fournisseur ne fera pas d'offre cette fois."
+				},
+				"purchase_order_confirmed": {
+					"title": "La commande {{orderNumber}} a été confirmée",
+					"content": "{{confirmedBy}} a confirmé la commande."
+				},
+				"purchase_order_late": {
+					"title": "La commande {{orderNumber}} est en retard",
+					"content_many": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue.",
+					"content_one": "{{count}} ligne du fournisseur {{supplierName}} n'est pas arrivée à la date prévue.",
+					"content_other": "{{count}} lignes du fournisseur {{supplierName}} ne sont pas arrivées à la date prévue."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "L'opération {{operationName}} de {{orderNumber}} vous est assignée"
+					"title": "L'opération {{operationName}} de {{orderNumber}} vous est assignée",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Approuver le fournisseur {{supplierNumber}} {{supplierName}}",
@@ -5458,13 +5512,13 @@ const notificationTexts = {
 			"reminderLeadTime": {
 				"minutes_one": "{{count}} minute",
 				"minutes_other": "{{count}} minutes",
+				"minutes_many": "{{count}} de minutes",
 				"hours_one": "{{count}} heure",
 				"hours_other": "{{count}} heures",
+				"hours_many": "{{count}} heures",
 				"days_one": "{{count}} jour",
 				"days_other": "{{count}} jours",
-				"minutes_many": "{{count}} de minutes",
-				"days_many": "{{count}} jours",
-				"hours_many": "{{count}} heures"
+				"days_many": "{{count}} jours"
 			}
 		},
 		"tasks": {
@@ -5549,37 +5603,46 @@ const notificationTexts = {
 					"contentWithTask": "कार्य पर समय ट्रैकिंग शुरू: {{taskTitle}}",
 					"contentWithoutTask": "एक कार्य पर समय ट्रैकिंग शुरू"
 				},
+				"time_entry_changed": {
+					"title": "आपका समय बदला गया",
+					"content": "{{taskTitle}} पर {{from}} से शुरू हुआ आपका समय अब {{newFrom}} से {{newTo}} तक है।",
+					"contentRunning": "{{taskTitle}} पर {{from}} से चल रहा आपका टाइमर अब {{newFrom}} से शुरू होता है।"
+				},
+				"time_entry_deleted": {
+					"title": "आपका समय हटाया गया",
+					"content": "{{taskTitle}} पर {{from}} से शुरू हुआ आपका समय हटा दिया गया।"
+				},
 				"task_updated": {
+					"title": "कार्य अपडेट हुआ",
+					"priority": "\"{{taskTitle}}\" की प्राथमिकता {{oldValue}} से बदलकर {{newValue}} हो गई",
 					"dueDate": "\"{{taskTitle}}\" की नियत तारीख बदलकर {{newValue}} हो गई",
 					"dueDateCleared": "\"{{taskTitle}}\" की नियत तारीख हटा दी गई",
-					"priority": "\"{{taskTitle}}\" की प्राथमिकता {{oldValue}} से बदलकर {{newValue}} हो गई",
-					"title": "कार्य अपडेट हुआ",
 					"title_change": "\"{{oldValue}}\" का नाम बदलकर \"{{newValue}}\" कर दिया गया"
 				},
 				"intake_accepted": {
+					"title": "आपका अनुरोध स्वीकार कर लिया गया",
 					"content": "{{taskKey}} \"{{taskTitle}}\" अब बोर्ड पर {{columnName}} में है",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" अब बैकलॉग में है",
-					"title": "आपका अनुरोध स्वीकार कर लिया गया"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" अब बैकलॉग में है"
 				},
 				"intake_declined": {
+					"title": "आपका अनुरोध अस्वीकार कर दिया गया",
 					"content": "\"{{taskTitle}}\" अस्वीकार कर दिया गया",
-					"contentWithReason": "\"{{taskTitle}}\" अस्वीकार कर दिया गया: {{note}}",
-					"title": "आपका अनुरोध अस्वीकार कर दिया गया"
+					"contentWithReason": "\"{{taskTitle}}\" अस्वीकार कर दिया गया: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\" पहले से {{duplicateKey}} \"{{duplicateTitle}}\" में शामिल है",
-					"title": "आपका अनुरोध डुप्लिकेट है"
+					"title": "आपका अनुरोध डुप्लिकेट है",
+					"content": "\"{{taskTitle}}\" पहले से {{duplicateKey}} \"{{duplicateTitle}}\" में शामिल है"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} ने {{pageTitle}} में आपका उल्लेख किया",
-					"title": "{{mentionerName}} ने आपका उल्लेख किया"
+					"title": "{{mentionerName}} ने आपका उल्लेख किया",
+					"content": "{{mentionerName}} ने {{pageTitle}} में आपका उल्लेख किया"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} समाप्त हुआ",
 					"content_one": "{{count}} अधूरा कार्य {{targetCycleName}} में ले जाया गया",
 					"content_other": "{{count}} अधूरे कार्य {{targetCycleName}} में ले जाए गए",
 					"contentNoNext_one": "{{count}} अधूरा कार्य {{cycleName}} में ही रहा: कोई अगला साइकल नहीं है",
-					"contentNoNext_other": "{{count}} अधूरे कार्य {{cycleName}} में ही रहे: कोई अगला साइकल नहीं है",
-					"title": "{{cycleName}} समाप्त हुआ"
+					"contentNoNext_other": "{{count}} अधूरे कार्य {{cycleName}} में ही रहे: कोई अगला साइकल नहीं है"
 				},
 				"flow_anomaly": {
 					"title": "{{projectName}} में असामान्य प्रवाह",
@@ -5621,33 +5684,33 @@ const notificationTexts = {
 					"contentChangesRequested": "{{taskTitle}} में बदलाव माँगे गए"
 				},
 				"gauge_due": {
-					"content": "इसका उपयोग जारी रखने के लिए इसका कैलिब्रेशन दर्ज करें।",
-					"title": "कैलिब्रेशन नियत: {{gaugeNumber}} {{gaugeName}}"
+					"title": "कैलिब्रेशन नियत: {{gaugeNumber}} {{gaugeName}}",
+					"content": "इसका उपयोग जारी रखने के लिए इसका कैलिब्रेशन दर्ज करें।"
 				},
 				"gauge_failed": {
-					"content": "गेज की मरम्मत करें या उसे बदलें, फिर नया कैलिब्रेशन दर्ज करें।",
-					"title": "कैलिब्रेशन फ़ेल: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} ने ऑर्डर की पुष्टि की।",
-					"title": "{{orderNumber}} की पुष्टि हुई"
-				},
-				"purchase_order_late": {
-					"content_one": "{{supplierName}} की {{count}} लाइन अपने दिन पर नहीं पहुँची।",
-					"content_other": "{{supplierName}} की {{count}} लाइनें अपने दिन पर नहीं पहुँचीं।",
-					"title": "{{orderNumber}} में देरी है"
-				},
-				"supplier_quote_declined": {
-					"content": "वे इस बार कोटेशन नहीं देंगे।",
-					"title": "{{supplierName}} ने {{requestNumber}} के लिए मना किया"
+					"title": "कैलिब्रेशन फ़ेल: {{gaugeNumber}} {{gaugeName}}",
+					"content": "गेज की मरम्मत करें या उसे बदलें, फिर नया कैलिब्रेशन दर्ज करें।"
 				},
 				"supplier_quote_submitted": {
-					"content": "कीमतें आ गई हैं। तुलना करने के लिए अनुरोध खोलें।",
-					"title": "{{supplierName}} ने {{requestNumber}} का जवाब दिया"
+					"title": "{{supplierName}} ने {{requestNumber}} का जवाब दिया",
+					"content": "कीमतें आ गई हैं। तुलना करने के लिए अनुरोध खोलें।"
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} ने {{requestNumber}} के लिए मना किया",
+					"content": "वे इस बार कोटेशन नहीं देंगे।"
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} की पुष्टि हुई",
+					"content": "{{confirmedBy}} ने ऑर्डर की पुष्टि की।"
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} में देरी है",
+					"content_one": "{{supplierName}} की {{count}} लाइन अपने दिन पर नहीं पहुँची।",
+					"content_other": "{{supplierName}} की {{count}} लाइनें अपने दिन पर नहीं पहुँचीं।"
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{orderNumber}} का {{operationName}} आपको सौंपा गया"
+					"title": "{{orderNumber}} का {{operationName}} आपको सौंपा गया",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "सप्लायर {{supplierNumber}} {{supplierName}} को स्वीकृत करें",
@@ -5775,35 +5838,44 @@ const notificationTexts = {
 					"contentWithTask": "Pelacakan waktu dimulai pada tugas: {{taskTitle}}",
 					"contentWithoutTask": "Pelacakan waktu dimulai pada sebuah tugas"
 				},
+				"time_entry_changed": {
+					"title": "Waktu Anda diubah",
+					"content": "Waktu Anda pada {{taskTitle}} yang dimulai {{from}} kini {{newFrom}} sampai {{newTo}}.",
+					"contentRunning": "Pengatur waktu Anda pada {{taskTitle}} yang dimulai {{from}} kini dimulai {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Waktu Anda dihapus",
+					"content": "Waktu Anda pada {{taskTitle}} yang dimulai {{from}} telah dihapus."
+				},
 				"task_updated": {
+					"title": "Tugas diperbarui",
+					"priority": "Prioritas \"{{taskTitle}}\" diubah dari {{oldValue}} menjadi {{newValue}}",
 					"dueDate": "Tenggat \"{{taskTitle}}\" diubah menjadi {{newValue}}",
 					"dueDateCleared": "Tenggat \"{{taskTitle}}\" dihapus",
-					"priority": "Prioritas \"{{taskTitle}}\" diubah dari {{oldValue}} menjadi {{newValue}}",
-					"title": "Tugas diperbarui",
 					"title_change": "\"{{oldValue}}\" diganti namanya menjadi \"{{newValue}}\""
 				},
 				"intake_accepted": {
+					"title": "Permintaan Anda diterima",
 					"content": "{{taskKey}} \"{{taskTitle}}\" kini ada di papan pada {{columnName}}",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" kini ada di backlog",
-					"title": "Permintaan Anda diterima"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" kini ada di backlog"
 				},
 				"intake_declined": {
+					"title": "Permintaan Anda ditolak",
 					"content": "\"{{taskTitle}}\" ditolak",
-					"contentWithReason": "\"{{taskTitle}}\" ditolak: {{note}}",
-					"title": "Permintaan Anda ditolak"
+					"contentWithReason": "\"{{taskTitle}}\" ditolak: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\" sudah tercakup dalam {{duplicateKey}} \"{{duplicateTitle}}\"",
-					"title": "Permintaan Anda duplikat"
+					"title": "Permintaan Anda duplikat",
+					"content": "\"{{taskTitle}}\" sudah tercakup dalam {{duplicateKey}} \"{{duplicateTitle}}\""
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} menyebut Anda di: {{pageTitle}}",
-					"title": "{{mentionerName}} menyebut Anda"
+					"title": "{{mentionerName}} menyebut Anda",
+					"content": "{{mentionerName}} menyebut Anda di: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} berakhir",
 					"content_other": "{{count}} tugas yang belum selesai dipindahkan ke {{targetCycleName}}",
-					"contentNoNext_other": "{{count}} tugas yang belum selesai tetap di {{cycleName}}: tidak ada siklus berikutnya",
-					"title": "{{cycleName}} berakhir"
+					"contentNoNext_other": "{{count}} tugas yang belum selesai tetap di {{cycleName}}: tidak ada siklus berikutnya"
 				},
 				"flow_anomaly": {
 					"title": "Alur tidak biasa di {{projectName}}",
@@ -5845,32 +5917,32 @@ const notificationTexts = {
 					"contentChangesRequested": "Perubahan diminta pada {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Catat kalibrasinya agar tetap dapat digunakan.",
-					"title": "Saatnya kalibrasi: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Saatnya kalibrasi: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Catat kalibrasinya agar tetap dapat digunakan."
 				},
 				"gauge_failed": {
-					"content": "Perbaiki atau ganti alat ukur ini, lalu catat kalibrasi baru.",
-					"title": "Kalibrasi gagal: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} mengonfirmasi pesanan.",
-					"title": "{{orderNumber}} dikonfirmasi"
-				},
-				"purchase_order_late": {
-					"content_other": "{{count}} baris dari {{supplierName}} belum datang pada harinya.",
-					"title": "{{orderNumber}} terlambat"
-				},
-				"supplier_quote_declined": {
-					"content": "Kali ini mereka tidak akan memberi penawaran.",
-					"title": "{{supplierName}} menolak {{requestNumber}}"
+					"title": "Kalibrasi gagal: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Perbaiki atau ganti alat ukur ini, lalu catat kalibrasi baru."
 				},
 				"supplier_quote_submitted": {
-					"content": "Harganya sudah masuk. Buka permintaan untuk membandingkannya.",
-					"title": "{{supplierName}} menjawab {{requestNumber}}"
+					"title": "{{supplierName}} menjawab {{requestNumber}}",
+					"content": "Harganya sudah masuk. Buka permintaan untuk membandingkannya."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} menolak {{requestNumber}}",
+					"content": "Kali ini mereka tidak akan memberi penawaran."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} dikonfirmasi",
+					"content": "{{confirmedBy}} mengonfirmasi pesanan."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} terlambat",
+					"content_other": "{{count}} baris dari {{supplierName}} belum datang pada harinya."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{operationName}} pada {{orderNumber}} ditugaskan kepada Anda"
+					"title": "{{operationName}} pada {{orderNumber}} ditugaskan kepada Anda",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Setujui pemasok {{supplierNumber}} {{supplierName}}",
@@ -5995,39 +6067,48 @@ const notificationTexts = {
 					"contentWithTask": "Tracciamento tempo iniziato sull'attività: {{taskTitle}}",
 					"contentWithoutTask": "Tracciamento tempo iniziato su un'attività"
 				},
+				"time_entry_changed": {
+					"title": "Il tuo tempo è stato modificato",
+					"content": "Il tuo tempo su {{taskTitle}} del {{from}} ora va da {{newFrom}} a {{newTo}}.",
+					"contentRunning": "Il tuo timer su {{taskTitle}} del {{from}} ora ha questo inizio: {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Il tuo tempo è stato eliminato",
+					"content": "Il tuo tempo su {{taskTitle}} del {{from}} è stato eliminato."
+				},
 				"task_updated": {
+					"title": "Attività aggiornata",
+					"priority": "La priorità di «{{taskTitle}}» è passata da {{oldValue}} a {{newValue}}",
 					"dueDate": "La scadenza di «{{taskTitle}}» è stata cambiata in {{newValue}}",
 					"dueDateCleared": "La scadenza di «{{taskTitle}}» è stata rimossa",
-					"priority": "La priorità di «{{taskTitle}}» è passata da {{oldValue}} a {{newValue}}",
-					"title": "Attività aggiornata",
 					"title_change": "«{{oldValue}}» è stata rinominata in «{{newValue}}»"
 				},
 				"intake_accepted": {
+					"title": "La tua richiesta è stata accettata",
 					"content": "{{taskKey}} «{{taskTitle}}» è ora sulla board in {{columnName}}",
-					"contentBacklog": "{{taskKey}} «{{taskTitle}}» è ora nel backlog",
-					"title": "La tua richiesta è stata accettata"
+					"contentBacklog": "{{taskKey}} «{{taskTitle}}» è ora nel backlog"
 				},
 				"intake_declined": {
+					"title": "La tua richiesta è stata rifiutata",
 					"content": "«{{taskTitle}}» è stata rifiutata",
-					"contentWithReason": "«{{taskTitle}}» è stata rifiutata: {{note}}",
-					"title": "La tua richiesta è stata rifiutata"
+					"contentWithReason": "«{{taskTitle}}» è stata rifiutata: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "«{{taskTitle}}» è già coperta da {{duplicateKey}} «{{duplicateTitle}}»",
-					"title": "La tua richiesta è un duplicato"
+					"title": "La tua richiesta è un duplicato",
+					"content": "«{{taskTitle}}» è già coperta da {{duplicateKey}} «{{duplicateTitle}}»"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} ti ha menzionato in: {{pageTitle}}",
-					"title": "{{mentionerName}} ti ha menzionato"
+					"title": "{{mentionerName}} ti ha menzionato",
+					"content": "{{mentionerName}} ti ha menzionato in: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} è terminato",
 					"content_many": "{{count}} attività non completate spostate in {{targetCycleName}}",
 					"content_one": "{{count}} attività non completata spostata in {{targetCycleName}}",
 					"content_other": "{{count}} attività non completate spostate in {{targetCycleName}}",
 					"contentNoNext_many": "{{count}} attività non completate sono rimaste in {{cycleName}}: non c'è un ciclo successivo",
 					"contentNoNext_one": "{{count}} attività non completata è rimasta in {{cycleName}}: non c'è un ciclo successivo",
-					"contentNoNext_other": "{{count}} attività non completate sono rimaste in {{cycleName}}: non c'è un ciclo successivo",
-					"title": "{{cycleName}} è terminato"
+					"contentNoNext_other": "{{count}} attività non completate sono rimaste in {{cycleName}}: non c'è un ciclo successivo"
 				},
 				"flow_anomaly": {
 					"title": "Flusso insolito in {{projectName}}",
@@ -6069,34 +6150,34 @@ const notificationTexts = {
 					"contentChangesRequested": "Sono state richieste modifiche a {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Registra la taratura per continuare a usarlo.",
-					"title": "Taratura in scadenza: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Taratura in scadenza: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Registra la taratura per continuare a usarlo."
 				},
 				"gauge_failed": {
-					"content": "Ripara o sostituisci lo strumento, poi registra una nuova taratura.",
-					"title": "Taratura non superata: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} ha confermato l'ordine.",
-					"title": "{{orderNumber}} è stato confermato"
-				},
-				"purchase_order_late": {
-					"content_many": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto.",
-					"content_one": "{{count}} riga di {{supplierName}} non è arrivata il giorno previsto.",
-					"content_other": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto.",
-					"title": "{{orderNumber}} è in ritardo"
-				},
-				"supplier_quote_declined": {
-					"content": "Questa volta non farà un'offerta.",
-					"title": "{{supplierName}} ha rifiutato {{requestNumber}}"
+					"title": "Taratura non superata: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Ripara o sostituisci lo strumento, poi registra una nuova taratura."
 				},
 				"supplier_quote_submitted": {
-					"content": "I prezzi sono arrivati. Apri la richiesta per confrontarli.",
-					"title": "{{supplierName}} ha risposto a {{requestNumber}}"
+					"title": "{{supplierName}} ha risposto a {{requestNumber}}",
+					"content": "I prezzi sono arrivati. Apri la richiesta per confrontarli."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} ha rifiutato {{requestNumber}}",
+					"content": "Questa volta non farà un'offerta."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} è stato confermato",
+					"content": "{{confirmedBy}} ha confermato l'ordine."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} è in ritardo",
+					"content_many": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto.",
+					"content_one": "{{count}} riga di {{supplierName}} non è arrivata il giorno previsto.",
+					"content_other": "{{count}} righe di {{supplierName}} non sono arrivate il giorno previsto."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "La fase {{operationName}} di {{orderNumber}} è assegnata a te"
+					"title": "La fase {{operationName}} di {{orderNumber}} è assegnata a te",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Approva il fornitore {{supplierNumber}} {{supplierName}}",
@@ -6136,13 +6217,13 @@ const notificationTexts = {
 			"reminderLeadTime": {
 				"minutes_one": "{{count}} minuto",
 				"minutes_other": "{{count}} minuti",
+				"minutes_many": "{{count}} minuti",
 				"hours_one": "{{count}} ora",
 				"hours_other": "{{count}} ore",
+				"hours_many": "{{count}} ore",
 				"days_one": "{{count}} giorno",
 				"days_other": "{{count}} giorni",
-				"days_many": "{{count}} giorni",
-				"hours_many": "{{count}} ore",
-				"minutes_many": "{{count}} minuti"
+				"days_many": "{{count}} giorni"
 			}
 		},
 		"tasks": {
@@ -6227,35 +6308,44 @@ const notificationTexts = {
 					"contentWithTask": "タスク「{{taskTitle}}」の時間計測を開始しました",
 					"contentWithoutTask": "タスクの時間計測を開始しました"
 				},
+				"time_entry_changed": {
+					"title": "あなたの時間記録が変更されました",
+					"content": "タスク「{{taskTitle}}」のあなたの時間記録（{{from}} 開始）は、{{newFrom}}〜{{newTo}} に変更されました。",
+					"contentRunning": "タスク「{{taskTitle}}」で {{from}} に開始したあなたのタイマーは、開始時刻が {{newFrom}} に変更されました。"
+				},
+				"time_entry_deleted": {
+					"title": "あなたの時間記録が削除されました",
+					"content": "タスク「{{taskTitle}}」のあなたの時間記録（{{from}} 開始）が削除されました。"
+				},
 				"task_updated": {
+					"title": "タスクが更新されました",
+					"priority": "「{{taskTitle}}」の優先度が{{oldValue}}から{{newValue}}に変更されました",
 					"dueDate": "「{{taskTitle}}」の期限が{{newValue}}に変更されました",
 					"dueDateCleared": "「{{taskTitle}}」の期限が削除されました",
-					"priority": "「{{taskTitle}}」の優先度が{{oldValue}}から{{newValue}}に変更されました",
-					"title": "タスクが更新されました",
 					"title_change": "「{{oldValue}}」が「{{newValue}}」に名前変更されました"
 				},
 				"intake_accepted": {
+					"title": "リクエストが承認されました",
 					"content": "{{taskKey}}「{{taskTitle}}」がボードの{{columnName}}に追加されました",
-					"contentBacklog": "{{taskKey}}「{{taskTitle}}」がバックログに追加されました",
-					"title": "リクエストが承認されました"
+					"contentBacklog": "{{taskKey}}「{{taskTitle}}」がバックログに追加されました"
 				},
 				"intake_declined": {
+					"title": "リクエストが却下されました",
 					"content": "「{{taskTitle}}」は却下されました",
-					"contentWithReason": "「{{taskTitle}}」は却下されました: {{note}}",
-					"title": "リクエストが却下されました"
+					"contentWithReason": "「{{taskTitle}}」は却下されました: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "「{{taskTitle}}」はすでに{{duplicateKey}}「{{duplicateTitle}}」に含まれています",
-					"title": "リクエストは重複しています"
+					"title": "リクエストは重複しています",
+					"content": "「{{taskTitle}}」はすでに{{duplicateKey}}「{{duplicateTitle}}」に含まれています"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} さんが次のページであなたをメンションしました: {{pageTitle}}",
-					"title": "{{mentionerName}} さんがあなたをメンションしました"
+					"title": "{{mentionerName}} さんがあなたをメンションしました",
+					"content": "{{mentionerName}} さんが次のページであなたをメンションしました: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}}が終了しました",
 					"content_other": "未完了のタスク{{count}}件を{{targetCycleName}}に移動しました",
-					"contentNoNext_other": "次のサイクルがないため、未完了のタスク{{count}}件は{{cycleName}}に残っています",
-					"title": "{{cycleName}}が終了しました"
+					"contentNoNext_other": "次のサイクルがないため、未完了のタスク{{count}}件は{{cycleName}}に残っています"
 				},
 				"flow_anomaly": {
 					"title": "{{projectName}} でいつもと異なるフロー",
@@ -6297,32 +6387,32 @@ const notificationTexts = {
 					"contentChangesRequested": "{{taskTitle}} に修正が依頼されました"
 				},
 				"gauge_due": {
-					"content": "使用を続けるには、校正を記録してください。",
-					"title": "校正期限: {{gaugeNumber}} {{gaugeName}}"
+					"title": "校正期限: {{gaugeNumber}} {{gaugeName}}",
+					"content": "使用を続けるには、校正を記録してください。"
 				},
 				"gauge_failed": {
-					"content": "ゲージを修理または交換してから、新しい校正を記録してください。",
-					"title": "校正不合格: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} が受注を確認しました。",
-					"title": "{{orderNumber}} の受注が確認されました"
-				},
-				"purchase_order_late": {
-					"content_other": "{{supplierName}} からの {{count}} 件の明細が、予定日に届いていません。",
-					"title": "{{orderNumber}} が納期遅れです"
-				},
-				"supplier_quote_declined": {
-					"content": "今回は見積を辞退するとのことです。",
-					"title": "{{supplierName}} が {{requestNumber}} を辞退しました"
+					"title": "校正不合格: {{gaugeNumber}} {{gaugeName}}",
+					"content": "ゲージを修理または交換してから、新しい校正を記録してください。"
 				},
 				"supplier_quote_submitted": {
-					"content": "価格が届きました。見積依頼を開いて比較してください。",
-					"title": "{{supplierName}} が {{requestNumber}} に回答しました"
+					"title": "{{supplierName}} が {{requestNumber}} に回答しました",
+					"content": "価格が届きました。見積依頼を開いて比較してください。"
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} が {{requestNumber}} を辞退しました",
+					"content": "今回は見積を辞退するとのことです。"
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} の受注が確認されました",
+					"content": "{{confirmedBy}} が受注を確認しました。"
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} が納期遅れです",
+					"content_other": "{{supplierName}} からの {{count}} 件の明細が、予定日に届いていません。"
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{orderNumber}} の作業「{{operationName}}」の担当になりました"
+					"title": "{{orderNumber}} の作業「{{operationName}}」の担当になりました",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "仕入先の承認: {{supplierNumber}} {{supplierName}}",
@@ -6447,35 +6537,44 @@ const notificationTexts = {
 					"contentWithTask": "다음 작업의 시간 추적이 시작되었습니다: {{taskTitle}}",
 					"contentWithoutTask": "작업의 시간 추적이 시작되었습니다"
 				},
+				"time_entry_changed": {
+					"title": "내 시간 기록이 변경됨",
+					"content": "{{taskTitle}}에 {{from}}부터 기록된 내 시간이 {{newFrom}} ~ {{newTo}}(으)로 변경되었습니다.",
+					"contentRunning": "{{taskTitle}}에서 {{from}}에 시작한 내 타이머의 시작 시각이 {{newFrom}}(으)로 변경되었습니다."
+				},
+				"time_entry_deleted": {
+					"title": "내 시간 기록이 삭제됨",
+					"content": "{{taskTitle}}에 {{from}}부터 기록된 내 시간이 삭제되었습니다."
+				},
 				"task_updated": {
+					"title": "작업이 업데이트되었습니다",
+					"priority": "\"{{taskTitle}}\"의 우선순위가 {{oldValue}}에서 {{newValue}}(으)로 변경되었습니다",
 					"dueDate": "\"{{taskTitle}}\"의 마감일이 {{newValue}}(으)로 변경되었습니다",
 					"dueDateCleared": "\"{{taskTitle}}\"의 마감일이 삭제되었습니다",
-					"priority": "\"{{taskTitle}}\"의 우선순위가 {{oldValue}}에서 {{newValue}}(으)로 변경되었습니다",
-					"title": "작업이 업데이트되었습니다",
 					"title_change": "\"{{oldValue}}\"의 이름이 \"{{newValue}}\"(으)로 변경되었습니다"
 				},
 				"intake_accepted": {
+					"title": "요청이 수락되었습니다",
 					"content": "{{taskKey}} \"{{taskTitle}}\"이(가) 이제 보드의 {{columnName}}에 있습니다",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\"이(가) 이제 백로그에 있습니다",
-					"title": "요청이 수락되었습니다"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\"이(가) 이제 백로그에 있습니다"
 				},
 				"intake_declined": {
+					"title": "요청이 거절되었습니다",
 					"content": "\"{{taskTitle}}\"이(가) 거절되었습니다",
-					"contentWithReason": "\"{{taskTitle}}\"이(가) 거절되었습니다: {{note}}",
-					"title": "요청이 거절되었습니다"
+					"contentWithReason": "\"{{taskTitle}}\"이(가) 거절되었습니다: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\"은(는) 이미 {{duplicateKey}} \"{{duplicateTitle}}\"에 포함되어 있습니다",
-					"title": "요청이 중복입니다"
+					"title": "요청이 중복입니다",
+					"content": "\"{{taskTitle}}\"은(는) 이미 {{duplicateKey}} \"{{duplicateTitle}}\"에 포함되어 있습니다"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}}님이 다음 페이지에서 회원님을 멘션했습니다: {{pageTitle}}",
-					"title": "{{mentionerName}}님이 회원님을 멘션했습니다"
+					"title": "{{mentionerName}}님이 회원님을 멘션했습니다",
+					"content": "{{mentionerName}}님이 다음 페이지에서 회원님을 멘션했습니다: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} 종료됨",
 					"content_other": "미완료 작업 {{count}}개를 {{targetCycleName}}(으)로 이동했습니다",
-					"contentNoNext_other": "다음 사이클이 없어 미완료 작업 {{count}}개가 {{cycleName}}에 남아 있습니다",
-					"title": "{{cycleName}} 종료됨"
+					"contentNoNext_other": "다음 사이클이 없어 미완료 작업 {{count}}개가 {{cycleName}}에 남아 있습니다"
 				},
 				"flow_anomaly": {
 					"title": "{{projectName}}에서 평소와 다른 흐름",
@@ -6517,32 +6616,32 @@ const notificationTexts = {
 					"contentChangesRequested": "{{taskTitle}}에 수정이 요청되었습니다"
 				},
 				"gauge_due": {
-					"content": "계속 사용하려면 교정을 기록하세요.",
-					"title": "교정 기한 도래: {{gaugeNumber}} {{gaugeName}}"
+					"title": "교정 기한 도래: {{gaugeNumber}} {{gaugeName}}",
+					"content": "계속 사용하려면 교정을 기록하세요."
 				},
 				"gauge_failed": {
-					"content": "계측기를 수리하거나 교체한 다음 새 교정을 기록하세요.",
-					"title": "교정 불합격: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}}님이 발주서를 확인했습니다.",
-					"title": "{{orderNumber}} 확인됨"
-				},
-				"purchase_order_late": {
-					"content_other": "{{supplierName}}의 항목 {{count}}개가 예정일에 도착하지 않았습니다.",
-					"title": "{{orderNumber}} 납기 지연"
-				},
-				"supplier_quote_declined": {
-					"content": "이번에는 견적을 내지 않습니다.",
-					"title": "{{supplierName}}이(가) {{requestNumber}} 견적을 거절했습니다"
+					"title": "교정 불합격: {{gaugeNumber}} {{gaugeName}}",
+					"content": "계측기를 수리하거나 교체한 다음 새 교정을 기록하세요."
 				},
 				"supplier_quote_submitted": {
-					"content": "단가가 도착했습니다. 요청을 열어 비교하세요.",
-					"title": "{{supplierName}}이(가) {{requestNumber}}에 답변했습니다"
+					"title": "{{supplierName}}이(가) {{requestNumber}}에 답변했습니다",
+					"content": "단가가 도착했습니다. 요청을 열어 비교하세요."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}}이(가) {{requestNumber}} 견적을 거절했습니다",
+					"content": "이번에는 견적을 내지 않습니다."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} 확인됨",
+					"content": "{{confirmedBy}}님이 발주서를 확인했습니다."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} 납기 지연",
+					"content_other": "{{supplierName}}의 항목 {{count}}개가 예정일에 도착하지 않았습니다."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{orderNumber}}의 {{operationName}} 공정이 회원님에게 할당되었습니다"
+					"title": "{{orderNumber}}의 {{operationName}} 공정이 회원님에게 할당되었습니다",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "공급업체 승인 요청: {{supplierNumber}} {{supplierName}}",
@@ -6667,37 +6766,46 @@ const notificationTexts = {
 					"contentWithTask": "Следењето на време е започнато на задачата: {{taskTitle}}",
 					"contentWithoutTask": "Следењето на време е започнато на задача"
 				},
+				"time_entry_changed": {
+					"title": "Твоето време е изменето",
+					"content": "Твоето време на {{taskTitle}}, со почеток {{from}}, сега е од {{newFrom}} до {{newTo}}.",
+					"contentRunning": "Твојот тајмер на {{taskTitle}}, со почеток {{from}}, сега брои од {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Твоето време е избришано",
+					"content": "Твоето време на {{taskTitle}}, со почеток {{from}}, е избришано."
+				},
 				"task_updated": {
+					"title": "Задачата е ажурирана",
+					"priority": "Приоритетот на „{{taskTitle}}“ е променет од {{oldValue}} на {{newValue}}",
 					"dueDate": "Крајниот рок на „{{taskTitle}}“ е променет на {{newValue}}",
 					"dueDateCleared": "Крајниот рок на „{{taskTitle}}“ е отстранет",
-					"priority": "Приоритетот на „{{taskTitle}}“ е променет од {{oldValue}} на {{newValue}}",
-					"title": "Задачата е ажурирана",
 					"title_change": "„{{oldValue}}“ е преименувана во „{{newValue}}“"
 				},
 				"intake_accepted": {
+					"title": "Твоето барање е прифатено",
 					"content": "{{taskKey}} „{{taskTitle}}“ сега е на таблата во {{columnName}}",
-					"contentBacklog": "{{taskKey}} „{{taskTitle}}“ сега е во backlog",
-					"title": "Твоето барање е прифатено"
+					"contentBacklog": "{{taskKey}} „{{taskTitle}}“ сега е во backlog"
 				},
 				"intake_declined": {
+					"title": "Твоето барање е одбиено",
 					"content": "„{{taskTitle}}“ е одбиено",
-					"contentWithReason": "„{{taskTitle}}“ е одбиено: {{note}}",
-					"title": "Твоето барање е одбиено"
+					"contentWithReason": "„{{taskTitle}}“ е одбиено: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "„{{taskTitle}}“ е веќе покриено од {{duplicateKey}} „{{duplicateTitle}}“",
-					"title": "Твоето барање е дупликат"
+					"title": "Твоето барање е дупликат",
+					"content": "„{{taskTitle}}“ е веќе покриено од {{duplicateKey}} „{{duplicateTitle}}“"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} те спомена во: {{pageTitle}}",
-					"title": "{{mentionerName}} те спомена"
+					"title": "{{mentionerName}} те спомена",
+					"content": "{{mentionerName}} те спомена во: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} заврши",
 					"content_one": "{{count}} незавршена задача е преместена во {{targetCycleName}}",
 					"content_other": "{{count}} незавршени задачи се преместени во {{targetCycleName}}",
 					"contentNoNext_one": "{{count}} незавршена задача остана во {{cycleName}}: нема следен циклус",
-					"contentNoNext_other": "{{count}} незавршени задачи останаа во {{cycleName}}: нема следен циклус",
-					"title": "{{cycleName}} заврши"
+					"contentNoNext_other": "{{count}} незавршени задачи останаа во {{cycleName}}: нема следен циклус"
 				},
 				"flow_anomaly": {
 					"title": "Невообичаен тек на работа во {{projectName}}",
@@ -6739,33 +6847,33 @@ const notificationTexts = {
 					"contentChangesRequested": "Побарани се промени на {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Евидентирај го неговото калибрирање за да продолжиш да го користиш.",
-					"title": "Рок за калибрирање: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Рок за калибрирање: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Евидентирај го неговото калибрирање за да продолжиш да го користиш."
 				},
 				"gauge_failed": {
-					"content": "Поправи го или замени го мерниот инструмент, па евидентирај ново калибрирање.",
-					"title": "Неуспешно калибрирање: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} ја потврди нарачката.",
-					"title": "{{orderNumber}} е потврдена"
-				},
-				"purchase_order_late": {
-					"content_one": "{{count}} ставка од {{supplierName}} не пристигна на својот ден.",
-					"content_other": "{{count}} ставки од {{supplierName}} не пристигнаа на својот ден.",
-					"title": "{{orderNumber}} доцни"
-				},
-				"supplier_quote_declined": {
-					"content": "Овојпат нема да дадат понуда.",
-					"title": "{{supplierName}} го одби {{requestNumber}}"
+					"title": "Неуспешно калибрирање: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Поправи го или замени го мерниот инструмент, па евидентирај ново калибрирање."
 				},
 				"supplier_quote_submitted": {
-					"content": "Цените пристигнаа. Отвори го барањето за да ги споредиш.",
-					"title": "{{supplierName}} одговори на {{requestNumber}}"
+					"title": "{{supplierName}} одговори на {{requestNumber}}",
+					"content": "Цените пристигнаа. Отвори го барањето за да ги споредиш."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} го одби {{requestNumber}}",
+					"content": "Овојпат нема да дадат понуда."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} е потврдена",
+					"content": "{{confirmedBy}} ја потврди нарачката."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} доцни",
+					"content_one": "{{count}} ставка од {{supplierName}} не пристигна на својот ден.",
+					"content_other": "{{count}} ставки од {{supplierName}} не пристигнаа на својот ден."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "Доделена ти е операција: {{operationName}}, {{orderNumber}}"
+					"title": "Доделена ти е операција: {{operationName}}, {{orderNumber}}",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Одобри го добавувачот {{supplierNumber}} {{supplierName}}",
@@ -6893,37 +7001,46 @@ const notificationTexts = {
 					"contentWithTask": "Tijdregistratie gestart voor taak: {{taskTitle}}",
 					"contentWithoutTask": "Tijdregistratie gestart voor een taak"
 				},
+				"time_entry_changed": {
+					"title": "Je tijd is gewijzigd",
+					"content": "Je tijd op {{taskTitle}} van {{from}} loopt nu van {{newFrom}} tot {{newTo}}.",
+					"contentRunning": "Je timer op {{taskTitle}} van {{from}} begint nu op {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Je tijd is verwijderd",
+					"content": "Je tijd op {{taskTitle}} van {{from}} is verwijderd."
+				},
 				"task_updated": {
+					"title": "Taak bijgewerkt",
+					"priority": "Prioriteit van \"{{taskTitle}}\" gewijzigd van {{oldValue}} naar {{newValue}}",
 					"dueDate": "Einddatum van \"{{taskTitle}}\" gewijzigd naar {{newValue}}",
 					"dueDateCleared": "Einddatum van \"{{taskTitle}}\" is verwijderd",
-					"priority": "Prioriteit van \"{{taskTitle}}\" gewijzigd van {{oldValue}} naar {{newValue}}",
-					"title": "Taak bijgewerkt",
 					"title_change": "\"{{oldValue}}\" is hernoemd naar \"{{newValue}}\""
 				},
 				"intake_accepted": {
+					"title": "Je verzoek is geaccepteerd",
 					"content": "{{taskKey}} \"{{taskTitle}}\" staat nu op het bord in {{columnName}}",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" staat nu in de backlog",
-					"title": "Je verzoek is geaccepteerd"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" staat nu in de backlog"
 				},
 				"intake_declined": {
+					"title": "Je verzoek is afgewezen",
 					"content": "\"{{taskTitle}}\" is afgewezen",
-					"contentWithReason": "\"{{taskTitle}}\" is afgewezen: {{note}}",
-					"title": "Je verzoek is afgewezen"
+					"contentWithReason": "\"{{taskTitle}}\" is afgewezen: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\" wordt al gedekt door {{duplicateKey}} \"{{duplicateTitle}}\"",
-					"title": "Je verzoek is een duplicaat"
+					"title": "Je verzoek is een duplicaat",
+					"content": "\"{{taskTitle}}\" wordt al gedekt door {{duplicateKey}} \"{{duplicateTitle}}\""
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} heeft je genoemd in: {{pageTitle}}",
-					"title": "{{mentionerName}} heeft je genoemd"
+					"title": "{{mentionerName}} heeft je genoemd",
+					"content": "{{mentionerName}} heeft je genoemd in: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} is afgelopen",
 					"content_one": "{{count}} onvoltooide taak verplaatst naar {{targetCycleName}}",
 					"content_other": "{{count}} onvoltooide taken verplaatst naar {{targetCycleName}}",
 					"contentNoNext_one": "{{count}} onvoltooide taak is in {{cycleName}} gebleven: er is geen volgende cyclus",
-					"contentNoNext_other": "{{count}} onvoltooide taken zijn in {{cycleName}} gebleven: er is geen volgende cyclus",
-					"title": "{{cycleName}} is afgelopen"
+					"contentNoNext_other": "{{count}} onvoltooide taken zijn in {{cycleName}} gebleven: er is geen volgende cyclus"
 				},
 				"flow_anomaly": {
 					"title": "Ongebruikelijke doorstroming in {{projectName}}",
@@ -6965,33 +7082,33 @@ const notificationTexts = {
 					"contentChangesRequested": "Er zijn wijzigingen gevraagd voor {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Leg de kalibratie vast om het meetmiddel te blijven gebruiken.",
-					"title": "Kalibratie nodig: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Kalibratie nodig: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Leg de kalibratie vast om het meetmiddel te blijven gebruiken."
 				},
 				"gauge_failed": {
-					"content": "Repareer of vervang het meetmiddel en leg daarna een nieuwe kalibratie vast.",
-					"title": "Kalibratie afgekeurd: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} heeft de order bevestigd.",
-					"title": "{{orderNumber}} is bevestigd"
-				},
-				"purchase_order_late": {
-					"content_one": "{{count}} regel van {{supplierName}} is niet op de afgesproken dag aangekomen.",
-					"content_other": "{{count}} regels van {{supplierName}} zijn niet op de afgesproken dag aangekomen.",
-					"title": "{{orderNumber}} is te laat"
-				},
-				"supplier_quote_declined": {
-					"content": "De leverancier brengt deze keer geen offerte uit.",
-					"title": "{{supplierName}} heeft {{requestNumber}} afgewezen"
+					"title": "Kalibratie afgekeurd: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Repareer of vervang het meetmiddel en leg daarna een nieuwe kalibratie vast."
 				},
 				"supplier_quote_submitted": {
-					"content": "De prijzen zijn binnen. Open de aanvraag om ze te vergelijken.",
-					"title": "{{supplierName}} heeft op {{requestNumber}} geantwoord"
+					"title": "{{supplierName}} heeft op {{requestNumber}} geantwoord",
+					"content": "De prijzen zijn binnen. Open de aanvraag om ze te vergelijken."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} heeft {{requestNumber}} afgewezen",
+					"content": "De leverancier brengt deze keer geen offerte uit."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} is bevestigd",
+					"content": "{{confirmedBy}} heeft de order bevestigd."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} is te laat",
+					"content_one": "{{count}} regel van {{supplierName}} is niet op de afgesproken dag aangekomen.",
+					"content_other": "{{count}} regels van {{supplierName}} zijn niet op de afgesproken dag aangekomen."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{operationName}} van {{orderNumber}} is voor jou"
+					"title": "{{operationName}} van {{orderNumber}} is voor jou",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Leverancier {{supplierNumber}} {{supplierName}} goedkeuren",
@@ -7119,32 +7236,42 @@ const notificationTexts = {
 					"contentWithTask": "Rozpoczęto śledzenie czasu dla zadania: {{taskTitle}}",
 					"contentWithoutTask": "Rozpoczęto śledzenie czasu dla zadania"
 				},
+				"time_entry_changed": {
+					"title": "Twój czas został zmieniony",
+					"content": "Zmieniono Twój czas w zadaniu {{taskTitle}}. Poprzedni początek: {{from}}. Teraz: od {{newFrom}} do {{newTo}}.",
+					"contentRunning": "Zmieniono Twój licznik czasu w zadaniu {{taskTitle}}. Poprzedni początek: {{from}}. Teraz liczy od: {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Twój czas został usunięty",
+					"content": "Usunięto Twój czas w zadaniu {{taskTitle}}. Początek: {{from}}."
+				},
 				"task_updated": {
+					"title": "Zadanie zaktualizowane",
+					"priority": "Priorytet zadania „{{taskTitle}}” zmieniono z {{oldValue}} na {{newValue}}",
 					"dueDate": "Termin zadania „{{taskTitle}}” zmieniono na {{newValue}}",
 					"dueDateCleared": "Termin zadania „{{taskTitle}}” został usunięty",
-					"priority": "Priorytet zadania „{{taskTitle}}” zmieniono z {{oldValue}} na {{newValue}}",
-					"title": "Zadanie zaktualizowane",
 					"title_change": "Zmieniono nazwę „{{oldValue}}” na „{{newValue}}”"
 				},
 				"intake_accepted": {
+					"title": "Twoje zgłoszenie zostało zaakceptowane",
 					"content": "{{taskKey}} „{{taskTitle}}” jest teraz na tablicy w kolumnie {{columnName}}",
-					"contentBacklog": "{{taskKey}} „{{taskTitle}}” jest teraz w backlogu",
-					"title": "Twoje zgłoszenie zostało zaakceptowane"
+					"contentBacklog": "{{taskKey}} „{{taskTitle}}” jest teraz w backlogu"
 				},
 				"intake_declined": {
+					"title": "Twoje zgłoszenie zostało odrzucone",
 					"content": "Zgłoszenie „{{taskTitle}}” zostało odrzucone",
-					"contentWithReason": "Zgłoszenie „{{taskTitle}}” zostało odrzucone: {{note}}",
-					"title": "Twoje zgłoszenie zostało odrzucone"
+					"contentWithReason": "Zgłoszenie „{{taskTitle}}” zostało odrzucone: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "„{{taskTitle}}” jest już objęte zadaniem {{duplicateKey}} „{{duplicateTitle}}”",
-					"title": "Twoje zgłoszenie jest duplikatem"
+					"title": "Twoje zgłoszenie jest duplikatem",
+					"content": "„{{taskTitle}}” jest już objęte zadaniem {{duplicateKey}} „{{duplicateTitle}}”"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} wspomniał(a) o Tobie na stronie: {{pageTitle}}",
-					"title": "{{mentionerName}} wspomniał(a) o Tobie"
+					"title": "{{mentionerName}} wspomniał(a) o Tobie",
+					"content": "{{mentionerName}} wspomniał(a) o Tobie na stronie: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "Cykl {{cycleName}} zakończył się",
 					"content_few": "{{count}} nieukończone zadania przeniesiono do {{targetCycleName}}",
 					"content_many": "{{count}} nieukończonych zadań przeniesiono do {{targetCycleName}}",
 					"content_one": "{{count}} nieukończone zadanie przeniesiono do {{targetCycleName}}",
@@ -7152,8 +7279,7 @@ const notificationTexts = {
 					"contentNoNext_few": "{{count}} nieukończone zadania pozostały w {{cycleName}}: brak następnego cyklu",
 					"contentNoNext_many": "{{count}} nieukończonych zadań pozostało w {{cycleName}}: brak następnego cyklu",
 					"contentNoNext_one": "{{count}} nieukończone zadanie pozostało w {{cycleName}}: brak następnego cyklu",
-					"contentNoNext_other": "Nieukończone zadania pozostałe w {{cycleName}}: {{count}} (brak następnego cyklu)",
-					"title": "Cykl {{cycleName}} zakończył się"
+					"contentNoNext_other": "Nieukończone zadania pozostałe w {{cycleName}}: {{count}} (brak następnego cyklu)"
 				},
 				"flow_anomaly": {
 					"title": "Nietypowy przepływ w {{projectName}}",
@@ -7195,35 +7321,35 @@ const notificationTexts = {
 					"contentChangesRequested": "Poproszono o zmiany w zadaniu {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Zarejestruj wzorcowanie, aby nadal używać tego przyrządu.",
-					"title": "Termin wzorcowania: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Termin wzorcowania: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Zarejestruj wzorcowanie, aby nadal używać tego przyrządu."
 				},
 				"gauge_failed": {
-					"content": "Napraw lub wymień przyrząd, a potem zarejestruj nowe wzorcowanie.",
-					"title": "Negatywny wynik wzorcowania: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Negatywny wynik wzorcowania: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Napraw lub wymień przyrząd, a potem zarejestruj nowe wzorcowanie."
+				},
+				"supplier_quote_submitted": {
+					"title": "{{supplierName}}: odpowiedź na {{requestNumber}}",
+					"content": "Ceny już są. Otwórz zapytanie, aby je porównać."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}}: odmowa na {{requestNumber}}",
+					"content": "Tym razem nie złoży oferty."
 				},
 				"purchase_order_confirmed": {
-					"content": "Zamówienie potwierdził(a) {{confirmedBy}}.",
-					"title": "Potwierdzono {{orderNumber}}"
+					"title": "Potwierdzono {{orderNumber}}",
+					"content": "Zamówienie potwierdził(a) {{confirmedBy}}."
 				},
 				"purchase_order_late": {
+					"title": "{{orderNumber}} jest opóźnione",
 					"content_few": "{{supplierName}}: {{count}} pozycje nie dotarły w terminie.",
 					"content_many": "{{supplierName}}: {{count}} pozycji nie dotarło w terminie.",
 					"content_one": "{{supplierName}}: {{count}} pozycja nie dotarła w terminie.",
-					"content_other": "{{supplierName}}: {{count}} pozycji nie dotarło w terminie.",
-					"title": "{{orderNumber}} jest opóźnione"
-				},
-				"supplier_quote_declined": {
-					"content": "Tym razem nie złoży oferty.",
-					"title": "{{supplierName}}: odmowa na {{requestNumber}}"
-				},
-				"supplier_quote_submitted": {
-					"content": "Ceny już są. Otwórz zapytanie, aby je porównać.",
-					"title": "{{supplierName}}: odpowiedź na {{requestNumber}}"
+					"content_other": "{{supplierName}}: {{count}} pozycji nie dotarło w terminie."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "Przypisano Ci operację {{operationName}} w zleceniu {{orderNumber}}"
+					"title": "Przypisano Ci operację {{operationName}} w zleceniu {{orderNumber}}",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Zatwierdź dostawcę {{supplierNumber}} {{supplierName}}",
@@ -7277,20 +7403,20 @@ const notificationTexts = {
 		},
 		"tasks": {
 			"status": {
-				"archived": "Zarchiwizowane",
-				"done": "Ukończone",
+				"label": "Status",
+				"to-do": "Do zrobienia",
 				"in-progress": "W trakcie",
 				"in-review": "Do przeglądu",
-				"label": "Status",
-				"planned": "Zaplanowane",
-				"to-do": "Do zrobienia"
+				"done": "Ukończone",
+				"archived": "Zarchiwizowane",
+				"planned": "Zaplanowane"
 			},
 			"priority": {
-				"high": "Wysoki",
 				"label": "Priorytet",
+				"no-priority": "Brak priorytetu",
 				"low": "Niski",
 				"medium": "Średni",
-				"no-priority": "Brak priorytetu",
+				"high": "Wysoki",
 				"urgent": "Pilny"
 			}
 		},
@@ -7357,39 +7483,48 @@ const notificationTexts = {
 					"contentWithTask": "Registro de tempo iniciado na tarefa: {{taskTitle}}",
 					"contentWithoutTask": "Registro de tempo iniciado em uma tarefa"
 				},
+				"time_entry_changed": {
+					"title": "Seu tempo foi alterado",
+					"content": "Seu tempo em {{taskTitle}}, que começava em {{from}}, agora vai de {{newFrom}} a {{newTo}}.",
+					"contentRunning": "Seu cronômetro em {{taskTitle}}, que começou em {{from}}, agora conta a partir de {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Seu tempo foi excluído",
+					"content": "Seu tempo em {{taskTitle}}, que começava em {{from}}, foi excluído."
+				},
 				"task_updated": {
+					"title": "Tarefa atualizada",
+					"priority": "A prioridade de \"{{taskTitle}}\" mudou de {{oldValue}} para {{newValue}}",
 					"dueDate": "A data de vencimento de \"{{taskTitle}}\" mudou para {{newValue}}",
 					"dueDateCleared": "A data de vencimento de \"{{taskTitle}}\" foi removida",
-					"priority": "A prioridade de \"{{taskTitle}}\" mudou de {{oldValue}} para {{newValue}}",
-					"title": "Tarefa atualizada",
 					"title_change": "\"{{oldValue}}\" foi renomeada para \"{{newValue}}\""
 				},
 				"intake_accepted": {
+					"title": "Sua solicitação foi aceita",
 					"content": "{{taskKey}} \"{{taskTitle}}\" agora está no quadro em {{columnName}}",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" agora está no backlog",
-					"title": "Sua solicitação foi aceita"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" agora está no backlog"
 				},
 				"intake_declined": {
+					"title": "Sua solicitação foi recusada",
 					"content": "\"{{taskTitle}}\" foi recusada",
-					"contentWithReason": "\"{{taskTitle}}\" foi recusada: {{note}}",
-					"title": "Sua solicitação foi recusada"
+					"contentWithReason": "\"{{taskTitle}}\" foi recusada: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\" já está coberta por {{duplicateKey}} \"{{duplicateTitle}}\"",
-					"title": "Sua solicitação é uma duplicata"
+					"title": "Sua solicitação é uma duplicata",
+					"content": "\"{{taskTitle}}\" já está coberta por {{duplicateKey}} \"{{duplicateTitle}}\""
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} mencionou você em: {{pageTitle}}",
-					"title": "{{mentionerName}} mencionou você"
+					"title": "{{mentionerName}} mencionou você",
+					"content": "{{mentionerName}} mencionou você em: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} terminou",
 					"content_many": "{{count}} tarefas não concluídas movidas para {{targetCycleName}}",
 					"content_one": "{{count}} tarefa não concluída movida para {{targetCycleName}}",
 					"content_other": "{{count}} tarefas não concluídas movidas para {{targetCycleName}}",
 					"contentNoNext_many": "{{count}} tarefas não concluídas ficaram em {{cycleName}}: não há próximo ciclo",
 					"contentNoNext_one": "{{count}} tarefa não concluída ficou em {{cycleName}}: não há próximo ciclo",
-					"contentNoNext_other": "{{count}} tarefas não concluídas ficaram em {{cycleName}}: não há próximo ciclo",
-					"title": "{{cycleName}} terminou"
+					"contentNoNext_other": "{{count}} tarefas não concluídas ficaram em {{cycleName}}: não há próximo ciclo"
 				},
 				"flow_anomaly": {
 					"title": "Fluxo incomum em {{projectName}}",
@@ -7431,34 +7566,34 @@ const notificationTexts = {
 					"contentChangesRequested": "Foram solicitadas alterações em {{taskTitle}}"
 				},
 				"gauge_due": {
-					"content": "Registre a calibração para continuar usando este instrumento.",
-					"title": "Calibração a vencer: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Calibração a vencer: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Registre a calibração para continuar usando este instrumento."
 				},
 				"gauge_failed": {
-					"content": "Repare ou substitua o instrumento e depois registre uma nova calibração.",
-					"title": "Calibração reprovada: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} confirmou o pedido.",
-					"title": "{{orderNumber}} foi confirmado"
-				},
-				"purchase_order_late": {
-					"content_many": "{{count}} de linhas de {{supplierName}} não chegaram na data prevista.",
-					"content_one": "{{count}} linha de {{supplierName}} não chegou na data prevista.",
-					"content_other": "{{count}} linhas de {{supplierName}} não chegaram na data prevista.",
-					"title": "{{orderNumber}} está atrasado"
-				},
-				"supplier_quote_declined": {
-					"content": "O fornecedor não vai cotar desta vez.",
-					"title": "{{supplierName}} recusou {{requestNumber}}"
+					"title": "Calibração reprovada: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Repare ou substitua o instrumento e depois registre uma nova calibração."
 				},
 				"supplier_quote_submitted": {
-					"content": "Os preços chegaram. Abra a solicitação para compará-los.",
-					"title": "{{supplierName}} respondeu a {{requestNumber}}"
+					"title": "{{supplierName}} respondeu a {{requestNumber}}",
+					"content": "Os preços chegaram. Abra a solicitação para compará-los."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} recusou {{requestNumber}}",
+					"content": "O fornecedor não vai cotar desta vez."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} foi confirmado",
+					"content": "{{confirmedBy}} confirmou o pedido."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} está atrasado",
+					"content_many": "{{count}} de linhas de {{supplierName}} não chegaram na data prevista.",
+					"content_one": "{{count}} linha de {{supplierName}} não chegou na data prevista.",
+					"content_other": "{{count}} linhas de {{supplierName}} não chegaram na data prevista."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{operationName}} em {{orderNumber}} é com você"
+					"title": "{{operationName}} em {{orderNumber}} é com você",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Aprovar o fornecedor {{supplierNumber}} {{supplierName}}",
@@ -7498,13 +7633,13 @@ const notificationTexts = {
 			"reminderLeadTime": {
 				"minutes_one": "{{count}} minuto",
 				"minutes_other": "{{count}} minutos",
+				"minutes_many": "{{count}} minutos",
 				"hours_one": "{{count}} hora",
 				"hours_other": "{{count}} horas",
+				"hours_many": "{{count}} horas",
 				"days_one": "{{count}} dia",
 				"days_other": "{{count}} dias",
-				"days_many": "{{count}} dias",
-				"hours_many": "{{count}} horas",
-				"minutes_many": "{{count}} minutos"
+				"days_many": "{{count}} dias"
 			}
 		},
 		"tasks": {
@@ -7589,32 +7724,42 @@ const notificationTexts = {
 					"contentWithTask": "Трекинг времени начат для задачи: {{taskTitle}}",
 					"contentWithoutTask": "Трекинг времени начат для задачи"
 				},
+				"time_entry_changed": {
+					"title": "Ваше время изменено",
+					"content": "Ваше время по задаче «{{taskTitle}}», начатое {{from}}, теперь с {{newFrom}} до {{newTo}}.",
+					"contentRunning": "Ваш таймер по задаче «{{taskTitle}}», запущенный {{from}}, теперь начинается {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Ваше время удалено",
+					"content": "Ваше время по задаче «{{taskTitle}}», начатое {{from}}, удалено."
+				},
 				"task_updated": {
+					"title": "Задача обновлена",
+					"priority": "Приоритет задачи «{{taskTitle}}» изменён с {{oldValue}} на {{newValue}}",
 					"dueDate": "Срок выполнения задачи «{{taskTitle}}» изменён на {{newValue}}",
 					"dueDateCleared": "Срок выполнения задачи «{{taskTitle}}» удалён",
-					"priority": "Приоритет задачи «{{taskTitle}}» изменён с {{oldValue}} на {{newValue}}",
-					"title": "Задача обновлена",
 					"title_change": "«{{oldValue}}» переименована в «{{newValue}}»"
 				},
 				"intake_accepted": {
+					"title": "Ваша заявка принята",
 					"content": "{{taskKey}} «{{taskTitle}}» теперь на доске в колонке {{columnName}}",
-					"contentBacklog": "{{taskKey}} «{{taskTitle}}» теперь в бэклоге",
-					"title": "Ваша заявка принята"
+					"contentBacklog": "{{taskKey}} «{{taskTitle}}» теперь в бэклоге"
 				},
 				"intake_declined": {
+					"title": "Ваша заявка отклонена",
 					"content": "Заявка «{{taskTitle}}» отклонена",
-					"contentWithReason": "Заявка «{{taskTitle}}» отклонена: {{note}}",
-					"title": "Ваша заявка отклонена"
+					"contentWithReason": "Заявка «{{taskTitle}}» отклонена: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "«{{taskTitle}}» уже охвачена задачей {{duplicateKey}} «{{duplicateTitle}}»",
-					"title": "Ваша заявка дублирует другую"
+					"title": "Ваша заявка дублирует другую",
+					"content": "«{{taskTitle}}» уже охвачена задачей {{duplicateKey}} «{{duplicateTitle}}»"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} упомянул(а) вас на странице: {{pageTitle}}",
-					"title": "{{mentionerName}} упомянул(а) вас"
+					"title": "{{mentionerName}} упомянул(а) вас",
+					"content": "{{mentionerName}} упомянул(а) вас на странице: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "Цикл «{{cycleName}}» завершён",
 					"content_few": "{{count}} незавершённые задачи перенесены в «{{targetCycleName}}»",
 					"content_many": "{{count}} незавершённых задач перенесено в «{{targetCycleName}}»",
 					"content_one": "{{count}} незавершённая задача перенесена в «{{targetCycleName}}»",
@@ -7622,8 +7767,7 @@ const notificationTexts = {
 					"contentNoNext_few": "{{count}} незавершённые задачи остались в «{{cycleName}}»: следующего цикла нет",
 					"contentNoNext_many": "{{count}} незавершённых задач осталось в «{{cycleName}}»: следующего цикла нет",
 					"contentNoNext_one": "{{count}} незавершённая задача осталась в «{{cycleName}}»: следующего цикла нет",
-					"contentNoNext_other": "Незавершённых задач осталось в «{{cycleName}}»: {{count}}; следующего цикла нет",
-					"title": "Цикл «{{cycleName}}» завершён"
+					"contentNoNext_other": "Незавершённых задач осталось в «{{cycleName}}»: {{count}}; следующего цикла нет"
 				},
 				"flow_anomaly": {
 					"title": "Необычный поток работы в «{{projectName}}»",
@@ -7665,35 +7809,35 @@ const notificationTexts = {
 					"contentChangesRequested": "По «{{taskTitle}}» запрошены изменения"
 				},
 				"gauge_due": {
-					"content": "Запишите калибровку, чтобы и дальше пользоваться этим средством измерений.",
-					"title": "Срок калибровки: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Срок калибровки: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Запишите калибровку, чтобы и дальше пользоваться этим средством измерений."
 				},
 				"gauge_failed": {
-					"content": "Отремонтируйте или замените средство измерений, затем запишите новую калибровку.",
-					"title": "Калибровка не пройдена: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Калибровка не пройдена: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Отремонтируйте или замените средство измерений, затем запишите новую калибровку."
+				},
+				"supplier_quote_submitted": {
+					"title": "Ответ на запрос {{requestNumber}}: {{supplierName}}",
+					"content": "Цены получены. Откройте запрос, чтобы сравнить их."
+				},
+				"supplier_quote_declined": {
+					"title": "Отказ по запросу {{requestNumber}}: {{supplierName}}",
+					"content": "На этот раз предложения не будет."
 				},
 				"purchase_order_confirmed": {
-					"content": "Кто подтвердил: {{confirmedBy}}.",
-					"title": "Заказ {{orderNumber}} подтверждён"
+					"title": "Заказ {{orderNumber}} подтверждён",
+					"content": "Кто подтвердил: {{confirmedBy}}."
 				},
 				"purchase_order_late": {
+					"title": "Заказ {{orderNumber}} просрочен",
 					"content_few": "{{count}} строки от поставщика {{supplierName}} не поступили в срок.",
 					"content_many": "{{count}} строк от поставщика {{supplierName}} не поступили в срок.",
 					"content_one": "{{count}} строка от поставщика {{supplierName}} не поступила в срок.",
-					"content_other": "{{count}} строки от поставщика {{supplierName}} не поступили в срок.",
-					"title": "Заказ {{orderNumber}} просрочен"
-				},
-				"supplier_quote_declined": {
-					"content": "На этот раз предложения не будет.",
-					"title": "Отказ по запросу {{requestNumber}}: {{supplierName}}"
-				},
-				"supplier_quote_submitted": {
-					"content": "Цены получены. Откройте запрос, чтобы сравнить их.",
-					"title": "Ответ на запрос {{requestNumber}}: {{supplierName}}"
+					"content_other": "{{count}} строки от поставщика {{supplierName}} не поступили в срок."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "Вам назначена операция «{{operationName}}» в заказе {{orderNumber}}"
+					"title": "Вам назначена операция «{{operationName}}» в заказе {{orderNumber}}",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Утвердите поставщика {{supplierNumber}} {{supplierName}}",
@@ -7827,37 +7971,46 @@ const notificationTexts = {
 					"contentWithTask": "Şu görevte zaman takibi başlatıldı: {{taskTitle}}",
 					"contentWithoutTask": "Bir görevte zaman takibi başlatıldı"
 				},
+				"time_entry_changed": {
+					"title": "Süreniz değiştirildi",
+					"content": "{{taskTitle}} görevinde {{from}} başlangıçlı süreniz artık {{newFrom}} – {{newTo}}.",
+					"contentRunning": "{{taskTitle}} görevinde {{from}} başlangıçlı zamanlayıcınızın yeni başlangıcı: {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Süreniz silindi",
+					"content": "{{taskTitle}} görevinde {{from}} başlangıçlı süreniz silindi."
+				},
 				"task_updated": {
+					"title": "Görev güncellendi",
+					"priority": "\"{{taskTitle}}\" talebinin önceliği {{oldValue}} yerine {{newValue}} olarak değiştirildi",
 					"dueDate": "\"{{taskTitle}}\" talebinin bitiş tarihi {{newValue}} olarak değiştirildi",
 					"dueDateCleared": "\"{{taskTitle}}\" talebinin bitiş tarihi kaldırıldı",
-					"priority": "\"{{taskTitle}}\" talebinin önceliği {{oldValue}} yerine {{newValue}} olarak değiştirildi",
-					"title": "Görev güncellendi",
 					"title_change": "\"{{oldValue}}\" talebinin adı \"{{newValue}}\" olarak değiştirildi"
 				},
 				"intake_accepted": {
+					"title": "İsteğiniz kabul edildi",
 					"content": "{{taskKey}} \"{{taskTitle}}\" artık panoda, {{columnName}} sütununda",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" artık backlog'da",
-					"title": "İsteğiniz kabul edildi"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" artık backlog'da"
 				},
 				"intake_declined": {
+					"title": "İsteğiniz reddedildi",
 					"content": "\"{{taskTitle}}\" isteği reddedildi",
-					"contentWithReason": "\"{{taskTitle}}\" isteği reddedildi: {{note}}",
-					"title": "İsteğiniz reddedildi"
+					"contentWithReason": "\"{{taskTitle}}\" isteği reddedildi: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\" zaten {{duplicateKey}} \"{{duplicateTitle}}\" tarafından karşılanıyor",
-					"title": "İsteğiniz yinelenen bir istek"
+					"title": "İsteğiniz yinelenen bir istek",
+					"content": "\"{{taskTitle}}\" zaten {{duplicateKey}} \"{{duplicateTitle}}\" tarafından karşılanıyor"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} sizden şurada bahsetti: {{pageTitle}}",
-					"title": "{{mentionerName}} sizden bahsetti"
+					"title": "{{mentionerName}} sizden bahsetti",
+					"content": "{{mentionerName}} sizden şurada bahsetti: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} sona erdi",
 					"content_one": "{{count}} tamamlanmamış görev {{targetCycleName}} döngüsüne taşındı",
 					"content_other": "{{count}} tamamlanmamış görev {{targetCycleName}} döngüsüne taşındı",
 					"contentNoNext_one": "{{count}} tamamlanmamış görev {{cycleName}} içinde kaldı: sonraki döngü yok",
-					"contentNoNext_other": "{{count}} tamamlanmamış görev {{cycleName}} içinde kaldı: sonraki döngü yok",
-					"title": "{{cycleName}} sona erdi"
+					"contentNoNext_other": "{{count}} tamamlanmamış görev {{cycleName}} içinde kaldı: sonraki döngü yok"
 				},
 				"flow_anomaly": {
 					"title": "{{projectName}} projesinde olağandışı iş akışı",
@@ -7899,33 +8052,33 @@ const notificationTexts = {
 					"contentChangesRequested": "{{taskTitle}} üzerinde değişiklik istendi"
 				},
 				"gauge_due": {
-					"content": "Kullanmaya devam etmek için kalibrasyonunu kaydedin.",
-					"title": "Kalibrasyon zamanı geldi: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Kalibrasyon zamanı geldi: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Kullanmaya devam etmek için kalibrasyonunu kaydedin."
 				},
 				"gauge_failed": {
-					"content": "Ölçü aletini onarın veya değiştirin, ardından yeni bir kalibrasyon kaydedin.",
-					"title": "Kalibrasyon başarısız: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "Siparişi teyit eden: {{confirmedBy}}.",
-					"title": "{{orderNumber}} teyit edildi"
-				},
-				"purchase_order_late": {
-					"content_one": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi.",
-					"content_other": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi.",
-					"title": "{{orderNumber}} gecikti"
-				},
-				"supplier_quote_declined": {
-					"content": "Bu sefer teklif vermeyecekler.",
-					"title": "{{supplierName}}, {{requestNumber}} talebini reddetti"
+					"title": "Kalibrasyon başarısız: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Ölçü aletini onarın veya değiştirin, ardından yeni bir kalibrasyon kaydedin."
 				},
 				"supplier_quote_submitted": {
-					"content": "Fiyatlar geldi. Karşılaştırmak için talebi açın.",
-					"title": "{{supplierName}}, {{requestNumber}} talebini yanıtladı"
+					"title": "{{supplierName}}, {{requestNumber}} talebini yanıtladı",
+					"content": "Fiyatlar geldi. Karşılaştırmak için talebi açın."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}}, {{requestNumber}} talebini reddetti",
+					"content": "Bu sefer teklif vermeyecekler."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} teyit edildi",
+					"content": "Siparişi teyit eden: {{confirmedBy}}."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} gecikti",
+					"content_one": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi.",
+					"content_other": "{{supplierName}} firmasından beklenen {{count}} satır gününde gelmedi."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{orderNumber}} emrindeki {{operationName}} operasyonu size atandı"
+					"title": "{{orderNumber}} emrindeki {{operationName}} operasyonu size atandı",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "{{supplierNumber}} {{supplierName}} tedarikçisini onaylayın",
@@ -8053,32 +8206,42 @@ const notificationTexts = {
 					"contentWithTask": "Відлік часу розпочато для завдання: {{taskTitle}}",
 					"contentWithoutTask": "Відлік часу розпочато для завдання"
 				},
+				"time_entry_changed": {
+					"title": "Ваш час змінено",
+					"content": "Ваш час за завданням «{{taskTitle}}», розпочатий {{from}}, тепер з {{newFrom}} до {{newTo}}.",
+					"contentRunning": "Ваш таймер за завданням «{{taskTitle}}», запущений {{from}}, тепер починається {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Ваш час видалено",
+					"content": "Ваш час за завданням «{{taskTitle}}», розпочатий {{from}}, видалено."
+				},
 				"task_updated": {
+					"title": "Завдання оновлено",
+					"priority": "Пріоритет завдання «{{taskTitle}}» змінено з {{oldValue}} на {{newValue}}",
 					"dueDate": "Дату завершення завдання «{{taskTitle}}» змінено на {{newValue}}",
 					"dueDateCleared": "Дату завершення завдання «{{taskTitle}}» видалено",
-					"priority": "Пріоритет завдання «{{taskTitle}}» змінено з {{oldValue}} на {{newValue}}",
-					"title": "Завдання оновлено",
 					"title_change": "«{{oldValue}}» перейменовано на «{{newValue}}»"
 				},
 				"intake_accepted": {
+					"title": "Ваш запит прийнято",
 					"content": "{{taskKey}} «{{taskTitle}}» тепер на дошці в колонці {{columnName}}",
-					"contentBacklog": "{{taskKey}} «{{taskTitle}}» тепер у беклозі",
-					"title": "Ваш запит прийнято"
+					"contentBacklog": "{{taskKey}} «{{taskTitle}}» тепер у беклозі"
 				},
 				"intake_declined": {
+					"title": "Ваш запит відхилено",
 					"content": "Запит «{{taskTitle}}» відхилено",
-					"contentWithReason": "Запит «{{taskTitle}}» відхилено: {{note}}",
-					"title": "Ваш запит відхилено"
+					"contentWithReason": "Запит «{{taskTitle}}» відхилено: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "«{{taskTitle}}» уже охоплено завданням {{duplicateKey}} «{{duplicateTitle}}»",
-					"title": "Ваш запит є дублікатом"
+					"title": "Ваш запит є дублікатом",
+					"content": "«{{taskTitle}}» уже охоплено завданням {{duplicateKey}} «{{duplicateTitle}}»"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} згадав(ла) вас на сторінці: {{pageTitle}}",
-					"title": "{{mentionerName}} згадав(ла) вас"
+					"title": "{{mentionerName}} згадав(ла) вас",
+					"content": "{{mentionerName}} згадав(ла) вас на сторінці: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "Цикл «{{cycleName}}» завершено",
 					"content_few": "{{count}} незавершені завдання перенесено до {{targetCycleName}}",
 					"content_many": "{{count}} незавершених завдань перенесено до {{targetCycleName}}",
 					"content_one": "{{count}} незавершене завдання перенесено до {{targetCycleName}}",
@@ -8086,8 +8249,7 @@ const notificationTexts = {
 					"contentNoNext_few": "{{count}} незавершені завдання залишилися в {{cycleName}}: наступного циклу немає",
 					"contentNoNext_many": "{{count}} незавершених завдань залишилося в {{cycleName}}: наступного циклу немає",
 					"contentNoNext_one": "{{count}} незавершене завдання залишилося в {{cycleName}}: наступного циклу немає",
-					"contentNoNext_other": "Незавершених завдань залишилося в {{cycleName}}: {{count}}. Наступного циклу немає",
-					"title": "Цикл «{{cycleName}}» завершено"
+					"contentNoNext_other": "Незавершених завдань залишилося в {{cycleName}}: {{count}}. Наступного циклу немає"
 				},
 				"flow_anomaly": {
 					"title": "Незвичний потік роботи в «{{projectName}}»",
@@ -8129,35 +8291,35 @@ const notificationTexts = {
 					"contentChangesRequested": "Щодо {{taskTitle}} запитано зміни"
 				},
 				"gauge_due": {
-					"content": "Запишіть калібрування, щоб і далі користуватися цим засобом вимірювань.",
-					"title": "Термін калібрування: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Термін калібрування: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Запишіть калібрування, щоб і далі користуватися цим засобом вимірювань."
 				},
 				"gauge_failed": {
-					"content": "Відремонтуйте або замініть засіб вимірювань, а потім запишіть нове калібрування.",
-					"title": "Калібрування не пройдено: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Калібрування не пройдено: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Відремонтуйте або замініть засіб вимірювань, а потім запишіть нове калібрування."
+				},
+				"supplier_quote_submitted": {
+					"title": "{{requestNumber}}: відповідь від {{supplierName}}",
+					"content": "Ціни надійшли. Відкрийте запит, щоб порівняти їх."
+				},
+				"supplier_quote_declined": {
+					"title": "{{requestNumber}}: {{supplierName}} не надасть пропозиції",
+					"content": "Цього разу пропозиції не буде."
 				},
 				"purchase_order_confirmed": {
-					"content": "Замовлення підтверджено: {{confirmedBy}}.",
-					"title": "{{orderNumber}} підтверджено"
+					"title": "{{orderNumber}} підтверджено",
+					"content": "Замовлення підтверджено: {{confirmedBy}}."
 				},
 				"purchase_order_late": {
+					"title": "{{orderNumber}} прострочено",
 					"content_few": "{{count}} рядки від {{supplierName}} не надійшли вчасно.",
 					"content_many": "{{count}} рядків від {{supplierName}} не надійшли вчасно.",
 					"content_one": "{{count}} рядок від {{supplierName}} не надійшов вчасно.",
-					"content_other": "{{count}} рядка від {{supplierName}} не надійшли вчасно.",
-					"title": "{{orderNumber}} прострочено"
-				},
-				"supplier_quote_declined": {
-					"content": "Цього разу пропозиції не буде.",
-					"title": "{{requestNumber}}: {{supplierName}} не надасть пропозиції"
-				},
-				"supplier_quote_submitted": {
-					"content": "Ціни надійшли. Відкрийте запит, щоб порівняти їх.",
-					"title": "{{requestNumber}}: відповідь від {{supplierName}}"
+					"content_other": "{{count}} рядка від {{supplierName}} не надійшли вчасно."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "Вам призначено операцію «{{operationName}}» у {{orderNumber}}"
+					"title": "Вам призначено операцію «{{operationName}}» у {{orderNumber}}",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Погодьте постачальника {{supplierNumber}} {{supplierName}}",
@@ -8291,35 +8453,44 @@ const notificationTexts = {
 					"contentWithTask": "Đã bắt đầu theo dõi thời gian trên công việc: {{taskTitle}}",
 					"contentWithoutTask": "Đã bắt đầu theo dõi thời gian trên một công việc"
 				},
+				"time_entry_changed": {
+					"title": "Bản ghi thời gian của bạn đã bị thay đổi",
+					"content": "Bản ghi thời gian của bạn trên {{taskTitle}} bắt đầu lúc {{from}} nay là từ {{newFrom}} đến {{newTo}}.",
+					"contentRunning": "Bộ đếm giờ của bạn trên {{taskTitle}} bắt đầu lúc {{from}} nay được tính từ {{newFrom}}."
+				},
+				"time_entry_deleted": {
+					"title": "Bản ghi thời gian của bạn đã bị xóa",
+					"content": "Bản ghi thời gian của bạn trên {{taskTitle}} bắt đầu lúc {{from}} đã bị xóa."
+				},
 				"task_updated": {
+					"title": "Công việc đã được cập nhật",
+					"priority": "Mức ưu tiên của \"{{taskTitle}}\" đã đổi từ {{oldValue}} sang {{newValue}}",
 					"dueDate": "Ngày đến hạn của \"{{taskTitle}}\" đã đổi thành {{newValue}}",
 					"dueDateCleared": "Ngày đến hạn của \"{{taskTitle}}\" đã bị xóa",
-					"priority": "Mức ưu tiên của \"{{taskTitle}}\" đã đổi từ {{oldValue}} sang {{newValue}}",
-					"title": "Công việc đã được cập nhật",
 					"title_change": "\"{{oldValue}}\" đã được đổi tên thành \"{{newValue}}\""
 				},
 				"intake_accepted": {
+					"title": "Yêu cầu của bạn đã được chấp nhận",
 					"content": "{{taskKey}} \"{{taskTitle}}\" hiện đã có trên bảng trong cột {{columnName}}",
-					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" hiện đã nằm trong backlog",
-					"title": "Yêu cầu của bạn đã được chấp nhận"
+					"contentBacklog": "{{taskKey}} \"{{taskTitle}}\" hiện đã nằm trong backlog"
 				},
 				"intake_declined": {
+					"title": "Yêu cầu của bạn đã bị từ chối",
 					"content": "\"{{taskTitle}}\" đã bị từ chối",
-					"contentWithReason": "\"{{taskTitle}}\" đã bị từ chối: {{note}}",
-					"title": "Yêu cầu của bạn đã bị từ chối"
+					"contentWithReason": "\"{{taskTitle}}\" đã bị từ chối: {{note}}"
 				},
 				"intake_duplicate": {
-					"content": "\"{{taskTitle}}\" đã được đề cập trong {{duplicateKey}} \"{{duplicateTitle}}\"",
-					"title": "Yêu cầu của bạn bị trùng lặp"
+					"title": "Yêu cầu của bạn bị trùng lặp",
+					"content": "\"{{taskTitle}}\" đã được đề cập trong {{duplicateKey}} \"{{duplicateTitle}}\""
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} đã nhắc đến bạn trong: {{pageTitle}}",
-					"title": "{{mentionerName}} đã nhắc đến bạn"
+					"title": "{{mentionerName}} đã nhắc đến bạn",
+					"content": "{{mentionerName}} đã nhắc đến bạn trong: {{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} đã kết thúc",
 					"content_other": "{{count}} công việc chưa hoàn thành đã được chuyển sang {{targetCycleName}}",
-					"contentNoNext_other": "{{count}} công việc chưa hoàn thành vẫn ở lại {{cycleName}}: không có chu kỳ tiếp theo",
-					"title": "{{cycleName}} đã kết thúc"
+					"contentNoNext_other": "{{count}} công việc chưa hoàn thành vẫn ở lại {{cycleName}}: không có chu kỳ tiếp theo"
 				},
 				"flow_anomaly": {
 					"title": "Luồng công việc bất thường trong {{projectName}}",
@@ -8361,32 +8532,32 @@ const notificationTexts = {
 					"contentChangesRequested": "{{taskTitle}} được yêu cầu chỉnh sửa"
 				},
 				"gauge_due": {
-					"content": "Hãy ghi nhận hiệu chuẩn để tiếp tục sử dụng.",
-					"title": "Đến hạn hiệu chuẩn: {{gaugeNumber}} {{gaugeName}}"
+					"title": "Đến hạn hiệu chuẩn: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Hãy ghi nhận hiệu chuẩn để tiếp tục sử dụng."
 				},
 				"gauge_failed": {
-					"content": "Hãy sửa hoặc thay dụng cụ đo, rồi ghi nhận lần hiệu chuẩn mới.",
-					"title": "Hiệu chuẩn không đạt: {{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} đã xác nhận đơn hàng.",
-					"title": "{{orderNumber}} đã được xác nhận"
-				},
-				"purchase_order_late": {
-					"content_other": "{{count}} dòng từ {{supplierName}} chưa đến đúng ngày.",
-					"title": "{{orderNumber}} bị trễ"
-				},
-				"supplier_quote_declined": {
-					"content": "Lần này họ không báo giá.",
-					"title": "{{supplierName}} đã từ chối {{requestNumber}}"
+					"title": "Hiệu chuẩn không đạt: {{gaugeNumber}} {{gaugeName}}",
+					"content": "Hãy sửa hoặc thay dụng cụ đo, rồi ghi nhận lần hiệu chuẩn mới."
 				},
 				"supplier_quote_submitted": {
-					"content": "Đã có giá. Hãy mở yêu cầu để so sánh.",
-					"title": "{{supplierName}} đã trả lời {{requestNumber}}"
+					"title": "{{supplierName}} đã trả lời {{requestNumber}}",
+					"content": "Đã có giá. Hãy mở yêu cầu để so sánh."
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} đã từ chối {{requestNumber}}",
+					"content": "Lần này họ không báo giá."
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} đã được xác nhận",
+					"content": "{{confirmedBy}} đã xác nhận đơn hàng."
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} bị trễ",
+					"content_other": "{{count}} dòng từ {{supplierName}} chưa đến đúng ngày."
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{operationName}} của {{orderNumber}} được giao cho bạn"
+					"title": "{{operationName}} của {{orderNumber}} được giao cho bạn",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "Phê duyệt nhà cung cấp {{supplierNumber}} {{supplierName}}",
@@ -8511,35 +8682,44 @@ const notificationTexts = {
 					"contentWithTask": "已开始为任务 {{taskTitle}} 计时",
 					"contentWithoutTask": "已开始为某个任务计时"
 				},
+				"time_entry_changed": {
+					"title": "你的工时记录已被更改",
+					"content": "你在“{{taskTitle}}”上从 {{from}} 开始的工时记录，现已改为 {{newFrom}} 至 {{newTo}}。",
+					"contentRunning": "你在“{{taskTitle}}”上从 {{from}} 开始的计时，开始时间现已改为 {{newFrom}}。"
+				},
+				"time_entry_deleted": {
+					"title": "你的工时记录已被删除",
+					"content": "你在“{{taskTitle}}”上从 {{from}} 开始的工时记录已被删除。"
+				},
 				"task_updated": {
+					"title": "任务已更新",
+					"priority": "“{{taskTitle}}”的优先级已从 {{oldValue}} 更改为 {{newValue}}",
 					"dueDate": "“{{taskTitle}}”的截止日期已更改为 {{newValue}}",
 					"dueDateCleared": "“{{taskTitle}}”的截止日期已移除",
-					"priority": "“{{taskTitle}}”的优先级已从 {{oldValue}} 更改为 {{newValue}}",
-					"title": "任务已更新",
 					"title_change": "“{{oldValue}}”已重命名为“{{newValue}}”"
 				},
 				"intake_accepted": {
+					"title": "你的请求已被接受",
 					"content": "{{taskKey}}“{{taskTitle}}”现已在看板的 {{columnName}} 中",
-					"contentBacklog": "{{taskKey}}“{{taskTitle}}”现已在待办中",
-					"title": "你的请求已被接受"
+					"contentBacklog": "{{taskKey}}“{{taskTitle}}”现已在待办池中"
 				},
 				"intake_declined": {
+					"title": "你的请求已被拒绝",
 					"content": "“{{taskTitle}}”已被拒绝",
-					"contentWithReason": "“{{taskTitle}}”已被拒绝：{{note}}",
-					"title": "你的请求已被拒绝"
+					"contentWithReason": "“{{taskTitle}}”已被拒绝：{{note}}"
 				},
 				"intake_duplicate": {
-					"content": "“{{taskTitle}}”已包含在 {{duplicateKey}}“{{duplicateTitle}}”中",
-					"title": "你的请求是重复项"
+					"title": "你的请求是重复项",
+					"content": "“{{taskTitle}}”已包含在 {{duplicateKey}}“{{duplicateTitle}}”中"
 				},
 				"page_mention": {
-					"content": "{{mentionerName}} 在以下页面中提到了你：{{pageTitle}}",
-					"title": "{{mentionerName}} 提到了你"
+					"title": "{{mentionerName}} 提到了你",
+					"content": "{{mentionerName}} 在以下页面中提到了你：{{pageTitle}}"
 				},
 				"cycle_rollover": {
+					"title": "{{cycleName}} 已结束",
 					"content_other": "{{count}} 个未完成的任务已移至 {{targetCycleName}}",
-					"contentNoNext_other": "{{count}} 个未完成的任务仍留在 {{cycleName}}：没有下一个迭代",
-					"title": "{{cycleName}} 已结束"
+					"contentNoNext_other": "{{count}} 个未完成的任务仍留在 {{cycleName}}：没有下一个迭代"
 				},
 				"flow_anomaly": {
 					"title": "{{projectName}} 的工作流异常",
@@ -8581,32 +8761,32 @@ const notificationTexts = {
 					"contentChangesRequested": "{{taskTitle}} 被要求修改"
 				},
 				"gauge_due": {
-					"content": "请记录校准以继续使用。",
-					"title": "校准到期：{{gaugeNumber}} {{gaugeName}}"
+					"title": "校准到期：{{gaugeNumber}} {{gaugeName}}",
+					"content": "请记录校准以继续使用。"
 				},
 				"gauge_failed": {
-					"content": "请维修或更换该量具，然后记录新的校准。",
-					"title": "校准不合格：{{gaugeNumber}} {{gaugeName}}"
-				},
-				"purchase_order_confirmed": {
-					"content": "{{confirmedBy}} 确认了订单。",
-					"title": "{{orderNumber}} 已确认"
-				},
-				"purchase_order_late": {
-					"content_other": "{{supplierName}} 有 {{count}} 行未按期到货。",
-					"title": "{{orderNumber}} 已逾期"
-				},
-				"supplier_quote_declined": {
-					"content": "对方此次不报价。",
-					"title": "{{supplierName}} 谢绝了 {{requestNumber}}"
+					"title": "校准不合格：{{gaugeNumber}} {{gaugeName}}",
+					"content": "请维修或更换该量具，然后记录新的校准。"
 				},
 				"supplier_quote_submitted": {
-					"content": "价格已收到。打开询价单即可比较。",
-					"title": "{{supplierName}} 答复了 {{requestNumber}}"
+					"title": "{{supplierName}} 答复了 {{requestNumber}}",
+					"content": "价格已收到。打开询价单即可比较。"
+				},
+				"supplier_quote_declined": {
+					"title": "{{supplierName}} 谢绝了 {{requestNumber}}",
+					"content": "对方此次不报价。"
+				},
+				"purchase_order_confirmed": {
+					"title": "{{orderNumber}} 已确认",
+					"content": "{{confirmedBy}} 确认了订单。"
+				},
+				"purchase_order_late": {
+					"title": "{{orderNumber}} 已逾期",
+					"content_other": "{{supplierName}} 有 {{count}} 行未按期到货。"
 				},
 				"operation_assigned": {
-					"content": "{{itemNumber}} {{itemName}}",
-					"title": "{{orderNumber}} 的工序 {{operationName}} 已分配给你"
+					"title": "{{orderNumber}} 的工序 {{operationName}} 已分配给你",
+					"content": "{{itemNumber}} {{itemName}}"
 				},
 				"supplier_approval_requested": {
 					"title": "审批供应商 {{supplierNumber}} {{supplierName}}",

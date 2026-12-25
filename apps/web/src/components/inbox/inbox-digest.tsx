@@ -10,9 +10,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { streamInboxDigest } from "@/fetchers/insight/insight";
+import { citationsOf, streamInboxDigest } from "@/fetchers/insight/insight";
 import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { useAiTextStream } from "@/hooks/use-ai-text-stream";
+import { linkCitations } from "@/lib/ai/brief-citations";
 
 /**
  * "Summarize unread": a short AI digest of the unread inbox. Reading it
@@ -75,7 +76,7 @@ export function InboxDigestButton({
 
 export function InboxDigestPanel({ digest }: { digest: InboxDigest }) {
   const { t } = useTranslation();
-  const { status, text, errorKey } = digest.stream;
+  const { status, text, errorKey, meta } = digest.stream;
   if (!digest.open) return null;
   return (
     <section
@@ -120,7 +121,9 @@ export function InboxDigestPanel({ digest }: { digest: InboxDigest }) {
             {t(errorKey ?? "ai:errors.unknown")}
           </p>
         ) : text ? (
-          <AiMarkdown text={text} />
+          <AiMarkdown
+            text={meta ? linkCitations(text, citationsOf(meta)) : text}
+          />
         ) : (
           <span className="inline-flex items-center gap-2 text-muted-foreground text-sm">
             <Spinner className="size-3.5" />

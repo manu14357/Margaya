@@ -11,6 +11,7 @@ import {
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import { CollapsibleProperties } from "@/components/record-page/collapsible-properties";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -54,6 +55,7 @@ import type {
   ProcessType,
 } from "@/fetchers/maintenance/maintenance";
 import { cn } from "@/lib/cn";
+import { plainFieldMessage } from "@/lib/field-message";
 import { HttpError } from "@/lib/http-error";
 
 /** Static i18n labels for the app's enums. */
@@ -263,7 +265,7 @@ export function EmptyState({
 /** The server's message for expected failures (400/409 text), else `fallback`. */
 export function errorText(caught: unknown, fallback: string) {
   return caught instanceof HttpError && caught.message && caught.status < 500
-    ? caught.message
+    ? plainFieldMessage(caught.message)
     : fallback;
 }
 
@@ -541,7 +543,7 @@ export function MetaLine({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 overflow-x-clip text-muted-foreground text-xs",
+        "inline-flex min-w-0 flex-wrap items-center gap-x-4 gap-y-0.5 overflow-x-clip wrap-anywhere text-muted-foreground text-xs",
         className,
       )}
     >
@@ -601,7 +603,7 @@ export function RecordLayout({
               lead && "lg:row-span-2",
             )}
           >
-            {aside}
+            <CollapsibleProperties>{aside}</CollapsibleProperties>
           </aside>
         )}
         <div className="min-w-0 space-y-6 lg:col-start-1">{children}</div>
@@ -677,7 +679,7 @@ export function PropertyRow({
   return (
     <div className="grid min-h-9 grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-3 py-0.5 pointer-coarse:min-h-11">
       <dt className="min-w-0 text-muted-foreground text-xs">{label}</dt>
-      <dd className="flex min-w-0 flex-wrap items-center gap-1.5 break-words text-sm">
+      <dd className="flex min-w-0 flex-wrap items-center gap-1.5 wrap-anywhere text-sm">
         {children}
       </dd>
     </div>
@@ -850,6 +852,7 @@ export function HeaderAction({
   render,
   variant = "default",
   loading,
+  tip = variant === "default" ? "page.primary" : undefined,
 }: {
   icon: LucideIcon;
   label: string;
@@ -857,6 +860,8 @@ export function HeaderAction({
   render?: ReactElement;
   variant?: "default" | "outline";
   loading?: boolean;
+  /** The control's name for hints (data-tip). */
+  tip?: string;
 }) {
   return (
     <Button
@@ -867,7 +872,7 @@ export function HeaderAction({
       onClick={onClick}
       render={render}
       loading={loading}
-      data-tip={variant === "default" ? "page.primary" : undefined}
+      data-tip={tip}
     >
       <Icon aria-hidden className="size-3" />
       <TopBarLabel className="hidden sm:inline">{label}</TopBarLabel>

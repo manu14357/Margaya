@@ -255,12 +255,17 @@ describe("a workspace's data routes", () => {
 });
 
 describe("the effective policy shown to admins", () => {
-  const view = (config: AiInstanceConfig, policy: WorkspaceAiPolicy) =>
+  const view = (
+    config: AiInstanceConfig,
+    policy: WorkspaceAiPolicy,
+    speech: AiDestination | null = null,
+  ) =>
     aiPolicyView({
       instance: config,
       workspace: policy,
       workspaceApiKey: null,
       embeddings: null,
+      speech,
     });
   const routeOf = (
     config: AiInstanceConfig,
@@ -278,17 +283,61 @@ describe("the effective policy shown to admins", () => {
       { id: "local", offered: true, allowed: false },
     ]);
     expect(result.models).toEqual([
-      { model: "small", provider: "anthropic", uses: ["fast"], allowed: false },
+      {
+        model: "small",
+        provider: "anthropic",
+        uses: ["fast"],
+        allowed: false,
+        priced: false,
+      },
       {
         model: "medium",
         provider: "anthropic",
         uses: ["balanced"],
         allowed: true,
+        priced: false,
       },
-      { model: "large", provider: "anthropic", uses: ["deep"], allowed: false },
-      { model: "llama", provider: "local", uses: ["local"], allowed: false },
+      {
+        model: "large",
+        provider: "anthropic",
+        uses: ["deep"],
+        allowed: false,
+        priced: false,
+      },
+      {
+        model: "llama",
+        provider: "local",
+        uses: ["local"],
+        allowed: false,
+        priced: false,
+      },
     ]);
     expect(result.embeddingsAllowed).toBeNull();
+  });
+
+  it("offers the speech model, but not a cloud one on a local-only server", () => {
+    const speech: AiDestination = {
+      kind: "cloud",
+      provider: "openai_compatible",
+      model: "whisper-1",
+      apiKey: "",
+      baseUrl: "https://speech.example/v1",
+      allowPrivate: false,
+      workspaceKey: false,
+    };
+    const policy = workspace({ allowedModels: ["medium"] });
+    expect(view(instance(), policy, speech).models).toContainEqual({
+      model: "whisper-1",
+      provider: "openai_compatible",
+      uses: ["speech"],
+      allowed: false,
+      priced: false,
+    });
+    expect(
+      view(instance({ local, localOnly: true }), policy, speech).models.some(
+        ({ uses }) => uses.includes("speech"),
+      ),
+    ).toBe(false);
   });
 
   it("keeps list entries the instance no longer offers visible", () => {
@@ -309,6 +358,7 @@ describe("the effective policy shown to admins", () => {
       provider: null,
       uses: [],
       allowed: true,
+      priced: false,
     });
   });
 

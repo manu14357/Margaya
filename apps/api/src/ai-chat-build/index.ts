@@ -177,7 +177,12 @@ async function applyChecked(
 }
 
 /** The plan, applied at once when Autopilot was asked for and allowed. */
-async function withAutopilot(c: Context, body: PlanBody, plan: PlanOutcome) {
+async function withAutopilot(
+  c: Context,
+  body: PlanBody,
+  plan: PlanOutcome,
+  signal?: AbortSignal,
+) {
   if (!body.autopilot) return plan;
   const policy = await autopilotPolicy(c.get("workspaceId"));
   if (!policy.allowed) {
@@ -204,6 +209,8 @@ async function withAutopilot(c: Context, body: PlanBody, plan: PlanOutcome) {
       autopilot: { applied: false, reason: "NEEDS_REVIEW" as const },
     };
   }
+  // Stopped, or the page is gone: nobody is there to see what is applied.
+  if (signal?.aborted) return plan;
   const results = await applyChecked(c, plan.actions, new Set());
   return { ...plan, autopilot: { applied: true }, results };
 }
@@ -248,7 +255,10 @@ const aiChatBuild = apiRouter<BaseVariables & { workspaceId: string }>()
             await write("reasoning", { text });
           },
         });
-        await write("done", await withAutopilot(c, body, plan));
+        await write(
+          "done",
+          await withAutopilot(c, body, plan, controller.signal),
+        );
       } catch (error) {
         if (!controller.signal.aborted)
           await write("error", streamError(error));

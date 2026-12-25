@@ -291,6 +291,8 @@ export default function TaskDetailsContent({
           taskId={taskId}
           projectId={task?.projectId ?? projectId}
           workspaceId={workspaceId}
+          fromIntake={task?.fromIntake === true}
+          createdBy={task?.createdBy}
         />
 
         <ArchivedTaskBanner task={task} />
@@ -454,13 +456,15 @@ export default function TaskDetailsContent({
                     return (
                       <div
                         key={`custom-field-${field.id}`}
-                        className="space-y-1.5"
+                        className="min-w-0 space-y-1.5"
                       >
                         <label
                           htmlFor={`custom-field-${field.id}`}
                           className="flex items-center gap-1 text-xs font-medium text-muted-foreground"
                         >
-                          {field.name}
+                          <span className="min-w-0 truncate" title={field.name}>
+                            {field.name}
+                          </span>
                           {field.required && (
                             <span className="text-destructive">*</span>
                           )}
@@ -489,7 +493,10 @@ export default function TaskDetailsContent({
                             }}
                             disabled={!canEdit}
                           >
-                            <SelectTrigger className="h-9 w-full bg-background text-sm">
+                            <SelectTrigger
+                              id={`custom-field-${field.id}`}
+                              className="h-9 w-full bg-background text-sm"
+                            >
                               <SelectValue
                                 placeholder={t(
                                   "tasks:detail.selectOption",
@@ -525,11 +532,12 @@ export default function TaskDetailsContent({
                               <PopoverTrigger
                                 render={
                                   <Button
+                                    id={`custom-field-${field.id}`}
                                     variant="outline"
                                     type="button"
                                     disabled={!canEdit}
                                     className={cn(
-                                      "h-10! w-full justify-start rounded-md bg-background pr-10 text-left text-sm font-normal",
+                                      "h-9! w-full justify-start rounded-md bg-background pr-10 text-left text-sm font-normal",
                                       !val && "text-muted-foreground",
                                     )}
                                   >
@@ -601,6 +609,7 @@ export default function TaskDetailsContent({
                           </div>
                         ) : field.type === "number" ? (
                           <Input
+                            id={`custom-field-${field.id}`}
                             type="number"
                             value={val}
                             onChange={(e) =>
@@ -613,7 +622,7 @@ export default function TaskDetailsContent({
                         ) : field.type === "boolean" ? (
                           <div
                             className={cn(
-                              "flex h-10 w-full items-center gap-3 rounded-md border border-input bg-muted/50 px-3 text-sm transition-colors",
+                              "flex h-9 w-full items-center gap-3 rounded-md border border-input bg-muted/50 px-3 text-sm transition-colors",
                               canEdit && "hover:bg-muted",
                               !canEdit && "opacity-50",
                             )}
@@ -661,6 +670,7 @@ export default function TaskDetailsContent({
                           </div>
                         ) : (
                           <Input
+                            id={`custom-field-${field.id}`}
                             type="text"
                             value={val}
                             onChange={(e) =>

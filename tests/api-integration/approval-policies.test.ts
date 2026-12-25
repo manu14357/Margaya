@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   requestRecordApproval,
@@ -7,11 +7,17 @@ import {
 import db, { schema } from "../../apps/api/src/database";
 import {
   approvalPolicyTable,
+  changeRequestTable,
+  floorOperatorTable,
+  projectMemberTable,
   taskApprovalRequestTable,
   unitTable,
   workspaceAppTable,
+  workspaceSignatureSettingsTable,
 } from "../../apps/api/src/database/schema";
 import { createApp } from "../../apps/api/src/index";
+import decideApproval from "../../apps/api/src/task-approval/controllers/decide-approval";
+import requestApproval from "../../apps/api/src/task-approval/controllers/request-approval";
 import { createGroup } from "../../apps/api/src/workspace-group/service";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
@@ -252,7 +258,7 @@ describe("requiredApprovalsFor and requestRecordApproval", () => {
     expect(request?.status).toBe("pending");
   });
 
-  it("refuses when the requester is the only approver", async () => {
+  it("asks the requester only when nobody else named can approve", async () => {
     const s = await scene();
     const { project, columns } = await createProjectFixture({
       workspaceId: s.workspace.id,
@@ -273,16 +279,218 @@ describe("requiredApprovalsFor and requestRecordApproval", () => {
       name: "Owner only",
       approverRoles: ["owner"],
     });
-    await expect(
+    const ask = (requestedBy: string) =>
       requestRecordApproval({
         workspaceId: s.workspace.id,
         recordType: "change_request",
         recordId: "cr-2",
         taskId: task?.id ?? "",
-        requestedBy: s.owner.id,
+        requestedBy,
         reason: "Release CR-2",
+      });
+    // A signed step needs a second person, whoever is left.
+    await db.insert(workspaceSignatureSettingsTable).values({
+      workspaceId: s.workspace.id,
+      kinds: ["change_request"],
+    });
+    await expect(ask(s.owner.id)).rejects.toMatchObject({
+      status: 409,
+      message: expect.stringContaining("second person"),
+    });
+    await db.delete(workspaceSignatureSettingsTable);
+    expect(await ask(s.owner.id)).toMatchObject({ approverIds: [s.owner.id] });
+
+    // Named by nobody who can approve: refused, never skipped.
+    await db.delete(taskApprovalRequestTable);
+    await db.update(approvalPolicyTable).set({ approverRoles: ["viewer"] });
+    await expect(ask(s.owner.id)).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe("one person who may approve, and a project others can't see", () => {
+  /** Mia's own restricted project: Ben, a member too, is not in it. */
+  async function hidden() {
+    const s = await scene();
+    const ben = await addWorkspaceMember(s.workspace.id, "member");
+    const { project, columns } = await createProjectFixture({
+      workspaceId: s.workspace.id,
+    });
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, project.id));
+    await db.insert(projectMemberTable).values({
+      projectId: project.id,
+      userId: s.member.id,
+      role: "member",
+    });
+    const [task] = await db
+      .insert(schema.taskTable)
+      .values({
+        projectId: project.id,
+        title: "Approve SU-1",
+        status: "to-do",
+        columnId: columns.todo.id,
+        number: 1,
+      })
+      .returning();
+    const taskId = task?.id ?? "";
+    const name = (approverUserIds: string[], more = {}) =>
+      db
+        .update(approvalPolicyTable)
+        .set({ approverUserIds, approverRoles: [], ...more });
+    const ask = () =>
+      requestRecordApproval({
+        workspaceId: s.workspace.id,
+        recordType: "supplier",
+        recordId: "su-1",
+        taskId,
+        requestedBy: s.member.id,
+        reason: "SU-1",
+      });
+    return {
+      ...s,
+      ben,
+      projectId: project.id,
+      taskId,
+      name,
+      ask,
+      mia: s.member,
+    };
+  }
+
+  it("counts everyone the policy names, also who can't see the project", async () => {
+    const s = await hidden();
+    await db.insert(approvalPolicyTable).values({
+      workspaceId: s.workspace.id,
+      recordType: "supplier",
+      name: "New suppliers",
+      approverUserIds: [s.mia.id, s.ben.id],
+    });
+    // Ben can't be asked here, but he may approve: Mia is not alone.
+    await expect(s.ask()).rejects.toMatchObject({
+      status: 409,
+      message: expect.stringContaining("names nobody who can approve it"),
+    });
+    expect(await db.select().from(taskApprovalRequestTable)).toHaveLength(0);
+    // The same through a role both hold.
+    await s.name([], { approverRoles: ["member"] });
+    await expect(s.ask()).rejects.toMatchObject({ status: 409 });
+
+    // Alone when asked; the policy changes before the decision.
+    await s.name([s.mia.id]);
+    const asked = await s.ask();
+    if (!asked.required) throw new Error("nobody was asked");
+    expect(asked.approverIds).toEqual([s.mia.id]);
+    const approve = () =>
+      decideApproval({
+        taskId: s.taskId,
+        requestId: asked.requestId,
+        userId: s.mia.id,
+        decision: "approved",
+      });
+    await s.name([s.mia.id, s.ben.id]);
+    await expect(approve()).rejects.toMatchObject({
+      status: 403,
+      message: expect.stringContaining("Someone else can approve this now"),
+    });
+    await s.name([], { approverRoles: ["member"] });
+    await expect(approve()).rejects.toMatchObject({ status: 403 });
+    // It no longer names Mia either: being alone is not enough.
+    await s.name([], { approverRoles: ["nobody-has-this-role"] });
+    await expect(approve()).rejects.toMatchObject({
+      status: 403,
+      message: expect.stringContaining("no longer names you"),
+    });
+    // Someone who can't sign in any more doesn't count.
+    await s.name([s.mia.id, s.ben.id]);
+    await db
+      .update(schema.userTable)
+      .set({ banned: true })
+      .where(eq(schema.userTable.id, s.ben.id));
+    // An API key never approves its owner's own request.
+    await expect(
+      decideApproval({
+        taskId: s.taskId,
+        requestId: asked.requestId,
+        userId: s.mia.id,
+        decision: "approved",
+        userSession: false,
       }),
-    ).rejects.toMatchObject({ status: 409 });
+    ).rejects.toMatchObject({ status: 403 });
+    expect(await approve()).toBe("approved");
+  });
+
+  it("doesn't let a change request move out of sight and approve itself", async () => {
+    const s = await hidden();
+    await db.insert(changeRequestTable).values({
+      workspaceId: s.workspace.id,
+      taskId: s.taskId,
+      number: "CR-1",
+    });
+    const askMyself = () =>
+      requestApproval({
+        taskId: s.taskId,
+        userId: s.mia.id,
+        approverIds: [s.mia.id],
+        reason: "Just me here",
+      });
+    // Without a policy, everyone who may change tasks may approve.
+    await expect(askMyself()).rejects.toMatchObject({ status: 400 });
+    await db
+      .update(schema.workspaceUserTable)
+      .set({ role: "viewer" })
+      .where(ne(schema.workspaceUserTable.userId, s.mia.id));
+    // A guest may change tasks too, but only where they were invited.
+    const guest = await addWorkspaceMember(s.workspace.id, "guest");
+    await db.insert(projectMemberTable).values({
+      projectId: s.projectId,
+      userId: guest.id,
+      role: "member",
+    });
+    await expect(askMyself()).rejects.toMatchObject({ status: 400 });
+    await db
+      .delete(projectMemberTable)
+      .where(eq(projectMemberTable.userId, guest.id));
+    await expect(askMyself()).resolves.toEqual(expect.any(String));
+  });
+
+  it("never asks only someone who can't act any more", async () => {
+    const s = await hidden();
+    await db.insert(projectMemberTable).values({
+      projectId: s.projectId,
+      userId: s.ben.id,
+      role: "member",
+    });
+    await db.insert(approvalPolicyTable).values({
+      workspaceId: s.workspace.id,
+      recordType: "supplier",
+      name: "New suppliers",
+      approverUserIds: [s.mia.id, s.ben.id],
+    });
+    const asked = async () => {
+      const result = await s.ask();
+      await db.delete(taskApprovalRequestTable);
+      return result.required ? result.approverIds : [];
+    };
+    const ban = (values: { banned: boolean; banExpires?: Date | null }) =>
+      db
+        .update(schema.userTable)
+        .set(values)
+        .where(eq(schema.userTable.id, s.ben.id));
+    expect(await asked()).toEqual([s.ben.id]);
+    await ban({ banned: true });
+    expect(await asked()).toEqual([s.mia.id]);
+    // A ban that ran out is over.
+    await ban({ banned: true, banExpires: new Date(Date.now() - 60_000) });
+    expect(await asked()).toEqual([s.ben.id]);
+    await ban({ banned: false, banExpires: null });
+    await db.insert(floorOperatorTable).values({
+      workspaceId: s.workspace.id,
+      userId: s.ben.id,
+      deactivatedAt: new Date(),
+    });
+    expect(await asked()).toEqual([s.mia.id]);
   });
 });
 

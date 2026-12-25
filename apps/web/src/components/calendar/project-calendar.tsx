@@ -33,6 +33,7 @@ import {
 import CreateTaskModal, {
   type CreateTaskPrefill,
 } from "@/components/shared/modals/create-task-modal";
+import { Button } from "@/components/ui/button";
 import { useUpdateTaskDates } from "@/hooks/mutations/task/use-update-task-dates";
 import { useGetColumns } from "@/hooks/queries/column/use-get-columns";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -59,9 +60,9 @@ const WEEK_LANES_MOBILE = 6;
 // as a strip of seven days) as a compact overview plus a day agenda: bars a
 // finger can hit would not fit in a day.
 const COMPACT_QUERY = "(pointer: coarse), (max-width: 639px)";
-// Below `sm` the toolbar takes a row of its own instead of crowding the
+// Below `lg` the toolbar takes a row of its own instead of crowding the
 // filter bar.
-const PHONE_QUERY = "(max-width: 639px)";
+const OWN_ROW_QUERY = "(max-width: 1023px)";
 
 type ProjectCalendarProps = {
   workspaceId: string;
@@ -72,6 +73,8 @@ type ProjectCalendarProps = {
   project: ProjectWithTasks | null;
   isLoading: boolean;
   isError: boolean;
+  /** Offered beside the message when the tasks did not load. */
+  onRetry?: () => void;
   /** Places the calendar's own toolbar (period, mode) in the page's bar. */
   renderToolbar: (calendarToolbar: ReactNode) => ReactNode;
   onOpenTask: (taskId: string) => void;
@@ -96,6 +99,7 @@ export default function ProjectCalendar({
   project,
   isLoading,
   isError,
+  onRetry,
   renderToolbar,
   onOpenTask,
   selectedDay: selectedDayProp,
@@ -105,7 +109,7 @@ export default function ProjectCalendar({
   const weekStartsOn = useUserPreferencesStore((state) => state.weekStartsOn);
   const isMobile = useIsMobile();
   const isCompact = useMediaQuery(COMPACT_QUERY);
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const ownRow = useMediaQuery(OWN_ROW_QUERY);
   const mode = useScheduleViewPreferences((state) => state.calendarMode);
   const setMode = useScheduleViewPreferences((state) => state.setCalendarMode);
   const showWeekends = useScheduleViewPreferences(
@@ -305,8 +309,8 @@ export default function ProjectCalendar({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      {renderToolbar(isPhone ? null : calendarToolbar)}
-      {isPhone ? (
+      {renderToolbar(ownRow ? null : calendarToolbar)}
+      {ownRow ? (
         <div className="shrink-0 border-border/80 border-b px-2 py-1.5 pointer-coarse:py-2">
           {calendarToolbar}
         </div>
@@ -319,10 +323,18 @@ export default function ProjectCalendar({
           </p>
         </div>
       ) : isError ? (
-        <div className="border-b border-border/80 px-4 py-3 text-center">
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-center gap-3 border-b border-border/80 px-4 py-3"
+        >
           <p className="text-sm font-semibold text-destructive">
             {t("tasks:calendar.loadError")}
           </p>
+          {onRetry ? (
+            <Button size="sm" variant="outline" onClick={onRetry}>
+              {t("common:states.error.tryAgain")}
+            </Button>
+          ) : null}
         </div>
       ) : scheduledTasks.length === 0 ? (
         <div className="border-b border-border/80 px-4 py-3 text-center">

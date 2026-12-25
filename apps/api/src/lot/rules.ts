@@ -11,6 +11,7 @@ import {
 } from "../database/schema";
 import type { Executor, StockItem } from "../inventory/catalog";
 import { stockItemLabel } from "../inventory/catalog";
+import { isInputDay } from "../utils/calendar-date";
 import type { PostingProblem } from "../utils/posting/preflight";
 import {
   getWorkspaceTimezone,
@@ -117,14 +118,7 @@ export async function loadLotProperties(
   return found;
 }
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-export const isCalendarDay = (value: string): boolean => {
-  if (!DAY.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return (
-    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
-  );
-};
+export const isCalendarDay = isInputDay;
 
 export function addDays(day: string, days: number): string {
   const date = new Date(`${day}T00:00:00Z`);

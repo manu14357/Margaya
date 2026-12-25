@@ -83,6 +83,18 @@ function SignUp() {
   const isInstanceAdminSetup = instanceStatus?.hasUsers === false;
   const redirectPath = safeRedirectPath(search.redirect);
   const instanceName = customInstanceName(config);
+  // An account with a password is no use where nobody may sign in with one,
+  // and the server refuses to make it.
+  const passwordSignInOff = Boolean(
+    config?.disableLoginForm || config?.requiredSignInProvider,
+  );
+  const passwordSignUpOff =
+    !isInstanceAdminSetup &&
+    (passwordSignInOff || Boolean(config?.disablePasswordRegistration));
+  const showPasswordForm =
+    !passwordSignUpOff ||
+    (!passwordSignInOff &&
+      Boolean(config?.passwordSignUpForInvitations && invitationId));
 
   const baseUrl = import.meta.env.VITE_CLIENT_URL ?? window.location.origin;
   const callbackURL = redirectPath
@@ -145,7 +157,7 @@ function SignUp() {
               ? t("auth:signUp.subtitleInvitation")
               : config?.disableRegistration
                 ? t("auth:signUp.subtitleRegistrationDisabled")
-                : config?.disablePasswordRegistration
+                : passwordSignUpOff
                   ? t("auth:signUp.subtitlePasswordDisabled")
                   : t("auth:signUp.subtitleDefault")
         }
@@ -167,7 +179,7 @@ function SignUp() {
                 </AlertDescription>
               </Alert>
             )}
-          {config?.disablePasswordRegistration && !isInstanceAdminSetup && (
+          {passwordSignUpOff && (
             <Alert>
               <AlertDescription>
                 {t("auth:signUp.passwordDisabledAlert")}
@@ -227,13 +239,11 @@ function SignUp() {
                     </Button>
                   )}
                 </div>
-                <AuthDivider />
+                {showPasswordForm && <AuthDivider />}
               </>
             );
           })()}
-          {(!config?.disablePasswordRegistration ||
-            isInstanceAdminSetup ||
-            (config?.passwordSignUpForInvitations && !!invitationId)) && (
+          {showPasswordForm && (
             <SignUpForm
               invitationId={invitationId}
               defaultEmail={prefillEmail}
@@ -257,6 +267,7 @@ function SignUp() {
               linkText={t("auth:signUp.toggleLink")}
               linkTo="/auth/sign-in"
               redirect={redirectPath}
+              invitation={{ invitationId, email: prefillEmail }}
             />
           )}
         </div>

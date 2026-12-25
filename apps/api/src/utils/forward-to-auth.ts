@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import { auth } from "../auth";
 import { handleScimRequest } from "../identity/scim-http";
 import {
@@ -6,6 +7,8 @@ import {
 } from "../mcp/connection-reads";
 import { findLegacyMcpSession, verifyMcpCallToken } from "../mcp/tokens";
 import { gateSharedDeviceAuthRequest } from "../shared-device/auth-gate";
+import { handleAuthRequest } from "./auth-request";
+import { admitApiKey } from "./authenticate-api-request";
 import {
   isMcpCallToken,
   isMcpClientToken,
@@ -40,12 +43,31 @@ function refused(message: string): Response {
   });
 }
 
+/** The two reads above, answered here instead of through a session. */
+async function answerOwnerRead(
+  request: Request,
+  userId: string | null | undefined,
+  projectIds?: string[] | null,
+): Promise<Response> {
+  const body = !userId
+    ? null
+    : new URL(request.url).pathname === GET_SESSION_ROUTE
+      ? await connectionIdentity(userId)
+      : await connectionWorkspaces(userId, projectIds);
+  if (!body) {
+    return Response.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  return Response.json(body, { headers: { "cache-control": "no-store" } });
+}
+
 /**
- * Refuses an API key outside the read-only routes above. Scoped keys (read
- * only, chosen areas or projects) are for the REST API alone: Better Auth
- * would turn them into a full session of their owner.
+ * Refuses an API key outside the read-only routes above. A scoped key (read
+ * only, chosen areas or projects) never reaches Better Auth, which would turn
+ * it into a full session of its owner: the two reads are answered here. The
+ * key's rate limit and required two-factor hold as on every other route.
  */
-async function refuseApiKey(
+async function answerApiKey(
+  c: Context,
   request: Request,
   key: string,
 ): Promise<Response | null> {
@@ -53,8 +75,11 @@ async function refuseApiKey(
     return refused("API keys can't be used for account or sign-in actions");
   }
   const verified = await verifyApiKey(key);
-  if (!verified?.key.scoped) return null;
-  return refused("This API key is limited to the REST API");
+  if (!verified) return null;
+  await admitApiKey(c, verified.key.id, verified.key.userId);
+  if (!verified.key.scoped) return null;
+  const { userId, projectIds } = verified.key;
+  return answerOwnerRead(request, userId, projectIds);
 }
 
 /**
@@ -76,15 +101,7 @@ async function answerMcpConnection(
   const userId = isMcpCallToken(token)
     ? (await verifyMcpCallToken(token))?.userId
     : (await findLegacyMcpSession(token))?.user.id;
-  const body = !userId
-    ? null
-    : new URL(request.url).pathname === GET_SESSION_ROUTE
-      ? await connectionIdentity(userId)
-      : await connectionWorkspaces(userId);
-  if (!body) {
-    return Response.json({ message: "Unauthorized" }, { status: 401 });
-  }
-  return Response.json(body, { headers: { "cache-control": "no-store" } });
+  return answerOwnerRead(request, userId);
 }
 
 /**
@@ -107,7 +124,8 @@ function withoutScimDeleteBody(request: Request): Request {
  * plugin would read the key as a session token, and get-session would answer
  * null for it.
  */
-export async function forwardToAuth(request: Request): Promise<Response> {
+export async function forwardToAuth(c: Context): Promise<Response> {
+  const request = c.req.raw;
   // Identity providers send their own bearer token, which is neither a session
   // nor an API key; the SCIM plugin checks it.
   if (new URL(request.url).pathname.startsWith("/api/auth/scim/v2/")) {
@@ -133,25 +151,25 @@ export async function forwardToAuth(request: Request): Promise<Response> {
 
   const apiKeyHeader = request.headers.get("x-api-key")?.trim();
   if (apiKeyHeader) {
-    const refusal = await refuseApiKey(request, apiKeyHeader);
-    if (refusal) return refusal;
+    const answer = await answerApiKey(c, request, apiKeyHeader);
+    if (answer) return answer;
   }
 
   if (!bearerToken || apiKeyHeader) {
-    return auth.handler(request);
+    return handleAuthRequest(request);
   }
 
   // Preserve Better Auth bearer session tokens on auth routes.
   const session = await auth.api.getSession({ headers: request.headers });
   if (session?.session && session.user) {
-    return auth.handler(request);
+    return handleAuthRequest(request);
   }
 
-  const refusal = await refuseApiKey(request, bearerToken);
-  if (refusal) return refusal;
+  const answer = await answerApiKey(c, request, bearerToken);
+  if (answer) return answer;
 
   const headers = new Headers(request.headers);
   headers.set("x-api-key", bearerToken);
   headers.delete("authorization");
-  return auth.handler(new Request(request, { headers }));
+  return handleAuthRequest(new Request(request, { headers }));
 }

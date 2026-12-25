@@ -195,6 +195,7 @@ export function useOrderProblem() {
         return t("purchasing:orders.problems.emailOff");
       case "budget_total_exceeded":
       case "budget_material_exceeded":
+      case "budget_not_checked":
         return budgetProblemText(t, problem);
       default:
         return describeStock(problem);
@@ -240,6 +241,8 @@ export function useOrderWarning() {
       case "budget_total_exceeded":
       case "budget_material_exceeded":
         return t("costing:budgetProblems.accepted");
+      case "budget_not_checked":
+        return t("costing:budgetProblems.acceptedNotChecked");
       default:
         return null;
     }

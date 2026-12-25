@@ -29,6 +29,7 @@ import { postSourceDocument } from "../inventory-document/post-source";
 import { registerDocumentSource } from "../inventory-document/sources";
 import { recordEvent } from "../record-event";
 import { escapeLikePattern } from "../search/like-pattern";
+import { assertQuantityFitsItem } from "../unit/service";
 import {
   type PostingContext,
   type Transaction,
@@ -679,6 +680,7 @@ export async function packUnit(
   const items = await loadStockItems(tx, input.workspaceId, [input.itemId]);
   const item = items.get(input.itemId);
   if (!item) throw new HTTPException(404, { message: "Item not found" });
+  assertQuantityFitsItem(quantity, item);
   const lotId = input.lotId ?? null;
   const hasLots = item.tracking === "batch" || item.tracking === "serial";
   if (hasLots !== Boolean(lotId)) {
@@ -788,6 +790,11 @@ export async function unpackUnit(
   const left = addDecimal(line.quantity, `-${take}`);
   if (compareDecimal(left, "0") < 0) {
     throw bad("quantity: more than the unit holds");
+  }
+  if (compareDecimal(left, "0") > 0) {
+    const items = await loadStockItems(tx, input.workspaceId, [line.itemId]);
+    const item = items.get(line.itemId);
+    if (item) assertQuantityFitsItem(take, item);
   }
   if (compareDecimal(left, "0") === 0) {
     await tx

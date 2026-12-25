@@ -47,6 +47,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { CustomizeModulesSection } from "@/components/workspace-apps/customize-modules-section";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { useNavigableModules } from "@/hooks/use-navigable-modules";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { GUEST_DESTINATIONS } from "@/lib/guest-access";
@@ -198,6 +199,7 @@ function SortableList({
   onToggle: (id: string, shown: boolean) => void;
   announce: (message: string) => void;
 }) {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   const { t } = useTranslation();
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -231,6 +233,7 @@ function SortableList({
         {label}
       </h3>
       <DndContext
+        accessibility={dndAccessibility}
         sensors={sensors}
         collisionDetection={closestCenter}
         modifiers={[restrictToVerticalAxis, restrictToParentElement]}
@@ -279,6 +282,8 @@ export function CustomizeSidebarDialog() {
   const {
     canReadAnalytics,
     canReadWhiteboards,
+    cannotReadProjects,
+    cannotReadTasks,
     isCheckingPermissions,
     isGuest,
   } = useWorkspacePermission();
@@ -288,6 +293,8 @@ export function CustomizeSidebarDialog() {
   const mayShow = (id: RailItem) => {
     if (isGuest) return (GUEST_DESTINATIONS as readonly string[]).includes(id);
     if (isModuleDestination(id)) return navigableModules.has(id);
+    if (id === "projects") return !cannotReadProjects();
+    if (id === "my-work") return !cannotReadTasks();
     if (id === "analytics") return !isCheckingPermissions && canReadAnalytics();
     if (id === "whiteboards")
       return !isCheckingPermissions && canReadWhiteboards();

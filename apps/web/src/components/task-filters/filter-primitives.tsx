@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { UserRound, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -75,17 +75,17 @@ export function ActiveFilterChip({
   );
 }
 
-/** The muted "?" circle that stands for "no assignee". */
+/** The dashed, empty person that stands for "no assignee". */
 export function UnassignedCircle({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex size-4 items-center justify-center rounded-full border border-border bg-muted font-medium text-[9px] text-muted-foreground",
+        "inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground/50 border-dashed text-muted-foreground",
         className,
       )}
     >
-      ?
+      <UserRound className="size-[62%]" />
     </span>
   );
 }

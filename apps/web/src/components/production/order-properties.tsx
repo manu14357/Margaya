@@ -14,6 +14,7 @@ import type { WorkOrder } from "@/fetchers/production/work-orders";
 import { useWorkspaceApps } from "@/hooks/queries/workspace-app/use-workspace-apps";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { formatDateMedium } from "@/lib/format";
+import { FinalInspectionRow } from "./order-final-inspection";
 import { itemLabel, orderFinish, useDay, usePriorityLabels } from "./order-ui";
 
 /** The order beside its operations. Empty fields stay out of the way. */
@@ -207,6 +208,7 @@ export function OrderProperties({
         order.cancelledAt,
         order.cancelledBy?.name,
       )}
+      <FinalInspectionRow workspaceId={workspaceId} order={order} />
       {row(t("production:orders.cancel.reason"), order.cancelReason)}
     </PropertyPanel>
   );

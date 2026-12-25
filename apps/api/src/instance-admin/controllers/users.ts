@@ -28,6 +28,12 @@ import {
   encodeKeyset,
   timeKey,
 } from "../../publication/keyset";
+import { stopTimersOfAccount } from "../../time-entry/removed-member";
+import {
+  onlyOwnedWorkspaces,
+  withoutOwnerDetails,
+} from "../../user/only-owner";
+import { bannedNow } from "../../utils/banned-now";
 import {
   INSTANCE_ADMIN_LOCK_ID,
   isLastInstanceAdmin,
@@ -61,9 +67,6 @@ type PageQuery = {
 function likePattern(search: string) {
   return `%${search.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
-
-/** Banned now: the flag is set and the ban has not run out. */
-const bannedNow = sql<boolean>`(${userTable.banned} is true and (${userTable.banExpires} is null or ${userTable.banExpires} > now()))`;
 
 /** Every account except guests, newest first. */
 export async function listInstanceUsers({
@@ -184,9 +187,17 @@ export async function getInstanceUser(userId: string) {
       ),
     )
     .limit(1);
+  const onlyOwner = new Set(
+    (await onlyOwnedWorkspaces(userId))
+      .filter(({ shared }) => shared)
+      .map(({ id }) => id),
+  );
   return {
     id: user.id,
-    workspaces,
+    workspaces: workspaces.map((workspace) => ({
+      ...workspace,
+      onlyOwner: onlyOwner.has(workspace.id),
+    })),
     activeSessions: Number(sessions?.value ?? 0),
     hasPassword: Boolean(credential),
   };
@@ -235,12 +246,17 @@ export async function banInstanceUser(
     return user;
   });
   publishSessionsEnded(userId);
+  // They can't sign in to stop a timer themselves.
+  await stopTimersOfAccount(userId).catch((error) => {
+    console.error("Stopping a banned user's timers failed:", error);
+  });
   await recordInstanceAudit({
     action: "user.banned",
     target: { type: "user", id: userId, label: target.email },
     metadata: {
       reason: input.reason?.trim() || null,
       expiresInDays: input.expiresInDays ?? null,
+      ...(await withoutOwnerDetails(userId)),
     },
     actor: { userId: callerId },
   });

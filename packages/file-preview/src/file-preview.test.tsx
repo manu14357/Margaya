@@ -102,6 +102,9 @@ vi.mock("three", async (importOriginal) => {
         done(new Blob(["png"], { type: "image/png" }));
     }
     setPixelRatio() {}
+    getPixelRatio() {
+      return 1;
+    }
     setSize() {}
     setClearColor() {}
     render(scene: unknown) {
@@ -157,6 +160,10 @@ const blobs: Blob[] = [];
 
 beforeEach(() => {
   blobs.length = 0;
+  // The viewer first asks whether the browser can draw 3D; this DOM can't.
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
+    kind: string,
+  ) => (kind === "webgl2" ? { getExtension: () => null } : null)) as never);
   let next = 0;
   URL.createObjectURL = vi.fn((blob: Blob) => {
     blobs.push(blob);

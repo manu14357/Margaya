@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/cn";
 import { dueDateStatusColors, getDueDateStatus } from "@/lib/due-date-status";
-import { formatDateShort } from "@/lib/format";
+import { formatTaskDate } from "@/lib/format";
 import { getReaction } from "@/lib/reactions";
 import type { PublicBoard, PublicTaskRow } from "@/types/public-board";
 
@@ -57,7 +57,7 @@ export function PublicDueDate({
       ) : (
         <Calendar className="size-3" />
       )}
-      <span>{formatDateShort(dueDate)}</span>
+      <span>{formatTaskDate(dueDate)}</span>
     </span>
   );
 }

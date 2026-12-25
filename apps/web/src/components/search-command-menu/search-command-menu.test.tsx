@@ -62,6 +62,21 @@ describe("SearchCommandMenu", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("goes on to the task search page with the same words", () => {
+    render(<SearchCommandMenu open setOpen={vi.fn()} />);
+    expect(screen.queryByText("navigation:search.allTasks")).toBeNull();
+    fireEvent.change(
+      screen.getByPlaceholderText("navigation:search.inputPlaceholder"),
+      { target: { value: "login" } },
+    );
+    fireEvent.click(screen.getByText("navigation:search.allTasks"));
+    expect(m.navigate).toHaveBeenCalledWith({
+      to: "/dashboard/workspace/$workspaceId/search",
+      params: { workspaceId: "w1" },
+      search: { q: "login" },
+    });
+  });
+
   it("lists a whiteboard under its own group and opens the board", () => {
     m.extra = [
       {

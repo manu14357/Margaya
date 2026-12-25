@@ -73,7 +73,7 @@ export function RuleVersionsDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] gap-0 p-0 sm:max-w-lg">
         <DialogHeader className="border-border border-b px-6 py-5">
           <DialogTitle>
             {t("workspaceRules:versions.title", { name: rule.name })}
@@ -82,7 +82,7 @@ export function RuleVersionsDialog({
             {t("workspaceRules:versions.hint")}
           </DialogDescription>
         </DialogHeader>
-        <div className="px-6 py-4">
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-6 py-4">
           {versions.isLoading ? (
             <div className="space-y-2">
               <Skeleton className="h-12 w-full" />

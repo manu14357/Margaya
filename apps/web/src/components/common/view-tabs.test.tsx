@@ -40,6 +40,23 @@ describe("ViewTabs", () => {
     expect(scroller.scrollLeft).toBe(120);
   });
 
+  it("stays still under two fingers moving up or down on a touchpad", () => {
+    render(<ViewTabs tabs={tabs} value="board" label="Views" />);
+    const scroller = scrollerOf(document.body);
+    overflowing(scroller);
+    const turn = (deltaY: number, wheelDeltaY: number) => {
+      const event = new WheelEvent("wheel", { deltaY, bubbles: true });
+      Object.defineProperty(event, "wheelDeltaY", { value: wheelDeltaY });
+      fireEvent(scroller, event);
+    };
+
+    turn(13, -39);
+    expect(scroller.scrollLeft).toBe(0);
+    // One notch of a wheel, at 150% display scaling.
+    turn(66, -120);
+    expect(scroller.scrollLeft).toBe(66);
+  });
+
   it("brings the selected tab into view when it starts off screen", () => {
     const rect = vi
       .spyOn(HTMLElement.prototype, "getBoundingClientRect")

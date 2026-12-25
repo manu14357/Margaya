@@ -26,6 +26,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useReorderModules } from "@/hooks/mutations/module/use-reorder-modules";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
 import { cn } from "@/lib/cn";
 import type { ModuleLayout } from "@/lib/module/display";
 import { toast } from "@/lib/toast";
@@ -104,6 +105,7 @@ export default function SortableModules({
   layout,
   renderModule,
 }: SortableModulesProps) {
+  const dndAccessibility = useDndAccessibility({ keyboard: false });
   const { t } = useTranslation();
   const reorder = useReorderModules();
   const [droppedOrder, setDroppedOrder] = useState<string[] | null>(null);
@@ -161,6 +163,7 @@ export default function SortableModules({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
       collisionDetection={closestCenter}
       modifiers={[restrictToParentElement]}

@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { GroupChecklist } from "@/components/workspace-group/group-checklist";
 import type {
@@ -84,7 +85,8 @@ export function ApprovalPolicyDialog({
   };
   const create = useCreateApprovalPolicy(workspaceId);
   const update = useUpdateApprovalPolicy(workspaceId);
-  const { data: members } = useGetActiveWorkspaceUsers(workspaceId);
+  const { data: members, isLoading: membersLoading } =
+    useGetActiveWorkspaceUsers(workspaceId);
   const { data: customRoles = [] } = useWorkspaceRoles(workspaceId);
   const agentIds = useActiveWorkspaceAgentIds(workspaceId);
 
@@ -332,7 +334,13 @@ export function ApprovalPolicyDialog({
                 </div>
               )}
               <ul className="max-h-48 space-y-0.5 overflow-y-auto rounded-md border p-1">
-                {shown.length === 0 && (
+                {membersLoading && (
+                  <li className="space-y-2 p-1.5">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-6 w-full" />
+                  </li>
+                )}
+                {shown.length === 0 && !membersLoading && (
                   <li className="px-2 py-1.5 text-muted-foreground text-sm">
                     {t("approvalPolicies:form.noPeople")}
                   </li>

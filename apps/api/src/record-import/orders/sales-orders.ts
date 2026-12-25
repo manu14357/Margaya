@@ -61,12 +61,13 @@ export const SALES_ORDER_IMPORT_COLUMNS = [
   { key: "description", aliases: ["line_description"] },
   {
     key: "quantity",
+    decimal: true,
     required: true,
     aliases: ["qty", "open_quantity", "quantity_open"],
   },
   { key: "unit", aliases: ["uom"] },
-  { key: "unit_price", aliases: ["price"] },
-  { key: "discount_percent", aliases: ["discount"] },
+  { key: "unit_price", decimal: true, aliases: ["price"] },
+  { key: "discount_percent", decimal: true, aliases: ["discount"] },
   { key: "promised_date", aliases: ["due_date", "delivery_date"] },
   { key: "note", aliases: ["line_note"] },
 ] as const satisfies readonly ImportColumn<string>[];
@@ -216,9 +217,17 @@ function checkRow(
       const description = readText(cells, "description", 500, fail);
       if (!cells.item && !description) fail("description", "required");
       let unitId: string | null = null;
-      if (cells.unit && !cells.item) {
+      if (cells.unit) {
         unitId = lookups.units.get(token(cells.unit)) ?? null;
         if (!unitId) fail("unit", "not_found", { value: cells.unit });
+        // 5 boxes must not become an order for 5 pieces.
+        else if (item && unitId !== item.unit.id) {
+          fail("unit", "kept_in_other_unit", {
+            item: item.label,
+            unit: item.unit.code,
+            typed: cells.unit,
+          });
+        }
       }
       const quantity = readQuantity(cells, "quantity", fail);
       const unitPrice = readAmount(cells, "unit_price", fail);

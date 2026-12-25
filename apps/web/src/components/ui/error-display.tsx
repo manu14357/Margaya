@@ -180,7 +180,9 @@ export function ErrorDisplay({
       ? t("common:states.offline.title")
       : parsedError.type === "notFound"
         ? t("common:states.notFound.title")
-        : t("common:states.error.title"));
+        : parsedError.type === "forbidden"
+          ? t("common:states.noAccess.title")
+          : t("common:states.error.title"));
   const resolvedDescription =
     description ??
     (offline
@@ -189,8 +191,11 @@ export function ErrorDisplay({
         ? t("common:states.error.description")
         : t(parsedError.message));
 
-  // Retrying rarely finds something that is gone: leaving leads instead.
-  const missing = !offline && parsedError.type === "notFound";
+  // Retrying rarely finds something that is gone, or closed to this person:
+  // leaving leads instead.
+  const missing =
+    !offline &&
+    (parsedError.type === "notFound" || parsedError.type === "forbidden");
   const retryButton = (variant: "default" | "outline") =>
     onRetry ? (
       <Button onClick={onRetry} size="sm" variant={variant}>

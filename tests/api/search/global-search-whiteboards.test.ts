@@ -16,6 +16,7 @@ vi.mock("../../../apps/api/src/database", () => {
 
 vi.mock("../../../apps/api/src/project/visibility", () => ({
   hiddenForCurrentRequest: async () => m.hidden,
+  hiddenTasksForCurrentRequest: async () => m.hidden,
   notHiddenProject: () => undefined,
 }));
 

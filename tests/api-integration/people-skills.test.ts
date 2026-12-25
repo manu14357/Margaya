@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import db from "../../apps/api/src/database";
 import {
@@ -13,8 +13,10 @@ import {
   recordEventTable,
   skillPassTable,
   skillTable,
+  timeEntryTable,
   workCenterTable,
   workOrderOperationTable,
+  workOrderQuantityTable,
   workOrderStepTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
@@ -489,6 +491,23 @@ describe("the skill check on the floor", () => {
         acknowledgedWarnings: ["skill_missing"],
       }),
     );
+    // Accepted once a shift: the pieces and the next start don't ask again.
+    await ok(await scene.good(ben, first.cut, "1"));
+    await ok(await scene.act(ben, first.cut, "pause"));
+    await ok(await scene.act(ben, first.cut, "start"));
+    await db
+      .update(timeEntryTable)
+      .set({ startTime: sql`${timeEntryTable.startTime} - interval '2 days'` });
+    await db
+      .update(workOrderQuantityTable)
+      .set({ recordedAt: sql`now() - interval '2 days'` });
+    expect(
+      (
+        await refused(
+          await scene.act(ben, first.cut, "start", { kind: "setup" }),
+        )
+      ).codes,
+    ).toEqual(["skill_missing"]);
   });
 
   it("asks for what the work center, the item and the operation need", async () => {

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetPageVersions } from "@/hooks/queries/page/use-get-page-versions";
 import { cn } from "@/lib/cn";
@@ -63,7 +64,22 @@ export default function PageVersionList({
             <Skeleton className="h-10 flex-1" />
           </li>
         ))}
-      {!versions.isLoading && (versions.data ?? []).length === 0 && (
+      {versions.isError && (
+        <li className="relative flex gap-4" role="alert">
+          <span className="w-6 shrink-0" />
+          <span className="flex flex-wrap items-center gap-2 py-2 text-muted-foreground text-xs">
+            {t("common:states.error.title")}
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => void versions.refetch()}
+            >
+              {t("common:states.error.tryAgain")}
+            </Button>
+          </span>
+        </li>
+      )}
+      {versions.data?.length === 0 && (
         <li className="relative flex gap-4">
           <span className="w-6 shrink-0" />
           <p className="py-2 text-muted-foreground text-xs">

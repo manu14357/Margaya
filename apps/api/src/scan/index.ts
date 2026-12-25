@@ -9,7 +9,10 @@ import {
   jsonResponse,
   z,
 } from "../openapi";
-import { requestHiddenProjectIds } from "../project/visibility";
+import {
+  requestHiddenProjectIds,
+  requestHiddenTaskProjectIds,
+} from "../project/visibility";
 import {
   hasWorkspacePermission,
   requireWorkspacePermission,
@@ -112,7 +115,7 @@ const scan = apiRouter<BaseVariables & { workspaceId: string }>().openapi(
     const matches = await resolveScanCode({
       workspaceId,
       code,
-      hidden,
+      hidden: await requestHiddenTaskProjectIds(c),
       canReadAssets,
       recordTypes: await readableRecordTypes(
         c,

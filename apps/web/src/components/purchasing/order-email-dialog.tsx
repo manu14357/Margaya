@@ -266,7 +266,7 @@ export function OrderEmailDialog({
                 onChange={(event) => setMessage(event.target.value)}
               />
             </FormField>
-            {available && order.lines.some((line) => line.late) && (
+            {order.lines.some((line) => line.late) && (
               <AiWords
                 workspaceId={workspaceId}
                 app="purchasing"
@@ -274,7 +274,10 @@ export function OrderEmailDialog({
                 topic={{ kind: "late_order", orderId: order.id }}
                 label={t("ai:commercial.draftLate")}
                 locale={locale as AiHelpLocale}
-                onUse={setMessage}
+                // Without email here the text goes out some other way.
+                {...(available
+                  ? { onUse: setMessage }
+                  : { copy: true, plain: true })}
               />
             )}
             <div className="flex items-start gap-2">

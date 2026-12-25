@@ -44,6 +44,7 @@ export {
   createPublicBoardScene,
   PublicBoardDemo,
 } from "./public-board/public-board-scene";
+export { createTraceScene, TraceDemo } from "./trace/trace-scene";
 export { createTrashScene, TrashDemo } from "./trash/trash-scene";
 export { TrustDemo } from "./trust/trust-demo";
 export {
@@ -63,6 +64,10 @@ export {
   ListViewDemo,
 } from "./view-list/view-list-scene";
 export {
+  createScheduleViewScene,
+  ScheduleViewDemo,
+} from "./view-schedule/view-schedule-scene";
+export {
   createSpreadsheetViewScene,
   SpreadsheetViewDemo,
 } from "./view-spreadsheet/view-spreadsheet-scene";
@@ -71,7 +76,9 @@ export {
   type ViewId,
   ViewsDemo,
   ViewsShowcase,
+  WorkViewsDemo,
 } from "./views-shared/views-showcase";
+export { createWorklistScene, WorklistDemo } from "./worklist/worklist-scene";
 export {
   createYourWorkScene,
   YourWorkDemo,

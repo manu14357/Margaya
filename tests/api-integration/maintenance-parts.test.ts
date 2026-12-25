@@ -392,10 +392,18 @@ describe("stock", () => {
     expect((await s.issue(orderId, partId, { quantity: "1" })).status).toBe(
       409,
     );
+    // Nobody could bring the parts back once the order is gone.
+    const path = `${s.m}/orders/${orderId}`;
+    const kept = await s.request(s.owner, "DELETE", path);
+    expect([kept.status, kept.text]).toEqual([
+      409,
+      "Parts were issued to this order. Bring them back first, or complete or cancel the order instead.",
+    ]);
     // What is left over can still come back after the work is done.
     const back = await s.bringBack(orderId, partId, { binId: s.shelf });
     expect(back.status, back.text).toBe(200);
     expect(await s.inBin(seal, s.shelf)).toBe(10);
+    expect((await s.request(s.owner, "DELETE", path)).status).toBe(200);
   });
 });
 

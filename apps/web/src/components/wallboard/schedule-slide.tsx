@@ -1,16 +1,11 @@
 import { CircleAlert, Wrench } from "lucide-react";
-import {
-  type CSSProperties,
-  type RefObject,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type CSSProperties, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { WallboardSlideContent } from "@/fetchers/wallboard/wallboards";
 import { cn } from "@/lib/cn";
 import { dayOf, daysBetween } from "@/lib/schedule/zoned";
 import { formatClock, formatTileValue } from "@/lib/wallboard/rotation";
+import { fitText, useWrappedRows } from "./fit-rows";
 
 type Schedule = NonNullable<WallboardSlideContent["schedule"]>;
 type Center = Schedule["workCenters"][number];
@@ -52,36 +47,6 @@ function Start({
   );
 }
 
-/**
- * How many rows of a list wrapped into a column out of sight: a row starts
- * further right than the first one. Counted again when the list resizes.
- */
-function useWrappedRows(
-  list: RefObject<HTMLUListElement | null>,
-  key: unknown,
-) {
-  const [wrapped, setWrapped] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the rows; a new set is measured again
-  useLayoutEffect(() => {
-    const element = list.current;
-    if (!element) {
-      setWrapped(0);
-      return;
-    }
-    const measure = () => {
-      const rows = [...element.children] as HTMLElement[];
-      const left = rows[0]?.offsetLeft ?? 0;
-      setWrapped(rows.filter((row) => row.offsetLeft > left).length);
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [list, key]);
-  return wrapped;
-}
-
 function CenterCard({ center, locale }: { center: Center; locale: string }) {
   const { t } = useTranslation();
   const quiet = center.running.length === 0 && center.next.length === 0;
@@ -89,106 +54,118 @@ function CenterCard({ center, locale }: { center: Center; locale: string }) {
   // Rows the card has no room for are as hidden as those never sent.
   const wrapped = useWrappedRows(nextList, center.next);
   const more = center.moreCount + wrapped;
+  // The name, what runs now, one row of what comes next and how many more.
+  const lines =
+    1.9 +
+    (center.running.length > 0 ? 0.6 + center.running.length * 2.8 : 0) +
+    (center.next.length > 0 ? 4.4 : 0);
   return (
     <li
       className={cn(
-        "flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden rounded-xl border-2 border-border bg-card px-3 py-2 lg:gap-[0.4vw] lg:px-[0.8vw] lg:py-[0.6vw]",
+        "min-h-0 min-w-0 overflow-hidden rounded-xl border-2 border-border bg-card px-3 py-2 lg:px-[0.8vw] lg:py-[0.6vw] lg:[container-type:size]",
         center.down && "border-destructive",
         // Nothing planned: still there, but out of the way.
         center.idle && "border-dashed bg-transparent opacity-60",
       )}
       data-idle={center.idle || undefined}
     >
-      <h2 className="flex items-center justify-between gap-2 font-semibold text-[1.15em]">
-        <span className="min-w-0 truncate">{center.name}</span>
-        {(center.down || center.maintained) && (
-          <span
-            className={cn(
-              "flex shrink-0 items-center gap-1 text-[0.8em]",
-              center.down ? "text-destructive" : "text-[var(--priority-high)]",
-            )}
-          >
-            <Wrench className="size-[1em]" aria-hidden />
-            {center.down
-              ? t("wallboard:screen.queue.down")
-              : t("wallboard:screen.queue.maintained")}
-          </span>
-        )}
-      </h2>
-      {center.running.length > 0 && (
-        <ul
-          aria-label={t("wallboard:screen.queue.now")}
-          className="flex flex-col gap-1.5 rounded-lg bg-primary/10 px-2 py-1.5 lg:gap-[0.3vw] lg:px-[0.5vw] lg:py-[0.35vw]"
-        >
-          {center.running.map((card, position) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
-            <li key={position} className="flex min-w-0 gap-2">
-              <span className={cn(TIME, "font-semibold text-primary")}>
-                {t("wallboard:screen.queue.now")}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">
-                  {card.operation}
-                </span>
-                <span className="block truncate text-[0.8em] text-muted-foreground">
-                  {card.order} ·{" "}
-                  {t("wallboard:screen.queue.pieces", {
-                    good: formatTileValue(Number(card.good), locale),
-                    target: formatTileValue(Number(card.target), locale),
-                    unit: card.unit,
-                  })}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {center.next.length > 0 && (
-        <ul
-          ref={nextList}
-          aria-label={t("wallboard:screen.queue.next")}
-          // What doesn't fit whole wraps into a column out of sight, so no row
-          // is ever cut in half.
-          className="flex min-h-0 flex-col flex-wrap content-start gap-x-8 gap-y-1.5 overflow-hidden px-2 lg:flex-1 lg:gap-y-[0.4vw] lg:px-[0.5vw]"
-        >
-          {center.next.map((card, position) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
-            <li key={position} className="flex w-full min-w-0 gap-2">
-              <Start
-                start={card.start}
-                timeZone={center.timeZone}
-                locale={locale}
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium">
-                  {card.operation}
-                </span>
-                <span className="block truncate text-[0.8em] text-muted-foreground">
-                  {card.order} · {card.itemName}
-                </span>
-              </span>
-              {card.plannedLate && (
-                <span className="flex shrink-0 items-center gap-1 self-start font-semibold text-[0.8em] text-destructive">
-                  <CircleAlert className="size-[1em]" aria-hidden />
-                  {t("wallboard:screen.schedule.late")}
-                </span>
+      <div
+        className="flex h-full min-h-0 flex-col gap-2 lg:gap-[0.3em] lg:text-(length:--fit)"
+        style={{ "--fit": fitText(lines) } as CSSProperties}
+      >
+        <h2 className="flex items-center justify-between gap-2 font-semibold text-[1.15em]">
+          <span className="min-w-0 truncate">{center.name}</span>
+          {(center.down || center.maintained) && (
+            <span
+              className={cn(
+                "flex shrink-0 items-center gap-1 text-[0.8em]",
+                center.down
+                  ? "text-destructive"
+                  : "text-[var(--priority-high)]",
               )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {quiet && (
-        <p className="text-muted-foreground">
-          {center.idle
-            ? t("wallboard:screen.schedule.nothingPlanned")
-            : t("wallboard:screen.queue.nothingNext")}
-        </p>
-      )}
-      {more > 0 && (
-        <p className="px-2 text-[0.8em] text-muted-foreground lg:px-[0.5vw]">
-          {t("wallboard:screen.more", { count: more })}
-        </p>
-      )}
+            >
+              <Wrench className="size-[1em]" aria-hidden />
+              {center.down
+                ? t("wallboard:screen.queue.down")
+                : t("wallboard:screen.queue.maintained")}
+            </span>
+          )}
+        </h2>
+        {center.running.length > 0 && (
+          <ul
+            aria-label={t("wallboard:screen.queue.now")}
+            className="flex flex-col gap-1.5 rounded-lg bg-primary/10 px-2 py-1.5 lg:gap-[0.2em] lg:px-[0.5vw] lg:py-[0.3em]"
+          >
+            {center.running.map((card, position) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
+              <li key={position} className="flex min-w-0 gap-2">
+                <span className={cn(TIME, "font-semibold text-primary")}>
+                  {t("wallboard:screen.queue.now")}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">
+                    {card.operation}
+                  </span>
+                  <span className="block truncate text-[0.8em] text-muted-foreground">
+                    {card.order} ·{" "}
+                    {t("wallboard:screen.queue.pieces", {
+                      good: formatTileValue(Number(card.good), locale),
+                      target: formatTileValue(Number(card.target), locale),
+                      unit: card.unit,
+                    })}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {center.next.length > 0 && (
+          <ul
+            ref={nextList}
+            aria-label={t("wallboard:screen.queue.next")}
+            // What doesn't fit whole wraps into a column out of sight, so no row
+            // is ever cut in half.
+            className="flex min-h-0 flex-col flex-wrap content-start gap-x-8 gap-y-1.5 overflow-hidden px-2 lg:flex-1 lg:gap-y-[0.3em] lg:px-[0.5vw]"
+          >
+            {center.next.map((card, position) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
+              <li key={position} className="flex w-full min-w-0 gap-2">
+                <Start
+                  start={card.start}
+                  timeZone={center.timeZone}
+                  locale={locale}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">
+                    {card.operation}
+                  </span>
+                  <span className="block truncate text-[0.8em] text-muted-foreground">
+                    {card.order} · {card.itemName}
+                  </span>
+                </span>
+                {card.plannedLate && (
+                  <span className="flex shrink-0 items-center gap-1 self-start font-semibold text-[0.8em] text-destructive">
+                    <CircleAlert className="size-[1em]" aria-hidden />
+                    {t("wallboard:screen.schedule.late")}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {quiet && (
+          <p className="text-muted-foreground">
+            {center.idle
+              ? t("wallboard:screen.schedule.nothingPlanned")
+              : t("wallboard:screen.queue.nothingNext")}
+          </p>
+        )}
+        {more > 0 && (
+          <p className="px-2 text-[0.8em] text-muted-foreground lg:px-[0.5vw]">
+            {t("wallboard:screen.more", { count: more })}
+          </p>
+        )}
+      </div>
     </li>
   );
 }

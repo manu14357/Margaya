@@ -674,6 +674,12 @@
     @apply bg-muted/50 font-medium text-foreground;
   }
 
+  /* The names in a first column stay whole; "anywhere" would let the wider
+     columns squeeze a word like "state" over two lines. The table scrolls. */
+  .docs-prose td:first-child > code {
+    overflow-wrap: break-word;
+  }
+
   .docs-prose tbody tr:last-child td {
     @apply border-b-0;
   }

@@ -6,6 +6,7 @@ import {
   customerContactTable,
   customerTable,
   guardRuleTable,
+  itemCostRollupTable,
   itemCostTable,
   itemTable,
   notificationTable,
@@ -212,6 +213,40 @@ describe("a draft quote", () => {
     ]);
     expect(tooling.breaks).toHaveLength(1);
     expect(plate.breaks[0]).toMatchObject({ priced: false, unitPrice: null });
+  });
+
+  it("takes an item's last estimate as its cost, unless nothing in it was priced", async () => {
+    const s = await scene();
+    const estimate = (totalMinor: string, ranAt: string) =>
+      db.insert(itemCostRollupTable).values({
+        workspaceId: s.workspaceId,
+        itemId: s.plateId,
+        methodVersion: 1,
+        lotSize: "1",
+        currency: "USD",
+        rateDate: ranAt,
+        materialMinor: totalMinor,
+        labourMinor: "0",
+        machineMinor: "0",
+        overheadMinor: "0",
+        totalMinor,
+        detail: {},
+        ranAt: new Date(ranAt),
+      });
+    const costOfPlate = async () => {
+      const id = await s.draft([
+        {
+          itemId: s.plateId,
+          breaks: [{ quantity: "1", unitPrice: "10" }],
+        },
+      ]);
+      const [line] = (await s.get(id)).lines;
+      return [line.unitCost, line.breaks[0].marginPercent];
+    };
+    await estimate("400", "2026-01-01");
+    expect(await costOfPlate()).toEqual(["4", "60"]);
+    await estimate("0", "2026-02-01");
+    expect(await costOfPlate()).toEqual([null, null]);
   });
 
   it("keeps a typed price and follows the list for the others", async () => {

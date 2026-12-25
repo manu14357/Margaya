@@ -3,7 +3,7 @@ import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import { taskExportTable } from "../database/schema";
-import { hiddenProjectIds } from "../project/visibility";
+import { hiddenTaskProjectIds } from "../project/visibility";
 import { isMcpOAuthToken } from "../utils/mcp-oauth-token";
 import { hasWorkspacePermission } from "../utils/require-workspace-permission";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
@@ -62,7 +62,7 @@ export function taskExportAccess(idKey = "id") {
     // An export holds data of its projects: all of them must be visible to the
     // caller now (restricted projects, project/visibility.ts), its requester
     // included, who may have been removed from one since.
-    const hidden = await hiddenProjectIds(userId, row.workspaceId);
+    const hidden = await hiddenTaskProjectIds(userId, row.workspaceId);
     if (row.projectIds.some((id) => hidden.includes(id))) {
       throw new HTTPException(404, { message: EXPORT_NOT_FOUND });
     }

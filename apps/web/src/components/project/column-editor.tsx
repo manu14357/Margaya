@@ -150,12 +150,14 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
     try {
       await updateColumn({ id, projectId, data: { name } });
       toast.success(t("settings:columnEditor.toastRenamed"));
+      return true;
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
           : t("settings:columnEditor.toastRenameError"),
       );
+      return false;
     }
   };
 
@@ -315,6 +317,9 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
                   <Input
                     value={iconSearch}
                     onChange={(e) => setIconSearch(e.target.value)}
+                    aria-label={t(
+                      "settings:columnEditor.searchIconsPlaceholder",
+                    )}
                     placeholder={t(
                       "settings:columnEditor.searchIconsPlaceholder",
                     )}
@@ -359,9 +364,14 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
               })}
               className="h-8 text-sm flex-1"
               disabled={!canEdit}
-              onBlur={(e) => {
-                if (e.target.value !== col.name) {
-                  handleRename(col.id, e.target.value);
+              onBlur={async (e) => {
+                const input = e.target;
+                const name = input.value.trim();
+                // An emptied or refused name goes back to the saved one.
+                if (!name) input.value = col.name;
+                else if (name !== col.name) {
+                  const renamed = await handleRename(col.id, name);
+                  if (!renamed) input.value = col.name;
                 }
               }}
               onKeyDown={(e) => {
@@ -433,6 +443,7 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
                 <Input
                   value={iconSearch}
                   onChange={(e) => setIconSearch(e.target.value)}
+                  aria-label={t("settings:columnEditor.searchIconsPlaceholder")}
                   placeholder={t(
                     "settings:columnEditor.searchIconsPlaceholder",
                   )}
@@ -470,6 +481,7 @@ export default function ColumnEditor({ projectId }: ColumnEditorProps) {
             </PopoverContent>
           </Popover>
           <Input
+            aria-label={t("settings:columnEditor.newColumnPlaceholder")}
             placeholder={t("settings:columnEditor.newColumnPlaceholder")}
             value={newColumnName}
             onChange={(e) => setNewColumnName(e.target.value)}

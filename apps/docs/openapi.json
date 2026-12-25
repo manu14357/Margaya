@@ -6640,6 +6640,10 @@
           "totalTasks": {
             "type": "number"
           },
+          "hasStarted": {
+            "type": "boolean",
+            "description": "Whether any task has been started, completed or archived; false while everything still waits."
+          },
           "dueDate": {
             "type": [
               "string",
@@ -6652,6 +6656,7 @@
         "required": [
           "completionPercentage",
           "totalTasks",
+          "hasStarted",
           "dueDate"
         ],
         "description": "completionPercentage is (completed + archived open tasks) / (tasks - cancelled), rounded; 0 with no tasks and 100 when every task is cancelled. Archived tasks keep their column's group. Triage tasks are not counted."
@@ -8328,13 +8333,18 @@
                   "null"
                 ],
                 "description": "The cycle the task is planned in, or null. Always null while the project's cycles feature is off."
+              },
+              "fromIntake": {
+                "type": "boolean",
+                "description": "Whether the task came in as an intake request (GET /intake/task/{taskId} has it)."
               }
             },
             "required": [
               "assigneeName",
               "assigneeId",
               "assignees",
-              "cycleId"
+              "cycleId",
+              "fromIntake"
             ]
           }
         ]
@@ -8728,6 +8738,57 @@
         "required": [
           "id",
           "url"
+        ]
+      },
+      "TaskDescriptionConflict": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "DESCRIPTION_CHANGED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "The description as it is stored now."
+          },
+          "changedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Who saved it; null when that isn't known."
+          },
+          "changedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "description",
+          "changedBy",
+          "changedAt"
         ]
       },
       "Column": {
@@ -10006,6 +10067,29 @@
             "type": "number",
             "description": "How long before a due date the reminder fires, in minutes."
           },
+          "mutedModules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "quality",
+                "maintenance",
+                "costing",
+                "items",
+                "inventory",
+                "purchasing",
+                "lots",
+                "production",
+                "sales",
+                "service",
+                "scheduling",
+                "people",
+                "planning",
+                "training"
+              ]
+            },
+            "description": "The modules whose notices are switched off."
+          },
           "digestFrequency": {
             "type": "string",
             "enum": [
@@ -10078,6 +10162,7 @@
           "taskUpdateEnabled",
           "dueDateReminderEnabled",
           "dueDateReminderLeadTimeMinutes",
+          "mutedModules",
           "digestFrequency",
           "digestWeekday",
           "digestHour",
@@ -13816,6 +13901,10 @@
               "request": {
                 "type": "boolean"
               },
+              "requestSelf": {
+                "type": "boolean",
+                "description": "On a change request: nobody else in the workspace may approve, so you may name yourself."
+              },
               "decide": {
                 "type": "boolean"
               },
@@ -13828,6 +13917,7 @@
             },
             "required": [
               "request",
+              "requestSelf",
               "decide",
               "cancel",
               "reopen"
@@ -15862,7 +15952,7 @@
                   "pattern": "^[a-z][a-z_-]{0,39}$"
                 },
                 "maxItems": 40,
-                "description": "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again."
+                "description": "Modules (app keys such as quality or items) whose \"nothing is set up here yet\" line the user hid. An empty list shows it again."
               },
               "seenTips": {
                 "type": "array",
@@ -15871,11 +15961,11 @@
                   "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
                 },
                 "maxItems": 400,
-                "description": "Pages (tip set ids such as production.orders or board) whose short tour the user has already seen; each tour shows once. An empty list shows every tour again."
+                "description": "Help the user has already met. hints: they have used the light bulb that shows hints for a screen, so it is no longer pointed out. Other ids are from an earlier version and have no effect."
               },
               "tipsOff": {
                 "type": "boolean",
-                "description": "No page tours start by themselves (Don't show again). Help → Show tips for this page still opens one."
+                "description": "The light bulb that shows hints is never pointed out. Kept from an earlier version, when hints started by themselves."
               }
             },
             "description": "The stored preferences, or null when the user never saved any. Missing keys use the client's defaults."
@@ -16246,7 +16336,7 @@
               "pattern": "^[a-z][a-z_-]{0,39}$"
             },
             "maxItems": 40,
-            "description": "Modules (app keys such as quality or items) whose intro card the user dismissed. An empty list shows every intro card again."
+            "description": "Modules (app keys such as quality or items) whose \"nothing is set up here yet\" line the user hid. An empty list shows it again."
           },
           "seenTips": {
             "type": "array",
@@ -16255,11 +16345,11 @@
               "pattern": "^[a-z][a-zA-Z0-9_.-]{0,79}$"
             },
             "maxItems": 400,
-            "description": "Pages (tip set ids such as production.orders or board) whose short tour the user has already seen; each tour shows once. An empty list shows every tour again."
+            "description": "Help the user has already met. hints: they have used the light bulb that shows hints for a screen, so it is no longer pointed out. Other ids are from an earlier version and have no effect."
           },
           "tipsOff": {
             "type": "boolean",
-            "description": "No page tours start by themselves (Don't show again). Help → Show tips for this page still opens one."
+            "description": "The light bulb that shows hints is never pointed out. Kept from an earlier version, when hints started by themselves."
           }
         },
         "additionalProperties": false,
@@ -28926,6 +29016,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "number only: lowest accepted value (inclusive)."
           },
           "max": {
@@ -28933,6 +29025,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "number only: highest accepted value (inclusive)."
           },
           "unit": {
@@ -28947,6 +29041,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "number only (Quality app): the nominal value. With tolPlus and tolMinus it sets the accepted range (nominal - tolMinus to nominal + tolPlus); leave min and max out then."
           },
           "tolPlus": {
@@ -29819,7 +29915,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update."
+            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links."
           },
           "answers": {
             "type": "array",
@@ -29847,7 +29943,9 @@
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "textValue": {
                   "type": [
@@ -29936,7 +30034,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update."
+            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links."
           },
           "operationId": {
             "type": "string",
@@ -29966,7 +30064,7 @@
             ],
             "minLength": 1,
             "maxLength": 64,
-            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update."
+            "description": "An asset or location from the workspace register (asset-register routes). It must be offered in the task's project; setting, changing or clearing it needs asset:update, except setting one the task already links."
           }
         }
       },
@@ -29990,7 +30088,9 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "textValue": {
             "type": [
@@ -30073,7 +30173,9 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "textValue": {
             "type": [
@@ -31967,6 +32069,19 @@
           "currency": {
             "type": "string"
           },
+          "selfApproval": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "only_you",
+              "someone_else",
+              "signature",
+              null
+            ],
+            "description": "For what the caller entered or changed themself, null otherwise. only_you: nobody else in the workspace may approve it, so the caller may, and the history says so. someone_else: another person has to. signature: nobody else may, but the workspace asks for a signature here, so a second person is needed."
+          },
           "expenses": {
             "type": "array",
             "items": {
@@ -31976,6 +32091,7 @@
         },
         "required": [
           "currency",
+          "selfApproval",
           "expenses"
         ]
       },
@@ -37454,7 +37570,8 @@
                   "supplier_return",
                   "service_return",
                   "item",
-                  "inventory_lot"
+                  "inventory_lot",
+                  "inspection_lot"
                 ]
               },
               "recordId": {
@@ -38050,13 +38167,17 @@
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "reading": {
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "unit": {
                   "type": [
@@ -38086,13 +38207,17 @@
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "reading": {
                   "type": [
                     "number",
                     "null"
-                  ]
+                  ],
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
                 },
                 "unit": {
                   "type": [
@@ -38974,19 +39099,25 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "lowerLimit": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "upperLimit": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
           },
           "unit": {
             "type": [
@@ -39580,12 +39711,26 @@
               },
               "number": {
                 "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "released",
+                  "in_progress",
+                  "paused",
+                  "completed",
+                  "closed",
+                  "cancelled"
+                ]
               }
             },
             "required": [
               "id",
-              "number"
-            ]
+              "number",
+              "status"
+            ],
+            "description": "The work order whose pieces it is about."
           },
           "operation": {
             "type": [
@@ -39827,12 +39972,26 @@
               },
               "number": {
                 "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "released",
+                  "in_progress",
+                  "paused",
+                  "completed",
+                  "closed",
+                  "cancelled"
+                ]
               }
             },
             "required": [
               "id",
-              "number"
-            ]
+              "number",
+              "status"
+            ],
+            "description": "The work order whose pieces it is about."
           },
           "operation": {
             "type": [
@@ -40340,6 +40499,8 @@
               "number",
               "null"
             ],
+            "minimum": -1000000000000,
+            "maximum": 1000000000000,
             "description": "Number characteristics: the measured value."
           },
           "result": {
@@ -40948,6 +41109,19 @@
                       "type": "boolean",
                       "description": "The caller started it, changed it or its text, or sent it for review, so someone else approves it."
                     },
+                    "selfApproval": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "only_you",
+                        "someone_else",
+                        "signature",
+                        null
+                      ],
+                      "description": "For what the caller entered or changed themself, null otherwise. only_you: nobody else in the workspace may approve it, so the caller may, and the history says so. someone_else: another person has to. signature: nobody else may, but the workspace asks for a signature here, so a second person is needed."
+                    },
                     "submittedBy": {
                       "$ref": "#/components/schemas/ControlledDocumentPerson"
                     },
@@ -41004,6 +41178,7 @@
                     "body",
                     "effectiveFrom",
                     "own",
+                    "selfApproval",
                     "submittedBy",
                     "submittedAt",
                     "reviewNote",
@@ -42625,6 +42800,10 @@
           "scarsAnswered": {
             "type": "number"
           },
+          "scarsDue": {
+            "type": "number",
+            "description": "SCARs that are answered, or whose due date has passed."
+          },
           "scarsAnsweredOnTime": {
             "type": "number"
           },
@@ -42653,7 +42832,7 @@
               "number",
               "null"
             ],
-            "description": "SCARs answered by their due date (0 to 1)."
+            "description": "SCARs answered by their due date (0 to 1), of those that are due."
           },
           "score": {
             "type": [
@@ -42675,6 +42854,7 @@
           "ncrs",
           "scarsSent",
           "scarsAnswered",
+          "scarsDue",
           "scarsAnsweredOnTime",
           "averageResponseDays",
           "rejectRate",
@@ -48888,6 +49068,11 @@
             },
             "maxItems": 50,
             "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -62685,6 +62870,10 @@
               "scarsSent": {
                 "type": "integer"
               },
+              "scarsDue": {
+                "type": "integer",
+                "description": "SCARs that are answered, or whose due date has passed."
+              },
               "scarsAnsweredOnTime": {
                 "type": "integer"
               },
@@ -62713,6 +62902,7 @@
               "lotsRejected",
               "ncrs",
               "scarsSent",
+              "scarsDue",
               "scarsAnsweredOnTime",
               "responseRate",
               "averageResponseDays",
@@ -64694,6 +64884,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -64904,6 +65099,11 @@
             "minLength": 1,
             "maxLength": 40,
             "description": "A decimal number as text, for example 12.5."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -69648,7 +69848,7 @@
               "next": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 9007199254740991,
+                "maximum": 999999999999,
                 "description": "The next counter value. It can only move up; numbers are never given back."
               }
             }
@@ -77328,6 +77528,166 @@
         "required": [
           "kind",
           "quantity"
+        ]
+      },
+      "EarlierWork": {
+        "type": "object",
+        "properties": {
+          "timeEntryId": {
+            "type": "string"
+          },
+          "reportIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "ready",
+              "in_progress",
+              "paused",
+              "done",
+              "cancelled"
+            ]
+          },
+          "orderStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "released",
+              "in_progress",
+              "paused",
+              "completed",
+              "closed",
+              "cancelled"
+            ]
+          },
+          "goodQuantity": {
+            "type": "string",
+            "description": "Decimal text, in the item's unit."
+          },
+          "scrappedQuantity": {
+            "type": "string",
+            "description": "Decimal text, in the item's unit."
+          }
+        },
+        "required": [
+          "timeEntryId",
+          "reportIds",
+          "status",
+          "orderStatus",
+          "goodQuantity",
+          "scrappedQuantity"
+        ]
+      },
+      "EarlierWorkInput": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Who did the work: a member who can see the order. null with kind machine."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "labour",
+              "machine"
+            ],
+            "default": "labour",
+            "description": "setup and labour are the person's time; machine is the work center's."
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "At most 92 days ago. The work belongs to the day it starts on, in the workspace's time zone."
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "After the start, at most 24 hours later and not in the future. The pieces are dated here."
+          },
+          "good": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Decimal text, in the item's unit.",
+            "example": "5"
+          },
+          "goodLotIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 200,
+            "description": "The serial units or the batch the good pieces are."
+          },
+          "scrap": {
+            "type": "string",
+            "pattern": "^\\d{1,12}(\\.\\d{1,6})?$",
+            "description": "Needs a reason or a note.",
+            "example": "5"
+          },
+          "scrapReasonId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "scrapLotIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 200,
+            "description": "The serial units or the batch the scrapped pieces are."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "finish": {
+            "type": "boolean",
+            "description": "Finishes the operation with it, under the checks of finishing it on the floor."
+          },
+          "shortReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Why it is finished below its target."
+          },
+          "acknowledgedWarnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.]{0,63}$"
+            },
+            "maxItems": 50,
+            "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+          }
+        },
+        "required": [
+          "userId",
+          "start",
+          "end"
         ]
       },
       "ReversedQuantity": {
@@ -87774,6 +88134,11 @@
             },
             "maxItems": 50,
             "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -87836,6 +88201,11 @@
                 },
                 "maxItems": 50,
                 "description": "Warning codes the caller has seen and accepts. A retry after a 409 sends every warning code from it; block codes are never accepted."
+              },
+              "readAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
               }
             }
           }
@@ -90253,6 +90623,11 @@
             ],
             "maxLength": 5000,
             "description": "Never printed or shared."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -90451,6 +90826,11 @@
             "minLength": 1,
             "maxLength": 40,
             "description": "A decimal number as text, for example 12.5."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -94126,7 +94506,11 @@
           "readOn": {
             "type": "string",
             "format": "date",
-            "description": "Left out: today."
+            "description": "Left out: today. Never a day ahead."
+          },
+          "correction": {
+            "type": "boolean",
+            "description": "The last reading was wrong, or the counter was replaced: takes a lower number."
           }
         },
         "required": [
@@ -107754,6 +108138,13 @@
                 "id": {
                   "type": "string"
                 },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "bill",
+                    "credit"
+                  ]
+                },
                 "number": {
                   "type": "string"
                 },
@@ -107818,6 +108209,7 @@
               },
               "required": [
                 "id",
+                "kind",
                 "number",
                 "supplierId",
                 "supplierName",
@@ -107838,11 +108230,42 @@
               "number",
               "null"
             ]
+          },
+          "owed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "bills": {
+                  "type": "string",
+                  "example": "125.50"
+                },
+                "credits": {
+                  "type": "string",
+                  "example": "125.50"
+                },
+                "total": {
+                  "type": "string",
+                  "example": "125.50"
+                }
+              },
+              "required": [
+                "currency",
+                "bills",
+                "credits",
+                "total"
+              ]
+            },
+            "description": "With unpaid only: what the listed bills come to per currency, over all pages, less the credits not used yet."
           }
         },
         "required": [
           "bills",
-          "nextOffset"
+          "nextOffset",
+          "owed"
         ]
       },
       "BillableOrders": {
@@ -108220,6 +108643,95 @@
           "id": {
             "type": "string"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bill",
+              "credit"
+            ]
+          },
+          "creditedBill": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ],
+            "description": "Of a credit: its bill."
+          },
+          "supplierReturn": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ],
+            "description": "Of a credit: its return."
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "matched",
+                    "approved",
+                    "void"
+                  ]
+                },
+                "total": {
+                  "type": "string",
+                  "example": "125.50"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "status",
+                "total"
+              ]
+            },
+            "description": "Credits of this bill that are not void, on projects you can see."
+          },
+          "otherCredits": {
+            "type": "string",
+            "example": "125.50",
+            "description": "What approved credits on projects you can't see take off this bill, without saying which."
+          },
+          "toPay": {
+            "type": "string",
+            "example": "125.50",
+            "description": "The total less the approved credits of this bill."
+          },
           "number": {
             "type": "string"
           },
@@ -108412,6 +108924,19 @@
             "type": "boolean",
             "description": "You entered this bill or changed what it says, so someone else has to approve it."
           },
+          "selfApproval": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "only_you",
+              "someone_else",
+              "signature",
+              null
+            ],
+            "description": "For what the caller entered or changed themself, null otherwise. only_you: nobody else in the workspace may approve it, so the caller may, and the history says so. someone_else: another person has to. signature: nobody else may, but the workspace asks for a signature here, so a second person is needed."
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time"
@@ -108507,6 +109032,19 @@
                   "type": "string",
                   "example": "125.50"
                 },
+                "creditReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "returned",
+                    "not_received",
+                    "price",
+                    "fee",
+                    null
+                  ]
+                },
                 "receiptPrice": {
                   "type": [
                     "string",
@@ -108547,6 +109085,7 @@
                 "taxCode",
                 "taxRate",
                 "amount",
+                "creditReason",
                 "receiptPrice",
                 "priceVariance",
                 "matchProblems"
@@ -108556,6 +109095,12 @@
         },
         "required": [
           "id",
+          "kind",
+          "creditedBill",
+          "supplierReturn",
+          "credits",
+          "otherCredits",
+          "toPay",
           "number",
           "supplierId",
           "supplierName",
@@ -108586,6 +109131,7 @@
           "createdAt",
           "createdByName",
           "ownBill",
+          "selfApproval",
           "updatedAt",
           "lines"
         ]
@@ -108595,7 +109141,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "receipt_voided, receipt_other_order, not_received, quantity_over_received, price_above_receipt or price_below_receipt."
+            "description": "receipt_voided, receipt_other_order, not_received, quantity_over_received, price_above_receipt or price_below_receipt; on a credit credit_over_returned, credit_over_billed, credit_over_bill or credit_return_again."
           },
           "values": {
             "type": "object",
@@ -108659,6 +109205,32 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bill",
+              "credit"
+            ],
+            "description": "credit: a credit from the supplier, with positive lines. A bill when left out."
+          },
+          "creditedBillId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Of a credit: the approved bill it corrects. Without lines it fills with what was sent back, what never came and what was billed above the receipt price."
+          },
+          "supplierReturnId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Of a credit: the shipped return it answers. Without lines it fills with the goods sent back at the price billed, and the restocking fee."
           },
           "supplierReference": {
             "type": [
@@ -108771,6 +109343,20 @@
             "maxLength": 64,
             "description": "The purchase tax code. The order line's code and rate when left out; a code that is turned off can stay but not be picked."
           },
+          "creditReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "returned",
+              "not_received",
+              "price",
+              "fee",
+              null
+            ],
+            "description": "Only on a credit: returned (goods sent back), not_received (billed, but the goods never came), price (a lower price or a discount, also when left out) or fee (what the supplier keeps, taken off the credit)."
+          },
           "quantity": {
             "type": "string",
             "minLength": 1,
@@ -108809,6 +109395,11 @@
               "null"
             ],
             "maxLength": 2000
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -108880,11 +109471,30 @@
             "maxLength": 64,
             "description": "The purchase tax code. The order line's code and rate when left out; a code that is turned off can stay but not be picked."
           },
+          "creditReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "returned",
+              "not_received",
+              "price",
+              "fee",
+              null
+            ],
+            "description": "Only on a credit: returned (goods sent back), not_received (billed, but the goods never came), price (a lower price or a discount, also when left out) or fee (what the supplier keeps, taken off the credit)."
+          },
           "quantity": {
             "type": "string",
             "minLength": 1,
             "maxLength": 40,
             "description": "A decimal number as text, for example 12.5."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The record's `updatedAt` when you read it. When somebody changed it since, nothing is saved and the answer is 409 with code CHANGED_SINCE_READ. Left out, the last save wins."
           }
         }
       },
@@ -111204,6 +111814,25 @@
           "canUndo": {
             "type": "boolean"
           },
+          "progress": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "done": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "done",
+              "total"
+            ],
+            "description": "While it is being read: the parts that are done, of how many. A long document is read in parts."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -111229,6 +111858,7 @@
           "earlier",
           "result",
           "canUndo",
+          "progress",
           "createdAt",
           "updatedAt"
         ]
@@ -125039,6 +125669,10 @@
                 "joinedAt": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "onlyOwner": {
+                  "type": "boolean",
+                  "description": "They are the only owner and other people are members: banning them leaves the workspace without an owner who can sign in."
                 }
               },
               "required": [
@@ -125046,7 +125680,8 @@
                 "name",
                 "slug",
                 "role",
-                "joinedAt"
+                "joinedAt",
+                "onlyOwner"
               ]
             }
           },
@@ -127107,7 +127742,11 @@
           },
           "speech": {
             "type": "boolean",
-            "description": "Server speech-to-text is set up (/ai/speech/transcribe)."
+            "description": "Server speech-to-text is set up and this workspace may use it (/ai/speech/transcribe)."
+          },
+          "speechBlocked": {
+            "type": "boolean",
+            "description": "Speech-to-text is set up, but local-only mode or the allowed providers and models leave it out. Hide voice input."
           },
           "showReasoning": {
             "type": "boolean",
@@ -127119,6 +127758,7 @@
           "storeConversations",
           "autopilot",
           "speech",
+          "speechBlocked",
           "showReasoning"
         ]
       },
@@ -127501,20 +128141,26 @@
                       "balanced",
                       "deep",
                       "local",
-                      "embeddings"
+                      "embeddings",
+                      "speech"
                     ]
                   },
-                  "description": "What the instance uses the model for: a model tier, the local model or embeddings."
+                  "description": "What the instance uses the model for: a model tier, the local model, embeddings or speech-to-text."
                 },
                 "allowed": {
                   "type": "boolean"
+                },
+                "priced": {
+                  "type": "boolean",
+                  "description": "Margaya knows the model's list price. False: its calls count as $0, so a monthly budget never stops them."
                 }
               },
               "required": [
                 "model",
                 "provider",
                 "uses",
-                "allowed"
+                "allowed",
+                "priced"
               ]
             },
             "description": "The models the instance offers this workspace and whether the allow-list lets each through."
@@ -138937,7 +139583,7 @@
           "mention": {
             "type": "string",
             "maxLength": 300,
-            "description": "The first line of the issue. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
+            "description": "The first line of the issue; line breaks become spaces. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
           },
           "assignee": {
             "type": [
@@ -138970,7 +139616,7 @@
           "mention": {
             "type": "string",
             "maxLength": 300,
-            "description": "The first line of the issue. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
+            "description": "The first line of the issue; line breaks become spaces. A bare handle (“@claude”) gets a short request after it; a longer text is used as written, with {task} and {branch} filled in. Gitea uses mentions only."
           },
           "assignee": {
             "type": [
@@ -151382,7 +152028,7 @@
         ],
         "operationId": "authAdminRemoveUser",
         "summary": "Delete a user",
-        "description": "Delete an account with its sessions and sign-in methods. Cannot be undone. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
+        "description": "Delete an account with its sessions and sign-in methods. Cannot be undone. Refused with 409 for the last instance admin, and while the account is the only owner of a workspace: the message names the workspaces to transfer or delete first. Instance admins only, with a sign-in in the last 10 minutes or the password confirmed; recorded in the instance audit trail. API keys are refused unless ALLOW_INSTANCE_ADMIN_API_KEYS is set.",
         "responses": {
           "200": {
             "description": "Answered by the sign-in service; see /api/auth/reference for the body"
@@ -152724,7 +153370,8 @@
                     "type": "string"
                   },
                   "slug": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The project key, the first part of task keys (WEB in WEB-12): letters, numbers, - and _. Unique in the workspace, ignoring case."
                   },
                   "visibility": {
                     "type": "string",
@@ -154921,7 +155568,9 @@
                 "type": "object",
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
                   },
                   "description": {
                     "type": "string"
@@ -156945,7 +157594,9 @@
                 "type": "object",
                 "properties": {
                   "title": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
                   }
                 },
                 "required": [
@@ -157234,7 +157885,7 @@
           "Tasks"
         ],
         "summary": "Update task description",
-        "description": "Replace a task's description.",
+        "description": "Replace a task's description. Send basedOn to be told, instead of overwriting, when somebody else saved in the meantime.",
         "parameters": [
           {
             "schema": {
@@ -157254,6 +157905,14 @@
                 "properties": {
                   "description": {
                     "type": "string"
+                  },
+                  "basedOn": {
+                    "type": "string",
+                    "description": "The description this edit started from, exactly as it was read. When the stored one is different by now, nothing is saved and the answer is 409 with the stored text and who saved it. Omit it to replace whatever is there."
+                  },
+                  "newVersion": {
+                    "type": "boolean",
+                    "description": "Keep the replaced text as its own entry in the history, even when the same person saved it within the last 10 minutes."
                   },
                   "aiAssist": {
                     "$ref": "#/components/schemas/AiAssistInput"
@@ -157306,6 +157965,16 @@
               "text/plain": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The description is no longer the one in basedOn; nothing was saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDescriptionConflict"
                 }
               }
             }
@@ -157419,7 +158088,9 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "icon": {
                     "type": "string"
@@ -157635,7 +158306,9 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "icon": {
                     "type": [
@@ -159073,7 +159746,7 @@
           "Time Entries"
         ],
         "summary": "Update time entry",
-        "description": "Replace a time entry's start, end, and description. Setting endTime closes a running entry and fills in its duration. Whoever logged the entry may change it; changing someone else's entry needs task:delete (workspace admins and owners by default). Answers 403 while time tracking is turned off for the entry's project.",
+        "description": "Replace a time entry's start, end, and description. Setting endTime closes a running entry and fills in its duration. Whoever logged the entry may change it; changing someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Changes to someone else's hours stay in the work order's history or the audit log, and the person is notified. Answers 403 while time tracking is turned off for the entry's project.",
         "parameters": [
           {
             "schema": {
@@ -159128,7 +159801,7 @@
             }
           },
           "400": {
-            "description": "Invalid timestamps",
+            "description": "Invalid timestamps, or for someone else's entry a time in the future or longer than 24 hours",
             "content": {
               "text/plain": {
                 "schema": {
@@ -159161,7 +159834,7 @@
             }
           },
           "409": {
-            "description": "A correction itself, or the entry is in a week that was handed in or approved (People app)",
+            "description": "A correction itself, the entry is in a week that was handed in or approved (People app), or someone else's time would overlap other time of that person",
             "content": {
               "text/plain": {
                 "schema": {
@@ -159188,7 +159861,7 @@
           "Time Entries"
         ],
         "summary": "Delete time entry",
-        "description": "Delete a time entry. Whoever logged it may delete it; deleting someone else's entry needs task:delete (workspace admins and owners by default). Answers 403 while time tracking is turned off for the entry's project.",
+        "description": "Delete a time entry. Whoever logged it may delete it; deleting someone else's entry needs task:delete (workspace admins and owners by default), or work_order:supervise for time on a work order's operation. Changes to someone else's hours stay in the work order's history or the audit log, and the person is notified. Answers 403 while time tracking is turned off for the entry's project.",
         "parameters": [
           {
             "schema": {
@@ -159290,7 +159963,7 @@
                   },
                   "billable": {
                     "type": "boolean",
-                    "description": "Whether the time is billable to the customer. Omitted: the workspace's Costing default while the Costing app is on, otherwise false."
+                    "description": "Whether the time is billable to the customer. Omitted: on a service job's task whether the customer pays for the job, else the workspace's Costing default while the Costing app is on, otherwise false."
                   }
                 },
                 "required": [
@@ -159555,10 +160228,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50,
+                    "pattern": "^[#\\w\\s(),.%/-]*$"
                   },
                   "workspaceId": {
                     "type": "string"
@@ -159712,10 +160389,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "color": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50,
+                    "pattern": "^[#\\w\\s(),.%/-]*$"
                   }
                 },
                 "required": [
@@ -161105,6 +161786,30 @@
                     "maximum": 43200,
                     "description": "Between 5 minutes and 30 days."
                   },
+                  "mutedModules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "quality",
+                        "maintenance",
+                        "inventory",
+                        "purchasing",
+                        "lots",
+                        "production",
+                        "sales",
+                        "service",
+                        "scheduling",
+                        "people",
+                        "training"
+                      ]
+                    },
+                    "maxItems": 11,
+                    "description": "The modules whose notices you switched off, in every workspace; the list replaces the saved one. What waits for you (an approval, a week sent back, a document to read) and a failed calibration still arrive.",
+                    "example": [
+                      "sales"
+                    ]
+                  },
                   "digestFrequency": {
                     "type": "string",
                     "enum": [
@@ -161336,7 +162041,7 @@
           "Search"
         ],
         "summary": "Global search",
-        "description": "Search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views, intake requests and app records in one workspace. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Whiteboards need whiteboard:read and match by title and the text on the board; archived boards, boards in the trash, projects with Whiteboards off and projects whose project role withholds whiteboard:read are left out. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. App records (quality issues, maintenance orders, ...) match by number and title, only for apps that are on and whose read permission the caller holds, and never for guests; their results carry `recordType` and `path`, and an exact number scores 10. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment, page and whiteboard results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
+        "description": "Search across tasks, projects, workspaces, comments, activities, pages, whiteboards, cycles, modules, saved views, intake requests and app records in one workspace. Tasks, comments and activities need task:read, projects need project:read. Pages need page:read and appear only when public or the caller's own, not archived, in projects with Pages on. Whiteboards need whiteboard:read and match by title and the text on the board; archived boards, boards in the trash, projects with Whiteboards off and projects whose project role withholds whiteboard:read are left out. Cycles, modules and views need cycle:read, module:read and view:read; archived cycles and modules, other people's private views, and projects with the feature off are left out. Intake requests not yet accepted appear with intake:read, or only the caller's own with intake:create alone. Matching is PostgreSQL full-text search: `q` takes web-search syntax (\"quoted phrases\", `or`, `-exclude`), the last word also matches as a prefix, and accents are ignored where the server supports it. A whole-query task key such as `WEB-12` ranks first. Chinese, Japanese and Thai text also matches by substring. App records (quality issues, maintenance orders, ...) match by number and title, only for apps that are on and whose read permission the caller holds, and never for guests; their results carry `recordType` and `path`, and an exact number scores 10. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`; task, comment, page and whiteboard results carry a highlighted `snippet`. An activity is never matched or described by what it says about a project the caller can't see.",
         "parameters": [
           {
             "schema": {
@@ -162317,7 +163022,7 @@
                 "properties": {
                   "baseUrl": {
                     "type": "string",
-                    "minLength": 1
+                    "format": "uri"
                   },
                   "accessToken": {
                     "type": "string",
@@ -170458,7 +171163,9 @@
                     "type": "string"
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
                   },
                   "type": {
                     "type": "string",
@@ -177032,7 +177739,7 @@
             "description": "Missing or invalid credentials"
           },
           "403": {
-            "description": "No workspace access, or the Estimates feature is turned off for this project",
+            "description": "No workspace access, missing task:read permission, or the Estimates feature is turned off for this project",
             "content": {
               "text/plain": {
                 "schema": {
@@ -191504,7 +192211,7 @@
           "Costing"
         ],
         "summary": "Approve an expense",
-        "description": "Approve a submitted expense: it is posted to the project's cost ledger on its own day. A repeat answers 409 and posts nothing. The person who submitted it can't approve it (403). Needs expense:approve.",
+        "description": "Approve a submitted expense: it is posted to the project's cost ledger on its own day. A repeat answers 409 and posts nothing. The person who submitted it can approve it only while nobody else in the workspace has expense:approve, and only signed in, not with an API key or a connection (403 otherwise); the claim's history and the audit log then say they approved it alone. Needs expense:approve.",
         "parameters": [
           {
             "schema": {
@@ -191706,7 +192413,7 @@
           "Costing"
         ],
         "summary": "Void an approved expense",
-        "description": "Take back an approved expense: its cost row is reversed on its own day (a reversal row; nothing is deleted). The person who submitted it can't void it (403). Needs expense:approve.",
+        "description": "Take back an approved expense: its cost row is reversed on its own day (a reversal row; nothing is deleted). The person who submitted it can void it only while nobody else in the workspace has expense:approve, and only signed in, not with an API key or a connection (403 otherwise); the claim's history and the audit log then say they voided it alone. Needs expense:approve.",
         "parameters": [
           {
             "schema": {
@@ -193818,7 +194525,7 @@
                   "next": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 9007199254740991,
+                    "maximum": 999999999999,
                     "description": "The next counter value. It can only move up; numbers are never given back."
                   }
                 }
@@ -200204,7 +200911,8 @@
                 "supplier_return",
                 "service_return",
                 "item",
-                "inventory_lot"
+                "inventory_lot",
+                "inspection_lot"
               ],
               "description": "With recordId: only NCRs linked to this app record."
             },
@@ -247827,6 +248535,109 @@
         }
       }
     },
+    "/production/{workspaceId}/operations/{operationId}/earlier-work": {
+      "post": {
+        "operationId": "enterEarlierWork",
+        "tags": [
+          "Production"
+        ],
+        "summary": "Enter earlier work",
+        "description": "Work of the past 92 days that nobody recorded: a finished time entry for the person or the machine, and the pieces made in it, dated when it ended. Reporting rules apply as on the floor: the quantity, what comes before, reasons, units, skills. Material that is issued by itself and finished goods are posted on the day of the work. Starts and stops no timer. Refused for time that overlaps other time of the same person or machine, for a day that is locked in Costing and for a week that was handed in or approved. The person is notified. Correct it like other work: take the reports back, and change or delete the time entry. Send an Idempotency-Key header to make a repeat safe. Needs work_order:supervise.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "operationId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EarlierWorkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarlierWork"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An invalid field",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing work_order:supervise, or the Production app is off in this workspace",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown operation, or one in a project you can't see",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Warnings to acknowledge: resend with every code in acknowledgedWarnings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A rule blocks the write; nothing was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/production/{workspaceId}/floor/operations/{operationId}/reports/{quantityId}/reverse": {
       "post": {
         "operationId": "reverseOperationQuantity",
@@ -259713,7 +260524,7 @@
           "Sales orders"
         ],
         "summary": "List sales orders",
-        "description": "Sales orders, newest first, with the next day something is promised for. Filters: text, status (also to_ship and late), customer, item, site, owner and order date. Prices and totals are null when you may not see sales prices (sales_price:read). Needs sales_order:read.",
+        "description": "Sales orders, newest first, with the next day something is promised for. Filters: text, status (also to_ship, late and to_invoice), customer, item, site, owner and order date. Prices and totals are null when you may not see sales prices (sales_price:read). Needs sales_order:read.",
         "parameters": [
           {
             "schema": {
@@ -259737,11 +260548,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
               "example": "to_ship"
             },
             "required": false,
-            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
             "name": "status",
             "in": "query"
           },
@@ -260005,11 +260816,11 @@
           {
             "schema": {
               "type": "string",
-              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+              "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
               "example": "to_ship"
             },
             "required": false,
-            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+            "description": "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
             "name": "status",
             "in": "query"
           },
@@ -283653,7 +284464,7 @@
           "Purchasing"
         ],
         "summary": "List supplier bills",
-        "description": "Bills, newest bill date first, 50 a page. Filters: status, supplier, text (number, supplier reference, supplier name) and unpaid. Needs supplier_bill:read.",
+        "description": "Bills and credits from suppliers, newest bill date first, 50 a page. Filters: kind, status, supplier, supplier return, text (number, supplier reference, supplier name) and unpaid, which also answers what is owed per currency. A credit's total is above zero and comes off what is owed. Needs supplier_bill:read.",
         "parameters": [
           {
             "schema": {
@@ -283713,6 +284524,32 @@
           },
           {
             "schema": {
+              "type": "string",
+              "enum": [
+                "bill",
+                "credit"
+              ],
+              "description": "Only bills, or only credits from suppliers."
+            },
+            "required": false,
+            "description": "Only bills, or only credits from suppliers.",
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Only the credits for this supplier return."
+            },
+            "required": false,
+            "description": "Only the credits for this supplier return.",
+            "name": "supplierReturnId",
+            "in": "query"
+          },
+          {
+            "schema": {
               "type": [
                 "integer",
                 "null"
@@ -283767,7 +284604,7 @@
           "Purchasing"
         ],
         "summary": "Create a supplier bill",
-        "description": "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet; the currency comes from the orders. Needs supplier_bill:create.",
+        "description": "A draft bill for one supplier, numbered BILL-. With orderIds the lines fill from what those orders received and no bill counts yet, and the first bill of an order takes its setup charges and shipping as lines of their own; the currency comes from the orders. With kind credit it is a credit from the supplier, numbered SCR-, with positive lines: from an approved bill (creditedBillId) or a shipped return (supplierReturnId) it fills with what is still to be credited, at the bill's exchange rate. Needs supplier_bill:create.",
         "parameters": [
           {
             "schema": {
@@ -283824,7 +284661,17 @@
             }
           },
           "404": {
-            "description": "Supplier or order not found",
+            "description": "Supplier, order, bill or return not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The bill to credit is not approved, the return was not shipped, or the supplier's reference is on another bill that is not void",
             "content": {
               "text/plain": {
                 "schema": {
@@ -284066,6 +284913,135 @@
         }
       }
     },
+    "/finance/workspace/{workspaceId}/bills/export": {
+      "get": {
+        "operationId": "exportSupplierBills",
+        "tags": [
+          "Purchasing"
+        ],
+        "summary": "Export supplier bills as CSV",
+        "description": "The filtered list as CSV, one row per line, at most 10,000 rows (X-Margaya-Truncated says when it was cut). A credit's amounts are below zero, so a column adds up to what is owed. Needs supplier_bill:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "matched",
+                "approved",
+                "void"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "supplierId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "Only approved bills without a paid date."
+            },
+            "required": false,
+            "description": "Only approved bills without a paid date.",
+            "name": "unpaid",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bill",
+                "credit"
+              ],
+              "description": "Only bills, or only credits from suppliers."
+            },
+            "required": false,
+            "description": "Only bills, or only credits from suppliers.",
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Only the credits for this supplier return."
+            },
+            "required": false,
+            "description": "Only the credits for this supplier return.",
+            "name": "supplierReturnId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An invalid filter",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing supplier_bill:read, or the Purchasing app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/finance/workspace/{workspaceId}/bills/{billId}": {
       "get": {
         "operationId": "getSupplierBill",
@@ -284226,6 +285202,96 @@
         }
       }
     },
+    "/finance/workspace/{workspaceId}/bills/{billId}/pdf": {
+      "get": {
+        "operationId": "getSupplierBillPdf",
+        "tags": [
+          "Purchasing"
+        ],
+        "summary": "Download a supplier bill as PDF",
+        "description": "The bill or credit as it was entered, with who approved it and when it was paid, for your own file. Needs supplier_bill:read.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "billId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 20,
+              "description": "The language printed; yours when left out."
+            },
+            "required": false,
+            "description": "The language printed; yours when left out.",
+            "name": "locale",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "a4",
+                "letter"
+              ]
+            },
+            "required": false,
+            "name": "paper",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials"
+          },
+          "403": {
+            "description": "Missing supplier_bill:read, or the Purchasing app is off (code APP_DISABLED)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bill not found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/finance/workspace/{workspaceId}/bills/{billId}/receipts": {
       "get": {
         "operationId": "listSupplierBillReceipts",
@@ -284299,7 +285365,7 @@
           "Purchasing"
         ],
         "summary": "Add lines to a supplier bill",
-        "description": "Add lines by hand, or with fromOrderIds what those orders received and no bill counts yet. The bill goes back to draft. Needs supplier_bill:update.",
+        "description": "Add lines by hand, or with fromOrderIds what those orders received and no bill counts yet, with their setup charges and shipping the first time. The bill goes back to draft. Needs supplier_bill:update.",
         "parameters": [
           {
             "schema": {
@@ -284661,7 +285727,7 @@
           "Purchasing"
         ],
         "summary": "Approve a supplier bill",
-        "description": "Match the bill again and approve it. Never by someone who entered the bill or changed what it says, and only by a signed-in person, not an API key or a connection. A bill that does not match answers 409 unless overrideReason says why it is approved anyway. Takes a signature when the workspace asks one for supplier bills (400, code SIGNATURE_REQUIRED). Needs supplier_bill:approve.",
+        "description": "Match the bill again and approve it. Not by someone who entered the bill or changed what it says, unless nobody else in the workspace may approve bills and no signature is asked for them (then the history and the audit log say so), and only by a signed-in person, not an API key or a connection. A bill that does not match answers 409 unless overrideReason says why it is approved anyway. Takes a signature when the workspace asks one for supplier bills (400, code SIGNATURE_REQUIRED). Needs supplier_bill:approve.",
         "parameters": [
           {
             "schema": {
@@ -313218,7 +314284,7 @@
           "Instance admin"
         ],
         "summary": "Ban a user",
-        "description": "Ban an account, for good or for a number of days, and sign it out everywhere. You can't ban yourself or the last instance admin. Instance admins only, with a signed-in session: API keys are refused. Needs a recent sign-in: a session opened in the last 10 minutes, or a password confirmed through POST /instance-admin/reauth; otherwise 403 with code REAUTH_REQUIRED.",
+        "description": "Ban an account, for good or for a number of days, and sign it out everywhere. You can't ban yourself or the last instance admin. Workspaces whose only owner this is stay without an owner who can sign in until the ban ends; the user's details name them (onlyOwner), and so does the audit entry. Instance admins only, with a signed-in session: API keys are refused. Needs a recent sign-in: a session opened in the last 10 minutes, or a password confirmed through POST /instance-admin/reauth; otherwise 403 with code REAUTH_REQUIRED.",
         "parameters": [
           {
             "schema": {
@@ -315449,8 +316515,9 @@
                       "integer",
                       "null"
                     ],
-                    "exclusiveMinimum": 0,
-                    "description": "Seconds until the key expires; null never."
+                    "minimum": 86400,
+                    "maximum": 31536000,
+                    "description": "Seconds until the key expires, from one day to 365 days; null never."
                   },
                   "access": {
                     "type": "string",
@@ -317743,7 +318810,7 @@
           "AI"
         ],
         "summary": "Transcribe speech",
-        "description": "Turn a short recording (multipart field `audio`: WebM, Ogg, MP3, MP4/M4A, WAV or FLAC, at most 10 MB) into text with the instance's speech-to-text endpoint, for the person to edit before sending. Nothing is stored; the call counts in AI usage as feature `speech`. Optional `language` (ISO 639-1, e.g. de) hints the spoken language. Needs ai:use and AI on for the instance and the workspace; 409 AI_NOT_CONFIGURED when no speech endpoint is set up, 403 AI_ROUTE_BLOCKED when the workspace's data may only go to local models and the endpoint is not local.",
+        "description": "Turn a short recording (multipart field `audio`: WebM, Ogg, MP3, MP4/M4A, WAV or FLAC, at most 10 MB) into text with the instance's speech-to-text endpoint, for the person to edit before sending. Nothing is stored; the call counts in AI usage as feature `speech`. Optional `language` (ISO 639-1, e.g. de) hints the spoken language. Needs ai:use and AI on for the instance and the workspace; 409 AI_NOT_CONFIGURED when no speech endpoint is set up, 403 AI_ROUTE_BLOCKED when the workspace's data may only go to local models and the endpoint is not local, or its allowed providers and models leave the speech model out.",
         "parameters": [
           {
             "schema": {
@@ -321271,7 +322338,7 @@
           "AI"
         ],
         "summary": "Generate a stakeholder brief",
-        "description": "Write a status brief for a cycle, module or project for an audience. The model writes only from facts computed by the server (progress, changes since the last shared brief, completed and added tasks, risks and the delivery forecast) and cites tasks by key. The facts are kept so the next brief can show what changed; the text is not. Needs ai:use and task:read on a visible project with AI on (and cycles or modules on).",
+        "description": "Write a status brief for a cycle, module or project for an audience. The model writes only from facts computed by the server (progress, changes since the last shared brief, completed and added tasks, risks and the delivery forecast) and cites tasks by key. The facts are kept so the next brief can show what changed; the text is not. Needs ai:use and task:read on a visible project with AI on; a cycle or module also needs cycle:read or module:read and its feature on. Without analytics:read the forecast is null and the risks are empty.",
         "requestBody": {
           "required": true,
           "content": {

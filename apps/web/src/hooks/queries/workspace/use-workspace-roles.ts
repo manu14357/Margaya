@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AUTH_READ, authClient } from "@/lib/auth-client";
 import { useSharedDeviceMode } from "@/lib/shared-device";
+import { workspaceWideRead } from "@/lib/workspace-wide-read";
 
 export type WorkspaceRole = {
   id: string;
@@ -36,23 +37,24 @@ function useWorkspaceRoles(workspaceId: string | undefined) {
   return useQuery<WorkspaceRole[]>({
     queryKey: ["workspace-roles", workspaceId],
     enabled: !!workspaceId && !onDevice,
-    queryFn: async () => {
+    queryFn: async ({ client }) => {
       if (!workspaceId) return [];
-      const result = await authClient.organization.listRoles({
-        query: { organizationId: workspaceId },
-        fetchOptions: AUTH_READ,
-      });
-      if (result.error) throw new Error(result.error.message);
-      const roles = result.data ?? [];
-
-      return roles.map((r) => ({
-        id: r.id,
-        workspaceId: r.organizationId,
-        role: r.role,
-        permission: parsePermission(r.permission),
-        createdAt: r.createdAt,
-        updatedAt: r.updatedAt,
-      }));
+      const read = async () => {
+        const result = await authClient.organization.listRoles({
+          query: { organizationId: workspaceId },
+          fetchOptions: AUTH_READ,
+        });
+        if (result.error) throw new Error(result.error.message);
+        return (result.data ?? []).map((r) => ({
+          id: r.id,
+          workspaceId: r.organizationId,
+          role: r.role,
+          permission: parsePermission(r.permission),
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        }));
+      };
+      return workspaceWideRead(client, workspaceId, read, []);
     },
   });
 }

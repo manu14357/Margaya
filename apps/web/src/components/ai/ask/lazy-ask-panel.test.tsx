@@ -16,6 +16,7 @@ afterEach(() => {
   cleanup();
   useAskPanel.setState({ open: false, slot: null, request: null });
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 describe("LazyAskPanel", () => {
@@ -23,6 +24,10 @@ describe("LazyAskPanel", () => {
     window.localStorage.setItem("margaya:ask-history:v1:u1:w1", "[]");
     window.localStorage.setItem("margaya:ask-current:v1:u1:w1", "c1");
     window.localStorage.setItem("margaya:other", "keep");
+    // Build plans kept for the tab: prompts, plans and undo tokens.
+    window.sessionStorage.setItem("margaya:ask-build:v1:u1:w1", "{}");
+    window.sessionStorage.setItem("margaya:ask-build:v1:u1:w2", "{}");
+    window.sessionStorage.setItem("margaya:other", "keep");
     render(<LazyAskPanel />);
     beginSignOut();
     endSignOut();
@@ -33,6 +38,7 @@ describe("LazyAskPanel", () => {
       window.localStorage.getItem("margaya:ask-current:v1:u1:w1"),
     ).toBeNull();
     expect(window.localStorage.getItem("margaya:other")).toBe("keep");
+    expect(Object.keys(window.sessionStorage)).toEqual(["margaya:other"]);
     expect(mocks.loaded).not.toHaveBeenCalled();
   });
 

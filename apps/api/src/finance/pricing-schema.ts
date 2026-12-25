@@ -1,11 +1,13 @@
 import { responseTimestamp, z } from "../openapi";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 
 // Requests and answers of pricing rules and the quote cost roll-up.
 
 const day = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "A date written YYYY-MM-DD")
+  .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ format: "date", example: "2027-01-01" });
 const decimal = z.string().max(40);
 

@@ -9,6 +9,10 @@
  * favorites shot stars a few items for the press account and the inbox shot
  * opens (and so reads) one notification; the last shot puts both back so
  * other docs screenshots keep the seeded sidebar and unread count.
+ *
+ * Capture this section before the sections of the modules: the inbox lists
+ * the newest notifications first, and theirs would push the mention that the
+ * inbox shot opens out of the list.
  */
 
 const API = process.env.DOCS_SHOTS_API_URL ?? "http://localhost:1337";
@@ -180,6 +184,89 @@ const shots = [
   },
 
   {
+    name: "getting-around/hints",
+    url: (seed) => `${ws(seed)}/project/${web(seed).id}/board`,
+    ready: "Annual billing toggle",
+    prepare: async (page) => {
+      await page
+        .getByRole("button", { name: "Hints for this screen" })
+        .first()
+        .click();
+      await page.waitForTimeout(800);
+    },
+  },
+  {
+    name: "getting-around/create-menu",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Create", exact: true }).click();
+      await page.getByRole("menuitem", { name: "New task" }).waitFor();
+    },
+    clip: { x: 0, y: 380, width: 640, height: 520 },
+  },
+  {
+    name: "getting-around/help-menu",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Help", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Glossary" }).waitFor();
+    },
+    clip: { x: 0, y: 380, width: 640, height: 520 },
+  },
+  {
+    name: "getting-around/account-menu",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "Account menu" }).last().click();
+      await page.getByRole("menuitem", { name: "Log out" }).waitFor();
+    },
+    clip: { x: 0, y: 380, width: 640, height: 520 },
+  },
+  {
+    name: "getting-around/find-task",
+    url: (seed) => ws(seed),
+    ready: "Quick links",
+    prepare: async (page) => {
+      await page.keyboard.press("Control+k");
+      const box = page.getByRole("dialog").getByRole("combobox").first();
+      await box.fill("#pric");
+      await page
+        .getByRole("dialog")
+        .getByText("Redesign the pricing page")
+        .first()
+        .waitFor();
+    },
+    clip: { selector: "[role=dialog]", pad: 0 },
+  },
+  {
+    name: "getting-around/search-page",
+    url: (seed) => `${ws(seed)}/search`,
+    ready: "Start searching",
+    prepare: async (page) => {
+      await page
+        .locator("main input, [data-slot=shell-main] input")
+        .first()
+        .fill("page");
+      await page
+        .getByText(/results? found$/)
+        .first()
+        .waitFor();
+    },
+  },
+  {
+    name: "getting-around/projects-list",
+    url: (seed) => `${ws(seed)}/projects`,
+    ready: "Website relaunch",
+  },
+  {
+    name: "getting-around/members",
+    url: (seed) => `${ws(seed)}/members`,
+    ready: "Priya Raman",
+  },
+  {
     name: "getting-around/workspace-switcher",
     url: (seed) => ws(seed),
     ready: "Quick links",
@@ -229,26 +316,6 @@ const shots = [
       await dialog
         .getByRole("button", { name: "Software", exact: true })
         .click();
-    },
-    clip: { selector: "[role=dialog]", pad: 0 },
-  },
-  {
-    name: "getting-around/create-project",
-    url: (seed) => `${ws(seed)}/projects`,
-    ready: "Website relaunch",
-    prepare: async (page) => {
-      await page
-        .getByRole("button", { name: "Create project" })
-        .first()
-        .click();
-      // Opens on Choose with the Recommended templates; nothing is created.
-      const dialog = page.getByRole("dialog", { name: /Create a project/ });
-      await dialog.waitFor({ state: "visible" });
-      await dialog
-        .getByRole("region", { name: /^Preview: / })
-        .getByText("Statuses")
-        .first()
-        .waitFor({ state: "visible", timeout: 60_000 });
     },
     clip: { selector: "[role=dialog]", pad: 0 },
   },

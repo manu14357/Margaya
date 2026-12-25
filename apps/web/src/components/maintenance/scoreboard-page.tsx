@@ -123,12 +123,12 @@ function Scoreboard({ workspaceId }: { workspaceId: string }) {
               alarm={totals.alert > 0}
             />
             <SummaryTile
-              label={t("maintenance:kpis.overdue")}
+              label={t("maintenance:kpis.preventiveOverdue")}
               value={totals.overdue}
               alarm={totals.overdue > 0}
             />
             <SummaryTile
-              label={t("maintenance:kpis.dueToday")}
+              label={t("maintenance:kpis.preventiveDueToday")}
               value={totals.dueToday}
             />
           </dl>

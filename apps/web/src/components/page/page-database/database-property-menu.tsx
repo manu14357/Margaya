@@ -1,6 +1,7 @@
 import {
   DATABASE_CURRENCIES,
   DATABASE_NUMBER_FORMATS,
+  type DatabaseData,
   type DatabaseProperty,
   type DatabaseView,
   newDatabaseId,
@@ -47,6 +48,7 @@ import {
   PROPERTY_ICONS,
   propertyTypeLabel,
 } from "./database-labels";
+import { useUndoableUpdate } from "./use-undoable-update";
 
 type Panel = "main" | "type" | "options";
 
@@ -101,6 +103,7 @@ export function PropertyMenu({
 }) {
   const { t } = useTranslation();
   const { data, update } = useDatabase();
+  const undoable = useUndoableUpdate();
   const [panel, setPanel] = useState<Panel>("main");
   const [name, setName] = useState(property.name);
   const [editingOption, setEditingOption] = useState<string | null>(null);
@@ -343,9 +346,15 @@ export function PropertyMenu({
                 <MenuButton
                   icon={<Columns3 className="size-4" aria-hidden />}
                   destructive
-                  onClick={() =>
-                    act((current) => deleteProperty(current, property.id))
-                  }
+                  onClick={() => {
+                    onClose();
+                    undoable(
+                      (current) => deleteProperty(current, property.id),
+                      t("pages:database.property.deleted", {
+                        name: property.name,
+                      }),
+                    );
+                  }}
                 >
                   {t("pages:database.property.delete")}
                 </MenuButton>
@@ -368,11 +377,27 @@ export function PropertyMenu({
                   <MenuButton
                     key={type}
                     icon={<Icon className="size-4" aria-hidden />}
-                    onClick={() =>
-                      act((current) =>
-                        changePropertyType(current, property.id, type),
-                      )
-                    }
+                    onClick={() => {
+                      if (type === property.type) return onClose();
+                      const change = (current: DatabaseData) =>
+                        changePropertyType(current, property.id, type);
+                      const kept = change(data).rows.filter(
+                        (row) => row.cells[property.id] !== undefined,
+                      ).length;
+                      const lost =
+                        data.rows.filter(
+                          (row) => row.cells[property.id] !== undefined,
+                        ).length - kept;
+                      onClose();
+                      if (lost <= 0) return update(change);
+                      undoable(
+                        change,
+                        t("pages:database.property.valuesLost", {
+                          count: lost,
+                          type: propertyTypeLabel(t, type),
+                        }),
+                      );
+                    }}
                     trailing={
                       property.type === type ? (
                         <span className="sr-only">

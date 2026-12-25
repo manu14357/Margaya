@@ -394,6 +394,57 @@ describe("chat build: permissions", () => {
     expect(results[0]?.error).toBe("Project not found");
   });
 
+  it("finds the tasks a request names in words, and lists the project's own", async () => {
+    const s = await aiScene();
+    const login = await createTask(s, "Login page shows an error");
+    await createTask(s, "Paint the hall");
+    const hidden = await s.ok<{ id: string }>(
+      s.owner,
+      "POST",
+      `/task/${s.api.project.id}`,
+      {
+        title: "Secret login error",
+        description: "",
+        priority: "no-priority",
+        status: "to-do",
+      },
+    );
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, s.api.project.id));
+    let prompt = "";
+    setFakeResponder((request) => {
+      prompt = JSON.stringify(request.messages);
+      return {
+        text: JSON.stringify({
+          status: "nothing",
+          summary: "-",
+          question: { text: "", options: [] },
+          actions: [],
+        }),
+      };
+    });
+    const plan = (body: object) =>
+      s.ok<Plan>(s.mia, "POST", "/ai/chat/plan", {
+        workspaceId: s.workspaceId,
+        ...body,
+      });
+
+    // Anywhere in the workspace: by the words of its title.
+    await plan({ prompt: "Move the login error to done" });
+    expect(prompt).toContain(login.id);
+    expect(prompt).not.toContain("Paint the hall");
+    expect(prompt).not.toContain(hidden.id);
+
+    // Inside a project: its tasks, with how many there are.
+    await plan({ prompt: "Delete all tasks", projectId: s.web.project.id });
+    expect(prompt).toContain(login.id);
+    expect(prompt).toContain("Paint the hall");
+    expect(prompt).toContain("all of them are here");
+    expect(prompt).not.toContain(hidden.id);
+  });
+
   it("asks a question instead of guessing", async () => {
     const s = await aiScene();
     scriptPlan({

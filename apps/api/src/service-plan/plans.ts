@@ -1,5 +1,15 @@
 import { compareDecimal, roundDecimal } from "@margaya/apps";
-import { and, count, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  isNull,
+  or,
+} from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
 import {
@@ -20,6 +30,7 @@ import { loadServiceUnit } from "../service-unit/service";
 import type { Transaction } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 import {
+  dayOfMonth,
   dueReason,
   loadPlan,
   nextDueAfter,
@@ -118,6 +129,7 @@ export async function createPlan(
         nextDueOn: everyMonths
           ? (input.nextDueOn ?? nextDueAfter({ everyMonths }, today))
           : null,
+        dueDay: everyMonths ? dayOfMonth(input.nextDueOn ?? today) : null,
         // Counting starts at the reading of today.
         lastServiceHours: everyHours ? unit.meterHours : null,
         active: input.active ?? true,
@@ -152,6 +164,20 @@ export async function updatePlan(
   }
   const unit = await loadServiceUnit(db, workspaceId, plan.unitId);
   const today = await workspaceToday(workspaceId);
+  const nextDueOn = !everyMonths
+    ? null
+    : (input.nextDueOn ??
+      plan.nextDueOn ??
+      nextDueAfter({ everyMonths }, today));
+  const wantedDay = () => {
+    if (!everyMonths || !nextDueOn) return null;
+    // The date as it stands, sent again with another field, is no new wish:
+    // 28 February of a plan for the 31st stays a plan for the 31st.
+    if (nextDueOn === plan.nextDueOn) {
+      return plan.dueDay ?? (input.nextDueOn ? dayOfMonth(nextDueOn) : null);
+    }
+    return dayOfMonth(input.nextDueOn ?? today);
+  };
   const patch: Partial<typeof servicePlanTable.$inferInsert> = {
     ...(input.name === undefined ? {} : { name: input.name }),
     ...(input.instructions === undefined
@@ -162,11 +188,8 @@ export async function updatePlan(
     ...(input.active === undefined ? {} : { active: input.active }),
     everyMonths,
     everyHours,
-    nextDueOn: !everyMonths
-      ? null
-      : input.nextDueOn !== undefined && input.nextDueOn !== null
-        ? input.nextDueOn
-        : (plan.nextDueOn ?? nextDueAfter({ everyMonths }, today)),
+    nextDueOn,
+    dueDay: wantedDay(),
     lastServiceHours: !everyHours
       ? null
       : (plan.lastServiceHours ?? unit.meterHours),
@@ -200,17 +223,28 @@ export async function deletePlan(call: Call, planId: string): Promise<void> {
 export async function readMeter(
   call: Call,
   unitId: string,
-  input: { hours: string; readOn?: string },
+  input: { hours: string; readOn?: string; correction?: boolean },
 ) {
   const { workspaceId } = call;
   const unit = await loadServiceUnit(db, workspaceId, unitId);
   const hours = roundDecimal(input.hours, 1);
-  if (unit.meterHours !== null && compareDecimal(hours, unit.meterHours) < 0) {
+  // The last reading, when the new one is below it.
+  const higher =
+    unit.meterHours !== null && compareDecimal(hours, unit.meterHours) < 0
+      ? roundDecimal(unit.meterHours, 1)
+      : null;
+  if (higher !== null && !input.correction) {
     throw new HTTPException(422, {
-      message: `The last reading was ${roundDecimal(unit.meterHours, 1)} hours. A new one can't be lower.`,
+      message: `The last reading was ${higher} hours. A new one can't be lower.`,
     });
   }
-  const readOn = input.readOn ?? (await workspaceToday(workspaceId));
+  const today = await workspaceToday(workspaceId);
+  const readOn = input.readOn ?? today;
+  if (readOn > today) {
+    throw new HTTPException(400, {
+      message: "readOn: not a day in the future",
+    });
+  }
   await db.transaction(async (tx) => {
     await tx
       .update(serviceUnitTable)
@@ -221,9 +255,22 @@ export async function readMeter(
         updatedAt: new Date(),
       })
       .where(eq(serviceUnitTable.id, unit.id));
+    if (higher !== null) {
+      // The hours to the next service count from the counter as it is now.
+      await tx
+        .update(servicePlanTable)
+        .set({ lastServiceHours: hours })
+        .where(
+          and(
+            eq(servicePlanTable.unitId, unit.id),
+            gt(servicePlanTable.lastServiceHours, hours),
+          ),
+        );
+    }
     await unitHistory(tx, call, unit.id, "meter_read", {
       hours,
       day: readOn,
+      ...(higher !== null && { corrected: higher }),
     });
   });
   void publishServiceChange({

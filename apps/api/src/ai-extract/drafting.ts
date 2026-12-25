@@ -569,13 +569,16 @@ export async function undoDraft(
   if (reading.status !== "done" || !undo || !type || !recordId) {
     throw new HTTPException(409, { message: "There is nothing to undo" });
   }
-  if (undo.stamp && undo.stamp !== (await stampOf(type, recordId))) {
+  const stamp = undo.stamp && (await stampOf(type, recordId));
+  if (undo.stamp && stamp && undo.stamp !== stamp) {
     throw new HTTPException(409, { message: CHANGED });
   }
   const { workspaceId, kind } = reading;
   const api = internalApi(c);
   const key = encodeURIComponent(recordId);
-  if (undo.request) {
+  if (undo.stamp && !stamp) {
+    // Someone deleted the draft already: only the document is left to free.
+  } else if (undo.request) {
     const failed = await putBack(
       api,
       `/purchasing/${workspaceId}/quotes/${key}`,

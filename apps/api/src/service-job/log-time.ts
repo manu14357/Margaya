@@ -40,7 +40,6 @@ export async function logJobTime(
     description: call.note?.trim() || undefined,
     startTime,
     endTime,
-    billable: job.coverage === "billable",
   });
   return { seconds: call.minutes * 60 };
 }

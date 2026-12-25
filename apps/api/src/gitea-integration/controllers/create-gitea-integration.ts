@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
-import type { ContentfulStatusCode } from "hono/utils/http-status";
 import db from "../../database";
 import { integrationTable, projectTable } from "../../database/schema";
 import {
@@ -12,9 +11,9 @@ import {
 } from "../../plugins/gitea/config";
 import {
   createGiteaClient,
-  GiteaApiError,
   verifyGiteaToken,
 } from "../../plugins/gitea/utils/gitea-api";
+import { giteaBaseUrl, giteaRequestError } from "../request-error";
 
 async function createGiteaIntegration({
   projectId,
@@ -37,7 +36,7 @@ async function createGiteaIntegration({
     throw new HTTPException(404, { message: "Project not found" });
   }
 
-  const normalizedBase = normalizeGiteaBaseUrl(baseUrl);
+  const normalizedBase = giteaBaseUrl(baseUrl);
 
   const existingIntegration = await db.query.integrationTable.findFirst({
     where: and(
@@ -74,12 +73,7 @@ async function createGiteaIntegration({
     });
     await client.getRepo(repositoryOwner, repositoryName);
   } catch (error) {
-    if (error instanceof GiteaApiError) {
-      throw new HTTPException((error.status || 400) as ContentfulStatusCode, {
-        message: error.message,
-      });
-    }
-    throw error;
+    throw giteaRequestError(error);
   }
 
   const allGitea = await db.query.integrationTable.findMany({

@@ -725,6 +725,9 @@ const TEMPLATE_WORK = {
   training: ["read"],
   printing: ["read"],
   suggestion: ["create", "read"],
+  // As a Member has it. Nothing shows until the server, the workspace, the
+  // app and the project have AI on, and a shared device never gets it.
+  ai: ["use"],
 } satisfies PermissionStatements;
 
 /** Every action of the resource, as the vocabulary lists them. */
@@ -880,12 +883,18 @@ const templatePermissions: Record<RoleTemplateKey, PermissionStatements> = {
   plant_manager: {
     ...TEMPLATE_WORK,
     project: ["create", "read", "update"],
+    // Writes in the projects they run, as any member does.
+    page: ["create", "read", "update"],
+    whiteboard: ["create", "read", "update"],
     analytics: ["read"],
     wallboard: ["manage"],
     cost: ["read"],
     budget: all("budget"),
     item: all("item"),
     item_cost: all("item_cost"),
+    // Item and change request categories: the app's settings, not the
+    // workspace's.
+    item_settings: all("item_settings"),
     item_method: all("item_method"),
     change_request: all("change_request"),
     work_order: all("work_order"),

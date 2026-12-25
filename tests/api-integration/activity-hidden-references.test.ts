@@ -1347,6 +1347,9 @@ describe("AI task summaries", () => {
       workspaceId: s.workspace.id,
       projectIds: new Set([s.secret.id]),
       restrictedProjectIds: new Set([s.secret.id]),
+      cycleProjectIds: new Set([s.secret.id]),
+      moduleProjectIds: new Set([s.secret.id]),
+      can: { readTasks: true, readPages: true, readLabels: true },
     });
     expect(lines.join("\n")).toContain("Zebracorn sibling");
   });

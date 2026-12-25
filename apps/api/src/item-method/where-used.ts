@@ -14,7 +14,7 @@ import {
   taskItemTable,
   taskTable,
 } from "../database/schema";
-import { notHiddenProject } from "../project/visibility";
+import { notHiddenProject, withUnreadTasks } from "../project/visibility";
 import { taskColumnJoin, taskGroupSql } from "../task/scope";
 import { formatTaskKey } from "../task-activity/task-snapshot";
 import { decimalText } from "./read";
@@ -120,6 +120,7 @@ export async function listWhereUsed(
     .orderBy(asc(itemTable.number), asc(itemMethodTable.version))
     .limit(limit + 1);
 
+  const unread = await withUnreadTasks(hidden);
   const taskColumns = {
     taskId: taskTable.id,
     title: taskTable.title,
@@ -146,7 +147,7 @@ export async function listWhereUsed(
           eq(projectTable.workspaceId, workspaceId),
           isNull(taskTable.deletedAt),
           isNull(projectTable.deletedAt),
-          notHiddenProject(projectTable.id, hidden),
+          notHiddenProject(projectTable.id, unread),
         ),
       )
       .orderBy(asc(taskTable.id))
@@ -165,7 +166,7 @@ export async function listWhereUsed(
           eq(projectTable.workspaceId, workspaceId),
           isNull(taskTable.deletedAt),
           isNull(projectTable.deletedAt),
-          notHiddenProject(projectTable.id, hidden),
+          notHiddenProject(projectTable.id, unread),
         ),
       )
       .orderBy(asc(taskTable.id))

@@ -9,9 +9,13 @@ Records of the workspace apps, items first, share the same set of tools: a **Fil
 
 Open an item and choose the **Files** tab to see its files. Each row shows the file's name, what it is (**Drawing**, **Model**, **Specification**, **Certificate** or **Other**), the revision printed on it, a **Released** mark, a **Restricted** mark when only some roles may open it, its type, size and when it was added.
 
+<Screenshot src="records/files" alt="The Files tab of an item with a released drawing and a certificate" caption="The files of an item" />
+
 ### The 3D model
 
 An item's **Overview** starts with its **3D model**. Drop a STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF or GLB file on the card, or select **Choose file**. You see how much of it has been sent; if the connection breaks, the upload starts again by itself, and **Try again** repeats one that failed.
+
+<Screenshot src="items/item-page" alt="The page of a bearing block assembly: its 3D model with size, surface area and volume, the method below it, and its picture and properties beside it" caption="The 3D model on the page of an item" />
 
 Your server then prepares a small web version of the model in the background, with a picture and its measurements, usually within seconds. Everyone who has the item open sees it appear. The card shows the picture first and the model as soon as it is loaded:
 
@@ -74,6 +78,8 @@ Open the row's **⋯** menu and select **Edit details** to set:
 | **Who can open it** | Roles that may open the file. Leave all unticked for everyone who can see the record |
 | **Who can change it** | Roles that may change or delete the file. Leave all unticked for everyone who can edit the record. Keep your own role ticked |
 
+<Screenshot src="records/file-details" alt="The File details dialog with what the file is, its revision, whether it is released, and who can open and change it" caption="File details" />
+
 Workspace owners can always open and change every file. People who may change a file may also open it.
 
 ### Delete a file
@@ -83,6 +89,8 @@ Open the row's **⋯** menu, select **Delete** and confirm. A released file must
 ## The file library
 
 **Files** (the **All files** button on a record's Files tab, or `/dashboard/workspace/{workspaceId}/files`) lists every file on the records you can see, newest first, each with a link back to its record. Search by file name and filter by record type and by file type: **3D and CAD models**, **Drawings**, **PDFs**, **Pictures**, **Documents** or **Other files**. Files of apps that are turned off, records you can't see and files restricted to other roles are left out. Thumbnails are not listed.
+
+<Screenshot src="records/file-library" alt="The Files page with files of several records, the record each belongs to, its type and its size" caption="Every file you may see, in one place" />
 
 ## Custom fields
 
@@ -100,6 +108,8 @@ On a record, the fields show under **Custom fields**. Select **Edit fields** to 
 ## Tags
 
 **Tags** are free words on a record, such as `RoHS` or `long lead`. Type a tag and press Enter (or separate several with commas); suggestions come from the tags other records of the same type use. Select the **×** on a tag to remove it. A record holds up to 30 tags of up to 40 characters each.
+
+<Screenshot src="records/fields-tags" alt="An item page with its custom fields, its tags and its comments" caption="Custom fields, tags and comments on a record" />
 
 ## Comments
 
@@ -124,3 +134,9 @@ When someone adds a file, the server finishes a 3D model, or someone changes fie
 | `/api/workspace/{workspaceId}/record-fields/{recordType}` | [Custom field definitions](/api-reference/endpoints/record-fields/listRecordFields) |
 | `GET`/`PUT …/records/{recordType}/{recordId}/fields` and `…/tags` | [Field values](/api-reference/endpoints/record-fields/setRecordFieldValues) and [tags](/api-reference/endpoints/record-fields/setRecordTags) |
 | `…/records/{recordType}/{recordId}/comments` | [Comments](/api-reference/endpoints/record-comments/listRecordComments) |
+
+## Next
+
+- [Preview files](/core/functional/file-preview): which formats open in Margaya
+- [Items](/core/manufacturing/items)
+- [Drawings and balloons](/core/manufacturing/quality#drawings-and-balloons)

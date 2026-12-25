@@ -92,10 +92,39 @@ async function scene() {
     billBuyer,
     supplierId,
     path: `${s.p}/suppliers/${supplierId}/performance`,
+    orders,
+    siteId: site?.id,
   };
 }
 
 describe("supplier performance", () => {
+  it("goes by the order's own date and the day the goods came", async () => {
+    const s = await scene();
+    const day = (ago: number) =>
+      new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
+    // Both are wanted five days ago, on the order and not on its line.
+    const arrive = async (postingDate: string) => {
+      const { id } = await s.ok(s.owner, "POST", s.orders, {
+        supplierId: s.supplierId,
+        orderDate: day(20),
+        requiredDate: day(5),
+        lines: [{ description: "Nuts", quantity: "1", unitPrice: "1" }],
+      });
+      await s.ok(s.owner, "POST", `${s.orders}/${id}/release`, {});
+      const order: Json = await s.ok(s.owner, "GET", `${s.orders}/${id}`);
+      await s.ok(s.owner, "POST", `${s.orders}/${id}/receive`, {
+        siteId: s.siteId,
+        postingDate,
+        lines: [{ lineId: order.lines[0].id, quantity: "1" }],
+      });
+    };
+    await arrive(day(2));
+    // Came in time, typed in today.
+    await arrive(day(6));
+    const { delivery } = await s.ok(s.owner, "GET", s.path);
+    expect(delivery).toMatchObject({ dueLines: 3, onTimeLines: 2 });
+  });
+
   it("adds up deliveries, quality and the price variance", async () => {
     const s = await scene();
     const card = await s.ok(s.owner, "GET", s.path);

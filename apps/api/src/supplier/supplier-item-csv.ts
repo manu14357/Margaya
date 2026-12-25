@@ -25,6 +25,7 @@ import {
   runRecordImport,
   thrownProblem,
 } from "../record-import";
+import { databaseTime } from "../utils/clock";
 import type { Transaction } from "../utils/posting";
 import { cleanCurrency, cleanLine, isForeignKeyViolation } from "./clean";
 import type { ImportMode } from "./csv";
@@ -63,16 +64,25 @@ export const COLUMNS = [
   { key: "purchase_unit", aliases: ["unit"] },
   {
     key: "units_per_purchase_unit",
+    decimal: true,
     aliases: ["conversion_factor", "pack_size"],
   },
   { key: "item_unit" },
-  { key: "min_order_quantity", aliases: ["minimum_order", "moq"] },
-  { key: "order_multiple" },
+  {
+    key: "min_order_quantity",
+    decimal: true,
+    aliases: ["minimum_order", "moq"],
+  },
+  { key: "order_multiple", decimal: true },
   { key: "lead_time_days", aliases: ["lead_time"] },
   { key: "preferred", yesNo: true },
   { key: "active", yesNo: true },
-  { key: "from_quantity", aliases: ["min_quantity", "quantity"] },
-  { key: "unit_price", aliases: ["price"] },
+  {
+    key: "from_quantity",
+    decimal: true,
+    aliases: ["min_quantity", "quantity"],
+  },
+  { key: "unit_price", decimal: true, aliases: ["price"] },
   { key: "currency" },
   { key: "valid_from" },
 ] as const satisfies readonly ImportColumn<string>[];
@@ -749,13 +759,6 @@ const ITEM_ACTIONS = [
   "prices_changed",
   "price_saved",
 ];
-
-async function databaseTime(): Promise<Date> {
-  const { rows } = await db.execute<{ now: string }>(
-    sql`select floor(extract(epoch from clock_timestamp()) * 1000)::text as now`,
-  );
-  return new Date(Number(rows[0]?.now));
-}
 
 /**
  * Locks the supplier and the file's items, and refuses when anything the

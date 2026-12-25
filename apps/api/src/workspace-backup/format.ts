@@ -10,9 +10,19 @@
 // one meant. Adding a table or a column keeps the version (restore ignores
 // columns it doesn't know and fills missing ones with their defaults);
 // renaming or changing the meaning of one needs a new version.
+//
+// Version 2: supplier_bill rows may be credits (kind credit). An older
+// Margaya would drop the column and restore a credit as a bill to pay. A
+// backup without credits means the same to both, so it stays version 1 and
+// an older Margaya still takes it.
 
 export const BACKUP_FORMAT = "margaya.workspace-backup";
-export const BACKUP_VERSION = 1;
+/** The newest version this server reads. */
+export const BACKUP_VERSION = 2;
+
+/** The lowest version that says what the archive holds. */
+export const backupVersion = (holds: { supplierCredits: boolean }) =>
+  holds.supplierCredits ? 2 : 1;
 
 /** Rows per data file; files stay small, so restore reads one at a time. */
 export const ROWS_PER_FILE = 1000;
@@ -51,9 +61,9 @@ export type BackupManifest = {
   leftOut: readonly string[];
 };
 
-export const BACKUP_README = `# Margaya workspace backup
+export const backupReadme = (version: number) => `# Margaya workspace backup
 
-Format: ${BACKUP_FORMAT}, version ${BACKUP_VERSION}.
+Format: ${BACKUP_FORMAT}, version ${version}.
 
 Restore this file into a new workspace from Settings → Workspace → Backups
 ("Restore a backup"). A restore never changes an existing workspace.

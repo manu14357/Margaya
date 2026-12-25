@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { costMicros } from "../../../apps/api/src/ai/pricing";
 import {
   buildSystemPrompt,
+  isKnownLanguage,
   languageName,
   neutralizeTags,
   truncateText,
@@ -151,5 +152,9 @@ describe("prompts", () => {
     expect(volatile).toContain("2026-10-21");
     expect(languageName("ja-JP")).toBe("Japanese");
     expect(languageName(null)).toBe("English");
+    expect(languageName("pt_BR")).toBe("Portuguese");
+    expect(isKnownLanguage("de-DE")).toBe(true);
+    expect(isKnownLanguage("vai")).toBe(true);
+    expect(isKnownLanguage("xx")).toBe(false);
   });
 });

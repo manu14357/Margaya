@@ -48,7 +48,21 @@ export function PortalFrame({
   const { t } = useTranslation();
   const signOut = usePortalSignOut();
   return (
-    <SupplierFrame title={title ?? t("supplierPortal:title")} query={query}>
+    <SupplierFrame
+      title={title ?? t("supplierPortal:title")}
+      query={query}
+      goneAction={
+        back && (
+          <Button
+            variant="outline"
+            render={<Link to="/supplier-portal" search={{ tab: back }} />}
+          >
+            <ArrowLeft aria-hidden />
+            {t("supplierPortal:nav.back")}
+          </Button>
+        )
+      }
+    >
       {(back || signedIn) && (
         <nav
           aria-label={t("supplierPortal:nav.label")}

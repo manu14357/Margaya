@@ -99,7 +99,10 @@ import { applyInvitationProjects } from "./invitation/projects";
 import { clearMemberProjectRoles } from "./project/people";
 import { sharedDeviceAuth } from "./shared-device/auth-plugin";
 import { purgeWorkspaceExports } from "./task-export/storage";
+import { stopTimersOfAccount } from "./time-entry/removed-member";
+import { formatBlockedRemovalMessage } from "./user/account-deletion";
 import deleteAccountData from "./user/controllers/delete-account-data";
+import { onlyOwnedWorkspaces } from "./user/only-owner";
 import {
   type AfterHookContext,
   afterAccountSecurityRules,
@@ -115,9 +118,10 @@ import {
 import { authRateLimitConfig } from "./utils/auth-rate-limit";
 import { resolveAuthSecret } from "./utils/auth-secret";
 import { checkRegistrationAllowed } from "./utils/check-registration-allowed";
-import { checkWorkspaceName } from "./utils/check-workspace-name";
+import { checkWorkspaceDetails } from "./utils/check-workspace-details";
 import { clientIpFromHeaders } from "./utils/client-ip";
 import { mapCustomOAuthProfileToUser } from "./utils/custom-oauth-profile";
+import { customRoleProblem } from "./utils/custom-role-changes";
 import { desktopSignIn } from "./utils/desktop-sign-in";
 import { getDeviceAuthClientIds } from "./utils/device-auth-client-ids";
 import { generateDemoName } from "./utils/generate-demo-name";
@@ -353,6 +357,25 @@ const ADMIN_DEMOTION_PATHS = new Set([
   "/admin/remove-user",
   "/admin/ban-user",
 ]);
+
+/**
+ * Refuses (409) removing an account that is the only owner of a workspace.
+ * Better Auth's endpoint skips deleteUser.beforeDelete, which has the same rule
+ * for one's own account; here a workspace of one is named too, not deleted.
+ */
+async function assertLeavesNoWorkspaceOwnerless(ctx: {
+  path: string;
+  body?: Record<string, unknown>;
+}) {
+  const targetId = ctx.body?.userId;
+  if (ctx.path !== "/admin/remove-user" || typeof targetId !== "string") return;
+  const owned = await onlyOwnedWorkspaces(targetId);
+  if (owned.length > 0) {
+    throw new APIError("CONFLICT", {
+      message: formatBlockedRemovalMessage(owned.map(({ name }) => name)),
+    });
+  }
+}
 
 /** Refuses (409) demoting, removing or banning the last instance admin. */
 async function assertKeepsAnInstanceAdmin(ctx: {
@@ -670,10 +693,14 @@ function createAuthInstance(
         invitationExpiresIn: INVITATION_EXPIRES_IN_SECONDS,
         organizationHooks: {
           beforeCreateOrganization: async ({ organization }) => {
-            const check = checkWorkspaceName(organization.name ?? "");
+            const check = checkWorkspaceDetails({
+              ...organization,
+              name: organization.name ?? "",
+            });
             if (!check.ok) {
               throw new APIError("BAD_REQUEST", { message: check.reason });
             }
+            organization.name = organization.name?.trim();
             assertKindOnCreate(organization.kind, organization.slug);
           },
           afterCreateOrganization: async ({ organization, user }) => {
@@ -755,6 +782,13 @@ function createAuthInstance(
           // (The update hook's `organization` is the patch, without an id.)
           beforeUpdateOrganization: async ({ member, organization }) => {
             await assertOrganizationWritable(member?.organizationId);
+            const check = checkWorkspaceDetails(organization ?? {});
+            if (!check.ok) {
+              throw new APIError("BAD_REQUEST", { message: check.reason });
+            }
+            if (typeof organization?.name === "string") {
+              organization.name = organization.name.trim();
+            }
             await assertKindOnUpdate(
               member?.organizationId,
               organization?.kind,
@@ -772,6 +806,12 @@ function createAuthInstance(
           },
           beforeCreateInvitation: async ({ invitation }) => {
             await assertOrganizationWritable(invitation?.organizationId);
+            // The longest address mail servers take (RFC 5321).
+            if ((invitation?.email?.length ?? 0) > 254) {
+              throw new APIError("BAD_REQUEST", {
+                message: "This email address is too long.",
+              });
+            }
             await refuseAgentInvitation(invitation?.email);
             await refuseFloorOperatorInvitation(invitation?.email);
           },
@@ -1063,6 +1103,21 @@ function createAuthInstance(
         update: {
           after: async (user) => {
             if (user?.id) void publishProfileChanged(user.id);
+            // A ban or a SCIM deactivation: they can't sign in to stop it.
+            if (user?.id && (user as { banned?: boolean | null }).banned) {
+              await stopTimersOfAccount(user.id).catch((error) => {
+                console.error("Stopping a banned user's timers failed:", error);
+              });
+            }
+          },
+        },
+        // Every deletion passes here, also an admin's and a guest account's,
+        // which skip deleteUser.beforeDelete.
+        delete: {
+          before: async (user) => {
+            await stopTimersOfAccount(user.id).catch((error) => {
+              console.error("Stopping a deleted user's timers failed:", error);
+            });
           },
         },
       },
@@ -1202,6 +1257,15 @@ function createAuthInstance(
             ctx.body?.organizationId ?? session?.session.activeOrganizationId;
           if (typeof workspaceId === "string") {
             await assertOrganizationWritable(workspaceId);
+            const problem = await customRoleProblem({
+              path: ctx.path,
+              body: ctx.body,
+              workspaceId,
+              userId: session?.user.id,
+            });
+            if (problem) {
+              throw new APIError("BAD_REQUEST", { message: problem });
+            }
           }
         }
 
@@ -1213,6 +1277,7 @@ function createAuthInstance(
           // Auth's own refusal.
           if ((session?.user as { role?: string | null })?.role === "admin") {
             await assertKeepsAnInstanceAdmin(ctx);
+            await assertLeavesNoWorkspaceOwnerless(ctx);
           }
         }
 

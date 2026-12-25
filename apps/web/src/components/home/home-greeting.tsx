@@ -23,6 +23,11 @@ export function greetingName(
   return user?.email?.split("@")[0] ?? "";
 }
 
+/** "Good evening," without a name (still loading, server away) loses its comma. */
+export function trimGreeting(greeting: string): string {
+  return greeting.replace(/^[\s,،、，]+|[\s,،、，]+$/gu, "");
+}
+
 const PERIOD_ICONS = { morning: Sun, afternoon: CloudSun, evening: Moon };
 
 // Sunrise amber, daylight blue, dusk violet: area hues reused for the sky.
@@ -76,7 +81,9 @@ export default function HomeGreeting() {
       </span>
       <div className="min-w-0 space-y-0.5">
         <h1 className="truncate font-semibold text-xl leading-7">
-          {t(PERIOD_KEYS[period], { name: greetingName(session?.user) })}
+          {trimGreeting(
+            t(PERIOD_KEYS[period], { name: greetingName(session?.user) }),
+          )}
         </h1>
         <p className="truncate text-[13px] text-muted-foreground">
           {t("home:greeting.dateTime", { date, time })}

@@ -46,7 +46,10 @@ import {
   pickState,
 } from "../inventory-picking/service";
 import { loadLots } from "../lot/service";
-import { requestHiddenProjectIds } from "../project/visibility";
+import {
+  requestHiddenProjectIds,
+  withUnreadTasks,
+} from "../project/visibility";
 import { isQualityAppOn } from "../quality/platform";
 import { escapeLikePattern } from "../search/like-pattern";
 import { formatTaskKey } from "../task-activity/task-snapshot";
@@ -332,7 +335,8 @@ async function taskRef(taskId: string | null, hidden: Hidden) {
     .innerJoin(projectTable, eq(projectTable.id, taskTable.projectId))
     .where(and(eq(taskTable.id, taskId), isNull(taskTable.deletedAt)))
     .limit(1);
-  if (!task || hidden.includes(task.projectId)) return null;
+  if (!task) return null;
+  if ((await withUnreadTasks(hidden)).includes(task.projectId)) return null;
   return {
     id: task.id,
     projectId: task.projectId,

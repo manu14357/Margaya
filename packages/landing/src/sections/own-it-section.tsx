@@ -42,13 +42,25 @@ const TERMINAL = [
   { prompt: false, text: "✔ margaya   Started" },
 ];
 
-/** Docker, Helm, optional Redis, trash, audit log, AGPL-3.0 licence, your data. */
-export function OwnItSection() {
+const BRIEF_ITEMS: readonly ItemKey[] = ["docker", "helm", "license", "data"];
+
+/**
+ * How Margaya runs on your own server. The self-hosting page lists every
+ * point; the home page passes `brief` for the four that matter first.
+ */
+export function OwnItSection({ brief = false }: { brief?: boolean }) {
   const copy = useLandingCopy().home.ownIt;
   const links = useLandingLinks();
+  const items = brief
+    ? ITEMS.filter(({ key }) => BRIEF_ITEMS.includes(key))
+    : ITEMS;
 
   return (
-    <LandingSection id="own-it" copy={copy}>
+    <LandingSection
+      id="own-it"
+      copy={copy}
+      tours={brief ? ["selfHost"] : undefined}
+    >
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div className="flex flex-col items-start gap-6">
           <figure className="w-full overflow-hidden rounded-xl border border-border bg-card shadow-xs">
@@ -93,8 +105,8 @@ export function OwnItSection() {
           </LandingButton>
         </div>
         <ul className="grid gap-px self-start overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
-          {ITEMS.map(({ key, icon: Icon }) => (
-            <li key={key} className="bg-background p-5 sm:last:col-span-2">
+          {items.map(({ key, icon: Icon }) => (
+            <li key={key} className="bg-background p-5 sm:last:odd:col-span-2">
               <Icon aria-hidden className="size-4 text-muted-foreground" />
               <h3 className="mt-3 font-medium text-foreground text-sm">
                 {copy.items[key].title}

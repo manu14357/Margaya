@@ -36,13 +36,21 @@ export default function TaskTimeTracking({
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const { user } = useAuth();
-  const { canUpdateTasks, canDeleteTasks } = useWorkspacePermission();
+  const { canUpdateTasks, canDeleteTasks, canSuperviseWorkOrders } =
+    useWorkspacePermission();
   const { shown: billableShown } = useBillableOption(workspaceId);
   const canLog = canUpdateTasks();
   // The API lets the author change or delete their own entry, and anyone who
   // may delete tasks change or delete others' (both also need task:update).
-  const canChange = (entryUserId: string | null) =>
-    canLog && ((!!user && entryUserId === user.id) || canDeleteTasks());
+  // Time on an operation is also corrected by who supervises work orders.
+  const canChange = (entry: {
+    userId: string | null;
+    operationId: string | null;
+  }) =>
+    canLog &&
+    ((!!user && entry.userId === user.id) ||
+      canDeleteTasks() ||
+      (!!entry.operationId && canSuperviseWorkOrders()));
   const {
     data: entries = [],
     isLoading,
@@ -71,7 +79,9 @@ export default function TaskTimeTracking({
               ? t("tasks:timeTracking.timerRunning")
               : total > 0
                 ? t("tasks:timeTracking.spentAria", { total: totalText })
-                : t("tasks:timeTracking.logTime")
+                : canLog
+                  ? t("tasks:timeTracking.logTime")
+                  : t("tasks:timeTracking.empty")
           }
           title={t("tasks:timeTracking.label")}
           className={cn(
@@ -92,7 +102,11 @@ export default function TaskTimeTracking({
                 total === 0 && "text-muted-foreground",
               )}
             >
-              {total > 0 ? totalText : t("tasks:timeTracking.logTime")}
+              {total > 0
+                ? totalText
+                : canLog
+                  ? t("tasks:timeTracking.logTime")
+                  : t("tasks:timeTracking.empty")}
             </span>
           )}
         </Button>
@@ -193,7 +207,7 @@ export default function TaskTimeTracking({
                           className="size-3 shrink-0 text-muted-foreground"
                         />
                       )}
-                      {canChange(entry.userId) && !entry.locked && (
+                      {canChange(entry) && !entry.locked && (
                         <div className="flex shrink-0 items-center gap-0.5">
                           <Button
                             variant="ghost"

@@ -1,5 +1,5 @@
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { isInputDay } from "../utils/calendar-date";
 
 export const CYCLE_LIST_VIEWS = [
   "all",
@@ -33,7 +33,7 @@ export const listCyclesQuery = z.object({
 
 const cycleDate = z
   .string()
-  .refine(isValidDateString, {
+  .refine(isInputDay, {
     message: "Use a real calendar date in YYYY-MM-DD form",
   })
   .nullable()

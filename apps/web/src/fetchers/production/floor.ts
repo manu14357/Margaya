@@ -68,6 +68,12 @@ export type FinishedOperation = InferResponseType<
   200
 >;
 
+// Not at the floor: a supervisor enters it on the order.
+const earlierWork = () =>
+  client.production[":workspaceId"].operations[":operationId"]["earlier-work"];
+type EarlierWork = ReturnType<typeof earlierWork>;
+export type EarlierWorkInput = InferRequestType<EarlierWork["$post"]>["json"];
+
 export type OperationRef = { workspaceId: string; operationId: string };
 
 async function json<T>(response: {
@@ -129,6 +135,16 @@ export async function startOperation(
 ) {
   return json<{ timeEntryId: string }>(
     await operation().start.$post({ param, json: input }, once(key)),
+  );
+}
+
+export async function enterEarlierWork(
+  param: OperationRef,
+  input: EarlierWorkInput,
+  key: string,
+) {
+  return json<InferResponseType<EarlierWork["$post"], 200>>(
+    await earlierWork().$post({ param, json: input }, once(key)),
   );
 }
 

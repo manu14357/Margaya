@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { type LedgerChange, publishLedgerChange } from "../../costing/ledger";
 import {
+  guardNewTime,
   guardTimeEntryChange,
   syncTimeEntryCost,
 } from "../../costing/time-cost";
@@ -14,15 +15,21 @@ import {
 } from "../../production-floor/timers";
 import { assertTaskUnlocked } from "../../task-approval/guards";
 import { assertWeekTakesTime } from "../../time-week/guard";
+import type { PostingContext } from "../../utils/posting";
 import { TIME_ENTRY_NOT_FOUND } from "../access";
 import { assertNotCorrection, dropCorrections } from "../corrections";
 import { resolveDuration } from "../duration";
+import {
+  assertOthersTime,
+  lockOthersTime,
+  recordOthersTime,
+} from "../others-time";
 
 type UpdateTimeEntryParams = {
   timeEntryId: string;
   userId: string;
   /** Whether the caller may change entries others logged (as for delete). */
-  mayChangeOthers: () => Promise<boolean>;
+  mayChangeOthers: (operationId: string | null) => Promise<boolean>;
   startTime: Date;
   endTime?: Date;
   description?: string;
@@ -42,7 +49,10 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
   if (!existingTimeEntry) {
     throw new HTTPException(404, { message: TIME_ENTRY_NOT_FOUND });
   }
-  if (existingTimeEntry.userId !== userId && !(await mayChangeOthers())) {
+  if (
+    existingTimeEntry.userId !== userId &&
+    !(await mayChangeOthers(existingTimeEntry.operationId))
+  ) {
     throw new HTTPException(403, {
       message: "Only the person who logged this time can change it",
     });
@@ -61,16 +71,31 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
   // pricing after it, in one transaction: a refused day rolls the edit back.
   let change: LedgerChange | null = null;
   const afterCommit: (() => unknown)[] = [];
+  const next = { startTime, endTime: effectiveEndTime };
   const updatedTimeEntry = await db.transaction(async (tx) => {
+    const context: PostingContext = {
+      tx,
+      afterCommit: (step) => void afterCommit.push(step),
+    };
     if (existingTimeEntry.operationId) {
       await lockOrdersOfTime(tx, eq(timeEntryTable.id, timeEntryId));
     }
+    const others =
+      existingTimeEntry.userId === userId
+        ? null
+        : await lockOthersTime(tx, timeEntryId);
+    if (others) await assertOthersTime(tx, { ...others, next });
     await assertWeekTakesTime(tx, {
       taskId: existingTimeEntry.taskId,
       userId: existingTimeEntry.userId,
       at: [existingTimeEntry.startTime, startTime],
     });
     await guardTimeEntryChange(tx, timeEntryId);
+    // The day it moves to. Time on an operation and machine time are priced
+    // by their order, so the pricing below would not refuse a locked one.
+    if (startTime.getTime() !== existingTimeEntry.startTime.getTime()) {
+      await guardNewTime(tx, existingTimeEntry.taskId, startTime);
+    }
     if (
       startTime.getTime() !== existingTimeEntry.startTime.getTime() ||
       effectiveEndTime?.getTime() !== existingTimeEntry.endTime?.getTime()
@@ -91,11 +116,12 @@ async function updateTimeEntry(params: UpdateTimeEntryParams) {
     if (updated) {
       change = await syncTimeEntryCost(tx, timeEntryId, userId);
       if (updated.operationId) {
-        await settleOperationTime(
-          { tx, afterCommit: (step) => void afterCommit.push(step) },
-          { entryIds: [timeEntryId], userId },
-        );
+        await settleOperationTime(context, {
+          entryIds: [timeEntryId],
+          userId,
+        });
       }
+      if (others) await recordOthersTime(context, { ...others, next, userId });
     }
     return updated;
   });

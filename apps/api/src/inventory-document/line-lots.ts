@@ -168,6 +168,8 @@ export async function prepareLots(
     workspaceId: string;
     item: StockItem;
     lots: readonly LotQuantity[];
+    /** The quantities are differences, not typed: see LineInput. */
+    workedOut?: boolean;
     mode: "new" | "known";
   },
 ): Promise<NewLineLot[]> {
@@ -210,7 +212,9 @@ export async function prepareLots(
     return {
       lotId: known?.id ?? null,
       lotNumber: known?.number ?? number ?? "",
-      quantity: assertLotQuantity(item, lot.quantity),
+      quantity: input.workedOut
+        ? roundDecimal(lot.quantity)
+        : assertLotQuantity(item, lot.quantity),
       expiresOn: lot.expiresOn ?? null,
       manufacturedOn: lot.manufacturedOn ?? null,
       supplierLot: lot.supplierLot?.trim() || null,

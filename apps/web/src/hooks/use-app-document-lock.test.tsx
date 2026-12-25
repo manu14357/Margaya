@@ -7,7 +7,7 @@ import { useAppDocumentLock } from "./use-app-document-lock";
 const indexCss = readFileSync(
   join(import.meta.dirname, "../index.css"),
   "utf8",
-);
+).replaceAll("\r\n", "\n");
 const desktopCss = readFileSync(
   join(import.meta.dirname, "../styles/desktop.css"),
   "utf8",
@@ -37,15 +37,27 @@ describe("app document lock", () => {
     expect(root).not.toHaveAttribute("data-app-shell");
   });
 
-  it("locks the shell's document and stops overscroll in the shell and the desktop app", () => {
-    const overscroll = rule(
-      indexCss,
-      "html:is([data-app-shell], [data-desktop-app]) body",
+  it("locks the shell's document and stops overscroll on every screen", () => {
+    expect(rule(indexCss, "html,\n  body {")).toMatch(
+      /overscroll-behavior:\s*none/,
     );
-    expect(overscroll).toMatch(/overscroll-behavior:\s*none/);
-    const lock = rule(indexCss, "html[data-app-shell] body");
+    const lock = rule(indexCss, "html[data-app-shell],");
     expect(lock).toMatch(/overflow:\s*hidden/);
     expect(lock).toMatch(/height:\s*100%/);
+    // Focus and scrollIntoView move a hidden body, never a clipped one.
+    expect(rule(indexCss, "html[data-app-shell] body {\n    overflow")).toMatch(
+      /overflow:\s*clip/,
+    );
+  });
+
+  it("stops a pane at its edges instead of letting it bounce", () => {
+    for (const pane of [
+      ".overscroll-contain,",
+      ".flex-1:is(.overflow-auto, .overflow-y-auto):not(",
+      ".overflow-y-auto:is(.h-svh, .h-dvh)",
+    ]) {
+      expect(rule(indexCss, pane)).toMatch(/overscroll-behavior:\s*none/);
+    }
   });
 
   it("keeps the floating Ask window under the desktop title bar line", () => {

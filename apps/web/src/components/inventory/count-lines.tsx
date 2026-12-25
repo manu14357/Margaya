@@ -433,7 +433,12 @@ function CountLineRow({
   const format = useFormatQuantity();
   const { item } = line;
   const { expectedVisible } = count;
-  const expected = line.expectedQuantity ?? line.systemQuantity;
+  // Work goes on while people count, so a place not counted yet shows what is
+  // there now: that is what its number is compared with.
+  const expected =
+    line.expectedQuantity ??
+    (count.status === "counting" ? line.onHand : null) ??
+    line.systemQuantity;
   const differs =
     line.difference !== null && compareDecimal(line.difference, "0") !== 0;
   const reviewing =

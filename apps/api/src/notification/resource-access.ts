@@ -2,7 +2,11 @@ import { and, eq, inArray, type SQL, type SQLWrapper, sql } from "drizzle-orm";
 import { currentRequestApiKey } from "../api-key/scope";
 import db from "../database";
 import { notificationTable, userTable } from "../database/schema";
-import { projectVisibleSql } from "../project/visibility";
+import {
+  projectTasksVisibleSql,
+  projectVisibleSql,
+  roleReadsSql,
+} from "../project/visibility";
 
 // Membership, rather than public visibility or global admin privileges, defines
 // who may be subscribed to private task activity. Use the same predicate when
@@ -25,7 +29,7 @@ export function notificationResourceAccess(
       WHERE notification_task.id = ${resourceId} AND notification_member.user_id = ${userId}
         AND notification_task.deleted_at IS NULL
         AND notification_project.deleted_at IS NULL
-        AND ${projectVisibleSql(sql`notification_project.id`, userId)}
+        AND ${projectTasksVisibleSql(sql`notification_project.id`, userId)}
     ))
     OR (${resourceType}::text = 'project' AND EXISTS (
       SELECT 1 FROM project AS notification_res_project
@@ -33,6 +37,7 @@ export function notificationResourceAccess(
       WHERE notification_res_project.id = ${resourceId} AND notification_member.user_id = ${userId}
         AND notification_res_project.deleted_at IS NULL
         AND ${projectVisibleSql(sql`notification_res_project.id`, userId)}
+        AND ${roleReadsSql(sql`notification_res_project.id`, userId, "project")}
     ))
     OR (${resourceType}::text = 'workspace' AND EXISTS (
       SELECT 1 FROM workspace_member AS notification_member

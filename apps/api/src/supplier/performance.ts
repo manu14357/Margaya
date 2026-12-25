@@ -78,6 +78,9 @@ const performanceSchema = z
         lotsRejected: z.number().int(),
         ncrs: z.number().int(),
         scarsSent: z.number().int(),
+        scarsDue: z.number().int().openapi({
+          description: "SCARs that are answered, or whose due date has passed.",
+        }),
         scarsAnsweredOnTime: z.number().int(),
         responseRate: rate,
         averageResponseDays: z.number().nullable(),
@@ -165,8 +168,8 @@ type BillRow = {
 };
 
 /**
- * The variance of approved bills dated in the window, in the company
- * currency. Lines without a receipt price (nothing to compare) are left
+ * The variance of approved bills dated in the window, less what credits
+ * from the supplier took back, in the company currency. Lines without a receipt price (nothing to compare) are left
  * out; a bill in another currency without a rate counts as unconverted.
  */
 export function priceTotals(rows: readonly BillRow[], company: string) {
@@ -225,9 +228,9 @@ async function billRows(input: {
   const hidden = input.hidden.length > 0 ? input.hidden : ["-"];
   const result = await db.execute(sql`
     select b.currency, b.exchange_rate::text as "exchangeRate",
-      count(*)::int as "lines",
-      count(*) filter (where coalesce(l.price_variance, 0) <> 0)::int as "varianceLines",
-      sum(l.quantity * l.receipt_price)::text as "billedValue",
+      count(*) filter (where b.kind = 'bill')::int as "lines",
+      count(*) filter (where b.kind = 'bill' and coalesce(l.price_variance, 0) <> 0)::int as "varianceLines",
+      sum(case when b.kind = 'credit' then -l.quantity else l.quantity end * l.receipt_price)::text as "billedValue",
       sum(coalesce(l.price_variance, 0))::text as "variance"
     from supplier_bill_line l
     join supplier_bill b on b.id = l.bill_id
@@ -235,7 +238,8 @@ async function billRows(input: {
     where b.workspace_id = ${input.workspaceId}
       and b.supplier_id = ${input.supplierId}
       and b.status = 'approved'
-      and l.receipt_price is not null
+      -- A credit for a lower price has a variance and no receipt price.
+      and (l.receipt_price is not null or l.price_variance is not null)
       and b.bill_date >= ${input.start}::date and b.bill_date < ${input.end}::date
       and (po.project_id is null or po.project_id not in (${sql.join(
         hidden.map((id) => sql`${id}`),
@@ -310,6 +314,7 @@ async function supplierPerformance(
             lotsRejected: row.lotsRejected,
             ncrs: row.ncrs,
             scarsSent: row.scarsSent,
+            scarsDue: row.scarsDue,
             scarsAnsweredOnTime: row.scarsAnsweredOnTime,
             responseRate: row.responseRate,
             averageResponseDays: row.averageResponseDays,

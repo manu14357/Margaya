@@ -78,6 +78,7 @@ const USE_KEYS = {
   ...AI_TIER_KEYS,
   local: AI_DESTINATION_KEYS.local,
   embeddings: "ai:workspace.semanticSearch",
+  speech: "ai:features.speech",
 } as const satisfies Record<Policy["models"][number]["uses"][number], string>;
 
 const MAX_RETENTION_DAYS = 3650;
@@ -304,7 +305,7 @@ function RoutesSection({ settings, onSave, pending }: SectionProps) {
                   void onSave({ dataRoutes: next });
                 }}
               >
-                <SelectTrigger id={id} className="w-full sm:w-64">
+                <SelectTrigger id={id} className="w-full sm:w-80">
                   <SelectValue>
                     {current === "follow" ? follow : t(AI_ROUTE_KEYS[current])}
                   </SelectValue>

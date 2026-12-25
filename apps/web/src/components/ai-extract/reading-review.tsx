@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useBlocker } from "@tanstack/react-router";
 import { AlertTriangle, Info, Sparkles } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,11 +7,17 @@ import {
   usePreflight,
 } from "@/components/app-record/preflight-dialog";
 import { CustomerPicker } from "@/components/customers/customer-picker";
-import {
-  errorText,
-  OptionSelect,
-} from "@/components/maintenance/maintenance-common";
+import { OptionSelect } from "@/components/maintenance/maintenance-common";
 import { SupplierPicker } from "@/components/purchasing/supplier-picker";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type {
   DocumentReading,
+  MatchInput,
   ReadPlace,
   ReadValue,
 } from "@/fetchers/ai-extract/readings";
@@ -29,6 +36,8 @@ import { useSites } from "@/hooks/queries/site/use-sites";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
 import { DocumentView } from "./document-view";
+import { clearEdits, loadEdits, saveEdits } from "./reading-edits";
+import { useReadingError } from "./reading-error";
 import {
   checkTotals,
   draftBody,
@@ -36,7 +45,9 @@ import {
   formProblems,
   initialForm,
   KINDS,
+  missingPart,
   type ReadingForm,
+  ratesWithoutCode,
   shownFields,
   valueProblem,
   withMatch,
@@ -54,12 +65,17 @@ export function ReadingReview({
   reading: DocumentReading;
 }) {
   const { t } = useTranslation();
+  const problemOf = useReadingError();
   const spec = KINDS[reading.kind];
-  const [form, setForm] = useState<ReadingForm>(() => initialForm(reading));
-  const [matchInput, setMatchInput] = useState<{
-    partyId?: string;
-    orderId?: string;
-  }>({});
+  // What was typed before a refresh of this tab.
+  const [kept] = useState(() => loadEdits(reading));
+  const [form, setForm] = useState<ReadingForm>(
+    () => kept?.form ?? initialForm(reading),
+  );
+  const [edited, setEdited] = useState(kept !== null);
+  const [matchInput, setMatchInput] = useState<MatchInput>(
+    kept?.matchInput ?? {},
+  );
   const [place, setPlace] = useState<ReadPlace | null>(null);
   const [page, setPage] = useState(1);
   const match = useReadingMatch(workspaceId, reading.id, matchInput, true);
@@ -68,7 +84,23 @@ export function ReadingReview({
   const sites = useSites(
     reading.kind === "packing_slip" ? workspaceId : undefined,
   );
-  const [partyName, setPartyName] = useState<string | null>(null);
+  const [partyName, setPartyName] = useState<string | null>(
+    kept?.partyName ?? null,
+  );
+  /** A change of the person's own; what code matched is no edit. */
+  const edit = (change: (current: ReadingForm) => ReadingForm) => {
+    setEdited(true);
+    setForm(change);
+  };
+  useEffect(() => {
+    if (edited) saveEdits(reading, { form, matchInput, partyName });
+  }, [edited, reading, form, matchInput, partyName]);
+  const leave = useBlocker({
+    shouldBlockFn: ({ current, next }) =>
+      edited && current.pathname !== next.pathname,
+    enableBeforeUnload: () => edited,
+    withResolver: true,
+  });
 
   useEffect(() => {
     if (match.data) {
@@ -82,22 +114,23 @@ export function ReadingReview({
   const lineFields = shownFields(spec.lines, prices);
   const read = new Map(reading.fields.map((field) => [field.key, field]));
   const problems = formProblems(reading.kind, form);
-  const totals = prices ? checkTotals(reading.kind, form) : null;
+  const taxRates = match.data?.taxRates ?? [];
+  const totals = prices ? checkTotals(reading.kind, form, taxRates) : null;
+  const uncoded =
+    reading.kind === "supplier_bill" && match.data
+      ? ratesWithoutCode(form, taxRates)
+      : [];
   const order = match.data?.order;
   const orderLines = order?.details?.lines ?? [];
   const showSite = reading.kind === "packing_slip" && !form.orderId;
-  const missing =
-    (reading.kind === "packing_slip" && !form.orderId && !form.siteId) ||
-    (reading.kind === "certificate" && form.lotIds.length === 0) ||
-    (reading.kind !== "packing_slip" && !form.partyId) ||
-    !form.lines.some((line) => line.include);
+  const missing = missingPart(reading.kind, form);
 
   const show = (target: ReadPlace | null) => {
     setPlace(target);
     if (target) setPage(target.page);
   };
   const setValue = (key: string, value: string) =>
-    setForm((current) => ({
+    edit((current) => ({
       ...current,
       values: { ...current.values, [key]: value },
     }));
@@ -105,7 +138,7 @@ export function ReadingReview({
     index: number,
     patch: Partial<ReadingForm["lines"][number]>,
   ) =>
-    setForm((current) => ({
+    edit((current) => ({
       ...current,
       lines: current.lines.map((line, at) =>
         at === index ? { ...line, ...patch } : line,
@@ -113,7 +146,7 @@ export function ReadingReview({
     }));
   const chooseParty = (partyId: string | null, name: string | null) => {
     setPartyName(name);
-    setForm((current) => ({
+    edit((current) => ({
       ...current,
       partyId,
       orderId: null,
@@ -122,7 +155,7 @@ export function ReadingReview({
     setMatchInput({ partyId: partyId ?? "" });
   };
   const chooseOrder = (orderId: string | null) => {
-    setForm((current) => ({
+    edit((current) => ({
       ...current,
       orderId,
       lines: current.lines.map((line) => ({ ...line, orderLineId: null })),
@@ -140,9 +173,13 @@ export function ReadingReview({
             : body,
         ),
       );
-      if (result) toast.success(t("ai:extract.review.created"));
+      if (result) {
+        clearEdits(reading.id);
+        setEdited(false);
+        toast.success(t("ai:extract.review.created"));
+      }
     } catch (caught) {
-      toast.error(errorText(caught, t("ai:extract.review.createFailed")));
+      toast.error(problemOf(caught, t("ai:extract.review.createFailed")));
     }
   };
 
@@ -255,7 +292,7 @@ export function ReadingReview({
                 id="reading-site"
                 value={form.siteId}
                 onChange={(siteId) =>
-                  setForm((current) => ({ ...current, siteId }))
+                  edit((current) => ({ ...current, siteId }))
                 }
                 noneLabel={t("ai:extract.review.chooseSite")}
                 options={(sites.data ?? []).map((site) => ({
@@ -297,7 +334,7 @@ export function ReadingReview({
                       <Checkbox
                         checked={form.lotIds.includes(lot.id)}
                         onCheckedChange={(checked) =>
-                          setForm((current) => ({
+                          edit((current) => ({
                             ...current,
                             lotIds: checked
                               ? [...current.lotIds, lot.id]
@@ -394,7 +431,7 @@ export function ReadingReview({
                               label: [
                                 orderLine.itemNumber ?? orderLine.partNumber,
                                 orderLine.description,
-                                `× ${orderLine.outstanding ?? orderLine.quantity}`,
+                                `× ${Number(orderLine.outstanding) > 0 ? orderLine.outstanding : orderLine.quantity}`,
                               ]
                                 .filter(Boolean)
                                 .join(" · "),
@@ -461,7 +498,7 @@ export function ReadingReview({
               <tbody className="divide-y">
                 {totals.rows.map((row) => (
                   <tr key={row.key} data-differs={row.differs || undefined}>
-                    <th className="py-1.5 text-start font-normal">
+                    <th scope="row" className="py-1.5 text-start font-normal">
                       {t(`ai:extract.totals.${row.key}`)}
                     </th>
                     <td className="py-1.5 text-end tabular-nums">
@@ -484,6 +521,14 @@ export function ReadingReview({
                 ))}
               </tbody>
             </table>
+            {uncoded.length > 0 && (
+              <p className="flex items-start gap-1.5 text-warning-foreground text-xs">
+                <AlertTriangle aria-hidden className="mt-0.5 size-3.5" />
+                {t("ai:extract.totals.noTaxCode", {
+                  rates: uncoded.map((rate) => `${rate}%`).join(", "),
+                })}
+              </p>
+            )}
             {totals.rows.some((row) => row.differs) && (
               <p className="flex items-start gap-1.5 text-warning-foreground text-xs">
                 <AlertTriangle aria-hidden className="mt-0.5 size-3.5" />
@@ -500,7 +545,7 @@ export function ReadingReview({
             value={form.notes}
             maxLength={2000}
             onChange={(event) =>
-              setForm((current) => ({ ...current, notes: event.target.value }))
+              edit((current) => ({ ...current, notes: event.target.value }))
             }
           />
         </div>
@@ -510,13 +555,15 @@ export function ReadingReview({
             <p className="me-auto text-muted-foreground text-xs">
               {problems.length > 0
                 ? t("ai:extract.review.fixFields")
-                : t("ai:extract.review.missing")}
+                : t(`ai:extract.review.${missing ?? "missing"}`)}
             </p>
           )}
           <Button
             onClick={() => void create()}
             loading={draft.isPending}
-            disabled={problems.length > 0 || missing || match.isPending}
+            disabled={
+              problems.length > 0 || missing !== null || match.isPending
+            }
             data-testid="reading-create"
           >
             <Sparkles aria-hidden />
@@ -525,6 +572,33 @@ export function ReadingReview({
         </div>
       </div>
       <PreflightDialog {...preflight.dialogProps} />
+      <AlertDialog
+        open={leave.status === "blocked"}
+        onOpenChange={(open) => !open && leave.reset?.()}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("ai:extract.leave.title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("ai:extract.leave.description")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" />}>
+              {t("ai:extract.leave.stay")}
+            </AlertDialogClose>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                clearEdits(reading.id);
+                leave.proceed?.();
+              }}
+            >
+              {t("ai:extract.leave.leave")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

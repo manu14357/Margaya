@@ -1,5 +1,5 @@
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { isInputDay } from "../utils/calendar-date";
 import { MODULE_STATUSES } from "./types";
 
 export const MODULE_LIST_VIEWS = ["active", "archived"] as const;
@@ -74,7 +74,7 @@ export const listModuleTasksQuery = z.object({
 const moduleDate = (label: string) =>
   z
     .string()
-    .refine(isValidDateString, { message: `Invalid ${label}` })
+    .refine(isInputDay, { message: `Invalid ${label}` })
     .nullable()
     .optional()
     .openapi({

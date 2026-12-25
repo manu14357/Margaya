@@ -3,10 +3,9 @@ import { themeScript } from "@/lib/landing-theme";
 import { SITE_URL, sitePath, siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const siteTitle =
-  "Margaya - Project management that doesn't become the project.";
+const siteTitle = "Margaya - Plan the work, ship the work.";
 const siteDescription =
-  "Fast, open-source project management for teams that want clear ownership without heavy process, with an optional AI assistant on the model you choose. Run it on your own servers.";
+  "One open-source workspace for projects and manufacturing: tasks, docs and planning next to work orders, stock and the shop floor, with an optional AI assistant on the model you choose. Run it on your own servers.";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -25,6 +24,8 @@ export const metadata: Metadata = {
   keywords: [
     "margaya",
     "project management",
+    "manufacturing",
+    "production planning",
     "open source",
     "kanban",
     "task management",

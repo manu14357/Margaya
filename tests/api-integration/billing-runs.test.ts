@@ -5,6 +5,8 @@ import db from "../../apps/api/src/database";
 import {
   billedCostTable,
   costEntryTable,
+  serviceJobTable,
+  taskTable,
 } from "../../apps/api/src/database/schema";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember } from "./helpers/fixtures";
@@ -170,6 +172,47 @@ describe("billing runs", () => {
     expect(Number(corrected.json.total)).toBeCloseTo(-45, 2);
     // A total below zero can't be an invoice.
     expect((await s.bill([s.pump.id], "customer")).status).toBe(400);
+  });
+
+  it("leaves the hours of a service job to the job's own invoice", async () => {
+    const s = await scene();
+    const [task] = await db
+      .insert(taskTable)
+      .values({ projectId: s.pump.id, title: "Repair", status: "to-do" })
+      .returning();
+    const taskId = task?.id ?? "";
+    const [job] = await db
+      .insert(serviceJobTable)
+      .values({
+        workspaceId: s.workspaceId,
+        number: "SJ-00001",
+        taskId,
+        customerId: s.customerId,
+        currency: "USD",
+      })
+      .returning();
+    await s.cost(s.pump.id, { taskId });
+    await s.cost(s.pump.id, {
+      taskId,
+      kind: "expense",
+      sourceType: "expense",
+      seconds: null,
+      billRateMinor: null,
+      billAmountMinor: 1200,
+      description: "Parking",
+    });
+    await s.cost(s.pump.id);
+    const seen = await s.preview([s.pump.id]);
+    expect(seen.status, seen.text).toBe(200);
+    expect(seen.json.rows).toBe(2);
+    expect(Number(seen.json.total)).toBe(102);
+
+    // A cancelled job is never invoiced, so its hours can be billed here.
+    await db
+      .update(serviceJobTable)
+      .set({ status: "cancelled" })
+      .where(eq(serviceJobTable.id, job?.id ?? ""));
+    expect((await s.preview([s.pump.id])).json.rows).toBe(3);
   });
 
   it("keeps people without the rights, other workspaces and an app that is off out", async () => {

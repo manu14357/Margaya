@@ -1,3 +1,4 @@
+import { selfApprovalSchema } from "../approval-policy/self-approval-schema";
 import {
   CONTROLLED_DOCUMENT_KINDS,
   CONTROLLED_REVISION_STATUSES,
@@ -89,6 +90,7 @@ export const documentDetailSchema = documentSummarySchema
           description:
             "The caller started it, changed it or its text, or sent it for review, so someone else approves it.",
         }),
+        selfApproval: selfApprovalSchema,
         submittedBy: person,
         submittedAt: nullableResponseTimestamp,
         reviewNote: z.string().nullable(),

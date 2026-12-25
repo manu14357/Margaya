@@ -44,6 +44,7 @@ import {
   normalizeUrl,
 } from "@/lib/editor-url-utils";
 import { isEmbeddableUrl } from "@/lib/embed-providers";
+import { officeListsToHtml } from "@/lib/office-paste";
 import { parsePageUrl } from "@/lib/pages/page-paths";
 import {
   type ReferenceItem,
@@ -230,6 +231,7 @@ export default function PageEditor({
           class: "margaya-tiptap-prose",
           "aria-label": t("pages:editor.ariaLabel"),
         },
+        transformPastedHTML: officeListsToHtml,
         handlePaste: (view, event) => {
           if (!editableRef.current) return false;
           const files = Array.from(event.clipboardData?.files ?? []);

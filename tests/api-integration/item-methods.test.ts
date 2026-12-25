@@ -5,6 +5,7 @@ import {
   changeRequestTable,
   costRateTable,
   inspectionChecklistTable,
+  itemCostTable,
   itemMethodLineTable,
   itemMethodTable,
   itemSettingsTable,
@@ -1421,6 +1422,33 @@ describe("cost roll-up", () => {
       s.call(s.owner, "POST", `/item/${top.id}/cost-rollups`, {}),
     );
     expect(again.materialMinor).toBeCloseTo(100);
+
+    // Without an assumption the item's own cost counts; a typed one wins.
+    await db.insert(itemCostTable).values({
+      itemId: bolt.id,
+      workspaceId: s.workspace.id,
+      unitCost: "0.4",
+      currency: again.currency,
+      source: "manual",
+    });
+    const known = await s.ok(
+      s.call(s.owner, "POST", `/item/${top.id}/cost-rollups`, {
+        assumedCosts: [],
+      }),
+    );
+    expect(known.materialMinor).toBeCloseTo(160);
+    expect(known.detail.missingCosts).toEqual([]);
+    expect(
+      known.detail.nodes.find(
+        (node: { itemId: string }) => node.itemId === bolt.id,
+      ),
+    ).toMatchObject({ source: "item_cost", unitCostMinor: 40 });
+    const typed = await s.ok(
+      s.call(s.owner, "POST", `/item/${top.id}/cost-rollups`, {
+        assumedCosts: [{ itemId: bolt.id, unitCostMinor: 25 }],
+      }),
+    );
+    expect(typed.materialMinor).toBeCloseTo(100);
   });
 });
 
@@ -1576,6 +1604,32 @@ describe("CSV import into a draft", () => {
     ).toEqual([
       ["Cut", "process", press?.id ?? "", "15", "2", "Mind the burr"],
       ["Inspect", "inspection", null, "0", "0.5", null],
+    ]);
+  });
+
+  it("reads decimal commas of a file split by semicolons", async () => {
+    const s = await scene();
+    const top = await s.item("Frame");
+    const steel = await s.item("Steel", {
+      kind: "material",
+      supply: "buy",
+      unitId: s.units.kilogram.id,
+    });
+    const methodId = await s.draft(top.id);
+    const csv = `component;quantity;scrap_percent\n${steel.number};0,125;2,5`;
+    await s.ok(send(s, s.member, methodId, "lines", csv));
+    const [line] = (await s.ok(s.call(s.owner, "GET", `/method/${methodId}`)))
+      .lines;
+    expect([line.quantity, line.scrapPercent].map(Number)).toEqual([
+      0.125, 2.5,
+    ]);
+    // In a file split by commas it could be a thousand: said, not guessed.
+    const unclear = `component,quantity\n${steel.number},"1,234"`;
+    const report = await s.ok(
+      send(s, s.member, methodId, "lines", unclear, true),
+    );
+    expect(report.problems).toEqual([
+      expect.objectContaining({ column: "quantity", code: "not_number" }),
     ]);
   });
 

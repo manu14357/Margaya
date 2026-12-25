@@ -180,7 +180,7 @@ function ConnectorRow({
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
       <PlugZap className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
         <p className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="truncate font-medium text-sm">{connector.name}</span>
           <Badge variant="outline" className="font-normal">
@@ -344,8 +344,11 @@ function ConnectorDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <form onSubmit={(event) => void submit(event)}>
+      <DialogContent className="max-h-[90dvh] gap-0 p-0 sm:max-w-lg">
+        <form
+          className="flex min-h-0 flex-col"
+          onSubmit={(event) => void submit(event)}
+        >
           <DialogHeader className="border-border border-b px-6 py-5">
             <DialogTitle>
               {t(
@@ -358,7 +361,7 @@ function ConnectorDialog({
               {t("ai:agents.connectors.dialogHint")}
             </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-4 px-6 py-5">
+          <div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-5 *:shrink-0">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={`${id}-name`}>
                 {t("ai:agents.connectors.name")}

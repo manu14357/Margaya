@@ -56,7 +56,7 @@ describe("giteaFetch destination guard", () => {
   for (const target of internalTargets) {
     it(`refuses to request ${target}`, async () => {
       await expect(giteaFetch(target, "token", "/user")).rejects.toThrow(
-        /non-routable/,
+        /private or local/,
       );
     });
   }

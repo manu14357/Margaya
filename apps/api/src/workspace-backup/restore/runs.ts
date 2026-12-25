@@ -7,6 +7,7 @@ import { workspaceRestoreTable } from "../../database/schema";
 import { publishEvent } from "../../events";
 import { ImportFailure } from "../../import-run/failure";
 import type { ReceivedUpload } from "../../import-run/upload";
+import { broadcastToWorkspace } from "../../ws/workspace-hints";
 import { backupShapes } from "../structure";
 import { openBackup } from "./archive";
 import { type RestoreReport, runRestore } from "./restore";
@@ -135,6 +136,11 @@ async function execute(row: WorkspaceRestoreRow, input: RestoreRunInput) {
         workspaceName,
         ownerId: input.userId,
         restored: true,
+      });
+      // It appears in the workspace list of everyone who joined it.
+      await broadcastToWorkspace(report.workspaceId, {
+        type: "WORKSPACE_UPDATED",
+        workspaceId: report.workspaceId,
       });
     }
   } catch (error) {

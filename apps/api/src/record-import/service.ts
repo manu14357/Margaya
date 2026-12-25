@@ -1,6 +1,7 @@
 import { HTTPException } from "hono/http-exception";
 import { parseCsvRecords } from "../jira-import/csv";
 import { z } from "../openapi";
+import { decimalPoint } from "./decimal-comma";
 import {
   type CellProblem,
   cellProblem,
@@ -23,6 +24,7 @@ import { localYesNo, yesNoWordsOf } from "./yes-no";
 //   export's formula guard (a leading apostrophe) is undone on read.
 // - The commit runs once, with every row, inside the definition's own
 //   transaction; it re-checks what can race (numbers, names).
+// - Number columns (`decimal`) also take a decimal comma (decimal-comma.ts).
 // - Yes/no columns (`yesNo`) also take the importing person's own words for
 //   yes, no, true and false (yes-no.ts).
 
@@ -33,6 +35,8 @@ export type ImportColumn<Key extends string> = {
   required?: boolean;
   /** Yes or no: the importer's language's words arrive as "true"/"false". */
   yesNo?: boolean;
+  /** A number: a decimal comma arrives as a point (decimal-comma.ts). */
+  decimal?: boolean;
 };
 
 export type ImportAction = "create" | "update" | "skip";
@@ -143,7 +147,12 @@ function detectDelimiter(firstLine: string) {
 }
 
 export type ParsedTable<Key extends string> = {
-  rows: { line: number; cells: Record<Key, string> }[];
+  rows: {
+    line: number;
+    cells: Record<Key, string>;
+    /** Number columns whose comma can't be read without guessing. */
+    unclear?: Key[];
+  }[];
   present: Set<Key>;
   ignoredColumns: string[];
   problems: ImportProblem[];
@@ -157,11 +166,8 @@ export function parseImportTable<Key extends string>(
 ): ParsedTable<Key> {
   const body = text.replace(/^﻿/, "");
   const firstLine = body.split(/\r?\n/, 1)[0] ?? "";
-  const records = parseCsvRecords(
-    body,
-    detectDelimiter(firstLine),
-    maxRows + 2,
-  );
+  const delimiter = detectDelimiter(firstLine);
+  const records = parseCsvRecords(body, delimiter, maxRows + 2);
   const empty = {
     rows: [],
     present: new Set<Key>(),
@@ -230,7 +236,14 @@ export function parseImportTable<Key extends string>(
         // Undo the export's formula guard (a leading apostrophe).
         keyed[key] = (cells[index] ?? "").trim().replace(/^'(?=[=+\-@])/, "");
       });
-      return { line, cells: keyed };
+      const unclear: Key[] = [];
+      for (const { key, decimal } of columns) {
+        if (!decimal) continue;
+        const value = decimalPoint(keyed[key], delimiter === ";");
+        if (value === null) unclear.push(key);
+        else keyed[key] = value;
+      }
+      return { line, cells: keyed, ...(unclear.length > 0 && { unclear }) };
     }),
     present,
     ignoredColumns,
@@ -307,7 +320,10 @@ export async function runRecordImport<Key extends string, Row, Context>(
   const context = await definition.prepare(input.workspaceId);
   const checked: CheckedRow<Row>[] = [];
   const seen = new Map<string, number>();
-  for (const { line, cells } of table.rows) {
+  for (const { line, cells, unclear = [] } of table.rows) {
+    for (const column of unclear) {
+      report.problems.push({ row: line, ...cellProblem(column, "not_number") });
+    }
     const key = definition.rowKey?.(cells)?.toLowerCase() ?? null;
     if (key) {
       const earlier = seen.get(key);
@@ -329,6 +345,8 @@ export async function runRecordImport<Key extends string, Row, Context>(
       );
       if (!result.ok) {
         for (const problem of result.problems) {
+          // Said above already.
+          if (unclear.some((column) => column === problem.column)) continue;
           report.problems.push({ row: line, ...problem });
         }
         continue;

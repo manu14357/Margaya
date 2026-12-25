@@ -8,14 +8,21 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import RecordHistory from "./record-history";
 
-const { state, saved } = vi.hoisted(() => ({
-  state: { events: [] as unknown[], older: [] as unknown[] },
+const { state, saved, toastError } = vi.hoisted(() => ({
+  toastError: vi.fn(),
+  state: {
+    events: [] as unknown[],
+    older: [] as unknown[],
+    refreshError: null as Error | null,
+  },
   saved: [] as { name: string; text: string }[],
 }));
 
 vi.mock("@/lib/analytics/export", () => ({
   downloadCsv: (name: string, text: string) => saved.push({ name, text }),
 }));
+
+vi.mock("@/lib/toast", () => ({ toast: { error: toastError } }));
 
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
@@ -33,6 +40,7 @@ vi.mock("@/hooks/queries/app-record/use-app-record", () => ({
     data: { pages: [{ events: state.events, nextCursor: null }] },
     // The download reads from the first page again, then every older one.
     refetch: async () => ({
+      error: state.refreshError,
       data: {
         pages: [
           {
@@ -90,6 +98,26 @@ describe("RecordHistory", () => {
     expect(lines[2]).toContain(
       '"records:history.someone","records:history.actions.created",""',
     );
+  });
+
+  it("makes no file from events it couldn't refresh", async () => {
+    saved.length = 0;
+    state.events = [
+      { id: "e2", action: "created", changes: {}, createdAt: at, actor },
+    ];
+    // The older page still loads: the file would miss the newest events.
+    state.older = [
+      { id: "e1", action: "created", changes: {}, createdAt: at, actor },
+    ];
+    state.refreshError = new Error("offline");
+    render(<RecordHistory workspaceId="w1" recordType="item" recordId="i1" />);
+    fireEvent.click(screen.getByText("records:history.csv.download"));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith("records:history.csv.failed"),
+    );
+    expect(saved).toHaveLength(0);
+    state.refreshError = null;
+    state.older = [];
   });
 
   it("shows which fields an update changed, in both saved shapes", () => {

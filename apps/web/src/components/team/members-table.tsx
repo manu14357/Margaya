@@ -20,6 +20,7 @@ import useWorkspaceRoles from "@/hooks/queries/workspace/use-workspace-roles";
 import { useCopyInvitationLink } from "@/hooks/use-copy-invitation-link";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import { cn } from "@/lib/cn";
+import { isFloorOperatorEmail } from "@/lib/floor-operator";
 import { formatDateMedium } from "@/lib/format";
 import { getInitials } from "@/lib/get-initials";
 import { toast } from "@/lib/toast";
@@ -289,7 +290,11 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                           </span>
                         ) : null}
                       </div>
-                      {member.user.email ? (
+                      {isFloorOperatorEmail(member.user.email) ? (
+                        <span className="truncate text-muted-foreground text-xs">
+                          {t("team:membersTable.floorOperator")}
+                        </span>
+                      ) : member.user.email ? (
                         <TruncatedText
                           text={member.user.email}
                           middle

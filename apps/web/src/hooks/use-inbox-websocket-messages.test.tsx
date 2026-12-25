@@ -13,7 +13,10 @@ vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => client }));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: { user: { id: "user-a" } } }) },
 }));
-vi.mock("@margaya/libs", () => ({ windowId: "local-test" }));
+vi.mock("@margaya/libs", async (original) => ({
+  ...(await original<typeof import("@margaya/libs")>()),
+  windowId: "local-test",
+}));
 
 class TestSocket {
   static OPEN = 1;

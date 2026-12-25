@@ -22,13 +22,25 @@ const statusMove = source("task_status_changed", {
 });
 
 describe("buildRecipientDeliveryContent", () => {
-  it("keeps the English wording byte for byte", () => {
+  it("keeps the English sentence, with names for stored values", () => {
     for (const locale of [null, "en", "en-US", "xx-YY"]) {
       expect(buildRecipientDeliveryContent(statusMove, locale)).toEqual({
         title: "Task status changed",
-        body: "Design account notifications moved from to-do to in-progress.",
+        body: "Design account notifications moved from To Do to In Progress.",
       });
     }
+    const dueDate = source("task_updated", {
+      taskTitle: "Draft",
+      field: "dueDate",
+      newValue: "2026-12-31T00:00:00.000Z",
+    });
+    expect(buildRecipientDeliveryContent(dueDate, "en").body).toBe(
+      "Due date of Draft changed to Dec 31, 2026.",
+    );
+    // Webhooks keep the stored values.
+    expect(buildDeliveryContent(dueDate).body).toBe(
+      "Due date of Draft changed to 2026-12-31.",
+    );
     const comment = source("task_comment", {
       taskTitle: "Draft",
       commenterName: "Ada",

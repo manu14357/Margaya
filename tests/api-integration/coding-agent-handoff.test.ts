@@ -4,6 +4,7 @@ import { resetAiGatewayState } from "../../apps/api/src/ai/gateway";
 import { setFakeResponder } from "../../apps/api/src/ai/provider/fake";
 import { settleAuditWrites } from "../../apps/api/src/audit-log/record";
 import { HANDOFF_MARKER } from "../../apps/api/src/coding-agent/marker";
+import { renderMention } from "../../apps/api/src/coding-agent/profiles";
 import db, { schema } from "../../apps/api/src/database";
 import {
   aiUsageTable,
@@ -220,6 +221,28 @@ async function handoffOf(taskId: string) {
 }
 
 describe("Coding-agent profiles", () => {
+  it("keeps a mention to one line, saved before the rule or after", async () => {
+    const s = await scene();
+    const mention = "@runner take\r\n\n  {task}";
+    const made = await s.ok<ProfileJson>(
+      s.ada,
+      "POST",
+      "/coding-agent/profiles",
+      { workspaceId: s.workspaceId, name: "Runner", mention },
+    );
+    expect(made.mention).toBe("@runner take {task}");
+    const changed = await s.ok<ProfileJson>(
+      s.ada,
+      "PATCH",
+      `/coding-agent/profiles/${made.id}?workspaceId=${s.workspaceId}`,
+      { mention: "@runner\nsecond line" },
+    );
+    expect(changed.mention).toBe("@runner second line");
+    expect(
+      renderMention("@old\nline two", { task: "WEB-1", branch: "web-1" }),
+    ).toBe("@old line two");
+  });
+
   it("seeds the built-in templates once and lets managers add custom ones", async () => {
     const s = await scene();
     const first = await profiles(s, s.mia);

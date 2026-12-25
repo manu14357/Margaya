@@ -10,7 +10,7 @@ Condition shapes:
   - priority values: urgent, high, medium, low, no-priority.
 - Date keys (dueDate, startDate, createdAt, updatedAt, completedAt):
   - operator "in" with preset values: today, yesterday, tomorrow, thisWeek, lastWeek, nextWeek, thisMonth, lastMonth, nextMonth, past, future, none ("overdue" is dueDate in past, together with open work);
-  - "on", "onOrBefore", "onOrAfter" with date YYYY-MM-DD; "between" with from and to;
+  - "on", "onOrBefore", "onOrAfter" with date YYYY-MM-DD; "between" with from and to. All include the day itself: "before 10 May" is onOrBefore 9 May, "after 10 May" is onOrAfter 11 May, "by 10 May" is onOrBefore 10 May;
   - "withinLast", "withinNext", "moreThanAgo", "moreThanAhead" with amount (1-365) and unit (days, weeks, months);
   - "empty" or "notEmpty" alone.
 Rules:

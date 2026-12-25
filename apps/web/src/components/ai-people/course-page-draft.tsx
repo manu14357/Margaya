@@ -1,5 +1,5 @@
 import { Eye, Pencil, Sparkles } from "lucide-react";
-import { lazy, Suspense, useId, useState } from "react";
+import { lazy, Suspense, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAiLocale } from "@/components/editor/ai/use-ai-locale";
 import {
@@ -91,6 +91,7 @@ function PageDraftDialog({
   const [cutOff, setCutOff] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const made = useRef<{ key: string; pageId: string } | null>(null);
   const { status, text, errorKey } = stream;
   const writing = status === "streaming";
   const split = splitTitle(text);
@@ -121,6 +122,7 @@ function PageDraftDialog({
             if (meta.truncated === true) setCutOff(true);
           },
           onDone: (done) => {
+            handlers.onDone?.(done);
             if (done.stop === "max_tokens") setCutOff(true);
           },
         },
@@ -133,14 +135,22 @@ function PageDraftDialog({
     setSaving(true);
     setError(null);
     try {
-      const page = await createPage.mutateAsync({
+      const content = {
         projectId: project,
         title: pageTitle.trim() || course.title,
         content: pageBody,
-        aiAssist: { feature: "training_assist" },
-      });
+      };
+      // Made before, but not added to the course: not made a second time.
+      const key = JSON.stringify(content);
+      if (made.current?.key !== key) {
+        const { id: pageId } = await createPage.mutateAsync({
+          ...content,
+          aiAssist: { feature: "training_assist" },
+        });
+        made.current = { key, pageId };
+      }
       await update.mutateAsync({
-        pageIds: [...course.pages.map((one) => one.id), page.id],
+        pageIds: [...course.pages.map((one) => one.id), made.current.pageId],
       });
       toast.success(t("training:pages.added"));
       onClose();

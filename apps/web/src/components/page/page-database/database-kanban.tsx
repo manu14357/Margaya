@@ -53,6 +53,7 @@ import {
   useFocusAfterNaming,
   useOpenOrRename,
 } from "./database-row-title";
+import { useRowRoom } from "./use-row-room";
 
 const SEPARATOR = "::";
 const COLUMN_PREFIX = "column";
@@ -271,6 +272,7 @@ export function DatabaseKanban({
 }) {
   const { t } = useTranslation();
   const { data, update, editable, userId, editRowTitle } = useDatabase();
+  const hasRowRoom = useRowRoom();
   const [dragging, setDragging] = useState<{ row: DatabaseRow } | null>(null);
   const property = data.properties.find(
     (p) => p.id === view.groupBy?.propertyId && KANBAN_GROUP_TYPES.has(p.type),
@@ -425,6 +427,7 @@ export function DatabaseKanban({
   };
 
   const onAdd = (group: RowGroup) => {
+    if (!hasRowRoom()) return;
     const id = newDatabaseId();
     const last = group.rows.at(-1);
     update((current) =>

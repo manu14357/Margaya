@@ -74,18 +74,18 @@ test("sub-tasks are created inline and completed with their checkbox", async ({
 
   const first = uniqueName("Sub one");
   const second = uniqueName("Sub two");
-  await page.getByRole("button", { name: "Add subtask" }).click();
-  const input = page.getByPlaceholder("Subtask title...");
+  await page.getByRole("button", { name: "Add sub-task", exact: true }).click();
+  const input = page.getByPlaceholder("Sub-task title...");
   await input.fill(first);
   await input.press("Enter");
   await expect(page.getByRole("button", { name: first })).toBeVisible();
-  await page.getByRole("button", { name: "Add subtask" }).click();
+  await page.getByRole("button", { name: "Add sub-task", exact: true }).click();
   await input.fill(second);
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("button", { name: second })).toBeVisible();
 
   const checkboxes = page.getByRole("checkbox", {
-    name: "Mark subtask complete",
+    name: "Mark sub-task complete",
   });
   await expect(checkboxes).toHaveCount(2);
   await checkboxes.first().click();
@@ -114,7 +114,7 @@ test("sub-tasks are created inline and completed with their checkbox", async ({
   // The completed sub-task shows as done after a reload too.
   await page.reload();
   await expect(
-    page.getByRole("checkbox", { name: "Mark subtask complete" }).first(),
+    page.getByRole("checkbox", { name: "Mark sub-task complete" }).first(),
   ).toBeChecked();
   await expect(page.getByText("added the sub-task").first()).toBeVisible();
 });
@@ -239,7 +239,7 @@ test("the parent picker sets and removes a parent", async ({ page, api }) => {
   await expect(toast(page, `Parent set to ${key(parent)}`)).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: `Subtask of ${key(parent)} ${parent.title}`,
+      name: `Sub-task of ${key(parent)} ${parent.title}`,
     }),
   ).toBeVisible();
   const relations = await listRelations(api, child.id);
@@ -254,7 +254,7 @@ test("the parent picker sets and removes a parent", async ({ page, api }) => {
 
   // The parent lists the child as a sub-task.
   await page
-    .getByRole("button", { name: `Subtask of ${key(parent)} ${parent.title}` })
+    .getByRole("button", { name: `Sub-task of ${key(parent)} ${parent.title}` })
     .click();
   await expect(page).toHaveURL(new RegExp(`/task/${parent.id}`));
   await expect(page.getByRole("button", { name: child.title })).toBeVisible();
@@ -269,7 +269,7 @@ test("the parent picker sets and removes a parent", async ({ page, api }) => {
     .getByRole("button", { name: "Remove parent" })
     .click();
   await expect(toast(page, "Parent removed")).toBeVisible();
-  await expect(page.getByText("Subtask of")).toHaveCount(0);
+  await expect(page.getByText("Sub-task of")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add parent" })).toBeVisible();
 });
 
@@ -431,13 +431,15 @@ test("a sub-task created in the sheet shows on the board", async ({
   await page.goto(boardPath(project.id));
   await waitForBoardReady(page);
   await taskCard(page, parent.title).click();
-  const sheet = page
-    .getByRole("dialog")
-    .filter({ has: page.getByRole("button", { name: "Add subtask" }) });
-  await sheet.getByRole("button", { name: "Add subtask" }).click();
+  const sheet = page.getByRole("dialog").filter({
+    has: page.getByRole("button", { name: "Add sub-task", exact: true }),
+  });
+  await sheet
+    .getByRole("button", { name: "Add sub-task", exact: true })
+    .click();
   const title = uniqueName("Sheet child");
-  await sheet.getByPlaceholder("Subtask title...").fill(title);
-  await sheet.getByPlaceholder("Subtask title...").press("Enter");
+  await sheet.getByPlaceholder("Sub-task title...").fill(title);
+  await sheet.getByPlaceholder("Sub-task title...").press("Enter");
   await expect(sheet.getByRole("button", { name: title })).toBeVisible();
 
   await page.keyboard.press("Escape");

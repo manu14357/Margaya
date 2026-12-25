@@ -9,6 +9,7 @@ import {
   getAgentTemplates,
 } from "@/fetchers/ai/agents";
 import { useSharedDeviceMode } from "@/lib/shared-device";
+import { workspaceWideRead } from "@/lib/workspace-wide-read";
 
 type AgentRunFilter = {
   agentId?: string;
@@ -51,7 +52,13 @@ export function useAgents(workspaceId: string | undefined) {
   const onDevice = useSharedDeviceMode();
   return useQuery({
     queryKey: agentKeys.list(workspaceId ?? ""),
-    queryFn: () => getAgents(workspaceId ?? ""),
+    queryFn: ({ client }) =>
+      workspaceWideRead(
+        client,
+        workspaceId ?? "",
+        () => getAgents(workspaceId ?? ""),
+        [],
+      ),
     enabled: Boolean(workspaceId) && !onDevice,
     staleTime: 5 * 60_000,
   });

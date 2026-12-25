@@ -22,6 +22,7 @@ import { getWorkspaceTimezone } from "../utils/timezone";
 import { resolveTimezone, startOfLocalDayUtc } from "../utils/zoned-date";
 import type { PlantReader } from "./ask";
 import { explainFacts, type FactInput } from "./facts";
+import { duration } from "./numbers";
 import { restrictedOrderProjects } from "./restricted";
 
 // OEE in words: the figures of the OEE page, the period before, the machines
@@ -112,7 +113,7 @@ export async function explainOee(
         previous,
       },
       record: { type: "work_center", id: center.id, label: center.name },
-      text: `Machine ${center.name}: ${inText(values)}; ${Math.round(center.downMinutes)} minutes down for maintenance, ${Math.round(center.stopMinutes)} minutes of recorded stops${center.scrap === null ? "" : `, ${center.scrap} pieces scrapped`}${previous === null ? "" : `; OEE before ${previous}%`}`,
+      text: `Machine ${center.name}: ${inText(values)}; ${duration(center.downMinutes)} down for maintenance, ${duration(center.stopMinutes)} of recorded stops${center.scrap === null ? "" : `, ${center.scrap} pieces scrapped`}${previous === null ? "" : `; OEE before ${previous}%`}`,
     });
   }
 
@@ -188,7 +189,7 @@ export async function explainOee(
           minutes: row.minutes,
           stops: row.stops,
         },
-        text: `Stop reason at ${row.machine}: ${row.reason}, ${row.stops} stops, ${row.minutes} minutes in all`,
+        text: `Stop reason at ${row.machine}: ${row.reason}, ${row.stops} stops, ${duration(row.minutes)} in all`,
       });
     }
   }

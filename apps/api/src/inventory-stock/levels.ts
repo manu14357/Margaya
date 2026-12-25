@@ -30,6 +30,7 @@ import {
   onHandSum,
   stockLevels,
 } from "../inventory/balances";
+import { withUnreadTasks } from "../project/visibility";
 import type { CellValue } from "../task-export/encoders/cell";
 import { workspaceToday } from "../utils/timezone";
 import { decodeCursor, encodeCursor } from "./cursor";
@@ -398,6 +399,7 @@ async function settingsOf(itemId: string, hiddenProjectIds: readonly string[]) {
   const tasks = await taskLabels(
     rows.flatMap((row) => row.reorderTaskId ?? []),
   );
+  const unread = await withUnreadTasks(hiddenProjectIds);
   return new Map(
     rows.map((row) => {
       const task = row.reorderTaskId ? tasks.get(row.reorderTaskId) : undefined;
@@ -422,8 +424,7 @@ async function settingsOf(itemId: string, hiddenProjectIds: readonly string[]) {
               ? { id: row.projectId, name: row.projectName ?? "" }
               : null,
           hiddenReorderProject: hidden,
-          reorderTask:
-            task && !hiddenProjectIds.includes(task.projectId) ? task : null,
+          reorderTask: task && !unread.includes(task.projectId) ? task : null,
           belowMinimumSince: row.belowMinimumSince,
           inspectOnReceipt: row.inspectOnReceipt,
           inspectionChecklist:

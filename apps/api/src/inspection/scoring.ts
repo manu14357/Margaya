@@ -136,16 +136,24 @@ export type Blocker = {
   reason: "required" | "photo_required";
 };
 
-/** What keeps the run from completing: missing answers and missing photos. */
+/**
+ * What keeps the run from completing: missing answers and missing photos.
+ * With only optional items, a run nobody answered would be signed off as
+ * passed, so every item counts as missing until one is answered.
+ */
 export function completionBlockers(
   sections: readonly InspectionSection[],
   answers: ReadonlyMap<string, Partial<InspectionAnswerValues>>,
 ): Blocker[] {
   const blockers: Blocker[] = [];
-  for (const item of itemsOf(sections)) {
+  const items = itemsOf(sections);
+  const untouched = items.every(
+    (item) => itemState(item, answers.get(item.id)) === "unanswered",
+  );
+  for (const item of items) {
     const answer = answers.get(item.id);
     const state = itemState(item, answer);
-    if (item.required && state === "unanswered") {
+    if ((item.required || untouched) && state === "unanswered") {
       blockers.push({ itemId: item.id, reason: "required" });
     } else if (
       item.photoOnFail &&

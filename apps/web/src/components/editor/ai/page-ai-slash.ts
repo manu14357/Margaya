@@ -78,7 +78,8 @@ export function slashAiSource(
   if (kind === "block") {
     const range = blockRangeAround(editor, cursor);
     if (!range) return null;
-    const text = rangeMarkdown(editor, range).slice(0, MAX_AI_PASSAGE_CHARS);
+    // Never shortened: the answer may replace the whole block.
+    const text = rangeMarkdown(editor, range);
     return text.trim() ? { range, text } : null;
   }
   const before = rangeMarkdown(editor, { from: 0, to: cursor });

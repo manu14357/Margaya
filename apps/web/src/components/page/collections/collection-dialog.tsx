@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -56,7 +56,7 @@ function CheckList({
 }) {
   const set = new Set(selected);
   return (
-    <fieldset className="m-0 min-w-0 border-0 p-0">
+    <fieldset className="min-w-0">
       <legend className="mb-1 font-medium text-sm">{label}</legend>
       {options.length === 0 ? (
         <p className="text-muted-foreground text-xs">{empty}</p>
@@ -114,21 +114,26 @@ export default function CollectionDialog({
   const create = useCreatePageCollection(workspaceId);
   const update = useUpdatePageCollection();
   const pending = create.isPending || update.isPending;
-  const { data: tags = [] } = usePageTags(workspaceId, open);
-  const { data: projects = [] } = useGetProjects({ workspaceId });
-  const { members } = usePageMembers(workspaceId);
+  const { data: tags } = usePageTags(workspaceId, open);
+  const { data: projects } = useGetProjects({ workspaceId });
+  const { members, isLoaded: membersLoaded } = usePageMembers(workspaceId);
 
   const [name, setName] = useState("");
   const [rules, setRules] = useState<PageCollectionRules>({});
-  useEffect(() => {
-    if (!open) return;
-    setName(collection?.name ?? "");
-    setRules(collection?.rules ?? {});
-  }, [collection, open]);
+  // Filled in once per opening: a live update of the collection must not take
+  // away what is being chosen.
+  const [filledIn, setFilledIn] = useState(false);
+  if (open !== filledIn) {
+    setFilledIn(open);
+    if (open) {
+      setName(collection?.name ?? "");
+      setRules(collection?.rules ?? {});
+    }
+  }
 
   const tagOptions = useMemo<Option[]>(
     () =>
-      tags.map((tag) => ({
+      (tags ?? []).map((tag) => ({
         id: tag.id,
         label: tag.name,
         leading: <PageTagDot color={tag.color} />,
@@ -148,11 +153,26 @@ export default function CollectionDialog({
   );
   const projectOptions = useMemo<Option[]>(
     () =>
-      projects
+      (projects ?? [])
         .filter((project) => isProjectFeatureEnabled(project, "pages"))
         .map((project) => ({ id: project.id, label: project.name })),
     [projects],
   );
+
+  // A rule can name a project that was deleted or a person who left. Unseen, it
+  // would keep the collection empty with nothing here to take off.
+  const withGone = (options: Option[], chosen?: string[], loaded = true) => {
+    if (!loaded || !collection) return options;
+    const known = new Set(options.map((option) => option.id));
+    const gone = (chosen ?? []).filter((id) => !known.has(id));
+    return [
+      ...options,
+      ...gone.map((id) => ({
+        id,
+        label: t("pages:collections.rules.gone"),
+      })),
+    ];
+  };
 
   const trimmed = name.trim();
   const submit = () => {
@@ -216,7 +236,11 @@ export default function CollectionDialog({
             </div>
             <CheckList
               label={t("pages:collections.rules.tags")}
-              options={tagOptions}
+              options={withGone(
+                tagOptions,
+                collection?.rules.tagIds,
+                Boolean(tags),
+              )}
               selected={rules.tagIds ?? []}
               onChange={(tagIds) => setRules({ ...rules, tagIds })}
               empty={t("pages:collections.rules.noTags")}
@@ -243,19 +267,27 @@ export default function CollectionDialog({
             )}
             <CheckList
               label={t("pages:collections.rules.createdBy")}
-              options={peopleOptions}
+              options={withGone(
+                peopleOptions,
+                collection?.rules.createdByIds,
+                membersLoaded,
+              )}
               selected={rules.createdByIds ?? []}
               onChange={(createdByIds) => setRules({ ...rules, createdByIds })}
               empty={t("pages:collections.rules.noPeople")}
             />
             <CheckList
               label={t("pages:collections.rules.projects")}
-              options={projectOptions}
+              options={withGone(
+                projectOptions,
+                collection?.rules.projectIds,
+                Boolean(projects),
+              )}
               selected={rules.projectIds ?? []}
               onChange={(projectIds) => setRules({ ...rules, projectIds })}
               empty={t("pages:collections.rules.noProjects")}
             />
-            <fieldset className="m-0 min-w-0 border-0 p-0">
+            <fieldset className="min-w-0">
               <legend className="mb-1 font-medium text-sm">
                 {t("pages:collections.rules.updated")}
               </legend>

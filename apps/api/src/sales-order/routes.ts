@@ -88,7 +88,7 @@ export const listRoute = createRoute({
   path: "/{workspaceId}/orders",
   tags: TAGS,
   summary: "List sales orders",
-  description: `Sales orders, newest first, with the next day something is promised for. Filters: text, status (also to_ship and late), customer, item, site, owner and order date. ${PRICES} Needs sales_order:read.`,
+  description: `Sales orders, newest first, with the next day something is promised for. Filters: text, status (also to_ship, late and to_invoice), customer, item, site, owner and order date. ${PRICES} Needs sales_order:read.`,
   middleware: access({ sales_order: ["read"] }),
   request: { params: workspaceParam, query: listOrdersQuery },
   responses: {

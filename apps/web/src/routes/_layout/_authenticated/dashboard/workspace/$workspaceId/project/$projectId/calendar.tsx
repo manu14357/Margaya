@@ -38,7 +38,12 @@ function RouteComponent() {
   const { projectId, workspaceId } = Route.useParams();
   const { taskId, day } = Route.useSearch();
   const navigate = useNavigate();
-  const { data: loadedProject, isLoading, isError } = useGetTasks(projectId);
+  const {
+    data: loadedProject,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetTasks(projectId);
   const {
     queryState,
     filteredProject: project,
@@ -140,6 +145,7 @@ function RouteComponent() {
         project={project}
         isLoading={isLoading}
         isError={isError}
+        onRetry={() => void refetch()}
         onOpenTask={handleOpenTask}
         selectedDay={day}
         onSelectedDayChange={handleSelectedDayChange}

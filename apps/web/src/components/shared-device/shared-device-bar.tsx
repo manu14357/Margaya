@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Lock, MonitorSmartphone } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { getSharedDeviceSession } from "@/fetchers/shared-device/shared-devices";
 import { sharedDeviceKeys } from "@/hooks/queries/shared-device/use-shared-devices";
 import { authClient } from "@/lib/auth-client";
 import { HttpError } from "@/lib/http-error";
-import { lockSharedDevice } from "@/lib/lock-shared-device";
+import { lockSharedDevice, useLockWaiting } from "@/lib/lock-shared-device";
 import { idleRemainingMs, isSharedDeviceSession } from "@/lib/shared-device";
 
 const ACTIVITY_EVENTS = [
@@ -42,6 +43,11 @@ function UnlockedBar({ personName }: { personName: string }) {
   const idleMinutes = data?.idleMinutes ?? 2;
   const remaining = useIdleLock(idleMinutes);
   const [locking, setLocking] = useState(false);
+  const waiting = useLockWaiting();
+  useEffect(() => {
+    // Also after a reload: the last person's lock still has to get through.
+    if (waiting) void lockSharedDevice();
+  }, [waiting]);
 
   const lock = () => {
     if (locking) return;
@@ -51,6 +57,7 @@ function UnlockedBar({ personName }: { personName: string }) {
 
   return (
     <div className="shrink-0 px-3 pt-3 print:hidden">
+      {waiting && <LockCover />}
       <div
         className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-primary/30 bg-primary/6 px-3 py-2"
         data-slot="shared-device-bar"
@@ -86,6 +93,45 @@ function UnlockedBar({ personName }: { personName: string }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Covers everything when the device was locked without a connection: the
+ * session is still open on the server, so the lock screen has to wait.
+ */
+function LockCover() {
+  const { t } = useTranslation();
+  const id = useId();
+  const cover = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.getElementById("root");
+    root?.setAttribute("inert", "");
+    cover.current?.focus();
+    return () => root?.removeAttribute("inert");
+  }, []);
+  return createPortal(
+    <div
+      ref={cover}
+      role="alertdialog"
+      aria-modal
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-text`}
+      tabIndex={-1}
+      className="fixed inset-0 z-100 flex flex-col items-center justify-center gap-3 bg-background p-6 text-center outline-none"
+    >
+      <Lock aria-hidden className="size-8 text-primary" />
+      <h2 id={`${id}-title`} className="font-semibold text-xl">
+        {t("settings:sharedDeviceBar.lockedTitle")}
+      </h2>
+      <p
+        id={`${id}-text`}
+        className="max-w-md text-balance text-muted-foreground"
+      >
+        {t("settings:sharedDeviceBar.lockedOffline")}
+      </p>
+    </div>,
+    document.body,
   );
 }
 

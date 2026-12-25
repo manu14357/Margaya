@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { type AiAssistInput, nextAiProvenance } from "../../ai/provenance";
 import db from "../../database";
@@ -7,22 +7,26 @@ import { publishEvent } from "../../events";
 import { syncMentions } from "../../mention/sync";
 import { deleteOrphanedAssets } from "../../storage/cleanup-assets";
 import { assertTaskUnlocked } from "../../task-approval/guards";
+import { descriptionConflict } from "../../task-description-version/conflict";
 import { recordDescriptionVersion } from "../../task-description-version/track";
 import { withAssigneeIds } from "../assignees";
 
 async function updateTaskDescription({
   id,
   description,
+  basedOn,
   currentUserId,
   forceNewVersion = false,
   ai,
 }: {
   id: string;
   description: string;
+  /** The text the edit started from; a 409 when the stored one differs. */
+  basedOn?: string;
   currentUserId: string;
   /** The request's workspace and its AI claim, for the AI content label. */
   ai?: { workspaceId?: string; assist?: AiAssistInput };
-  /** A restore: always a new history version, never merged into one. */
+  /** A restore, or text put over someone's: always a new history version. */
   forceNewVersion?: boolean;
 }) {
   // Closed tasks in a locking column are read-only (task-approval/).
@@ -51,9 +55,19 @@ async function updateTaskDescription({
       description,
       ...(aiProvenance !== undefined ? { aiProvenance } : {}),
     })
-    .where(eq(taskTable.id, id))
+    .where(
+      and(
+        eq(taskTable.id, id),
+        // Checked by the write itself: two saves can't both pass.
+        basedOn === undefined
+          ? undefined
+          : sql`coalesce(${taskTable.description}, '') = ${basedOn}`,
+      ),
+    )
     .returning();
 
+  if (!updatedTask && basedOn !== undefined)
+    throw await descriptionConflict(id);
   if (!updatedTask) {
     throw new HTTPException(500, {
       message: "Failed to update task description",
@@ -62,7 +76,7 @@ async function updateTaskDescription({
 
   await recordDescriptionVersion({
     taskId: updatedTask.id,
-    previous: existingTask.description,
+    previous: basedOn ?? existingTask.description,
     previousSavedAt: existingTask.updatedAt,
     next: description,
     authorId: currentUserId,

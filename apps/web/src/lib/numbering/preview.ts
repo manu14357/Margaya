@@ -14,6 +14,7 @@ export const NUMBER_TOKENS = [
 export const MAX_TEMPLATE_LENGTH = 32;
 export const MIN_PADDING = 1;
 export const MAX_PADDING = 12;
+export const MAX_COUNTER = 999_999_999_999;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TOKEN = /\{[^{}]*\}/g;

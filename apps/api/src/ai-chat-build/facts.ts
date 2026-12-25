@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { AiScope } from "../ai/context";
+import { searchQueryOf, searchTermsOf } from "../ai-ask/plan";
 import db from "../database";
 import {
   agentTable,
@@ -8,10 +9,13 @@ import {
   labelTable,
   moduleTable,
   projectTable,
+  taskAssigneeTable,
   taskTable,
   userTable,
   workspaceUserTable,
 } from "../database/schema";
+import { searchWorkspace } from "../search/search-workspace";
+import { visibleTaskCondition } from "../task/scope";
 
 // What a plan is checked against: the projects AI may read for the caller
 // (with their columns), cycles, modules, labels, members, agents and the
@@ -36,6 +40,9 @@ export type FactTask = {
   key: string;
   title: string;
   status: string;
+  priority?: string;
+  dueDate?: string | null;
+  assignees?: string[];
 };
 
 export type PlanFacts = {
@@ -100,6 +107,8 @@ export async function loadTasks(
       number: taskTable.number,
       title: taskTable.title,
       status: taskTable.status,
+      priority: taskTable.priority,
+      dueDate: taskTable.dueDate,
       slug: projectTable.slug,
     })
     .from(taskTable)
@@ -113,13 +122,93 @@ export async function loadTasks(
       ),
     )
     .limit(LIMITS.tasks);
+  const people = rows.length
+    ? await db
+        .select({ taskId: taskAssigneeTable.taskId, name: userTable.name })
+        .from(taskAssigneeTable)
+        .innerJoin(userTable, eq(userTable.id, taskAssigneeTable.userId))
+        .where(
+          inArray(
+            taskAssigneeTable.taskId,
+            rows.map((row) => row.id),
+          ),
+        )
+    : [];
   return rows.map((row) => ({
     id: row.id,
     projectId: row.projectId,
     key: taskKeyOf(row.slug, row.number),
     title: row.title,
     status: row.status,
+    priority: row.priority,
+    dueDate: row.dueDate?.toISOString().slice(0, 10) ?? null,
+    assignees: people
+      .filter((person) => person.taskId === row.id)
+      .map((person) => person.name),
   }));
+}
+
+/** Tasks found by the request's own words. */
+const MAX_FOUND_TASKS = 15;
+/** Tasks listed of the project the request is about, latest first. */
+const MAX_PROJECT_TASKS = 60;
+
+/**
+ * The tasks a request may mean without naming a key: those whose words it
+ * uses ("move the login error to Done") and, inside one project, that
+ * project's latest ones ("assign the unassigned tasks to Nina"). `total` is
+ * how many the project has, so the model can tell a sample from a list.
+ */
+export async function findRequestTasks(
+  scope: AiScope,
+  input: {
+    prompt: string;
+    projectId: string | null;
+    can: (permissions: Record<string, string[]>) => boolean;
+  },
+): Promise<{ tasks: FactTask[]; total: number | null }> {
+  if (!scope.can.readTasks || scope.projectIds.size === 0) {
+    return { tasks: [], total: null };
+  }
+  const query = searchQueryOf(searchTermsOf(input.prompt));
+  const inProject = and(
+    eq(taskTable.projectId, input.projectId ?? ""),
+    visibleTaskCondition,
+  );
+  const [hits, latest, [count]] = await Promise.all([
+    query
+      ? searchWorkspace({
+          userId: scope.userId,
+          workspaceId: scope.workspaceId,
+          query,
+          types: ["task"],
+          limit: MAX_FOUND_TASKS,
+          can: input.can,
+        })
+      : [],
+    input.projectId
+      ? db
+          .select({ id: taskTable.id })
+          .from(taskTable)
+          .where(inProject)
+          .orderBy(desc(taskTable.updatedAt))
+          .limit(MAX_PROJECT_TASKS)
+      : [],
+    input.projectId
+      ? db
+          .select({ total: sql<number>`count(*)::int`.mapWith(Number) })
+          .from(taskTable)
+          .where(inProject)
+      : [],
+  ]);
+  const ids = [...new Set([...hits, ...latest].map((row) => row.id))];
+  const byId = new Map(
+    (await loadTasks(scope, ids)).map((task) => [task.id, task]),
+  );
+  return {
+    tasks: ids.flatMap((id) => byId.get(id) ?? []),
+    total: count?.total ?? null,
+  };
 }
 
 /** The workspace facts of a plan, for the caller's AI scope. */
@@ -150,6 +239,12 @@ export async function loadPlanFacts(
         .limit(LIMITS.projects)
     : [];
   const projectIds = projectRows.map((project) => project.id);
+  const cycleProjects = projectIds.filter((id) =>
+    scope.cycleProjectIds.has(id),
+  );
+  const moduleProjects = projectIds.filter((id) =>
+    scope.moduleProjectIds.has(id),
+  );
 
   const [columns, cycles, modules, labels, members, agents, tasks] =
     await Promise.all([
@@ -164,7 +259,7 @@ export async function loadPlanFacts(
             .where(inArray(columnTable.projectId, projectIds))
             .orderBy(asc(columnTable.position))
         : [],
-      projectIds.length
+      cycleProjects.length
         ? db
             .select({
               id: cycleTable.id,
@@ -176,14 +271,14 @@ export async function loadPlanFacts(
             .from(cycleTable)
             .where(
               and(
-                inArray(cycleTable.projectId, projectIds),
+                inArray(cycleTable.projectId, cycleProjects),
                 isNull(cycleTable.archivedAt),
               ),
             )
             .orderBy(desc(cycleTable.startDate))
             .limit(LIMITS.cycles)
         : [],
-      projectIds.length
+      moduleProjects.length
         ? db
             .select({
               id: moduleTable.id,
@@ -193,22 +288,24 @@ export async function loadPlanFacts(
             .from(moduleTable)
             .where(
               and(
-                inArray(moduleTable.projectId, projectIds),
+                inArray(moduleTable.projectId, moduleProjects),
                 isNull(moduleTable.archivedAt),
               ),
             )
             .limit(LIMITS.modules)
         : [],
-      db
-        .selectDistinct({ name: labelTable.name, color: labelTable.color })
-        .from(labelTable)
-        .where(
-          and(
-            eq(labelTable.workspaceId, workspaceId),
-            isNull(labelTable.taskId),
-          ),
-        )
-        .limit(LIMITS.labels),
+      scope.can.readLabels
+        ? db
+            .selectDistinct({ name: labelTable.name, color: labelTable.color })
+            .from(labelTable)
+            .where(
+              and(
+                eq(labelTable.workspaceId, workspaceId),
+                isNull(labelTable.taskId),
+              ),
+            )
+            .limit(LIMITS.labels)
+        : [],
       db
         .select({ id: userTable.id, name: userTable.name })
         .from(workspaceUserTable)
@@ -268,8 +365,27 @@ function line(label: string, values: string[]): string | null {
   return values.length > 0 ? `${label}: ${values.join("; ")}` : null;
 }
 
+function taskLine(task: FactTask): string {
+  return [
+    `${task.key} "${task.title}" [id ${task.id}] status ${task.status}`,
+    task.priority && task.priority !== "no-priority"
+      ? `priority ${task.priority}`
+      : null,
+    task.dueDate ? `due ${task.dueDate}` : null,
+    task.assignees?.length
+      ? `assigned to ${task.assignees.join(", ")}`
+      : "unassigned",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 /** The facts as text for the planner prompt (ids the model must use). */
-export function renderFacts(facts: PlanFacts): string {
+export function renderFacts(
+  facts: PlanFacts,
+  /** The project whose tasks are listed, and how many it has. */
+  listed?: { project: string; total: number } | null,
+): string {
   const projects = facts.projects.map((project) => {
     const cycles = facts.cycles
       .filter((cycle) => cycle.projectId === project.id)
@@ -317,13 +433,9 @@ export function renderFacts(facts: PlanFacts): string {
       "Workspace labels",
       facts.labels.map((label) => label.name),
     ),
-    line(
-      "Mentioned tasks",
-      facts.tasks.map(
-        (task) =>
-          `${task.key} "${task.title}" [id ${task.id}] status ${task.status}`,
-      ),
-    ),
+    facts.tasks.length > 0
+      ? `Tasks this request may be about${listed ? ` ("${listed.project}" has ${listed.total} in all${listed.total > MAX_PROJECT_TASKS ? `; its latest ${MAX_PROJECT_TASKS} are here` : "; all of them are here"})` : ""}:\n${facts.tasks.map((task) => `- ${taskLine(task)}`).join("\n")}`
+      : null,
   ]
     .filter(Boolean)
     .join("\n");

@@ -1,3 +1,4 @@
+import { isCurrencyCode } from "../costing/money";
 import {
   INCOTERMS,
   SALES_FULFILMENTS,
@@ -6,9 +7,10 @@ import {
 } from "../database/schema";
 import { lineLotsField } from "../lot/fields";
 import { z } from "../openapi";
-import { isValidDateString } from "../utils/calendar-date";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { ccField } from "../utils/document-email";
 import { acknowledgedWarningsField } from "../utils/posting";
+import { readAtField } from "../utils/read-at";
 import {
   DEFAULT_LIST_LIMIT,
   MAX_DESCRIPTION,
@@ -29,11 +31,12 @@ const decimal = z.string().min(1).max(40).openapi({
 });
 const day = z
   .string()
-  .refine(isValidDateString, { message: "Not a calendar date (YYYY-MM-DD)" })
+  .refine(isInputDay, INPUT_DAY_MESSAGE)
   .openapi({ description: "A calendar date, YYYY-MM-DD." });
 const currency = z
   .string()
   .regex(/^[A-Za-z]{3}$/, { message: "Use a three-letter currency code" })
+  .refine(isCurrencyCode, "not a currency code")
   .openapi({ description: "ISO 4217, for example USD." });
 const idempotencyKey = z.string().min(8).max(200).openapi({
   description:
@@ -57,11 +60,15 @@ const filters = {
     .optional()
     .transform((value) => value?.split(",").filter(Boolean))
     .pipe(
-      z.array(z.enum([...SALES_ORDER_STATUSES, "to_ship", "late"])).optional(),
+      z
+        .array(
+          z.enum([...SALES_ORDER_STATUSES, "to_ship", "late", "to_invoice"]),
+        )
+        .optional(),
     )
     .openapi({
       description:
-        "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now.",
+        "Statuses, separated by commas. to_ship: open, with goods still to send. late: something should have left by now. to_invoice: goods left that no invoice bills yet.",
       type: "string",
       example: "to_ship",
     }),
@@ -143,7 +150,11 @@ export const addLinesBody = z
   .openapi("AddSalesOrderLinesInput");
 
 export const updateLineBody = z
-  .object({ ...lineFields, quantity: decimal.optional() })
+  .object({
+    ...lineFields,
+    quantity: decimal.optional(),
+    readAt: readAtField,
+  })
   .openapi("UpdateSalesOrderLineInput");
 
 export const sortLinesBody = z
@@ -197,7 +208,7 @@ export const createOrderBody = z
   .openapi("CreateSalesOrderInput");
 
 export const updateOrderBody = z
-  .object({ customerId: id.optional(), ...headerFields })
+  .object({ customerId: id.optional(), ...headerFields, readAt: readAtField })
   .openapi("UpdateSalesOrderInput");
 
 export const confirmBody = z

@@ -5,6 +5,7 @@ import {
   inspectionLotTable,
   inspectionPlanTable,
   lotTable,
+  workOrderTable,
   workspaceAppTable,
 } from "../../apps/api/src/database/schema";
 import {
@@ -92,6 +93,48 @@ async function scene() {
 }
 
 describe("final inspection holds finished goods", () => {
+  it("says so when its order is closed before it is decided", async () => {
+    const s = await scene();
+    await db.insert(workspaceAppTable).values({
+      workspaceId: s.workspaceId,
+      appKey: "quality",
+      enabled: true,
+      enabledBy: s.owner.id,
+    });
+    await db
+      .update(workOrderTable)
+      .set({ status: "completed", completedAt: new Date() })
+      .where(eq(workOrderTable.id, s.first.id));
+    const lot = await s.finalLot();
+    const order = `/production/${s.workspaceId}/orders/${s.first.id}`;
+    const codes = async () => {
+      const answer = await s.request(
+        s.owner,
+        "GET",
+        `${order}/check?action=close`,
+      );
+      const body = (await answer.json()) as { problems: { code: string }[] };
+      return body.problems.map(({ code }) => code);
+    };
+    expect(await codes()).toContain("final_inspection_open");
+    const closed = await s.request(s.owner, "POST", `${order}/close`, {
+      acknowledgedWarnings: ["final_inspection_open"],
+    });
+    expect(closed.status, await closed.clone().text()).toBe(200);
+    // Still among the open ones, found by the order and saying it is closed.
+    const list = await s.request(
+      s.owner,
+      "GET",
+      `/quality/workspace/${s.workspaceId}/inspection-lots?status=open&workOrderId=${s.first.id}`,
+    );
+    const { lots } = (await list.json()) as {
+      lots: { id: string; workOrder: { status: string } }[];
+    };
+    expect(lots.map((one) => [one.id, one.workOrder.status])).toEqual([
+      [lot.id, "closed"],
+    ]);
+  });
+
   it("is decided as a whole: a part can't be accepted, and nothing is freed", async () => {
     const s = await scene();
     await db.insert(workspaceAppTable).values({

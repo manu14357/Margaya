@@ -107,7 +107,10 @@ function scope(overrides: Partial<AiScope> = {}): AiScope {
     projectIds: new Set(["p-1"]),
     restrictedProjectIds: new Set(),
     excludedProjectIds: new Set(),
-    can: { readTasks: true, readPages: true },
+    cycleProjectIds: new Set(["p-1"]),
+    moduleProjectIds: new Set(["p-1"]),
+    analyticsProjectIds: new Set(["p-1"]),
+    can: { readTasks: true, readPages: true, readLabels: true },
     ...overrides,
   };
 }

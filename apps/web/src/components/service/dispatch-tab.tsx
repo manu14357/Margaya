@@ -311,8 +311,9 @@ function Board({
     <div ref={scroller} className="overflow-x-auto border-border border-y">
       <table
         className={cn(
-          "w-full border-collapse text-sm",
-          single ? "min-w-80" : "min-w-[56rem]",
+          // Every day as wide as the next, however long a visit's title is.
+          "w-full table-fixed border-collapse text-sm",
+          single ? "min-w-80" : "min-w-[72rem] lg:min-w-[56rem]",
         )}
       >
         <caption className="sr-only">{t("service:dispatch.caption")}</caption>
@@ -429,7 +430,7 @@ function PersonRow({
           <td
             key={day}
             className={cn(
-              "min-w-32 px-1.5 py-1.5 align-top",
+              "px-1.5 py-1.5 align-top",
               closed.has(day) && "bg-muted/40",
               off && "bg-warning/4",
             )}

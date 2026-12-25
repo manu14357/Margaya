@@ -15,11 +15,18 @@ import { aiCompleteJson } from "../ai/gateway";
 import { getAiInstanceConfig } from "../ai/instance-config";
 import { buildSystemPrompt, wrapUntrusted } from "../ai/prompt";
 import { dataTierOf } from "../ai/router";
+import { matchProject } from "../ai-ask/plan";
 import { formatMemoryNotes, memoryNotesFor } from "../ai-memory-notes/load";
 import db from "../database";
 import { userTable } from "../database/schema";
 import { workspacePermissionChecker } from "../utils/require-workspace-permission";
-import { loadPlanFacts, loadTasks, type PlanFacts, renderFacts } from "./facts";
+import {
+  findRequestTasks,
+  loadPlanFacts,
+  loadTasks,
+  type PlanFacts,
+  renderFacts,
+} from "./facts";
 import {
   ACTION_OPS,
   type ChatBuildAction,
@@ -40,7 +47,7 @@ Answer with:
 - status "proposal" with the actions, when the request is clear.
 - status "question" with question.text and 2 to 5 short question.options, only when something essential is ambiguous (for example two members share a name, or it is unclear which project or task is meant). Then actions is empty.
 - When asked to write, add or improve text (a description, comment, page or title) and the exact words aren't given, WRITE it yourself from the mentioned items (the task's title, description, comments, related pages) and the facts. Don't ask for the text; the user reviews and can edit it before confirming.
-- status "nothing" when no change fits (for example a plain question); explain in summary.
+- status "nothing" when no change fits; say why in summary. For a plain question, answer it in summary when the facts hold the answer.
 - summary: one or two sentences on what the actions do.
 - When not asking, question is {"text": "", "options": []}.
 
@@ -64,10 +71,12 @@ Each action: op, a human-readable title (e.g. "Create project NX-7 Sensor Fusion
 Rules:
 - *Ref fields hold the tempId of an EARLIER action of this plan; *Id fields hold ids from the facts. Tasks may be named by key (WEB-12).
 - Use member ids from the facts; if a person is not listed, ask instead of guessing.
+- A task may be named by its title or part of it: find it in the task list. When one task clearly fits, use it; when several could, ask which one, with their keys and titles as the options. For "all", "every" or "the overdue ones", use every task of the list that fits; when the list says it is only the latest ones, say so in the summary. Never ask the user for ids.
 - Without a named project, new things go into the current project when there is one.
 - Order actions so that what is created comes before what uses it. At most ${MAX_ACTIONS} actions; prefer fewer, larger steps the user can review.
 - Only do what was asked. Earlier turns are context (what "it" or "that task" means); propose only what the latest request asks for, not again what earlier turns already did. Never touch roles, invitations, keys, webhooks or settings.
-- Write titles, names, descriptions and comments in the answer language.`;
+- Write titles, names, descriptions and comments in the answer language.
+- summary and question are read by the user: plain words, never ids, and never words like "facts", "op", "params" or "tempId". When a project, task or person is not listed, say you can't find it, or that AI may not be allowed to read it.`;
 
 const MODEL_SCHEMA: Record<string, unknown> = {
   type: "object",
@@ -276,6 +285,21 @@ export async function planBuild(
     ],
   });
 
+  const about =
+    facts.projects.find((project) => project.id === input.projectId) ??
+    matchProject(
+      facts.projects.map((project) => ({ ...project, slug: project.key })),
+      input.prompt,
+      null,
+    );
+  const found = await findRequestTasks(scope, {
+    prompt: input.prompt,
+    projectId: about?.id ?? null,
+    can,
+  });
+  const known = new Set(facts.tasks.map((task) => task.id));
+  facts.tasks.push(...found.tasks.filter((task) => !known.has(task.id)));
+
   const requested = await loadRequestedContext(scope, facts, input.context);
   // Tasks named by key in the request ("add a description to WEB-18") are
   // read in full like @-mentioned ones, so the plan can write from them.
@@ -334,7 +358,12 @@ export async function planBuild(
     : null;
   const factsBlock = wrapUntrusted({
     source: "workspace:facts",
-    text: renderFacts(facts),
+    text: renderFacts(
+      facts,
+      about && found.total !== null
+        ? { project: about.name, total: found.total }
+        : null,
+    ),
     maxChars: 40_000,
   });
   const history = (input.history ?? []).flatMap((turn) => [

@@ -46,6 +46,19 @@ Select **Save notification types** to apply your choices. Until you do, the sect
 
 <Screenshot src="account/notify-me-about" alt="The Notify me about section with switches for task assignments, comments and mentions, status changes, other task changes and due-date reminders, and the reminder lead time" caption="Choose which task events notify you." />
 
+### Notices from modules
+
+When a module such as Sales, Purchasing or Quality is on in one of your workspaces, it has its own switch below the task events. Turn it off and that module's notices stay out of your inbox, your email and every other channel, in all your workspaces. The switch is yours alone: your colleagues still get theirs.
+
+<Screenshot src="account/module-notices" alt="The Modules switches in the notification settings, one for each module that is on, each with a line that says what it sends" caption="One switch for each module" />
+
+Some notices always arrive, because something waits for you or a gauge can't be trusted:
+
+- a supplier waiting for your approval
+- a week waiting for your approval, or your own week sent back to you
+- a document you have to read
+- a gauge that failed its calibration
+
 ## How it works
 
 Margaya already stores in-app notifications in the notification inbox. Account notification delivery adds a separate preference layer on top of that behavior.
@@ -273,6 +286,7 @@ That includes:
 - `task_status_changed`
 - `task_assignee_changed`
 - `time_entry_created`
+- `time_entry_changed` and `time_entry_deleted`: someone changed or deleted time you logged
 - `task_approval_requested`: someone asked you to approve a task (follows **Task assignments**; see [Approvals and locked tasks](/core/functional/approvals))
 - `task_approval_resolved`: an approval you requested was approved, rejected or sent back for changes (follows **Task status changes**)
 

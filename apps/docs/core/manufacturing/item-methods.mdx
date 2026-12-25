@@ -18,6 +18,8 @@ The version menu above the method lets you switch versions and act on the one yo
 - **Export BOM as CSV** downloads the exploded bill of materials.
 - **Delete draft** deletes a draft and its lines and operations, after you confirm. It is refused while an [inspection plan](/core/manufacturing/quality) checks one of its operations.
 
+<Screenshot src="items/method" alt="The Method tab of an item with the active version, its bill of materials and its routing with setup and run times" caption="The make method of an item" />
+
 A draft that belongs to an [engineering change](/core/manufacturing/engineering-changes) shows the change's number. It can be edited while the change is a draft, is frozen while the change is in review or approved, and becomes active when the change is released, not from the version menu.
 
 ## The bill of materials
@@ -114,7 +116,7 @@ Both are on the item's **Structure** tab.
 
 The **cost roll-up**, shown to people who can read costs, adds up what one unit costs to make:
 
-- **Material**: sub-assemblies are rolled up through their own methods; bought and stocked components use the unit cost you enter for the run. Components with no cost are listed as missing.
+- **Material**: sub-assemblies are rolled up through their own methods; bought and stocked components use the [item's cost](/core/manufacturing/costing). Type another unit cost to try it out for this run. Components with neither are listed as missing.
 - **Labour** and **Overhead**: each operation's setup time shared across the **lot size**, plus its run time, at the [Costing](/core/manufacturing/costing) rates in force today: the work center's rate, else the average of the work centers that run its process, else the workspace default. Labour, machine and overhead rates are each looked up this way, so a work center with only a machine rate still gets the default labour rate. Overhead is charged once.
 - **Machine**: run time at the machine rate.
 
@@ -135,3 +137,9 @@ Guests have none of them. Custom roles can grant each one, and API keys can be l
 ## API
 
 Everything here is available through the [API](/api-reference/endpoints/item-methods/listItemMethods). Writes that need a confirmation answer `409` with the warnings to send back in `acknowledgedWarnings`; refusals answer `409 METHOD_LOCKED` (with the reason), `409 METHOD_ALREADY_ACTIVE` or `422 BOM_LOOP`. Events and live updates carry ids only, never quantities or costs.
+
+## Next
+
+- [Work orders](/core/manufacturing/production)
+- [Work instructions](/core/manufacturing/work-instructions)
+- [Engineering change requests](/core/manufacturing/engineering-changes)

@@ -113,7 +113,7 @@ Use **Add group** to mix the two, for example "a bug, and either urgent or unass
 - **Set due date** a number of days after the rule runs, in the workspace's time zone.
 - **Add comment**.
 - **Move to cycle** or **Add to module**.
-- **Create subtask**: a new task under this one, in the first open column.
+- **Create sub-task**: a new task under this one, in the first open column.
 - **Notify**: the assignees, the creator, the project lead, chosen people or everyone with a workspace role, with an optional message. Only people who can see the project are notified, and a role reaches at most 50 people.
 - **Create task**: a new task in this project or another project of the workspace, with a title, an optional description, column, priority, assignees, labels and a due date a number of days ahead. It can be linked to the task that triggered the rule as related, blocking or blocked by. See [Create tasks in another project](#create-tasks-in-another-project).
 - **Run agent**: start an [AI agent](/core/functional/ai-agents) on the task with your instructions, for example "Triage {{task.key}}: set a priority and look for duplicates". The run acts for the person who last saved the rule's trigger, filters or actions (or turned it on), capped at their rights, so those saves need the **Use AI** permission. Renaming a rule or turning it off keeps it acting for the same person. If that person loses **Use AI**, the action fails in the run history until someone who has it saves the rule again. It never starts for a change an agent made, so agents can't trigger each other through rules. This turns rules into event triggers for agents, with all of the rule's filters.

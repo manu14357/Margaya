@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Ellipsis,
   ExternalLink,
+  History,
   Pencil,
   Plus,
   Trash2,
@@ -39,6 +40,8 @@ import type {
 import { useWorkOrderMutations } from "@/hooks/mutations/production/use-work-order-mutations";
 import { cn } from "@/lib/cn";
 import { toast } from "@/lib/toast";
+import { EarlierWorkDialog } from "./earlier-work-dialog";
+import { SendOperationOutside, SendOutsideMenuItem } from "./operation-extras";
 import { OperationDialog } from "./order-operation-dialog";
 import { can, useOrderError } from "./order-ui";
 import { leftToSendBack, SendBackDialog } from "./send-back-dialog";
@@ -47,6 +50,8 @@ import { OperationStatusBadge, QuantityProgress } from "./status";
 type Open =
   | { kind: "form"; operation: WorkOrderOperation | null }
   | { kind: "back"; operation: WorkOrderOperation }
+  | { kind: "earlier"; operation: WorkOrderOperation }
+  | { kind: "outside"; operation: WorkOrderOperation }
   | { kind: "remove"; operation: WorkOrderOperation };
 
 /** The ids with `id` one place up or down; null at the end of the list. */
@@ -113,6 +118,7 @@ export function OrderOperationsSection({
               index={index}
               menu={
                 <OperationMenu
+                  workspaceId={workspaceId}
                   order={order}
                   operation={operation}
                   editable={editable}
@@ -125,6 +131,8 @@ export function OrderOperationsSection({
                     if (next) sortOperations.mutate(next, { onError: failed });
                   }}
                   onSendBack={() => setOpen({ kind: "back", operation })}
+                  onEarlierWork={() => setOpen({ kind: "earlier", operation })}
+                  onSendOutside={() => setOpen({ kind: "outside", operation })}
                   onRemove={() => setOpen({ kind: "remove", operation })}
                 />
               }
@@ -145,6 +153,21 @@ export function OrderOperationsSection({
         operation={open?.kind === "back" ? open.operation : null}
         onClose={close}
       />
+      <EarlierWorkDialog
+        workspaceId={workspaceId}
+        order={order}
+        operation={open?.kind === "earlier" ? open.operation : null}
+        onClose={close}
+      />
+      {open?.kind === "outside" && (
+        <SendOperationOutside
+          workspaceId={workspaceId}
+          operation={open.operation}
+          unit={order.item.unit}
+          open
+          onClose={close}
+        />
+      )}
       <ConfirmDelete
         name={open?.kind === "remove" ? open.operation.name : ""}
         description={t("production:orders.operations.removeDescription")}
@@ -251,9 +274,12 @@ function OperationRow({
   );
 }
 
+// Work can go out before the order is released, and no more once it is done.
+const OUTSIDE_STATUSES = ["draft", "released", "in_progress", "paused"];
 const OPEN_STATUSES = ["released", "in_progress", "paused", "completed"];
 
 function OperationMenu({
+  workspaceId,
   order,
   operation,
   editable,
@@ -263,8 +289,11 @@ function OperationMenu({
   onEdit,
   onMove,
   onSendBack,
+  onEarlierWork,
+  onSendOutside,
   onRemove,
 }: {
+  workspaceId: string;
   order: WorkOrder;
   operation: WorkOrderOperation;
   editable: boolean;
@@ -274,16 +303,20 @@ function OperationMenu({
   onEdit: () => void;
   onMove: (by: -1 | 1) => void;
   onSendBack: () => void;
+  onEarlierWork: () => void;
+  onSendOutside: () => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
+  const unfinished =
+    operation.status !== "done" && operation.status !== "cancelled";
+  const earlier = can(order, "enter_earlier_work") && unfinished;
   const sendBack =
     can(order, "send_back") &&
-    operation.status !== "done" &&
-    operation.status !== "cancelled" &&
+    unfinished &&
     compareDecimal(leftToSendBack(order.operations, operation).left, "0") > 0;
   const removable = editable && operation.untouched;
-  if (!editable && !sendBack) return null;
+  if (!editable && !sendBack && !earlier) return null;
   const label = t("production:orders.operations.actionsFor", {
     name: operation.name,
   });
@@ -323,6 +356,19 @@ function OperationMenu({
             <Undo2 aria-hidden />
             {t("production:orders.sendBack.action")}
           </MenuItem>
+        )}
+        {earlier && (
+          <MenuItem onClick={onEarlierWork}>
+            <History aria-hidden />
+            {t("production:orders.earlier.action")}
+          </MenuItem>
+        )}
+        {OUTSIDE_STATUSES.includes(order.status) && unfinished && (
+          <SendOutsideMenuItem
+            workspaceId={workspaceId}
+            operation={operation}
+            onSend={onSendOutside}
+          />
         )}
         {removable && (
           <>

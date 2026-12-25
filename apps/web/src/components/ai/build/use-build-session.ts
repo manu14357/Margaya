@@ -17,7 +17,8 @@ import { invalidateTaskQueries } from "@/lib/task-query/cache";
 
 // One Build conversation in memory: each turn is a request, the plan the
 // model proposed (edited by the person), and what applying it did. Nothing
-// is stored; Undo tokens live only as long as the turn (and an hour).
+// is stored on the server; the chat keeps the open turns for its own tab
+// (ask/ask-build-store.ts). Undo tokens work for an hour.
 
 export type BuildTurnStatus =
   | "planning"
@@ -31,6 +32,10 @@ export type BuildUndoState = "pending" | "done" | "error";
 
 export type BuildTurn = {
   id: string;
+  /** The same in every tab that shows this plan (a duplicated tab does). */
+  uid: string;
+  /** Asked for with Autopilot: applied by the server without a Confirm. */
+  autopilotAsked: boolean;
   prompt: string;
   status: BuildTurnStatus;
   plan: BuildPlan["status"] | null;
@@ -54,6 +59,19 @@ export type BuildTurn = {
   /** How long it thought (or, without reasoning, planned); set when done. */
   reasoningMs: number | null;
 };
+
+/** Tells this browser's other tabs that a plan was confirmed. */
+export const CONFIRMED_KEY = "margaya:ask-build-confirmed";
+
+function announceConfirmed(uid: string) {
+  try {
+    // The write is the message; nothing needs to stay.
+    window.localStorage.setItem(CONFIRMED_KEY, uid);
+    window.localStorage.removeItem(CONFIRMED_KEY);
+  } catch {
+    // Storage is unavailable: there is no copy of the plan either.
+  }
+}
 
 const MAX_HISTORY_TURNS = 6;
 const MAX_HISTORY_ANSWER_CHARS = 8_000;
@@ -120,6 +138,26 @@ export function useBuildSession(input: {
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
+  // A duplicated tab shows the same plan: confirmed there, not here again.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== CONFIRMED_KEY || !event.newValue) return;
+      setTurns((current) =>
+        current.map((turn) =>
+          turn.uid === event.newValue && turn.status === "ready"
+            ? {
+                ...turn,
+                status: "error",
+                errorKey: "ai:build.chat.confirmedElsewhere",
+              }
+            : turn,
+        ),
+      );
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const update = useCallback(
     (id: string, patch: (turn: BuildTurn) => Partial<BuildTurn>) => {
       setTurns((current) =>
@@ -153,6 +191,8 @@ export function useBuildSession(input: {
         ...current,
         {
           id,
+          uid: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+          autopilotAsked: options.autopilot === true,
           prompt: text,
           status: "planning",
           plan: null,
@@ -227,6 +267,7 @@ export function useBuildSession(input: {
       if (!workspaceId || !turn || turn.status !== "ready") return;
       const actions = turn.actions;
       if (actions.length === 0) return;
+      announceConfirmed(turn.uid);
       update(turnId, () => ({ status: "applying", errorKey: null }));
       try {
         const { results } = await applyBuildChanges({
@@ -338,6 +379,14 @@ export function useBuildSession(input: {
     setTurns([]);
   }, []);
 
+  /** Puts back turns kept for this tab, for example after a reload. */
+  const load = useCallback((saved: readonly BuildTurn[]) => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    nextId.current = saved.length;
+    setTurns(saved.map((turn, index) => ({ ...turn, id: `b${index + 1}` })));
+  }, []);
+
   return {
     turns,
     busy: turns.some(
@@ -351,6 +400,7 @@ export function useBuildSession(input: {
     removeAction,
     toggleConfirmed,
     reset,
+    load,
   };
 }
 

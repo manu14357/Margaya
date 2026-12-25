@@ -3,6 +3,7 @@ import { INVENTORY_COUNT_STATUSES } from "../database/schema";
 import { MAX_LOT_NUMBER } from "../lot/rules";
 import { z } from "../openapi";
 import { recordImportBody } from "../record-import";
+import { INPUT_DAY_MESSAGE, isInputDay } from "../utils/calendar-date";
 import { acknowledgedWarningsField } from "../utils/posting";
 import {
   COUNT_VIEWS,
@@ -126,7 +127,8 @@ export const countEntryBody = z
         }),
         expiresOn: z
           .string()
-          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+          .refine(isInputDay, INPUT_DAY_MESSAGE)
           .nullish()
           .openapi({ description: "On the label of a new lot." }),
       })
@@ -171,7 +173,8 @@ export const postCountBody = z
   .object({
     postingDate: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .regex(/^\d{4}-\d{2}-\d{2}$/, INPUT_DAY_MESSAGE)
+      .refine(isInputDay, INPUT_DAY_MESSAGE)
       .optional()
       .openapi({
         description:

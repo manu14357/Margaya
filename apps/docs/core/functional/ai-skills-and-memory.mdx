@@ -21,6 +21,8 @@ Open **Settings** > **Workspace** > **AI skills** and choose **New skill**:
 | **Prompt** | The instructions added whenever the skill is used. Up to 4,000 characters. |
 | **Share with the workspace** | On (the default): everyone who uses AI in the workspace can use it. Off: only you. |
 
+<Screenshot src="ai/skills" alt="The AI skills page with two shared skills and a personal one" caption="Skills, shared and your own" />
+
 Choose **Save skill**. The list shows each skill as **Shared** or **Only you**. Its creator, or anyone with **Manage AI**, can change or delete it. A workspace holds at most 200 skills.
 
 ### Where skills are used
@@ -39,6 +41,8 @@ Open **Settings** > **Workspace** > **AI memory**. Notes are grouped in three ta
 | **Workspace** | People with **Manage AI** | Everyone in the workspace. |
 | **Project** | People with **Manage AI** (pick the project first) | Requests about that project. |
 | **Personal** | You | Only your own requests. Nobody else can see them. |
+
+<Screenshot src="ai/memory" alt="The AI memory page at its Workspace tab with a note about dates and units, a field for a new note, and the Project and Personal tabs" caption="Notes for the workspace, a project or only you" />
 
 Type the fact and choose **Add note**. A note holds up to 500 characters, and each workspace, project and person can have up to 100 notes. Use the pencil to change a note and the bin to delete it. Without **Manage AI**, the **Workspace** and **Project** tabs are read-only.
 
@@ -64,3 +68,9 @@ Notes are background: AI never cites them, and live task data wins when they dis
 | `GET` / `POST /api/ai/memory`, `PATCH` / `DELETE /api/ai/memory/{id}` | List, create, change and delete memory notes. `scope` is `workspace`, `project` (with `projectId`) or `user`. |
 
 API keys need the **AI** area.
+
+## Next
+
+- [Ask AI](/core/functional/ask-ai)
+- [Build mode in chat](/core/functional/build-mode)
+- [AI governance](/core/functional/ai-governance)

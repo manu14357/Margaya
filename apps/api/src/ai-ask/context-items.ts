@@ -24,7 +24,10 @@ import {
 import { factsItem, loadAskFacts } from "./facts";
 import {
   type AskItem,
+  loadTaskComments,
   loadTasks,
+  MAX_FULL_DESCRIPTION,
+  MAX_FULL_TASKS,
   refText,
   taskItem,
   workspaceTimeZone,
@@ -80,6 +83,7 @@ async function taskItems(
   ids: string[],
   today: string,
   describe: boolean,
+  maxDescription?: number,
 ): Promise<AskItem[]> {
   const tasks = await loadTasks(scope, ids);
   return ids.flatMap((id) => {
@@ -91,7 +95,7 @@ async function taskItems(
             task,
             today,
             { blockedBy: [], blocks: [] },
-            { describe },
+            { describe, maxDescription },
           ),
         ]
       : [];
@@ -159,7 +163,8 @@ async function cycleItems(input: Load, id: string, today: string) {
     !cycle ||
     cycle.workspaceId !== scope.workspaceId ||
     !cycle.cyclesEnabled ||
-    !scope.projectIds.has(cycle.projectId)
+    !scope.projectIds.has(cycle.projectId) ||
+    !scope.cycleProjectIds.has(cycle.projectId)
   ) {
     return [];
   }
@@ -178,10 +183,9 @@ async function cycleItems(input: Load, id: string, today: string) {
       .orderBy(desc(openSql), desc(taskTable.updatedAt))
       .limit(MAX_CONTEXT_TASKS),
   ]);
-  const timeZone = input.trend
-    ? await workspaceTimeZone(scope.workspaceId)
-    : "";
-  const burn = input.trend
+  const trend = input.trend && scope.analyticsProjectIds.has(cycle.projectId);
+  const timeZone = trend ? await workspaceTimeZone(scope.workspaceId) : "";
+  const burn = trend
     ? await loadCycleBurn({ scope, cycle, now: input.now, timeZone })
     : null;
   const lines = [
@@ -237,7 +241,8 @@ async function moduleItems(input: Load, id: string, today: string) {
     module.archivedAt ||
     module.workspaceId !== scope.workspaceId ||
     !module.modulesEnabled ||
-    !scope.projectIds.has(module.projectId)
+    !scope.projectIds.has(module.projectId) ||
+    !scope.moduleProjectIds.has(module.projectId)
   ) {
     return [];
   }
@@ -416,8 +421,22 @@ export async function loadAskContextRefs(input: Load): Promise<AskItem[]> {
   const taskIds = input.refs
     .filter((ref) => ref.kind === "task")
     .map((ref) => ref.id);
+  // The task someone asks about is read in full, with its latest comments.
+  const inFull = taskIds.length <= MAX_FULL_TASKS;
   const tasks = input.scope.can.readTasks
-    ? await taskItems(input.scope, taskIds, today, true)
+    ? await taskItems(
+        input.scope,
+        taskIds,
+        today,
+        true,
+        inFull ? MAX_FULL_DESCRIPTION : undefined,
+      )
+    : [];
+  const comments = inFull
+    ? await loadTaskComments(
+        input.scope,
+        tasks.map((item) => item.id),
+      )
     : [];
   const byTask = new Map(tasks.map((item) => [item.id, item]));
   for (const ref of input.refs) {
@@ -444,5 +463,6 @@ export async function loadAskContextRefs(input: Load): Promise<AskItem[]> {
       out.push(item);
     }
   }
+  out.push(...comments);
   return out;
 }

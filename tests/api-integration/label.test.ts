@@ -73,6 +73,23 @@ describe("API integration: labels", () => {
     });
   });
 
+  it.each([
+    { name: "x".repeat(256), color: "red" },
+    { name: "Bug", color: "javascript:alert(1)" },
+    { name: "Bug", color: "x".repeat(51) },
+  ])("refuses a name or color it can't use: %j", async (body) => {
+    const member = await createWorkspaceMember();
+    mockAuthenticatedSession(member.user);
+    const { app } = createApp();
+    const response = await app.request("/api/label", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...body, workspaceId: member.workspace.id }),
+    });
+    expect(response.status).toBe(400);
+    expect(await db.select().from(schema.labelTable)).toHaveLength(0);
+  });
+
   it("rejects label creation for users outside the workspace", async () => {
     const member = await createWorkspaceMember();
     const outsiderId = "user-label-outsider";

@@ -14,6 +14,8 @@ Only workspace **Admins** and **Owners** can start one, because it holds the who
 3. Leave **Include files** on to put the stored files in the archive. Turn it off for a much smaller archive that still lists every file.
 4. Select **Export**.
 
+<Screenshot src="settings/export-workspace" alt="The Export whole workspace dialog with Include files turned on" caption="Export the whole workspace" />
+
 When the archive is ready, the browser tab you started it from shows a notification with a **Download** button; your other tabs and devices just see the export turn **Ready** in the list. It also appears in **Previous exports** as **Whole workspace**, with how many files it holds. If storage no longer had some files, the row says how many are missing.
 
 ## What the archive contains
@@ -75,3 +77,9 @@ Workspace **Admins** and **Owners**. A custom role needs **manage settings**, an
 ## Use the API
 
 Start one with `POST /api/task-export/workspace` and an API key with full access, or one that covers the permissions above. It behaves like other exports from there: follow its status with `GET /api/task-export/{id}` (or the `EXPORT_UPDATED` message on the user WebSocket) and download the file from `GET /api/task-export/{id}/download`. See the **Exports** section of the API reference. API keys limited to specific projects can't start one.
+
+## Next
+
+- [Export tasks](/core/functional/export-tasks): as a spreadsheet
+- [Back up and restore a workspace](/core/functional/workspace-backup)
+- [The audit log](/core/functional/audit-log)

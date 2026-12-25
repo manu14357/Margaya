@@ -31,9 +31,9 @@ export default function LogTimeForm({
   const [duration, setDuration] = useState("");
   const [note, setNote] = useState("");
   const [invalid, setInvalid] = useState(false);
-  // Null until changed: the workspace's default applies.
+  // Null until changed: the default of the task applies.
   const [billable, setBillable] = useState<boolean | null>(null);
-  const billableOption = useBillableOption(workspaceId);
+  const billableOption = useBillableOption(workspaceId, taskId);
   const isBillable = billable ?? billableOption.defaultBillable;
   const billableId = useId();
   const durationId = useId();
@@ -55,7 +55,8 @@ export default function LogTimeForm({
         startTime: start.toISOString(),
         endTime: end.toISOString(),
         description: note.trim() || undefined,
-        ...(billableOption.shown ? { billable: isBillable } : {}),
+        // Untouched it is left out, so the API's own default holds.
+        ...(billableOption.shown && billable !== null ? { billable } : {}),
       },
       {
         onSuccess: () => {

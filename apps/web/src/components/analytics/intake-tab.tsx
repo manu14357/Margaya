@@ -10,10 +10,7 @@ import {
   type TableCell,
   type TableColumn,
 } from "@/lib/analytics/table-model";
-import {
-  GROUP_CHART_COLORS,
-  SINGLE_SERIES_COLOR,
-} from "@/lib/charts/series-colors";
+import { GROUP_CHART_COLORS } from "@/lib/charts/series-colors";
 import { useUserTimeZone } from "@/lib/task-query/request";
 import { useUserPreferencesStore } from "@/store/user-preferences";
 import type { AnalyticsIntake } from "@/types/analytics";
@@ -174,7 +171,7 @@ export default function IntakeTab() {
 
   return (
     <div className="grid gap-3">
-      {query.error && !data ? (
+      {query.isError && !data ? (
         <Card className="p-4">
           <SectionError error={query.error} onRetry={retry} />
         </Card>
@@ -217,7 +214,7 @@ export default function IntakeTab() {
         }
         controls={<PeriodControls state={period} />}
         isLoading={query.isLoading}
-        error={query.error}
+        error={query.isError ? query.error : null}
         onRetry={retry}
         isEmpty={isEmptySeries}
         emptyTitle={t("analytics:states.noRequests")}
@@ -241,7 +238,8 @@ export default function IntakeTab() {
                 {
                   key: "submitted",
                   label: submittedLabel,
-                  color: SINGLE_SERIES_COLOR,
+                  // Not the first slot: in dark mode that is the green of "completed".
+                  color: GROUP_CHART_COLORS.unstarted,
                   values: data.series.map((point) => point.submitted),
                 },
                 {
@@ -273,7 +271,7 @@ export default function IntakeTab() {
             />
           }
           isLoading={query.isLoading}
-          error={query.error}
+          error={query.isError ? query.error : null}
           onRetry={retry}
           isEmpty={!projectTable.model || projectTable.model.rows.length === 0}
           emptyTitle={t("analytics:states.noRequests")}

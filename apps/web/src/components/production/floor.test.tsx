@@ -32,6 +32,7 @@ const m = vi.hoisted(() => ({
   queue: false,
   supervise: true,
   onDevice: false,
+  online: true,
   lock: vi.fn(),
   changes: [] as { kind: string; payload: Record<string, unknown> }[],
   api: {
@@ -53,6 +54,8 @@ const m = vi.hoisted(() => ({
     dispatchOperation: vi.fn(),
     listOperationModels: vi.fn(),
   },
+  clock: null as unknown,
+  clockOut: vi.fn(),
 }));
 
 vi.mock("@/fetchers/production/floor", () => m.api);
@@ -125,10 +128,17 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canReadPrinting: () => false,
     canSuperviseWorkOrders: () => m.supervise,
     canInProject: () => true,
+    canReadPeople: () => true,
   }),
 }));
+vi.mock("@/hooks/queries/people/use-attendance", () => ({
+  useClock: () => ({ data: m.clock }),
+}));
+vi.mock("@/hooks/mutations/people/use-attendance-mutations", () => ({
+  useClockMutation: () => ({ mutateAsync: m.clockOut, isPending: false }),
+}));
 vi.mock("@/lib/offline-tasks/runtime", () => ({
-  useOfflineTasks: () => ({ items: [] }),
+  useOfflineTasks: () => ({ items: [], enabled: true, online: m.online }),
   sendOrQueue: async ({
     change,
     direct,
@@ -212,6 +222,7 @@ function Controls() {
 function Loaded({ operation: shown }: { operation: FloorOperation }) {
   return (
     <OperationControls
+      workspaceId="w1"
       operation={shown}
       actions={useOperationActions("w1", shown)}
       posting={useFloorPosting("EA")}
@@ -233,6 +244,8 @@ beforeEach(() => {
   m.queue = false;
   m.supervise = true;
   m.onDevice = false;
+  m.online = true;
+  m.clock = null;
   m.changes = [];
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
@@ -281,6 +294,26 @@ describe("the controls of an operation", () => {
     m.api.pauseOperation.mockResolvedValue({});
     press(/floor.start.pause/);
     await waitFor(() => expect(m.api.pauseOperation).toHaveBeenCalled());
+  });
+
+  it("asks about a known warning at the tap while there is no connection", async () => {
+    m.api.startOperation.mockResolvedValue({ timeEntryId: "e1" });
+    m.online = false;
+    await open({
+      startProblems: [
+        { code: "skill_level", severity: "warn", message: "", values: {} },
+      ],
+    } as unknown as Partial<FloorOperation>);
+    press("production:floor.start.labour");
+    const dialog = await screen.findByRole("alertdialog");
+    expect(m.api.startOperation).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getAllByRole("button").at(-1) as Element);
+    await waitFor(() =>
+      expect(m.api.startOperation.mock.calls[0]?.[1]).toMatchObject({
+        kind: "labour",
+        acknowledgedWarnings: ["skill_level"],
+      }),
+    );
   });
 
   // Workspaces that only warn let people go ahead.
@@ -336,13 +369,20 @@ describe("the controls of an operation", () => {
   it("finishes with one tap when nothing is missing", async () => {
     m.api.finishOperation.mockResolvedValue({
       orderStatus: "in_progress",
-      next: [{ name: "Weld", status: "ready", workCenter: null }],
+      next: [{ id: "op2", name: "Weld", status: "ready", workCenter: null }],
     });
     await open({ shortQuantity: "0", goodQuantity: "10" });
+    m.api.getFloorOperation.mockResolvedValue(operation({ status: "done" }));
     press("production:floor.finish.title");
     expect(
       await screen.findByText(
         'production:floor.finish.doneNext {"next":"Weld"}',
+      ),
+    ).toBeInTheDocument();
+    // The way on, without going back to the queue first.
+    expect(
+      await screen.findByText(
+        'production:floor.finish.openNext {"name":"Weld"}',
       ),
     ).toBeInTheDocument();
   });
@@ -710,6 +750,26 @@ describe("my work", () => {
     await endShift();
     expect(screen.getByText("production:floor.savedOnDevice")).toBeVisible();
     expect(m.lock).not.toHaveBeenCalled();
+  });
+
+  it("offers to clock out with the end of the shift, before a device locks", async () => {
+    m.onDevice = true;
+    m.clock = {
+      timeZone: "UTC",
+      open: { id: "a1", clockIn: "2026-03-03T06:00:00Z", forgotten: false },
+    };
+    const order: string[] = [];
+    m.clockOut.mockImplementation(async () => order.push("clock out"));
+    m.api.endShift.mockImplementation(async () => {
+      order.push("end");
+      return { stopped: 1 };
+    });
+    await show({ running: [card("a")] });
+    press("production:floor.shift.end");
+    expect(m.api.endShift).not.toHaveBeenCalled();
+    press("production:floor.shift.endAndClockOut");
+    await waitFor(() => expect(m.lock).toHaveBeenCalledTimes(1));
+    expect(order).toEqual(["clock out", "end"]);
   });
 
   it("leaves the device open when the server refuses the end", async () => {

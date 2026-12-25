@@ -19,6 +19,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { AiIncompleteNote } from "@/components/ai/ai-incomplete-note";
 import AiMarkdown from "@/components/ai/ai-markdown";
 import type { SlashCommand } from "@/components/editor/use-slash-menu";
 import { Button } from "@/components/ui/button";
@@ -201,6 +202,7 @@ export function useAiBlock({
     status: stream.status,
     text: stream.text,
     errorKey: stream.errorKey,
+    cutOff: stream.cutOff,
     meta: stream.meta,
     stop: stream.stop,
     open,
@@ -375,6 +377,7 @@ export function AiBlockPanel({
               </p>
             )}
           </div>
+          <AiIncompleteNote show={block.cutOff} />
           {session.stale && status !== "streaming" && (
             <p role="status" className="mt-2 text-muted-foreground text-xs">
               {t("ai:writing.block.stale")}

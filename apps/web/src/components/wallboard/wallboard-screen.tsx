@@ -30,6 +30,7 @@ import {
   formatTileValue,
   nextPosition,
 } from "@/lib/wallboard/rotation";
+import { useWrappedRows } from "./fit-rows";
 import { MaintenanceSlide } from "./maintenance-slide";
 import { ScheduleSlide } from "./schedule-slide";
 
@@ -129,11 +130,13 @@ function Tiles({
   if (tiles.length === 0) return null;
   return (
     <ul
-      // Two tiles a row on phones; up to four side by side from sm up.
-      className="grid grid-cols-2 gap-2 sm:grid-cols-(--wallboard-tiles) lg:gap-[1vw]"
+      // Two tiles a row on phones, up to four from sm up. A wall takes five,
+      // and halves more than that, to leave the slide its room.
+      className="grid grid-cols-2 gap-2 sm:grid-cols-(--wallboard-tiles) lg:gap-[1vw] lg:grid-cols-(--wallboard-tiles-wide)"
       style={
         {
           "--wallboard-tiles": `repeat(${Math.min(tiles.length, 4)}, minmax(0, 1fr))`,
+          "--wallboard-tiles-wide": `repeat(${tiles.length > 5 ? Math.ceil(tiles.length / 2) : tiles.length}, minmax(0, 1fr))`,
         } as CSSProperties
       }
       aria-label={t("wallboard:screen.tiles")}
@@ -148,7 +151,7 @@ function Tiles({
             STATUS_CLASS[tile.status],
           )}
         >
-          <span className="truncate text-[clamp(14px,1.4vw,40px)] font-medium text-muted-foreground">
+          <span className="line-clamp-2 break-words text-[clamp(14px,1.4vw,40px)] font-medium text-muted-foreground leading-tight">
             {tile.label}
           </span>
           <span className="font-semibold tabular-nums leading-none text-[clamp(32px,4.2vw,140px)]">
@@ -237,7 +240,7 @@ function TaskCard({
   return (
     <li
       className={cn(
-        "rounded-lg border-2 border-border bg-card px-[0.8vw] py-[0.5vw]",
+        "w-full rounded-lg border-2 border-border bg-card px-[0.8vw] py-[0.5vw]",
         task.overdue && "border-destructive",
       )}
     >
@@ -289,14 +292,56 @@ function TaskCard({
   );
 }
 
-function MoreCount({ group }: { group: Group }) {
+function MoreCount({ more }: { more: number }) {
   const { t } = useTranslation();
-  const more = group.count - group.tasks.length;
   if (more <= 0) return null;
   return (
     <p className="text-[0.75em] text-muted-foreground">
       {t("wallboard:screen.more", { count: more })}
     </p>
+  );
+}
+
+function BoardColumn({
+  group,
+  name,
+  timeZone,
+  locale,
+}: {
+  group: Group;
+  name: string;
+  timeZone: string;
+  locale: string;
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  // Cards the column has no room for are as hidden as those never sent.
+  const wrapped = useWrappedRows(list, group.tasks);
+  return (
+    <section className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-xl bg-muted/50 p-2 lg:gap-[0.5vw] lg:p-[0.6vw]">
+      <h3 className="flex items-baseline justify-between gap-2 font-semibold">
+        <span className="truncate">{name}</span>
+        <span className="tabular-nums text-muted-foreground">
+          {group.count}
+        </span>
+      </h3>
+      <ul
+        ref={list}
+        // What doesn't fit whole wraps into a column out of sight, so no card
+        // is ever cut in half.
+        className="flex min-h-0 flex-1 flex-col flex-wrap content-start gap-x-8 gap-y-[0.5vw] overflow-hidden"
+      >
+        {group.tasks.map((task, position) => (
+          <TaskCard
+            // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
+            key={position}
+            task={task}
+            timeZone={timeZone}
+            locale={locale}
+          />
+        ))}
+      </ul>
+      <MoreCount more={group.count - group.tasks.length + wrapped} />
+    </section>
   );
 }
 
@@ -321,29 +366,13 @@ function BoardSlide({
       data-slot="wallboard-columns"
     >
       {content.groups.map((group) => (
-        <section
+        <BoardColumn
           key={group.key}
-          className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-xl bg-muted/50 p-2 lg:gap-[0.5vw] lg:p-[0.6vw]"
-        >
-          <h3 className="flex items-baseline justify-between gap-2 font-semibold">
-            <span className="truncate">{label(group)}</span>
-            <span className="tabular-nums text-muted-foreground">
-              {group.count}
-            </span>
-          </h3>
-          <ul className="flex min-h-0 flex-col gap-[0.5vw] overflow-hidden">
-            {group.tasks.map((task, position) => (
-              <TaskCard
-                // biome-ignore lint/suspicious/noArrayIndexKey: screen rows carry no ids
-                key={position}
-                task={task}
-                timeZone={timeZone}
-                locale={locale}
-              />
-            ))}
-          </ul>
-          <MoreCount group={group} />
-        </section>
+          group={group}
+          name={label(group)}
+          timeZone={timeZone}
+          locale={locale}
+        />
       ))}
     </div>
   );

@@ -64,15 +64,21 @@ export async function emailDraft(input: InvoiceCall & { locale: string }) {
       timeZone: "UTC",
     }).format(new Date(`${invoice.dueDate}T00:00:00Z`)),
   };
+  // A credit note gives money back, so no day to pay by.
+  const credit = invoice.kind === "credit_note";
   return {
     available: isSmtpConfigured(),
     to: contact?.email ? [contact.email] : [],
-    subject: t("sales:invoices.email.subject", values),
+    subject: credit
+      ? t("sales:invoices.email.creditSubject", values)
+      : t("sales:invoices.email.subject", values),
     message: [
       contact
         ? t("sales:invoices.email.greeting", { name: contact.name })
         : t("sales:invoices.email.greetingNoName"),
-      t("sales:invoices.email.body", values),
+      credit
+        ? t("sales:invoices.email.creditBody", values)
+        : t("sales:invoices.email.body", values),
       [sender.name, company].filter(Boolean).join("\n"),
     ].join("\n\n"),
     emailedAt: invoice.emailedAt,

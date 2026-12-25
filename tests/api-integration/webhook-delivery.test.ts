@@ -734,7 +734,8 @@ describe("the outbox", () => {
         body: "{}",
       })),
     );
-    const now = new Date(Date.now() + SECOND);
+    // Later than any difference between the database's clock and this one.
+    const now = new Date(Date.now() + 60 * SECOND);
     const [a, b] = await Promise.all([
       claimDueDeliveries(now, 6),
       claimDueDeliveries(now, 6),

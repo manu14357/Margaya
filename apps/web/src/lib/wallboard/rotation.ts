@@ -82,7 +82,9 @@ export function dayIn(value: string | Date, timeZone: string): string {
 /** A number for a tile: whole numbers plain, others with one decimal. */
 export function formatTileValue(value: number | null, locale?: string): string {
   if (value === null) return "–";
-  return new Intl.NumberFormat(locale, {
-    maximumFractionDigits: Number.isInteger(value) ? 0 : 1,
-  }).format(value);
+  // Rounded first: -0.04 would read "-0".
+  const shown = Math.round(value * 10) / 10 || 0;
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
+    shown,
+  );
 }

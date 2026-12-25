@@ -496,7 +496,7 @@ function PrinterDialog({
                 autoFocus
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-[1fr_6rem_7rem]">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_6rem_7rem]">
               <div className="space-y-1.5">
                 <Label htmlFor={ids.host}>{t("printing:printers.host")}</Label>
                 <Input
@@ -528,7 +528,7 @@ function PrinterDialog({
                       setDpi(next);
                   }}
                 >
-                  <SelectTrigger id={ids.dpi} className="w-full">
+                  <SelectTrigger id={ids.dpi} className="w-full min-w-0">
                     <SelectValue>{String(dpi)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>

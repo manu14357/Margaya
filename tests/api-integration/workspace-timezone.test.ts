@@ -69,6 +69,7 @@ describe("API integration: workspace time zone setting", () => {
       workingDays: [1, 2, 3, 4, 5],
       holidays: [],
       memberEmailVisibility: "everyone",
+      kind: "both",
     });
 
     const saved = await s.request(
@@ -83,6 +84,7 @@ describe("API integration: workspace time zone setting", () => {
       workingDays: [1, 2, 3, 4, 5],
       holidays: [],
       memberEmailVisibility: "everyone",
+      kind: "both",
     });
   });
 

@@ -1,8 +1,16 @@
-import { act, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { Extension } from "@tiptap/core";
 import TaskItem from "@tiptap/extension-task-item";
 import type { Editor } from "@tiptap/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HttpError } from "@/lib/http-error";
 import { toast } from "@/lib/toast";
 import TaskDescription from "./task-description";
 import { discardTaskEdit, taskEditKey } from "./task-edit-saves";
@@ -80,12 +88,20 @@ vi.mock(
     useGetActiveWorkspaceUsers: () => ({ data: mocks.workspaceUsers }),
   }),
 );
+vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
+  useAuth: () => ({ user: { id: "user-me" } }),
+}));
+vi.mock("@/components/public-project/markdown-renderer", () => ({
+  MarkdownRenderer: ({ content }: { content: string }) => <p>{content}</p>,
+}));
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({ canUpdateTasks: () => true }),
 }));
 vi.mock("@/lib/toast", () => ({
   toast: {
     error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
     success: vi.fn(),
     loading: vi.fn(),
     dismiss: vi.fn(),
@@ -135,6 +151,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   discardTaskEdit(taskEditKey("description", "task-a"));
   discardTaskEdit(taskEditKey("description", "task-b"));
   vi.useRealTimers();
@@ -229,6 +246,77 @@ describe("TaskDescription failed saves", () => {
     window.dispatchEvent(unloadAfterRetry);
     expect(unloadAfterRetry.defaultPrevented).toBe(false);
     consoleError.mockRestore();
+  });
+});
+
+describe("TaskDescription when someone else saved", () => {
+  const conflict = () =>
+    new HttpError(
+      409,
+      JSON.stringify({
+        code: "DESCRIPTION_CHANGED",
+        description: "alpha by Nina",
+        changedBy: { id: "user-nina", name: "Nina" },
+        changedAt: "2026-12-24T10:00:00.000Z",
+      }),
+    );
+  const typeAndSave = async (container: HTMLElement) => {
+    await waitFor(() => expect(container.textContent).toContain("alpha"));
+    await settle();
+    act(() => {
+      latestEditor().commands.insertContent(" by me");
+    });
+    return screen.findByText("tasks:detail.conflict.title", undefined, {
+      timeout: DEBOUNCE_MS * 4,
+    });
+  };
+
+  it("asks first, shows both texts and saves mine over theirs", async () => {
+    mocks.mutateAsync.mockRejectedValueOnce(conflict());
+    const { container } = render(<TaskDescription taskId="task-a" />);
+    await typeAndSave(container);
+    expect(mocks.mutateAsync.mock.calls[0]?.[0]).toMatchObject({
+      basedOn: "alpha",
+    });
+    expect(toast.error).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("tasks:detail.conflict.seeBoth"));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("alpha by Nina");
+    expect(dialog.textContent).toContain("by me");
+    const keep = [...dialog.querySelectorAll("button")].find(
+      (button) => button.textContent === "tasks:detail.conflict.keepMine",
+    );
+    await act(async () => keep?.click());
+    expect(mocks.mutateAsync).toHaveBeenCalledTimes(2);
+    expect(mocks.mutateAsync.mock.calls[1]?.[0]).toMatchObject({
+      description: expect.stringContaining("by me"),
+      basedOn: "alpha by Nina",
+      newVersion: true,
+    });
+    expect(screen.queryByText("tasks:detail.conflict.title")).toBeNull();
+  });
+
+  it("takes theirs and can bring mine back", async () => {
+    mocks.mutateAsync.mockRejectedValueOnce(conflict());
+    const { container } = render(<TaskDescription taskId="task-a" />);
+    await typeAndSave(container);
+    await act(async () => {
+      fireEvent.click(screen.getByText("tasks:detail.conflict.takeTheirs"));
+    });
+    expect(latestEditor().getText()).toBe("alpha by Nina");
+    expect(mocks.mutateAsync).toHaveBeenCalledTimes(1);
+
+    const undo = vi.mocked(toast.info).mock.lastCall?.[1]?.action;
+    await act(async () => undo?.onClick?.());
+    expect(latestEditor().getText()).toContain("by me");
+    await vi.waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledTimes(2), {
+      timeout: DEBOUNCE_MS * 4,
+    });
+    expect(mocks.mutateAsync.mock.calls[1]?.[0]).toMatchObject({
+      description: expect.stringContaining("by me"),
+      basedOn: "alpha by Nina",
+    });
   });
 });
 

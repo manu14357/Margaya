@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
+import { UnassignedCircle } from "@/components/task-filters/filter-primitives";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   ContextMenuCheckboxItem,
@@ -127,12 +128,7 @@ export default function TaskAssigneesContextSubmenu({
           onCheckedChange={clear}
           closeOnClick={false}
         >
-          <span
-            aria-hidden="true"
-            className="flex size-6 items-center justify-center rounded-full border border-border bg-muted font-medium text-[10px] text-muted-foreground"
-          >
-            ?
-          </span>
+          <UnassignedCircle className="size-6" />
           <span>{t("tasks:assignee.unassigned")}</span>
         </ContextMenuCheckboxItem>
         {members.map((person) => {

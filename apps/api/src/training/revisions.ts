@@ -12,6 +12,7 @@ import {
 import { publishEvent } from "../events";
 import type { Executor } from "../inventory/catalog";
 import { isPersonSql } from "../people/members";
+import { tellNewAssignments } from "./notices";
 import { isTrainingAppOn, publishTrainingChange } from "./platform";
 import { TRAINING_EVENTS } from "./types";
 
@@ -185,7 +186,7 @@ export async function retrainForRevision(event: {
     .toISOString()
     .slice(0, 10);
   const note = `New revision ${revision.revision} of ${revision.number}`;
-  let made = 0;
+  const made: string[] = [];
   for (const course of courses) {
     const people = await db
       .selectDistinct({ userId: trainingCompletionTable.userId })
@@ -225,7 +226,7 @@ export async function retrainForRevision(event: {
         })),
       )
       .returning();
-    made += rows.length;
+    made.push(...rows.map((row) => row.id));
     for (const row of rows) {
       await publishEvent(TRAINING_EVENTS.assigned, {
         workspaceId: event.workspaceId,
@@ -244,5 +245,12 @@ export async function retrainForRevision(event: {
       recordId: course.id,
     });
   }
-  return made;
+  // Told at once, as when somebody assigns it by hand.
+  try {
+    await tellNewAssignments(event.workspaceId, made);
+  } catch (error) {
+    // The hourly pass tells them.
+    console.error("training: failed to tell about training again", error);
+  }
+  return made.length;
 }

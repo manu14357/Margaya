@@ -83,6 +83,7 @@ describe("API integration: module create and update", () => {
     [{ name: "A", status: "done" }, "status"],
     [{ name: "A", startDate: "2026-02-30" }, "Invalid start date"],
     [{ name: "A", targetDate: "2026-3-01" }, "Invalid target date"],
+    [{ name: "A", startDate: "0026-03-01" }, "Invalid start date"],
     [{ name: "A", startDate: "2026-03-01T00:00:00Z" }, "Invalid start date"],
     [
       { name: "A", memberIds: Array.from({ length: 101 }, (_, i) => `u${i}`) },

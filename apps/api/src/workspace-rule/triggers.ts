@@ -103,6 +103,8 @@ export type LoadedRecord = {
   hit: TriggerHit;
   number: string | null;
   title: string;
+  /** Its page below the workspace ("quality/issues/abc"), when it has one. */
+  path: string | null;
   /** Every project the record is tied to (its own and its task's). */
   projectIds: string[];
   /** The record's own task, live and in a live project; null otherwise. */
@@ -139,6 +141,7 @@ export async function loadRecord(
   const { workspaceId, recordId } = hit;
   let number: string | null = null;
   let title = "";
+  let path: string | null = null;
   let taskId = hit.taskId;
   const projectIds = new Set<string>();
 
@@ -150,6 +153,7 @@ export async function loadRecord(
     if (!summary) return null;
     number = summary.number;
     title = summary.title;
+    path = summary.path;
     if (summary.projectId) projectIds.add(summary.projectId);
   } else if (hit.recordType === "change_request") {
     const [row] = await db
@@ -186,6 +190,7 @@ export async function loadRecord(
     projectIds.add(row.projectId);
     taskId = row.taskId;
     title = hit.checklistName ?? "";
+    path = `project/${row.projectId}/inspections/${recordId}`;
   } else if (hit.recordType === "maintenance_order") {
     // Only while the maintenance app has not registered its type.
     const [row] = await db
@@ -223,6 +228,7 @@ export async function loadRecord(
     hit,
     number,
     title: title.slice(0, 200),
+    path,
     projectIds: [...projectIds],
     task,
   };

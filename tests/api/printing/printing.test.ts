@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { cjkFont } from "../../../apps/api/src/pdf/fonts";
+import { drawnCharacters, embeddedFonts } from "../pdf/pdf-inspect";
 
 vi.mock("../../../apps/api/src/database", () => ({ default: {} }));
 
@@ -324,5 +326,33 @@ describe("label output", () => {
     const text = pdf.toString("latin1");
     expect(text.startsWith("%PDF")).toBe(true);
     expect(text.match(/\/Type \/Page\b/g)?.length).toBe(2);
+  });
+
+  it("draws the letters of every app language on a PDF", async () => {
+    const label = (value: string) =>
+      renderLabelPdf(
+        {
+          widthMm: 60,
+          heightMm: 30,
+          elements: [
+            { id: "a", type: "text", x: 2, y: 2, w: 56, h: 20, text: value },
+          ],
+        },
+        {},
+      );
+    // Latin letters and Devanagari take turns in one text.
+    const hindi = await label("Pump पंप 12");
+    expect(embeddedFonts(hindi)).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^NotoSans-/),
+        expect.stringMatching(/^NotoSansDevanagari-/),
+      ]),
+    );
+    expect(drawnCharacters(hindi)).toContain("P");
+    // The CJK collection is fetched on demand, so a checkout may lack it.
+    if (cjkFont()) {
+      const fonts = embeddedFonts(await label("Pump 水泵 ≤ 12"));
+      expect(fonts).toEqual([expect.stringMatching(/^NotoSansCJKsc-/)]);
+    }
   });
 });

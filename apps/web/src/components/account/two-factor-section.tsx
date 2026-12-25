@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PasswordInput } from "@/components/auth/password-input";
+import { QrCodeImage } from "@/components/qr/qr-code-image";
 import {
   SettingsGroup,
   SettingsRow,
@@ -240,6 +241,11 @@ export function TwoFactorSection({
             description={t("accountSecurity:platform.twoFactor.setupHint")}
           >
             <div className="space-y-3">
+              <QrCodeImage
+                value={step.totpURI}
+                className="size-44 rounded-md border border-border"
+                label={t("accountSecurity:platform.twoFactor.qrLabel")}
+              />
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">
                   {t("accountSecurity:platform.twoFactor.setupKey")}
@@ -265,7 +271,7 @@ export function TwoFactorSection({
                   void verify(step.backupCodes);
                 }}
               >
-                <div className="space-y-1">
+                <div className="flex flex-col items-start gap-1">
                   <Label htmlFor={codeId}>
                     {t("accountSecurity:platform.twoFactor.code")}
                   </Label>
@@ -273,11 +279,10 @@ export function TwoFactorSection({
                     id={codeId}
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    maxLength={6}
                     className="w-32 font-mono tracking-widest"
                     value={code}
                     onChange={(event) =>
-                      setCode(event.target.value.replace(/\D/g, ""))
+                      setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
                     }
                   />
                 </div>
@@ -313,7 +318,7 @@ export function TwoFactorSection({
             <div className="space-y-3">
               <ul
                 className={cn(
-                  "grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/40 p-3 font-mono text-sm",
+                  "grid grid-cols-2 gap-x-5 gap-y-1.5 rounded-md border border-border bg-muted/40 p-3 font-mono text-sm",
                   !setupScreen && "sm:grid-cols-5",
                 )}
               >

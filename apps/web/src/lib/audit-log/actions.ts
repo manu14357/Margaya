@@ -246,6 +246,8 @@ export const AUDIT_ACTION_KEYS = {
   "approval_policy.created": "approvalPolicies:audit.created",
   "approval_policy.updated": "approvalPolicies:audit.updated",
   "approval_policy.deleted": "approvalPolicies:audit.deleted",
+  "approval_policy.self_approved": "approvalPolicies:audit.selfApproved",
+  "approval_policy.self_voided": "approvalPolicies:audit.selfVoided",
   // wave2-J: engineering change requests.
   "change_request.created": "changeRequests:audit.created",
   "change_request.stage_changed": "changeRequests:audit.stageChanged",
@@ -330,6 +332,10 @@ export const AUDIT_ACTION_KEYS = {
   "planning.actions_decided": "planning:audit.actionsDecided",
   "attendance.corrected": "people:attendance.audit.corrected",
   "attendance.exported": "people:attendance.audit.exported",
+  "time_entry.ended_without_owner":
+    "settings:workspaceAuditLog.actions.timeEntryEndedWithoutOwner",
+  "time_entry.changed": "settings:workspaceAuditLog.actions.timeEntryChanged",
+  "time_entry.deleted": "settings:workspaceAuditLog.actions.timeEntryDeleted",
   "time_week.submitted": "people:weeks.audit.submitted",
   "time_week.withdrawn": "people:weeks.audit.withdrawn",
   "time_week.approved": "people:weeks.audit.approved",
@@ -477,6 +483,7 @@ export const AUDIT_CATEGORY_KEYS = {
   schedule: "scheduling:title",
   planning: "planning:title",
   attendance: "people:tabs.attendance",
+  time_entry: "settings:workspaceAuditLog.categories.timeEntry",
   time_week: "people:tabs.weeks",
   person: "people:people.audit.categories.person",
   department: "people:settings.departments.title",

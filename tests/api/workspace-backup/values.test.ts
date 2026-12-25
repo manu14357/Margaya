@@ -7,7 +7,7 @@ const { encodeValue, rewriteBytes, rewriteJson, rewriteText } = await import(
 );
 const { readManifest, NEWER_BACKUP, NOT_A_BACKUP, BROKEN_BACKUP } =
   await import("../../../apps/api/src/workspace-backup/restore/archive");
-const { BACKUP_FORMAT, BACKUP_VERSION } = await import(
+const { BACKUP_FORMAT, BACKUP_VERSION, backupVersion } = await import(
   "../../../apps/api/src/workspace-backup/format"
 );
 const { breakCycles } = await import(
@@ -72,6 +72,15 @@ describe("backup values", () => {
 describe("backup manifest", () => {
   it("reads a manifest of this version", () => {
     expect(readManifest(manifest()).workspace.name).toBe("Plant");
+  });
+
+  it("asks for a newer server only when the backup holds supplier credits", () => {
+    expect(backupVersion({ supplierCredits: false })).toBe(1);
+    expect(backupVersion({ supplierCredits: true })).toBe(2);
+    // Both are read here.
+    for (const version of [1, 2]) {
+      expect(readManifest(manifest({ version })).version).toBe(version);
+    }
   });
 
   it("refuses a newer archive version before anything else", () => {

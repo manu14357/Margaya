@@ -1,8 +1,8 @@
 import { and, eq, isNull, lt } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import {
+  askableApprovers,
   type Executor,
-  NO_ELIGIBLE_APPROVER_MESSAGE,
   registerApprovalRecordType,
   requestRecordApproval,
   requiredApprovalsFor,
@@ -19,7 +19,6 @@ import {
   PURCHASING_APP_KEY,
 } from "../purchasing/types";
 import { createTaskFromRecord } from "../record-link/service";
-import { eligibleApprovers } from "../task-approval/approvers";
 import cancelApproval from "../task-approval/controllers/cancel-approval";
 import { lockedTaskIds } from "../task-approval/guards";
 import type { PostingContext, PostingProblem } from "../utils/posting";
@@ -161,10 +160,13 @@ async function openRequest(order: OrderRow, userId: string) {
     });
   }
   // Before the task exists, so a policy that names nobody leaves none behind.
-  const candidates = required.approverIds.filter((id) => id !== userId);
-  if ((await eligibleApprovers(projectId, candidates)).size === 0) {
-    throw new HTTPException(409, { message: NO_ELIGIBLE_APPROVER_MESSAGE });
-  }
+  await askableApprovers({
+    workspaceId,
+    recordType: PURCHASE_ORDER_RECORD_TYPE,
+    projectId,
+    approverIds: required.approverIds,
+    requestedBy: userId,
+  });
   const taskId =
     (await earlierTask(order, projectId)) ??
     (

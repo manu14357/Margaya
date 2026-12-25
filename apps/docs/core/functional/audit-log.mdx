@@ -20,7 +20,7 @@ Each row shows:
 - **Action**: what happened, for example "Changed a member's role".
 - **Target**: what the action was about, by its name at the time, so entries stay readable after the target is deleted.
 
-<Screenshot src="data/audit-log" alt="The workspace Audit log with filters for actor, action and date, and entries such as Created an API key, Started an export, Created a webhook and Moved a project to the trash" caption="The audit log, newest first." />
+<Screenshot src="data/audit-log" alt="The workspace Audit log with filters for the person, the action and the date, and a list of entries with the time, the person, the action and what it was about" caption="The audit log, newest first." />
 
 Expand a row (the arrow at its end) to see its details: the fields that changed with their values before and after, the client IP address and the browser and operating system.
 
@@ -41,6 +41,7 @@ Expand a row (the arrow at its end) to see its details: the fields that changed 
 | Public boards | Board published or unpublished, link replaced, settings changed |
 | Whiteboards | [Whiteboard](/core/functional/whiteboards) created, renamed, icon changed, locked or unlocked, archived or restored from the archive, published or unpublished, moved to the trash, restored or permanently deleted (with the board's title and project; never its content) |
 | Exports and imports | Export started or downloaded; tasks imported from a file, Jira, GitHub or Gitea |
+| Time | [Time](/core/functional/time-tracking) changed or deleted for somebody else, with whose it is and the old and new times. Time on a work order's operation is in the order's history instead |
 | Trash | Tasks permanently deleted, project trash emptied (one entry per request, with the number of tasks) |
 | Coding agents | Task sent to a coding agent (with the profile and the issue); [coding agent profile](/core/functional/coding-agents) created, changed or deleted |
 | AI | [AI settings](/core/functional/ai-setup) changed (which fields, never a key); suggested labels applied automatically by [triage](/core/functional/ai-triage-and-briefs); MCP connectors added, changed or deleted |

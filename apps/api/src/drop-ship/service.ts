@@ -51,6 +51,7 @@ import {
   saveOrder as saveSalesOrder,
 } from "../sales-order/core";
 import { postalLines } from "../sales-quote/snapshot";
+import { assertQuantityFitsItem } from "../unit/service";
 import type { PostingProblem } from "../utils/posting";
 import { workspaceToday } from "../utils/timezone";
 
@@ -284,6 +285,7 @@ export async function createDropShip(call: {
         const quantity = entry.quantity
           ? checkedQuantity(entry.quantity, `lines.${index}.quantity`)
           : left;
+        if (entry.quantity) assertQuantityFitsItem(quantity, item);
         if (
           compareDecimal(left, "0") <= 0 ||
           compareDecimal(quantity, left) > 0
@@ -398,6 +400,12 @@ export async function receiveDropShip(call: {
         if (!line) continue;
         const item = line.itemId ? items.get(line.itemId) : undefined;
         const label = item ? stockItemLabel(item) : line.description;
+        if (item) {
+          assertQuantityFitsItem(
+            roundDecimal(multiplyDecimal(receiving, line.conversionFactor)),
+            item,
+          );
+        }
         if (line.shortClosedAt) {
           problems.push({
             code: "line_closed_short",

@@ -167,6 +167,7 @@ export default function TaskApprovalDialog({
                     taskId={taskId}
                     projectId={projectId}
                     initial={current ? askAgain(current) : undefined}
+                    selfWhenAlone={data.can.requestSelf}
                     onDone={() => setRequesting(false)}
                   />
                 </div>

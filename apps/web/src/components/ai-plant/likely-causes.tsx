@@ -31,6 +31,7 @@ export function LikelyCauses({
   const locale = useAiLocale();
   const { available } = useAiAvailability(projectId, "maintenance");
   const ask = useMutation({
+    networkMode: "always",
     mutationFn: () => findLikelyCauses(orderId, locale),
   });
   if (!available) return null;

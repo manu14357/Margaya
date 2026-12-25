@@ -46,6 +46,17 @@ export function isValidDateString(value: string): boolean {
   );
 }
 
+/** What a refused day answers, whatever was wrong with it. */
+export const INPUT_DAY_MESSAGE = "Use a date like 2026-12-31";
+
+/**
+ * Whether a day someone sent can be stored on a record: a real one, from 1900
+ * on. "26" typed as a year becomes the year 0026, which no record means.
+ */
+export function isInputDay(value: string): boolean {
+  return isValidDateString(value) && value >= "1900-01-01";
+}
+
 /** The UTC calendar date of `now`. */
 export function todayUtc(now: Date = new Date()): string {
   return formatUtcDate(now);

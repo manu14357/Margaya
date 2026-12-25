@@ -3,7 +3,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AskFullPage } from "./ask-full-page";
 
 const mocks = vi.hoisted(() => ({
-  availability: { available: false, isPending: false },
+  availability: { available: false, isPending: false } as {
+    available: boolean;
+    isPending: boolean;
+    data?: {
+      instanceEnabled: boolean;
+      workspaceEnabled: boolean;
+      canUse: boolean;
+    };
+  },
   sharedDevice: false,
 }));
 
@@ -40,6 +48,16 @@ describe("AskFullPage", () => {
       screen.getByRole("heading", { name: "ai:ask.title" }),
     ).toBeInTheDocument();
     expect(screen.getByText("ai:ask.fullPageUnavailable")).toBeInTheDocument();
+  });
+
+  it("says when AI is on but this person's role can't use it", () => {
+    mocks.availability = {
+      available: false,
+      isPending: false,
+      data: { instanceEnabled: true, workspaceEnabled: true, canUse: false },
+    };
+    render(<AskFullPage />);
+    expect(screen.getByText("ai:off.noAccess")).toBeInTheDocument();
   });
 
   it("centres the unavailable message instead of leaving it under the top bar", () => {

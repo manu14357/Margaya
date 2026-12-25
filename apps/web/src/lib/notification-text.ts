@@ -1,4 +1,4 @@
-import { formatDateMedium } from "@/lib/format";
+import { formatDateMedium, formatDateTime } from "@/lib/format";
 import { getPriorityLabel, getStatusLabel } from "@/lib/i18n/domain";
 import { stripModelTokens } from "@/lib/model-tokens";
 import { formatCalendarDate } from "@/lib/recurrence";
@@ -28,6 +28,8 @@ const ACTOR_TYPES = new Set([
   "task_comment",
   "task_mention",
   "time_entry_created",
+  "time_entry_changed",
+  "time_entry_deleted",
   "task_updated",
   "intake_accepted",
   "intake_declined",
@@ -55,6 +57,8 @@ const TITLE_KEYS: Record<string, string> = {
   task_status_changed: "notifications:events.task_status_changed.title",
   task_assignee_changed: "notifications:events.task_assignee_changed.title",
   time_entry_created: "notifications:events.time_entry_created.title",
+  time_entry_changed: "notifications:events.time_entry_changed.title",
+  time_entry_deleted: "notifications:events.time_entry_deleted.title",
   task_mention: "notifications:events.task_mention.title",
   task_comment: "notifications:events.task_comment.title",
   due_date_reminder: "notifications:events.due_date_reminder.title",
@@ -233,6 +237,8 @@ const VERB_KEYS: Record<string, string> = {
   task_assignee_changed: "notifications:inbox.verbs.task_assignee_changed",
   task_comment: "notifications:inbox.verbs.task_comment",
   time_entry_created: "notifications:inbox.verbs.time_entry_created",
+  time_entry_changed: "notifications:inbox.verbs.time_entry_changed",
+  time_entry_deleted: "notifications:inbox.verbs.time_entry_deleted",
   task_overdue: "notifications:inbox.verbs.task_overdue",
   intake_accepted: "notifications:inbox.verbs.intake_accepted",
   intake_declined: "notifications:inbox.verbs.intake_declined",
@@ -474,6 +480,25 @@ export function getNotificationContent(
         oldStatus: getStatusLabel(String(eventData.oldStatus ?? "")),
         newStatus: getStatusLabel(String(eventData.newStatus ?? "")),
       });
+    case "time_entry_changed":
+    case "time_entry_deleted": {
+      const time = (key: string) => {
+        const at = stringField(eventData, key);
+        return at ? formatDateTime(at) : "";
+      };
+      const times = {
+        ...options,
+        from: time("from"),
+        newFrom: time("newFrom"),
+        newTo: time("newTo"),
+      };
+      if (notification.type === "time_entry_deleted") {
+        return t("notifications:events.time_entry_deleted.content", times);
+      }
+      return times.newTo
+        ? t("notifications:events.time_entry_changed.content", times)
+        : t("notifications:events.time_entry_changed.contentRunning", times);
+    }
     case "time_entry_created":
       return eventData.taskTitle
         ? t("notifications:events.time_entry_created.contentWithTask", options)
@@ -814,7 +839,13 @@ export function getHoursTarget(notification: NotificationTextSource):
   | { page: "clock" }
   | {
       page: "tab";
-      search: { tab: string; view?: string; from?: string; userId?: string };
+      search: {
+        tab: string;
+        view?: string;
+        status?: string;
+        from?: string;
+        userId?: string;
+      };
     }
   | null {
   const { type } = notification;
@@ -822,8 +853,15 @@ export function getHoursTarget(notification: NotificationTextSource):
   if (type === "skills_expiring") {
     return { page: "tab", search: { tab: "skills", view: "expiring" } };
   }
-  if (type === "suggestion_received" || type === "suggestion_answered") {
+  if (type === "suggestion_received") {
     return { page: "tab", search: { tab: "suggestions" } };
+  }
+  // An answer often closes the idea, and the tab starts on the open ones.
+  if (type === "suggestion_answered") {
+    return {
+      page: "tab",
+      search: { tab: "suggestions", view: "mine", status: "any" },
+    };
   }
   if (type === "attendance_forgotten") {
     if (isOwnForgotten(type, data)) return { page: "clock" };
@@ -947,6 +985,67 @@ export function getWhiteboardNotificationTarget(
   const whiteboardId =
     notification.resourceType === "whiteboard" ? notification.resourceId : null;
   return projectId && whiteboardId ? { projectId, whiteboardId } : null;
+}
+
+/** An automation's record, as the API names its page below the workspace. */
+const RECORD_PATH = /^[\w-]+(?:\/[\w-]+)+(?:\?[\w=&%-]*)?$/;
+
+/**
+ * Notices whose page is not one of the typed targets above: the automation's
+ * record, the stock document that was not posted, the cycle the open work
+ * moved to, and the settings an owner has to look at.
+ */
+export function getNoticeLink(
+  notification: NotificationTextSource,
+  workspaceId: string,
+): { href: string; labelKey: string } | null {
+  const data = getEventDataRecord(notification.eventData);
+  const workspace = `/dashboard/workspace/${workspaceId}`;
+  switch (notification.type) {
+    case "automation_notice": {
+      const path = stringField(data, "recordPath");
+      if (path && RECORD_PATH.test(path)) {
+        return {
+          href: `${workspace}/${path}`,
+          labelKey: "notifications:inbox.openRecord",
+        };
+      }
+      // A rule that was switched off names no record.
+      return stringField(data, "recordId") || stringField(data, "projectId")
+        ? null
+        : {
+            href: "/dashboard/settings/workspace/automation",
+            labelKey: "notifications:inbox.openAutomation",
+          };
+    }
+    case "stock_adjustment_not_posted": {
+      const id = stringField(data, "stockDocumentId");
+      return id
+        ? {
+            href: `${workspace}/inventory/documents/${id}`,
+            labelKey: "notifications:inbox.openRecord",
+          }
+        : null;
+    }
+    case "cycle_rollover": {
+      const projectId = stringField(data, "projectId");
+      const cycleId =
+        stringField(data, "targetCycleId") ?? stringField(data, "cycleId");
+      return projectId && cycleId
+        ? {
+            href: `${workspace}/project/${projectId}/cycles/${cycleId}`,
+            labelKey: "notifications:inbox.openCycle",
+          }
+        : null;
+    }
+    case "ai_budget_warning":
+      return {
+        href: "/dashboard/settings/workspace/ai",
+        labelKey: "notifications:inbox.openAiSettings",
+      };
+    default:
+      return null;
+  }
 }
 
 /** A comment notification opens the page's Comments panel. */

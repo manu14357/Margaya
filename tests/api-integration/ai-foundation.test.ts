@@ -347,6 +347,42 @@ describe("AI context respects visibility", () => {
       available: false,
     });
   });
+
+  it("offers AI in a restricted project only where the workspace includes them", async () => {
+    enableInstanceAi();
+    const s = await draftScene();
+    await saveWorkspaceAiSettings(s.workspaceId, { enabled: true }, s.owner.id);
+    await db
+      .update(schema.projectTable)
+      .set({ visibility: "restricted" })
+      .where(eq(schema.projectTable.id, s.web.project.id));
+    await db.insert(projectMemberTable).values({
+      projectId: s.web.project.id,
+      userId: s.mia.id,
+      role: "member",
+    });
+    const availableTo = async (user: typeof s.mia) =>
+      (
+        await s.ok<{ available: boolean }>(
+          user,
+          "GET",
+          `/ai/availability?workspaceId=${s.workspaceId}&projectId=${s.web.project.id}`,
+        )
+      ).available;
+    // Every AI route refuses it, so nothing may offer it.
+    expect(await availableTo(s.mia)).toBe(false);
+    await saveWorkspaceAiSettings(
+      s.workspaceId,
+      { includeRestricted: true },
+      s.owner.id,
+    );
+    expect(await availableTo(s.mia)).toBe(true);
+    // A member who is not on the project: like one that is not there.
+    await db
+      .delete(projectMemberTable)
+      .where(eq(projectMemberTable.projectId, s.web.project.id));
+    expect(await availableTo(s.mia)).toBe(false);
+  });
 });
 
 describe("AI ledger and budgets", () => {

@@ -27,6 +27,9 @@ afterEach(() => {
 
 describe("CustomFieldValuePicker", () => {
   it("loads the calendar for a date field and picks a day", async () => {
+    // Loaded on demand in the app; on a busy machine the first import takes
+    // longer than findByRole waits.
+    await import("@/components/ui/calendar");
     // The calendar opens on the current month.
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 2, 1));

@@ -7,6 +7,8 @@ import { SettingsPage } from "@/components/settings-layout";
 import InviteTeamMemberModal from "@/components/team/invite-team-member-modal";
 import MembersTable from "@/components/team/members-table";
 import { Button } from "@/components/ui/button";
+import { ErrorDisplay } from "@/components/ui/error-display";
+import { Skeleton } from "@/components/ui/skeleton";
 import useGetFullWorkspace from "@/hooks/queries/workspace/use-get-full-workspace";
 import useGetWorkspaceUsers from "@/hooks/queries/workspace-users/use-get-workspace-users";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
@@ -25,7 +27,8 @@ function RouteComponent() {
   // Invitations come with the workspace; members from the whole list, as
   // the full-organization read stops at 100.
   const { data: workspace } = useGetFullWorkspace({ workspaceId });
-  const { data: members } = useGetWorkspaceUsers({ workspaceId });
+  const membersQuery = useGetWorkspaceUsers({ workspaceId });
+  const members = membersQuery.data;
   const { canInviteUsers } = useWorkspacePermission();
   const canInvite = Boolean(canInviteUsers());
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -45,11 +48,24 @@ function RouteComponent() {
           ) : undefined
         }
       >
-        <MembersTable
-          workspaceId={workspaceId}
-          users={members ?? []}
-          invitations={workspace?.invitations ?? []}
-        />
+        {members ? (
+          <MembersTable
+            workspaceId={workspaceId}
+            users={members}
+            invitations={workspace?.invitations ?? []}
+          />
+        ) : membersQuery.isError ? (
+          <ErrorDisplay
+            error={membersQuery.error}
+            onRetry={() => void membersQuery.refetch()}
+          />
+        ) : (
+          <div className="space-y-2" aria-busy="true">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
+          </div>
+        )}
 
         <InviteTeamMemberModal
           open={isInviteOpen}

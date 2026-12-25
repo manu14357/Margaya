@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   type DragEndEvent,
   DragOverlay,
@@ -17,6 +16,11 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useMoveTaskToGroup } from "@/hooks/mutations/task-query/use-move-task-to-group";
 import type { TaskQueryHandle } from "@/hooks/queries/task-query/use-task-query";
+import { useDndAccessibility } from "@/hooks/use-dnd-accessibility";
+import {
+  cardCollision,
+  cardKeyboardCoordinates,
+} from "@/lib/card-keyboard-drag";
 import { cn } from "@/lib/cn";
 import {
   isDraggableGrouping,
@@ -107,6 +111,7 @@ export default function GroupedBoard({
   canInProject,
   quickAdd = null,
 }: GroupedBoardProps) {
+  const dndAccessibility = useDndAccessibility();
   const { t } = useTranslation();
   const present = useGroupPresentation();
   const move = useMoveTaskToGroup();
@@ -143,7 +148,7 @@ export default function GroupedBoard({
     useSensor(TouchSensor, {
       activationConstraint: { delay: 200, tolerance: 8 },
     }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: cardKeyboardCoordinates }),
   );
 
   const idsAt = (place: Place, base: readonly string[]) => {
@@ -286,8 +291,9 @@ export default function GroupedBoard({
 
   return (
     <DndContext
+      accessibility={dndAccessibility}
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={cardCollision}
       onDragStart={(event: DragStartEvent) => {
         const current = event.active.data.current as
           | { taskId: string }

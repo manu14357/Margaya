@@ -1,7 +1,9 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppRail } from "@/components/app-rail";
 import { CustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
+import { FailedRefreshNote } from "@/components/common/failed-refresh-note";
 import MobileTabBar from "@/components/common/mobile-tab-bar";
 import { ShellContext } from "@/components/common/shell-context";
 import {
@@ -19,7 +21,7 @@ import { FocusCustomDialog } from "@/components/notification/focus-custom-dialog
 import { OfflineIndicator } from "@/components/offline/offline-indicator";
 import ScanRouter from "@/components/scan/scan-router";
 import { SharedDeviceBar } from "@/components/shared-device/shared-device-bar";
-import { TipsHost } from "@/components/tips/tips-host";
+import { HintsLayer } from "@/components/tips/hints-layer";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import WorkspaceDeletionBanner from "@/components/workspace/workspace-deletion-banner";
 import { isProjectFeatureEnabled } from "@/constants/project-features";
@@ -64,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <SidebarProvider
       open={sidebarDefaultOpen}
       onOpenChange={setSidebarDefaultOpen}
-      className="min-h-0 overflow-hidden bg-background"
+      className="min-h-0 min-w-0 overflow-clip bg-background"
     >
       <ShellFrame>{children}</ShellFrame>
     </SidebarProvider>
@@ -72,8 +74,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function ShellFrame({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
+  const app = useLocation({
+    select: (location) =>
+      (location.search as { app?: unknown } | undefined)?.app,
+  });
   const { data: workspace } = useActiveWorkspace();
   const workspaceId = workspace?.id ?? "";
   const { data: projects } = useGetProjects({ workspaceId });
@@ -92,7 +99,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
   const destination =
     override && override.pathname === pathname
       ? override.destination
-      : resolveDestination(pathname);
+      : resolveDestination(pathname, app);
 
   const showPanel = useCallback(() => {
     if (isMobile) setOpenMobile(true);
@@ -160,6 +167,24 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <ShellContext.Provider value={contextValue}>
+      <button
+        type="button"
+        className="sr-only z-50 rounded-lg bg-primary px-3 py-2 font-medium text-primary-foreground text-sm shadow-lg focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        onClick={() => {
+          if (!mainColumn) return;
+          // Focusable only for this jump: clicks on empty space stay as is.
+          mainColumn.tabIndex = -1;
+          mainColumn.style.outline = "none";
+          mainColumn.focus();
+          mainColumn.addEventListener(
+            "blur",
+            () => mainColumn.removeAttribute("tabindex"),
+            { once: true },
+          );
+        }}
+      >
+        {t("navigation:skipToContent")}
+      </button>
       <AppRail />
       <ContextPanel onSlotChange={setPanelSlot} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -172,10 +197,11 @@ function ShellFrame({ children }: { children: ReactNode }) {
           <UpdateBanner />
           <SharedDeviceBar />
           <OfflineIndicator />
+          <FailedRefreshNote />
         </div>
         <main
           ref={setMainColumn}
-          className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+          className="relative flex min-h-0 flex-1 flex-col overflow-clip"
           data-slot="shell-main"
         >
           {children}
@@ -184,7 +210,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       </div>
       <CustomizeSidebarDialog />
       <FeedbackHost />
-      <TipsHost />
+      <HintsLayer />
       <FocusCustomDialog />
       {workspaceId && <ScanRouter workspaceId={workspaceId} />}
     </ShellContext.Provider>

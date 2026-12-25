@@ -47,6 +47,8 @@ export function useVoiceMode(input: {
   workspaceId: string | undefined;
   /** The instance transcribes (availability.features.speech). */
   server: boolean;
+  /** The workspace's policy leaves speech out: no voice mode either. */
+  blocked?: boolean;
   lang: string;
   mode: "ask" | "build" | "autopilot";
   askTurns: readonly AskTurn[];
@@ -85,6 +87,7 @@ export function useVoiceMode(input: {
   const speech = useSpeechInput({
     workspaceId: input.workspaceId,
     server: input.server,
+    blocked: input.blocked,
     lang: input.lang,
     autoStop: true,
     onText: (text) => onTextRef.current(text),
@@ -293,6 +296,11 @@ export function useVoiceMode(input: {
   }, []);
 
   useEffect(() => () => hush(), [hush]);
+
+  // The button to end it goes away with the policy, so it ends by itself.
+  useEffect(() => {
+    if (input.blocked && phaseRef.current !== "off") stop();
+  }, [input.blocked, stop]);
 
   // While it listens, the recorder's own state says when it transcribes.
   const shown: VoicePhase =

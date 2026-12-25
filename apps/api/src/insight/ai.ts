@@ -152,6 +152,16 @@ export function estimatePrompt(result: EstimateSuggestionResult): string {
   ].join("\n\n");
 }
 
+/** For who may not read labels: the similar tasks without the shared ones. */
+function withoutLabels(
+  result: EstimateSuggestionResult,
+): EstimateSuggestionResult {
+  return {
+    ...result,
+    similar: result.similar.map((task) => ({ ...task, sharedLabels: [] })),
+  } as EstimateSuggestionResult;
+}
+
 const estimateRoute = createRoute({
   method: "post",
   operationId: "aiExplainEstimate",
@@ -311,7 +321,15 @@ export function briefForAi(brief: MyBrief, scope: AiScope) {
     ...brief,
     dueToday: filter(brief.dueToday, (task) => task.projectId),
     overdue: filter(brief.overdue, (task) => task.projectId),
-    mentions: filter(brief.mentions, (mention) => mention.projectId),
+    mentions: filter(
+      {
+        ...brief.mentions,
+        items: brief.mentions.items.filter(
+          (mention) => mention.kind !== "page" || scope.can.readPages,
+        ),
+      },
+      (mention) => mention.projectId,
+    ),
     blocked: filter(brief.blocked, (entry) => entry.task.projectId),
     following: filter(brief.following, (entry) => entry.task.projectId),
   };
@@ -554,12 +572,19 @@ const insightAi = apiRouter<BaseVariables & { workspaceId: string }>()
         instructions: ESTIMATE_INSTRUCTIONS,
         locale,
       }),
-      messages: [{ role: "user", content: estimatePrompt(result) }],
+      messages: [
+        {
+          role: "user",
+          content: estimatePrompt(
+            scope.can.readLabels ? result : withoutLabels(result),
+          ),
+        },
+      ],
       maxTokens: 1000,
       effort: "low",
     });
     return respond(c, stream, {
-      suggestion: result,
+      suggestion: scope.can.readLabels ? result : withoutLabels(result),
       citations: citationsOf(workspaceId, result.similar),
     });
   })
@@ -575,6 +600,13 @@ const insightAi = apiRouter<BaseVariables & { workspaceId: string }>()
     if (!cycle) throw new HTTPException(404, { message: "Cycle not found" });
     const scope = await resolveAiScope(c);
     assertProjectInScope(scope, cycle.projectId);
+    // The project's role caps these too; the guard only knew the workspace.
+    if (
+      !scope.cycleProjectIds.has(cycle.projectId) ||
+      !scope.analyticsProjectIds.has(cycle.projectId)
+    ) {
+      throw new HTTPException(403, { message: "Insufficient permissions" });
+    }
     await assertProjectFeatureEnabled(cycle.projectId, "cycles");
     const facts = await computeRetroFacts({
       cycleId: body.cycleId,

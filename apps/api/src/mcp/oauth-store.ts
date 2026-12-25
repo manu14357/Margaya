@@ -16,13 +16,15 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 async function sweepExpired(dbOrTx: typeof db | Transaction) {
   // Never issue an unbounded delete or evict a live consent request. Fixed
   // rate-counter rows are reused rather than accumulated per time window.
+  // ARRAY(...) picks the batch once; as a plain IN (...) the planner may run the
+  // subquery again for each row and delete far more than one batch.
   await dbOrTx.execute(sql`
-    DELETE FROM ${mcpOauthStateTable} WHERE id IN (
+    DELETE FROM ${mcpOauthStateTable} WHERE id = ANY(ARRAY(
       SELECT id FROM ${mcpOauthStateTable}
       WHERE kind <> 'rate' AND expires_at <= now()
       ORDER BY expires_at LIMIT ${EXPIRED_STATE_BATCH}
       FOR UPDATE SKIP LOCKED
-    )
+    ))
   `);
 }
 
