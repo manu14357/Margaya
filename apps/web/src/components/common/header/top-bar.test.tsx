@@ -35,6 +35,9 @@ vi.mock("@/components/ai/ask/ask-button", () => ({
 vi.mock("@/components/notification/notification-dropdown", () => ({
   default: () => <button type="button">notifications</button>,
 }));
+vi.mock("@/components/notification/inbox-shortcuts", () => ({
+  InboxShortcuts: () => null,
+}));
 vi.mock("@/components/common/shell-context", () => ({
   useShell: () => null,
 }));

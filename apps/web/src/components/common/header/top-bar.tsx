@@ -23,6 +23,7 @@ import {
   useDesktopTitleBar,
 } from "@/components/desktop/desktop-title-bar";
 import { FocusStatusButton } from "@/components/notification/focus-mode";
+import { InboxShortcuts } from "@/components/notification/inbox-shortcuts";
 import NotificationDropdown from "@/components/notification/notification-dropdown";
 import { HintsButton } from "@/components/tips/hints-button";
 import { useHints } from "@/components/tips/hints-store";
@@ -204,10 +205,12 @@ export function TopBar({
             {(!tight || hints.on) && <HintsButton />}
             {/* Shown only while focus mode or quiet hours pause notifications. */}
             <FocusStatusButton compact={!full} />
-            {full && (
+            {full ? (
               <div className="hidden sm:block">
                 <NotificationDropdown />
               </div>
+            ) : (
+              <InboxShortcuts />
             )}
             {/* The app's own controls (Ask, notifications) and the page's
                 actions are two groups: a divider keeps a page's bell or
