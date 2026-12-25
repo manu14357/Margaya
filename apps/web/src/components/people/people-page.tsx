@@ -133,6 +133,7 @@ function PeopleFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("people:title")}
+          pageTitle={t("people:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

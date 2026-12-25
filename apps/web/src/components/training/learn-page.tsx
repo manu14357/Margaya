@@ -51,6 +51,9 @@ function LearnLoader({ workspaceId, assignmentId }: Props) {
     (course.error.status === 404 || course.error.status === 403);
   return (
     <Layout>
+      {course.data && (
+        <PageTitle title={`${course.data.title} · ${t("training:title")}`} />
+      )}
       <Layout.TopBar
         title={t("training:title")}
         back={

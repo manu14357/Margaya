@@ -119,6 +119,7 @@ function SchedulingFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("scheduling:title")}
+          pageTitle={t("scheduling:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

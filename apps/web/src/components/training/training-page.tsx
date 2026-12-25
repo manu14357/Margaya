@@ -129,6 +129,7 @@ function TrainingFrame({
       {sections.length > 0 && (
         <ViewTabs
           label={t("training:title")}
+          pageTitle={t("training:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

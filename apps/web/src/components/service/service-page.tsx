@@ -135,6 +135,7 @@ function ServiceFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("service:title")}
+          pageTitle={t("service:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

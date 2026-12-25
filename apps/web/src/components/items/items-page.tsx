@@ -208,6 +208,7 @@ function ItemsFrame({
       {!isCheckingPermissions && visible.length > 0 && current && (
         <ViewTabs
           label={t("items:title")}
+          pageTitle={t("items:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

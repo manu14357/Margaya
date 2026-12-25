@@ -136,6 +136,7 @@ function ProductionFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("production:title")}
+          pageTitle={t("production:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

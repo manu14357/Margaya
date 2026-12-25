@@ -119,6 +119,7 @@ function PlanningFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("planning:title")}
+          pageTitle={t("planning:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

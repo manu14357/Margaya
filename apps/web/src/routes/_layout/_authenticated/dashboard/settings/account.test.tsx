@@ -21,6 +21,7 @@ vi.mock("@tanstack/react-router", () => ({
     useRouteContext: () => ({ sessionError: m.sessionError }),
   }),
   Outlet: () => <p>account page</p>,
+  redirect: (to: object) => to,
   useRouter: () => ({ invalidate: m.invalidate }),
 }));
 vi.mock("@/components/providers/auth-provider/hooks/use-auth", () => ({
@@ -43,6 +44,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("account settings", () => {
+  it("opens the profile at the group's own address, and only there", () => {
+    const open = (pathname: string) =>
+      (Route.options.beforeLoad as (context: object) => void)({
+        location: { pathname },
+      });
+    expect(() => open("/dashboard/settings/account")).toThrow(
+      expect.objectContaining({
+        to: "/dashboard/settings/account/information",
+      }),
+    );
+    expect(() => open("/dashboard/settings/account/security")).not.toThrow();
+  });
+
   it("offers a retry instead of an empty profile when the server doesn't answer", () => {
     m.sessionError = true;
     render(<AccountSettings />);

@@ -218,6 +218,7 @@ function ConfiguratorFrame({
       {!isCheckingPermissions && current && (
         <ViewTabs
           label={t("configurator:title")}
+          pageTitle={t("configurator:title")}
           value={current}
           tabs={visible.map((key) => ({
             value: key,

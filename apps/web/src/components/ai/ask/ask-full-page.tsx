@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
+import PageTitle from "@/components/page-title";
 import { useAiAvailability } from "@/hooks/queries/ai/use-ai";
 import { isSharedDeviceMode } from "@/lib/shared-device";
 import { useAskPanel } from "./ask-store";
@@ -30,6 +31,7 @@ export function AskFullPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
+      <PageTitle title={t("ai:ask.title")} />
       {available ? (
         <h1 className="sr-only">{t("ai:ask.title")}</h1>
       ) : (
