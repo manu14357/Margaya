@@ -1,6 +1,14 @@
 import type { Settings } from "./ipc";
 
-type Platform = Settings["platform"];
+export type Platform = Settings["platform"];
+
+/** The system this window runs on, before the core has said it. */
+export function currentPlatform(): Platform {
+  const agent = navigator.userAgent;
+  if (agent.includes("Windows")) return "windows";
+  if (agent.includes("Mac")) return "macos";
+  return agent.includes("Linux") ? "linux" : "other";
+}
 
 /** What a key press means to the shortcut recorder. */
 export type RecordedKey =
@@ -68,7 +76,8 @@ const KEY_NAMES: Record<string, string> = {
   arrowleft: "←",
   arrowright: "→",
   backquote: "`",
-  minus: "-",
+  minus: "−",
+  plus: "+",
   equal: "=",
   comma: ",",
   period: ".",
@@ -99,7 +108,8 @@ export function formatAccelerator(
   accelerator: string,
   platform: Platform,
 ): string {
-  const tokens = accelerator.split("+").filter(Boolean);
+  // "Control+" is the modifier alone.
+  const tokens = accelerator.split("+");
   const key = keyName(tokens.at(-1) ?? "");
   const modifiers = tokens.slice(0, -1).map((token) => token.toLowerCase());
   if (platform === "macos") {
@@ -125,5 +135,5 @@ export function formatAccelerator(
         return m;
     }
   });
-  return [...names, key].join("+");
+  return [...names, key].filter(Boolean).join("+");
 }

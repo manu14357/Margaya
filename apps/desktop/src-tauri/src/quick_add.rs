@@ -586,6 +586,37 @@ pub fn temp_image(path: PathBuf, name: String, size: u64, preview: Option<String
 // --- Last used target -----------------------------------------------------
 
 /// The server, workspace and project quick add used last, in
+/// The project a page of the web app belongs to: (workspace, project), from
+/// "/dashboard/workspace/<id>/project/<id>/…".
+pub fn project_in_path(path: &str) -> Option<(String, String)> {
+    let workspace = crate::launch::workspace_in_path(path)?;
+    let mut parts = path.split('/').skip_while(|part| *part != "project").skip(1);
+    let project = parts.next().filter(|id| {
+        !id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    })?;
+    Some((workspace, project.to_string()))
+}
+
+/// The project on screen in the server window used last, if it is open.
+fn project_on_screen(app: &AppHandle) -> Option<QuickAddPrefs> {
+    let state = app.state::<AppState>();
+    let label = lock(&state.last_focused).clone()?;
+    let window = app.get_webview_window(&label)?;
+    if !window.is_visible().unwrap_or(false) || window.is_minimized().unwrap_or(true) {
+        return None;
+    }
+    let server = state
+        .server(crate::servers::id_from_window_label(&label)?)
+        .ok()?;
+    let path = crate::restore::page_path(&server, &window.url().ok()?)?;
+    let (workspace_id, project_id) = project_in_path(&path)?;
+    Some(QuickAddPrefs {
+        server_id: Some(server.id),
+        workspace_id: Some(workspace_id),
+        project_id: Some(project_id),
+    })
+}
+
 /// `quick-add.json` next to `servers.json`. Ids only, never secrets.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -634,12 +665,37 @@ pub fn quick_add_remove_attachment(id: String) {
     }
 }
 
+/// The project a new task most likely goes to: the one on screen, else the
+/// one the last task went to. Async: it reads a window's address.
 #[tauri::command]
-pub fn quick_add_prefs(app: AppHandle) -> QuickAddPrefs {
+pub async fn quick_add_prefs(app: AppHandle) -> QuickAddPrefs {
+    if let Some(on_screen) = project_on_screen(&app) {
+        return on_screen;
+    }
     prefs_path(&app)
         .and_then(|path| fs::read_to_string(path).ok())
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
+}
+
+/// The quick-add window's height for what it shows (logical px), so the
+/// button under a long draft is never cut off.
+pub fn fitted_height(wanted: f64, screen: Option<f64>) -> f64 {
+    let room = screen.map_or(760.0, |height| (height - 80.0).max(260.0));
+    if wanted.is_finite() { wanted.clamp(200.0, room.min(760.0)) } else { 300.0 }
+}
+
+#[tauri::command]
+pub fn fit_quick_add(window: tauri::WebviewWindow, height: f64) {
+    let screen = window
+        .current_monitor()
+        .ok()
+        .flatten()
+        .map(|monitor| f64::from(monitor.work_area().size.height) / monitor.scale_factor());
+    let _ = window.set_size(tauri::LogicalSize::new(
+        crate::windows::QUICK_ADD_WIDTH,
+        fitted_height(height, screen),
+    ));
 }
 
 #[tauri::command]
@@ -740,6 +796,25 @@ mod tests {
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|arg| arg.to_string()).collect()
+    }
+
+    #[test]
+    fn finds_the_project_on_screen() {
+        assert_eq!(
+            project_in_path("/dashboard/workspace/w1/project/p-1/board"),
+            Some(("w1".to_string(), "p-1".to_string()))
+        );
+        assert_eq!(project_in_path("/dashboard/workspace/w1/inbox"), None);
+        assert_eq!(project_in_path("/dashboard/workspace/w1/project/"), None);
+        assert_eq!(project_in_path("/dashboard/workspace/w1/project/a%2Fb/x"), None);
+    }
+
+    #[test]
+    fn fits_the_window_to_its_form() {
+        assert_eq!(fitted_height(320.0, Some(1040.0)), 320.0);
+        assert_eq!(fitted_height(20.0, Some(1040.0)), 200.0);
+        assert_eq!(fitted_height(5000.0, Some(600.0)), 520.0);
+        assert_eq!(fitted_height(f64::NAN, None), 300.0);
     }
 
     #[test]

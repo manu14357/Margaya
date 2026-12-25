@@ -74,6 +74,52 @@ pub async fn list_servers(state: State<'_, AppState>) -> AppResult<Vec<ServerVie
         .collect())
 }
 
+/// Whether a server in the list answers now, and with which version.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerStatus {
+    /// False when nothing that looks like this server answered.
+    online: bool,
+    server_version: Option<String>,
+    /// Why it can't be used: unreachable, or up but too old, too new or with
+    /// desktop sign-in off.
+    error_kind: Option<ErrorKind>,
+}
+
+/// Longer than this counts as unreachable.
+const STATUS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(8);
+
+#[tauri::command]
+pub async fn server_status(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<ServerStatus> {
+    let server = state.server(&id)?;
+    let version = app.package_info().version.to_string();
+    let found = tokio::time::timeout(
+        STATUS_TIMEOUT,
+        discovery::discover(&state.http, &server.web_url, &version),
+    )
+    .await
+    .unwrap_or_else(|_| Err(AppError::new(ErrorKind::Unreachable, "timed out")));
+    Ok(match found {
+        Ok(found) => ServerStatus {
+            online: true,
+            server_version: Some(found.server_version),
+            error_kind: None,
+        },
+        Err(error) => ServerStatus {
+            online: matches!(
+                error.kind,
+                ErrorKind::ServerTooOld | ErrorKind::DesktopTooOld | ErrorKind::Disabled
+            ),
+            server_version: None,
+            error_kind: Some(error.kind),
+        },
+    })
+}
+
 #[tauri::command]
 pub async fn discover_server(
     app: AppHandle,
@@ -150,6 +196,13 @@ pub async fn open_server(app: AppHandle, state: State<'_, AppState>, id: String)
     Ok(())
 }
 
+/// The way to the server list from search, Today, quick add and the timer
+/// while no server is signed in.
+#[tauri::command]
+pub fn open_server_list(app: AppHandle) {
+    windows::show_launcher(&app);
+}
+
 #[tauri::command]
 pub async fn start_sign_in(app: AppHandle, id: String, show_code: bool) -> AppResult<()> {
     signin::start(&app, &id, show_code)
@@ -176,6 +229,8 @@ pub async fn sign_out_server(app: &AppHandle, state: &AppState, server: &Server)
     // list go with the session (sign-out and removal).
     crate::offline_cache::forget(app, &server.id);
     crate::search_window::forget_server(&server.id);
+    crate::work_items::forget_server(&server.id);
+    crate::restore::forget_server(app, &server.id);
     menus::forget_server(app, &server.id);
     if let Some(token) = tokens::get(&server.id) {
         // Revoke on the server too; a server that can't be reached still
@@ -233,6 +288,8 @@ pub struct Settings {
     /// The login item starts the app in the tray, without windows.
     start_minimized: bool,
     update_channel: crate::prefs::UpdateChannel,
+    /// Windows come back at the page they showed (restore.rs).
+    restore_windows: bool,
 }
 
 #[tauri::command]
@@ -254,6 +311,7 @@ pub fn get_settings(app: AppHandle) -> Settings {
         self_update: updates::self_update_supported(),
         start_minimized: prefs.start_minimized,
         update_channel: prefs.update_channel,
+        restore_windows: prefs.restore_windows,
     }
 }
 

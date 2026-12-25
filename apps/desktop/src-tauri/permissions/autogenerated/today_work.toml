@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-today-work"
+description = "Enables the today_work command without any pre-configured scope."
+commands.allow = ["today_work"]
+
+[[permission]]
+identifier = "deny-today-work"
+description = "Denies the today_work command without any pre-configured scope."
+commands.deny = ["today_work"]

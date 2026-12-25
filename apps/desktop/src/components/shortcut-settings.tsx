@@ -15,6 +15,7 @@ const LABEL_KEYS: Record<ShortcutAction, string> = {
   screenshot: "settings.shortcutScreenshot",
   today: "settings.shortcutToday",
   files: "settings.shortcutFiles",
+  timer: "settings.shortcutTimer",
 };
 
 type RowError = { action: ShortcutAction; error: unknown };

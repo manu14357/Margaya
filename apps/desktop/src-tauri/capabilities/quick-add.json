@@ -6,6 +6,7 @@
 	"permissions": [
 		"core:event:default",
 		"allow-list-servers",
+		"allow-open-server-list",
 		"allow-quick-add-targets",
 		"allow-quick-add-create",
 		"allow-quick-add-open",
@@ -13,6 +14,7 @@
 		"allow-quick-add-draft",
 		"allow-quick-add-remove-attachment",
 		"allow-quick-add-members",
-		"allow-quick-add-prefs"
+		"allow-quick-add-prefs",
+		"allow-fit-quick-add"
 	]
 }

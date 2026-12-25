@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { ItemIcon } from "./components/item-icon";
+import { SignedOut } from "./components/signed-out";
 import { type Translate, useT } from "./lib/i18n";
 import { api, type ServerView } from "./lib/ipc";
 import {
@@ -42,9 +43,45 @@ export function kindLabel(t: Translate, kind: string): string {
       return t("search.kinds.activity");
     case "workspace":
       return t("search.kinds.workspace");
+    case "whiteboard":
+      return t("search.kinds.whiteboard");
+    // Manufacturing records, by module (search_window.rs record_kind).
+    case "production":
+      return t("search.kinds.production");
+    case "items":
+      return t("search.kinds.items");
+    case "purchasing":
+      return t("search.kinds.purchasing");
+    case "sales":
+      return t("search.kinds.sales");
+    case "stock":
+      return t("search.kinds.stock");
+    case "quality":
+      return t("search.kinds.quality");
+    case "maintenance":
+      return t("search.kinds.maintenance");
+    case "service":
+      return t("search.kinds.service");
+    case "people":
+      return t("search.kinds.people");
+    case "record":
+      return t("search.kinds.record");
     default:
       return t("search.kinds.other");
   }
+}
+
+/** `text` with the first part that matches the query marked. */
+function Marked({ text, query }: { text: string; query: string }) {
+  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark>{text.slice(at, at + query.length)}</mark>
+      {text.slice(at + query.length)}
+    </>
+  );
 }
 
 type Entry = { serverId: string; item: SearchItem; optionId: string };
@@ -187,19 +224,36 @@ export function Search() {
   }, []);
 
   const signedOut = servers !== null && servers.length === 0;
+  // The workspace says something only when there is more than one group, or
+  // more than one server it could be on.
+  const groupName = (group: { workspaceName: string; serverLabel: string }) =>
+    multipleServers && group.workspaceName !== group.serverLabel
+      ? t("search.group", {
+          workspace: group.workspaceName,
+          server: group.serverLabel,
+        })
+      : group.workspaceName;
+  const nothing =
+    !signedOut &&
+    !error &&
+    !showingRecent &&
+    !searching &&
+    entries.length === 0;
+  const waiting =
+    !signedOut &&
+    !error &&
+    entries.length === 0 &&
+    (showingRecent ? recent === null : searching);
 
   let status: string | null = null;
-  if (signedOut) status = t("search.noServers");
+  if (signedOut) status = null;
   else if (error === "failed") status = t("search.failed");
-  else if (showingRecent && recent === null) status = t("search.loading");
-  else if (!showingRecent && searching && results === null)
-    status = t("search.searching");
+  else if (waiting)
+    status = showingRecent ? t("search.loading") : t("search.searching");
   else if (entries.length === 0)
     status = showingRecent
       ? t("search.noRecent")
-      : searching
-        ? t("search.searching")
-        : t("search.noResults", { query: query.trim() });
+      : t("search.noResults", { query: query.trim() });
 
   return (
     <main className="search">
@@ -254,24 +308,14 @@ export function Search() {
             <div
               key={`${group.serverId}/${group.workspaceId}`}
               role="group"
-              aria-label={
-                multipleServers
-                  ? t("search.group", {
-                      workspace: group.workspaceName,
-                      server: group.serverLabel,
-                    })
-                  : group.workspaceName
-              }
+              aria-label={groupName(group)}
               className="search-group"
             >
-              <p className="search-group-title" aria-hidden="true">
-                {multipleServers
-                  ? t("search.group", {
-                      workspace: group.workspaceName,
-                      server: group.serverLabel,
-                    })
-                  : group.workspaceName}
-              </p>
+              {multipleServers || (outcome?.groups.length ?? 0) > 1 ? (
+                <p className="search-group-title" aria-hidden="true">
+                  {groupName(group)}
+                </p>
+              ) : null}
               {group.sections.map((section) => (
                 // biome-ignore lint/a11y/useSemanticElements: an ARIA group inside a listbox; a fieldset is for form controls.
                 <div
@@ -315,9 +359,11 @@ export function Search() {
                         <span className="search-item-text">
                           <span className="search-item-title">
                             {item.key ? (
-                              <span className="search-key">{item.key}</span>
+                              <span className="search-key">
+                                <Marked text={item.key} query={query.trim()} />
+                              </span>
                             ) : null}
-                            {item.title}
+                            <Marked text={item.title} query={query.trim()} />
                           </span>
                           {item.context ? (
                             <span className="search-item-context">
@@ -325,6 +371,11 @@ export function Search() {
                             </span>
                           ) : null}
                         </span>
+                        {selected ? (
+                          <span className="search-enter" aria-hidden="true">
+                            ↵
+                          </span>
+                        ) : null}
                       </div>
                     );
                   })}
@@ -333,10 +384,26 @@ export function Search() {
             </div>
           ))}
         </div>
+        {signedOut ? <SignedOut text={t("search.noServers")} /> : null}
         {status ? (
-          <p className="search-status" role="status">
-            {status}
-          </p>
+          <div
+            className={waiting ? "search-status skeletons" : "search-status"}
+            role="status"
+          >
+            {waiting ? (
+              <>
+                <span className="sr-only">{status}</span>
+                {[0, 1, 2, 3].map((row) => (
+                  <span key={row} className="skeleton" />
+                ))}
+              </>
+            ) : (
+              <p>{status}</p>
+            )}
+            {nothing ? (
+              <p className="settings-hint">{t("search.noResultsHint")}</p>
+            ) : null}
+          </div>
         ) : null}
         {error === "openFailed" ? (
           <p className="message error search-message" role="alert">

@@ -6,6 +6,7 @@
 	"permissions": [
 		"core:default",
 		"allow-list-servers",
+		"allow-server-status",
 		"allow-discover-server",
 		"allow-add-server",
 		"allow-rename-server",
@@ -23,6 +24,8 @@
 		"allow-check-for-update",
 		"allow-install-update",
 		"allow-set-start-minimized",
+		"allow-set-restore-windows",
+		"allow-run-action",
 		"allow-get-shortcuts",
 		"allow-set-shortcut",
 		"allow-reset-shortcut",
@@ -37,7 +40,6 @@
 		"allow-get-spellcheck",
 		"allow-set-spellcheck",
 		"allow-get-notification-pause",
-		"allow-set-notification-pause",
-		"allow-show-files"
+		"allow-set-notification-pause"
 	]
 }

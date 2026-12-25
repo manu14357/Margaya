@@ -343,7 +343,7 @@ fn create(app: &AppHandle) -> AppResult<()> {
     // Size and place come back through the window-state plugin (lib.rs).
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html#today".into()))
         .title(i18n::t("today.title"))
-        .inner_size(360.0, 480.0)
+        .inner_size(380.0, 560.0)
         .min_inner_size(300.0, 320.0)
         .resizable(true)
         .minimizable(false)

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-timers"
+description = "Enables the timers command without any pre-configured scope."
+commands.allow = ["timers"]
+
+[[permission]]
+identifier = "deny-timers"
+description = "Denies the timers command without any pre-configured scope."
+commands.deny = ["timers"]

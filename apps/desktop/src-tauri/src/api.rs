@@ -67,7 +67,7 @@ pub async fn post(
 }
 
 /// Percent-encodes one path segment (ids come from the server, but stay safe).
-fn segment(value: &str) -> String {
+pub fn segment(value: &str) -> String {
     url::form_urlencoded::byte_serialize(value.as_bytes())
         .collect::<String>()
         .replace('+', "%20")

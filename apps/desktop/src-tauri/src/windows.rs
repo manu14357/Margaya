@@ -18,6 +18,7 @@ use crate::{bridge, i18n, offline, opener, urls};
 
 pub const LAUNCHER: &str = "main";
 pub const QUICK_ADD: &str = "quick-add";
+pub const QUICK_ADD_WIDTH: f64 = 520.0;
 
 /// A window that waits for its page shows anyway after this long.
 const REVEAL_TIMEOUT: Duration = Duration::from_secs(5);
@@ -288,7 +289,8 @@ pub fn show_quick_add(app: &AppHandle, server_id: Option<&str>) -> AppResult<()>
         WebviewUrl::App(format!("index.html#{hash}").into()),
     )
     .title(i18n::t("quickAdd.title"))
-    .inner_size(520.0, 300.0)
+    // The page fits the height to its form (quick_add::fit_quick_add).
+    .inner_size(QUICK_ADD_WIDTH, 300.0)
     .resizable(false)
     .minimizable(false)
     .maximizable(false)
@@ -336,9 +338,11 @@ pub fn open_server_window(app: &AppHandle, server: &Server, target: Target) -> A
         .url()
         .filter(|url| server.owns(url))
         .cloned()
+        .or_else(|| crate::restore::last_page(app, server))
         .or_else(|| start_url(server))
         .unwrap_or(web);
     build_server_window(app, server, &label, url)?;
+    crate::restore::open_extra_windows(app, server);
     Ok(())
 }
 

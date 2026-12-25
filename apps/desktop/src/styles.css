@@ -3,6 +3,7 @@
   color-scheme: light dark;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius: 0.625rem;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --background: #fafaf7;
   --foreground: #1c1f1d;
   --card: #ffffff;
@@ -55,6 +56,11 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
 }
 
 h1,
@@ -85,10 +91,170 @@ h2 {
 .launcher {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 720px;
+  max-width: 752px;
   margin: 0 auto;
-  padding: 24px 16px 32px;
+  padding: 0 16px 32px;
+}
+
+/* The brand, the app's own windows, then the tabs. */
+.launcher-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 20px 0 16px;
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.quick-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 120ms var(--ease),
+    background-color 120ms var(--ease);
+}
+
+.quick-action:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.quick-action svg {
+  flex: none;
+}
+
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  position: relative;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 120ms var(--ease);
+}
+
+.tab:hover,
+.tab[aria-selected="true"] {
+  color: var(--foreground);
+}
+
+.tab::after {
+  position: absolute;
+  right: 12px;
+  bottom: -1px;
+  left: 12px;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 2px 2px 0 0;
+  content: "";
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+
+.tab[aria-selected="true"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+  animation: rise-in 180ms var(--ease);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px 20px;
+  text-align: center;
+}
+
+.welcome h2 {
+  margin-top: 8px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.welcome p {
+  max-width: 400px;
+}
+
+/* The quiet way to one more server, below the list. */
+.add-server {
+  min-height: 44px;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.add-server:hover {
+  color: var(--foreground);
+  border-color: var(--primary);
 }
 
 .brand {
@@ -107,11 +273,10 @@ h2 {
 
 .section-title {
   margin-bottom: 8px;
+  padding-left: 2px;
   color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .card {
@@ -177,6 +342,10 @@ select {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 36px;
   padding: 0 14px;
   color: var(--foreground);
@@ -185,7 +354,34 @@ select {
   border-radius: calc(var(--radius) - 2px);
   font: inherit;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 120ms var(--ease),
+    filter 120ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button svg {
+  flex: none;
+}
+
+.button.icon {
+  width: 36px;
+  padding: 0;
+}
+
+.button-keys {
+  padding: 0 4px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+  line-height: 18px;
 }
 
 .button:hover:not(:disabled) {
@@ -272,40 +468,103 @@ select {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 14px 12px 14px 16px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  transition: border-color 150ms var(--ease);
+}
+
+.server:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
 }
 
 .server-main {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .server-avatar {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   color: var(--accent-foreground);
   background: var(--accent);
-  border-radius: 8px;
+  border-radius: 10px;
+  font-size: 16px;
   font-weight: 600;
+}
+
+/* Whether the server answers, on the corner of its letter. The text beside
+   it says the same. */
+.status-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 12px;
+  height: 12px;
+  background: var(--muted-foreground);
+  border: 2px solid var(--card);
+  border-radius: 999px;
+  transition: background-color 200ms var(--ease);
+}
+
+.status-dot.is-online {
+  background: var(--ring);
+}
+
+.status-dot.is-offline {
+  background: var(--destructive);
+}
+
+.status-dot.is-warning {
+  background: var(--warning);
+}
+
+.status-dot.is-checking {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.tone-offline {
+  color: var(--destructive-foreground);
+}
+
+.tone-warning {
+  color: var(--warning-foreground);
 }
 
 .server-text {
   display: flex;
-  flex: 1;
+  flex: 1 1 200px;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
+.server-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .server-name {
+  overflow: hidden;
+  font-size: 15px;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .server-url {
@@ -319,17 +578,26 @@ select {
 .server-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.server-meta > span + span::before {
+  margin: 0 6px;
+  color: var(--muted-foreground);
+  content: "·";
 }
 
 .server-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .pill {
+  flex: none;
   padding: 1px 8px;
   color: var(--muted-foreground);
   background: var(--muted);
@@ -356,6 +624,82 @@ select {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  animation: rise-in 150ms var(--ease);
+}
+
+.files-menu {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  animation: pop-in 120ms var(--ease);
+}
+
+.files-menu-item {
+  min-height: 30px;
+  padding: 0 10px;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.files-menu-item:hover:not(:disabled),
+.files-menu-item:focus-visible {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  outline: none;
+}
+
+.files-menu-item:disabled {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+
+/* Rows of nothing yet, while an answer is on its way. */
+.skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton {
+  height: 40px;
+  background: var(--muted);
+  border-radius: calc(var(--radius) - 2px);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.skeleton:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+
+.skeleton:nth-of-type(4) {
+  animation-delay: 240ms;
+}
+
+.signed-out {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  color: var(--muted-foreground);
+  text-align: center;
 }
 
 /* Settings: rows like the web app's settings pages. */
@@ -405,8 +749,17 @@ select {
   color: var(--success-foreground);
 }
 
-.settings-error {
-  margin-top: 8px;
+.settings {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings > .section-title:not(:first-child) {
+  margin-top: 24px;
+}
+
+.settings > .message {
+  margin-bottom: 12px;
 }
 
 /* A checkbox drawn as a switch (role="switch"). */
@@ -459,6 +812,11 @@ select {
 
 .quick-add {
   padding: 16px;
+}
+
+.quick-add .field:first-child input {
+  height: 42px;
+  font-size: 16px;
 }
 
 /* Quick add: chips for what the title says, attachments and notices. */
@@ -743,8 +1101,27 @@ select {
   color: var(--warning-foreground);
 }
 
-.shortcut-settings {
-  margin-top: 16px;
+/* The keys of a window, to look up: a label and its keys on each line. */
+.sheet {
+  margin: 0;
+}
+
+.sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 6px 16px;
+}
+
+.sheet-row + .sheet-row {
+  border-top: 1px solid var(--border);
+}
+
+.sheet-row dd {
+  flex: none;
+  margin: 0;
 }
 
 .shortcut-intro {
@@ -757,7 +1134,8 @@ select {
   font-family: inherit;
   font-size: 12px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-bottom-width: 2px;
+  border-radius: 5px;
   background: var(--background);
 }
 
@@ -811,8 +1189,30 @@ select {
   }
 }
 
+/* A narrow window: the names keep the room, the buttons stay beside them. */
+@media (max-width: 600px) {
+  .launcher-top {
+    padding-top: 16px;
+  }
+
+  .quick-actions {
+    margin-left: -10px;
+  }
+
+  .server-text {
+    flex-basis: 150px;
+  }
+
+  .button-keys {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
     transition: none !important;
   }
 }

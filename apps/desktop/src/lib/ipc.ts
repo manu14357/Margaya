@@ -16,6 +16,14 @@ export type ServerView = {
   lastUsedAt: number | null;
 };
 
+/** Whether a server answers now (commands.rs). */
+export type ServerStatus = {
+  online: boolean;
+  serverVersion: string | null;
+  /** Unreachable, or up but not usable (too old, desktop sign-in off). */
+  errorKind: ErrorKind | null;
+};
+
 export type Discovery = {
   webUrl: string;
   apiUrl: string;
@@ -36,6 +44,8 @@ export type Settings = {
   /** The login item starts in the tray. Missing in older builds. */
   startMinimized?: boolean;
   updateChannel?: UpdateChannel;
+  /** Windows come back at the page they showed. */
+  restoreWindows?: boolean;
 };
 
 export type UpdateChannel = "stable" | "beta";
@@ -46,7 +56,8 @@ export type ShortcutAction =
   | "search"
   | "screenshot"
   | "today"
-  | "files";
+  | "files"
+  | "timer";
 
 export type ShortcutView = {
   action: ShortcutAction;
@@ -212,6 +223,9 @@ export function isCommandError(value: unknown): value is CommandError {
 
 export const api = {
   listServers: () => invoke<ServerView[]>("list_servers"),
+  serverStatus: (id: string) => invoke<ServerStatus>("server_status", { id }),
+  /** Opens one of the app's own windows, like its shortcut does. */
+  runAction: (action: ShortcutAction) => invoke<void>("run_action", { action }),
   discoverServer: (input: string) =>
     invoke<Discovery>("discover_server", { input }),
   addServer: (discovery: Discovery, label: string) =>
@@ -219,6 +233,7 @@ export const api = {
   renameServer: (id: string, label: string) =>
     invoke<void>("rename_server", { id, label }),
   removeServer: (id: string) => invoke<void>("remove_server", { id }),
+  openServerList: () => invoke<void>("open_server_list"),
   openServer: (id: string) => invoke<void>("open_server", { id }),
   startSignIn: (id: string, showCode: boolean) =>
     invoke<void>("start_sign_in", { id, showCode }),
@@ -236,6 +251,8 @@ export const api = {
   installUpdate: () => invoke<void>("install_update"),
   setStartMinimized: (enabled: boolean) =>
     invoke<void>("set_start_minimized", { enabled }),
+  setRestoreWindows: (enabled: boolean) =>
+    invoke<void>("set_restore_windows", { enabled }),
   setUpdateChannel: (channel: UpdateChannel) =>
     invoke<void>("set_update_channel", { channel }),
   getShortcuts: () => invoke<ShortcutView[]>("get_shortcuts"),
@@ -274,11 +291,11 @@ export const api = {
   quickAddMembers: (serverId: string, workspaceId: string) =>
     invoke<QuickAddMember[]>("quick_add_members", { serverId, workspaceId }),
   quickAddPrefs: () => invoke<QuickAddPrefs>("quick_add_prefs"),
+  /** Asks for a window as high as its form (logical px). */
+  fitQuickAdd: (height: number) => invoke<void>("fit_quick_add", { height }),
   quickAddOpen: (serverId: string, url: string) =>
     invoke<void>("quick_add_open", { serverId, url }),
   closeQuickAdd: () => invoke<void>("close_quick_add"),
-  // The launcher's "Files" button.
-  showFiles: () => invoke<void>("show_files"),
   // Only from the offline page inside a server window (capabilities/offline.json).
   offlineState: () => invoke<OfflineState>("offline_state"),
   offlineRetry: (manual: boolean) =>

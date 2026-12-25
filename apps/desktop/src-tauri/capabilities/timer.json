@@ -1,0 +1,16 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "timer",
+	"description": "The bundled timer window (index.html#timer): only its own commands, the server list, events, and dragging itself.",
+	"windows": ["timer"],
+	"permissions": [
+		"core:event:default",
+		"core:window:allow-start-dragging",
+		"allow-list-servers",
+		"allow-open-server-list",
+		"allow-timers",
+		"allow-timer-stop",
+		"allow-timer-open",
+		"allow-close-timer"
+	]
+}

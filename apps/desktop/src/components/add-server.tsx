@@ -1,16 +1,19 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { CERTIFICATE_HELP_URL, errorMessage, isTlsError } from "../lib/errors";
 import { useT } from "../lib/i18n";
-import { api, type Discovery } from "../lib/ipc";
+import { api, type Discovery, type ServerView } from "../lib/ipc";
 
 type Props = {
   /** Prefills and checks this address, for a deep link the user confirmed. */
   initialUrl?: string | null;
-  onAdded: () => void;
+  /** No server yet: the form shows right away, as the way in. */
+  first?: boolean;
+  onAdded: (server: ServerView | undefined) => void;
 };
 
-export function AddServer({ initialUrl, onAdded }: Props) {
+export function AddServer({ initialUrl, first = true, onAdded }: Props) {
   const t = useT();
+  const [open, setOpen] = useState(first || Boolean(initialUrl));
   const [input, setInput] = useState(initialUrl ?? "");
   const [label, setLabel] = useState("");
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
@@ -51,11 +54,15 @@ export function AddServer({ initialUrl, onAdded }: Props) {
     setBusy(true);
     setError(null);
     try {
-      await api.addServer(discovery, label.trim() || discovery.suggestedLabel);
+      const server = await api.addServer(
+        discovery,
+        label.trim() || discovery.suggestedLabel,
+      );
       setInput("");
       setLabel("");
       setDiscovery(null);
-      onAdded();
+      setOpen(false);
+      onAdded(server);
     } catch (caught) {
       setError(caught);
     } finally {
@@ -63,13 +70,30 @@ export function AddServer({ initialUrl, onAdded }: Props) {
     }
   };
 
+  if (!open && !first) {
+    return (
+      <button
+        type="button"
+        className="add-server"
+        onClick={() => setOpen(true)}
+      >
+        <span aria-hidden="true">+</span> {t("add.heading")}
+      </button>
+    );
+  }
+
   return (
     <section className="card" aria-labelledby="add-server-heading">
-      <h2 id="add-server-heading">{t("add.heading")}</h2>
+      <h2 id="add-server-heading" className={first ? "sr-only" : undefined}>
+        {t("add.heading")}
+      </h2>
       <form className="row" onSubmit={onConnect}>
         <label className="field grow">
           <span>{t("add.urlLabel")}</span>
           <input
+            // Opened by the person (the button, or the first start).
+            // biome-ignore lint/a11y/noAutofocus: the one field of this form.
+            autoFocus
             type="text"
             inputMode="url"
             autoComplete="url"
@@ -84,12 +108,28 @@ export function AddServer({ initialUrl, onAdded }: Props) {
         </label>
         <button
           type="submit"
-          className="button"
+          className={discovery ? "button" : "button primary"}
           disabled={busy || !input.trim()}
         >
           {busy && !discovery ? t("add.connecting") : t("add.connect")}
         </button>
+        {first ? null : (
+          <button
+            type="button"
+            className="button ghost"
+            onClick={() => {
+              setOpen(false);
+              setDiscovery(null);
+              setError(null);
+            }}
+          >
+            {t("servers.cancel")}
+          </button>
+        )}
       </form>
+      {first && !discovery && !error ? (
+        <p className="settings-hint">{t("welcome.hint")}</p>
+      ) : null}
 
       {error ? (
         <p className="message error" role="alert">
