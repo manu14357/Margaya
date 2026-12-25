@@ -332,15 +332,59 @@ function coreState(
       selfUpdate: true,
       startMinimized: true,
       updateChannel: "stable",
+      restoreWindows: true,
     },
-    // The defaults in shortcuts.rs; Today and Files have none until you set
-    // one.
+    serverStatus: { online: true, serverVersion: APP_VERSION, errorKind: null },
+    // The person's own work where the manufacturing modules are on
+    // (work_items.rs shape).
+    work: {
+      items: [
+        {
+          serverId: "studio-north",
+          serverLabel: "Studio North",
+          workspaceId: seed.workspace.id,
+          workspaceName: "Studio North",
+          id: "job-1",
+          kind: "maintenanceOrder",
+          taskId: null,
+          number: "MO-0012",
+          title: "Clean the large format printer",
+          detail: null,
+          place: "Print room",
+          dueDate: day(1),
+          late: false,
+          runningSince: null,
+          path: "/",
+        },
+      ],
+    },
+    // One running task timer (timer_window.rs shape).
+    timers: {
+      timers: [
+        {
+          serverId: "studio-north",
+          serverLabel: "Studio North",
+          workspaceId: seed.workspace.id,
+          id: "timer-1",
+          number: "WEB-12",
+          title: "Redesign the pricing page",
+          detail: null,
+          startedAt: new Date(now - (47 * 60 + 12) * 1000).toISOString(),
+          canStop: true,
+          path: "/",
+        },
+      ],
+      unavailable: [],
+    },
+    // The defaults in shortcuts.rs; Today, Files and the timer have none
+    // until you set one.
     shortcuts: [
       ["quickAdd", "CommandOrControl+Shift+Space"],
       ["search", "CommandOrControl+Shift+K"],
       ["screenshot", "CommandOrControl+Shift+Alt+S"],
       ["today", null],
       ["files", null],
+      ["timer", null],
     ].map(([action, accelerator]) => ({
       action,
       accelerator,
@@ -419,6 +463,9 @@ function installTauriStub(state) {
     search_query: state.search,
     search_recent: state.search,
     today_tasks: state.today,
+    today_work: state.work,
+    timers: state.timers,
+    server_status: state.serverStatus,
     offline_state: state.offline,
     offline_items: state.offlineItems,
   };
@@ -518,10 +565,10 @@ const shots = [
     url: launcher(),
     before: launcherSetUp(),
     ready: "Personal",
-    // Much taller than the default window, which scrolls, so the shot shows
-    // every Settings row and the keyboard shortcuts.
-    viewport: { width: 760, height: 1900 },
-    clip: { selector: "#root", pad: 0 },
+    prepare: async (page) => {
+      await page.locator(".status-dot.is-online").first().waitFor();
+    },
+    viewport: { width: 760, height: 440 },
   },
   {
     name: "desktop/settings-shortcuts",
@@ -529,6 +576,7 @@ const shots = [
     before: launcherSetUp(),
     ready: "Keyboard shortcuts",
     prepare: async (page) => {
+      await page.getByRole("tab", { name: "Keyboard shortcuts" }).click();
       // Today has no default, so recording it shows the whole flow.
       await page.getByRole("button", { name: "Change: Today" }).click();
       await page
@@ -607,14 +655,21 @@ const shots = [
       await page.getByRole("combobox").fill("pricing");
       await page.getByText("Update pricing on the portfolio site").waitFor();
     },
-    viewport: { width: 640, height: 520 },
+    viewport: { width: 680, height: 500 },
   },
   {
     name: "desktop/today",
     url: launcher("#today"),
     before: launcherSetUp(),
     ready: "Due today",
-    viewport: { width: 360, height: 480 },
+    viewport: { width: 380, height: 660 },
+  },
+  {
+    name: "desktop/timer",
+    url: launcher("#timer"),
+    before: launcherSetUp(),
+    ready: "Redesign the pricing page",
+    viewport: { width: 340, height: 116 },
   },
   {
     name: "desktop/offline",

@@ -793,22 +793,22 @@
 		},
 		"desktop/quick-add": {
 			"width": 520,
-			"height": 349,
+			"height": 355,
 			"format": "webp"
 		},
 		"desktop/quick-add-parsed": {
 			"width": 520,
-			"height": 473,
+			"height": 479,
 			"format": "webp"
 		},
 		"desktop/search": {
-			"width": 640,
-			"height": 520,
+			"width": 680,
+			"height": 500,
 			"format": "webp"
 		},
 		"desktop/server-list": {
 			"width": 760,
-			"height": 1682,
+			"height": 440,
 			"format": "webp"
 		},
 		"desktop/server-window": {
@@ -817,13 +817,18 @@
 			"format": "webp"
 		},
 		"desktop/settings-shortcuts": {
-			"width": 712,
-			"height": 432,
+			"width": 744,
+			"height": 513,
+			"format": "webp"
+		},
+		"desktop/timer": {
+			"width": 340,
+			"height": 116,
 			"format": "webp"
 		},
 		"desktop/today": {
-			"width": 360,
-			"height": 480,
+			"width": 380,
+			"height": 660,
 			"format": "webp"
 		},
 		"drafts/drafts-list": {
