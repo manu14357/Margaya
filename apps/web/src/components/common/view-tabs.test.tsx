@@ -129,6 +129,10 @@ describe("ViewTabs", () => {
       <ViewTabs tabs={tabs} value="board" label="Views" pageTitle="Work" />,
     );
     expect(document.title).toBe("Board · Work · Margaya");
+    rerender(
+      <ViewTabs tabs={tabs} value="board" label="Views" pageTitle="Board" />,
+    );
+    expect(document.title).toBe("Board · Margaya");
   });
 
   it("shows every tab and no More when they fit", () => {

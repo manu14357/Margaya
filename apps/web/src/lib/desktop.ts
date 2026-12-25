@@ -458,27 +458,42 @@ function isEditable(target: EventTarget | null) {
 }
 
 /**
- * Browser keys that make no sense in an app window: history navigation
- * (which can leave the app for a stale page), Save page and Print page
- * (browser dialogs), View source and caret browsing. Only the browser's
- * default is stopped; app shortcuts on the same keys still run.
+ * The system's keys for back (-1) and forward (1), or null: Alt+arrows on
+ * Windows and Linux, ⌘[ ⌘] and ⌘arrows on macOS, and the keyboard's own
+ * Back and Forward keys.
+ */
+export function historyKeyDelta(
+  event: KeyboardEvent,
+  platform: DesktopPlatform,
+): -1 | 1 | null {
+  const key = event.key.toLowerCase();
+  if (key === "browserback") return -1;
+  if (key === "browserforward") return 1;
+  const arrow = key === "arrowleft" ? -1 : key === "arrowright" ? 1 : null;
+  if (event.ctrlKey) return null;
+  if (platform !== "macos") {
+    return event.altKey && !event.metaKey ? arrow : null;
+  }
+  if (!event.metaKey || event.altKey) return null;
+  if (key === "[") return -1;
+  if (key === "]") return 1;
+  // ⌘← and ⌘→ move the caret in text; elsewhere they go back and forward.
+  return !event.shiftKey && !isEditable(event.target) ? arrow : null;
+}
+
+/**
+ * Browser keys that make no sense in an app window: the browser's own
+ * history navigation (which can leave the app for a stale page; the app has
+ * its own, see `goInHistory`), Save page and Print page (browser dialogs),
+ * View source and caret browsing. Only the browser's default is stopped; app
+ * shortcuts on the same keys still run.
  */
 export function isBrowserOnlyKey(
   event: KeyboardEvent,
   platform: DesktopPlatform,
 ): boolean {
   const key = event.key.toLowerCase();
-  if (key === "browserback" || key === "browserforward" || key === "f7")
-    return true;
-  const arrow = key === "arrowleft" || key === "arrowright";
-  // Windows and Linux: Alt+arrows go back and forward.
-  if (platform !== "macos") {
-    if (event.altKey && !event.ctrlKey && !event.metaKey && arrow) return true;
-  } else if (event.metaKey && !event.altKey && !event.ctrlKey) {
-    if (key === "[" || key === "]") return true;
-    // ⌘← and ⌘→ move the caret in text; elsewhere they go back and forward.
-    if (arrow && !event.shiftKey && !isEditable(event.target)) return true;
-  }
+  if (key === "f7" || historyKeyDelta(event, platform) !== null) return true;
   const mod = platform === "macos" ? event.metaKey : event.ctrlKey;
   return (
     mod &&
@@ -521,14 +536,24 @@ export function keepsBrowserContextMenu(
   return Boolean(selection && !selection.isCollapsed && selection.toString());
 }
 
+/** Leaving the page under an open dialog or menu would drop its work. */
+const OPEN_OVERLAY =
+  '[data-overlay-backdrop]:not([data-ending-style]), [role="menu"]:not([data-ending-style])';
+/** A canvas walks its shapes with the same arrow keys. */
+const CANVAS = '[data-slot="whiteboard-canvas"]';
+
 /**
  * Makes the page behave like an app window inside the desktop app: no
  * browser context menu or browser-only keys, chrome that does not select
- * like page text (styled from `html[data-desktop-app]`) and Ctrl/⌘+, for
- * settings. A no-op in a browser.
+ * like page text (styled from `html[data-desktop-app]`), Ctrl/⌘+, for
+ * settings, and the system's Back and Forward keys and mouse buttons for the
+ * places this window has been to. A no-op in a browser.
  */
 export function installDesktopAppBehaviour(
-  { openSettings }: { openSettings: () => void },
+  {
+    openSettings,
+    goInHistory,
+  }: { openSettings: () => void; goInHistory?: (delta: -1 | 1) => void },
   win: Window = window,
 ) {
   const bridge = getDesktopBridge(win);
@@ -544,6 +569,24 @@ export function installDesktopAppBehaviour(
   const onKeyDown = (event: KeyboardEvent) => {
     if (isBrowserOnlyKey(event, platform)) event.preventDefault();
   };
+  const goBackOrForward = (delta: -1 | 1) => {
+    if (!win.document.querySelector(OPEN_OVERLAY)) goInHistory?.(delta);
+  };
+  const onHistoryKey = (event: KeyboardEvent) => {
+    const delta = historyKeyDelta(event, platform);
+    if (delta === null || event.repeat || event.shiftKey) return;
+    // Text fields keep what is being typed, whatever the key.
+    if (isEditable(event.target)) return;
+    if (win.document.querySelector(CANVAS)) return;
+    goBackOrForward(delta);
+  };
+  // The mouse's side buttons: 3 is Back, 4 is Forward. The webview would
+  // move through its own history, out of the app too.
+  const onSideButton = (event: MouseEvent) => {
+    if (event.button !== 3 && event.button !== 4) return;
+    event.preventDefault();
+    if (event.type === "mouseup") goBackOrForward(event.button === 3 ? -1 : 1);
+  };
   // Bubble phase: a screen that binds the same keys has had them first.
   const onSettingsKey = (event: KeyboardEvent) => {
     if (event.defaultPrevented || !isSettingsKey(event, platform)) return;
@@ -553,11 +596,17 @@ export function installDesktopAppBehaviour(
   win.addEventListener("contextmenu", onContextMenu);
   win.addEventListener("keydown", onKeyDown, true);
   win.addEventListener("keydown", onSettingsKey);
+  win.addEventListener("keydown", onHistoryKey);
+  win.addEventListener("mousedown", onSideButton, true);
+  win.addEventListener("mouseup", onSideButton, true);
 
   return () => {
     win.removeEventListener("contextmenu", onContextMenu);
     win.removeEventListener("keydown", onKeyDown, true);
     win.removeEventListener("keydown", onSettingsKey);
+    win.removeEventListener("keydown", onHistoryKey);
+    win.removeEventListener("mousedown", onSideButton, true);
+    win.removeEventListener("mouseup", onSideButton, true);
     delete root.dataset.desktopApp;
   };
 }

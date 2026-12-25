@@ -172,7 +172,12 @@ export function ViewTabs({
       data-tip="page.tabs"
     >
       {pageTitle && typeof openLabel === "string" && (
-        <PageTitle title={`${openLabel} · ${pageTitle}`} />
+        <PageTitle
+          // The first tab of Items is Items: say it once.
+          title={
+            openLabel === pageTitle ? pageTitle : `${openLabel} · ${pageTitle}`
+          }
+        />
       )}
       <div
         ref={scroller}

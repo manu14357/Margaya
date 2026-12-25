@@ -17,6 +17,7 @@ import {
   RAIL_BREAKPOINT,
 } from "@/components/common/shell-destinations";
 import { ShellUserAvatar, UserMenu } from "@/components/common/shell-menus";
+import { DesktopHistoryButtons } from "@/components/desktop/desktop-history-buttons";
 import {
   useDesktopDragRegion,
   useDesktopTitleBar,
@@ -176,6 +177,7 @@ export function TopBar({
             </div>
           </div>
 
+          {full && <DesktopHistoryButtons className="-me-1" />}
           {full && <CommandField />}
 
           <div
@@ -195,6 +197,8 @@ export function TopBar({
             )}
             data-slot="top-bar-actions"
           >
+            {/* A tight bar has no room; Alt+arrows still go back. */}
+            {density === "compact" && <DesktopHistoryButtons />}
             {!full && <CommandField compact />}
             {full && <AskButton />}
             {(!tight || hints.on) && <HintsButton />}

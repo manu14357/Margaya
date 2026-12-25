@@ -27,6 +27,30 @@ describe("KeyboardShortcutsHelp", () => {
     expect(screen.getByText(title)).toBeTruthy();
   });
 
+  it("lists back and forward only in the desktop app", () => {
+    const back = "navigation:desktopWindow.back";
+    const open = () =>
+      act(() => {
+        fireEvent.keyDown(document.body, { key: "?" });
+      });
+    render(<KeyboardShortcutsHelp />);
+    open();
+    expect(screen.queryByText(back)).toBeNull();
+    cleanup();
+
+    Object.defineProperty(window, "__MARGAYA_DESKTOP__", {
+      configurable: true,
+      value: { platform: "windows" },
+    });
+    try {
+      render(<KeyboardShortcutsHelp />);
+      open();
+      expect(screen.getByText(back)).toBeTruthy();
+    } finally {
+      Reflect.deleteProperty(window, "__MARGAYA_DESKTOP__");
+    }
+  });
+
   it("leaves ? to a widget with its own shortcuts, such as a whiteboard", () => {
     render(
       <>
