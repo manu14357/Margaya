@@ -126,8 +126,21 @@ jobs:
       - name: Check the API reference against the routes
         run: pnpm openapi:check
 
+  # The API and the web app are large enough to fill a runner each.
   typecheck:
+    name: typecheck (${{ matrix.part }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: api
+            filter: --filter=@margaya/api
+          - part: web
+            filter: --filter=@margaya/web
+          - part: others
+            filter: --filter=!@margaya/api --filter=!@margaya/web
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -146,9 +159,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The web check alone comes close to the runner's 16 GB, which shuts it
-      # down mid-run: more swap, a collector that keeps less garbage, and one
-      # package at a time.
+      # The web check comes close to the runner's 16 GB, which shuts it down
+      # mid-run: more swap, and a limit that makes the collector work harder
+      # only near the top.
       - name: Add swap space
         run: |
           sudo fallocate -l 10G /swap-typecheck
@@ -159,9 +172,12 @@ jobs:
 
       - name: Run typecheck
         env:
-          GOGC: "40"
           GOMEMLIMIT: 13GiB
-        run: pnpm typecheck --concurrency=1
+          FILTER: ${{ matrix.filter }}
+        run: |
+          # shellcheck disable=SC2086
+          pnpm typecheck --concurrency=1 $FILTER
+          free -h
 
   unit:
     runs-on: ubuntu-24.04
