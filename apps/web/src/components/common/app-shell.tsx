@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppRail } from "@/components/app-rail";
+import { RecordVisits } from "@/components/app-record/record-visits";
 import { CustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import { FailedRefreshNote } from "@/components/common/failed-refresh-note";
 import MobileTabBar from "@/components/common/mobile-tab-bar";
@@ -215,6 +216,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       <CustomizeSidebarDialog />
       <FeedbackHost />
       <HintsLayer />
+      <RecordVisits />
       <FocusCustomDialog />
       {workspaceId && <ScanRouter workspaceId={workspaceId} />}
     </ShellContext.Provider>
