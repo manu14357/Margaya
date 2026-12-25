@@ -19,8 +19,21 @@ updates:
     cooldown:
       default-days: 3
     groups:
-      # Batch all non-major updates into a single PR to minimise lockfile churn.
-      # Major bumps still open individually so they keep getting reviewed.
+      # Batch the non-major updates to keep lockfile churn low, in three groups:
+      # one group of over a hundred never finished within the job's 55 minutes.
+      # An update joins the first group it fits. Major bumps still open
+      # individually so they keep getting reviewed.
+      npm-minor-tools:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      npm-minor-scoped:
+        patterns:
+          - "@*"
+        update-types:
+          - "minor"
+          - "patch"
       npm-minor:
         patterns:
           - "*"
