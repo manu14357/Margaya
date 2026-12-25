@@ -6686,7 +6686,10 @@
 			"minimize": "Kiçilt",
 			"maximize": "Böyüt",
 			"restore": "Bərpa et",
-			"close": "Bağla"
+			"close": "Bağla",
+			"history": "Geri və irəli",
+			"back": "Geri",
+			"forward": "İrəli"
 		},
 		"skipToContent": "Məzmuna keç"
 	},
@@ -18624,7 +18627,12 @@
 				"signOut": "Çıxış et",
 				"unread_one": "{{count}} oxunmamış",
 				"unread_other": "{{count}} oxunmamış",
-				"insecure": "Təhlükəsiz deyil (http)"
+				"insecure": "Təhlükəsiz deyil (http)",
+				"online": "Onlayn",
+				"offline": "Əlçatan deyil",
+				"checking": "Server yoxlanılır…",
+				"more": "{{name}} üçün digər əməliyyatlar",
+				"versionShort": "Versiya {{version}}"
 			},
 			"add": {
 				"heading": "Server əlavə et",
@@ -18636,7 +18644,8 @@
 				"submit": "Server əlavə et",
 				"found": "{{url}} ünvanında Margaya {{version}} tapıldı",
 				"httpWarning": "Bu server şifrələnməmiş http:// istifadə edir. Təhlükəsiz kukilər və bəzi brauzer funksiyaları https:// tələb edir. Yalnız etibar etdiyiniz şəbəkədə davam edin.",
-				"confirmHttp": "Yenə də əlavə et"
+				"confirmHttp": "Yenə də əlavə et",
+				"added": "{{name}} artıq siyahınızdadır. Daxil olmaq üçün onu açın."
 			},
 			"errors": {
 				"invalidUrl": "Server ünvanını daxil edin, məsələn, margaya.example.com.",
@@ -18733,7 +18742,12 @@
 				"pauseForever": "Yenidən aktivləşdirənədək",
 				"pausedUntil": "Bu vaxtadək dayandırılıb: {{time}}.",
 				"pausedForever": "Siz yenidən aktivləşdirənədək dayandırılıb.",
-				"shortcutFiles": "Fayllar"
+				"shortcutFiles": "Fayllar",
+				"generalHeading": "Ümumi",
+				"helpHeading": "Yeniləmələr və kömək",
+				"restoreWindows": "Qaldığınız yerdən davam edin",
+				"restoreWindowsHint": "Margaya bağlananda pəncərələrdə hansı səhifə açıq idisə, yenə həmin səhifə açılır.",
+				"shortcutTimer": "Taymer"
 			},
 			"whatsNew": {
 				"title": "{{version}} versiyasına yeniləndi",
@@ -18752,7 +18766,7 @@
 			"search": {
 				"title": "Axtarış",
 				"label": "Bütün serverlərdə axtar",
-				"placeholder": "Tapşırıq, layihə və səhifə axtarın…",
+				"placeholder": "Tapşırıq, səhifə, məhsul və sifariş axtarın…",
 				"recent": "Son açılanlar",
 				"results": "Axtarış nəticələri",
 				"loading": "Yüklənir…",
@@ -18776,8 +18790,20 @@
 					"comment": "Şərhlər",
 					"activity": "Fəaliyyət",
 					"workspace": "İş sahələri",
-					"other": "Digər"
-				}
+					"other": "Digər",
+					"whiteboard": "Ağ lövhələr",
+					"production": "İstehsal",
+					"items": "Məhsullar",
+					"purchasing": "Satınalma",
+					"sales": "Satış",
+					"stock": "Ehtiyat və partiyalar",
+					"quality": "Keyfiyyət",
+					"maintenance": "Texniki xidmət",
+					"service": "Servis",
+					"people": "İnsanlar",
+					"record": "Digər qeydlər"
+				},
+				"noResultsHint": "Yazılışı yoxlayın və ya WO-00012 kimi bir nömrə ilə axtarın."
 			},
 			"today": {
 				"title": "Bu gün",
@@ -18791,7 +18817,11 @@
 				"completeFailed": "Tapşırığı tamamlanmış kimi qeyd etmək mümkün olmadı. Bəlkə də onu dəyişməyə icazəniz yoxdur.",
 				"openFailed": "Bu tapşırığı açmaq mümkün olmadı.",
 				"unavailable": "{{servers}} serverinə qoşulmaq mümkün olmadı.",
-				"failed": "Tapşırıqlarınızı yükləmək mümkün olmadı. Yenidən cəhd edin."
+				"failed": "Tapşırıqlarınızı yükləmək mümkün olmadı. Yenidən cəhd edin.",
+				"work": "Sifarişləriniz və işləriniz",
+				"running": "İcra olunur",
+				"late": "Gecikir",
+				"emptyHint": "Tapşırıqlar son tarixi çatdığı gün burada görünür."
 			},
 			"quickAdd": {
 				"title": "Sürətli əlavə",
@@ -18905,7 +18935,8 @@
 				"pauseHour": "1 saatlıq",
 				"pauseTomorrow": "Sabah səhərədək",
 				"pauseForever": "Yenidən aktivləşdirənədək",
-				"files": "Fayllar"
+				"files": "Fayllar",
+				"timer": "Taymer"
 			},
 			"offline": {
 				"title": "{{name}} serverinə qoşulmaq mümkün deyil",
@@ -19068,6 +19099,37 @@
 					"resetView": "Görünüşü sıfırla",
 					"modelHint": "Fırlatmaq üçün sürükləyin, böyütmək üçün diyirləyin, sürüşdürmək üçün sağ düymə ilə sürükləyin."
 				}
+			},
+			"launcher": {
+				"quickActions": "Sürətli əməliyyatlar"
+			},
+			"welcome": {
+				"title": "Margaya-ya xoş gəlmisiniz",
+				"body": "Komandanızın istifadə etdiyi Margaya serverinə qoşulun. Sonra başqa serverlər də əlavə edə bilərsiniz.",
+				"hint": "Bu, brauzerdə açdığınız ünvandır."
+			},
+			"sheet": {
+				"windowHeading": "Server pəncərəsində",
+				"launcherHeading": "Bu pəncərədə",
+				"commandMenu": "Əmr menyusunu aç",
+				"zoomIn": "Böyüt",
+				"zoomOut": "Kiçilt",
+				"zoomReset": "Normal ölçü",
+				"reload": "Səhifəni yenidən yüklə",
+				"newWindow": "Keçidi yeni pəncərədə aç",
+				"openServer": "Serveri siyahıdakı sırasına görə aç",
+				"click": "klik"
+			},
+			"timer": {
+				"title": "Taymer",
+				"none": "Heç bir taymer işləmir",
+				"noneHint": "Tapşırıqda taymer başladın, burada görünəcək.",
+				"stop": "Taymeri dayandır",
+				"stopFailed": "Taymeri dayandırmaq mümkün olmadı. Tapşırığı açıb yenidən cəhd edin.",
+				"onFloor": "Fasilə vermək üçün sex ekranını aç",
+				"close": "Taymeri gizlət",
+				"noServers": "Taymerinizi görmək üçün serverə daxil olun.",
+				"failed": "Taymerinizi yükləmək mümkün olmadı."
 			}
 		}
 	},

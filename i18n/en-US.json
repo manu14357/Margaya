@@ -6687,7 +6687,10 @@
 			"minimize": "Minimize",
 			"maximize": "Maximize",
 			"restore": "Restore",
-			"close": "Close"
+			"close": "Close",
+			"history": "Back and forward",
+			"back": "Back",
+			"forward": "Forward"
 		}
 	},
 	"notifications": {
@@ -18624,7 +18627,12 @@
 				"signOut": "Sign out",
 				"unread_one": "{{count}} unread",
 				"unread_other": "{{count}} unread",
-				"insecure": "Not secure (http)"
+				"insecure": "Not secure (http)",
+				"online": "Online",
+				"offline": "Can't be reached",
+				"checking": "Checking the server…",
+				"more": "More actions for {{name}}",
+				"versionShort": "Version {{version}}"
 			},
 			"add": {
 				"heading": "Add a server",
@@ -18636,7 +18644,8 @@
 				"submit": "Add server",
 				"found": "Found Margaya {{version}} at {{url}}",
 				"httpWarning": "This server uses plain http://. Secure cookies and some browser features need https://. Only continue on a network you trust.",
-				"confirmHttp": "Add anyway"
+				"confirmHttp": "Add anyway",
+				"added": "{{name}} is in your list now. Open it to sign in."
 			},
 			"errors": {
 				"invalidUrl": "Enter a server address, like margaya.example.com.",
@@ -18733,7 +18742,12 @@
 				"pauseForever": "Until I turn them back on",
 				"pausedUntil": "Paused until {{time}}.",
 				"pausedForever": "Paused until you turn them back on.",
-				"shortcutFiles": "Files"
+				"shortcutFiles": "Files",
+				"generalHeading": "General",
+				"helpHeading": "Updates and help",
+				"restoreWindows": "Pick up where you left off",
+				"restoreWindowsHint": "Windows come back on the page they showed when Margaya closed.",
+				"shortcutTimer": "Timer"
 			},
 			"whatsNew": {
 				"title": "Updated to {{version}}",
@@ -18752,7 +18766,7 @@
 			"search": {
 				"title": "Search",
 				"label": "Search every server",
-				"placeholder": "Search tasks, projects and pages…",
+				"placeholder": "Search tasks, pages, items and orders…",
 				"recent": "Recently opened",
 				"results": "Search results",
 				"loading": "Loading…",
@@ -18776,8 +18790,20 @@
 					"comment": "Comments",
 					"activity": "Activity",
 					"workspace": "Workspaces",
-					"other": "Other"
-				}
+					"other": "Other",
+					"whiteboard": "Whiteboards",
+					"production": "Production",
+					"items": "Items",
+					"purchasing": "Purchasing",
+					"sales": "Sales",
+					"stock": "Stock and lots",
+					"quality": "Quality",
+					"maintenance": "Maintenance",
+					"service": "Service",
+					"people": "People",
+					"record": "Other records"
+				},
+				"noResultsHint": "Check the spelling, or try a number like WO-00012."
 			},
 			"today": {
 				"title": "Today",
@@ -18791,7 +18817,11 @@
 				"completeFailed": "Couldn't mark the task done. You may not be allowed to change it.",
 				"openFailed": "Couldn't open this task.",
 				"unavailable": "Couldn't reach {{servers}}.",
-				"failed": "Couldn't load your tasks. Try again."
+				"failed": "Couldn't load your tasks. Try again.",
+				"work": "Your orders and jobs",
+				"running": "Running",
+				"late": "Late",
+				"emptyHint": "Tasks show up here on the day they are due."
 			},
 			"quickAdd": {
 				"title": "Quick add",
@@ -18905,7 +18935,8 @@
 				"pauseHour": "For 1 hour",
 				"pauseTomorrow": "Until tomorrow morning",
 				"pauseForever": "Until I turn them back on",
-				"files": "Files"
+				"files": "Files",
+				"timer": "Timer"
 			},
 			"offline": {
 				"title": "Can't reach {{name}}",
@@ -19068,6 +19099,37 @@
 					"resetView": "Reset view",
 					"modelHint": "Drag to rotate, scroll to zoom, right-drag to pan."
 				}
+			},
+			"launcher": {
+				"quickActions": "Quick actions"
+			},
+			"welcome": {
+				"title": "Welcome to Margaya",
+				"body": "Connect to the Margaya server your team uses. You can add more servers later.",
+				"hint": "It is the address you open in your browser."
+			},
+			"sheet": {
+				"windowHeading": "In a server window",
+				"launcherHeading": "In this window",
+				"commandMenu": "Open the command menu",
+				"zoomIn": "Zoom in",
+				"zoomOut": "Zoom out",
+				"zoomReset": "Normal size",
+				"reload": "Reload the page",
+				"newWindow": "Open a link in a new window",
+				"openServer": "Open a server by its place in the list",
+				"click": "click"
+			},
+			"timer": {
+				"title": "Timer",
+				"none": "No timer is running",
+				"noneHint": "Start one on a task and it shows here.",
+				"stop": "Stop the timer",
+				"stopFailed": "Couldn't stop the timer. Open the task and try again.",
+				"onFloor": "Open the floor screen to pause it",
+				"close": "Hide the timer",
+				"noServers": "Sign in to a server to see your timer.",
+				"failed": "Couldn't load your timer."
 			}
 		}
 	},

@@ -6806,7 +6806,10 @@
 			"minimize": "Riduci a icona",
 			"maximize": "Ingrandisci",
 			"restore": "Ripristina",
-			"close": "Chiudi"
+			"close": "Chiudi",
+			"history": "Indietro e avanti",
+			"back": "Indietro",
+			"forward": "Avanti"
 		},
 		"skipToContent": "Vai al contenuto"
 	},
@@ -18979,7 +18982,12 @@
 				"unread_one": "{{count}} non letto",
 				"unread_many": "{{count}} non letti",
 				"unread_other": "{{count}} non letti",
-				"insecure": "Non sicuro (http)"
+				"insecure": "Non sicuro (http)",
+				"online": "Online",
+				"offline": "Non raggiungibile",
+				"checking": "Controllo del server…",
+				"more": "Altre azioni per {{name}}",
+				"versionShort": "Versione {{version}}"
 			},
 			"add": {
 				"heading": "Aggiungi un server",
@@ -18991,7 +18999,8 @@
 				"submit": "Aggiungi server",
 				"found": "Trovato Margaya {{version}} su {{url}}",
 				"httpWarning": "Questo server usa http:// non cifrato. I cookie sicuri e alcune funzioni del browser richiedono https://. Continua solo su una rete di cui ti fidi.",
-				"confirmHttp": "Aggiungi comunque"
+				"confirmHttp": "Aggiungi comunque",
+				"added": "{{name}} è ora nel tuo elenco. Aprilo per accedere."
 			},
 			"errors": {
 				"invalidUrl": "Inserisci l'indirizzo di un server, ad esempio margaya.example.com.",
@@ -19088,7 +19097,12 @@
 				"pauseForever": "Finché non le riattivo",
 				"pausedUntil": "In pausa fino a {{time}}.",
 				"pausedForever": "In pausa finché non le riattivi.",
-				"shortcutFiles": "File"
+				"shortcutFiles": "File",
+				"generalHeading": "Generale",
+				"helpHeading": "Aggiornamenti e assistenza",
+				"restoreWindows": "Riprendi da dove eri rimasto",
+				"restoreWindowsHint": "Le finestre si riaprono sulla pagina che mostravano alla chiusura di Margaya.",
+				"shortcutTimer": "Timer"
 			},
 			"whatsNew": {
 				"title": "Aggiornato alla versione {{version}}",
@@ -19107,7 +19121,7 @@
 			"search": {
 				"title": "Cerca",
 				"label": "Cerca in tutti i server",
-				"placeholder": "Cerca attività, progetti e pagine…",
+				"placeholder": "Cerca attività, pagine, articoli e ordini…",
 				"recent": "Aperti di recente",
 				"results": "Risultati della ricerca",
 				"loading": "Caricamento…",
@@ -19131,8 +19145,20 @@
 					"comment": "Commenti",
 					"activity": "Cronologia",
 					"workspace": "Workspace",
-					"other": "Altro"
-				}
+					"other": "Altro",
+					"whiteboard": "Lavagne",
+					"production": "Produzione",
+					"items": "Articoli",
+					"purchasing": "Acquisti",
+					"sales": "Vendite",
+					"stock": "Scorte e lotti",
+					"quality": "Qualità",
+					"maintenance": "Manutenzione",
+					"service": "Assistenza",
+					"people": "Persone",
+					"record": "Altri record"
+				},
+				"noResultsHint": "Controlla l'ortografia o prova un numero come WO-00012."
 			},
 			"today": {
 				"title": "Oggi",
@@ -19146,7 +19172,11 @@
 				"completeFailed": "Impossibile segnare l'attività come completata. Forse non hai il permesso di modificarla.",
 				"openFailed": "Impossibile aprire questa attività.",
 				"unavailable": "Impossibile raggiungere {{servers}}.",
-				"failed": "Impossibile caricare le tue attività. Riprova."
+				"failed": "Impossibile caricare le tue attività. Riprova.",
+				"work": "I tuoi ordini e lavori",
+				"running": "In corso",
+				"late": "In ritardo",
+				"emptyHint": "Le attività compaiono qui il giorno della scadenza."
 			},
 			"quickAdd": {
 				"title": "Aggiunta rapida",
@@ -19260,7 +19290,8 @@
 				"pauseHour": "Per 1 ora",
 				"pauseTomorrow": "Fino a domani mattina",
 				"pauseForever": "Finché non le riattivo",
-				"files": "File"
+				"files": "File",
+				"timer": "Timer"
 			},
 			"offline": {
 				"title": "Impossibile raggiungere {{name}}",
@@ -19426,6 +19457,37 @@
 					"resetView": "Reimposta vista",
 					"modelHint": "Trascina per ruotare, scorri per lo zoom, trascina con il tasto destro per spostare."
 				}
+			},
+			"launcher": {
+				"quickActions": "Azioni rapide"
+			},
+			"welcome": {
+				"title": "Ti diamo il benvenuto su Margaya",
+				"body": "Collegati al server Margaya usato dal tuo team. Potrai aggiungere altri server in seguito.",
+				"hint": "È l'indirizzo che apri nel browser."
+			},
+			"sheet": {
+				"windowHeading": "In una finestra del server",
+				"launcherHeading": "In questa finestra",
+				"commandMenu": "Apri il menu dei comandi",
+				"zoomIn": "Ingrandisci",
+				"zoomOut": "Riduci",
+				"zoomReset": "Dimensione normale",
+				"reload": "Ricarica la pagina",
+				"newWindow": "Apri un link in una nuova finestra",
+				"openServer": "Apri un server in base alla posizione nell'elenco",
+				"click": "clic"
+			},
+			"timer": {
+				"title": "Timer",
+				"none": "Nessun timer in corso",
+				"noneHint": "Avviane uno su un'attività e comparirà qui.",
+				"stop": "Ferma il timer",
+				"stopFailed": "Impossibile fermare il timer. Apri l'attività e riprova.",
+				"onFloor": "Apri la schermata di reparto per metterlo in pausa",
+				"close": "Nascondi il timer",
+				"noServers": "Accedi a un server per vedere il tuo timer.",
+				"failed": "Impossibile caricare il tuo timer."
 			}
 		}
 	},

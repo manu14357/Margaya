@@ -6686,7 +6686,10 @@
 			"minimize": "Minimaliseren",
 			"maximize": "Maximaliseren",
 			"restore": "Vorige grootte",
-			"close": "Sluiten"
+			"close": "Sluiten",
+			"history": "Terug en vooruit",
+			"back": "Terug",
+			"forward": "Vooruit"
 		},
 		"skipToContent": "Naar de inhoud"
 	},
@@ -18624,7 +18627,12 @@
 				"signOut": "Uitloggen",
 				"unread_one": "{{count}} ongelezen",
 				"unread_other": "{{count}} ongelezen",
-				"insecure": "Niet beveiligd (http)"
+				"insecure": "Niet beveiligd (http)",
+				"online": "Online",
+				"offline": "Niet bereikbaar",
+				"checking": "Server controleren…",
+				"more": "Meer acties voor {{name}}",
+				"versionShort": "Versie {{version}}"
 			},
 			"add": {
 				"heading": "Server toevoegen",
@@ -18636,7 +18644,8 @@
 				"submit": "Server toevoegen",
 				"found": "Margaya {{version}} gevonden op {{url}}",
 				"httpWarning": "Deze server gebruikt onversleuteld http://. Beveiligde cookies en sommige browserfuncties vereisen https://. Ga alleen verder op een netwerk dat je vertrouwt.",
-				"confirmHttp": "Toch toevoegen"
+				"confirmHttp": "Toch toevoegen",
+				"added": "{{name}} staat nu in je lijst. Open de server om in te loggen."
 			},
 			"errors": {
 				"invalidUrl": "Voer een serveradres in, zoals margaya.example.com.",
@@ -18733,7 +18742,12 @@
 				"pauseForever": "Tot ik ze weer aanzet",
 				"pausedUntil": "Gepauzeerd tot {{time}}.",
 				"pausedForever": "Gepauzeerd tot je ze weer aanzet.",
-				"shortcutFiles": "Bestanden"
+				"shortcutFiles": "Bestanden",
+				"generalHeading": "Algemeen",
+				"helpHeading": "Updates en hulp",
+				"restoreWindows": "Verdergaan waar je was gebleven",
+				"restoreWindowsHint": "Vensters openen weer op de pagina die ze toonden toen Margaya werd gesloten.",
+				"shortcutTimer": "Timer"
 			},
 			"whatsNew": {
 				"title": "Bijgewerkt naar {{version}}",
@@ -18752,7 +18766,7 @@
 			"search": {
 				"title": "Zoeken",
 				"label": "Alle servers doorzoeken",
-				"placeholder": "Zoek taken, projecten en pagina's…",
+				"placeholder": "Zoek taken, pagina's, artikelen en orders…",
 				"recent": "Recent geopend",
 				"results": "Zoekresultaten",
 				"loading": "Laden…",
@@ -18776,8 +18790,20 @@
 					"comment": "Reacties",
 					"activity": "Activiteit",
 					"workspace": "Werkruimtes",
-					"other": "Overig"
-				}
+					"other": "Overig",
+					"whiteboard": "Tekenborden",
+					"production": "Productie",
+					"items": "Artikelen",
+					"purchasing": "Inkoop",
+					"sales": "Verkoop",
+					"stock": "Voorraad en partijen",
+					"quality": "Kwaliteit",
+					"maintenance": "Onderhoud",
+					"service": "Service",
+					"people": "Personeel",
+					"record": "Andere records"
+				},
+				"noResultsHint": "Controleer de spelling of probeer een nummer zoals WO-00012."
 			},
 			"today": {
 				"title": "Vandaag",
@@ -18791,7 +18817,11 @@
 				"completeFailed": "De taak kon niet als klaar worden gemarkeerd. Misschien mag je hem niet wijzigen.",
 				"openFailed": "Deze taak kon niet worden geopend.",
 				"unavailable": "{{servers}} is niet bereikbaar.",
-				"failed": "Je taken konden niet worden geladen. Probeer het opnieuw."
+				"failed": "Je taken konden niet worden geladen. Probeer het opnieuw.",
+				"work": "Jouw orders en klussen",
+				"running": "Bezig",
+				"late": "Te laat",
+				"emptyHint": "Taken verschijnen hier op de dag van hun deadline."
 			},
 			"quickAdd": {
 				"title": "Snel toevoegen",
@@ -18905,7 +18935,8 @@
 				"pauseHour": "1 uur",
 				"pauseTomorrow": "Tot morgenochtend",
 				"pauseForever": "Tot ik ze weer aanzet",
-				"files": "Bestanden"
+				"files": "Bestanden",
+				"timer": "Timer"
 			},
 			"offline": {
 				"title": "{{name}} is niet bereikbaar",
@@ -19068,6 +19099,37 @@
 					"resetView": "Weergave herstellen",
 					"modelHint": "Sleep om te draaien, scroll om te zoomen, sleep met de rechtermuisknop om te verschuiven."
 				}
+			},
+			"launcher": {
+				"quickActions": "Snelle acties"
+			},
+			"welcome": {
+				"title": "Welkom bij Margaya",
+				"body": "Maak verbinding met de Margaya-server van je team. Je kunt later meer servers toevoegen.",
+				"hint": "Dit is het adres dat je in je browser opent."
+			},
+			"sheet": {
+				"windowHeading": "In een servervenster",
+				"launcherHeading": "In dit venster",
+				"commandMenu": "Opdrachtmenu openen",
+				"zoomIn": "Inzoomen",
+				"zoomOut": "Uitzoomen",
+				"zoomReset": "Normale grootte",
+				"reload": "Pagina opnieuw laden",
+				"newWindow": "Link in een nieuw venster openen",
+				"openServer": "Server openen op volgorde in de lijst",
+				"click": "klik"
+			},
+			"timer": {
+				"title": "Timer",
+				"none": "Er loopt geen timer",
+				"noneHint": "Start er een bij een taak en hij verschijnt hier.",
+				"stop": "Timer stoppen",
+				"stopFailed": "De timer kon niet worden gestopt. Open de taak en probeer het opnieuw.",
+				"onFloor": "Open het werkvloerscherm om te pauzeren",
+				"close": "Timer verbergen",
+				"noServers": "Log in op een server om je timer te zien.",
+				"failed": "Je timer kon niet worden geladen."
 			}
 		}
 	},

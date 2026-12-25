@@ -6926,7 +6926,10 @@
 			"minimize": "Minimalizuj",
 			"maximize": "Maksymalizuj",
 			"restore": "Przywróć",
-			"close": "Zamknij"
+			"close": "Zamknij",
+			"history": "Wstecz i dalej",
+			"back": "Wstecz",
+			"forward": "Dalej"
 		},
 		"skipToContent": "Przejdź do treści"
 	},
@@ -19334,7 +19337,12 @@
 				"unread_few": "{{count}} nieprzeczytane",
 				"unread_many": "{{count}} nieprzeczytanych",
 				"unread_other": "{{count}} nieprzeczytanych",
-				"insecure": "Niezabezpieczone (http)"
+				"insecure": "Niezabezpieczone (http)",
+				"online": "Online",
+				"offline": "Brak połączenia",
+				"checking": "Sprawdzanie serwera…",
+				"more": "Więcej akcji dla {{name}}",
+				"versionShort": "Wersja {{version}}"
 			},
 			"add": {
 				"heading": "Dodaj serwer",
@@ -19346,7 +19354,8 @@
 				"submit": "Dodaj serwer",
 				"found": "Znaleziono Margaya {{version}} pod adresem {{url}}",
 				"httpWarning": "Ten serwer używa nieszyfrowanego http://. Bezpieczne pliki cookie i niektóre funkcje przeglądarki wymagają https://. Kontynuuj tylko w sieci, której ufasz.",
-				"confirmHttp": "Dodaj mimo to"
+				"confirmHttp": "Dodaj mimo to",
+				"added": "{{name}} jest już na Twojej liście. Otwórz ten serwer, aby się zalogować."
 			},
 			"errors": {
 				"invalidUrl": "Wpisz adres serwera, np. margaya.example.com.",
@@ -19443,7 +19452,12 @@
 				"pauseForever": "Dopóki ich nie włączę",
 				"pausedUntil": "Wstrzymane do {{time}}.",
 				"pausedForever": "Wstrzymane, dopóki ich ponownie nie włączysz.",
-				"shortcutFiles": "Pliki"
+				"shortcutFiles": "Pliki",
+				"generalHeading": "Ogólne",
+				"helpHeading": "Aktualizacje i pomoc",
+				"restoreWindows": "Wznów pracę od ostatniego miejsca",
+				"restoreWindowsHint": "Okna otwierają się ponownie na stronie widocznej przy zamykaniu Margaya.",
+				"shortcutTimer": "Licznik czasu"
 			},
 			"whatsNew": {
 				"title": "Zaktualizowano do wersji {{version}}",
@@ -19462,7 +19476,7 @@
 			"search": {
 				"title": "Wyszukiwanie",
 				"label": "Szukaj na wszystkich serwerach",
-				"placeholder": "Szukaj zadań, projektów i stron…",
+				"placeholder": "Szukaj zadań, stron, indeksów i zleceń…",
 				"recent": "Ostatnio otwierane",
 				"results": "Wyniki wyszukiwania",
 				"loading": "Wczytywanie…",
@@ -19486,8 +19500,20 @@
 					"comment": "Komentarze",
 					"activity": "Aktywność",
 					"workspace": "Obszary robocze",
-					"other": "Inne"
-				}
+					"other": "Inne",
+					"whiteboard": "Tablice",
+					"production": "Produkcja",
+					"items": "Indeksy",
+					"purchasing": "Zakupy",
+					"sales": "Sprzedaż",
+					"stock": "Zapas i partie",
+					"quality": "Jakość",
+					"maintenance": "Utrzymanie ruchu",
+					"service": "Serwis",
+					"people": "Ludzie",
+					"record": "Inne rekordy"
+				},
+				"noResultsHint": "Sprawdź pisownię lub wpisz numer, na przykład WO-00012."
 			},
 			"today": {
 				"title": "Dzisiaj",
@@ -19501,7 +19527,11 @@
 				"completeFailed": "Nie udało się oznaczyć zadania jako ukończonego. Być może nie masz uprawnień do jego zmiany.",
 				"openFailed": "Nie udało się otworzyć tego zadania.",
 				"unavailable": "Nie można połączyć się z {{servers}}.",
-				"failed": "Nie udało się wczytać Twoich zadań. Spróbuj ponownie."
+				"failed": "Nie udało się wczytać Twoich zadań. Spróbuj ponownie.",
+				"work": "Twoje zlecenia i prace",
+				"running": "W toku",
+				"late": "Opóźnione",
+				"emptyHint": "Zadania pojawiają się tutaj w dniu, w którym mija ich termin."
 			},
 			"quickAdd": {
 				"title": "Szybkie dodawanie",
@@ -19615,7 +19645,8 @@
 				"pauseHour": "Na 1 godzinę",
 				"pauseTomorrow": "Do jutra rana",
 				"pauseForever": "Dopóki ich nie włączę",
-				"files": "Pliki"
+				"files": "Pliki",
+				"timer": "Licznik czasu"
 			},
 			"offline": {
 				"title": "Nie można połączyć się z {{name}}",
@@ -19784,6 +19815,37 @@
 					"resetView": "Resetuj widok",
 					"modelHint": "Przeciągnij, aby obrócić, przewiń, aby powiększyć, przeciągnij prawym przyciskiem, aby przesunąć."
 				}
+			},
+			"launcher": {
+				"quickActions": "Szybkie działania"
+			},
+			"welcome": {
+				"title": "Witamy w Margaya",
+				"body": "Połącz się z serwerem Margaya, z którego korzysta Twój zespół. Kolejne serwery możesz dodać później.",
+				"hint": "To adres, który otwierasz w przeglądarce."
+			},
+			"sheet": {
+				"windowHeading": "W oknie serwera",
+				"launcherHeading": "W tym oknie",
+				"commandMenu": "Otwórz menu poleceń",
+				"zoomIn": "Powiększ",
+				"zoomOut": "Pomniejsz",
+				"zoomReset": "Normalny rozmiar",
+				"reload": "Wczytaj stronę ponownie",
+				"newWindow": "Otwórz link w nowym oknie",
+				"openServer": "Otwórz serwer według miejsca na liście",
+				"click": "kliknięcie"
+			},
+			"timer": {
+				"title": "Licznik czasu",
+				"none": "Żaden licznik czasu nie działa",
+				"noneHint": "Uruchom go w zadaniu, a pojawi się tutaj.",
+				"stop": "Zatrzymaj licznik czasu",
+				"stopFailed": "Nie udało się zatrzymać licznika czasu. Otwórz zadanie i spróbuj ponownie.",
+				"onFloor": "Otwórz ekran hali, aby go wstrzymać",
+				"close": "Ukryj licznik czasu",
+				"noServers": "Zaloguj się na serwerze, aby zobaczyć swój licznik czasu.",
+				"failed": "Nie udało się wczytać Twojego licznika czasu."
 			}
 		}
 	},

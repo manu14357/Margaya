@@ -6568,7 +6568,10 @@
 			"minimize": "최소화",
 			"maximize": "최대화",
 			"restore": "이전 크기로",
-			"close": "닫기"
+			"close": "닫기",
+			"history": "뒤로 및 앞으로",
+			"back": "뒤로",
+			"forward": "앞으로"
 		},
 		"skipToContent": "본문으로 건너뛰기"
 	},
@@ -18272,7 +18275,12 @@
 				"signIn": "브라우저로 로그인",
 				"signOut": "로그아웃",
 				"unread_other": "읽지 않음 {{count}}개",
-				"insecure": "안전하지 않음(http)"
+				"insecure": "안전하지 않음(http)",
+				"online": "온라인",
+				"offline": "연결할 수 없음",
+				"checking": "서버 확인 중…",
+				"more": "{{name}} 추가 작업",
+				"versionShort": "버전 {{version}}"
 			},
 			"add": {
 				"heading": "서버 추가",
@@ -18284,7 +18292,8 @@
 				"submit": "서버 추가",
 				"found": "{{url}}에서 Margaya {{version}}을(를) 찾았습니다",
 				"httpWarning": "이 서버는 암호화되지 않은 http://를 사용합니다. 보안 쿠키와 일부 브라우저 기능에는 https://가 필요합니다. 신뢰할 수 있는 네트워크에서만 계속하세요.",
-				"confirmHttp": "그래도 추가"
+				"confirmHttp": "그래도 추가",
+				"added": "{{name}}이(가) 목록에 추가되었습니다. 열어서 로그인하세요."
 			},
 			"errors": {
 				"invalidUrl": "margaya.example.com과 같은 서버 주소를 입력하세요.",
@@ -18381,7 +18390,12 @@
 				"pauseForever": "다시 켤 때까지",
 				"pausedUntil": "{{time}}까지 일시 중지되었습니다.",
 				"pausedForever": "다시 켤 때까지 일시 중지되었습니다.",
-				"shortcutFiles": "파일"
+				"shortcutFiles": "파일",
+				"generalHeading": "일반",
+				"helpHeading": "업데이트 및 도움말",
+				"restoreWindows": "마지막 위치에서 계속하기",
+				"restoreWindowsHint": "Margaya를 닫을 때 보던 페이지로 창이 다시 열립니다.",
+				"shortcutTimer": "타이머"
 			},
 			"whatsNew": {
 				"title": "{{version}}(으)로 업데이트됨",
@@ -18400,7 +18414,7 @@
 			"search": {
 				"title": "검색",
 				"label": "모든 서버 검색",
-				"placeholder": "작업, 프로젝트, 페이지 검색…",
+				"placeholder": "작업, 페이지, 품목, 오더 검색…",
 				"recent": "최근에 연 항목",
 				"results": "검색 결과",
 				"loading": "불러오는 중…",
@@ -18424,8 +18438,20 @@
 					"comment": "댓글",
 					"activity": "활동",
 					"workspace": "워크스페이스",
-					"other": "기타"
-				}
+					"other": "기타",
+					"whiteboard": "화이트보드",
+					"production": "생산",
+					"items": "품목",
+					"purchasing": "구매",
+					"sales": "판매",
+					"stock": "재고 및 로트",
+					"quality": "품질",
+					"maintenance": "정비",
+					"service": "서비스",
+					"people": "인력",
+					"record": "기타 기록"
+				},
+				"noResultsHint": "맞춤법을 확인하거나 WO-00012 같은 번호로 검색해 보세요."
 			},
 			"today": {
 				"title": "오늘",
@@ -18439,7 +18465,11 @@
 				"completeFailed": "작업을 완료로 표시하지 못했습니다. 이 작업을 변경할 권한이 없을 수 있습니다.",
 				"openFailed": "이 작업을 열지 못했습니다.",
 				"unavailable": "{{servers}}에 연결하지 못했습니다.",
-				"failed": "작업을 불러오지 못했습니다. 다시 시도하세요."
+				"failed": "작업을 불러오지 못했습니다. 다시 시도하세요.",
+				"work": "내 오더와 작업",
+				"running": "진행 중",
+				"late": "지연",
+				"emptyHint": "작업은 마감일 당일에 여기에 표시됩니다."
 			},
 			"quickAdd": {
 				"title": "빠른 추가",
@@ -18553,7 +18583,8 @@
 				"pauseHour": "1시간 동안",
 				"pauseTomorrow": "내일 아침까지",
 				"pauseForever": "다시 켤 때까지",
-				"files": "파일"
+				"files": "파일",
+				"timer": "타이머"
 			},
 			"offline": {
 				"title": "{{name}}에 연결할 수 없습니다",
@@ -18713,6 +18744,37 @@
 					"resetView": "보기 초기화",
 					"modelHint": "드래그하여 회전하고, 스크롤하여 확대/축소하고, 오른쪽 버튼으로 드래그하여 이동합니다."
 				}
+			},
+			"launcher": {
+				"quickActions": "빠른 작업"
+			},
+			"welcome": {
+				"title": "Margaya에 오신 것을 환영합니다",
+				"body": "팀에서 사용하는 Margaya 서버에 연결하세요. 서버는 나중에 더 추가할 수 있습니다.",
+				"hint": "브라우저에서 여는 주소입니다."
+			},
+			"sheet": {
+				"windowHeading": "서버 창에서",
+				"launcherHeading": "이 창에서",
+				"commandMenu": "명령 메뉴 열기",
+				"zoomIn": "확대",
+				"zoomOut": "축소",
+				"zoomReset": "기본 크기",
+				"reload": "페이지 새로고침",
+				"newWindow": "새 창에서 링크 열기",
+				"openServer": "목록 순서로 서버 열기",
+				"click": "클릭"
+			},
+			"timer": {
+				"title": "타이머",
+				"none": "실행 중인 타이머가 없습니다",
+				"noneHint": "작업에서 타이머를 시작하면 여기에 표시됩니다.",
+				"stop": "타이머 중지",
+				"stopFailed": "타이머를 중지하지 못했습니다. 작업을 열고 다시 시도하세요.",
+				"onFloor": "현장 화면을 열어 일시 중지",
+				"close": "타이머 숨기기",
+				"noServers": "타이머를 보려면 서버에 로그인하세요.",
+				"failed": "타이머를 불러오지 못했습니다."
 			}
 		}
 	},

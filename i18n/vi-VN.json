@@ -6568,7 +6568,10 @@
 			"minimize": "Thu nhỏ",
 			"maximize": "Phóng to",
 			"restore": "Khôi phục",
-			"close": "Đóng"
+			"close": "Đóng",
+			"history": "Quay lại và tiến tới",
+			"back": "Quay lại",
+			"forward": "Tiến tới"
 		},
 		"skipToContent": "Chuyển đến nội dung"
 	},
@@ -18273,7 +18276,12 @@
 				"signIn": "Đăng nhập bằng trình duyệt",
 				"signOut": "Đăng xuất",
 				"unread_other": "{{count}} chưa đọc",
-				"insecure": "Không an toàn (http)"
+				"insecure": "Không an toàn (http)",
+				"online": "Trực tuyến",
+				"offline": "Không kết nối được",
+				"checking": "Đang kiểm tra máy chủ…",
+				"more": "Thao tác khác cho {{name}}",
+				"versionShort": "Phiên bản {{version}}"
 			},
 			"add": {
 				"heading": "Thêm máy chủ",
@@ -18285,7 +18293,8 @@
 				"submit": "Thêm máy chủ",
 				"found": "Đã tìm thấy Margaya {{version}} tại {{url}}",
 				"httpWarning": "Máy chủ này dùng http:// không mã hóa. Cookie bảo mật và một số tính năng của trình duyệt cần https://. Chỉ tiếp tục trên mạng mà bạn tin cậy.",
-				"confirmHttp": "Vẫn thêm"
+				"confirmHttp": "Vẫn thêm",
+				"added": "{{name}} đã có trong danh sách của bạn. Hãy mở để đăng nhập."
 			},
 			"errors": {
 				"invalidUrl": "Nhập địa chỉ máy chủ, ví dụ margaya.example.com.",
@@ -18382,7 +18391,12 @@
 				"pauseForever": "Cho đến khi tôi bật lại",
 				"pausedUntil": "Đã tạm dừng đến {{time}}.",
 				"pausedForever": "Đã tạm dừng cho đến khi bạn bật lại.",
-				"shortcutFiles": "Tệp"
+				"shortcutFiles": "Tệp",
+				"generalHeading": "Chung",
+				"helpHeading": "Cập nhật và trợ giúp",
+				"restoreWindows": "Tiếp tục từ chỗ bạn dừng lại",
+				"restoreWindowsHint": "Các cửa sổ mở lại đúng trang đang hiển thị khi Margaya đóng.",
+				"shortcutTimer": "Bộ đếm giờ"
 			},
 			"whatsNew": {
 				"title": "Đã cập nhật lên {{version}}",
@@ -18401,7 +18415,7 @@
 			"search": {
 				"title": "Tìm kiếm",
 				"label": "Tìm trên mọi máy chủ",
-				"placeholder": "Tìm công việc, dự án và trang…",
+				"placeholder": "Tìm công việc, trang, mặt hàng và lệnh…",
 				"recent": "Mở gần đây",
 				"results": "Kết quả tìm kiếm",
 				"loading": "Đang tải…",
@@ -18425,8 +18439,20 @@
 					"comment": "Bình luận",
 					"activity": "Hoạt động",
 					"workspace": "Không gian làm việc",
-					"other": "Khác"
-				}
+					"other": "Khác",
+					"whiteboard": "Bảng trắng",
+					"production": "Sản xuất",
+					"items": "Mặt hàng",
+					"purchasing": "Mua hàng",
+					"sales": "Bán hàng",
+					"stock": "Tồn kho và lô",
+					"quality": "Chất lượng",
+					"maintenance": "Bảo trì",
+					"service": "Dịch vụ",
+					"people": "Nhân sự",
+					"record": "Hồ sơ khác"
+				},
+				"noResultsHint": "Kiểm tra chính tả hoặc thử một số như WO-00012."
 			},
 			"today": {
 				"title": "Hôm nay",
@@ -18440,7 +18466,11 @@
 				"completeFailed": "Không thể đánh dấu công việc là đã xong. Có thể bạn không được phép thay đổi nó.",
 				"openFailed": "Không thể mở công việc này.",
 				"unavailable": "Không thể kết nối tới {{servers}}.",
-				"failed": "Không thể tải công việc của bạn. Hãy thử lại."
+				"failed": "Không thể tải công việc của bạn. Hãy thử lại.",
+				"work": "Lệnh và phiếu việc của bạn",
+				"running": "Đang chạy",
+				"late": "Trễ",
+				"emptyHint": "Công việc sẽ hiện ở đây vào ngày đến hạn."
 			},
 			"quickAdd": {
 				"title": "Thêm nhanh",
@@ -18554,7 +18584,8 @@
 				"pauseHour": "Trong 1 giờ",
 				"pauseTomorrow": "Đến sáng mai",
 				"pauseForever": "Cho đến khi tôi bật lại",
-				"files": "Tệp"
+				"files": "Tệp",
+				"timer": "Bộ đếm giờ"
 			},
 			"offline": {
 				"title": "Không thể kết nối tới {{name}}",
@@ -18714,6 +18745,37 @@
 					"resetView": "Đặt lại góc nhìn",
 					"modelHint": "Kéo để xoay, cuộn để thu phóng, kéo bằng chuột phải để di chuyển."
 				}
+			},
+			"launcher": {
+				"quickActions": "Thao tác nhanh"
+			},
+			"welcome": {
+				"title": "Chào mừng đến với Margaya",
+				"body": "Kết nối tới máy chủ Margaya mà nhóm bạn đang dùng. Bạn có thể thêm máy chủ khác sau.",
+				"hint": "Đó là địa chỉ bạn mở trong trình duyệt."
+			},
+			"sheet": {
+				"windowHeading": "Trong cửa sổ máy chủ",
+				"launcherHeading": "Trong cửa sổ này",
+				"commandMenu": "Mở menu lệnh",
+				"zoomIn": "Phóng to",
+				"zoomOut": "Thu nhỏ",
+				"zoomReset": "Kích thước bình thường",
+				"reload": "Tải lại trang",
+				"newWindow": "Mở liên kết trong cửa sổ mới",
+				"openServer": "Mở máy chủ theo thứ tự trong danh sách",
+				"click": "nhấp chuột"
+			},
+			"timer": {
+				"title": "Bộ đếm giờ",
+				"none": "Không có bộ đếm giờ nào đang chạy",
+				"noneHint": "Bắt đầu đếm giờ ở một công việc và nó sẽ hiện ở đây.",
+				"stop": "Dừng bộ đếm giờ",
+				"stopFailed": "Không thể dừng bộ đếm giờ. Hãy mở công việc và thử lại.",
+				"onFloor": "Mở màn hình xưởng để tạm dừng",
+				"close": "Ẩn bộ đếm giờ",
+				"noServers": "Hãy đăng nhập vào một máy chủ để xem bộ đếm giờ của bạn.",
+				"failed": "Không thể tải bộ đếm giờ của bạn."
 			}
 		}
 	},
