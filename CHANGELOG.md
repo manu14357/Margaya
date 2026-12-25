@@ -1,5 +1,15 @@
 ### Features
 
+- **desktop:** polish every window and reach the plant modules: #106
+- finish and harden the manufacturing modules: #105
+- **inventory:** shipping terms on stock documents and work-order fields in MCP tools: #104
+
+### Credits
+
+Huge thanks to @manu14357 for helping!
+
+### Features
+
 - **workspace:** let admins hide member emails and page the members list: [1e58eb0](https://github.com/manu14357/Margaya/commit/1e58eb08a2a8e0739e73c0b21fb22cf3a438fb38)
 - **api:** open browser-shown files from an optional separate address: [a4876eb](https://github.com/manu14357/Margaya/commit/a4876ebe00f3a2b5779fef5b8c9063d51e39c9de)
 - **auth:** offer __Host- session cookies with AUTH_COOKIE_HOST_PREFIX: [648878e](https://github.com/manu14357/Margaya/commit/648878e99774a91ba7fca97c19fc9812d2e6c3cc)
