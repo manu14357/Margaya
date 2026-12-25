@@ -181,6 +181,52 @@ describe("RecordPageShell", () => {
     ).toBeTruthy();
   });
 
+  it("turns to the Files tab for a file held over the page in the desktop app", () => {
+    vi.useFakeTimers();
+    const onTabChange = vi.fn();
+    const page = (key: string) => (
+      <RecordPageShell
+        key={key}
+        title="Bracket"
+        place="Items"
+        tabs={tabs}
+        tab="overview"
+        onTabChange={onTabChange}
+      >
+        <div>Overview content</div>
+      </RecordPageShell>
+    );
+    const hold = (types: string[]) => {
+      fireEvent.dragOver(screen.getByText("Overview content"), {
+        dataTransfer: { types },
+      });
+      vi.advanceTimersByTime(1000);
+    };
+    try {
+      const { rerender } = render(page("browser"));
+      hold(["Files"]);
+      expect(onTabChange).not.toHaveBeenCalled();
+
+      Object.defineProperty(window, "__MARGAYA_DESKTOP__", {
+        configurable: true,
+        value: { platform: "windows" },
+      });
+      rerender(page("desktop"));
+      // Text and cards are not files; a drag that leaves in time is over.
+      hold(["text/plain"]);
+      const target = screen.getByText("Overview content");
+      fireEvent.dragOver(target, { dataTransfer: { types: ["Files"] } });
+      fireEvent.dragLeave(target, { relatedTarget: document.body });
+      vi.advanceTimersByTime(1000);
+      expect(onTabChange).not.toHaveBeenCalled();
+      hold(["Files"]);
+      expect(onTabChange).toHaveBeenCalledExactlyOnceWith("files");
+    } finally {
+      Reflect.deleteProperty(window, "__MARGAYA_DESKTOP__");
+      vi.useRealTimers();
+    }
+  });
+
   it("adds no second left panel beside the app sidebar", () => {
     render(
       <RecordPageShell

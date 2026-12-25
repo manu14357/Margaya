@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import Layout from "@/components/common/layout";
 import { ViewTabs } from "@/components/common/view-tabs";
+import { useFilesTabOnDrag } from "@/components/desktop/use-files-tab-on-drag";
 import {
   type MoreAction,
   MoreActions,
@@ -130,6 +131,10 @@ export function RecordPageShell({
 }: RecordPageShellProps) {
   const { t } = useTranslation();
   const headingId = useId();
+  const filesTab = tabs.some((item) => item.value === "files");
+  const fileDrag = useFilesTabOnDrag(
+    filesTab && tab !== "files" ? () => onTabChange("files") : null,
+  );
   const actions =
     primaryAction || moreActions.length > 0 ? (
       <div className="flex items-center gap-1.5">
@@ -146,6 +151,7 @@ export function RecordPageShell({
       <Layout>
         <Layout.TopBar title={place} back={back} actions={actions} />
         <div
+          {...fileDrag}
           className="@container/record min-h-0 flex-1 overflow-y-auto overscroll-contain"
           data-slot="record-page"
         >
