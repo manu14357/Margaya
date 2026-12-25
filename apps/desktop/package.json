@@ -13,7 +13,7 @@
 		"lint": "biome check src scripts vite.config.ts"
 	},
 	"dependencies": {
-		"@fontsource-variable/geist": "5.3.0",
+		"@fontsource-variable/geist": "5.3.1",
 		"@margaya/file-preview": "workspace:*",
 		"@tauri-apps/api": "2.12.4",
 		"react": "^19.2.8",
