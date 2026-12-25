@@ -359,57 +359,63 @@ function OrderView({
                 ) : undefined
               }
             >
-              <dl className="grid gap-x-6 rounded-lg border border-border bg-card px-3 py-2 sm:grid-cols-2">
-                <PropertyRow label={t("maintenance:detail.plannedStart")}>
-                  {when(order.plannedStart)}
-                </PropertyRow>
-                <PropertyRow label={t("maintenance:detail.plannedEnd")}>
-                  {when(order.plannedEnd)}
-                </PropertyRow>
-                <PropertyRow label={t("maintenance:detail.actualStart")}>
-                  {when(order.actualStart)}
-                </PropertyRow>
-                <PropertyRow label={t("maintenance:detail.actualEnd")}>
-                  {when(order.actualEnd)}
-                </PropertyRow>
-              </dl>
+              <div className="@container/properties rounded-lg border border-border bg-card px-3 py-2">
+                <dl className="grid gap-x-6 @xl/properties:grid-cols-2">
+                  <PropertyRow label={t("maintenance:detail.plannedStart")}>
+                    {when(order.plannedStart)}
+                  </PropertyRow>
+                  <PropertyRow label={t("maintenance:detail.plannedEnd")}>
+                    {when(order.plannedEnd)}
+                  </PropertyRow>
+                  <PropertyRow label={t("maintenance:detail.actualStart")}>
+                    {when(order.actualStart)}
+                  </PropertyRow>
+                  <PropertyRow label={t("maintenance:detail.actualEnd")}>
+                    {when(order.actualEnd)}
+                  </PropertyRow>
+                </dl>
+              </div>
             </RecordSection>
             <RecordSection
               id="order-failure"
               title={t("maintenance:detail.failure")}
             >
-              <dl className="grid gap-x-6 rounded-lg border border-border bg-card px-3 py-2 sm:grid-cols-2">
-                <PropertyRow
-                  label={t("maintenance:detail.suspectedFailureMode")}
-                >
-                  {can.has("edit") ? (
-                    <FailureModeOptions
-                      workspaceId={workspaceId}
-                      label={t("maintenance:detail.suspectedFailureMode")}
-                      value={order.suspectedFailureMode?.id ?? null}
-                      onChange={(value) =>
-                        saveFields({ suspectedFailureModeId: value })
-                      }
-                    />
-                  ) : (
-                    (order.suspectedFailureMode?.name ?? "—")
-                  )}
-                </PropertyRow>
-                <PropertyRow label={t("maintenance:detail.actualFailureMode")}>
-                  {can.has("edit_actuals") ? (
-                    <FailureModeOptions
-                      workspaceId={workspaceId}
-                      label={t("maintenance:detail.actualFailureMode")}
-                      value={order.actualFailureMode?.id ?? null}
-                      onChange={(value) =>
-                        saveFields({ actualFailureModeId: value })
-                      }
-                    />
-                  ) : (
-                    (order.actualFailureMode?.name ?? "—")
-                  )}
-                </PropertyRow>
-              </dl>
+              <div className="@container/properties rounded-lg border border-border bg-card px-3 py-2">
+                <dl className="grid gap-x-6 @xl/properties:grid-cols-2">
+                  <PropertyRow
+                    label={t("maintenance:detail.suspectedFailureMode")}
+                  >
+                    {can.has("edit") ? (
+                      <FailureModeOptions
+                        workspaceId={workspaceId}
+                        label={t("maintenance:detail.suspectedFailureMode")}
+                        value={order.suspectedFailureMode?.id ?? null}
+                        onChange={(value) =>
+                          saveFields({ suspectedFailureModeId: value })
+                        }
+                      />
+                    ) : (
+                      (order.suspectedFailureMode?.name ?? "—")
+                    )}
+                  </PropertyRow>
+                  <PropertyRow
+                    label={t("maintenance:detail.actualFailureMode")}
+                  >
+                    {can.has("edit_actuals") ? (
+                      <FailureModeOptions
+                        workspaceId={workspaceId}
+                        label={t("maintenance:detail.actualFailureMode")}
+                        value={order.actualFailureMode?.id ?? null}
+                        onChange={(value) =>
+                          saveFields({ actualFailureModeId: value })
+                        }
+                      />
+                    ) : (
+                      (order.actualFailureMode?.name ?? "—")
+                    )}
+                  </PropertyRow>
+                </dl>
+              </div>
             </RecordSection>
             <TaskContractors
               workspaceId={workspaceId}
