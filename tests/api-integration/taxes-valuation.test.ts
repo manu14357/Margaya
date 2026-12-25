@@ -11,6 +11,7 @@ import { shiftDate } from "../../apps/api/src/utils/calendar-date";
 import { workspaceToday } from "../../apps/api/src/utils/timezone";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createProjectFixture } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import type { Json, User } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 
@@ -449,7 +450,7 @@ describe("stock value", () => {
     for (const person of [s.member, s.viewer]) {
       const res = await s.request(person, "GET", `${s.finance}/valuation`);
       expect(res.status).toBe(403);
-      expect(res.text).not.toContain("48");
+      expect(withoutIds(res.text)).not.toContain("48");
     }
     await s.appOff("costing");
     const off = await s.request(s.owner, "GET", `${s.finance}/valuation`);
@@ -576,6 +577,6 @@ describe("budget control", () => {
       (await s.request(s.member, "PUT", `${path}/budget`, body)).status,
     ).toBe(403);
     const seen = await s.ok(coster, "GET", `${path}/summary`);
-    expect(JSON.stringify(seen)).not.toContain("10000");
+    expect(withoutIds(JSON.stringify(seen))).not.toContain("10000");
   });
 });

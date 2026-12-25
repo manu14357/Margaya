@@ -41,6 +41,7 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 
 // Stock documents through the real routes: who may do what, one posting per
 // document, voids and corrections that write exact opposites and refuse once
@@ -2065,7 +2066,7 @@ describe("settings, audit and the nightly check", () => {
       "inventory.document_posted",
       "inventory.document_voided",
     ]);
-    expect(JSON.stringify(rows)).not.toContain("12345");
+    expect(withoutIds(JSON.stringify(rows))).not.toContain("12345");
   });
 
   it("sets a balance right that something else changed", async () => {

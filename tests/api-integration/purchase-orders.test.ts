@@ -35,6 +35,7 @@ import { runOrderWatch } from "../../apps/api/src/purchase-order/jobs";
 import decideApproval from "../../apps/api/src/task-approval/controllers/decide-approval";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createProjectFixture } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import { type Json, purchasingScene, type User } from "./helpers/purchasing";
 import {
   sentSupplierOrderEmails,
@@ -1203,7 +1204,7 @@ describe("the supplier", () => {
     const id = await s.released();
     const draft = await s.ok(s.owner, "GET", `${s.orders}/${id}/email`);
     expect(draft.available).toBe(true);
-    expect(JSON.stringify(draft)).not.toContain("60");
+    expect(withoutIds(JSON.stringify(draft))).not.toContain("60");
 
     const results = await Promise.all([
       s.act(id, "email", mail("email-dialog-1", { includeLink: true })),

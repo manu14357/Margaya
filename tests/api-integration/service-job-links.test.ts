@@ -18,6 +18,7 @@ import {
 import { putPrivateObject } from "../../apps/api/src/storage/s3";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { resetTestDatabase } from "./helpers/database";
+import { withoutIds } from "./helpers/leaks";
 import { type Json, tokenOf } from "./helpers/purchasing";
 import { jobScene } from "./helpers/service-jobs";
 
@@ -114,7 +115,7 @@ describe("the estimate's link", () => {
     expect(told.map((row) => row.userId).sort()).toEqual(
       [s.owner.id, s.member.id].sort(),
     );
-    expect(JSON.stringify(told)).not.toContain("182");
+    expect(withoutIds(JSON.stringify(told))).not.toContain("182");
   });
 
   it("gives one neutral 404 to every link that is not good", async () => {

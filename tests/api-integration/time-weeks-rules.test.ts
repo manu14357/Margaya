@@ -14,6 +14,7 @@ import {
 } from "../../apps/api/src/workspace-rule/engine";
 import { resetTestDatabase } from "./helpers/database";
 import { createProjectFixture } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import { hoursScene, MONDAY } from "./helpers/people-hours";
 
 // Workspace rules on handed-in weeks: they fire on hand-in, approval and
@@ -123,7 +124,7 @@ describe("workspace rules on weeks", () => {
     ]);
     for (const notice of notices) {
       const text = JSON.stringify(notice);
-      expect(text).not.toMatch(/2\.5|150|Missing Friday/);
+      expect(withoutIds(text)).not.toMatch(/2\.5|150|Missing Friday/);
     }
     expect((await s.runs()).map((run) => run.outcome)).toEqual([
       "success",

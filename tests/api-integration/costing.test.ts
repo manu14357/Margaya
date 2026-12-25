@@ -22,6 +22,7 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 
 // The Costing app end to end: the app gate, the cost permissions,
 // pricing time at the rate of its own day (00 rule 13), the append-only
@@ -1331,8 +1332,8 @@ describe("no cost amount leaves the cost routes", () => {
     for (const res of [edited, listed, single]) {
       const text = await res.text();
       expect(text).not.toMatch(/amount|rateMinor|cost/i);
-      expect(text).not.toContain("3000");
-      expect(text).not.toContain("9000");
+      expect(withoutIds(text)).not.toContain("3000");
+      expect(withoutIds(text)).not.toContain("9000");
     }
     expect(Object.keys(entry)).not.toEqual(
       expect.arrayContaining(["amountMinor"]),

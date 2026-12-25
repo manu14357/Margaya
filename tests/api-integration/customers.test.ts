@@ -13,6 +13,7 @@ import {
 import { submitIntakeItem } from "../../apps/api/src/intake/service";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createWorkspaceMember } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import type { Json, User } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 
@@ -497,7 +498,7 @@ describe("prices", () => {
       .select()
       .from(recordEventTable)
       .where(eq(recordEventTable.recordId, list.id));
-    expect(JSON.stringify(history)).not.toContain("123.45");
+    expect(withoutIds(JSON.stringify(history))).not.toContain("123.45");
   });
 
   it("makes one standard list when two people price at once", async () => {

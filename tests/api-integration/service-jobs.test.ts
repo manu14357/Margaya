@@ -16,6 +16,7 @@ import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { workspaceToday } from "../../apps/api/src/utils/timezone";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import type { Json } from "./helpers/purchasing";
 import { type JobScene, jobScene } from "./helpers/service-jobs";
 
@@ -348,7 +349,7 @@ describe("who may do what", () => {
     expect((await s.act(id, "invoice", {}, floor)).status).toBe(403);
     // Nothing anyone reads later holds an amount.
     const kept = JSON.stringify(await s.events(id));
-    expect(kept).not.toMatch(/85|12\.5|182/);
+    expect(withoutIds(kept)).not.toMatch(/85|12\.5|182/);
   });
 });
 

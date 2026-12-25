@@ -32,6 +32,7 @@ import { withSafePosting } from "../../apps/api/src/utils/posting";
 import { workspaceToday } from "../../apps/api/src/utils/timezone";
 import { resetTestDatabase } from "./helpers/database";
 import { createProjectFixture } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import { type Json, tokenOf, type User } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 import {
@@ -800,7 +801,7 @@ describe("the customer's page", () => {
       .from(notificationTable)
       .where(eq(notificationTable.type, "sales_quote_answered"));
     expect(notices.map((notice) => notice.userId)).toEqual([s.owner.id]);
-    expect(JSON.stringify(notices)).not.toContain("192");
+    expect(withoutIds(JSON.stringify(notices))).not.toContain("192");
     const audit = await db
       .select()
       .from(auditLogTable)
@@ -1358,8 +1359,8 @@ describe("who may do what", () => {
       await db.select().from(auditLogTable),
       await db.select().from(notificationTable),
     ]);
-    expect(told).not.toContain("77.77");
-    expect(told).not.toContain("777.7");
+    expect(withoutIds(told)).not.toContain("77.77");
+    expect(withoutIds(told)).not.toContain("777.7");
   });
 });
 
