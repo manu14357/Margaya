@@ -233,8 +233,15 @@ export function Search() {
           server: group.serverLabel,
         })
       : group.workspaceName;
+  const unreachable =
+    !signedOut &&
+    outcome !== null &&
+    (servers ?? []).every((server) =>
+      outcome.unavailable.includes(server.label),
+    );
   const nothing =
     !signedOut &&
+    !unreachable &&
     !error &&
     !showingRecent &&
     !searching &&
@@ -250,7 +257,7 @@ export function Search() {
   else if (error === "failed") status = t("search.failed");
   else if (waiting)
     status = showingRecent ? t("search.loading") : t("search.searching");
-  else if (entries.length === 0)
+  else if (entries.length === 0 && !unreachable)
     status = showingRecent
       ? t("search.noRecent")
       : t("search.noResults", { query: query.trim() });

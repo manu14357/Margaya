@@ -232,6 +232,17 @@ describe("Today", () => {
     expect(screen.getByText("today.unavailable")).toBeTruthy();
     cleanup();
 
+    // No server answered: nobody said that nothing is due.
+    invoke.mockImplementation(async (command: string) =>
+      command === "list_servers"
+        ? [server("a", true)]
+        : { tasks: [], unavailable: ["Server a"] },
+    );
+    render(<Today />);
+    expect(await screen.findByText("today.unavailable")).toBeTruthy();
+    expect(screen.queryByText("today.empty")).toBeNull();
+    cleanup();
+
     invoke.mockReset();
     invoke.mockImplementation(async (command: string) =>
       command === "list_servers" ? [server("a", false)] : undefined,

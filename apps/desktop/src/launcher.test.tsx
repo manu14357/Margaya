@@ -130,7 +130,7 @@ describe("Launcher", () => {
         .getByRole("tab", { name: "settings.shortcutsHeading" })
         .getAttribute("aria-selected"),
     ).toBe("true");
-    expect(screen.getByText("sheet.zoomIn")).toBeTruthy();
+    expect(screen.getByText("sheet.commandMenu")).toBeTruthy();
   });
 
   it("opens the app's own windows", async () => {

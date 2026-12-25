@@ -102,6 +102,9 @@ pub fn snapshot(app: &AppHandle) {
                 WindowKind::Secondary(..) => true,
                 WindowKind::Popup(..) => return None,
             };
+            // Signed out: nothing about the server is kept, even while its
+            // window is still open.
+            state.session(kind.server_id())?;
             let server = state.server(kind.server_id()).ok()?;
             let path = page_path(&server, &window.url().ok()?)?;
             Some(OpenPage { server_id: server.id, path, extra })

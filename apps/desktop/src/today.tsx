@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ItemIcon } from "./components/item-icon";
 import { SignedOut } from "./components/signed-out";
 import { useT } from "./lib/i18n";
-import { api } from "./lib/ipc";
+import { api, events } from "./lib/ipc";
 import {
   onHidden,
   onShown,
@@ -43,7 +43,9 @@ function dueLabel(dueDate: string | null): string | null {
 
 export function Today() {
   const t = useT();
-  const [signedIn, setSignedIn] = useState<number | null>(null);
+  /** The labels of the signed-in servers. */
+  const [labels, setLabels] = useState<string[] | null>(null);
+  const signedIn = labels?.length ?? null;
   const [outcome, setOutcome] = useState<TodayOutcome | null>(null);
   const [work, setWork] = useState<WorkItem[]>([]);
   const [failed, setFailed] = useState(false);
@@ -60,9 +62,11 @@ export function Today() {
     setLoading(true);
     try {
       const servers = await api.listServers();
-      const count = servers.filter((server) => server.signedIn).length;
-      setSignedIn(count);
-      if (count === 0) {
+      const names = servers
+        .filter((server) => server.signedIn)
+        .map((server) => server.label);
+      setLabels(names);
+      if (names.length === 0) {
         setOutcome({ tasks: [], unavailable: [] });
         setWork([]);
         return;
@@ -116,6 +120,10 @@ export function Today() {
     document.addEventListener("visibilitychange", onVisibility);
     const unlistenShown = onShown("today-refresh", shown);
     const unlistenHidden = onHidden("today-hidden", pause);
+    // A sign-in, or a session that ended.
+    const unlistenServers = events.serversChanged(() => {
+      if (timer !== undefined) void refresh();
+    });
     return () => {
       pause();
       window.removeEventListener("focus", onFocus);
@@ -123,6 +131,7 @@ export function Today() {
       document.removeEventListener("visibilitychange", onVisibility);
       void unlistenShown.then((stop) => stop());
       void unlistenHidden.then((stop) => stop());
+      void unlistenServers.then((stop) => stop());
     };
   }, [refresh]);
 
@@ -267,7 +276,11 @@ export function Today() {
   let status: string | null = null;
   if (failed && outcome === null) status = t("today.failed");
   const waiting = signedIn !== 0 && outcome === null && !failed;
-  const clear = outcome !== null && signedIn !== 0 && tasks.length === 0;
+  // "Nothing is due" needs at least one server that said so.
+  const clear =
+    outcome !== null &&
+    tasks.length === 0 &&
+    (labels ?? []).some((label) => !outcome.unavailable.includes(label));
 
   return (
     <main className="today" aria-busy={loading}>

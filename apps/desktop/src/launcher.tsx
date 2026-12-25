@@ -23,6 +23,8 @@ const TABS = [
   { id: "settings", label: "settings.heading" },
   { id: "shortcuts", label: "settings.shortcutsHeading" },
 ] as const;
+/** How long "Signed in to…" and "… is in your list now" stay. */
+export const NOTICE_MS = 8000;
 type Tab = (typeof TABS)[number]["id"];
 
 export function Launcher() {
@@ -88,6 +90,13 @@ export function Launcher() {
         void subscription.then((stop) => stop());
     };
   }, [refresh, t]);
+
+  // Good news steps aside on its own.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   // The shortcuts beside the quick actions; they may change on their own tab.
   // biome-ignore lint/correctness/useExhaustiveDependencies: read again when a tab is left.

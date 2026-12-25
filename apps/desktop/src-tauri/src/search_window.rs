@@ -25,7 +25,7 @@ pub const LABEL: &str = "search";
 /// can't turn a keystroke into dozens of requests.
 pub const MAX_WORKSPACES: usize = 8;
 /// Results asked of each workspace (the API allows 1–50).
-pub const PER_WORKSPACE: u32 = 8;
+pub const PER_WORKSPACE: u32 = 20;
 /// Results shown in all.
 pub const MAX_RESULTS: usize = 60;
 /// Recent visits asked of each workspace, and shown in all.
@@ -330,7 +330,8 @@ fn kind_rank(kind: &str) -> usize {
 /// Groups hits by server and workspace (in the order they first appear),
 /// then by kind (tasks first, but an exact key or number before all else),
 /// keeping each kind's own order, and keeps at most `cap` items in all.
-/// Repeats of one item are dropped.
+/// Repeats of one item are dropped, and of the comments or activities of one
+/// task only the best match stays: they all open the same page.
 pub fn group_hits(hits: Vec<Hit>, cap: usize) -> Vec<SearchGroup> {
     let mut groups: Vec<SearchGroup> = Vec::new();
     let mut seen = std::collections::HashSet::new();
@@ -339,11 +340,12 @@ pub fn group_hits(hits: Vec<Hit>, cap: usize) -> Vec<SearchGroup> {
         if kept >= cap {
             break;
         }
+        let on_a_task = matches!(hit.item.kind.as_str(), "comment" | "activity");
         let identity = (
             hit.server_id.clone(),
             hit.workspace_id.clone(),
             hit.item.kind.clone(),
-            hit.item.id.clone(),
+            if on_a_task { hit.item.path.clone() } else { hit.item.id.clone() },
         );
         if !seen.insert(identity) {
             continue;
@@ -933,6 +935,19 @@ mod tests {
             .map(|section| section.items.len())
             .sum();
         assert_eq!(total, 3);
+    }
+
+    #[test]
+    fn lists_one_activity_for_each_task() {
+        let activity = |id: &str, task: &str| {
+            let mut hit = hit("a", "w1", "activity", id);
+            hit.item.path = format!("/task/{task}");
+            hit
+        };
+        let hits = vec![activity("1", "t1"), activity("2", "t1"), activity("3", "t2")];
+        let groups = group_hits(hits, 10);
+        let ids: Vec<&str> = groups[0].sections[0].items.iter().map(|i| i.id.as_str()).collect();
+        assert_eq!(ids, ["1", "3"]);
     }
 
     #[test]
