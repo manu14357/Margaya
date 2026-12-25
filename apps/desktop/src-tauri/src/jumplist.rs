@@ -1,5 +1,6 @@
 //! The Windows taskbar's right-click menu (jump list): Quick add, Search,
-//! Files, Inbox and My tasks. Each task starts Margaya with a launch argument
+//! Files, Inbox and My tasks, and above them the items opened lately (the
+//! tray's Recent). Each entry starts Margaya with a launch argument
 //! (`launch.rs`); a running app gets it through single-instance.
 //!
 //! Linux .deb and .rpm installs get the same entries as `Actions=` in
@@ -34,18 +35,62 @@ pub fn init(app: &tauri::AppHandle) {
         .iter()
         .map(|(argument, key)| (argument.to_string(), crate::i18n::t(key)))
         .collect();
-    std::thread::spawn(move || {
-        if let Err(error) = build(&identifier, &tasks) {
-            log::warn!("could not build the taskbar jump list: {error}");
-        }
-    });
+    build_in_background(identifier, Vec::new(), tasks);
 }
 
 #[cfg(not(windows))]
 pub fn init(_app: &tauri::AppHandle) {}
 
+/// Recent items shown; Windows cuts a longer list itself.
 #[cfg(windows)]
-fn build(identifier: &str, tasks: &[(String, String)]) -> windows::core::Result<()> {
+const MAX_RECENT: usize = 6;
+
+/// Rebuilds the list with these recent items, as (launch argument, text).
+/// An empty list takes them away, as after a sign-out.
+#[cfg(windows)]
+pub fn set_recent(app: &tauri::AppHandle, mut recent: Vec<(String, String)>) {
+    recent.truncate(MAX_RECENT);
+    let tasks = TASKS
+        .iter()
+        .map(|(argument, key)| (argument.to_string(), crate::i18n::t(key)))
+        .collect();
+    build_in_background(app.config().identifier.clone(), recent, tasks);
+}
+
+#[cfg(not(windows))]
+pub fn set_recent(_app: &tauri::AppHandle, _recent: Vec<(String, String)>) {}
+
+#[cfg(windows)]
+fn build_in_background(
+    identifier: String,
+    recent: Vec<(String, String)>,
+    tasks: Vec<(String, String)>,
+) {
+    // One at a time and in order, so an older list never replaces a newer one.
+    static ORDER: std::sync::Mutex<u64> = std::sync::Mutex::new(0);
+    static BUILDING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let turn = {
+        let mut order = crate::state::lock(&ORDER);
+        *order += 1;
+        *order
+    };
+    std::thread::spawn(move || {
+        let _building = crate::state::lock(&BUILDING);
+        if *crate::state::lock(&ORDER) != turn {
+            return;
+        }
+        if let Err(error) = build(&identifier, &recent, &tasks) {
+            log::warn!("could not build the taskbar jump list: {error}");
+        }
+    });
+}
+
+#[cfg(windows)]
+fn build(
+    identifier: &str,
+    recent: &[(String, String)],
+    tasks: &[(String, String)],
+) -> windows::core::Result<()> {
     use windows::core::{Interface, HSTRING};
     use windows::Win32::Storage::EnhancedStorage::PKEY_Title;
     use windows::Win32::System::Com::StructuredStorage::{PropVariantClear, PROPVARIANT};
@@ -71,35 +116,69 @@ fn build(identifier: &str, tasks: &[(String, String)]) -> windows::core::Result<
                 CoCreateInstance(&DestinationList, None, CLSCTX_INPROC_SERVER)?;
             list.SetAppID(&HSTRING::from(identifier))?;
             let mut slots = 0u32;
-            let _removed: IObjectArray = list.BeginList(&mut slots)?;
-            let collection: IObjectCollection =
-                CoCreateInstance(&EnumerableObjectCollection, None, CLSCTX_INPROC_SERVER)?;
-            for (argument, title) in tasks {
-                let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
-                link.SetPath(&exe)?;
-                link.SetArguments(&HSTRING::from(argument.as_str()))?;
-                link.SetIconLocation(&exe, 0)?;
-                link.SetDescription(&HSTRING::from(title.as_str()))?;
-                // A task shows its System.Title.
-                let store: IPropertyStore = link.cast()?;
-                let mut value = PROPVARIANT::default();
-                let text = SHStrDupW(&HSTRING::from(title.as_str()))?;
-                (*value.Anonymous.Anonymous).vt = VT_LPWSTR;
-                (*value.Anonymous.Anonymous).Anonymous.pwszVal = text;
-                let set = store
-                    .SetValue(&PKEY_Title, &value)
-                    .and_then(|()| store.Commit());
-                let _ = PropVariantClear(&mut value);
-                set?;
-                collection.AddObject(&link)?;
+            let removed: IObjectArray = list.BeginList(&mut slots)?;
+            // Windows refuses a category with an item the person removed.
+            let removed = removed_arguments(&removed);
+            let links = |entries: &[(String, String)]| -> windows::core::Result<IObjectArray> {
+                let collection: IObjectCollection =
+                    CoCreateInstance(&EnumerableObjectCollection, None, CLSCTX_INPROC_SERVER)?;
+                for (argument, title) in entries {
+                    let link: IShellLinkW =
+                        CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
+                    link.SetPath(&exe)?;
+                    link.SetArguments(&HSTRING::from(argument.as_str()))?;
+                    link.SetIconLocation(&exe, 0)?;
+                    link.SetDescription(&HSTRING::from(title.as_str()))?;
+                    // An entry shows its System.Title.
+                    let store: IPropertyStore = link.cast()?;
+                    let mut value = PROPVARIANT::default();
+                    let text = SHStrDupW(&HSTRING::from(title.as_str()))?;
+                    (*value.Anonymous.Anonymous).vt = VT_LPWSTR;
+                    (*value.Anonymous.Anonymous).Anonymous.pwszVal = text;
+                    let set = store
+                        .SetValue(&PKEY_Title, &value)
+                        .and_then(|()| store.Commit());
+                    let _ = PropVariantClear(&mut value);
+                    set?;
+                    collection.AddObject(&link)?;
+                }
+                collection.cast()
+            };
+            let recent: Vec<(String, String)> = recent
+                .iter()
+                .filter(|(argument, _)| !removed.contains(argument))
+                .cloned()
+                .collect();
+            if !recent.is_empty() {
+                let name = HSTRING::from(crate::i18n::t("tray.recent"));
+                // Refused when the person turned recent items off in Windows:
+                // the tasks below still show.
+                if let Err(error) = list.AppendCategory(&name, &links(&recent)?) {
+                    log::info!("no recent items in the jump list: {error}");
+                }
             }
-            let tasks: IObjectArray = collection.cast()?;
-            list.AddUserTasks(&tasks)?;
+            list.AddUserTasks(&links(tasks)?)?;
             list.CommitList()
         })();
         CoUninitialize();
         result
     }
+}
+
+/// The launch arguments of the entries the person removed from the list.
+#[cfg(windows)]
+unsafe fn removed_arguments(removed: &windows::Win32::UI::Shell::Common::IObjectArray) -> Vec<String> {
+    use windows::Win32::UI::Shell::IShellLinkW;
+    let count = removed.GetCount().unwrap_or_default();
+    (0..count)
+        .filter_map(|index| {
+            let link: IShellLinkW = removed.GetAt(index).ok()?;
+            let mut buffer = [0u16; 2048];
+            link.GetArguments(&mut buffer).ok()?;
+            let end = buffer.iter().position(|c| *c == 0)?;
+            Some(String::from_utf16_lossy(&buffer[..end]))
+        })
+        .collect()
 }
 
 #[cfg(test)]

@@ -6686,7 +6686,10 @@
 			"minimize": "Simge Durumuna Küçült",
 			"maximize": "Ekranı Kapla",
 			"restore": "Geri Yükle",
-			"close": "Kapat"
+			"close": "Kapat",
+			"history": "Geri ve ileri",
+			"back": "Geri",
+			"forward": "İleri"
 		},
 		"skipToContent": "İçeriğe geç"
 	},
@@ -18624,7 +18627,12 @@
 				"signOut": "Oturumu kapat",
 				"unread_one": "{{count}} okunmamış",
 				"unread_other": "{{count}} okunmamış",
-				"insecure": "Güvenli değil (http)"
+				"insecure": "Güvenli değil (http)",
+				"online": "Çevrimiçi",
+				"offline": "Ulaşılamıyor",
+				"checking": "Sunucu denetleniyor…",
+				"more": "{{name}} için diğer eylemler",
+				"versionShort": "Sürüm {{version}}"
 			},
 			"add": {
 				"heading": "Sunucu ekle",
@@ -18636,7 +18644,8 @@
 				"submit": "Sunucu ekle",
 				"found": "{{url}} adresinde Margaya {{version}} bulundu",
 				"httpWarning": "Bu sunucu şifrelenmemiş http:// kullanıyor. Güvenli çerezler ve bazı tarayıcı özellikleri https:// gerektirir. Yalnızca güvendiğiniz bir ağda devam edin.",
-				"confirmHttp": "Yine de ekle"
+				"confirmHttp": "Yine de ekle",
+				"added": "{{name}} artık listenizde. Giriş yapmak için açın."
 			},
 			"errors": {
 				"invalidUrl": "margaya.example.com gibi bir sunucu adresi girin.",
@@ -18733,7 +18742,12 @@
 				"pauseForever": "Ben yeniden açana kadar",
 				"pausedUntil": "Şu zamana kadar duraklatıldı: {{time}}.",
 				"pausedForever": "Siz yeniden açana kadar duraklatıldı.",
-				"shortcutFiles": "Dosyalar"
+				"shortcutFiles": "Dosyalar",
+				"generalHeading": "Genel",
+				"helpHeading": "Güncellemeler ve yardım",
+				"restoreWindows": "Kaldığınız yerden devam edin",
+				"restoreWindowsHint": "Pencereler, Margaya kapanırken gösterdikleri sayfayla yeniden açılır.",
+				"shortcutTimer": "Zamanlayıcı"
 			},
 			"whatsNew": {
 				"title": "{{version}} sürümüne güncellendi",
@@ -18752,7 +18766,7 @@
 			"search": {
 				"title": "Ara",
 				"label": "Tüm sunucularda ara",
-				"placeholder": "Görev, proje ve sayfa ara…",
+				"placeholder": "Görev, sayfa, malzeme ve emir ara…",
 				"recent": "Son açılanlar",
 				"results": "Arama sonuçları",
 				"loading": "Yükleniyor…",
@@ -18776,8 +18790,20 @@
 					"comment": "Yorumlar",
 					"activity": "Aktivite",
 					"workspace": "Çalışma Alanları",
-					"other": "Diğer"
-				}
+					"other": "Diğer",
+					"whiteboard": "Beyaz tahtalar",
+					"production": "Üretim",
+					"items": "Malzemeler",
+					"purchasing": "Satın alma",
+					"sales": "Satış",
+					"stock": "Stok ve partiler",
+					"quality": "Kalite",
+					"maintenance": "Bakım",
+					"service": "Servis",
+					"people": "Personel",
+					"record": "Diğer kayıtlar"
+				},
+				"noResultsHint": "Yazımı kontrol edin ya da WO-00012 gibi bir numara deneyin."
 			},
 			"today": {
 				"title": "Bugün",
@@ -18791,7 +18817,11 @@
 				"completeFailed": "Görev tamamlandı olarak işaretlenemedi. Bu görevi değiştirme izniniz olmayabilir.",
 				"openFailed": "Bu görev açılamadı.",
 				"unavailable": "{{servers}} sunucusuna ulaşılamadı.",
-				"failed": "Görevleriniz yüklenemedi. Tekrar deneyin."
+				"failed": "Görevleriniz yüklenemedi. Tekrar deneyin.",
+				"work": "Emirleriniz ve işleriniz",
+				"running": "Çalışıyor",
+				"late": "Gecikmiş",
+				"emptyHint": "Görevler, bitiş tarihleri geldiği gün burada görünür."
 			},
 			"quickAdd": {
 				"title": "Hızlı ekle",
@@ -18905,7 +18935,8 @@
 				"pauseHour": "1 saat boyunca",
 				"pauseTomorrow": "Yarın sabaha kadar",
 				"pauseForever": "Ben yeniden açana kadar",
-				"files": "Dosyalar"
+				"files": "Dosyalar",
+				"timer": "Zamanlayıcı"
 			},
 			"offline": {
 				"title": "{{name}} sunucusuna ulaşılamıyor",
@@ -19068,6 +19099,37 @@
 					"resetView": "Görünümü sıfırla",
 					"modelHint": "Döndürmek için sürükleyin, yakınlaştırmak için tekerleği kullanın, taşımak için sağ tuşla sürükleyin."
 				}
+			},
+			"launcher": {
+				"quickActions": "Hızlı işlemler"
+			},
+			"welcome": {
+				"title": "Margaya'ya hoş geldiniz",
+				"body": "Ekibinizin kullandığı Margaya sunucusuna bağlanın. Daha sonra başka sunucular da ekleyebilirsiniz.",
+				"hint": "Tarayıcınızda açtığınız adrestir."
+			},
+			"sheet": {
+				"windowHeading": "Sunucu penceresinde",
+				"launcherHeading": "Bu pencerede",
+				"commandMenu": "Komut menüsünü aç",
+				"zoomIn": "Yakınlaştır",
+				"zoomOut": "Uzaklaştır",
+				"zoomReset": "Normal boyut",
+				"reload": "Sayfayı yeniden yükle",
+				"newWindow": "Bağlantıyı yeni pencerede aç",
+				"openServer": "Sunucuyu listedeki sırasına göre aç",
+				"click": "tıklama"
+			},
+			"timer": {
+				"title": "Zamanlayıcı",
+				"none": "Çalışan zamanlayıcı yok",
+				"noneHint": "Bir görevde başlatın, burada görünür.",
+				"stop": "Zamanlayıcıyı durdur",
+				"stopFailed": "Zamanlayıcı durdurulamadı. Görevi açıp tekrar deneyin.",
+				"onFloor": "Duraklatmak için atölye ekranını aç",
+				"close": "Zamanlayıcıyı gizle",
+				"noServers": "Zamanlayıcınızı görmek için bir sunucuda oturum açın.",
+				"failed": "Zamanlayıcınız yüklenemedi."
 			}
 		}
 	},

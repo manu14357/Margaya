@@ -25,7 +25,7 @@ pub const LABEL: &str = "search";
 /// can't turn a keystroke into dozens of requests.
 pub const MAX_WORKSPACES: usize = 8;
 /// Results asked of each workspace (the API allows 1–50).
-pub const PER_WORKSPACE: u32 = 8;
+pub const PER_WORKSPACE: u32 = 20;
 /// Results shown in all.
 pub const MAX_RESULTS: usize = 60;
 /// Recent visits asked of each workspace, and shown in all.
@@ -38,16 +38,78 @@ const WORKSPACES_TTL: Duration = Duration::from_secs(60);
 
 /// The order kinds are listed in, inside one server and workspace.
 const KIND_ORDER: &[&str] = &[
-    "task", "project", "page", "cycle", "module", "view", "intake", "comment", "activity",
+    "task",
+    "production",
+    "items",
+    "purchasing",
+    "sales",
+    "stock",
+    "quality",
+    "maintenance",
+    "service",
+    "people",
+    "record",
+    "project",
+    "page",
+    "whiteboard",
+    "cycle",
+    "module",
+    "view",
+    "intake",
+    "comment",
+    "activity",
     "workspace",
 ];
+
+/// The score the API gives an exact task key or record number (WO-00002).
+const EXACT_SCORE: f64 = 10.0;
+
+/// The group a manufacturing record is listed under, by the module its web
+/// path starts with ("production/orders/…"). A module this version doesn't
+/// know still shows, as "record".
+pub fn record_kind(path: &str) -> &'static str {
+    match path.split('/').next().unwrap_or_default() {
+        "production" => "production",
+        "items" => "items",
+        "purchasing" => "purchasing",
+        "sales" | "customers" => "sales",
+        "inventory" | "lots" => "stock",
+        "quality" => "quality",
+        "maintenance" => "maintenance",
+        "service" => "service",
+        "people" => "people",
+        _ => "record",
+    }
+}
+
+/// A record's page from the path below its workspace that the API sent.
+/// Whether it is a page of the server is checked again when it opens.
+pub fn record_path(workspace_id: &str, path: &str) -> Option<String> {
+    let path = path.trim_start_matches('/');
+    (!path.is_empty() && !path.contains("://"))
+        .then(|| format!("/dashboard/workspace/{}/{path}", segment(workspace_id)))
+}
+
+/// Splits "WO-00002 Coolant pump" into its number and its name. A title that
+/// doesn't start with a number stays whole.
+pub fn split_number(title: &str) -> (Option<String>, String) {
+    match title.split_once(' ') {
+        Some((number, name))
+            if number.chars().any(|c| c.is_ascii_digit()) && !name.trim().is_empty() =>
+        {
+            (Some(number.to_string()), name.trim().to_string())
+        }
+        _ => (None, title.to_string()),
+    }
+}
 
 /// One thing to open.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchItem {
-    /// task, project, page, cycle, module, view, intake, comment, activity
-    /// or workspace.
+    /// task, project, page, whiteboard, cycle, module, view, intake,
+    /// comment, activity or workspace; for manufacturing records, the module
+    /// they belong to ([`record_kind`]).
     pub kind: String,
     pub id: String,
     pub title: String,
@@ -57,6 +119,8 @@ pub struct SearchItem {
     pub context: Option<String>,
     /// The web UI path it opens at.
     pub path: String,
+    /// Its key or number is exactly what was typed.
+    pub exact: bool,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -129,6 +193,7 @@ pub fn item_path(
         "task" => task(id),
         "comment" | "activity" => task(task_id?),
         "page" => Some(format!("{}/pages/{}", project?, segment(id))),
+        "whiteboard" => Some(format!("{}/whiteboards/{}", project?, segment(id))),
         "cycle" => Some(format!("{}/cycles/{}", project?, segment(id))),
         "module" => Some(format!("{}/modules/{}", project?, segment(id))),
         "view" => Some(match project {
@@ -154,10 +219,28 @@ pub fn read_search_results(value: &Value, workspace_id: &str) -> Vec<SearchItem>
         .filter_map(|result| {
             let kind = text(result, "type")?;
             let id = text(result, "id")?;
+            let workspace_id = text(result, "workspaceId").unwrap_or(workspace_id);
+            let exact = result
+                .get("relevanceScore")
+                .and_then(Value::as_f64)
+                .is_some_and(|score| score >= EXACT_SCORE);
+            if kind == "record" {
+                let path = text(result, "path")?;
+                let (key, title) = split_number(text(result, "title").unwrap_or(id));
+                return Some(SearchItem {
+                    kind: record_kind(path).to_string(),
+                    id: id.to_string(),
+                    title,
+                    key,
+                    context: None,
+                    path: record_path(workspace_id, path)?,
+                    exact,
+                });
+            }
             let path = item_path(
                 kind,
                 id,
-                text(result, "workspaceId").unwrap_or(workspace_id),
+                workspace_id,
                 text(result, "projectId"),
                 text(result, "taskId"),
                 text(result, "status"),
@@ -176,6 +259,7 @@ pub fn read_search_results(value: &Value, workspace_id: &str) -> Vec<SearchItem>
                 key,
                 context: text(result, "projectName").map(str::to_string),
                 path,
+                exact,
             })
         })
         .collect()
@@ -195,12 +279,29 @@ pub fn read_recent_visits(value: &Value, workspace_id: &str) -> Vec<(String, Sea
             }
             let kind = text(entity, "type")?;
             let id = text(entity, "id")?;
+            let visited_at = text(visit, "visitedAt").unwrap_or_default().to_string();
+            if kind == "app_record" {
+                let path = entity.pointer("/details/path").and_then(Value::as_str)?;
+                let (key, title) = split_number(text(entity, "name").unwrap_or(id));
+                return Some((
+                    visited_at,
+                    SearchItem {
+                        kind: record_kind(path).to_string(),
+                        id: id.to_string(),
+                        title,
+                        key,
+                        context: None,
+                        path: record_path(workspace_id, path)?,
+                        exact: false,
+                    },
+                ));
+            }
             let path = item_path(kind, id, workspace_id, text(entity, "projectId"), None, None)?;
             let key = (kind == "task")
                 .then(|| text(entity, "key").map(str::to_uppercase))
                 .flatten();
             Some((
-                text(visit, "visitedAt").unwrap_or_default().to_string(),
+                visited_at,
                 SearchItem {
                     kind: kind.to_string(),
                     id: id.to_string(),
@@ -212,6 +313,7 @@ pub fn read_recent_visits(value: &Value, workspace_id: &str) -> Vec<(String, Sea
                         text(entity, "projectName").map(str::to_string)
                     },
                     path,
+                    exact: false,
                 },
             ))
         })
@@ -226,8 +328,10 @@ fn kind_rank(kind: &str) -> usize {
 }
 
 /// Groups hits by server and workspace (in the order they first appear),
-/// then by kind (tasks first), keeping each kind's own order, and keeps at
-/// most `cap` items in all. Repeats of one item are dropped.
+/// then by kind (tasks first, but an exact key or number before all else),
+/// keeping each kind's own order, and keeps at most `cap` items in all.
+/// Repeats of one item are dropped, and of the comments or activities of one
+/// task only the best match stays: they all open the same page.
 pub fn group_hits(hits: Vec<Hit>, cap: usize) -> Vec<SearchGroup> {
     let mut groups: Vec<SearchGroup> = Vec::new();
     let mut seen = std::collections::HashSet::new();
@@ -236,11 +340,12 @@ pub fn group_hits(hits: Vec<Hit>, cap: usize) -> Vec<SearchGroup> {
         if kept >= cap {
             break;
         }
+        let on_a_task = matches!(hit.item.kind.as_str(), "comment" | "activity");
         let identity = (
             hit.server_id.clone(),
             hit.workspace_id.clone(),
             hit.item.kind.clone(),
-            hit.item.id.clone(),
+            if on_a_task { hit.item.path.clone() } else { hit.item.id.clone() },
         );
         if !seen.insert(identity) {
             continue;
@@ -272,7 +377,9 @@ pub fn group_hits(hits: Vec<Hit>, cap: usize) -> Vec<SearchGroup> {
         }
     }
     for group in &mut groups {
-        group.sections.sort_by_key(|section| kind_rank(&section.kind));
+        group.sections.sort_by_key(|section| {
+            (!section.items.iter().any(|item| item.exact), kind_rank(&section.kind))
+        });
     }
     groups
 }
@@ -369,12 +476,26 @@ pub fn signed_in_servers(state: &AppState) -> Vec<(Server, String)> {
         .collect()
 }
 
-/// Runs `per_workspace` for each workspace of each signed-in server, all at
-/// once, and returns each workspace's hits plus the servers that failed.
-async fn fan_out<F, Fut>(state: &AppState, per_workspace: F) -> (Vec<Vec<Hit>>, Vec<String>)
+/// What one workspace of one server answered.
+pub struct Answer<T> {
+    pub server: Server,
+    pub workspace_id: String,
+    pub workspace_name: String,
+    pub value: T,
+}
+
+/// Runs `per_workspace` (client, server, token, workspace id) for the first
+/// `max` workspaces of each signed-in server, all at once, and returns the
+/// answers plus the labels of the servers that failed. Shared by search, the
+/// Today window and the timer window.
+pub async fn each_workspace<T, F, Fut>(
+    state: &AppState,
+    max: usize,
+    per_workspace: F,
+) -> (Vec<Answer<T>>, Vec<String>)
 where
     F: Fn(reqwest::Client, Server, String, String) -> Fut,
-    Fut: std::future::Future<Output = AppResult<Vec<(String, SearchItem)>>>,
+    Fut: std::future::Future<Output = AppResult<T>>,
 {
     let client = state.http.clone();
     let servers = signed_in_servers(state);
@@ -385,46 +506,68 @@ where
             let workspaces = match cached_workspaces(&client, &server, &token).await {
                 Ok(list) => list,
                 Err(error) => {
-                    log::warn!("search: workspaces of a server unavailable: {}", error.message);
+                    log::warn!("workspaces of a server unavailable: {}", error.message);
                     return (Vec::new(), Some(server.label.clone()));
                 }
             };
-            let requests = workspaces.into_iter().take(MAX_WORKSPACES).map(|(id, name)| {
+            let requests = workspaces.into_iter().take(max).map(|(id, name)| {
                 let request = per_workspace(client.clone(), server.clone(), token.clone(), id.clone());
                 async move { (id, name, request.await) }
             });
-            let mut lists = Vec::new();
+            let mut answers = Vec::new();
             let mut failed = false;
             for (workspace_id, workspace_name, result) in futures_util::future::join_all(requests).await {
                 match result {
-                    Ok(items) => lists.push(
-                        items
-                            .into_iter()
-                            .map(|(at, item)| Hit {
-                                server_id: server.id.clone(),
-                                server_label: server.label.clone(),
-                                workspace_id: workspace_id.clone(),
-                                workspace_name: workspace_name.clone(),
-                                at,
-                                item,
-                            })
-                            .collect(),
-                    ),
+                    Ok(value) => answers.push(Answer {
+                        server: server.clone(),
+                        workspace_id,
+                        workspace_name,
+                        value,
+                    }),
                     Err(error) => {
-                        log::warn!("search: a workspace couldn't be searched: {}", error.message);
+                        log::warn!("a workspace couldn't be read: {}", error.message);
                         failed = true;
                     }
                 }
             }
-            (lists, failed.then(|| server.label.clone()))
+            (answers, failed.then(|| server.label.clone()))
         }
     });
-    let mut lists = Vec::new();
+    let mut answers = Vec::new();
     let mut unavailable = Vec::new();
-    for (server_lists, failed) in futures_util::future::join_all(per_server).await {
-        lists.extend(server_lists);
+    for (server_answers, failed) in futures_util::future::join_all(per_server).await {
+        answers.extend(server_answers);
         unavailable.extend(failed);
     }
+    (answers, unavailable)
+}
+
+/// [`each_workspace`] for search results: each workspace's hits.
+async fn fan_out<F, Fut>(state: &AppState, per_workspace: F) -> (Vec<Vec<Hit>>, Vec<String>)
+where
+    F: Fn(reqwest::Client, Server, String, String) -> Fut,
+    Fut: std::future::Future<Output = AppResult<Vec<(String, SearchItem)>>>,
+{
+    let (answers, unavailable) = each_workspace(state, MAX_WORKSPACES, per_workspace).await;
+    let lists = answers
+        .into_iter()
+        .map(|answer| {
+            let (server, workspace_id, workspace_name) =
+                (answer.server, answer.workspace_id, answer.workspace_name);
+            answer
+                .value
+                .into_iter()
+                .map(|(at, item)| Hit {
+                    server_id: server.id.clone(),
+                    server_label: server.label.clone(),
+                    workspace_id: workspace_id.clone(),
+                    workspace_name: workspace_name.clone(),
+                    at,
+                    item,
+                })
+                .collect()
+        })
+        .collect();
     (lists, unavailable)
 }
 
@@ -576,7 +719,7 @@ fn open(app: &AppHandle) -> AppResult<()> {
     }
     let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html#search".into()))
         .title(i18n::t("search.title"))
-        .inner_size(640.0, 440.0)
+        .inner_size(680.0, 500.0)
         .resizable(false)
         .minimizable(false)
         .maximizable(false)
@@ -648,6 +791,7 @@ mod tests {
                 key: None,
                 context: None,
                 path: format!("/{id}"),
+                exact: false,
             },
         }
     }
@@ -684,7 +828,11 @@ mod tests {
             item_path("workspace", "w 2", w, None, None, None).as_deref(),
             Some("/dashboard/workspace/w%202")
         );
-        assert_eq!(item_path("whiteboard", "b1", w, Some("p1"), None, None), None);
+        assert_eq!(
+            item_path("whiteboard", "b1", w, Some("p1"), None, None).as_deref(),
+            Some("/dashboard/workspace/w1/project/p1/whiteboards/b1")
+        );
+        assert_eq!(item_path("somethingNew", "b1", w, Some("p1"), None, None), None);
         // Ids can't climb out of their segment.
         assert_eq!(
             item_path("cycle", "../x", w, Some("p/1"), None, None).as_deref(),
@@ -707,6 +855,45 @@ mod tests {
         assert_eq!(items[0].context.as_deref(), Some("Web"));
         assert_eq!(items[1].kind, "project");
         assert!(read_search_results(&json!({ "error": "x" }), "w1").is_empty());
+    }
+
+    #[test]
+    fn reads_manufacturing_records_by_module() {
+        let value = json!({ "results": [
+            { "id": "t1", "type": "task", "title": "WO-00002 follow-up", "projectId": "p1", "relevanceScore": 3 },
+            { "id": "o1", "type": "record", "recordType": "work_order", "relevanceScore": 10,
+              "title": "WO-00002 CP-200 Coolant pump", "path": "production/orders/o1" },
+            { "id": "c1", "type": "record", "recordType": "customer", "title": "Alder Valley Water",
+              "path": "customers/c1", "relevanceScore": 3 },
+            { "id": "z1", "type": "record", "recordType": "later", "title": "Z", "path": "later/z1" },
+            { "id": "n1", "type": "record", "recordType": "item", "title": "No path" }
+        ] });
+        let items = read_search_results(&value, "w1");
+        let kinds: Vec<&str> = items.iter().map(|item| item.kind.as_str()).collect();
+        assert_eq!(kinds, ["task", "production", "sales", "record"]);
+        assert_eq!(items[1].key.as_deref(), Some("WO-00002"));
+        assert_eq!(items[1].title, "CP-200 Coolant pump");
+        assert_eq!(items[1].path, "/dashboard/workspace/w1/production/orders/o1");
+        assert_eq!(items[2].key, None);
+        // The number that was typed comes before the tasks that mention it.
+        let hits = items
+            .into_iter()
+            .map(|item| Hit { item, ..hit("a", "w1", "task", "x") })
+            .collect();
+        let groups = group_hits(hits, 10);
+        assert_eq!(groups[0].sections[0].kind, "production");
+    }
+
+    #[test]
+    fn reads_recent_visits_of_records() {
+        let value = json!([{ "visitedAt": "2026-12-17T10:00:00.000Z", "entity": {
+            "type": "app_record", "id": "purchase_order:o1", "name": "PO-00011 Quayside Plating",
+            "key": "PO-00011", "projectId": null, "projectName": null, "isArchived": false,
+            "details": { "recordType": "purchase_order", "path": "purchasing/orders/o1" } } }]);
+        let rows = read_recent_visits(&value, "w1");
+        assert_eq!(rows[0].1.kind, "purchasing");
+        assert_eq!(rows[0].1.title, "Quayside Plating");
+        assert_eq!(rows[0].1.path, "/dashboard/workspace/w1/purchasing/orders/o1");
     }
 
     #[test]
@@ -748,6 +935,19 @@ mod tests {
             .map(|section| section.items.len())
             .sum();
         assert_eq!(total, 3);
+    }
+
+    #[test]
+    fn lists_one_activity_for_each_task() {
+        let activity = |id: &str, task: &str| {
+            let mut hit = hit("a", "w1", "activity", id);
+            hit.item.path = format!("/task/{task}");
+            hit
+        };
+        let hits = vec![activity("1", "t1"), activity("2", "t1"), activity("3", "t2")];
+        let groups = group_hits(hits, 10);
+        let ids: Vec<&str> = groups[0].sections[0].items.iter().map(|i| i.id.as_str()).collect();
+        assert_eq!(ids, ["1", "3"]);
     }
 
     #[test]

@@ -1062,12 +1062,6 @@ fn create(app: &AppHandle) -> AppResult<()> {
     Ok(())
 }
 
-/// The launcher's "Files" button.
-#[tauri::command]
-pub fn show_files(app: AppHandle) {
-    show(&app);
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1280,6 +1274,7 @@ mod tests {
             include_str!("../capabilities/quick-add.json"),
             include_str!("../capabilities/search.json"),
             include_str!("../capabilities/today.json"),
+            include_str!("../capabilities/timer.json"),
             include_str!("../capabilities/offline.json"),
             include_str!("../capabilities/files.json"),
         ];

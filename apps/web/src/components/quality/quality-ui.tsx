@@ -339,9 +339,9 @@ export function PropertyPanel({
   return (
     <section
       aria-label={title}
-      className="rounded-lg border border-border bg-card px-3 py-2"
+      className="@container/properties rounded-lg border border-border bg-card px-3 py-2"
     >
-      <dl className="grid gap-x-6 md:grid-cols-2 lg:grid-cols-1">{children}</dl>
+      <dl className="grid gap-x-6 @xl/properties:grid-cols-2">{children}</dl>
     </section>
   );
 }

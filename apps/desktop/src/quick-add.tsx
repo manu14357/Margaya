@@ -1,9 +1,16 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   QuickAddAttachments,
   QuickAddNotices,
 } from "./components/quick-add-attachments";
 import { QuickAddChips } from "./components/quick-add-chips";
+import { SignedOut } from "./components/signed-out";
 import { errorMessage } from "./lib/errors";
 import { useT } from "./lib/i18n";
 import {
@@ -161,6 +168,27 @@ export function QuickAdd({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // The window is as high as the form, so its button is never cut off.
+  const page = useRef<HTMLElement | null>(null);
+  const loadedAny = servers !== null;
+  useLayoutEffect(() => {
+    const form = page.current;
+    if (!loadedAny || !form) return;
+    let last = 0;
+    const measure = () => {
+      const height = Math.ceil(form.getBoundingClientRect().height);
+      if (height === 0 || height === last) return;
+      last = height;
+      // An older core has no such command: the page scrolls instead.
+      void api.fitQuickAdd(height)?.catch(() => {});
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [loadedAny]);
+
   const loaded = servers !== null && servers.length > 0;
   useEffect(() => {
     if (loaded) titleInput.current?.focus();
@@ -221,14 +249,18 @@ export function QuickAdd({
   if (servers === null)
     return <p className="quick-add muted">{t("quickAdd.loading")}</p>;
   if (servers.length === 0)
-    return <p className="quick-add">{t("quickAdd.noServers")}</p>;
+    return (
+      <main ref={page} className="quick-add">
+        <SignedOut text={t("quickAdd.noServers")} />
+      </main>
+    );
 
   const hasProjects =
     targets?.some((target) => target.projects.length > 0) ?? false;
   const failed = created?.failedAttachments ?? [];
 
   return (
-    <main className="quick-add">
+    <main ref={page} className="quick-add">
       <h1 className="sr-only">{t("quickAdd.title")}</h1>
       <form className="stack" onSubmit={onSubmit}>
         <label className="field">

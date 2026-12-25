@@ -141,14 +141,16 @@ export async function resetTestDatabase() {
 
   const statement = resetStatement(tableNames);
 
-  // A background write left over from the previous test can deadlock with this.
+  // Background writes left over from the previous test can deadlock with this;
+  // the pause lets them finish.
   for (let attempt = 1; ; attempt++) {
     try {
       await db.execute(statement);
       return;
     } catch (error) {
       const cause = (error as { cause?: { code?: string } }).cause;
-      if (cause?.code !== "40P01" || attempt >= 3) throw error;
+      if (cause?.code !== "40P01" || attempt >= 8) throw error;
+      await new Promise((done) => setTimeout(done, attempt * 100));
     }
   }
 }

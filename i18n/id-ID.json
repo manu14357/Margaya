@@ -6568,7 +6568,10 @@
 			"minimize": "Minimalkan",
 			"maximize": "Maksimalkan",
 			"restore": "Pulihkan",
-			"close": "Tutup"
+			"close": "Tutup",
+			"history": "Mundur dan maju",
+			"back": "Mundur",
+			"forward": "Maju"
 		},
 		"skipToContent": "Langsung ke konten"
 	},
@@ -18273,7 +18276,12 @@
 				"signIn": "Masuk dengan browser",
 				"signOut": "Keluar",
 				"unread_other": "{{count}} belum dibaca",
-				"insecure": "Tidak aman (http)"
+				"insecure": "Tidak aman (http)",
+				"online": "Online",
+				"offline": "Tidak terjangkau",
+				"checking": "Memeriksa server…",
+				"more": "Tindakan lain untuk {{name}}",
+				"versionShort": "Versi {{version}}"
 			},
 			"add": {
 				"heading": "Tambah server",
@@ -18285,7 +18293,8 @@
 				"submit": "Tambah server",
 				"found": "Margaya {{version}} ditemukan di {{url}}",
 				"httpWarning": "Server ini memakai http:// biasa tanpa enkripsi. Cookie aman dan beberapa fitur browser memerlukan https://. Lanjutkan hanya di jaringan yang Anda percayai.",
-				"confirmHttp": "Tetap tambahkan"
+				"confirmHttp": "Tetap tambahkan",
+				"added": "{{name}} kini ada di daftar Anda. Buka untuk masuk."
 			},
 			"errors": {
 				"invalidUrl": "Masukkan alamat server, misalnya margaya.example.com.",
@@ -18382,7 +18391,12 @@
 				"pauseForever": "Sampai saya mengaktifkannya lagi",
 				"pausedUntil": "Dijeda sampai {{time}}.",
 				"pausedForever": "Dijeda sampai Anda mengaktifkannya lagi.",
-				"shortcutFiles": "Berkas"
+				"shortcutFiles": "Berkas",
+				"generalHeading": "Umum",
+				"helpHeading": "Pembaruan dan bantuan",
+				"restoreWindows": "Lanjutkan dari yang terakhir",
+				"restoreWindowsHint": "Jendela terbuka lagi di halaman yang ditampilkan saat Margaya ditutup.",
+				"shortcutTimer": "Pengatur waktu"
 			},
 			"whatsNew": {
 				"title": "Diperbarui ke {{version}}",
@@ -18401,7 +18415,7 @@
 			"search": {
 				"title": "Cari",
 				"label": "Cari di semua server",
-				"placeholder": "Cari tugas, proyek, dan halaman…",
+				"placeholder": "Cari tugas, halaman, barang, dan pesanan…",
 				"recent": "Baru dibuka",
 				"results": "Hasil pencarian",
 				"loading": "Memuat…",
@@ -18425,8 +18439,20 @@
 					"comment": "Komentar",
 					"activity": "Aktivitas",
 					"workspace": "Ruang kerja",
-					"other": "Lainnya"
-				}
+					"other": "Lainnya",
+					"whiteboard": "Papan tulis",
+					"production": "Produksi",
+					"items": "Barang",
+					"purchasing": "Pembelian",
+					"sales": "Penjualan",
+					"stock": "Stok dan lot",
+					"quality": "Mutu",
+					"maintenance": "Pemeliharaan",
+					"service": "Servis",
+					"people": "Personel",
+					"record": "Catatan lain"
+				},
+				"noResultsHint": "Periksa ejaannya, atau coba nomor seperti WO-00012."
 			},
 			"today": {
 				"title": "Hari ini",
@@ -18440,7 +18466,11 @@
 				"completeFailed": "Tugas tidak dapat ditandai selesai. Anda mungkin tidak diizinkan mengubahnya.",
 				"openFailed": "Tugas ini tidak dapat dibuka.",
 				"unavailable": "Tidak dapat menjangkau {{servers}}.",
-				"failed": "Tugas Anda tidak dapat dimuat. Coba lagi."
+				"failed": "Tugas Anda tidak dapat dimuat. Coba lagi.",
+				"work": "Perintah dan pekerjaan Anda",
+				"running": "Berjalan",
+				"late": "Terlambat",
+				"emptyHint": "Tugas muncul di sini pada hari jatuh temponya."
 			},
 			"quickAdd": {
 				"title": "Tambah cepat",
@@ -18554,7 +18584,8 @@
 				"pauseHour": "Selama 1 jam",
 				"pauseTomorrow": "Sampai besok pagi",
 				"pauseForever": "Sampai saya mengaktifkannya lagi",
-				"files": "Berkas"
+				"files": "Berkas",
+				"timer": "Pengatur waktu"
 			},
 			"offline": {
 				"title": "Tidak dapat menjangkau {{name}}",
@@ -18714,6 +18745,37 @@
 					"resetView": "Atur ulang tampilan",
 					"modelHint": "Seret untuk memutar, gulir untuk zoom, seret dengan klik kanan untuk menggeser."
 				}
+			},
+			"launcher": {
+				"quickActions": "Tindakan cepat"
+			},
+			"welcome": {
+				"title": "Selamat datang di Margaya",
+				"body": "Hubungkan ke server Margaya yang dipakai tim Anda. Server lain bisa ditambahkan nanti.",
+				"hint": "Ini alamat yang Anda buka di browser."
+			},
+			"sheet": {
+				"windowHeading": "Di jendela server",
+				"launcherHeading": "Di jendela ini",
+				"commandMenu": "Buka menu perintah",
+				"zoomIn": "Perbesar",
+				"zoomOut": "Perkecil",
+				"zoomReset": "Ukuran normal",
+				"reload": "Muat ulang halaman",
+				"newWindow": "Buka tautan di jendela baru",
+				"openServer": "Buka server menurut urutannya di daftar",
+				"click": "klik"
+			},
+			"timer": {
+				"title": "Pengatur waktu",
+				"none": "Tidak ada pengatur waktu yang berjalan",
+				"noneHint": "Mulai dari sebuah tugas dan akan tampil di sini.",
+				"stop": "Hentikan pengatur waktu",
+				"stopFailed": "Pengatur waktu tidak dapat dihentikan. Buka tugasnya dan coba lagi.",
+				"onFloor": "Buka layar lantai produksi untuk menjedanya",
+				"close": "Sembunyikan pengatur waktu",
+				"noServers": "Masuk ke server untuk melihat pengatur waktu Anda.",
+				"failed": "Pengatur waktu Anda tidak dapat dimuat."
 			}
 		}
 	},

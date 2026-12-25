@@ -241,6 +241,7 @@ function QualityFrame({
       {!isCheckingPermissions && visible.length > 0 && current && (
         <ViewTabs
           label={t("quality:title")}
+          pageTitle={t("quality:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

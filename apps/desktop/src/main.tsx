@@ -6,7 +6,9 @@ import { createTranslator, I18nContext, resolveLocale } from "./lib/i18n";
 import { Offline } from "./offline";
 import { QuickAdd } from "./quick-add";
 import { Search } from "./search";
+import { Timer } from "./timer";
 import { Today } from "./today";
+import "@fontsource-variable/geist";
 import "./styles.css";
 
 // The Files window carries the shared preview's renderers (PDF, Office,
@@ -34,6 +36,8 @@ const quickAddServer = hash.startsWith("quick-add=")
 // Global search (#search) and the Today mini window (#today).
 const search = hash === "search";
 const today = hash === "today";
+// The timer window (#timer).
+const timer = hash === "timer";
 // The Files window (#files).
 const files = hash === "files";
 
@@ -50,6 +54,8 @@ if (root) {
           <Search />
         ) : today ? (
           <Today />
+        ) : timer ? (
+          <Timer />
         ) : files ? (
           <Suspense fallback={null}>
             <Files />

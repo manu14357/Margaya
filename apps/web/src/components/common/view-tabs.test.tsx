@@ -120,6 +120,21 @@ describe("ViewTabs", () => {
     client.mockRestore();
   });
 
+  it("names the window after the open tab of a page made of tabs", () => {
+    const { rerender } = render(
+      <ViewTabs tabs={tabs} value="list" label="Views" pageTitle="Work" />,
+    );
+    expect(document.title).toBe("List · Work · Margaya");
+    rerender(
+      <ViewTabs tabs={tabs} value="board" label="Views" pageTitle="Work" />,
+    );
+    expect(document.title).toBe("Board · Work · Margaya");
+    rerender(
+      <ViewTabs tabs={tabs} value="board" label="Views" pageTitle="Board" />,
+    );
+    expect(document.title).toBe("Board · Margaya");
+  });
+
   it("shows every tab and no More when they fit", () => {
     render(<ViewTabs tabs={tabs} value="board" label="Views" />);
     expect(screen.getAllByRole("tab")).toHaveLength(5);

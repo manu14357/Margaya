@@ -7,7 +7,14 @@ import type Workspace from "@/types/workspace";
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/settings/workspace",
 )({
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
+    // The group itself has no page: its address opens the first one.
+    if (/\/settings\/workspace\/?$/.test(location.pathname)) {
+      throw redirect({
+        to: "/dashboard/settings/workspace/general",
+        replace: true,
+      });
+    }
     // Settings pages live outside `/dashboard/workspace/$workspaceId`, so they
     // have no route param to identify "which workspace". They rely on the
     // session's active organization. A user who deep-links here (or refreshes)

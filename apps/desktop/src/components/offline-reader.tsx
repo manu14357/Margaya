@@ -140,7 +140,14 @@ export function OfflineReader({
     .join(" / ");
   const meta: Array<[string, string]> = [];
   if (item.status) meta.push([t("offline.status"), item.status]);
-  if (item.priority) meta.push([t("offline.priority"), item.priority]);
+  if (item.priority) {
+    const key = `quickAdd.priorities.${item.priority}`;
+    const name = t(key);
+    // "no-priority" and priorities this version doesn't know stay out or as
+    // they are.
+    if (item.priority !== "no-priority")
+      meta.push([t("offline.priority"), name === key ? item.priority : name]);
+  }
   if (item.dueDate) meta.push([t("offline.due"), formatDate(item.dueDate)]);
   if (item.assignees.length > 0)
     meta.push([t("offline.assignees"), item.assignees.join(", ")]);

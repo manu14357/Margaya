@@ -107,6 +107,7 @@ social-media/
 # Desktop release signing keys (local only, never commit)
 desktop-release-keys.md
 
-plans/
+# Planning notes at the root only: plans/ is also a route folder of the web app.
+/plans/
 # CJK font for server PDFs, fetched by `pnpm --filter @margaya/api pdf:fonts`
 apps/api/assets/fonts/NotoSansCJK-*.ttc

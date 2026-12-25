@@ -6,6 +6,7 @@
 	"permissions": [
 		"core:event:default",
 		"allow-list-servers",
+		"allow-open-server-list",
 		"allow-search-query",
 		"allow-search-cancel",
 		"allow-search-recent",

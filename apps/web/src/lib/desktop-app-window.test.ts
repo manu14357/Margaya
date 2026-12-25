@@ -414,6 +414,56 @@ describe("app window behaviour", () => {
     expect(k({ key: "s", ctrlKey: true }, at("d"))).toBe(false);
   });
 
+  it("goes back and forward with the system's keys and mouse buttons", () => {
+    enterDesktopApp({ platform: "windows" });
+    const goInHistory = vi.fn();
+    const uninstall = installDesktopAppBehaviour({
+      openSettings: vi.fn(),
+      goInHistory,
+    });
+    try {
+      document.body.innerHTML = `<div id="page"></div><input id="field" />`;
+      key({ key: "ArrowLeft", altKey: true }, at("page"));
+      key({ key: "ArrowRight", altKey: true }, at("page"));
+      key({ key: "BrowserBack" }, at("page"));
+      expect(goInHistory.mock.calls).toEqual([[-1], [1], [-1]]);
+
+      // The webview's own way back is stopped, press and release.
+      const side = (type: string, button: number) => {
+        const event = new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button,
+        });
+        at("page").dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      goInHistory.mockClear();
+      expect(side("mousedown", 3)).toBe(true);
+      expect(goInHistory).not.toHaveBeenCalled();
+      expect(side("mouseup", 3)).toBe(true);
+      expect(side("mouseup", 4)).toBe(true);
+      expect(side("mouseup", 0)).toBe(false);
+      expect(goInHistory.mock.calls).toEqual([[-1], [1]]);
+
+      // Never while typing, on a whiteboard, or under an open dialog.
+      goInHistory.mockClear();
+      key({ key: "ArrowLeft", altKey: true }, at("field"));
+      key({ key: "ArrowLeft", altKey: true, shiftKey: true }, at("page"));
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `<div id="extra" data-slot="whiteboard-canvas"></div>`,
+      );
+      key({ key: "ArrowLeft", altKey: true }, at("page"));
+      at("extra").outerHTML = `<div data-overlay-backdrop=""></div>`;
+      key({ key: "ArrowLeft", altKey: true }, at("page"));
+      side("mouseup", 3);
+      expect(goInHistory).not.toHaveBeenCalled();
+    } finally {
+      uninstall();
+    }
+  });
+
   it("opens settings with Ctrl+, unless a screen already took it", () => {
     enterDesktopApp({ platform: "windows" });
     const openSettings = vi.fn();

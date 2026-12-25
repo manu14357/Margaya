@@ -8,6 +8,7 @@ import {
   type WheelEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
+import PageTitle from "@/components/page-title";
 import { usePublishedTab } from "@/components/tips/hints-store";
 import {
   DropdownMenu,
@@ -40,6 +41,11 @@ export type ViewTabsProps = {
   value: string | null;
   /** The row's accessible name, e.g. "Project views". */
   label: string;
+  /**
+   * The page's name, on pages whose tabs are its parts: the window and
+   * browser title then reads "Work orders · Production".
+   */
+  pageTitle?: string;
   /** Right-aligned controls on the same row (e.g. Display, Share). */
   trailing?: ReactNode;
   className?: string;
@@ -56,6 +62,7 @@ export function ViewTabs({
   tabs,
   value,
   label,
+  pageTitle,
   trailing,
   className,
 }: ViewTabsProps) {
@@ -121,6 +128,7 @@ export function ViewTabs({
 
   const overflow = tabs.filter((tab) => hidden.includes(tab.value));
   const moreLabel = t("navigation:shell.moreTabs");
+  const openLabel = tabs.find((tab) => tab.value === value)?.label;
 
   // The row hides its scrollbar, so the selected tab must never start out of
   // sight (Analytics in a narrow window). Sections can arrive after the
@@ -163,6 +171,14 @@ export function ViewTabs({
       data-slot="view-tabs"
       data-tip="page.tabs"
     >
+      {pageTitle && typeof openLabel === "string" && (
+        <PageTitle
+          // The first tab of Items is Items: say it once.
+          title={
+            openLabel === pageTitle ? pageTitle : `${openLabel} · ${pageTitle}`
+          }
+        />
+      )}
       <div
         ref={scroller}
         onWheel={onWheel}

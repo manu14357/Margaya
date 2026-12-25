@@ -32,6 +32,7 @@ const SERVERS: &str = "servers";
 const QUICK_ADD: &str = "quick-add";
 const SEARCH: &str = "search";
 const TODAY: &str = "today";
+const TIMER: &str = "timer";
 const FILES: &str = "files";
 const CLIPBOARD_TASK: &str = "clipboard-task";
 const SCREENSHOT: &str = "screenshot";
@@ -103,6 +104,7 @@ pub fn entity_path(
         ("cycle", Some(project)) => format!("{base}/project/{project}/cycles/{id}"),
         ("module", Some(project)) => format!("{base}/project/{project}/modules/{id}"),
         ("page", Some(project)) => format!("{base}/project/{project}/pages/{id}"),
+        ("whiteboard", Some(project)) => format!("{base}/project/{project}/whiteboards/{id}"),
         ("view", Some(project)) => format!("{base}/project/{project}/views/{id}"),
         ("view", None) => format!("{base}/views/{id}"),
         _ => return None,
@@ -147,7 +149,14 @@ pub fn read_recent(list: &Value, server_id: &str) -> Vec<RecentItem> {
             let kind = str_of(entity, "type")?;
             let id = str_of(entity, "id")?;
             let project_id = str_of(entity, "projectId");
-            let path = entity_path(&workspace_id, &kind, &id, project_id.as_deref())?;
+            // A manufacturing record brings its own path; its name starts
+            // with its number.
+            let path = if kind == "app_record" {
+                let path = entity.pointer("/details/path").and_then(Value::as_str)?;
+                crate::search_window::record_path(&workspace_id, path)?
+            } else {
+                entity_path(&workspace_id, &kind, &id, project_id.as_deref())?
+            };
             let name = str_of(entity, "name").unwrap_or_default();
             let label = match (kind.as_str(), str_of(entity, "key")) {
                 ("task", Some(key)) if !key.is_empty() => {
@@ -267,6 +276,7 @@ pub fn refresh_recent(app: &AppHandle, force: bool) {
         };
         if changed {
             rebuild_tray(&app);
+            refresh_jump_list(&app);
         }
     });
 }
@@ -282,6 +292,33 @@ fn drop_recent_of(items: &mut Vec<RecentItem>, server_id: &str) -> bool {
 pub fn forget_server(app: &AppHandle, server_id: &str) {
     if drop_recent_of(&mut lock(&RECENT).items, server_id) {
         rebuild_tray(app);
+        refresh_jump_list(app);
+    }
+}
+
+/// The taskbar's jump list shows the same recent items (Windows).
+fn refresh_jump_list(app: &AppHandle) {
+    let servers = app.state::<AppState>().servers();
+    let recent = lock(&RECENT)
+        .items
+        .iter()
+        .filter_map(|item| {
+            let server = servers.iter().find(|server| server.id == item.server_id)?;
+            Some((
+                format!("{}{}|{}", launch::RECENT_ARG, item.server_id, item.path),
+                recent_label(item, server, servers.len() > 1),
+            ))
+        })
+        .collect();
+    crate::jumplist::set_recent(app, recent);
+}
+
+/// A recent item's menu text; with several servers, whose it is.
+fn recent_label(item: &RecentItem, server: &Server, several: bool) -> String {
+    if several {
+        format!("{} · {}", item.label, clean_label(&server.label))
+    } else {
+        item.label.clone()
     }
 }
 
@@ -308,11 +345,7 @@ fn recent_menu(app: &AppHandle, servers: &[Server]) -> tauri::Result<tauri::menu
         let Some(server) = servers.iter().find(|server| server.id == recent.server_id) else {
             continue;
         };
-        let label = if several {
-            format!("{} · {}", recent.label, clean_label(&server.label))
-        } else {
-            recent.label.clone()
-        };
+        let label = recent_label(recent, server, several);
         entries.push(Box::new(MenuItem::with_id(
             app,
             format!("{RECENT_PREFIX}{}|{}", recent.server_id, recent.path),
@@ -339,79 +372,9 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let servers = state.servers();
     let unread = lock(&state.unread).clone();
     *lock(&BUILT_UNREAD) = unread.clone();
-    // Linux's AppIndicator has no click events: the first item is the way in.
-    let mut items: Vec<Box<dyn IsMenuItem<Wry>>> = vec![
-        Box::new(MenuItem::with_id(
-            app,
-            OPEN,
-            t("tray.open"),
-            true,
-            None::<&str>,
-        )?),
-        Box::new(MenuItem::with_id(
-            app,
-            SERVERS,
-            t("tray.servers"),
-            true,
-            None::<&str>,
-        )?),
-        Box::new(PredefinedMenuItem::separator(app)?),
-    ];
-    for server in &servers {
-        let mut label = tv("tray.openServer", &[("name", &server.label)]);
-        if let Some(count) = unread.get(&server.id).copied().filter(|count| *count > 0) {
-            label = format!(
-                "{label} ({})",
-                crate::badge::badge_text(count).unwrap_or_default()
-            );
-        }
-        items.push(Box::new(MenuItem::with_id(
-            app,
-            format!("{SERVER_PREFIX}{}", server.id),
-            label,
-            true,
-            None::<&str>,
-        )?));
-    }
-    items.push(Box::new(PredefinedMenuItem::separator(app)?));
-    items.push(Box::new(item(
-        app,
-        QUICK_ADD,
-        t("tray.quickAdd"),
-        shortcuts::menu_accelerator(app, Action::QuickAdd),
-    )?));
-    items.push(Box::new(item(
-        app,
-        SEARCH,
-        t("tray.search"),
-        shortcuts::menu_accelerator(app, Action::Search),
-    )?));
-    items.push(Box::new(item(
-        app,
-        TODAY,
-        t("tray.today"),
-        shortcuts::menu_accelerator(app, Action::Today),
-    )?));
-    items.push(Box::new(item(
-        app,
-        FILES,
-        t("tray.files"),
-        shortcuts::menu_accelerator(app, Action::Files),
-    )?));
-    items.push(Box::new(item(
-        app,
-        CLIPBOARD_TASK,
-        t("tray.clipboardTask"),
-        None,
-    )?));
-    items.push(Box::new(item(
-        app,
-        SCREENSHOT,
-        t("tray.screenshot"),
-        shortcuts::menu_accelerator(app, Action::Screenshot),
-    )?));
-    items.push(Box::new(recent_menu(app, &servers)?));
-    items.push(Box::new(PredefinedMenuItem::separator(app)?));
+    let mut items: Vec<Box<dyn IsMenuItem<Wry>>> = Vec::new();
+    let plain = |id: &str, key: &str| MenuItem::with_id(app, id, t(key), true, None::<&str>);
+    // An update waits: first, where it is seen.
     if let Some(version) = lock(&state.available_update).clone() {
         // A Linux .deb or .rpm can't replace itself: the item opens the
         // download page instead.
@@ -427,7 +390,50 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             true,
             None::<&str>,
         )?));
+        items.push(Box::new(PredefinedMenuItem::separator(app)?));
     }
+    // Linux's AppIndicator has no click events: an item is the way in.
+    items.push(Box::new(plain(OPEN, "tray.open")?));
+    // One server is what "Open Margaya" opens; several are listed.
+    if servers.len() > 1 || unread.values().any(|count| *count > 0) {
+        for server in &servers {
+            let mut label = tv("tray.openServer", &[("name", &clean_label(&server.label))]);
+            if let Some(count) = unread.get(&server.id).copied().filter(|count| *count > 0) {
+                label = format!(
+                    "{label} ({})",
+                    crate::badge::badge_text(count).unwrap_or_default()
+                );
+            }
+            items.push(Box::new(MenuItem::with_id(
+                app,
+                format!("{SERVER_PREFIX}{}", server.id),
+                label,
+                true,
+                None::<&str>,
+            )?));
+        }
+    }
+    items.push(Box::new(plain(SERVERS, "tray.servers")?));
+    items.push(Box::new(PredefinedMenuItem::separator(app)?));
+    for (id, key, action) in [
+        (SEARCH, "tray.search", Action::Search),
+        (QUICK_ADD, "tray.quickAdd", Action::QuickAdd),
+        (TODAY, "tray.today", Action::Today),
+        (TIMER, "tray.timer", Action::Timer),
+        (FILES, "tray.files", Action::Files),
+    ] {
+        items.push(Box::new(item(app, id, t(key), shortcuts::menu_accelerator(app, action))?));
+    }
+    items.push(Box::new(recent_menu(app, &servers)?));
+    items.push(Box::new(PredefinedMenuItem::separator(app)?));
+    items.push(Box::new(plain(CLIPBOARD_TASK, "tray.clipboardTask")?));
+    items.push(Box::new(item(
+        app,
+        SCREENSHOT,
+        t("tray.screenshot"),
+        shortcuts::menu_accelerator(app, Action::Screenshot),
+    )?));
+    items.push(Box::new(PredefinedMenuItem::separator(app)?));
     items.push(Box::new(crate::pause::pause_submenu(app)?));
     items.push(Box::new(MenuItem::with_id(
         app,
@@ -450,7 +456,7 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
 pub fn create_tray(app: &AppHandle) -> tauri::Result<()> {
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
-        .tooltip("Margaya")
+        .tooltip(tooltip(0))
         .menu(&tray_menu(app)?)
         .show_menu_on_left_click(cfg!(target_os = "macos"))
         .on_menu_event(|app, event| handle_menu_event(app, &event))
@@ -497,6 +503,15 @@ pub fn create_tray(app: &AppHandle) -> tauri::Result<()> {
 fn rebuild_tray(app: &AppHandle) {
     if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY_ID), tray_menu(app)) {
         let _ = tray.set_menu(Some(menu));
+        let _ = tray.set_tooltip(Some(tooltip(app.state::<AppState>().total_unread())));
+    }
+}
+
+/// The tray icon's tooltip: "Margaya", with the unread count when there is one.
+pub fn tooltip(unread: u32) -> String {
+    match crate::badge::badge_text(unread) {
+        Some(count) => format!("Margaya ({count})"),
+        None => "Margaya".to_string(),
     }
 }
 
@@ -628,7 +643,9 @@ pub fn show_settings(app: &AppHandle) {
     let _ = app.emit_to(windows::LAUNCHER, "show-settings", ());
 }
 
-fn open_recent(app: &AppHandle, rest: &str) {
+/// Opens "<server id>|<path>" (the tray's Recent, the jump list): only a
+/// page of a server in the list.
+pub fn open_recent(app: &AppHandle, rest: &str) {
     let Some((server_id, path)) = rest.split_once('|') else {
         return;
     };
@@ -656,11 +673,16 @@ pub fn handle_menu_event(app: &AppHandle, event: &MenuEvent) {
         QUICK_ADD => shortcuts::run(app, Action::QuickAdd),
         SEARCH => shortcuts::run(app, Action::Search),
         TODAY => shortcuts::run(app, Action::Today),
+        TIMER => shortcuts::run(app, Action::Timer),
         FILES => shortcuts::run(app, Action::Files),
         SCREENSHOT => shortcuts::run(app, Action::Screenshot),
         CLIPBOARD_TASK => launch::run(app, LaunchAction::ClipboardTask),
         SETTINGS => show_settings(app),
-        QUIT => app.exit(0),
+        // Notes the open pages first; reading them needs another thread.
+        QUIT => windows::spawn_ui(app, |app| {
+            crate::restore::snapshot(app);
+            app.exit(0);
+        }),
         UPDATE => {
             let app = app.clone();
             tauri::async_runtime::spawn(async move {
@@ -749,7 +771,11 @@ mod tests {
             Some("/dashboard/workspace/w1/views/v1")
         );
         assert_eq!(entity_path("w1", "task", "t1", None), None);
-        assert_eq!(entity_path("w1", "whiteboard", "x", Some("p1")), None);
+        assert_eq!(
+            entity_path("w1", "whiteboard", "x", Some("p1")).as_deref(),
+            Some("/dashboard/workspace/w1/project/p1/whiteboards/x")
+        );
+        assert_eq!(entity_path("w1", "somethingNew", "x", Some("p1")), None);
         assert_eq!(entity_path("w1", "task", "../api", Some("p1")), None);
     }
 
@@ -761,7 +787,7 @@ mod tests {
             visit("task", "t1", Some("p1"), "2026-11-17T10:00:00.000Z"),
             visit("project", "p1", None, "2026-11-17T08:00:00.000Z"),
             archived,
-            visit("whiteboard", "b1", Some("p1"), "2026-11-17T11:00:00.000Z"),
+            visit("somethingNew", "b1", Some("p1"), "2026-11-17T11:00:00.000Z"),
             { "broken": true },
         ]);
         let items = read_recent(&list, "s1");
@@ -770,6 +796,25 @@ mod tests {
         assert_eq!(items[0].server_id, "s1");
         assert_eq!(items[1].label, "Name p1");
         assert_eq!(items[1].workspace_id, "w1");
+    }
+
+    #[test]
+    fn reads_visits_of_manufacturing_records() {
+        let mut order = visit("app_record", "work_order:o1", Some("p1"), "2026-12-17T10:00:00.000Z");
+        order["entity"]["name"] = json!("WO-00002 CP-200 Coolant pump");
+        // Without the path the server sends, there is nothing to open.
+        let nowhere = order.clone();
+        order["entity"]["details"] = json!({ "path": "production/orders/o1" });
+        let items = read_recent(&json!([order, nowhere]), "s1");
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].label, "WO-00002 CP-200 Coolant pump");
+        assert_eq!(items[0].path, "/dashboard/workspace/w1/production/orders/o1");
+    }
+
+    #[test]
+    fn the_tooltip_counts_unread_notifications() {
+        assert_eq!(tooltip(0), "Margaya");
+        assert_eq!(tooltip(4), "Margaya (4)");
     }
 
     #[test]

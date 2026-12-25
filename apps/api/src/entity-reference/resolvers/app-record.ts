@@ -72,9 +72,11 @@ export const resolveAppRecords: EntityResolver = async (
       result.set(entityId, {
         type: "app_record",
         id: entityId,
-        name: summary.number
-          ? `${summary.number} ${summary.title}`
-          : summary.title,
+        // Some records are called by their number alone (a handling unit).
+        name:
+          summary.number && summary.number !== summary.title
+            ? `${summary.number} ${summary.title}`
+            : summary.title,
         key: summary.number,
         icon: definition.icon ?? APP_DEFINITIONS[definition.appKey].icon,
         projectId: summary.projectId ?? null,

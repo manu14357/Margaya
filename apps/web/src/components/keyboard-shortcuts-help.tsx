@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { KbdSequence } from "@/components/ui/kbd";
 import { shortcuts } from "@/constants/shortcuts";
+import { getDesktopBridge } from "@/lib/desktop";
 import { getProjectSections } from "@/lib/project-sections";
 import { isKeyOwningTarget } from "@/lib/shortcut-key";
 
@@ -47,6 +48,22 @@ function useShortcutCategories(): ShortcutCategory[] {
           )
         : [];
 
+    // A browser has its own back and forward; the desktop app has these.
+    const bridge = getDesktopBridge();
+    const mac = bridge?.platform === "macos";
+    const historyShortcuts: ShortcutItem[] = bridge
+      ? [
+          {
+            keys: mac ? ["⌘", "["] : ["Alt", "←"],
+            description: t("navigation:desktopWindow.back"),
+          },
+          {
+            keys: mac ? ["⌘", "]"] : ["Alt", "→"],
+            description: t("navigation:desktopWindow.forward"),
+          },
+        ]
+      : [];
+
     return [
       {
         title: t("navigation:keyboardShortcuts.categories.general"),
@@ -73,6 +90,7 @@ function useShortcutCategories(): ShortcutCategory[] {
             keys: [shortcuts.notification.prefix, shortcuts.notification.inbox],
             description: t("navigation:keyboardShortcuts.items.openInbox"),
           },
+          ...historyShortcuts,
           {
             keys: ["?"],
             description: t("navigation:keyboardShortcuts.items.showShortcuts"),

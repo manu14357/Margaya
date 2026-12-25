@@ -12,6 +12,7 @@ import {
 } from "../../apps/api/src/database/schema";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createProjectFixture } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import {
   approveTask,
   type Json,
@@ -406,7 +407,7 @@ describe("items and prices", () => {
       .from(recordEventTable)
       .where(eq(recordEventTable.recordId, id));
     const log = await db.select().from(auditLogTable);
-    expect(JSON.stringify([events, log])).not.toMatch(/987|876/);
+    expect(withoutIds(JSON.stringify([events, log]))).not.toMatch(/987|876/);
   });
 
   it("takes supplier:update and the right to see prices to change them", async () => {

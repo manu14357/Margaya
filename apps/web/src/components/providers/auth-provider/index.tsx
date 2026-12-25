@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { DesktopTitleBar } from "@/components/desktop/desktop-title-bar";
 import { authClient } from "@/lib/auth-client";
 import type { User } from "@/types/user";
 import { LoadingSkeleton } from "../../ui/loading-skeleton";
@@ -45,7 +46,14 @@ function AuthProvider({ children }: PropsWithChildren) {
   }, [error]);
 
   if (isPending && !hasLoadedOnce.current) {
-    return <LoadingSkeleton />;
+    return (
+      <>
+        {/* The root route, which draws it later, is not there yet: on a slow
+            server the desktop window could not be moved or closed. */}
+        <DesktopTitleBar />
+        <LoadingSkeleton />
+      </>
+    );
   }
 
   return (

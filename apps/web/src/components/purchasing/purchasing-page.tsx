@@ -125,6 +125,7 @@ function PurchasingFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("purchasing:title")}
+          pageTitle={t("purchasing:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

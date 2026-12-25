@@ -6686,7 +6686,10 @@
 			"minimize": "Minimieren",
 			"maximize": "Maximieren",
 			"restore": "Wiederherstellen",
-			"close": "Schließen"
+			"close": "Schließen",
+			"history": "Zurück und Vorwärts",
+			"back": "Zurück",
+			"forward": "Vorwärts"
 		},
 		"skipToContent": "Zum Inhalt springen"
 	},
@@ -18624,7 +18627,12 @@
 				"signOut": "Abmelden",
 				"unread_one": "{{count}} ungelesen",
 				"unread_other": "{{count}} ungelesen",
-				"insecure": "Nicht sicher (http)"
+				"insecure": "Nicht sicher (http)",
+				"online": "Online",
+				"offline": "Nicht erreichbar",
+				"checking": "Server wird geprüft…",
+				"more": "Weitere Aktionen für {{name}}",
+				"versionShort": "Version {{version}}"
 			},
 			"add": {
 				"heading": "Server hinzufügen",
@@ -18636,7 +18644,8 @@
 				"submit": "Server hinzufügen",
 				"found": "Margaya {{version}} unter {{url}} gefunden",
 				"httpWarning": "Dieser Server verwendet unverschlüsseltes http://. Sichere Cookies und einige Browserfunktionen benötigen https://. Fahre nur in einem Netzwerk fort, dem du vertraust.",
-				"confirmHttp": "Trotzdem hinzufügen"
+				"confirmHttp": "Trotzdem hinzufügen",
+				"added": "{{name}} ist jetzt in deiner Liste. Öffne den Server, um dich anzumelden."
 			},
 			"errors": {
 				"invalidUrl": "Gib eine Serveradresse ein, zum Beispiel margaya.example.com.",
@@ -18733,7 +18742,12 @@
 				"pauseForever": "Bis ich sie wieder einschalte",
 				"pausedUntil": "Pausiert bis {{time}}.",
 				"pausedForever": "Pausiert, bis du sie wieder einschaltest.",
-				"shortcutFiles": "Dateien"
+				"shortcutFiles": "Dateien",
+				"generalHeading": "Allgemein",
+				"helpHeading": "Updates und Hilfe",
+				"restoreWindows": "Dort weitermachen, wo du aufgehört hast",
+				"restoreWindowsHint": "Fenster öffnen sich wieder mit der Seite, die sie beim Schließen von Margaya gezeigt haben.",
+				"shortcutTimer": "Timer"
 			},
 			"whatsNew": {
 				"title": "Auf {{version}} aktualisiert",
@@ -18752,7 +18766,7 @@
 			"search": {
 				"title": "Suche",
 				"label": "Alle Server durchsuchen",
-				"placeholder": "Aufgaben, Projekte und Seiten durchsuchen…",
+				"placeholder": "Aufgaben, Seiten, Artikel und Aufträge suchen…",
 				"recent": "Zuletzt geöffnet",
 				"results": "Suchergebnisse",
 				"loading": "Wird geladen…",
@@ -18776,8 +18790,20 @@
 					"comment": "Kommentare",
 					"activity": "Aktivität",
 					"workspace": "Workspaces",
-					"other": "Sonstiges"
-				}
+					"other": "Sonstiges",
+					"whiteboard": "Whiteboards",
+					"production": "Fertigung",
+					"items": "Artikel",
+					"purchasing": "Einkauf",
+					"sales": "Vertrieb",
+					"stock": "Bestand und Chargen",
+					"quality": "Qualität",
+					"maintenance": "Instandhaltung",
+					"service": "Service",
+					"people": "Personal",
+					"record": "Weitere Datensätze"
+				},
+				"noResultsHint": "Prüfe die Schreibweise oder suche nach einer Nummer wie WO-00012."
 			},
 			"today": {
 				"title": "Heute",
@@ -18791,7 +18817,11 @@
 				"completeFailed": "Die Aufgabe konnte nicht als erledigt markiert werden. Vielleicht darfst du sie nicht ändern.",
 				"openFailed": "Diese Aufgabe konnte nicht geöffnet werden.",
 				"unavailable": "Keine Verbindung zu {{servers}}.",
-				"failed": "Deine Aufgaben konnten nicht geladen werden. Versuche es erneut."
+				"failed": "Deine Aufgaben konnten nicht geladen werden. Versuche es erneut.",
+				"work": "Deine Aufträge und Arbeiten",
+				"running": "Läuft",
+				"late": "Verspätet",
+				"emptyHint": "Aufgaben erscheinen hier an dem Tag, an dem sie fällig sind."
 			},
 			"quickAdd": {
 				"title": "Schnellerfassung",
@@ -18905,7 +18935,8 @@
 				"pauseHour": "Für 1 Stunde",
 				"pauseTomorrow": "Bis morgen früh",
 				"pauseForever": "Bis ich sie wieder einschalte",
-				"files": "Dateien"
+				"files": "Dateien",
+				"timer": "Timer"
 			},
 			"offline": {
 				"title": "{{name}} ist nicht erreichbar",
@@ -19068,6 +19099,37 @@
 					"resetView": "Ansicht zurücksetzen",
 					"modelHint": "Ziehen zum Drehen, Scrollen zum Zoomen, mit der rechten Maustaste ziehen zum Verschieben."
 				}
+			},
+			"launcher": {
+				"quickActions": "Schnellaktionen"
+			},
+			"welcome": {
+				"title": "Willkommen bei Margaya",
+				"body": "Verbinde dich mit dem Margaya-Server deines Teams. Weitere Server kannst du später hinzufügen.",
+				"hint": "Das ist die Adresse, die du im Browser öffnest."
+			},
+			"sheet": {
+				"windowHeading": "In einem Serverfenster",
+				"launcherHeading": "In diesem Fenster",
+				"commandMenu": "Befehlsmenü öffnen",
+				"zoomIn": "Vergrößern",
+				"zoomOut": "Verkleinern",
+				"zoomReset": "Normale Größe",
+				"reload": "Seite neu laden",
+				"newWindow": "Link in neuem Fenster öffnen",
+				"openServer": "Server nach Position in der Liste öffnen",
+				"click": "Klick"
+			},
+			"timer": {
+				"title": "Timer",
+				"none": "Es läuft kein Timer",
+				"noneHint": "Starte einen bei einer Aufgabe, dann erscheint er hier.",
+				"stop": "Timer stoppen",
+				"stopFailed": "Der Timer konnte nicht gestoppt werden. Öffne die Aufgabe und versuche es erneut.",
+				"onFloor": "Zum Pausieren den Werkstattbildschirm öffnen",
+				"close": "Timer ausblenden",
+				"noServers": "Melde dich bei einem Server an, um deinen Timer zu sehen.",
+				"failed": "Dein Timer konnte nicht geladen werden."
 			}
 		}
 	},

@@ -34,6 +34,7 @@ import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { defaultRolePayloads } from "../../packages/permissions/src";
 import { resetTestDatabase } from "./helpers/database";
 import { draftScene } from "./helpers/drafts";
+import { withoutIds } from "./helpers/leaks";
 
 // Agents and the records of the apps: what they read, what they propose, who
 // approves it, and that an undo puts everything back.
@@ -301,7 +302,7 @@ describe("reading records", () => {
       record: short,
     });
     expect(read.text).toContain("Steel plate");
-    expect(read.text).not.toContain("12.34");
+    expect(withoutIds(read.text)).not.toContain("12.34");
     const supplier = await answer(s, "read_record", {
       type: "supplier",
       record: "Northwind Steel",
@@ -325,14 +326,14 @@ describe("reading records", () => {
     });
     expect(owner.step.status).toBe("ok");
     expect(owner.text).toContain("Steel plate");
-    expect(owner.text).not.toContain("12.34");
+    expect(withoutIds(owner.text)).not.toContain("12.34");
     const asked = await answer(s, "read_record", {
       type: "purchase_order",
       record: po.number,
       prices: true,
     });
     expect(asked.step.status).toBe("error");
-    expect(asked.text).not.toContain("12.34");
+    expect(withoutIds(asked.text)).not.toContain("12.34");
     const viewer = await answer(
       s,
       "read_record",
@@ -340,7 +341,7 @@ describe("reading records", () => {
       await reader(s),
     );
     expect(viewer.step.status).toBe("ok");
-    expect(viewer.text).not.toContain("12.34");
+    expect(withoutIds(viewer.text)).not.toContain("12.34");
   });
 
   it("never tells of a record in a project the person can't see", async () => {

@@ -4,9 +4,9 @@
 .today {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   min-height: 100vh;
-  padding: 12px 12px 16px;
+  padding: 14px 14px 16px;
 }
 
 .today-header {
@@ -17,14 +17,46 @@
 }
 
 .today-header h1 {
-  font-size: 16px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.today-date {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.today-clear {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 160px;
+  padding: 16px;
+  text-align: center;
+}
+
+.today-clear.small {
+  flex: none;
+  flex-direction: row;
+  min-height: 0;
+  padding: 4px;
+}
+
+.today-clear svg {
+  flex: none;
+  color: var(--ring);
+}
+
+.today-clear.small svg {
+  width: 18px;
+  height: 18px;
 }
 
 .today-refresh {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  padding: 0;
+  flex: none;
 }
 
 .today-refresh .spinning {
@@ -61,8 +93,6 @@
   color: var(--muted-foreground);
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .today-section-title.overdue {
@@ -98,6 +128,49 @@
 
 .today-task + .today-task {
   border-top: 1px solid var(--border);
+}
+
+.today-task .item-icon {
+  margin-top: 3px;
+  color: var(--muted-foreground);
+}
+
+.today-task {
+  transition: background-color 120ms var(--ease);
+}
+
+.today-task:hover {
+  background: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+
+.today-list > :first-child {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.today-list > :last-child {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.today-list > :only-child {
+  border-radius: var(--radius);
+}
+
+.today-state {
+  flex: none;
+  align-self: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.today-state.running {
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.today-state.late {
+  color: var(--destructive-foreground);
+  background: color-mix(in srgb, var(--destructive) 10%, transparent);
 }
 
 .today-check {
@@ -151,6 +224,10 @@
   white-space: nowrap;
 }
 
+.today-day {
+  margin-right: 6px;
+}
+
 .today-due {
   margin-right: 6px;
   color: var(--destructive-foreground);
@@ -172,11 +249,5 @@
   .today-title,
   .today-refresh {
     min-height: 44px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .today-refresh .spinning {
-    animation: none;
   }
 }

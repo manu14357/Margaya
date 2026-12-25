@@ -45,6 +45,52 @@ export type TodayTask = {
 
 export type TodayOutcome = { tasks: TodayTask[]; unavailable: string[] };
 
+/** The person's own work in the manufacturing modules (work_items.rs). */
+export type WorkItem = {
+  serverId: string;
+  serverLabel: string;
+  workspaceId: string;
+  workspaceName: string;
+  id: string;
+  kind: "operation" | "serviceJob" | "maintenanceOrder";
+  /** The task behind a job or order. */
+  taskId: string | null;
+  number: string;
+  title: string;
+  detail: string | null;
+  place: string | null;
+  dueDate: string | null;
+  late: boolean;
+  /** Since when the person's own timer runs on it. */
+  runningSince: string | null;
+  path: string;
+};
+
+/** A running timer (timer_window.rs). */
+export type RunningTimer = {
+  serverId: string;
+  serverLabel: string;
+  workspaceId: string;
+  id: string;
+  number: string | null;
+  title: string;
+  detail: string | null;
+  startedAt: string;
+  /** A task's timer stops here; an operation's only opens. */
+  canStop: boolean;
+  path: string;
+};
+
+export const timerApi = {
+  list: () =>
+    invoke<{ timers: RunningTimer[]; unavailable: string[] }>("timers"),
+  stop: (serverId: string, id: string) =>
+    invoke<void>("timer_stop", { serverId, id }),
+  open: (serverId: string, path: string) =>
+    invoke<void>("timer_open", { serverId, path }),
+  close: () => invoke<void>("close_timer"),
+};
+
 export const searchApi = {
   /**
    * Search `searchId`. Aborting `signal` stops it in the core, which drops
@@ -67,6 +113,7 @@ export const searchApi = {
 
 export const todayApi = {
   tasks: () => invoke<TodayOutcome>("today_tasks"),
+  work: () => invoke<{ items: WorkItem[] }>("today_work"),
   complete: (serverId: string, taskId: string, projectId: string) =>
     invoke<void>("today_complete", { serverId, taskId, projectId }),
   open: (serverId: string, path: string) =>
@@ -76,7 +123,7 @@ export const todayApi = {
 
 /** The Rust core showed the window again. */
 export function onShown(
-  event: "search-shown" | "today-refresh",
+  event: "search-shown" | "today-refresh" | "timer-shown",
   handler: () => void,
 ): Promise<UnlistenFn> {
   return listen(event, () => handler());
@@ -84,7 +131,7 @@ export function onShown(
 
 /** The Rust core hid the window. */
 export function onHidden(
-  event: "today-hidden",
+  event: "today-hidden" | "timer-hidden",
   handler: () => void,
 ): Promise<UnlistenFn> {
   return listen(event, () => handler());

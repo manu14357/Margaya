@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppRail } from "@/components/app-rail";
+import { RecordVisits } from "@/components/app-record/record-visits";
 import { CustomizeSidebarDialog } from "@/components/common/customize-sidebar-dialog";
 import { FailedRefreshNote } from "@/components/common/failed-refresh-note";
 import MobileTabBar from "@/components/common/mobile-tab-bar";
@@ -14,7 +15,10 @@ import {
 } from "@/components/common/shell-destinations";
 import { ContextPanel } from "@/components/context-panel/context-panel";
 import { DemoAlert } from "@/components/demo-alert";
-import { useDesktopShellFrame } from "@/components/desktop/desktop-title-bar";
+import {
+  DesktopShellDragStrip,
+  useDesktopShellFrame,
+} from "@/components/desktop/desktop-title-bar";
 import { FeedbackHost } from "@/components/feedback/feedback-host";
 import { UpdateBanner } from "@/components/instance-admin/update-notice";
 import { FocusCustomDialog } from "@/components/notification/focus-custom-dialog";
@@ -204,6 +208,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
           className="relative flex min-h-0 flex-1 flex-col overflow-clip"
           data-slot="shell-main"
         >
+          <DesktopShellDragStrip />
           {children}
         </main>
         <MobileTabBar />
@@ -211,6 +216,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       <CustomizeSidebarDialog />
       <FeedbackHost />
       <HintsLayer />
+      <RecordVisits />
       <FocusCustomDialog />
       {workspaceId && <ScanRouter workspaceId={workspaceId} />}
     </ShellContext.Provider>

@@ -16,6 +16,7 @@ import { shiftDate } from "../../apps/api/src/utils/calendar-date";
 import { withSafePosting } from "../../apps/api/src/utils/posting";
 import { workspaceToday } from "../../apps/api/src/utils/timezone";
 import { resetTestDatabase } from "./helpers/database";
+import { withoutIds } from "./helpers/leaks";
 import type { Json } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 import {
@@ -441,7 +442,7 @@ describe("sending", () => {
     const audit = await db.select().from(auditLogTable);
     const entries = audit.filter((row) => row.action === "sales_invoice.sent");
     expect(entries).toHaveLength(1);
-    expect(JSON.stringify(entries)).not.toContain("43.3");
+    expect(withoutIds(JSON.stringify(entries))).not.toContain("43.3");
   });
 
   it("is paid by hand, taken back, and then voided", async () => {
@@ -473,7 +474,7 @@ describe("sending", () => {
       .where(eq(recordEventTable.recordId, id));
     // The entries' own words, not their times.
     const told = history.map(({ action, changes }) => ({ action, changes }));
-    expect(JSON.stringify(told)).not.toMatch(/43\.3|2\.5/);
+    expect(withoutIds(JSON.stringify(told))).not.toMatch(/43\.3|2\.5/);
   });
 });
 
@@ -634,7 +635,7 @@ describe("who may", () => {
     const list = await s.ok(clerk, "GET", `${s.invoices}?sort=total`);
     expect(list.invoices[0].total).toBeNull();
     const csv = await s.request(clerk, "GET", `${s.invoices}/export`);
-    expect(csv.text).not.toMatch(/43\.3|2\.5|8\.25/);
+    expect(withoutIds(csv.text)).not.toMatch(/43\.3|2\.5|8\.25/);
 
     const line = { description: "x", quantity: "1" };
     const path = `${s.invoices}/${id}/lines`;

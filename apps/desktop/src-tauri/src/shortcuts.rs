@@ -18,7 +18,7 @@ use tauri_plugin_global_shortcut::{
 
 use crate::error::{AppError, AppResult, ErrorKind};
 use crate::state::lock;
-use crate::{capture, files_window, menus, prefs, search_window, today_window, windows};
+use crate::{capture, files_window, menus, prefs, search_window, timer_window, today_window, windows};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -28,15 +28,17 @@ pub enum Action {
     Screenshot,
     Today,
     Files,
+    Timer,
 }
 
 impl Action {
-    pub const ALL: [Action; 5] = [
+    pub const ALL: [Action; 6] = [
         Action::QuickAdd,
         Action::Search,
         Action::Screenshot,
         Action::Today,
         Action::Files,
+        Action::Timer,
     ];
 
     /// The key in preferences.json and in the launcher.
@@ -47,6 +49,7 @@ impl Action {
             Action::Screenshot => "screenshot",
             Action::Today => "today",
             Action::Files => "files",
+            Action::Timer => "timer",
         }
     }
 
@@ -59,7 +62,7 @@ impl Action {
             Action::QuickAdd => Some("CommandOrControl+Shift+Space"),
             Action::Search => Some("CommandOrControl+Shift+K"),
             Action::Screenshot => Some("CommandOrControl+Shift+Alt+S"),
-            Action::Today | Action::Files => None,
+            Action::Today | Action::Files | Action::Timer => None,
         }
     }
 }
@@ -332,6 +335,7 @@ pub fn run(app: &AppHandle, action: Action) {
         Action::Screenshot => windows::spawn_ui(app, capture::start_screenshot),
         Action::Today => windows::spawn_ui(app, today_window::toggle),
         Action::Files => files_window::show(app),
+        Action::Timer => timer_window::toggle(app),
     }
 }
 
@@ -430,6 +434,13 @@ fn change(app: &AppHandle, action: Action, change: Change) -> AppResult<Vec<Shor
     })?;
     menus::refresh_tray(app);
     Ok(views(app))
+}
+
+/// The launcher's buttons: the same actions as the shortcuts and the tray.
+#[tauri::command]
+pub fn run_action(app: AppHandle, action: String) -> AppResult<()> {
+    run(&app, parse_action(&action)?);
+    Ok(())
 }
 
 #[tauri::command]

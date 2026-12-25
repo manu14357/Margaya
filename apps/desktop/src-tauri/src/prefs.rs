@@ -46,6 +46,11 @@ pub struct Prefs {
     /// "Pause notifications" (pause.rs); none when they aren't paused.
     #[serde(default)]
     pub notification_pause: Option<crate::pause::NotificationPause>,
+    /// Windows come back at the page they showed (restore.rs).
+    #[serde(default = "default_true")]
+    pub restore_windows: bool,
+    #[serde(default)]
+    pub open_pages: Vec<crate::restore::OpenPage>,
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,
 }
@@ -64,6 +69,8 @@ impl Default for Prefs {
             update_channel: UpdateChannel::Stable,
             last_seen_version: None,
             notification_pause: None,
+            restore_windows: true,
+            open_pages: Vec::new(),
             other: serde_json::Map::new(),
         }
     }

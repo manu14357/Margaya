@@ -1,4 +1,9 @@
-import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  redirect,
+  useRouter,
+} from "@tanstack/react-router";
 import useAuth from "@/components/providers/auth-provider/hooks/use-auth";
 import { ErrorDisplay } from "@/components/ui/error-display";
 import { authClient } from "@/lib/auth-client";
@@ -7,6 +12,15 @@ import { authClient } from "@/lib/auth-client";
 export const Route = createFileRoute(
   "/_layout/_authenticated/dashboard/settings/account",
 )({
+  // The group itself has no page: its address opens the first one.
+  beforeLoad: ({ location }) => {
+    if (/\/settings\/account\/?$/.test(location.pathname)) {
+      throw redirect({
+        to: "/dashboard/settings/account/information",
+        replace: true,
+      });
+    }
+  },
   component: AccountSettings,
 });
 

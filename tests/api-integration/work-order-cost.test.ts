@@ -37,6 +37,7 @@ import {
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createWorkspaceMember } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import { posting, productionScene } from "./helpers/production";
 
 // What a work order costs, its production record and the dashboard, through
@@ -310,7 +311,7 @@ describe("who may see costs", () => {
       for (const person of [member, viewer]) {
         const answer = await s.request(person, method, path, body);
         expect(answer.status, `${method} ${path}`).toBe(403);
-        expect(answer.text).not.toContain("77.5");
+        expect(withoutIds(answer.text)).not.toContain("77.5");
       }
       const asGuest = await s.request(guest, method, path, body);
       expect([403, 404]).toContain(asGuest.status);
@@ -336,7 +337,7 @@ describe("who may see costs", () => {
       .from(recordEventTable)
       .where(eq(recordEventTable.recordId, order.id));
     expect(events.map((event) => event.action)).toContain("cost_added");
-    expect(JSON.stringify(events)).not.toContain("77.5");
+    expect(withoutIds(JSON.stringify(events))).not.toContain("77.5");
   });
 
   it("hides orders of projects the caller can't see", async () => {
@@ -1141,7 +1142,9 @@ describe("the production record", () => {
     await s.ok(s.user, "POST", records, {});
     for (const path of [records, `${records}/1`]) {
       const { text } = await s.request(s.user, "GET", path);
-      expect(text).not.toMatch(/8765|1234\.5|Secret supplier|[cC]ost/);
+      expect(withoutIds(text)).not.toMatch(
+        /8765|1234\.5|Secret supplier|[cC]ost/,
+      );
     }
     const pdf = await s.request(
       s.user,

@@ -32,6 +32,7 @@ import {
   createProjectFixture,
   createWorkspaceMember,
 } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 
 // Stock counts (apps/api/src/inventory-count): the freeze, blind counting,
 // results against stock that keeps moving, posting only the differences and
@@ -445,7 +446,7 @@ describe("a stock count", () => {
     expect(refused.status).toBe(409);
     const answer = await refused.text();
     expect(answer).toContain("Stock moved here since the first result");
-    expect(answer).not.toMatch(/43|48/);
+    expect(withoutIds(answer)).not.toMatch(/43|48/);
     expect((await s.lines(count.id))[0].countedQuantity).toBe("46");
     // Counted again as a whole, it is compared with the books of now.
     const whole = await s.enter(count.id, item, a, "43", { mode: "replace" });
@@ -719,7 +720,7 @@ describe("a blind count", () => {
     for (const text of seen) {
       expect(text).not.toContain(SECRET);
       // 3 - 71930: the difference would tell the same.
-      expect(text).not.toContain("71927");
+      expect(withoutIds(text)).not.toContain("71927");
     }
     // Shown to whoever may post it, for the review.
     const [review] = await s.lines(count.id, s.owner);

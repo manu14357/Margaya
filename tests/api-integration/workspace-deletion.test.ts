@@ -120,16 +120,19 @@ describe("delayed workspace deletion", () => {
     expect(seen.status).toBe(200);
     expect(((await seen.json()) as Deletion).pending).toBe(true);
 
-    const [audit] = await db
-      .select()
-      .from(auditLogTable)
-      .where(
-        and(
-          eq(auditLogTable.workspaceId, s.workspace.id),
-          eq(auditLogTable.action, "workspace.deletion_scheduled"),
-        ),
-      );
-    expect(audit?.actorUserId).toBe(s.owner.id);
+    // The audit entry is written after the answer is sent.
+    await vi.waitFor(async () => {
+      const [audit] = await db
+        .select()
+        .from(auditLogTable)
+        .where(
+          and(
+            eq(auditLogTable.workspaceId, s.workspace.id),
+            eq(auditLogTable.action, "workspace.deletion_scheduled"),
+          ),
+        );
+      expect(audit?.actorUserId).toBe(s.owner.id);
+    });
   });
 
   it("makes the workspace read-only during the grace period, then writable after a cancel", async () => {

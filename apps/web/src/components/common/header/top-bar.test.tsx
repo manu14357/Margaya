@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Box } from "lucide-react";
 import {
   cloneElement,
   isValidElement,
@@ -6,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MoreActions } from "@/components/maintenance/maintenance-common";
 import { useHintsStore } from "@/components/tips/hints-store";
 import { TopBarLabel, TopBarRoomy } from "./top-bar-label";
 import { TopBarCollapsible, useTopBarOverflowHost } from "./top-bar-overflow";
@@ -32,6 +34,9 @@ vi.mock("@/components/ai/ask/ask-button", () => ({
 }));
 vi.mock("@/components/notification/notification-dropdown", () => ({
   default: () => <button type="button">notifications</button>,
+}));
+vi.mock("@/components/notification/inbox-shortcuts", () => ({
+  InboxShortcuts: () => null,
 }));
 vi.mock("@/components/common/shell-context", () => ({
   useShell: () => null,
@@ -276,6 +281,33 @@ describe("TopBar density", () => {
     const menu = screen.getByRole("list", { name: "page menu" });
     expect(menu).toHaveTextContent("ask in menu");
     expect(menu).toHaveTextContent("Manage widgets");
+  });
+
+  it("shows one menu on record and module pages when crowded", async () => {
+    const archive = vi.fn();
+    const actions = (
+      <>
+        <Actions />
+        <MoreActions
+          actions={[
+            { id: "archive", label: "Archive", icon: Box, onSelect: archive },
+          ]}
+        />
+      </>
+    );
+    layout({ bar: 420 });
+    const { rerender } = render(<TopBar title="Items" actions={actions} />);
+    expect(document.querySelector("[data-slot='top-bar-more']")).toBe(null);
+    fireEvent.click(
+      screen.getByRole("button", { name: "common:actions.moreActions" }),
+    );
+    expect(
+      (await screen.findAllByRole("menuitem")).map((item) => item.textContent),
+    ).toEqual(["ask in menu", "Manage widgets", "Archive"]);
+
+    // Without page actions the bar keeps its own.
+    rerender(<TopBar title="Items" actions={<MoreActions actions={[]} />} />);
+    expect(document.querySelector("[data-slot='top-bar-more']")).not.toBe(null);
   });
 
   it("keeps only the essentials when tight", () => {

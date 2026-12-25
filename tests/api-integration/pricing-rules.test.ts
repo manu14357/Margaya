@@ -23,6 +23,7 @@ import {
 import { subscribeToEvent } from "../../apps/api/src/events";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createWorkspaceMember } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import type { Json, User } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 
@@ -232,7 +233,9 @@ describe("managing pricing rules", () => {
         "pricing_rule.updated",
       ]);
       expect(ours.every((row) => row.label === "Distributor rule")).toBe(true);
-      expect(JSON.stringify([ours, events])).not.toMatch(/1\.75|"8"/);
+      expect(withoutIds(JSON.stringify([ours, events]))).not.toMatch(
+        /1\.75|"8"/,
+      );
     });
   });
 
@@ -436,7 +439,7 @@ describe("quote cost roll-up", () => {
       .where(eq(recordEventTable.recordId, quote.id));
     const rolled = history.filter((row) => row.action === "cost_rolled_up");
     expect(rolled).toHaveLength(2);
-    expect(JSON.stringify(rolled)).not.toMatch(/18\.4|27\.6|"50"/);
+    expect(withoutIds(JSON.stringify(rolled))).not.toMatch(/18\.4|27\.6|"50"/);
   });
 
   it("marks up material, operations and outside work each on its own", async () => {
@@ -494,7 +497,7 @@ describe("quote cost roll-up", () => {
       .select({ changes: recordEventTable.changes })
       .from(recordEventTable)
       .where(eq(recordEventTable.recordId, quote.id));
-    expect(JSON.stringify(history)).not.toMatch(/26\.6|44\.56/);
+    expect(withoutIds(JSON.stringify(history))).not.toMatch(/26\.6|44\.56/);
   });
 
   it("costs a configured line by its own answers", async () => {

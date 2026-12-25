@@ -119,6 +119,7 @@ function SalesFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("sales:title")}
+          pageTitle={t("sales:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

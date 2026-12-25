@@ -17,11 +17,13 @@ import {
   RAIL_BREAKPOINT,
 } from "@/components/common/shell-destinations";
 import { ShellUserAvatar, UserMenu } from "@/components/common/shell-menus";
+import { DesktopHistoryButtons } from "@/components/desktop/desktop-history-buttons";
 import {
   useDesktopDragRegion,
   useDesktopTitleBar,
 } from "@/components/desktop/desktop-title-bar";
 import { FocusStatusButton } from "@/components/notification/focus-mode";
+import { InboxShortcuts } from "@/components/notification/inbox-shortcuts";
 import NotificationDropdown from "@/components/notification/notification-dropdown";
 import { HintsButton } from "@/components/tips/hints-button";
 import { useHints } from "@/components/tips/hints-store";
@@ -176,6 +178,7 @@ export function TopBar({
             </div>
           </div>
 
+          {full && <DesktopHistoryButtons className="-me-1" />}
           {full && <CommandField />}
 
           <div
@@ -195,15 +198,19 @@ export function TopBar({
             )}
             data-slot="top-bar-actions"
           >
+            {/* A tight bar has no room; Alt+arrows still go back. */}
+            {density === "compact" && <DesktopHistoryButtons />}
             {!full && <CommandField compact />}
             {full && <AskButton />}
             {(!tight || hints.on) && <HintsButton />}
             {/* Shown only while focus mode or quiet hours pause notifications. */}
             <FocusStatusButton compact={!full} />
-            {full && (
+            {full ? (
               <div className="hidden sm:block">
                 <NotificationDropdown />
               </div>
+            ) : (
+              <InboxShortcuts />
             )}
             {/* The app's own controls (Ask, notifications) and the page's
                 actions are two groups: a divider keeps a page's bell or

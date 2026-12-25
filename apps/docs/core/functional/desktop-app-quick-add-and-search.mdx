@@ -9,18 +9,18 @@ The [desktop app](/core/functional/desktop-app) works for you even when no Marga
 
 Margaya's icon sits in the Windows notification area, the macOS menu bar or the Linux tray. Its menu has:
 
-- **Open Margaya** and **Switch server…**.
-- **Open** with each server's name, followed by its number of unread notifications, for example **Open Studio North (3)**.
-- **Quick add…**, **Search…**, **Today**, **Files**, **New task from clipboard** and **Take screenshot to task**, each with its keyboard shortcut when it has one. **Files** opens the [Files window](/core/functional/desktop-app#files-window).
+- **Open Margaya** and **Switch server…**. When an update is ready, it is at the top.
+- **Open** with each server's name, followed by its number of unread notifications, for example **Open Studio North (3)**. With one server this shows only while something is unread.
+- **Search…**, **Quick add…**, **Today**, **Timer** and **Files**, then **New task from clipboard** and **Take screenshot to task**, each with its keyboard shortcut when it has one. **Files** opens the [Files window](/core/functional/desktop-app#files-window).
 - **Recent**: the tasks, pages and other items you opened most recently on your servers, up to eight. When you use more than one server, each item names its server.
 - **Pause notifications**: see [Pause notifications](/core/functional/desktop-app#pause-notifications).
 - **Settings…** and **Quit**.
 
-On Windows, a left click on the icon brings back your last server window; the menu is on the right button.
+The icon's tooltip shows how many notifications are unread on all your servers. On Windows, a left click on the icon brings back your last server window; the menu is on the right button.
 
 ### Taskbar and dock menus
 
-- **Windows**: right-click Margaya's taskbar button for **Quick add**, **Search**, **Files**, **Inbox** and **My tasks**. **Inbox** and **My tasks** open in the window of the server you used last, in the workspace it shows.
+- **Windows**: right-click Margaya's taskbar button for **Quick add**, **Search**, **Files**, **Inbox** and **My tasks**. **Inbox** and **My tasks** open in the window of the server you used last, in the workspace it shows. Above them, **Recent** lists what you opened lately, like the tray does. Those entries go when you sign out of their server; if you turned off recent items in Windows, they don't show.
 - **Linux**: with the .deb or .rpm, right-click Margaya in your dock or app menu for the same five actions, where your desktop shows them. The AppImage doesn't add them.
 - **macOS**: the Dock icon has no Margaya actions. Use the menu bar icon.
 
@@ -29,7 +29,7 @@ On Windows, a left click on the icon brings back your last server window; the me
 Create a task without opening a server's window:
 
 1. Press <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Space</Kbd> on Windows and Linux or <Kbd>⌘</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Space</Kbd> on macOS, from any app, or choose **Quick add…** from the tray or menu bar icon.
-2. Type the **Task title**. Pick the **Project**, and the **Server** when you're signed in to more than one: quick add starts with the ones you used last.
+2. Type the **Task title**. Pick the **Project**, and the **Server** when you're signed in to more than one: quick add starts with the project on screen in the server window you used last, else with the ones you added to last.
 3. To add more text, click **Add description** and fill in **Description**.
 4. Click **Create task**. **Open task** takes you straight to it.
 
@@ -93,7 +93,7 @@ Folders can't be attached.
 Press <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>K</Kbd> (<Kbd>⌘</Kbd> + <Kbd>Shift</Kbd> + <Kbd>K</Kbd> on macOS), or choose **Search…** from the tray or menu bar icon. A search box opens in the middle of the screen, above your other windows.
 
 - Before you type, it lists what you opened most recently under **Recently opened**.
-- As you type, it searches every server you're signed in to and every workspace there: tasks, projects, pages, cycles, modules, views, intake requests, comments and activity. Whiteboards aren't included. Results are grouped by workspace and server, then by kind, and only show what you're allowed to see.
+- As you type, it searches every server you're signed in to and every workspace there: tasks, projects, pages, whiteboards, cycles, modules, views, intake requests, comments and activity. Where the manufacturing modules are on, it also finds their records: work orders, items, purchase and sales orders, stock and lots, quality, maintenance and service. Results are grouped by workspace and server, then by kind, and only show what you're allowed to see. Type a full key or number, such as `WO-00012`, to get that record first.
 - <Kbd>↑</Kbd> and <Kbd>↓</Kbd> move through the results, <Kbd>Enter</Kbd> opens one in its server's window, and <Kbd>Esc</Kbd> closes the box. Clicking outside it closes it too.
 
 On each server, search covers up to eight of your workspaces. If a server can't be reached, the box says **Couldn't reach …** and shows the others' results.
@@ -105,18 +105,32 @@ On each server, search covers up to eight of your workspaces. If a server can't 
 Choose **Today** from the tray or menu bar icon to open a small window with your open tasks that are **Overdue** or **Due today**, across all your servers and workspaces. "Today" is your computer's calendar day.
 
 - Tick a task's checkbox to mark it done: it moves to the first done column of its project. You need permission to edit the task (Owner, Admin or Member by default); otherwise the window says **Couldn't mark the task done. You may not be allowed to change it.**
-- Click a task to open it in its server's window. The Today window stays open.
+- **Your orders and jobs** lists the work order steps assigned to you or with your timer running, and your open service jobs and maintenance orders, with their due day. It shows only where those modules are on and you may see them. A job whose task is already listed above isn't repeated.
+- Click a task or an order to open it in its server's window. The Today window stays open.
 - **Refresh** reloads the list.
 
-<Screenshot src="desktop/today" alt="The Today window with two Overdue tasks, their due dates in red, and three tasks Due today, each with a checkbox, its key and title, and its project and workspace" caption="Today lists your overdue tasks first." />
+<Screenshot src="desktop/today" alt="The Today window with two Overdue tasks, their due dates in red, and three tasks Due today, each with a checkbox, its title, its key and its project; below them Your orders and jobs with one maintenance order, its due day, number and place" caption="Today lists your overdue tasks first, then your orders and jobs." />
 
 The window stays on top of other windows, and opens again where you left it, at the same size. Choose **Today** again to hide it. It shows at most 100 tasks: tasks assigned to you, from up to ten workspaces on each server.
 
 Today has no keyboard shortcut until you set one.
 
+## Timer
+
+Choose **Timer** from the tray or menu bar icon, or at the top of the server list, for a small window with the time running on your task. It stays on top of other windows, so you can keep it in a corner while you work.
+
+<Screenshot src="desktop/timer" alt="The Timer window: 0:47:12 running on the task Redesign the pricing page, WEB-12, with a green stop button and an × to hide the window" caption="The Timer window stays on top while you work." />
+
+- The square button stops a task's timer.
+- A timer on a work order step can't stop here, because the floor screen asks for the quantities: the arrow button opens it.
+- Click the title to open the task or step in its server's window.
+- Drag the window anywhere; it opens there next time. Hide it with the **×** that shows when you point at it, <Kbd>Esc</Kbd>, or **Timer** again. Hiding it doesn't stop the time.
+
+It shows up to three timers, across all your servers. Set a shortcut for it under **Keyboard shortcuts**.
+
 ## Keyboard shortcuts
 
-Margaya's shortcuts work everywhere, even when Margaya is in the background. Set them under **Settings** > **Keyboard shortcuts**:
+Margaya's shortcuts work everywhere, even when Margaya is in the background. Set them on the **Keyboard shortcuts** tab of the server list window. Below them, the tab lists the keys that work inside a window.
 
 | Action | Default on Windows and Linux | Default on macOS |
 | --- | --- | --- |
@@ -125,10 +139,11 @@ Margaya's shortcuts work everywhere, even when Margaya is in the background. Set
 | **Take screenshot to task** | <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Alt</Kbd> + <Kbd>S</Kbd> | <Kbd>⌘</Kbd> + <Kbd>Shift</Kbd> + <Kbd>⌥ Option</Kbd> + <Kbd>S</Kbd> |
 | **Today** | **Not set** | **Not set** |
 | **Files** | **Not set** | **Not set** |
+| **Timer** | **Not set** | **Not set** |
 
 To change one, click **Change** and press the new combination, or <Kbd>Esc</Kbd> to cancel. **Clear** removes the shortcut, and **Reset** brings back the default.
 
-<Screenshot src="desktop/settings-shortcuts" alt="The Keyboard shortcuts section of the settings: Quick add, Search and Take screenshot to task with their combinations, Files, not set, and Today, recording with its button showing Press keys… and the hint Press the new combination, or Esc to cancel" caption="Recording a new combination for Today." />
+<Screenshot src="desktop/settings-shortcuts" alt="The Keyboard shortcuts section of the settings: Quick add, Search and Take screenshot to task with their combinations, Files and Timer, not set, and Today, recording with its button showing Press keys… and the hint Press the new combination, or Esc to cancel" caption="Recording a new combination for Today." />
 
 Margaya refuses a combination that:
 

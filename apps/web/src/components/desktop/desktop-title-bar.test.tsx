@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  DesktopShellDragStrip,
   DesktopTitleBar,
   useDesktopDragRegion,
   useDesktopShellFrame,
@@ -526,6 +527,21 @@ describe("an element in full screen", () => {
 });
 
 describe("window drag areas", () => {
+  it("gives pages of the shell without a top bar a strip to move the window", () => {
+    const strip = () =>
+      document.querySelector<HTMLElement>("[data-slot='shell-drag-strip']");
+    render(<DesktopShellDragStrip />);
+    expect(strip()).toBeNull();
+    cleanup();
+
+    const { api } = enterDesktopApp("windows");
+    render(<DesktopShellDragStrip />);
+    // desktop.css shows it only where nothing else is marked as a drag area.
+    expect(strip()).not.toHaveAttribute("data-window-drag");
+    press(strip() as HTMLElement);
+    expect(api.startDragging).toHaveBeenCalledOnce();
+  });
+
   it("moves the window from empty space and text only", () => {
     const { api } = enterDesktopApp("windows");
     render(<DragBar />);

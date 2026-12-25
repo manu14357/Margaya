@@ -5,8 +5,10 @@
         "module": "ESNext",
         "target": "ESNext",
         "moduleResolution": "bundler",
-        "declaration": true,
-        "sourceMap": true,
+        /* Read from src, never built. Writing out the type of the whole API
+           client for a declaration nobody uses took half an hour. */
+        "declaration": false,
+        "checkers": 1,
         "strict": true,
         "esModuleInterop": true,
         "skipLibCheck": true,

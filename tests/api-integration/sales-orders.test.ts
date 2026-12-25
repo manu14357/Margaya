@@ -35,6 +35,7 @@ import { shiftDate } from "../../apps/api/src/utils/calendar-date";
 import { workspaceToday } from "../../apps/api/src/utils/timezone";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember, createProjectFixture } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import { type Json, tokenOf, type User } from "./helpers/purchasing";
 import { sellingScene } from "./helpers/sales-invoices";
 import {
@@ -610,7 +611,7 @@ describe("approval", () => {
     const audit = await db.select().from(auditLogTable);
     const history = await db.select().from(recordEventTable);
     for (const rows of [tasks, told, audit, history]) {
-      expect(JSON.stringify(rows)).not.toContain("98765");
+      expect(withoutIds(JSON.stringify(rows))).not.toContain("98765");
     }
     expect(audit.map((row) => row.action)).toContain(
       "sales_order.status_changed",

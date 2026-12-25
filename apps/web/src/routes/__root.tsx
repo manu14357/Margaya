@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
+import { DesktopLinkMenu } from "@/components/desktop/desktop-link-menu";
 import { DesktopTitleBar } from "@/components/desktop/desktop-title-bar";
 import { IconTooltips } from "@/components/ui/icon-tooltips";
 import { ToastProvider } from "@/components/ui/toast";
@@ -28,6 +29,7 @@ function RootComponent() {
       {/* Covers every page of a signed-in person, wherever they go. */}
       <IdleLock />
       <IconTooltips />
+      <DesktopLinkMenu />
     </ToastProvider>
   );
 }

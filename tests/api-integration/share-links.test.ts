@@ -19,6 +19,7 @@ import { buildSnapshot } from "../../apps/api/src/purchase-order/snapshot";
 import { runWrite } from "../../apps/api/src/rfq/run";
 import { resetRateLimitMemory } from "../../apps/api/src/utils/rate-limit";
 import { resetTestDatabase } from "./helpers/database";
+import { withoutIds } from "./helpers/leaks";
 import {
   type Json,
   type PurchasingScene,
@@ -121,7 +122,7 @@ describe("share links", () => {
       expect(JSON.stringify(links)).not.toContain(row.tokenHash);
     }
     // No price in history or notices either.
-    expect(JSON.stringify([events, notices])).not.toContain("2.53");
+    expect(withoutIds(JSON.stringify([events, notices]))).not.toContain("2.53");
     expect(notices.map((row) => row.type)).toContain(
       "supplier_quote_submitted",
     );

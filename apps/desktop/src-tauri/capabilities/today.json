@@ -6,7 +6,9 @@
 	"permissions": [
 		"core:event:default",
 		"allow-list-servers",
+		"allow-open-server-list",
 		"allow-today-tasks",
+		"allow-today-work",
 		"allow-today-complete",
 		"allow-today-open",
 		"allow-close-today"

@@ -4,7 +4,6 @@ import { useT } from "../lib/i18n";
 import { api, events, type Settings, type UpdateChannel } from "../lib/ipc";
 import { NotificationPauseSettings } from "./notification-pause-settings";
 import { OfflineSettings } from "./offline-settings";
-import { ShortcutSettings } from "./shortcut-settings";
 import { SpellcheckSettings } from "./spellcheck-settings";
 import { showWhatsNew } from "./whats-new";
 
@@ -21,6 +20,8 @@ export function SettingsPanel() {
     autostartHint: useId(),
     minimized: useId(),
     minimizedHint: useId(),
+    restore: useId(),
+    restoreHint: useId(),
     channel: useId(),
     channelHint: useId(),
   };
@@ -33,15 +34,8 @@ export function SettingsPanel() {
   useEffect(() => {
     api.getSettings().then(setSettings).catch(setError);
     const unlisten = events.updateAvailable(setUpdate);
-    // The tray's "Settings…" opens the launcher here.
-    const unlistenShow = events.showSettings(() =>
-      document
-        .getElementById("settings-heading")
-        ?.scrollIntoView?.({ block: "start" }),
-    );
     return () => {
       void unlisten.then((stop) => stop());
-      void unlistenShow.then((stop) => stop());
     };
   }, []);
 
@@ -51,6 +45,18 @@ export function SettingsPanel() {
       await api.setStartMinimized(enabled);
       setSettings((current) =>
         current ? { ...current, startMinimized: enabled } : current,
+      );
+    } catch (caught) {
+      setError(caught);
+    }
+  };
+
+  const toggleRestore = async (enabled: boolean) => {
+    setError(null);
+    try {
+      await api.setRestoreWindows(enabled);
+      setSettings((current) =>
+        current ? { ...current, restoreWindows: enabled } : current,
       );
     } catch (caught) {
       setError(caught);
@@ -123,10 +129,13 @@ export function SettingsPanel() {
   };
 
   return (
-    <section aria-labelledby="settings-heading">
-      <h2 id="settings-heading" className="section-title">
-        {t("settings.heading")}
-      </h2>
+    <section className="settings" aria-label={t("settings.heading")}>
+      {error ? (
+        <p className="message error" role="alert">
+          {errorMessage(t, error)}
+        </p>
+      ) : null}
+      <h2 className="section-title">{t("settings.generalHeading")}</h2>
       <div className="settings-group">
         <div className="settings-row">
           <div className="settings-text">
@@ -177,6 +186,37 @@ export function SettingsPanel() {
           </div>
         ) : null}
 
+        {settings && settings.restoreWindows !== undefined ? (
+          <div className="settings-row">
+            <div className="settings-text">
+              <label htmlFor={ids.restore} className="settings-label">
+                {t("settings.restoreWindows")}
+              </label>
+              <p id={ids.restoreHint} className="settings-hint">
+                {t("settings.restoreWindowsHint")}
+              </p>
+            </div>
+            <input
+              id={ids.restore}
+              type="checkbox"
+              role="switch"
+              className="switch"
+              aria-describedby={ids.restoreHint}
+              aria-checked={settings.restoreWindows}
+              checked={settings.restoreWindows}
+              onChange={(event) => void toggleRestore(event.target.checked)}
+            />
+          </div>
+        ) : null}
+
+        <NotificationPauseSettings />
+
+        <OfflineSettings />
+
+        <SpellcheckSettings />
+      </div>
+      <h2 className="section-title">{t("settings.helpHeading")}</h2>
+      <div className="settings-group">
         <div className="settings-row">
           <div className="settings-text">
             <span className="settings-label">{t("settings.updatesLabel")}</span>
@@ -256,12 +296,6 @@ export function SettingsPanel() {
           </div>
         ) : null}
 
-        <NotificationPauseSettings />
-
-        <OfflineSettings />
-
-        <SpellcheckSettings />
-
         <div className="settings-row">
           <div className="settings-text">
             <span className="settings-label">
@@ -283,12 +317,6 @@ export function SettingsPanel() {
           </button>
         </div>
       </div>
-      {error ? (
-        <p className="message error settings-error" role="alert">
-          {errorMessage(t, error)}
-        </p>
-      ) : null}
-      {settings ? <ShortcutSettings platform={settings.platform} /> : null}
     </section>
   );
 }

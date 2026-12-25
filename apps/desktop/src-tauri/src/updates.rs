@@ -155,6 +155,8 @@ pub async fn install(app: &AppHandle) -> AppResult<()> {
         .download_and_install(|_, _| {}, || {})
         .await
         .map_err(AppError::internal)?;
+    let pages = app.clone();
+    let _ = tauri::async_runtime::spawn_blocking(move || crate::restore::snapshot(&pages)).await;
     app.restart();
 }
 

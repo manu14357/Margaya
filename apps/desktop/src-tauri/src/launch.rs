@@ -2,8 +2,10 @@
 //! and the login item pass on the command line. They arrive at startup, or
 //! through single-instance when Margaya already runs.
 //!
-//! - `--action=quick-add | search | today | files | screenshot | clipboard`
+//! - `--action=quick-add | search | today | timer | files | screenshot |
+//!   clipboard`
 //! - `--open=inbox | my-tasks`: that page in the last-used server's window
+//! - `--recent=<server id>|<path>`: a page from the jump list's Recent
 //! - `--minimized` (and the older `--hidden`): started by the login item
 
 use serde_json::Value;
@@ -35,12 +37,17 @@ impl Page {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LaunchAction {
     Shortcut(Action),
     ClipboardTask,
     Open(Page),
+    /// "<server id>|<path>". Untrusted like every argument: it opens only a
+    /// page of a server in the list ([`menus::open_recent`]).
+    Recent(String),
 }
+
+pub const RECENT_ARG: &str = "--recent=";
 
 /// A link among the arguments (`margaya://…`, the sign-in callback): the
 /// deep-link handler owns it, and no launch action or "Send to" runs
@@ -63,10 +70,15 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Option<LaunchAction> {
                 "search" => Some(LaunchAction::Shortcut(Action::Search)),
                 "today" => Some(LaunchAction::Shortcut(Action::Today)),
                 "files" => Some(LaunchAction::Shortcut(Action::Files)),
+                "timer" => Some(LaunchAction::Shortcut(Action::Timer)),
                 "screenshot" => Some(LaunchAction::Shortcut(Action::Screenshot)),
                 "clipboard" => Some(LaunchAction::ClipboardTask),
                 _ => None,
             };
+        }
+        if let Some(target) = arg.strip_prefix(RECENT_ARG) {
+            return (target.len() <= 1024 && target.contains('|'))
+                .then(|| LaunchAction::Recent(target.to_string()));
         }
         match arg.strip_prefix("--open=")? {
             "inbox" => Some(LaunchAction::Open(Page::Inbox)),
@@ -88,6 +100,7 @@ pub fn run(app: &AppHandle, action: LaunchAction) {
     match action {
         LaunchAction::Shortcut(action) => shortcuts::run(app, action),
         LaunchAction::ClipboardTask => windows::spawn_ui(app, capture::new_task_from_clipboard),
+        LaunchAction::Recent(target) => menus::open_recent(app, &target),
         LaunchAction::Open(page) => {
             let app = app.clone();
             tauri::async_runtime::spawn(async move { open_page(&app, page).await });
@@ -228,6 +241,17 @@ mod tests {
             parse(&["x", "--action=clipboard"]),
             Some(LaunchAction::ClipboardTask)
         );
+        assert_eq!(
+            parse(&["x", "--action=timer"]),
+            Some(LaunchAction::Shortcut(Action::Timer))
+        );
+        assert_eq!(
+            parse(&["x", "--recent=s1|/dashboard/workspace/w1/inbox"]),
+            Some(LaunchAction::Recent(
+                "s1|/dashboard/workspace/w1/inbox".to_string()
+            ))
+        );
+        assert_eq!(parse(&["x", "--recent=nothing"]), None);
         assert_eq!(parse(&["x", "--action=rm"]), None);
         assert_eq!(parse(&["x", "--open=/api/secret"]), None);
         assert_eq!(parse(&["x", "margaya://open?server=a"]), None);

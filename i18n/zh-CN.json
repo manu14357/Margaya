@@ -6568,7 +6568,10 @@
 			"minimize": "最小化",
 			"maximize": "最大化",
 			"restore": "还原",
-			"close": "关闭"
+			"close": "关闭",
+			"history": "后退和前进",
+			"back": "后退",
+			"forward": "前进"
 		},
 		"skipToContent": "跳到正文"
 	},
@@ -18273,7 +18276,12 @@
 				"signIn": "使用浏览器登录",
 				"signOut": "退出登录",
 				"unread_other": "{{count}} 条未读",
-				"insecure": "不安全 (http)"
+				"insecure": "不安全 (http)",
+				"online": "在线",
+				"offline": "无法连接",
+				"checking": "正在检查服务器…",
+				"more": "{{name}} 的更多操作",
+				"versionShort": "版本 {{version}}"
 			},
 			"add": {
 				"heading": "添加服务器",
@@ -18285,7 +18293,8 @@
 				"submit": "添加服务器",
 				"found": "在 {{url}} 找到 Margaya {{version}}",
 				"httpWarning": "此服务器使用未加密的 http://。安全 Cookie 和部分浏览器功能需要 https://。请仅在你信任的网络中继续。",
-				"confirmHttp": "仍然添加"
+				"confirmHttp": "仍然添加",
+				"added": "{{name}} 已加入你的列表。打开它即可登录。"
 			},
 			"errors": {
 				"invalidUrl": "请输入服务器地址，例如 margaya.example.com。",
@@ -18382,7 +18391,12 @@
 				"pauseForever": "直到我重新开启",
 				"pausedUntil": "已暂停至 {{time}}。",
 				"pausedForever": "已暂停，直到你重新开启。",
-				"shortcutFiles": "文件"
+				"shortcutFiles": "文件",
+				"generalHeading": "常规",
+				"helpHeading": "更新与帮助",
+				"restoreWindows": "从上次离开的地方继续",
+				"restoreWindowsHint": "窗口会重新打开 Margaya 关闭时显示的页面。",
+				"shortcutTimer": "计时器"
 			},
 			"whatsNew": {
 				"title": "已更新到 {{version}}",
@@ -18401,7 +18415,7 @@
 			"search": {
 				"title": "搜索",
 				"label": "搜索所有服务器",
-				"placeholder": "搜索任务、项目和页面…",
+				"placeholder": "搜索任务、页面、物料和订单…",
 				"recent": "最近打开",
 				"results": "搜索结果",
 				"loading": "加载中…",
@@ -18425,8 +18439,20 @@
 					"comment": "评论",
 					"activity": "活动",
 					"workspace": "工作区",
-					"other": "其他"
-				}
+					"other": "其他",
+					"whiteboard": "白板",
+					"production": "生产",
+					"items": "物料",
+					"purchasing": "采购",
+					"sales": "销售",
+					"stock": "库存和批次",
+					"quality": "质量",
+					"maintenance": "设备维护",
+					"service": "服务",
+					"people": "人员",
+					"record": "其他记录"
+				},
+				"noResultsHint": "请检查拼写，或试试 WO-00012 这样的编号。"
 			},
 			"today": {
 				"title": "今天",
@@ -18440,7 +18466,11 @@
 				"completeFailed": "无法将任务标记为完成。你可能没有修改它的权限。",
 				"openFailed": "无法打开此任务。",
 				"unavailable": "无法连接到 {{servers}}。",
-				"failed": "无法加载你的任务，请重试。"
+				"failed": "无法加载你的任务，请重试。",
+				"work": "你的工单和作业",
+				"running": "进行中",
+				"late": "逾期",
+				"emptyHint": "任务会在到期当天显示在这里。"
 			},
 			"quickAdd": {
 				"title": "快速添加",
@@ -18554,7 +18584,8 @@
 				"pauseHour": "1 小时",
 				"pauseTomorrow": "直到明天早上",
 				"pauseForever": "直到我重新开启",
-				"files": "文件"
+				"files": "文件",
+				"timer": "计时器"
 			},
 			"offline": {
 				"title": "无法连接到 {{name}}",
@@ -18714,6 +18745,37 @@
 					"resetView": "重置视图",
 					"modelHint": "拖动以旋转，滚动以缩放，右键拖动以平移。"
 				}
+			},
+			"launcher": {
+				"quickActions": "快捷操作"
+			},
+			"welcome": {
+				"title": "欢迎使用 Margaya",
+				"body": "连接到你的团队使用的 Margaya 服务器。以后可以再添加其他服务器。",
+				"hint": "就是你在浏览器中打开的地址。"
+			},
+			"sheet": {
+				"windowHeading": "在服务器窗口中",
+				"launcherHeading": "在此窗口中",
+				"commandMenu": "打开命令菜单",
+				"zoomIn": "放大",
+				"zoomOut": "缩小",
+				"zoomReset": "正常大小",
+				"reload": "重新载入页面",
+				"newWindow": "在新窗口中打开链接",
+				"openServer": "按列表中的位置打开服务器",
+				"click": "点击"
+			},
+			"timer": {
+				"title": "计时器",
+				"none": "没有正在运行的计时器",
+				"noneHint": "在任务上开始计时后，会显示在这里。",
+				"stop": "停止计时器",
+				"stopFailed": "无法停止计时器。请打开任务后重试。",
+				"onFloor": "打开车间屏幕以暂停计时",
+				"close": "隐藏计时器",
+				"noServers": "登录服务器后即可查看你的计时器。",
+				"failed": "无法加载你的计时器。"
 			}
 		}
 	},

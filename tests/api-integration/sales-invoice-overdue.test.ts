@@ -15,6 +15,7 @@ import { shiftDate } from "../../apps/api/src/utils/calendar-date";
 import { workspaceToday } from "../../apps/api/src/utils/timezone";
 import { resetTestDatabase } from "./helpers/database";
 import { addWorkspaceMember } from "./helpers/fixtures";
+import { withoutIds } from "./helpers/leaks";
 import { sellingScene } from "./helpers/sales-invoices";
 
 // A sent invoice past its due day is flagged once and its maker and
@@ -76,7 +77,7 @@ describe("overdue invoices", () => {
     // The member and viewer may not update invoices.
     expect(sent.map((notice) => notice.userId)).not.toContain(s.member.id);
     expect(sent.map((notice) => notice.userId)).not.toContain(s.viewer.id);
-    expect(JSON.stringify(sent)).not.toMatch(/41\.37|124\.11|134/);
+    expect(withoutIds(JSON.stringify(sent))).not.toMatch(/41\.37|124\.11|134/);
     const [notice] = sent;
     expect(notice?.eventData).toMatchObject({
       salesInvoiceId: late,

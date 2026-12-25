@@ -26,7 +26,7 @@
 
 .search-field input[type="text"] {
   flex: 1;
-  height: 52px;
+  height: 56px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -36,10 +36,6 @@
 
 .search-field input[type="text"]:focus-visible {
   outline: none;
-}
-
-.search-field:focus-within {
-  box-shadow: inset 0 -2px 0 var(--ring);
 }
 
 .search-spinner {
@@ -79,12 +75,10 @@
 }
 
 .search-kind {
-  padding: 6px 8px 2px;
+  padding: 8px 8px 2px;
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .search-item {
@@ -100,7 +94,18 @@
 .search-item.active {
   color: var(--accent-foreground);
   background: var(--accent);
-  box-shadow: inset 2px 0 0 var(--primary);
+}
+
+.search-item mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+  border-radius: 3px;
+}
+
+.search-enter {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
 }
 
 .item-icon {
@@ -139,9 +144,17 @@
 }
 
 .search-status {
-  padding: 24px 8px;
-  color: var(--muted-foreground);
+  padding: 40px 16px;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.search-status.skeletons {
+  padding: 12px 8px;
+}
+
+.search-status .settings-hint {
+  margin-top: 4px;
 }
 
 .search-message {
@@ -163,8 +176,4 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .search-spinner {
-    animation: none;
-  }
-}
+

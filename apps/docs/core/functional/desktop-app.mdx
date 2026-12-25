@@ -109,18 +109,23 @@ To check a download, compare its checksum with the one on the download page or i
 
 ## Add a server
 
-The first time you open Margaya, it asks for a server.
+The first time you open Margaya, it welcomes you and asks for a server.
 
-1. Under **Add a server**, enter your server's address in **Server address**, for example `margaya.example.com`. The address you use in the browser works, and so does the API's address if your administrator gave you that one.
+1. Enter your server's address in **Server address**, for example `margaya.example.com`. The address you use in the browser works, and so does the API's address if your administrator gave you that one.
 2. Click **Connect**. The app checks the server and shows **Found Margaya** with its version and address.
 3. Change the **Name** if you like, then click **Add server**.
 
-The server appears in the **Servers** list. Click **Open** to open it in its own window. To add another server, use **Add a server** again: each server keeps its own sign-in, cookies and window, so work and personal servers never mix. **Rename** and **Remove** are in the server's row.
+The server appears on the **Servers** tab. Click **Open** to open it in its own window. To add another server, click **Add a server** below the list: each server keeps its own sign-in, cookies and window, so work and personal servers never mix.
 
-<Screenshot src="desktop/server-list" alt="The Margaya window with a Files button at the top, listing two servers: Studio North, signed in with 3 unread, and Personal, not signed in with a Sign in with browser button, each with Open, Rename and Remove; below them Add a server with the Server address field and Connect; Settings with switches for Open at login and Start minimized to the tray, Updates with the version, What's new and Check for updates, Update channel set to Stable, Pause notifications set to Off, a Keep recent items for offline reading switch, Saved copies with Clear saved copies, Spell-check language set to Same as the system, and Diagnostics with Copy diagnostics; and Keyboard shortcuts for Quick add, Search, Take screenshot to task, Today and Files, each with Change, Clear and Reset" caption="The server list, with Add a server, the app's settings and its keyboard shortcuts below it." />
- Removing a server signs you out of it on this computer.
+Each row shows whether the server answers right now (**Online** or **Can't be reached**), the version it runs, and its unread notifications. With two or more servers, <Kbd>Ctrl</Kbd> + <Kbd>1</Kbd> to <Kbd>9</Kbd> (<Kbd>⌘</Kbd> on macOS) opens a server by its place in the list. **Rename**, **Sign out** and **Remove** are in the **…** menu of the row.
 
-After the first time, Margaya opens straight into the server windows you had open when you last used it. The server list only appears when no server window was open. To get back to it, choose **Switch server…** from the tray or menu bar icon, or **Switch server** in the user menu of a server window.
+The buttons at the top open **Search**, **Quick add**, **Today**, the **Timer** and **Files**.
+
+<Screenshot src="desktop/server-list" alt="The Margaya window with Search, Quick add, Today, Timer and Files at the top and the tabs Servers, Settings and Keyboard shortcuts; the Servers tab lists two servers, each with a green dot, Online, its version and an Open button with its number key, and Add a server below them" caption="The server list shows which servers answer, with settings and shortcuts on their own tabs." />
+
+Removing a server signs you out of it on this computer.
+
+After the first time, Margaya opens straight into the server windows you had open when you last used it, each on the page it showed, with up to four extra windows for each server. Turn this off under **Settings** > **Pick up where you left off** to start on the home page. The server list only appears when no server window was open. To get back to it, choose **Switch server…** from the tray or menu bar icon, or **Switch server** in the user menu of a server window.
 
 A server on plain `http://` shows a warning and **Not secure (http)** in the list, except `localhost`. Only use one on a network you trust.
 
@@ -152,12 +157,13 @@ A server's window looks like Margaya in the browser, without the browser around 
 
 - **Title bar.** On Windows and Linux, the minimize, maximize and close buttons sit at the right end of Margaya's own top bar (round buttons on Linux). Drag an empty part of the bar to move the window, and double-click it to maximize. On Linux, drag the window's edges to resize it. On macOS, the window buttons sit inside the top bar. A server that runs an older version of Margaya's web app shows the normal window frame instead.
 - **Closing a window** hides it to the tray (Windows, Linux) or the menu bar (macOS), so notifications and quick add keep working. To quit, choose **Quit** from the tray or menu bar icon. On Linux, the tray icon opens its menu on any click; **Open Margaya** is at the top.
-- **More windows.** <Kbd>Ctrl</Kbd>-click (<Kbd>⌘</Kbd>-click on macOS) a link, or choose to open it in a new tab, to open it in a second window of the app. **Open in new window** is in the menus of tasks, projects in the sidebar, pages and whiteboards; for pages and whiteboards it replaces **Open in new tab**. <Kbd>Shift</Kbd>-click or middle-click a task card, a task in a list or a project in the sidebar does the same. On a whiteboard, **Present in new window** opens the board in [present mode](/core/functional/whiteboards/canvas-and-navigation#present-a-board) in its own window, which you can move to a second screen.
+- **More windows.** <Kbd>Ctrl</Kbd>-click (<Kbd>⌘</Kbd>-click on macOS) a link, or choose to open it in a new tab, to open it in a second window of the app. **Open in new window** is in the menus of tasks, projects in the sidebar, pages and whiteboards; for pages and whiteboards it replaces **Open in new tab**. <Kbd>Shift</Kbd>-click or middle-click a task card, a task in a list or a project in the sidebar does the same. Right-click any other link or a row in a list (a work order, an item, a customer) for **Open in new window** and **Copy link**. On a whiteboard, **Present in new window** opens the board in [present mode](/core/functional/whiteboards/canvas-and-navigation#present-a-board) in its own window, which you can move to a second screen.
 - **Drop files.** Drag files from your computer onto a task's attachments, a task description, a comment, a page or a whiteboard to add them, as in the browser. Files dropped anywhere else are ignored, so a stray drop never replaces Margaya with the file.
 - **Downloads.** Clicking an attachment opens the same [file preview](/core/functional/file-preview) as in the browser, inside the window; Ctrl-click and middle-click preview too, since the app has no tabs. The preview offers **Open in browser** only for files on other sites, because your system browser may not be signed in to your server. Files you download, with the preview's **Download** button, an attachment's download button, an export or a whiteboard image, go to your **Downloads** folder, under their own name; a file with the same name already there is kept, and the new one gets a number, such as `report (2).csv`. While files download, the taskbar button (Windows), the Dock icon (macOS) or the dock icon (Linux, in the docks that show the unread count) shows a progress bar; macOS shows that something is downloading, without the percentage. A notification tells you when each download has finished, or if it failed. Click it to show the file, selected, in File Explorer, Finder or your file manager; the file itself never opens. If you have deleted or moved the file since, or restarted Margaya, the click opens the folder instead, and a click on a failed download opens your **Downloads** folder. On Windows this also works from the notification centre after you quit Margaya: the click starts it in the tray and opens the folder.
 - **Spell check.** The spell checker uses your system's language. On Windows and Linux you can pick another one under **Settings** > **Spell-check language**. Linux applies it right away. On Windows, servers whose window you already opened since Margaya started keep the old language until you restart Margaya. On macOS, the system's own spelling settings apply.
 - **Other sites.** Links to other websites open in your browser. Linking your GitHub account, billing and installing the GitHub App continue in your browser. For linking, **Connect GitHub** opens the same settings page in your browser, where you connect GitHub; **Copy link** copies that page's address for a different browser. Margaya checks the link again when you come back to the app.
-- **Keyboard.** <Kbd>Ctrl</Kbd> + <Kbd>,</Kbd> (<Kbd>⌘</Kbd> + <Kbd>,</Kbd> on macOS) opens Margaya's settings. On Windows, <Kbd>Ctrl</Kbd> + <Kbd>+</Kbd> and <Kbd>Ctrl</Kbd> + <Kbd>−</Kbd> zoom in and out. The browser's right-click menu and its back and forward shortcuts are switched off, so Margaya's own [keyboard shortcuts](/core/functional/keyboard-shortcuts) and menus work as expected.
+- **Back and forward.** The arrows beside the search field go to the pages you had open before, in this window. <Kbd>Alt</Kbd> + <Kbd>←</Kbd> and <Kbd>Alt</Kbd> + <Kbd>→</Kbd> (<Kbd>⌘</Kbd> + <Kbd>[</Kbd> and <Kbd>⌘</Kbd> + <Kbd>]</Kbd> on macOS) and the side buttons of a mouse do the same. Right-click an arrow to pick one of the last ten pages by name. In a very narrow window the arrows step aside; the keys still work.
+- **Keyboard.** <Kbd>Ctrl</Kbd> + <Kbd>,</Kbd> (<Kbd>⌘</Kbd> + <Kbd>,</Kbd> on macOS) opens Margaya's settings. On Windows, <Kbd>Ctrl</Kbd> + <Kbd>+</Kbd> and <Kbd>Ctrl</Kbd> + <Kbd>−</Kbd> zoom in and out. The browser's right-click menu is switched off, so Margaya's own [keyboard shortcuts](/core/functional/keyboard-shortcuts) and menus work as expected.
 
 <Screenshot src="desktop/server-window" alt="A Studio North server window on Windows showing the Website relaunch board, with Margaya's own top bar as the title bar and the minimize, maximize and close buttons at its right end" caption="On Windows, the window buttons sit at the right of Margaya's top bar." />
 
@@ -254,7 +260,8 @@ Without opening a server's window, you can:
 - Create a task with **Quick add** (<Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Space</Kbd>, or <Kbd>⌘</Kbd> + <Kbd>Shift</Kbd> + <Kbd>Space</Kbd> on macOS), with its due date, priority and assignees typed in the title, a description and attachments.
 - Turn a screenshot, the clipboard or, on Windows, files from **Send to** into a task.
 - **Search** every server and workspace at once (<Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>K</Kbd>, or <Kbd>⌘</Kbd> + <Kbd>Shift</Kbd> + <Kbd>K</Kbd> on macOS).
-- Keep your overdue and due-today tasks in view in the **Today** window.
+- Keep your overdue and due-today tasks, and the work orders and jobs assigned to you, in view in the **Today** window.
+- See and stop your running timer in the small **Timer** window.
 
 All of this is in the tray or menu bar icon too, and you can change the shortcuts. See [Quick add, search and Today](/core/functional/desktop-app-quick-add-and-search).
 
@@ -320,17 +327,19 @@ Beta versions are built only as the Windows setup (`.exe`), the macOS disk image
 
 ## Settings
 
-Open the app's settings with **Settings…** in the tray or menu bar icon. They appear in the server list window. (<Kbd>Ctrl</Kbd> + <Kbd>,</Kbd> in a server window opens that server's Margaya settings instead.)
+Open the app's settings with **Settings…** in the tray or menu bar icon. They have their own tab in the server list window. (<Kbd>Ctrl</Kbd> + <Kbd>,</Kbd> in a server window opens that server's Margaya settings instead.)
 
 - **Open at login** is a switch that starts Margaya in the background when you sign in to your computer, so notifications and quick add are ready. On Linux it adds Margaya to `~/.config/autostart`.
 - **Start minimized to the tray**: when Margaya opens at login, it waits in the tray without opening any windows. On by default; turn it off to have your server windows open at login. It only applies with **Open at login** on.
+- **Pick up where you left off**, on by default: each window comes back on the page it showed when Margaya closed. Only the page's address is kept, on this computer, and it goes when you sign out of the server.
 - **Updates** shows the version you have. **Check for updates** looks for a newer one; when there is one, **Restart to update** (or **Download** for a Linux .deb or .rpm) appears below it. **What's new** shows the release notes of your version. See [Updates](#updates).
 - **Update channel**: **Stable** or **Beta**. See [Update channel](#update-channel).
 - **Pause notifications**: **Off**, **For 1 hour**, **Until tomorrow (8:00)** or **Until I turn them back on**. See [Pause notifications](#pause-notifications).
 - **Keep recent items for offline reading**, on by default, and **Saved copies** with **Clear saved copies**. See [Read saved copies offline](#read-saved-copies-offline).
 - **Spell-check language** (Windows and Linux): **Same as the system**, or one of the languages Margaya is available in.
 - **Diagnostics**: **Copy diagnostics** copies the app version, your system, your server list and recent log lines for a bug report. Sign-in tokens are never included. On macOS, **Open logs folder** in the **Help** menu shows the log files.
-- **Keyboard shortcuts** for **Quick add**, **Search**, **Take screenshot to task**, **Today** and **Files**. See [Keyboard shortcuts](/core/functional/desktop-app-quick-add-and-search#keyboard-shortcuts).
+
+The **Keyboard shortcuts** tab sets the keys for **Quick add**, **Search**, **Take screenshot to task**, **Today**, **Files** and **Timer**, and lists the keys that work inside a window. See [Keyboard shortcuts](/core/functional/desktop-app-quick-add-and-search#keyboard-shortcuts).
 
 ## Uninstall
 

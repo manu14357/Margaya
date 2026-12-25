@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-close-timer"
+description = "Enables the close_timer command without any pre-configured scope."
+commands.allow = ["close_timer"]
+
+[[permission]]
+identifier = "deny-close-timer"
+description = "Denies the close_timer command without any pre-configured scope."
+commands.deny = ["close_timer"]

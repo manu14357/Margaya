@@ -1,0 +1,176 @@
+/* The timer window (#timer): frameless, so the page draws its own edge and
+   the whole card is the handle to move it. */
+
+body:has(.timer) {
+  overflow: hidden;
+}
+
+.timer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  cursor: default;
+  user-select: none;
+}
+
+.timer-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 0 14px;
+}
+
+.timer-row + .timer-row {
+  border-top: 1px solid var(--border);
+}
+
+.timer-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.timer-clock {
+  color: var(--foreground);
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.timer.several .timer-clock {
+  font-size: 18px;
+}
+
+.timer-title {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.timer-title:hover {
+  color: var(--primary);
+}
+
+.timer-meta {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease),
+    filter 120ms var(--ease);
+}
+
+.timer.several .timer-button {
+  width: 32px;
+  height: 32px;
+}
+
+.timer-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.timer-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.timer-button:disabled {
+  opacity: 0.55;
+}
+
+.timer-button.open {
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.timer-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+
+.timer:hover .timer-close,
+.timer-close:focus-visible {
+  opacity: 1;
+}
+
+.timer-close:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.timer-row:first-of-type .timer-button {
+  margin-right: 18px;
+}
+
+.timer.several .timer-button {
+  margin-right: 18px;
+}
+
+.timer-error {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4px 14px;
+  color: var(--destructive-foreground);
+  background: color-mix(in srgb, var(--destructive) 10%, var(--card));
+  font-size: 12px;
+}
+
+@media (hover: none) {
+  .timer-close {
+    opacity: 1;
+  }
+}
+
+.timer-link {
+  align-self: flex-start;
+  font-size: 13px;
+}

@@ -126,8 +126,21 @@ jobs:
       - name: Check the API reference against the routes
         run: pnpm openapi:check
 
+  # The API and the web app are large enough to fill a runner each.
   typecheck:
+    name: typecheck (${{ matrix.part }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: api
+            filter: --filter=@margaya/api
+          - part: web
+            filter: --filter=@margaya/web
+          - part: others
+            filter: --filter=!@margaya/api --filter=!@margaya/web
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -146,9 +159,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The web check alone comes close to the runner's 16 GB, which shuts it
-      # down mid-run: more swap, a collector that keeps less garbage, and one
-      # package at a time.
+      # The web check comes close to the runner's 16 GB, which shuts it down
+      # mid-run: more swap, and a limit that makes the collector work harder
+      # only near the top.
       - name: Add swap space
         run: |
           sudo fallocate -l 10G /swap-typecheck
@@ -159,9 +172,12 @@ jobs:
 
       - name: Run typecheck
         env:
-          GOGC: "40"
           GOMEMLIMIT: 13GiB
-        run: pnpm typecheck --concurrency=1
+          FILTER: ${{ matrix.filter }}
+        run: |
+          # shellcheck disable=SC2086
+          pnpm typecheck --concurrency=1 $FILTER
+          free -h
 
   unit:
     runs-on: ubuntu-24.04
@@ -314,12 +330,12 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: 10.32.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24.19.0
           cache: pnpm

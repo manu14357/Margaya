@@ -175,6 +175,52 @@ describe("Today", () => {
     await vi.waitFor(() => expect(todayCalls()).toBe(3));
   });
 
+  it("lists the person's orders and jobs, without a job already due above", async () => {
+    const item = (id: string, over: Record<string, unknown>) => ({
+      serverId: "a",
+      serverLabel: "Server a",
+      workspaceId: "w1",
+      workspaceName: "Team",
+      id,
+      kind: "operation",
+      taskId: null,
+      number: `WO-${id}`,
+      title: `Order ${id}`,
+      detail: null,
+      place: null,
+      dueDate: "2026-11-12",
+      late: false,
+      runningSince: null,
+      path: `/dashboard/workspace/w1/production/floor/operations/${id}`,
+      ...over,
+    });
+    invoke.mockImplementation(async (command: string) => {
+      if (command === "list_servers") return [server("a", true)];
+      if (command === "today_tasks") return tasks;
+      if (command === "today_work")
+        return {
+          items: [
+            item("1", { runningSince: "2026-11-12T08:00:00.000Z" }),
+            item("2", { kind: "serviceJob", taskId: "2" }),
+            item("3", { late: true }),
+          ],
+        };
+      return undefined;
+    });
+    render(<Today />);
+    const region = await screen.findByRole("region", { name: /today\.work/ });
+    expect(region.textContent).toContain("Order 1");
+    expect(region.textContent).toContain("today.running");
+    expect(region.textContent).toContain("today.late");
+    // Its task ("Ship today") is in the list above.
+    expect(region.textContent).not.toContain("Order 2");
+    fireEvent.click(screen.getByRole("button", { name: "Order 1" }));
+    expect(invoke).toHaveBeenCalledWith("today_open", {
+      serverId: "a",
+      path: "/dashboard/workspace/w1/production/floor/operations/1",
+    });
+  });
+
   it("shows empty and signed-out states", async () => {
     invoke.mockImplementation(async (command: string) =>
       command === "list_servers"
@@ -186,6 +232,17 @@ describe("Today", () => {
     expect(screen.getByText("today.unavailable")).toBeTruthy();
     cleanup();
 
+    // No server answered: nobody said that nothing is due.
+    invoke.mockImplementation(async (command: string) =>
+      command === "list_servers"
+        ? [server("a", true)]
+        : { tasks: [], unavailable: ["Server a"] },
+    );
+    render(<Today />);
+    expect(await screen.findByText("today.unavailable")).toBeTruthy();
+    expect(screen.queryByText("today.empty")).toBeNull();
+    cleanup();
+
     invoke.mockReset();
     invoke.mockImplementation(async (command: string) =>
       command === "list_servers" ? [server("a", false)] : undefined,
@@ -193,5 +250,7 @@ describe("Today", () => {
     render(<Today />);
     expect(await screen.findByText("today.noServers")).toBeTruthy();
     expect(invoke).not.toHaveBeenCalledWith("today_tasks");
+    fireEvent.click(screen.getByRole("button", { name: "menu.servers" }));
+    expect(invoke).toHaveBeenCalledWith("open_server_list");
   });
 });

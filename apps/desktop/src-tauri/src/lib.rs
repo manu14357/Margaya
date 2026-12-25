@@ -28,6 +28,7 @@ mod opener;
 mod pause;
 mod prefs;
 mod quick_add;
+mod restore;
 mod routing;
 mod search_window;
 mod servers;
@@ -37,12 +38,14 @@ mod socket;
 mod sound;
 mod spellcheck;
 mod state;
+mod timer_window;
 mod titlebar;
 mod today_window;
 mod tokens;
 mod updates;
 mod urls;
 mod windows;
+mod work_items;
 
 // The Windows resource (app manifest) for the unit-test binary; see build.rs.
 #[cfg(all(test, margaya_test_resource))]
@@ -119,6 +122,7 @@ pub fn run() {
                 .with_filter(|label| {
                     label == windows::LAUNCHER
                         || label == today_window::LABEL
+                        || label == timer_window::LABEL
                         || label == files_window::LABEL
                         || matches!(servers::parse_window_label(label), Some(WindowKind::Primary(_)))
                 })
@@ -137,11 +141,13 @@ pub fn run() {
         )
         .invoke_handler(tauri::generate_handler![
             commands::list_servers,
+            commands::server_status,
             commands::discover_server,
             commands::add_server,
             commands::rename_server,
             commands::remove_server,
             commands::open_server,
+            commands::open_server_list,
             commands::start_sign_in,
             commands::submit_sign_in_code,
             commands::cancel_sign_in,
@@ -154,6 +160,8 @@ pub fn run() {
             commands::check_for_update,
             commands::install_update,
             commands::set_start_minimized,
+            restore::set_restore_windows,
+            shortcuts::run_action,
             shortcuts::get_shortcuts,
             shortcuts::set_shortcut,
             shortcuts::reset_shortcut,
@@ -170,6 +178,7 @@ pub fn run() {
             quick_add::quick_add_remove_attachment,
             quick_add::quick_add_members,
             quick_add::quick_add_prefs,
+            quick_add::fit_quick_add,
             commands::bridge_message,
             search_window::search_query,
             search_window::search_cancel,
@@ -180,6 +189,11 @@ pub fn run() {
             today_window::today_complete,
             today_window::today_open,
             today_window::close_today,
+            work_items::today_work,
+            timer_window::timers,
+            timer_window::timer_stop,
+            timer_window::timer_open,
+            timer_window::close_timer,
             offline::offline_state,
             offline::offline_retry,
             offline::show_servers,
@@ -192,7 +206,6 @@ pub fn run() {
             spellcheck::set_spellcheck,
             pause::get_notification_pause,
             pause::set_notification_pause,
-            files_window::show_files,
             files_window::files_overview,
             files_window::files_add_folder,
             files_window::files_remove_folder,
@@ -324,7 +337,7 @@ pub fn run() {
             let args: Vec<String> = std::env::args().collect();
             let launch_action = launch::parse(&args);
             let silent = launch::started_by_login(&args) && prefs::get(&handle).start_minimized;
-            if let Some(action) = launch_action {
+            if let Some(action) = launch_action.clone() {
                 launch::run(&handle, action);
             }
             updates::note_version(&handle);
@@ -337,6 +350,7 @@ pub fn run() {
                     }
                 });
             }
+            restore::init(&handle);
             updates::check_after_launch(&handle);
             Ok(())
         })

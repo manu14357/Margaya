@@ -158,6 +158,7 @@ function CostingScreen({
       {!isCheckingPermissions && current && (
         <ViewTabs
           label={t("costing:tabs.label")}
+          pageTitle={t("costing:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

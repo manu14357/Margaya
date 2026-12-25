@@ -6568,7 +6568,10 @@
 			"minimize": "最小化",
 			"maximize": "最大化",
 			"restore": "元のサイズに戻す",
-			"close": "閉じる"
+			"close": "閉じる",
+			"history": "戻る・進む",
+			"back": "戻る",
+			"forward": "進む"
 		},
 		"skipToContent": "本文へ移動"
 	},
@@ -18272,7 +18275,12 @@
 				"signIn": "ブラウザーでサインイン",
 				"signOut": "サインアウト",
 				"unread_other": "未読 {{count}} 件",
-				"insecure": "安全ではありません (http)"
+				"insecure": "安全ではありません (http)",
+				"online": "オンライン",
+				"offline": "接続できません",
+				"checking": "サーバーを確認中…",
+				"more": "{{name}} のその他の操作",
+				"versionShort": "バージョン {{version}}"
 			},
 			"add": {
 				"heading": "サーバーを追加",
@@ -18284,7 +18292,8 @@
 				"submit": "サーバーを追加",
 				"found": "{{url}} で Margaya {{version}} が見つかりました",
 				"httpWarning": "このサーバーは暗号化されていない http:// を使用しています。セキュアな Cookie や一部のブラウザー機能には https:// が必要です。信頼できるネットワークでのみ続行してください。",
-				"confirmHttp": "このまま追加"
+				"confirmHttp": "このまま追加",
+				"added": "{{name}} をリストに追加しました。開いてサインインしてください。"
 			},
 			"errors": {
 				"invalidUrl": "margaya.example.com のようなサーバーのアドレスを入力してください。",
@@ -18381,7 +18390,12 @@
 				"pauseForever": "再開するまで",
 				"pausedUntil": "{{time}} まで一時停止中です。",
 				"pausedForever": "再開するまで一時停止中です。",
-				"shortcutFiles": "ファイル"
+				"shortcutFiles": "ファイル",
+				"generalHeading": "一般",
+				"helpHeading": "アップデートとヘルプ",
+				"restoreWindows": "前回の続きから始める",
+				"restoreWindowsHint": "Margaya を閉じたときに表示していたページでウィンドウを開き直します。",
+				"shortcutTimer": "タイマー"
 			},
 			"whatsNew": {
 				"title": "{{version}} にアップデートしました",
@@ -18400,7 +18414,7 @@
 			"search": {
 				"title": "検索",
 				"label": "すべてのサーバーを検索",
-				"placeholder": "タスク、プロジェクト、ページを検索…",
+				"placeholder": "タスク、ページ、品目、オーダーを検索…",
 				"recent": "最近開いた項目",
 				"results": "検索結果",
 				"loading": "読み込み中…",
@@ -18424,8 +18438,20 @@
 					"comment": "コメント",
 					"activity": "アクティビティ",
 					"workspace": "ワークスペース",
-					"other": "その他"
-				}
+					"other": "その他",
+					"whiteboard": "ホワイトボード",
+					"production": "生産",
+					"items": "品目",
+					"purchasing": "購買",
+					"sales": "販売",
+					"stock": "在庫とロット",
+					"quality": "品質",
+					"maintenance": "保全",
+					"service": "サービス",
+					"people": "人材",
+					"record": "その他のレコード"
+				},
+				"noResultsHint": "つづりを確認するか、WO-00012 のような番号で検索してみてください。"
 			},
 			"today": {
 				"title": "今日",
@@ -18439,7 +18465,11 @@
 				"completeFailed": "タスクを完了にできませんでした。変更する権限がない可能性があります。",
 				"openFailed": "このタスクを開けませんでした。",
 				"unavailable": "{{servers}} に接続できませんでした。",
-				"failed": "タスクを読み込めませんでした。もう一度お試しください。"
+				"failed": "タスクを読み込めませんでした。もう一度お試しください。",
+				"work": "自分のオーダーと作業",
+				"running": "進行中",
+				"late": "遅延",
+				"emptyHint": "期限当日になると、タスクがここに表示されます。"
 			},
 			"quickAdd": {
 				"title": "クイック追加",
@@ -18553,7 +18583,8 @@
 				"pauseHour": "1 時間",
 				"pauseTomorrow": "明日の朝まで",
 				"pauseForever": "再開するまで",
-				"files": "ファイル"
+				"files": "ファイル",
+				"timer": "タイマー"
 			},
 			"offline": {
 				"title": "{{name}} に接続できません",
@@ -18713,6 +18744,37 @@
 					"resetView": "表示をリセット",
 					"modelHint": "ドラッグで回転、スクロールでズーム、右ドラッグで移動します。"
 				}
+			},
+			"launcher": {
+				"quickActions": "クイック操作"
+			},
+			"welcome": {
+				"title": "Margaya へようこそ",
+				"body": "チームが使っている Margaya サーバーに接続します。サーバーは後から追加できます。",
+				"hint": "ブラウザーで開いているアドレスです。"
+			},
+			"sheet": {
+				"windowHeading": "サーバーのウィンドウ",
+				"launcherHeading": "このウィンドウ",
+				"commandMenu": "コマンドメニューを開く",
+				"zoomIn": "拡大",
+				"zoomOut": "縮小",
+				"zoomReset": "標準サイズ",
+				"reload": "ページを再読み込み",
+				"newWindow": "リンクを新しいウィンドウで開く",
+				"openServer": "リストの順番でサーバーを開く",
+				"click": "クリック"
+			},
+			"timer": {
+				"title": "タイマー",
+				"none": "動いているタイマーはありません",
+				"noneHint": "タスクで開始すると、ここに表示されます。",
+				"stop": "タイマーを停止",
+				"stopFailed": "タイマーを停止できませんでした。タスクを開いて、もう一度お試しください。",
+				"onFloor": "現場画面を開いて一時停止",
+				"close": "タイマーを隠す",
+				"noServers": "タイマーを表示するには、サーバーにサインインしてください。",
+				"failed": "タイマーを読み込めませんでした。"
 			}
 		}
 	},

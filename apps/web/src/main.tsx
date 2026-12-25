@@ -33,6 +33,7 @@ import {
   installDesktopNavigation,
 } from "./lib/desktop";
 import { installDesktopFileDropGuard } from "./lib/desktop-file-drop";
+import { goInHistory, installDesktopHistory } from "./lib/desktop-history";
 import { AppI18nProvider } from "./lib/i18n/provider";
 import { routeTree } from "./routeTree.gen";
 
@@ -60,11 +61,13 @@ const router = createRouter({
 
 // Desktop app only: its notifications and links navigate in place, and the
 // window behaves like an app (no browser menus or keys, Ctrl/Cmd+, opens
-// settings while signed in).
+// settings while signed in, Back and Forward stay inside the app).
 installDesktopNavigation((href) => {
   void router.navigate({ href });
 });
+installDesktopHistory(router.history);
 installDesktopAppBehaviour({
+  goInHistory,
   openSettings: () => {
     if (!router.state.location.pathname.startsWith("/dashboard")) return;
     void router.navigate({ to: "/dashboard/settings" });

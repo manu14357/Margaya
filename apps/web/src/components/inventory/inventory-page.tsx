@@ -149,6 +149,7 @@ function InventoryFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("inventory:title")}
+          pageTitle={t("inventory:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,

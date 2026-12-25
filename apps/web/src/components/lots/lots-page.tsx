@@ -109,6 +109,7 @@ function LotsFrame({
       {!isLoading && current && (
         <ViewTabs
           label={t("lots:title")}
+          pageTitle={t("lots:title")}
           value={current}
           tabs={sections.map(({ key, label, icon }) => ({
             value: key,
