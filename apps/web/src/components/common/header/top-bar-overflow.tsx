@@ -83,6 +83,11 @@ export function TopBarOverflowProvider({
   );
 }
 
+/** Whether this renders in a top bar, whose crowded "More" a menu may host. */
+export function useInTopBar(): boolean {
+  return useContext(TopBarOverflowContext) !== null;
+}
+
 /** The unlit bulb, which a tight bar has no room for. */
 function useCollapsedHints(): TopBarOverflowItem[] {
   const density = useTopBarDensity();

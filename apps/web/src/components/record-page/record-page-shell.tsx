@@ -1,18 +1,15 @@
-import { Ellipsis, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { type ReactElement, type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
 import Layout from "@/components/common/layout";
 import { ViewTabs } from "@/components/common/view-tabs";
+import {
+  type MoreAction,
+  MoreActions,
+} from "@/components/maintenance/maintenance-common";
 import PageTitle from "@/components/page-title";
 import { Button } from "@/components/ui/button";
-import {
-  Menu,
-  MenuItem,
-  MenuPopup,
-  MenuSeparator,
-  MenuTrigger,
-} from "@/components/ui/menu";
 import { cn } from "@/lib/cn";
 import { CollapsibleProperties } from "./collapsible-properties";
 
@@ -25,16 +22,7 @@ import { CollapsibleProperties } from "./collapsible-properties";
 //
 // The shell holds no data: the record page passes its parts in.
 
-export type RecordPageAction = {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  onSelect?: () => void;
-  /** A link instead of a handler (`<Link to=… />`). */
-  render?: ReactElement;
-  destructive?: boolean;
-  disabled?: boolean;
-};
+export type RecordPageAction = MoreAction;
 
 export type RecordPageTab = {
   value: string;
@@ -119,51 +107,6 @@ export function RecordPrimaryAction({
   );
 }
 
-function MoreActionsMenu({
-  actions,
-}: {
-  actions: readonly RecordPageAction[];
-}) {
-  const { t } = useTranslation();
-  if (actions.length === 0) return null;
-  const label = t("common:actions.moreActions");
-  const plain = actions.filter((action) => !action.destructive);
-  const destructive = actions.filter((action) => action.destructive);
-  const item = (action: RecordPageAction) => (
-    <MenuItem
-      key={action.id}
-      variant={action.destructive ? "destructive" : "default"}
-      disabled={action.disabled}
-      onClick={action.onSelect}
-      render={action.render}
-    >
-      <action.icon aria-hidden />
-      {action.label}
-    </MenuItem>
-  );
-  return (
-    <Menu>
-      <MenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={label}
-            title={label}
-          />
-        }
-      >
-        <Ellipsis aria-hidden />
-      </MenuTrigger>
-      <MenuPopup align="end" className="min-w-44">
-        {plain.map(item)}
-        {plain.length > 0 && destructive.length > 0 && <MenuSeparator />}
-        {destructive.map(item)}
-      </MenuPopup>
-    </Menu>
-  );
-}
-
 export function RecordPageShell({
   title,
   heading,
@@ -191,7 +134,7 @@ export function RecordPageShell({
     primaryAction || moreActions.length > 0 ? (
       <div className="flex items-center gap-1.5">
         {primaryAction}
-        <MoreActionsMenu actions={moreActions} />
+        <MoreActions actions={moreActions} />
       </div>
     ) : undefined;
 

@@ -11,6 +11,12 @@ import {
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { TopBarLabel } from "@/components/common/header/top-bar-label";
+import {
+  type TopBarOverflowItem,
+  TopBarOverflowMenuItems,
+  useInTopBar,
+  useTopBarOverflowHost,
+} from "@/components/common/header/top-bar-overflow";
 import { CollapsibleProperties } from "@/components/record-page/collapsible-properties";
 import {
   AlertDialog,
@@ -686,7 +692,11 @@ export function PropertyRow({
   );
 }
 
-/** A record's properties: one card; two columns on tablets. */
+/**
+ * A record's properties: one card, two columns once the card itself is wide
+ * enough for them. The window's width says nothing: in a 1000px window the
+ * card is 320px wide beside the record, and full width folded above it.
+ */
 export function PropertyPanel({
   title,
   children,
@@ -697,9 +707,9 @@ export function PropertyPanel({
   return (
     <section
       aria-label={title}
-      className="rounded-lg border border-border bg-card px-3 py-2"
+      className="@container/properties rounded-lg border border-border bg-card px-3 py-2"
     >
-      <dl className="grid gap-x-6 md:grid-cols-2 lg:grid-cols-1">{children}</dl>
+      <dl className="grid gap-x-6 @xl/properties:grid-cols-2">{children}</dl>
     </section>
   );
 }
@@ -891,10 +901,35 @@ export type MoreAction = {
   disabled?: boolean;
 };
 
-/** The top bar's "More actions" menu; nothing when there are no actions. */
+/**
+ * The top bar's "More actions" menu; nothing when there are no actions. In a
+ * crowded bar it also lists what the bar had no room for, so there is one
+ * "…" rather than two.
+ */
 export function MoreActions({ actions }: { actions: readonly MoreAction[] }) {
-  const { t } = useTranslation();
+  const inTopBar = useInTopBar();
+  // Only a menu that shows may take over the bar's own (it stops drawing it).
   if (actions.length === 0) return null;
+  return inTopBar ? (
+    <TopBarMoreActions actions={actions} />
+  ) : (
+    <MoreActionsMenu actions={actions} overflow={null} />
+  );
+}
+
+function TopBarMoreActions({ actions }: { actions: readonly MoreAction[] }) {
+  const overflow = useTopBarOverflowHost();
+  return <MoreActionsMenu actions={actions} overflow={overflow} />;
+}
+
+function MoreActionsMenu({
+  actions,
+  overflow,
+}: {
+  actions: readonly MoreAction[];
+  overflow: TopBarOverflowItem[] | null;
+}) {
+  const { t } = useTranslation();
   const label = t("common:actions.moreActions");
   const plain = actions.filter((action) => !action.destructive);
   const destructive = actions.filter((action) => action.destructive);
@@ -926,6 +961,7 @@ export function MoreActions({ actions }: { actions: readonly MoreAction[] }) {
         <Ellipsis aria-hidden />
       </MenuTrigger>
       <MenuPopup align="end" className="min-w-44">
+        <TopBarOverflowMenuItems items={overflow} />
         {plain.map(item)}
         {plain.length > 0 && destructive.length > 0 && <MenuSeparator />}
         {destructive.map(item)}
