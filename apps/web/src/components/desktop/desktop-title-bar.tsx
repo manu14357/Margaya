@@ -199,6 +199,28 @@ export function useDesktopDragRegion() {
   };
 }
 
+/**
+ * A page inside the shell that brings no top bar of its own (Create a
+ * workspace, "This page wandered off", an error) would leave the window
+ * nothing to be moved by. This empty strip on the title bar line does it;
+ * desktop.css shows it, and moves the page under it, only on such pages.
+ */
+export function DesktopShellDragStrip() {
+  const titleBar = useDesktopTitleBar();
+  const { "data-window-drag": _mark, ...dragRegion } =
+    useDesktopDragRegion() as Record<string, unknown>;
+  if (!titleBar) return null;
+  return (
+    <div
+      {...dragRegion}
+      aria-hidden="true"
+      className="absolute inset-x-0 top-0 hidden"
+      style={{ height: SHELL_BAR_HEIGHT }}
+      data-slot="shell-drag-strip"
+    />
+  );
+}
+
 /** How far a press must move before it becomes a window drag, in pixels. */
 const DRAG_THRESHOLD = 3;
 

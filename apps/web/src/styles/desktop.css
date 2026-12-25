@@ -149,6 +149,22 @@ html:has([data-overlay-backdrop]) [data-slot="desktop-title-bar"] {
   z-index: var(--z-window-controls);
 }
 
+/*
+ * A page in the shell without a top bar of its own (Create a workspace, a
+ * page that is not there): an empty strip on the title bar line moves the
+ * window, and the page starts under it and the window buttons.
+ */
+html[data-desktop-titlebar]:not([data-desktop-slim-bar])
+  [data-slot="shell-main"]:not(:has([data-window-drag])) {
+  padding-top: var(--desktop-frame-top, 0px);
+}
+
+html[data-desktop-titlebar]
+  [data-slot="shell-main"]:not(:has([data-window-drag]))
+  > [data-slot="shell-drag-strip"] {
+  display: block;
+}
+
 /* Ask fills the window on narrow screens; it too stays under the bar. */
 @media (width < 40rem) {
   html[data-desktop-titlebar] [data-slot="ask-panel"]:not([data-full-page]) {
