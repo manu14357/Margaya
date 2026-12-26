@@ -19,7 +19,7 @@
 		"test:watch": "vitest --config vitest.config.ts"
 	},
 	"dependencies": {
-		"better-auth": "1.6.35"
+		"better-auth": "1.7.31"
 	},
 	"devDependencies": {
 		"@margaya/typescript-config": "workspace:*",
